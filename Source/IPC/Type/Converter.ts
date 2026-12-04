@@ -102,7 +102,6 @@ const { URI } =
  * Matches: Element/Mountain/Source/ApplicationState/DTO/WindowStateDTO.rs
  */
 export interface WindowStateDTO {
-
 	readonly IsFocused: boolean;
 
 	readonly IsFullScreen: boolean;
@@ -116,7 +115,6 @@ export interface WindowStateDTO {
  * Matches: Element/Mountain/Source/ApplicationState/DTO/DocumentStateDTO.rs
  */
 export interface DocumentStateDTO {
-
 	readonly URI: string;
 
 	readonly LanguageIdentifier: string;
@@ -140,7 +138,6 @@ export interface DocumentStateDTO {
  * Matches: Element/Mountain/Source/ApplicationState/DTO/WebviewStateDTO.rs
  */
 export interface WebviewStateDTO {
-
 	readonly Handle: string;
 
 	readonly ViewType: string;
@@ -171,7 +168,6 @@ export interface WebviewStateDTO {
  * Runtime handles (PTYInputTransmitter, ReaderTaskHandle, ProcessWaitHandle) are excluded
  */
 export interface TerminalStateDTO {
-
 	readonly Identifier: number;
 
 	readonly Name: string;
@@ -185,8 +181,7 @@ export interface TerminalStateDTO {
 	readonly CurrentWorkingDirectory: string | undefined;
 
 	readonly EnvironmentVariables:
-		| ReadonlyMap<string, string | null>
-		| undefined;
+		ReadonlyMap<string, string | null> | undefined;
 
 	readonly IsPTY: boolean;
 }
@@ -196,7 +191,6 @@ export interface TerminalStateDTO {
  * @description Mountain's OutputChannelStateDTO serialized from Rust
  */
 export interface OutputChannelStateDTO {
-
 	readonly Name: string;
 
 	readonly URI: string;
@@ -211,7 +205,6 @@ export interface OutputChannelStateDTO {
  * @description Mountain's TreeViewStateDTO serialized from Rust
  */
 export interface TreeViewStateDTO {
-
 	readonly ViewId: string;
 
 	readonly Title: string;
@@ -228,7 +221,6 @@ export interface TreeViewStateDTO {
  * @description Mountain's WorkspaceFolderStateDTO serialized from Rust
  */
 export interface WorkspaceFolderStateDTO {
-
 	readonly URI: string;
 
 	readonly Name: string;
@@ -245,7 +237,6 @@ export interface WorkspaceFolderStateDTO {
  * @description Wind's internal WindowState type
  */
 export interface WindowState {
-
 	readonly isFocused: boolean;
 
 	readonly isFullScreen: boolean;
@@ -258,7 +249,6 @@ export interface WindowState {
  * @description Wind's internal DocumentState type
  */
 export interface DocumentState {
-
 	readonly uri: Uri;
 
 	readonly languageIdentifier: string;
@@ -281,7 +271,6 @@ export interface DocumentState {
  * @description Wind's internal WebviewState type
  */
 export interface WebviewState {
-
 	readonly handle: string;
 
 	readonly viewType: string;
@@ -310,7 +299,6 @@ export interface WebviewState {
  * @description Wind's internal TerminalState type
  */
 export interface TerminalState {
-
 	readonly identifier: number;
 
 	readonly name: string;
@@ -324,8 +312,7 @@ export interface TerminalState {
 	readonly currentWorkingDirectory: string | undefined;
 
 	readonly environmentVariables:
-		| ReadonlyMap<string, string | null>
-		| undefined;
+		ReadonlyMap<string, string | null> | undefined;
 
 	readonly isPTY: boolean;
 }
@@ -370,13 +357,10 @@ const MAX_EXTENSION_IDENTIFIER_LENGTH = 128;
  * Validate WindowStateDTO fields
  * Implements validation from WindowStateDTO::New and SetZoomLevel
  */
-const ValidateWindowStateDTO = (
-	dto: WindowStateDTO,
-): Promise<WindowStateDTO> =>
-	async function() {
-
+const ValidateWindowStateDTO = (dto: WindowStateDTO): Promise<WindowStateDTO> =>
+	async function () {
 		if (typeof dto.IsFocused !== "boolean") {
-			throw new Error("WindowStateDTO.IsFocused must be a boolean");;
+			throw new Error("WindowStateDTO.IsFocused must be a boolean");
 		}
 
 		if (typeof dto.IsFullScreen !== "boolean") {
@@ -389,8 +373,8 @@ const ValidateWindowStateDTO = (
 
 		if (dto.ZoomLevel < MIN_ZOOM_LEVEL || dto.ZoomLevel > MAX_ZOOM_LEVEL) {
 			throw new Error(
-					`WindowStateDTO.ZoomLevel must be between ${MIN_ZOOM_LEVEL} and ${MAX_ZOOM_LEVEL}, got ${dto.ZoomLevel}`,
-				);
+				`WindowStateDTO.ZoomLevel must be between ${MIN_ZOOM_LEVEL} and ${MAX_ZOOM_LEVEL}, got ${dto.ZoomLevel}`,
+			);
 		}
 
 		return dto;
@@ -403,8 +387,7 @@ const ValidateWindowStateDTO = (
 const ValidateDocumentStateDTO = (
 	dto: DocumentStateDTO,
 ): Promise<DocumentStateDTO> =>
-	async function() {
-
+	async function () {
 		// Validate URI
 		if (typeof dto.URI !== "string" || dto.URI.trim().length === 0) {
 			throw new Error("DocumentStateDTO.URI cannot be empty");
@@ -415,26 +398,28 @@ const ValidateDocumentStateDTO = (
 			new URL(dto.URI);
 		} catch {
 			throw new Error(
-					`DocumentStateDTO.URI has invalid format: ${dto.URI}`,
-				);
+				`DocumentStateDTO.URI has invalid format: ${dto.URI}`,
+			);
 		}
 
 		// Validate LanguageIdentifier
 		if (typeof dto.LanguageIdentifier !== "string") {
 			throw new Error(
-					"DocumentStateDTO.LanguageIdentifier must be a string",
-				);
+				"DocumentStateDTO.LanguageIdentifier must be a string",
+			);
 		}
 
 		if (dto.LanguageIdentifier.length > MAX_LANGUAGE_ID_LENGTH) {
 			throw new Error(
-					`DocumentStateDTO.LanguageIdentifier exceeds maximum length of ${MAX_LANGUAGE_ID_LENGTH} bytes`,
-				);
+				`DocumentStateDTO.LanguageIdentifier exceeds maximum length of ${MAX_LANGUAGE_ID_LENGTH} bytes`,
+			);
 		}
 
 		// Validate Version
 		if (typeof dto.Version !== "number" || dto.Version < 1) {
-			throw new Error("DocumentStateDTO.Version must be a positive number");
+			throw new Error(
+				"DocumentStateDTO.Version must be a positive number",
+			);
 		}
 
 		// Validate Lines array
@@ -444,29 +429,31 @@ const ValidateDocumentStateDTO = (
 
 		if (dto.Lines.length > MAX_DOCUMENT_LINES) {
 			throw new Error(
-					`DocumentStateDTO.Lines exceeds maximum line count of ${MAX_DOCUMENT_LINES}`,
-				);
+				`DocumentStateDTO.Lines exceeds maximum line count of ${MAX_DOCUMENT_LINES}`,
+			);
 		}
 
 		for (let i = 0; i < dto.Lines.length; i++) {
 			const line = dto.Lines[i]!;
 
 			if (typeof line !== "string") {
-				throw new Error(`DocumentStateDTO.Lines[${i}] must be a string`);
+				throw new Error(
+					`DocumentStateDTO.Lines[${i}] must be a string`,
+				);
 			}
 
 			if (line.length > MAX_LINE_LENGTH) {
 				throw new Error(
-						`DocumentStateDTO.Lines[${i}] exceeds maximum length of ${MAX_LINE_LENGTH} bytes`,
-					);
+					`DocumentStateDTO.Lines[${i}] exceeds maximum length of ${MAX_LINE_LENGTH} bytes`,
+				);
 			}
 		}
 
 		// Validate EOL
 		if (dto.EOL !== "\n" && dto.EOL !== "\r\n") {
 			throw new Error(
-					"DocumentStateDTO.EOL must be either '\\n' or '\\r\\n'",
-				);
+				"DocumentStateDTO.EOL must be either '\\n' or '\\r\\n'",
+			);
 		}
 
 		// Validate IsDirty
@@ -489,7 +476,7 @@ const ValidateDocumentStateDTO = (
 const ValidateWebviewStateDTO = (
 	dto: WebviewStateDTO,
 ): Promise<WebviewStateDTO> =>
-	async function() {
+	async function () {
 		// Validate Handle
 		if (typeof dto.Handle !== "string" || dto.Handle.trim().length === 0) {
 			throw new Error("WebviewStateDTO.Handle cannot be empty");
@@ -497,8 +484,8 @@ const ValidateWebviewStateDTO = (
 
 		if (dto.Handle.length > MAX_HANDLE_LENGTH) {
 			throw new Error(
-					`WebviewStateDTO.Handle exceeds maximum length of ${MAX_HANDLE_LENGTH} bytes`,
-				);
+				`WebviewStateDTO.Handle exceeds maximum length of ${MAX_HANDLE_LENGTH} bytes`,
+			);
 		}
 
 		// Validate ViewType
@@ -508,8 +495,8 @@ const ValidateWebviewStateDTO = (
 
 		if (dto.ViewType.length > MAX_VIEW_TYPE_LENGTH) {
 			throw new Error(
-					`WebviewStateDTO.ViewType exceeds maximum length of ${MAX_VIEW_TYPE_LENGTH} bytes`,
-				);
+				`WebviewStateDTO.ViewType exceeds maximum length of ${MAX_VIEW_TYPE_LENGTH} bytes`,
+			);
 		}
 
 		// Validate Title
@@ -519,8 +506,8 @@ const ValidateWebviewStateDTO = (
 
 		if (dto.Title.length > MAX_WEBVIEW_TITLE_LENGTH) {
 			throw new Error(
-					`WebviewStateDTO.Title exceeds maximum length of ${MAX_WEBVIEW_TITLE_LENGTH} bytes`,
-				);
+				`WebviewStateDTO.Title exceeds maximum length of ${MAX_WEBVIEW_TITLE_LENGTH} bytes`,
+			);
 		}
 
 		// Validate ContentOptions
@@ -530,45 +517,47 @@ const ValidateWebviewStateDTO = (
 
 		if (typeof dto.ContentOptions.EnableScripts !== "boolean") {
 			throw new Error(
-					"WebviewStateDTO.ContentOptions.EnableScripts must be a boolean",
-				);
+				"WebviewStateDTO.ContentOptions.EnableScripts must be a boolean",
+			);
 		}
 
 		if (!Array.isArray(dto.ContentOptions.LocalResourceRoots)) {
 			throw new Error(
-					"WebviewStateDTO.ContentOptions.LocalResourceRoots must be an array",
-				);
+				"WebviewStateDTO.ContentOptions.LocalResourceRoots must be an array",
+			);
 		}
 
 		// Validate PanelOptions
 		if (dto.PanelOptions !== null && typeof dto.PanelOptions !== "object") {
 			throw new Error(
-					"WebviewStateDTO.PanelOptions must be an object or null",
-				);
+				"WebviewStateDTO.PanelOptions must be an object or null",
+			);
 		}
 
 		// Validate SideCarIdentifier
 		if (typeof dto.SideCarIdentifier !== "string") {
-			throw new Error("WebviewStateDTO.SideCarIdentifier must be a string");
+			throw new Error(
+				"WebviewStateDTO.SideCarIdentifier must be a string",
+			);
 		}
 
 		if (dto.SideCarIdentifier.length > MAX_SIDECAR_IDENTIFIER_LENGTH) {
 			throw new Error(
-					`WebviewStateDTO.SideCarIdentifier exceeds maximum length of ${MAX_SIDECAR_IDENTIFIER_LENGTH} bytes`,
-				);
+				`WebviewStateDTO.SideCarIdentifier exceeds maximum length of ${MAX_SIDECAR_IDENTIFIER_LENGTH} bytes`,
+			);
 		}
 
 		// Validate ExtensionIdentifier
 		if (typeof dto.ExtensionIdentifier !== "string") {
 			throw new Error(
-					"WebviewStateDTO.ExtensionIdentifier must be a string",
-				);
+				"WebviewStateDTO.ExtensionIdentifier must be a string",
+			);
 		}
 
 		if (dto.ExtensionIdentifier.length > MAX_EXTENSION_IDENTIFIER_LENGTH) {
 			throw new Error(
-					`WebviewStateDTO.ExtensionIdentifier exceeds maximum length of ${MAX_EXTENSION_IDENTIFIER_LENGTH} bytes`,
-				);
+				`WebviewStateDTO.ExtensionIdentifier exceeds maximum length of ${MAX_EXTENSION_IDENTIFIER_LENGTH} bytes`,
+			);
 		}
 
 		// Validate IsActive
@@ -591,12 +580,12 @@ const ValidateWebviewStateDTO = (
 const ValidateTerminalStateDTO = (
 	dto: TerminalStateDTO,
 ): Promise<TerminalStateDTO> =>
-	async function() {
+	async function () {
 		// Validate Identifier
 		if (typeof dto.Identifier !== "number" || dto.Identifier <= 0) {
 			throw new Error(
-					"TerminalStateDTO.Identifier must be a positive number",
-				);
+				"TerminalStateDTO.Identifier must be a positive number",
+			);
 		}
 
 		// Validate Name
@@ -606,8 +595,8 @@ const ValidateTerminalStateDTO = (
 
 		if (dto.Name.length > MAX_TERMINAL_NAME_LENGTH) {
 			throw new Error(
-					`TerminalStateDTO.Name exceeds maximum length of ${MAX_TERMINAL_NAME_LENGTH} bytes`,
-				);
+				`TerminalStateDTO.Name exceeds maximum length of ${MAX_TERMINAL_NAME_LENGTH} bytes`,
+			);
 		}
 
 		// Validate ShellPath
@@ -617,8 +606,8 @@ const ValidateTerminalStateDTO = (
 
 		if (dto.ShellPath.length > MAX_SHELL_PATH_LENGTH) {
 			throw new Error(
-					`TerminalStateDTO.ShellPath exceeds maximum length of ${MAX_SHELL_PATH_LENGTH} bytes`,
-				);
+				`TerminalStateDTO.ShellPath exceeds maximum length of ${MAX_SHELL_PATH_LENGTH} bytes`,
+			);
 		}
 
 		// Validate ShellArguments
@@ -628,8 +617,8 @@ const ValidateTerminalStateDTO = (
 
 		if (dto.ShellArguments.length > MAX_SHELL_ARGUMENTS) {
 			throw new Error(
-					`TerminalStateDTO.ShellArguments exceeds maximum count of ${MAX_SHELL_ARGUMENTS}`,
-				);
+				`TerminalStateDTO.ShellArguments exceeds maximum count of ${MAX_SHELL_ARGUMENTS}`,
+			);
 		}
 
 		for (let i = 0; i < dto.ShellArguments.length; i++) {
@@ -637,14 +626,14 @@ const ValidateTerminalStateDTO = (
 
 			if (typeof arg !== "string") {
 				throw new Error(
-						`TerminalStateDTO.ShellArguments[${i}] must be a string`,
-					);
+					`TerminalStateDTO.ShellArguments[${i}] must be a string`,
+				);
 			}
 
 			if (arg.length > MAX_ARGUMENT_LENGTH) {
 				throw new Error(
-						`TerminalStateDTO.ShellArguments[${i}] exceeds maximum length of ${MAX_ARGUMENT_LENGTH} bytes`,
-					);
+					`TerminalStateDTO.ShellArguments[${i}] exceeds maximum length of ${MAX_ARGUMENT_LENGTH} bytes`,
+				);
 			}
 		}
 
@@ -666,7 +655,7 @@ const ValidateTerminalStateDTO = (
 export const WindowStateConvertToDTO = (
 	state: WindowState,
 ): Promise<WindowStateDTO> =>
-	async function() {
+	async function () {
 		const dto: WindowStateDTO = {
 			IsFocused: state.isFocused,
 
@@ -684,15 +673,22 @@ export const WindowStateConvertToDTO = (
 export const DocumentStateConvertToDTO = (
 	state: DocumentState,
 ): Promise<DocumentStateDTO> =>
-	async function() {
+	async function () {
 		const dto: DocumentStateDTO = {
 			URI: state.uri.toString(),
+
 			LanguageIdentifier: state.languageIdentifier,
+
 			Version: state.version,
+
 			Lines: state.lines,
+
 			EOL: state.eol,
+
 			IsDirty: state.isDirty,
+
 			Encoding: state.encoding,
+
 			VersionIdentifier: state.versionIdentifier,
 		};
 
@@ -705,19 +701,28 @@ export const DocumentStateConvertToDTO = (
 export const WebviewStateConvertToDTO = (
 	state: WebviewState,
 ): Promise<WebviewStateDTO> =>
-	async function() {
+	async function () {
 		const dto: WebviewStateDTO = {
 			Handle: state.handle,
+
 			ViewType: state.viewType,
+
 			Title: state.title,
+
 			ContentOptions: {
 				EnableScripts: state.contentOptions.enableScripts,
+
 				LocalResourceRoots: state.contentOptions.localResourceRoots,
 			},
+
 			PanelOptions: state.panelOptions,
+
 			SideCarIdentifier: state.sideCarIdentifier,
+
 			ExtensionIdentifier: state.extensionIdentifier,
+
 			IsActive: state.isActive,
+
 			IsVisible: state.isVisible,
 		};
 
@@ -730,15 +735,22 @@ export const WebviewStateConvertToDTO = (
 export const TerminalStateConvertToDTO = (
 	state: TerminalState,
 ): Promise<TerminalStateDTO> =>
-	async function() {
+	async function () {
 		const dto: TerminalStateDTO = {
 			Identifier: state.identifier,
+
 			Name: state.name,
+
 			OSProcessIdentifier: state.osProcessIdentifier,
+
 			ShellPath: state.shellPath,
+
 			ShellArguments: state.shellArguments,
+
 			CurrentWorkingDirectory: state.currentWorkingDirectory,
+
 			EnvironmentVariables: state.environmentVariables,
+
 			IsPTY: state.isPTY,
 		};
 
@@ -755,12 +767,14 @@ export const TerminalStateConvertToDTO = (
 export const WindowStateConvertFromDTO = (
 	dto: WindowStateDTO,
 ): Promise<WindowState> =>
-	async function() {
+	async function () {
 		const validated = await ValidateWindowStateDTO(dto);
 
 		return {
 			isFocused: validated.IsFocused,
+
 			isFullScreen: validated.IsFullScreen,
+
 			zoomLevel: validated.ZoomLevel,
 		};
 	};
@@ -771,7 +785,7 @@ export const WindowStateConvertFromDTO = (
 export const DocumentStateConvertFromDTO = (
 	dto: DocumentStateDTO,
 ): Promise<DocumentState> =>
-	async function() {
+	async function () {
 		const validated = await ValidateDocumentStateDTO(dto);
 
 		// Parse URI using the real VS Code URI class from @codeeditorland/output.
@@ -782,12 +796,19 @@ export const DocumentStateConvertFromDTO = (
 
 		return {
 			uri,
+
 			languageIdentifier: validated.LanguageIdentifier,
+
 			version: validated.Version,
+
 			lines: validated.Lines,
+
 			eol,
+
 			isDirty: validated.IsDirty,
+
 			encoding: validated.Encoding,
+
 			versionIdentifier: validated.VersionIdentifier,
 		};
 	};
@@ -798,21 +819,30 @@ export const DocumentStateConvertFromDTO = (
 export const WebviewStateConvertFromDTO = (
 	dto: WebviewStateDTO,
 ): Promise<WebviewState> =>
-	async function() {
+	async function () {
 		const validated = await ValidateWebviewStateDTO(dto);
 
 		return {
 			handle: validated.Handle,
+
 			viewType: validated.ViewType,
+
 			title: validated.Title,
+
 			contentOptions: {
 				enableScripts: validated.ContentOptions.EnableScripts,
+
 				localResourceRoots: validated.ContentOptions.LocalResourceRoots,
 			},
+
 			panelOptions: validated.PanelOptions,
+
 			sideCarIdentifier: validated.SideCarIdentifier,
+
 			extensionIdentifier: validated.ExtensionIdentifier,
+
 			isActive: validated.IsActive,
+
 			isVisible: validated.IsVisible,
 		};
 	};
@@ -823,17 +853,24 @@ export const WebviewStateConvertFromDTO = (
 export const TerminalStateConvertFromDTO = (
 	dto: TerminalStateDTO,
 ): Promise<TerminalState> =>
-	async function() {
+	async function () {
 		const validated = await ValidateTerminalStateDTO(dto);
 
 		return {
 			identifier: validated.Identifier,
+
 			name: validated.Name,
+
 			osProcessIdentifier: validated.OSProcessIdentifier,
+
 			shellPath: validated.ShellPath,
+
 			shellArguments: validated.ShellArguments,
+
 			currentWorkingDirectory: validated.CurrentWorkingDirectory,
+
 			environmentVariables: validated.EnvironmentVariables,
+
 			isPTY: validated.IsPTY,
 		};
 	};
@@ -849,7 +886,7 @@ export const TerminalStateConvertFromDTO = (
 export const ValidateDTO = <T extends Record<string, unknown>>(
 	dto: T & { readonly __typename?: string },
 ): Promise<T> =>
-	async function() {
+	async function () {
 		// Infer DTO type from __typename field or structure
 		const typename =
 			dto.__typename || (dto as { readonly URI?: string }).URI
@@ -866,28 +903,28 @@ export const ValidateDTO = <T extends Record<string, unknown>>(
 
 		switch (typename) {
 			case "WindowStateDTO":
-				return await ValidateWindowStateDTO(
+				return (await ValidateWindowStateDTO(
 					dto as unknown as WindowStateDTO,
-				) as unknown as Promise<T>;
+				)) as unknown as Promise<T>;
 
 			case "DocumentStateDTO":
-				return await ValidateDocumentStateDTO(
+				return (await ValidateDocumentStateDTO(
 					dto as unknown as DocumentStateDTO,
-				) as unknown as Promise<T>;
+				)) as unknown as Promise<T>;
 
 			case "WebviewStateDTO":
-				return await ValidateWebviewStateDTO(
+				return (await ValidateWebviewStateDTO(
 					dto as unknown as WebviewStateDTO,
-				) as unknown as Promise<T>;
+				)) as unknown as Promise<T>;
 
 			case "TerminalStateDTO":
-				return await ValidateTerminalStateDTO(
+				return (await ValidateTerminalStateDTO(
 					dto as unknown as TerminalStateDTO,
-				) as unknown as Promise<T>;
+				)) as unknown as Promise<T>;
 
 			default:
 				throw new Error(
-						`Unknown DTO type: ${typename}. Cannot validate.`,
-					);
+					`Unknown DTO type: ${typename}. Cannot validate.`,
+				);
 		}
 	};

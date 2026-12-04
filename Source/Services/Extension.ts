@@ -46,25 +46,15 @@ import { IMountainClientService } from "../Interfaces/I/Mountain/Client/Service.
  * @description Logger interface for service logging
  */
 export interface Logger {
+	readonly Trace: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Trace: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
-
-	readonly Debug: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Debug: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Info: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Warn: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Error: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Error: (Message: string, ...Data: unknown[]) => Promise<void>;
 }
 
 /**
@@ -72,7 +62,6 @@ export interface Logger {
  * @description Configuration service interface
  */
 export interface Configuration {
-
 	readonly GetValue: <T>(key: string, defaultValue?: T) => T;
 
 	readonly UpdateValue: <T>(key: string, value: T) => Promise<void>;
@@ -83,7 +72,6 @@ export interface Configuration {
  * Specification: src/vs/platform/extensions/common/extensions.ts (IExtensionDescription)
  */
 export interface IExtensionDescription {
-
 	readonly identifier: string;
 
 	readonly displayName?: string;
@@ -120,7 +108,6 @@ export interface IExtensionDescription {
 		configuration?: {
 			properties: Record<
 				string,
-
 				{
 					type: string;
 
@@ -128,7 +115,6 @@ export interface IExtensionDescription {
 
 					description?: string;
 				}
-
 			>;
 		};
 
@@ -174,7 +160,6 @@ export interface IExtensionDescription {
  * Dependency resolution result
  */
 export interface DependencyResolutionResult {
-
 	/** Success flag */
 	readonly Success: boolean;
 
@@ -196,7 +181,6 @@ export interface DependencyResolutionResult {
  * This is the public-facing `vscode.Extension<T>` API
  */
 export interface IExtension<T = unknown> {
-
 	readonly id: string;
 
 	readonly extensionUri: VSCode.Uri;
@@ -222,16 +206,11 @@ export interface IExtension<T = unknown> {
  * Specification: src/vs/workbench/services/extensions/common/extensionDescriptionRegistry.ts
  */
 export interface ExtensionService {
-
 	readonly GetExtension: <T>(
 		ExtensionId: string,
 	) => Promise<IExtension<T> | undefined>;
 
-	readonly GetAllExtensions: () => Promise<
-		readonly IExtension[],
-
-		never
-	>;
+	readonly GetAllExtensions: () => Promise<readonly IExtension[], never>;
 
 	readonly GetExtensionPath: (
 		ExtensionId: string,
@@ -249,9 +228,7 @@ export interface ExtensionService {
 		Exports: unknown,
 	) => Promise<void>;
 
-	readonly MarkDeactivated: (
-		ExtensionId: string,
-	) => Promise<void>;
+	readonly MarkDeactivated: (ExtensionId: string) => Promise<void>;
 
 	readonly GetActivationMetrics: (
 		ExtensionId: string,
@@ -262,7 +239,6 @@ export interface ExtensionService {
  * Activation metrics for performance monitoring
  */
 export interface ActivationMetrics {
-
 	/** Timestamp when activation started */
 	readonly StartTime: number;
 
@@ -304,11 +280,10 @@ export interface ActivationMetrics {
  * - LOW: Implement extension search by capabilities/features
  * - MEDIUM: Integrate Mountain gRPC for extension discovery (currently stubbed)
  */
-export class ExtensionService extends /* Effect.Service */(
-	"Service/Extension",
-
+export class ExtensionService
+	extends /* Effect.Service */ ("Service/Extension",
 	{
-		effect: async function() {
+		effect: async function () {
 			// Resolve service dependencies
 			await IMountainClientService;
 
@@ -338,7 +313,7 @@ export class ExtensionService extends /* Effect.Service */(
 			 * - Marketplace (online)
 			 */
 			const DiscoverExtensions = (): Promise<void> =>
-				async function() {
+				async function () {
 					Logger.Debug(
 						"[ExtensionService] Discovering extensions from configuration",
 					);
@@ -350,7 +325,6 @@ export class ExtensionService extends /* Effect.Service */(
 
 					const NewRegistry = new Map<
 						string,
-
 						IExtensionDescription
 					>();
 
@@ -426,7 +400,6 @@ export class ExtensionService extends /* Effect.Service */(
 									ExtensionLocation &&
 									ExtensionLocation.length > 0
 										? VSCode.Uri.parse(ExtensionLocation)
-
 										: VSCode.Uri.parse(
 												`file:///nonexistent/${ExtensionId}`,
 											),
@@ -536,7 +509,6 @@ export class ExtensionService extends /* Effect.Service */(
 						const PublisherFallback =
 							typeof Identifier === "string"
 								? (Identifier.split(".")[0] ?? "unknown")
-
 								: "unknown";
 
 						return {
@@ -545,18 +517,15 @@ export class ExtensionService extends /* Effect.Service */(
 								typeof Raw.name === "string" &&
 								(Raw.name as string).length > 0
 									? (Raw.name as string)
-
 									: Identifier,
 							version:
 								typeof Raw.version === "string" &&
 								(Raw.version as string).length > 0
 									? (Raw.version as string)
-
 									: "0.0.0",
 							publisher:
 								typeof Raw.publisher === "string"
 									? (Raw.publisher as string)
-
 									: PublisherFallback,
 						} as IExtensionDescription;
 					})();
@@ -605,7 +574,6 @@ export class ExtensionService extends /* Effect.Service */(
 							const PublisherFallback =
 								typeof id === "string"
 									? (id.split(".")[0] ?? "unknown")
-
 									: "unknown";
 
 							const SafePackageJSON = {
@@ -614,18 +582,15 @@ export class ExtensionService extends /* Effect.Service */(
 									typeof Raw.name === "string" &&
 									(Raw.name as string).length > 0
 										? (Raw.name as string)
-
 										: id,
 								version:
 									typeof Raw.version === "string" &&
 									(Raw.version as string).length > 0
 										? (Raw.version as string)
-
 										: "0.0.0",
 								publisher:
 									typeof Raw.publisher === "string"
 										? (Raw.publisher as string)
-
 										: PublisherFallback,
 							} as IExtensionDescription;
 
@@ -678,27 +643,23 @@ export class ExtensionService extends /* Effect.Service */(
 				ExtensionId: string,
 
 				Exports: unknown,
-			): Promise<void> =>
-				{
-					_activation.set(ExtensionId, true);
+			): Promise<void> => {
+				_activation.set(ExtensionId, true);
 
-					_exports.set(ExtensionId, Exports);
+				_exports.set(ExtensionId, Exports);
 
-					Logger.Info(
-						`[ExtensionService] Extension activated: ${ExtensionId}`,
-					);
-				};
+				Logger.Info(
+					`[ExtensionService] Extension activated: ${ExtensionId}`,
+				);
+			};
 
-			const MarkDeactivated = (
-				ExtensionId: string,
-			): Promise<void> =>
-				{
-					_activation.set(ExtensionId, false);
+			const MarkDeactivated = (ExtensionId: string): Promise<void> => {
+				_activation.set(ExtensionId, false);
 
-					Logger.Debug(
-						`[ExtensionService] Extension deactivated: ${ExtensionId}`,
-					);
-				};
+				Logger.Debug(
+					`[ExtensionService] Extension deactivated: ${ExtensionId}`,
+				);
+			};
 
 			// Discover extensions on initialization
 			await DiscoverExtensions();
@@ -715,5 +676,4 @@ export class ExtensionService extends /* Effect.Service */(
 
 			return ServiceImplementation;
 		},
-	}
-) {}
+	}) {}

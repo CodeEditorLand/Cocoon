@@ -67,7 +67,6 @@ import type {
  * @description DTO format for Webview state in Mountain backend
  */
 export interface MountainDTO {
-
 	readonly Version: number;
 
 	readonly Handle: string;
@@ -118,14 +117,9 @@ export interface MountainDTO {
  * @description Contract for Webview state serialization
  */
 export interface Serializer {
+	readonly SerializeToDTO: (State: PanelState) => Promise<MountainDTO>;
 
-	readonly SerializeToDTO: (
-		State: PanelState,
-	) => Promise<MountainDTO>;
-
-	readonly DeserializeFromDTO: (
-		DTO: unknown,
-	) => Promise<PanelState>;
+	readonly DeserializeFromDTO: (DTO: unknown) => Promise<PanelState>;
 
 	readonly ValidateDTO: (DTO: unknown) => Promise<MountainDTO>;
 }
@@ -140,18 +134,15 @@ const DTO_VERSION = 1;
  * @class SerializerService
  * @description Service for serializing Webview state to/from Mountain DTOs
  */
-export class SerializerService extends /* Effect.Service */(
-	"Serializer/WebviewPanel",
-
+export class SerializerService
+	extends /* Effect.Service */ ("Serializer/WebviewPanel",
 	{
-		effect: async function() {
+		effect: async function () {
 			/**
 			 * Validate a MountainDTO structure
 			 */
-			const ValidateDTO = (
-				DTO: unknown,
-			): Promise<MountainDTO> =>
-				async function() {
+			const ValidateDTO = (DTO: unknown): Promise<MountainDTO> =>
+				async function () {
 					// Defensive: Check if DTO is an object
 					if (
 						typeof DTO !== "object" ||
@@ -229,10 +220,8 @@ export class SerializerService extends /* Effect.Service */(
 			/**
 			 * Serialize PanelState to MountainDTO
 			 */
-			const SerializeToDTO = (
-				State: PanelState,
-			): Promise<MountainDTO> =>
-				async function() {
+			const SerializeToDTO = (State: PanelState): Promise<MountainDTO> =>
+				async function () {
 					// Create DTO from PanelState
 					const DTO: MountainDTO = {
 						Version: DTO_VERSION,
@@ -263,8 +252,7 @@ export class SerializerService extends /* Effect.Service */(
 
 							LocalResourceRoots: State.Options
 								.LocalResourceRoots as
-								| readonly string[]
-								| undefined,
+								readonly string[] | undefined,
 
 							PortMapping: State.Options.PortMapping,
 						},
@@ -282,10 +270,8 @@ export class SerializerService extends /* Effect.Service */(
 			/**
 			 * Deserialize MountainDTO to PanelState
 			 */
-			const DeserializeFromDTO = (
-				DTO: unknown,
-			): Promise<PanelState> =>
-				async function() {
+			const DeserializeFromDTO = (DTO: unknown): Promise<PanelState> =>
+				async function () {
 					// Validate DTO structure
 					const ValidatedDTO = await ValidateDTO(DTO);
 
@@ -313,8 +299,7 @@ export class SerializerService extends /* Effect.Service */(
 								ValidatedDTO.Options.EnableFindWidget,
 							LocalResourceRoots: ValidatedDTO.Options
 								.LocalResourceRoots as
-								| readonly string[]
-								| undefined,
+								readonly string[] | undefined,
 							PortMapping: ValidatedDTO.Options.PortMapping,
 						},
 						IconPath: ValidatedDTO.IconPath,
@@ -351,7 +336,12 @@ export class SerializerService extends /* Effect.Service */(
 						/* fire-and-forget */
 					}
 				}
-				CocoonDevLog?.("webview", `[Serializer] Restored panel ${Handle}`);
+
+				CocoonDevLog?.(
+					"webview",
+
+					`[Serializer] Restored panel ${Handle}`,
+				);
 			};
 
 			return {
@@ -364,5 +354,4 @@ export class SerializerService extends /* Effect.Service */(
 				RestoreFromMountain,
 			};
 		},
-	}
-) {}
+	}) {}

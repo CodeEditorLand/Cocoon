@@ -4,37 +4,33 @@
  * Real types are in Source/Generated/Vine.ts.
  */
 export interface EchoAction {
+	readonly ActionId: string;
 
-    readonly ActionId: string;
+	readonly ActionType: string;
 
-    readonly ActionType: string;
-
-    readonly Payload: unknown;
+	readonly Payload: unknown;
 }
 
 export interface EchoActionResponse {
+	readonly ActionId: string;
 
-    readonly ActionId: string;
+	readonly Success: boolean;
 
-    readonly Success: boolean;
+	readonly Result: unknown;
 
-    readonly Result: unknown;
-
-    readonly Error?: string;
+	readonly Error?: string;
 }
 
 export interface RegisterExtensionHostRequest {
+	readonly HostId: string;
 
-    readonly HostId: string;
-
-    readonly ProcessId: number;
+	readonly ProcessId: number;
 }
 
 export interface RegisterExtensionHostResponse {
+	readonly Accepted: boolean;
 
-    readonly Accepted: boolean;
-
-    readonly SessionId: string;
+	readonly SessionId: string;
 }
 
 export declare const EchoActionServiceClient: any;

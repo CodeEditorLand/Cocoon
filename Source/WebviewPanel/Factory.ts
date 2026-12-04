@@ -50,9 +50,7 @@
  */
 
 import { generateUuid } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/common/uuid.js";
-
 import type { IExtensionDescription } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/platform/extensions/common/extensions.js";
-
 import type { WebviewPanel as VSCodeWebviewPanel } from "vscode";
 
 import { Panel as PanelModule, type Panel } from "./Panel.js";
@@ -62,7 +60,6 @@ import { Panel as PanelModule, type Panel } from "./Panel.js";
  * @description Metadata about a registered panel in the factory registry
  */
 export interface PanelRegistryEntry {
-
 	readonly Handle: string;
 
 	readonly Panel: Panel;
@@ -79,7 +76,6 @@ export interface PanelRegistryEntry {
  * @description Configuration options for creating a new Webview panel
  */
 export interface CreatePanelOptions {
-
 	readonly ViewType: string;
 
 	readonly Title: string;
@@ -108,7 +104,6 @@ export interface CreatePanelOptions {
  * @description The contract for the Webview Panel Factory service
  */
 export interface Factory {
-
 	readonly CreatePanel: (
 		Extension: IExtensionDescription,
 
@@ -128,12 +123,13 @@ export interface Factory {
  * @class FactoryService
  * @description The Effect Service for managing Webview Panel Factory
  */
-export class FactoryService extends /* Effect.Service */(
-	"Factory/WebviewPanel",
-
+export class FactoryService
+	extends /* Effect.Service */ ("Factory/WebviewPanel",
 	{
-		effect: async function() {
-			const ActivePanelsRef = { current: new Map<string, PanelRegistryEntry>(), };
+		effect: async function () {
+			const ActivePanelsRef = {
+				current: new Map<string, PanelRegistryEntry>(),
+			};
 
 			/**
 			 * Create a new Webview panel with proper initialization
@@ -143,7 +139,7 @@ export class FactoryService extends /* Effect.Service */(
 
 				Options: CreatePanelOptions,
 			): Promise<Panel> =>
-				async function() {
+				async function () {
 					// Defensive: Validate required options
 					if (!Options?.ViewType || !Options?.Title) {
 						throw new Error("Panel requires ViewType and Title");
@@ -192,7 +188,7 @@ export class FactoryService extends /* Effect.Service */(
 			 * Get a specific panel by handle
 			 */
 			const GetPanel = (Handle: string): Promise<Panel> =>
-				async function() {
+				async function () {
 					const Registry = ActivePanelsRef.current;
 
 					const Entry = Registry.get(Handle);
@@ -210,7 +206,7 @@ export class FactoryService extends /* Effect.Service */(
 			 * Get all active panels
 			 */
 			const GetAllPanels = (): Promise<readonly Panel[]> =>
-				async function() {
+				async function () {
 					const Registry = ActivePanelsRef.current;
 
 					return Array.from(Registry.values()).map(
@@ -222,7 +218,7 @@ export class FactoryService extends /* Effect.Service */(
 			 * Dispose a specific panel by handle
 			 */
 			const DisposePanel = (Handle: string): Promise<void> =>
-				async function() {
+				async function () {
 					const Registry = ActivePanelsRef.current;
 
 					const Entry = Registry.get(Handle);
@@ -236,7 +232,7 @@ export class FactoryService extends /* Effect.Service */(
 			 * Dispose all active panels
 			 */
 			const DisposeAllPanels = (): Promise<void> =>
-				async function() {
+				async function () {
 					const Registry = ActivePanelsRef.current;
 
 					await Promise.all(
@@ -258,5 +254,4 @@ export class FactoryService extends /* Effect.Service */(
 				DisposeAllPanels,
 			};
 		},
-	}
-) {}
+	}) {}

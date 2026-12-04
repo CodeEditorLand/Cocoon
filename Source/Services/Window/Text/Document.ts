@@ -11,7 +11,6 @@
 import type * as VSCode from "vscode";
 
 import { FromAPI as ViewColumnFromAPI } from "../../../TypeConverter/Main/View/Column.js";
-
 import type { Workspace } from "../Interfaces.js";
 
 /**
@@ -58,8 +57,7 @@ export const ShowTextDocument = (
 
 	PreserveFocus?: boolean,
 ): Promise<VSCode.TextEditor> =>
-	async function() {
-
+	async function () {
 		// Extract URI from either Uri or TextDocument
 		const Uri = "uri" in DocumentOrUri ? DocumentOrUri.uri : DocumentOrUri;
 
@@ -102,7 +100,6 @@ export const ShowTextDocument = (
 						line: Selection.start.line,
 						character: Selection.start.character,
 					}
-
 				: undefined,
 		});
 
@@ -146,13 +143,13 @@ export const ShowInformationMessage = (
 	Message: string,
 	...Items: string[]
 ): Promise<string | undefined> =>
-	async function() {
-
+	async function () {
 		await Logger.Debug(
 			`[WindowService] Showing information message: ${Message}`,
 		);
 
 		let InfoResponse;
+
 		try {
 			InfoResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
 				{
@@ -198,12 +195,13 @@ export const ShowWarningMessage = (
 	Message: string,
 	...Items: string[]
 ): Promise<string | undefined> =>
-	async function() {
+	async function () {
 		await Logger.Debug(
 			`[WindowService] Showing warning message: ${Message}`,
 		);
 
 		let WarnResponse;
+
 		try {
 			WarnResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
 				{
@@ -248,12 +246,11 @@ export const ShowErrorMessage = (
 	Message: string,
 	...Items: string[]
 ): Promise<string | undefined> =>
-	async function() {
-		await Logger.Debug(
-			`[WindowService] Showing error message: ${Message}`,
-		);
+	async function () {
+		await Logger.Debug(`[WindowService] Showing error message: ${Message}`);
 
 		let ErrorResponse;
+
 		try {
 			ErrorResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
 				{

@@ -8,17 +8,13 @@
  */
 
 import { NextProviderHandle } from "../../../Language/Provider/Registry.js";
-
 import type { HandlerContext } from "../../Handler/Context.js";
-
 import WrapTasksNamespace from "../Wrap/Tasks/Namespace.js";
 
 const EventSubscriber =
 	(Context: HandlerContext, EventName: string) =>
 	(Listener: (...Arguments: any[]) => any) => {
-
 		Context.Emitter.on(EventName, Listener);
-
 
 		return {
 			dispose: () => {
@@ -28,7 +24,6 @@ const EventSubscriber =
 	};
 
 const CreateTasksNamespace = (Context: HandlerContext) => {
-
 	// Track active task executions. VS Code's `vscode.tasks.taskExecutions`
 	// is a live array reflecting every running TaskExecution. Extensions
 	// (Mocha, Jest, Cargo runners) read this to skip launching duplicate
@@ -68,11 +63,11 @@ const CreateTasksNamespace = (Context: HandlerContext) => {
 				handle: Handle,
 				type: TaskType,
 				extensionId: "",
-				}).catch(() => {});
+			}).catch(() => {});
 
-				const ProviderKey = `__taskProvider:${Handle}`;
+			const ProviderKey = `__taskProvider:${Handle}`;
 
-				Context.ExtensionRegistry.set(ProviderKey, Provider);
+			Context.ExtensionRegistry.set(ProviderKey, Provider);
 
 			return {
 				dispose: () => {
@@ -113,9 +108,7 @@ const CreateTasksNamespace = (Context: HandlerContext) => {
 				);
 
 				const Resolved = Response as
-					| { id?: string; task?: unknown }
-
-					| undefined;
+					{ id?: string; task?: unknown } | undefined;
 
 				const TaskId = String(Resolved?.id ?? "");
 
@@ -123,10 +116,10 @@ const CreateTasksNamespace = (Context: HandlerContext) => {
 					task: Resolved?.task ?? Task,
 					terminate: () => {
 						Context.SendToMountain("terminate_task", {
-								id: TaskId,
-							}).catch(() => {});
+							id: TaskId,
+						}).catch(() => {});
 
-							Executions.delete(TaskId);
+						Executions.delete(TaskId);
 					},
 				};
 

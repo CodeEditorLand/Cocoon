@@ -8,18 +8,13 @@
  */
 
 import LandFixLog from "../../../../Utility/Land/Fix/Log.js";
-
 import type { HandlerContext } from "../../Handler/Context.js";
-
 import { ToUri as StockToUri } from "../Stock/Lift.js";
-
 import WrapEnvNamespace from "../Wrap/Env/Namespace.js";
 
 const CreateEnvNamespace = (Context: HandlerContext) => {
-
 	const Env = (Context.ExtensionHostInitData?.environment ?? {}) as Record<
 		string,
-
 		unknown
 	>;
 
@@ -106,11 +101,9 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		machineId:
 			(Env["machineId"] as string) ??
 			(Context.ExtensionHostInitData?.telemetryInfo?.machineId as
-				| string
-				| undefined) ??
+				string | undefined) ??
 			(Context.ExtensionHostInitData?.telemetry?.machineId as
-				| string
-				| undefined) ??
+				string | undefined) ??
 			"fiddee",
 
 		// Stable session identity: prefer Mountain's init payload
@@ -122,11 +115,9 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		sessionId:
 			(Env["sessionId"] as string) ??
 			(Context.ExtensionHostInitData?.telemetryInfo?.sessionId as
-				| string
-				| undefined) ??
+				string | undefined) ??
 			(Context.ExtensionHostInitData?.telemetry?.sessionId as
-				| string
-				| undefined) ??
+				string | undefined) ??
 			process.env["CocoonSessionId"] ??
 			`land-session-${Date.now().toString(36)}`,
 
@@ -275,10 +266,10 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 
 							Child.once("close", (Code) => Resolve(Code === 0));
 
-								try {
-									Child.stdin.end(Value);
-								} catch {
-									Resolve(false);
+							try {
+								Child.stdin.end(Value);
+							} catch {
+								Resolve(false);
 							}
 						});
 

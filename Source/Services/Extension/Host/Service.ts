@@ -6,11 +6,8 @@
  */
 
 import { IExtensionHostService } from "../../../Interfaces/I/Extension/Host/Service.js";
-
 import { IModuleInterceptorService } from "../../../Interfaces/I/Module/Interceptor/Service.js";
-
 import { IAPIFactoryService } from "../../API/Factory/Service.js";
-
 import { CocoonDevLog } from "../../Dev/Log.js";
 
 // ============================================================================
@@ -27,7 +24,6 @@ export const ACTIVATION_TIMEOUT_MS = 10000;
 
 // Types matching VSCode patterns
 interface IExtensionDescription {
-
 	identifier: string;
 
 	extensionLocation: string;
@@ -38,7 +34,6 @@ interface IExtensionDescription {
 }
 
 interface IExtensionContextShape {
-
 	subscriptions: Array<{ dispose(): unknown }>;
 
 	[Key: string]: unknown;
@@ -54,7 +49,6 @@ type HostActivationState =
 	| { readonly _tag: "Error"; readonly error: string };
 
 interface ActivatedExtension {
-
 	readonly state: HostActivationState;
 
 	activationTimes: {
@@ -74,7 +68,6 @@ interface ActivatedExtension {
  * ExtensionHostService implementation
  */
 export class ExtensionHostService implements IExtensionHostService {
-
 	readonly _serviceBrand: undefined;
 
 	// Completed extensions (Active or Error)
@@ -131,7 +124,11 @@ export class ExtensionHostService implements IExtensionHostService {
 			return;
 		}
 
-		const activation = this._activateWithBudget(extensionId, activationEvent);
+		const activation = this._activateWithBudget(
+			extensionId,
+
+			activationEvent,
+		);
 
 		this.activatingExtensions.set(extensionId, activation);
 
@@ -166,7 +163,13 @@ export class ExtensionHostService implements IExtensionHostService {
 		// extension the timeout path already marked Error.
 		let expired = false;
 
-		const work = this._doActivate(extensionId, activationEvent, () => expired).then(
+		const work = this._doActivate(
+			extensionId,
+
+			activationEvent,
+
+			() => expired,
+		).then(
 			() => "complete" as const,
 
 			(error: unknown) => {
@@ -182,8 +185,7 @@ export class ExtensionHostService implements IExtensionHostService {
 			if (outcome === "timeout") {
 				expired = true;
 
-				const message =
-					`Activation of extension '${extensionId}' timed out after ${ACTIVATION_TIMEOUT_MS}ms`;
+				const message = `Activation of extension '${extensionId}' timed out after ${ACTIVATION_TIMEOUT_MS}ms`;
 
 				CocoonDevLog(
 					"service",

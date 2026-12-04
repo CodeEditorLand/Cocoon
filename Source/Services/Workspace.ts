@@ -64,29 +64,18 @@ import { MountainGRPCClientService } from "./Mountain/gRPC/Client.js";
 
 // Temporary placeholder types - TODO: Replace with proper interfaces
 interface Logger {
+	readonly Trace: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Trace: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
-
-	readonly Debug: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Debug: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Info: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Warn: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Error: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Error: (Message: string, ...Data: unknown[]) => Promise<void>;
 }
 
 interface ConfigurationService {
-
 	readonly getValue: <T>(key: string, scope?: number, defaultValue?: T) => T;
 
 	readonly updateValue: <T>(
@@ -107,7 +96,6 @@ interface ConfigurationService {
  * Specification: src/vs/workbench/api/common/extHostWorkspace.ts (ExtHostWorkspaceShape)
  */
 export interface Workspace {
-
 	readonly name: string | undefined;
 
 	readonly workspaceFile: VSCode.Uri | undefined;
@@ -142,13 +130,9 @@ export interface Workspace {
 		uriOrOptions?: VSCode.Uri | { language?: string; content?: string },
 	) => Promise<VSCode.TextDocument>;
 
-	readonly SaveAll: (
-		includeUntitled?: boolean,
-	) => Promise<boolean>;
+	readonly SaveAll: (includeUntitled?: boolean) => Promise<boolean>;
 
-	readonly ApplyEdit: (
-		edit: VSCode.WorkspaceEdit,
-	) => Promise<boolean>;
+	readonly ApplyEdit: (edit: VSCode.WorkspaceEdit) => Promise<boolean>;
 
 	readonly GetConfiguration: (
 		section?: string,
@@ -178,7 +162,6 @@ export interface Workspace {
  * ARCHITECTURE-PATTERN: src/vs/workbench/services/extensions/common/workspace.ts
  */
 interface InternalWorkspace {
-
 	readonly ID: string;
 
 	readonly Name: string;
@@ -213,11 +196,10 @@ interface InternalWorkspace {
  * - TELEMETRY: Track workspace usage patterns
  * - SYNC: Implement bidirectional configuration sync with Mountain
  */
-export class WorkspaceService extends /* Effect.Service */(
-	"Service/Workspace",
-
+export class WorkspaceService
+	extends /* Effect.Service */ ("Service/Workspace",
 	{
-		effect: async function() {
+		effect: async function () {
 			// Resolve service dependencies
 			const Configuration = await Symbol<ConfigurationService>(
 				"Service/Configuration",
@@ -301,7 +283,7 @@ export class WorkspaceService extends /* Effect.Service */(
 			 * TYPECONVERTR: Integrate TypeConverter for WorkspaceFolder conversion
 			 */
 			const AcceptWorkspaceData = (Data: any) =>
-				async function() {
+				async function () {
 					const OldWorkspace = _internalWorkspace;
 
 					// Map incoming workspace folder DTOs to VSCode.WorkspaceFolder objects.
@@ -419,7 +401,7 @@ export class WorkspaceService extends /* Effect.Service */(
 
 				VisibleEditorIds: string[],
 			) =>
-				async function() {
+				async function () {
 					const TextEditorsMap = _textEditorsMap;
 
 					// Update active editor
@@ -496,7 +478,7 @@ export class WorkspaceService extends /* Effect.Service */(
 
 				maxResults?: number,
 			): Promise<VSCode.Uri[]> =>
-				async function() {
+				async function () {
 					Logger.Debug(
 						`[WorkspaceService] Finding files: ${include}${exclude ? `, excluding: ${exclude}` : ""}` +
 							(maxResults ? `, maxResults: ${maxResults}` : ""),
@@ -544,7 +526,7 @@ export class WorkspaceService extends /* Effect.Service */(
 
 				options?: VSCode.FindTextInFilesOptions,
 			): Promise<VSCode.Uri[] | null> =>
-				async function() {
+				async function () {
 					Logger.Debug(`[WorkspaceService] Finding text in files`);
 
 					// Implement actual gRPC call to Mountain
@@ -607,10 +589,9 @@ export class WorkspaceService extends /* Effect.Service */(
 			 */
 			const OpenTextDocument = (
 				uriOrOptions?:
-					| VSCode.Uri
-					| { language?: string; content?: string },
+					VSCode.Uri | { language?: string; content?: string },
 			): Promise<VSCode.TextDocument> =>
-				async function() {
+				async function () {
 					let Uri: VSCode.Uri;
 
 					let Language: string | undefined;
@@ -742,7 +723,6 @@ export class WorkspaceService extends /* Effect.Service */(
 								const Len = DocumentLines[I]!.length + 1;
 
 								if (Remaining < Len)
-
 									return { line: I, character: Remaining };
 
 								Remaining -= Len;
@@ -766,10 +746,8 @@ export class WorkspaceService extends /* Effect.Service */(
 			 *
 			 * Implementation Pattern: src/vs/workbench/api/common/extHostWorkspace.ts (saveAll)
 			 */
-			const SaveAll = (
-				includeUntitled?: boolean,
-			): Promise<boolean> =>
-				async function() {
+			const SaveAll = (includeUntitled?: boolean): Promise<boolean> =>
+				async function () {
 					Logger.Debug(
 						`[WorkspaceService] Saving all documents${includeUntitled ? " (including untitled)" : ""}`,
 					);
@@ -788,10 +766,8 @@ export class WorkspaceService extends /* Effect.Service */(
 			 * Implementation Pattern: src/vs/workbench/api/common/extHostWorkspace.ts (applyEdit)
 			 * TODO: Integrate TypeConverter/WorkspaceEdit.ts for serialization
 			 */
-			const ApplyEdit = (
-				edit: VSCode.WorkspaceEdit,
-			): Promise<boolean> =>
-				async function() {
+			const ApplyEdit = (edit: VSCode.WorkspaceEdit): Promise<boolean> =>
+				async function () {
 					Logger.Info(
 						`[WorkspaceService] Applying workspace edit with ${edit.entries()?.length ?? 0} changes`,
 					);
@@ -1028,9 +1004,7 @@ export class WorkspaceService extends /* Effect.Service */(
 			// delivery must never throw into the gRPC dispatcher.
 			(globalThis as any).__COCOON_WORKSPACE_BRIDGE__ = {
 				AcceptWorkspaceData: (Data: unknown): void => {
-					void (AcceptWorkspaceData(Data)).catch(
-						() => {},
-					);
+					void AcceptWorkspaceData(Data).catch(() => {});
 				},
 
 				AcceptEditorState: (
@@ -1038,8 +1012,10 @@ export class WorkspaceService extends /* Effect.Service */(
 
 					VisibleEditorIds: string[],
 				): void => {
-					void (
-						AcceptEditorState(ActiveEditorId, VisibleEditorIds)
+					void AcceptEditorState(
+						ActiveEditorId,
+
+						VisibleEditorIds,
 					).catch(() => {});
 				},
 
@@ -1054,8 +1030,7 @@ export class WorkspaceService extends /* Effect.Service */(
 
 			return ServiceImplementation;
 		},
-	}
-) {}
+	}) {}
 
 /**
  * Workspace interface compatible with public VSCode API

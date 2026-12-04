@@ -10,12 +10,10 @@ well-implemented** with advanced architectural patterns that surpass the
 original VS Code implementation in several areas.
 
 This document is an architecture reference. Every module it names was checked
-against
-[`Source`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source) before
-being written down, and the section
+against [`Source`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source)
+before being written down, and the section
 [Corrections Applied Against the Source Tree](#corrections-applied-against-the-source-tree)
-records where an earlier revision of this file named a file that does not
-exist.
+records where an earlier revision of this file named a file that does not exist.
 
 ## Key Findings
 
@@ -53,7 +51,9 @@ exist.
  * @module ExtensionHostService
  * Manages the lifecycle of extensions.
  */
-export const ExtensionHostLayer = async function () { /* ... */ };
+export const ExtensionHostLayer = async function () {
+	/* ... */
+};
 ```
 
 > [!NOTE]
@@ -78,8 +78,8 @@ these files are linked there rather than under Cocoon:
 
 > [!IMPORTANT]
 >
-> None of these three files live in Cocoon; an earlier revision of this
-> document listed them as if they did.
+> None of these three files live in Cocoon; an earlier revision of this document
+> listed them as if they did.
 
 ### Mountain Integration Status&#x2001;✅
 
@@ -98,8 +98,8 @@ wrapped for convenience by
 ## Module Map
 
 The sections below walk the source tree in load order: what starts first, what
-it patches, how a call crosses the process boundary, and what converts the
-types on the way through.
+it patches, how a call crosses the process boundary, and what converts the types
+on the way through.
 
 ### Bootstrap - the Entry Point
 
@@ -112,9 +112,12 @@ service.
 
 ```ts
 import installNodeModuleInterceptor from "../../../Shim/NodeModuleInterceptor.js";
-installNodeModuleInterceptor();
+
 import "../../../Utility/Tier.js";
+
 import { runBootstrap } from "../../../Service/Bootstrap.js";
+
+installNodeModuleInterceptor();
 ```
 
 > [!NOTE]
@@ -129,8 +132,8 @@ Sky-to-Cocoon transport, authenticated by a secret passed as `?secret=`, as
 
 ### Shim and Module Interception
 
-Module interception is where Cocoon takes ownership of Node's loader. It is
-one file, not the two the earlier revision claimed, and it is tier-gated.
+Module interception is where Cocoon takes ownership of Node's loader. It is one
+file, not the two the earlier revision claimed, and it is tier-gated.
 
 **`Source/Shim/NodeModuleInterceptor.ts`**
 
@@ -145,13 +148,13 @@ export default function installNodeModuleInterceptor(): void {
 > When `TierShim` is `None` the function is a no-op and esbuild tree-shakes the
 > whole module out of the bundle.
 
-| Shim level | Behaviour                                              |
-| ---------- | ------------------------------------------------------ |
-| `None`     | No interception (passthrough); module is tree-shaken   |
+| Shim level | Behaviour                                                 |
+| ---------- | --------------------------------------------------------- |
+| `None`     | No interception (passthrough); module is tree-shaken      |
 | `Proxy`    | Audit-only - hooks installed for observation, no redirect |
-| `Replace`  | Redirect `fs` and `child_process` to Mountain          |
-| `Own`      | Full Land ownership of `fs` and `child_process`        |
-| `Preempt`  | Land preempts all module loads                         |
+| `Replace`  | Redirect `fs` and `child_process` to Mountain             |
+| `Own`      | Full Land ownership of `fs` and `child_process`           |
+| `Preempt`  | Land preempts all module loads                            |
 
 - **ModuleInterceptor** -
   [`Services/Module/Interceptor.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Module/Interceptor.ts)
@@ -176,7 +179,12 @@ composes the parts and re-exports the entry points.
 **`Source/PatchProcess/index.ts`**
 
 ```ts
-export { RunPatchProcess, ReloadSecurityPolicy, PatcherService, type Patcher } from "./Patcher.js";
+export {
+	RunPatchProcess,
+	ReloadSecurityPolicy,
+	PatcherService,
+	type Patcher,
+} from "./Patcher.js";
 ```
 
 > [!NOTE]
@@ -184,20 +192,20 @@ export { RunPatchProcess, ReloadSecurityPolicy, PatcherService, type Patcher } f
 > `RunPatchProcess` applies the hardening; `ReloadSecurityPolicy` re-reads
 > policy without restarting the host.
 
-| Module                                                                                                                      | Role                                       |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| [`Patcher.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Patcher.ts)                          | Applies the patches and reloads policy     |
-| [`Loader.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Loader.ts)                            | Loads the process patch set                |
-| [`Security.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Security.ts)                        | Security controls for extension processes  |
-| [`Validator.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Validator.ts)                      | Validates a patch before it is applied     |
-| [`Type/Converter.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Type/Converter.ts)            | Converts patch types across the boundary   |
+| Module                                                                                                             | Role                                      |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| [`Patcher.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Patcher.ts)               | Applies the patches and reloads policy    |
+| [`Loader.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Loader.ts)                 | Loads the process patch set               |
+| [`Security.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Security.ts)             | Security controls for extension processes |
+| [`Validator.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Validator.ts)           | Validates a patch before it is applied    |
+| [`Type/Converter.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Type/Converter.ts) | Converts patch types across the boundary  |
 
 ### IPC - the Process Boundary
 
-[`IPC/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC)
-holds the protocol, not a single top-level IPC module. The protocol interfaces
-follow VS
-Code's own IPC patterns from `vs/base/parts/ipc/common/` in the upstream tree.
+[`IPC/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC) holds
+the protocol, not a single top-level IPC module. The protocol interfaces follow
+VS Code's own IPC patterns from `vs/base/parts/ipc/common/` in the upstream
+tree.
 
 **`Source/IPC/Protocol.ts`**
 
@@ -210,16 +218,16 @@ Code's own IPC patterns from `vs/base/parts/ipc/common/` in the upstream tree.
 
 > [!NOTE]
 >
-> Encryption is not handled here - TLS is terminated at the gRPC transport
-> layer beneath it.
+> Encryption is not handled here - TLS is terminated at the gRPC transport layer
+> beneath it.
 
-| Module                                                                                                            | Role                                                                    |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| [`Channel.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts)                          | Multi-channel RPC management and message routing, publish-subscribe     |
-| [`Protocol.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Protocol.ts)                        | Request, response and notification contracts                            |
-| **Handler** - [`Handler.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts)            | Request registration, async execution and cancellation support          |
-| **Message** - [`Message.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message.ts)            | Re-export barrel forwarding the split `Message/` directory              |
-| [`Type/Converter.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Type/Converter.ts)            | Type conversion at the IPC edge                                         |
+| Module                                                                                                    | Role                                                                |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [`Channel.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts)               | Multi-channel RPC management and message routing, publish-subscribe |
+| [`Protocol.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Protocol.ts)             | Request, response and notification contracts                        |
+| **Handler** - [`Handler.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts) | Request registration, async execution and cancellation support      |
+| **Message** - [`Message.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message.ts) | Re-export barrel forwarding the split `Message/` directory          |
+| [`Type/Converter.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Type/Converter.ts) | Type conversion at the IPC edge                                     |
 
 The
 [`IPC/Message/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message)
@@ -244,8 +252,7 @@ and
 
 [`Services/gRPC/Server/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)
 implements the `CocoonService` protocol defined in Mountain's Vine protobuf
-schema,
-with bidirectional streaming for real-time events.
+schema, with bidirectional streaming for real-time events.
 
 **`Source/Services/Handler/Request/Routing/Handler.ts`**
 
@@ -288,9 +295,14 @@ imported from `@codeeditorland/output`, so extensions get genuine `URI`,
 **`Source/Services/API/Factory/Service.ts`**
 
 ```ts
-export interface IAPIFactoryService { /* ... */ }
-export const IAPIFactoryService: unique symbol = Symbol.for("IAPIFactoryService");
-export const APIFactoryLayer = async function () { /* ... */ };
+export interface IAPIFactoryService {
+	/* ... */
+}
+export const IAPIFactoryService: unique symbol =
+	Symbol.for("IAPIFactoryService");
+export const APIFactoryLayer = async function () {
+	/* ... */
+};
 ```
 
 > [!NOTE]
@@ -322,8 +334,8 @@ export const APIFactoryLayer = async function () { /* ... */ };
 
 ### Service Layer
 
-| Unit                                                                                                                                        | What it does                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Unit                                                                                                                                            | What it does                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | **Dev** - [`Services/Dev/Log.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dev/Log.ts)                             | Tag-filtered logger mirroring Mountain's `dev_log!`; reads `Trace=tag1,tag2` and writes to stdout |
 | **Dual** - [`Services/Dual/Track.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dual/Track.ts)                      | Progressive Rust migration backstop - tries Mountain first, falls back to Node                    |
 | **Echo** - [`Services/Echo/Action/Client.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Echo/Action/Client.ts)      | Bidirectional EchoAction communication with the Mountain Spine, gated by `COCOON_RPC`             |
@@ -358,8 +370,8 @@ is deliberately a zero-overhead no-op shim.
 ### Window, Dialog and Quick Input
 
 [`Services/Window/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window)
-implements the `window.*` namespace as atomic modules following Wind's
-Effect-TS pattern.
+implements the `window.*` namespace as atomic modules following Wind's Effect-TS
+pattern.
 
 - **Dialog** -
   [`Services/Window/Dialog.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Dialog.ts)
@@ -431,9 +443,14 @@ is Cocoon's abstraction over the host machine, re-exported through
 **`Source/Platform/index.ts`**
 
 ```ts
-import * as Platform from '@codeeditorland/cocoon/Source/Platform';
+import * as Platform from "@codeeditorland/cocoon/Source/Platform";
 // Or import specific modules
-import { OS, Environment, Process, TypeConverter } from '@codeeditorland/cocoon/Source/Platform';
+import {
+	Environment,
+	OS,
+	Process,
+	TypeConverter,
+} from "@codeeditorland/cocoon/Source/Platform";
 ```
 
 > [!NOTE]
@@ -465,7 +482,10 @@ and exits non-zero on any `CodegenProblem` so a bad build halts loudly.
 
 ```ts
 import { RunExtHostCodegen } from "./Run/Ext/Host/Codegen.js";
-const Main = async (): Promise<void> => { /* resolves paths from process.cwd() */ };
+
+const Main = async (): Promise<void> => {
+	/* resolves paths from process.cwd() */
+};
 ```
 
 > [!NOTE]
@@ -482,8 +502,8 @@ const Main = async (): Promise<void> => { /* resolves paths from process.cwd() *
 - **Emit** -
   [`Codegen/Emit/Emit/Ext/Host/Schema.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen/Emit/Emit/Ext/Host/Schema.ts)
   writes the schema under `Cocoon/Source/Effect/Generated/` and tags the paired
-  MainThread counterpart so both ends of the RPC can be wired. It is
-  idempotent: an unchanged record produces byte-identical output.
+  MainThread counterpart so both ends of the RPC can be wired. It is idempotent:
+  an unchanged record produces byte-identical output.
 - [`Codegen/Run/Ext/Host/Codegen.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen/Run/Ext/Host/Codegen.ts)
   drives the pipeline and
   [`Codegen/Type/Ext/Host/Decorator/Record.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen/Type/Ext/Host/Decorator/Record.ts)
@@ -546,14 +566,14 @@ import type { UriComponents } from "@codeeditorland/output/Target/Microsoft/VSCo
 > This converter was split into its own file specifically to break an import
 > cycle.
 
-| Area                                                                                                                                     | Converters                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| **Main** - [`TypeConverter/Main/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Main)                          | `URI`, `Range`, `Markdown/String`, `Text/Edit`, `View/Column`, `Workspace/Folder` |
-| **Dialog** - [`TypeConverter/Dialog/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Dialog)                    | `Filter` (`SerializeFilters`), `Open`, `Save` and `Dialog/Result`                 |
-| **Quick** - [`TypeConverter/Quick/Input.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Quick/Input.ts)      | `SerializeItems` for `showQuickPick` and `showInputBox`                           |
-| [`TypeConverter/TreeView/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/TreeView)                             | `Item` and `Option`                                                               |
-| [`TypeConverter/Webview/Convert/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Webview/Convert)               | Content, panel and show options to DTO                                            |
-| [`TypeConverter/Status/Bar.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Status/Bar.ts)                    | Status bar items                                                                  |
+| Area                                                                                                                                                                                                                                                                                                                                      | Converters                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Main** - [`TypeConverter/Main/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Main)                                                                                                                                                                                                                       | `URI`, `Range`, `Markdown/String`, `Text/Edit`, `View/Column`, `Workspace/Folder` |
+| **Dialog** - [`TypeConverter/Dialog/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Dialog)                                                                                                                                                                                                                 | `Filter` (`SerializeFilters`), `Open`, `Save` and `Dialog/Result`                 |
+| **Quick** - [`TypeConverter/Quick/Input.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Quick/Input.ts)                                                                                                                                                                                                   | `SerializeItems` for `showQuickPick` and `showInputBox`                           |
+| [`TypeConverter/TreeView/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/TreeView)                                                                                                                                                                                                                          | `Item` and `Option`                                                               |
+| [`TypeConverter/Webview/Convert/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Webview/Convert)                                                                                                                                                                                                            | Content, panel and show options to DTO                                            |
+| [`TypeConverter/Status/Bar.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Status/Bar.ts)                                                                                                                                                                                                                 | Status bar items                                                                  |
 | [`TypeConverter/Command.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Command.ts), [`Task.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Task.ts), [`Workspace/Edit.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Workspace/Edit.ts) | Commands, tasks and workspace edits                                               |
 
 ### Utility
@@ -561,8 +581,13 @@ import type { UriComponents } from "@codeeditorland/output/Target/Microsoft/VSCo
 **`Source/Utility/Event/Stream.ts`**
 
 ```ts
-export interface EventStream<T> { readonly Fire: (Data: T) => void; readonly event: Event<T>; }
-export const CreateEventStream = <T>(): EventStream<T> => { /* ... */ };
+export interface EventStream<T> {
+	readonly Fire: (Data: T) => void;
+	readonly event: Event<T>;
+}
+export const CreateEventStream = <T>(): EventStream<T> => {
+	/* ... */
+};
 ```
 
 > [!NOTE]
@@ -642,17 +667,17 @@ not exist in
 [`Source`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source). The
 tree is the authority; the right-hand column is what is actually there.
 
-| Claimed file                 | Reality in the tree                                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| APIFactory.ts                | [`Services/API/Factory/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts) |
-| ExtensionHost.ts             | [`Services/Extension/Host/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts) |
-| RequireInterceptor.ts        | Folded into [`Shim/NodeModuleInterceptor.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts) - one interceptor, tier-gated |
-| ESMInterceptor.ts            | ESM and CJS are handled together by the same interceptor and by [`VscodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) |
-| PatchProcess.ts              | A directory: [`PatchProcess/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess) with `index`, `Patcher`, `Loader`, `Security`, `Validator` |
-| IPC.ts                       | A directory: [`IPC/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC) with `Channel`, `Protocol`, `Handler`, `Message`, `Type` |
-| TauriMainProcessService.ts   | Belongs to Wind: [Source/Service/TauriMainProcessService.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Service/TauriMainProcessService.ts) in the Wind repository |
-| TauriIPCServer.ts            | Belongs to Mountain and is Rust: [Source/IPC/TauriIPCServer.rs](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/IPC/TauriIPCServer.rs) in the Mountain repository |
-| TauriNativeHostService.ts    | No such file in any Element. The native host surface is Mountain's [IPC/WindServiceHandlers/NativeHost/](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/IPC/WindServiceHandlers/NativeHost) |
+| Claimed file               | Reality in the tree                                                                                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| APIFactory.ts              | [`Services/API/Factory/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)                                                                           |
+| ExtensionHost.ts           | [`Services/Extension/Host/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)                                                                     |
+| RequireInterceptor.ts      | Folded into [`Shim/NodeModuleInterceptor.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts) - one interceptor, tier-gated                                     |
+| ESMInterceptor.ts          | ESM and CJS are handled together by the same interceptor and by [`VscodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) |
+| PatchProcess.ts            | A directory: [`PatchProcess/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess) with `index`, `Patcher`, `Loader`, `Security`, `Validator`                                        |
+| IPC.ts                     | A directory: [`IPC/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC) with `Channel`, `Protocol`, `Handler`, `Message`, `Type`                                                            |
+| TauriMainProcessService.ts | Belongs to Wind: [Source/Service/TauriMainProcessService.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Service/TauriMainProcessService.ts) in the Wind repository                          |
+| TauriIPCServer.ts          | Belongs to Mountain and is Rust: [Source/IPC/TauriIPCServer.rs](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/IPC/TauriIPCServer.rs) in the Mountain repository                            |
+| TauriNativeHostService.ts  | No such file in any Element. The native host surface is Mountain's [IPC/WindServiceHandlers/NativeHost/](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/IPC/WindServiceHandlers/NativeHost) |
 
 ## Architectural Excellence
 
@@ -801,10 +826,3 @@ the components.
 
 **Recommendation**: Proceed with Wind integration immediately. Cocoon is ready
 and waiting to power the Land extension ecosystem.
-
-
-
-
-
-
-

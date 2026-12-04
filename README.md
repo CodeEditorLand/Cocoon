@@ -59,13 +59,13 @@ the rest."_
 
 ## Overview 📋
 
-**Cocoon** is the `Node.js`/`Effect-TS` extension host for the
-**Land** 🏞️ Code Editor. It hosts existing VS Code extensions in a
-supervised `Effect-TS` fiber environment, faithfully replicating the VS Code
-Extension Host API. It complements `Grove` 🌳 (`Rust`/`WASM`) by
-providing the `Node.js` hosting environment, allowing Land 🏞️ to leverage
-the vast VS Code extension ecosystem while adding fiber-level supervision,
-structured concurrency, and resource safety.
+**Cocoon** is the `Node.js`/`Effect-TS` extension host for the **Land** 🏞️ Code
+Editor. It hosts existing VS Code extensions in a supervised `Effect-TS` fiber
+environment, faithfully replicating the VS Code Extension Host API. It
+complements `Grove` 🌳 (`Rust`/`WASM`) by providing the `Node.js` hosting
+environment, allowing Land 🏞️ to leverage the vast VS Code extension ecosystem
+while adding fiber-level supervision, structured concurrency, and resource
+safety.
 
 VS Code's extension host is a single `Node.js` event loop - one hung `Promise`
 blocks every other extension. Cocoon solves this by giving each extension its
@@ -80,12 +80,11 @@ in one extension doesn't bring down the rest.
    `Effect-TS` fiber with independent lifecycle, cancellation tokens, and error
    boundaries.
 3. **Enforce Process Hardening** - Patch `process.exit`, block native modules,
-   intercept uncaught exceptions, and terminate if the parent
-   `Mountain` ⛰️ process exits.
-4. **Bridge via gRPC & WebSocket** - Communicate with `Mountain` ⛰️
-   through `gRPC` (`Vine` 🌿 protocol on port `:50052`) and with
-   `Sky` 🌌 through a `WebSocket` JSON-RPC transport with cryptographic
-   authentication.
+   intercept uncaught exceptions, and terminate if the parent `Mountain` ⛰️
+   process exits.
+4. **Bridge via gRPC & WebSocket** - Communicate with `Mountain` ⛰️ through
+   `gRPC` (`Vine` 🌿 protocol on port `:50052`) and with `Sky` 🌌 through a
+   `WebSocket` JSON-RPC transport with cryptographic authentication.
 
 ---
 
@@ -109,15 +108,15 @@ loads, uncaught exceptions, and unhandled rejections. A configurable
 system access, and child process spawning.
 
 **Code Generation Pipeline** - The `Codegen` module scans the VS Code
-extension-host source tree (`Wind` 🍃) to discover the actual API methods
-and types being used. It then generates matching TypeScript schema files that
-`Cocoon` uses to talk to `Mountain` ⛰️ - no hand-written stubs,
-everything is derived from the real upstream sources.
+extension-host source tree (`Wind` 🍃) to discover the actual API methods and
+types being used. It then generates matching TypeScript schema files that
+`Cocoon` uses to talk to `Mountain` ⛰️ - no hand-written stubs, everything is
+derived from the real upstream sources.
 
 **Multi-Transport Communications** - `gRPC` (`Vine` 🌿 protocol to
-`Mountain` ⛰️), `WebSocket` JSON-RPC (to `Sky` 🌌 with hex-secret
-auth via URL param, `Sec-WebSocket-Protocol`, or `X-Land-Secret` header), and
-`IPC` (buffered multi-channel RPC for local communication).
+`Mountain` ⛰️), `WebSocket` JSON-RPC (to `Sky` 🌌 with hex-secret auth via URL
+param, `Sec-WebSocket-Protocol`, or `X-Land-Secret` header), and `IPC` (buffered
+multi-channel RPC for local communication).
 
 **Bidirectional Streaming** - The `gRPC` server implements the `Vine` 🌿
 protocol with bidirectional streaming, allowing `Mountain` ⛰️ to push
@@ -128,9 +127,9 @@ identity management, plus `OTLP` fire-and-forget span export for distributed
 tracing. Tree-shaken from production builds via `esbuild` `define` substitution.
 
 **Dual-Layer Debug Server** - An HTTP inspection surface (`:9934`) matching
-`Mountain` ⛰️'s `DebugServer` wire protocol, supporting `/health`,
-`/layers`, `/execute` (eval in extension host scope), and `/extensions`
-endpoints for runtime introspection.
+`Mountain` ⛰️'s `DebugServer` wire protocol, supporting `/health`, `/layers`,
+`/execute` (eval in extension host scope), and `/extensions` endpoints for
+runtime introspection.
 
 ---
 
@@ -139,7 +138,7 @@ endpoints for runtime introspection.
 | Principle                 | Description                                                                                                                                    | Key Components                                                                                                 |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Fiber Isolation**       | Each extension is a separate `Effect` fiber with its own supervision tree, cancellation scope, and error channel. Failures don't cascade.      | `Service/Effect/Extension.ts`, `Service/Effect/Bootstrap.ts`, `Service/Effect/Module/Interceptor.ts`           |
-| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` and `Grove` 🌳.                 | `Services/API/Factory/`, `Services/Handler/VscodeAPI/*`, `Services/Extension/Host/`                            |
+| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` and `Grove` 🌳.                        | `Services/API/Factory/`, `Services/Handler/VscodeAPI/*`, `Services/Extension/Host/`                            |
 | **Defense in Depth**      | Process-level hardening (`PatchProcess`) + `Effect-TS` error boundaries + configurable `SecurityPolicy` + platform-native sandboxing (future). | `PatchProcess/Patcher.ts`, `PatchProcess/Security.ts`, `PatchProcess/Validator.ts`                             |
 | **Transport Flexibility** | Multiple communication channels (`gRPC`, `WebSocket`, `IPC`) for different deployment topologies, each behind a typed interface.               | `Services/gRPC/Server/`, `Services/Mountain/gRPC/Client.ts`, `Bootstrap/WebSocket/Server.ts`, `IPC/Channel.ts` |
 
@@ -222,15 +221,15 @@ graph LR
 
 | Component        | Path                                             | Description                                                                                                                                                              |
 | ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Main Entry       | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Primary entry point composing all `Effect-TS` layers, establishing `gRPC` connection, handshake with `Mountain` ⛰️                                                |
+| Main Entry       | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Primary entry point composing all `Effect-TS` layers, establishing `gRPC` connection, handshake with `Mountain` ⛰️                                                       |
 | Bootstrap        | `Source/Service/Effect/Bootstrap.ts`             | Lean async bootstrap orchestrating initialization stages: environment detection, configuration, `gRPC` connection, module interceptor, extension registry, health checks |
 | Service Mapping  | `Source/Service/Mapping.ts`                      | Dependency injection container wiring all services into the main `AppLayer`                                                                                              |
 | APIFactory       | `Source/Services/API/Factory/Service.ts`         | Constructs the `vscode` API object that extensions receive                                                                                                               |
 | Extension Host   | `Source/Services/Extension/Host/Service.ts`      | Manages extension activation and lifecycle with module interception and API injection                                                                                    |
 | IPC Channel      | `Source/IPC/Channel.ts`                          | Multi-channel RPC system management with advanced message routing                                                                                                        |
-| gRPC Client      | `Source/Services/Mountain/gRPC/Client.ts`        | `Effect-TS` wrapper for `Mountain` ⛰️ `gRPC` operations                                                                                                           |
-| gRPC Server      | `Source/Services/gRPC/Server/Service.ts`         | Cocoon's `gRPC` server implementing the `Vine` 🌿 protocol with bidirectional streaming                                                                           |
-| WebSocket Server | `Source/Bootstrap/WebSocket/Server.ts`           | JSON-RPC `WebSocket` server for `Sky` 🌌↔Cocoon direct transport with cryptographic authentication                                                                |
+| gRPC Client      | `Source/Services/Mountain/gRPC/Client.ts`        | `Effect-TS` wrapper for `Mountain` ⛰️ `gRPC` operations                                                                                                                  |
+| gRPC Server      | `Source/Services/gRPC/Server/Service.ts`         | Cocoon's `gRPC` server implementing the `Vine` 🌿 protocol with bidirectional streaming                                                                                  |
+| WebSocket Server | `Source/Bootstrap/WebSocket/Server.ts`           | JSON-RPC `WebSocket` server for `Sky` 🌌↔Cocoon direct transport with cryptographic authentication                                                                       |
 | PatchProcess     | `Source/PatchProcess/`                           | Process hardening: patches `process.exit`, handles exceptions, enforces security policy                                                                                  |
 | TypeConverter    | `Source/TypeConverter/`                          | Pure functions to serialize `TypeScript` types into plain DTOs for `gRPC` transport                                                                                      |
 | Codegen          | `Source/Codegen/`                                | Code generation pipeline walking VS Code extension-host source to emit `IExtHost*Upstream` schemas                                                                       |
@@ -297,18 +296,18 @@ Element/Cocoon/
 ## In the Land Project 🔌
 
 `Cocoon` operates as a standalone `Node.js` process orchestrated by
-`Mountain` ⛰️. It provides the `Node.js` extension runtime environment
-that allows existing VS Code extensions to run unmodified within Land 🏞️.
-It complements `Grove` 🌳 (`Rust`/`WASM`) as the second extension host,
-together providing the two execution environments for Land's extension system:
+`Mountain` ⛰️. It provides the `Node.js` extension runtime environment that
+allows existing VS Code extensions to run unmodified within Land 🏞️. It
+complements `Grove` 🌳 (`Rust`/`WASM`) as the second extension host, together
+providing the two execution environments for Land's extension system:
 
-| Host                 | Language                   | Runtime                   | Isolation                                   |
-| -------------------- | -------------------------- | ------------------------- | ------------------------------------------- |
+| Host          | Language                   | Runtime                   | Isolation                                   |
+| ------------- | -------------------------- | ------------------------- | ------------------------------------------- |
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` via `Effect-TS` | Fiber-level supervision + process hardening |
-| **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`                | Hardware-enforced capabilities      |
+| **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`                | Hardware-enforced capabilities              |
 
-- **Depends on:** `Mountain` ⛰️ (gRPC host), `@codeeditorland/output` (VS
-  Code platform code), `Wind` 🍃 (extraction pipeline for codegen)
+- **Depends on:** `Mountain` ⛰️ (gRPC host), `@codeeditorland/output` (VS Code
+  platform code), `Wind` 🍃 (extraction pipeline for codegen)
 - **Consumed by:** VS Code extensions running in Land 🏞️
 - **Protocol:** `gRPC` (`Vine` 🌿 protocol on port `:50052`), `WebSocket`
   (`JSON-RPC` with cryptographic auth to `Sky` 🌌)
@@ -325,10 +324,9 @@ together providing the two execution environments for Land's extension system:
 4. The extension calls `vscode.window.showInformationMessage("Hello")`.
 5. The call is routed to the `Window` service, which creates an `Effect` sending
    a `showMessage` `gRPC` request to `Mountain` ⛰️.
-6. `Mountain` ⛰️'s `Vine` 🌿 layer receives the request and
-   dispatches it to the native UI handler.
-7. `Mountain` ⛰️ displays the native OS notification and awaits
-   interaction.
+6. `Mountain` ⛰️'s `Vine` 🌿 layer receives the request and dispatches it to the
+   native UI handler.
+7. `Mountain` ⛰️ displays the native OS notification and awaits interaction.
 8. The result flows back via `gRPC` response, completing the `Effect` and
    resolving the extension's `Promise`.
 
@@ -345,8 +343,7 @@ together providing the two execution environments for Land's extension system:
 
 `Cocoon` is developed as a core component of the **Land** project. It is built
 as part of the monorepo and requires the `Bundle=true` build variable, which
-triggers the `Rest` ⛱️ element to prepare the necessary VS Code platform
-code.
+triggers the `Rest` ⛱️ element to prepare the necessary VS Code platform code.
 
 ### Key Dependencies 🧩
 
@@ -360,10 +357,10 @@ code.
 | `@codeeditorland/output` (v0.0.1)  | Compiled VS Code platform code from `Land/Dependency` |
 | `google-protobuf` & `protobufjs`   | Protocol buffers for `gRPC`                           |
 
-**Debugging Cocoon:** Attach a standard `Node.js` debugger. `Mountain` ⛰️
-must launch Cocoon with debug flags (e.g., `--inspect-brk=PORT_NUMBER`). Logs
-from Cocoon are automatically piped to `Mountain` ⛰️'s console via the
-`PatchProcess` module.
+**Debugging Cocoon:** Attach a standard `Node.js` debugger. `Mountain` ⛰️ must
+launch Cocoon with debug flags (e.g., `--inspect-brk=PORT_NUMBER`). Logs from
+Cocoon are automatically piped to `Mountain` ⛰️'s console via the `PatchProcess`
+module.
 
 ---
 
@@ -375,12 +372,12 @@ Cocoon enforces security at multiple layers:
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Process Hardening**    | `PatchProcess/Patcher.ts` runs before any extension: blocks `process.crash()`, intercepts `process.exit()` (unless `SecurityPolicy.AllowExit`), blocks native module loads (`Module._load("natives")`), sets `Error.stackTraceLimit=100` |
 | **Exception Boundaries** | `uncaughtException` and `unhandledRejection` handlers trap orphaned errors to stderr; gRPC RPC takes over error forwarding once connected                                                                                                |
-| **Parent Liveness**      | `TerminateOnParentExit` monitors `VSCODE_PID` and exits cleanly if the parent `Mountain` ⛰️ process dies                                                                                                                          |
+| **Parent Liveness**      | `TerminateOnParentExit` monitors `VSCODE_PID` and exits cleanly if the parent `Mountain` ⛰️ process dies                                                                                                                                 |
 | **SecurityPolicy**       | Configurable policy controlling exit permissions, memory limits (`MaxMemoryMB`), network access (`AllowNetwork`), child process spawning (`AllowChildProcesses`), file system access validation, and environment variable restrictions   |
 | **Runtime Validation**   | `Validator` service runs continuous security validation: file system access checks, network access checks, memory usage monitoring, suspicious behavior detection, and audit trail generation                                            |
 | **Module Interception**  | `Module/Interceptor` patches `require`/`import` to control which modules extensions can load; the `vscode` API object is injected through this interceptor                                                                               |
 | **WebSocket Auth**       | Cryptographic authentication via `timingSafeEqual` hex secret comparison: accepted through URL `?secret=`, `Sec-WebSocket-Protocol` header, or `X-Land-Secret` header                                                                    |
-| **Memory Enforcement**   | Soft memory limit using `v8.setFlagsFromString("--max-old-space-size=...")`; configurable per-extension via `SecurityPolicy.MaxMemoryMB`                                                                                                   |
+| **Memory Enforcement**   | Soft memory limit using `v8.setFlagsFromString("--max-old-space-size=...")`; configurable per-extension via `SecurityPolicy.MaxMemoryMB`                                                                                                 |
 
 Future platform-native layers: `Windows` Job Objects / AppContainer, `Linux`
 `seccomp` via `libseccomp`, and `macOS` sandbox via `sandbox-exec`.
@@ -391,19 +388,20 @@ Future platform-native layers: `Windows` Job Objects / AppContainer, `Linux`
 
 Cocoon is designed to be compatible with:
 
-| Target                 | Integration                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Grove** 🌳    | Shares VS Code API surface, activation semantics, and manifest parsing for seamless extension porting   |
-| **VS Code**            | Implements `vscode.d.ts` type definitions; existing extensions run unmodified                           |
-| **Mountain** ⛰️ | Integrates via `gRPC` using the `Vine` 🌿 protocol on port `:50052` with bidirectional streaming |
-| **Sky** 🌌      | Direct `WebSocket` `JSON-RPC` transport with cryptographic authentication                               |
-| **Output** ⚫   | Consumes compiled VS Code platform code from `@codeeditorland/output`                                   |
+| Target          | Integration                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| **Grove** 🌳    | Shares VS Code API surface, activation semantics, and manifest parsing for seamless extension porting |
+| **VS Code**     | Implements `vscode.d.ts` type definitions; existing extensions run unmodified                         |
+| **Mountain** ⛰️ | Integrates via `gRPC` using the `Vine` 🌿 protocol on port `:50052` with bidirectional streaming      |
+| **Sky** 🌌      | Direct `WebSocket` `JSON-RPC` transport with cryptographic authentication                             |
+| **Output** ⚫   | Consumes compiled VS Code platform code from `@codeeditorland/output`                                 |
 
 ---
 
 ## API Reference 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) - internal module structure, startup and data flow
+- [Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+  internal module structure, startup and data flow
 
 - [Main Entry Point](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/Implementation/Cocoon/Main.ts)
     - Application bootstrap and layer composition
@@ -430,18 +428,17 @@ Cocoon is designed to be compatible with:
 - [Why Effect-TS](https://Editor.Land/Doc/why-effect-ts) - Design rationale for
   `Effect-TS`
 - [Why gRPC](https://Editor.Land/Doc/why-grpc) - Design rationale for `gRPC`
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) - Complete
-  documentation index
-- [Wind 🍃](https://github.com/CodeEditorLand/Wind) - Service layer
-  (correlated frontend element)
-- [Worker 🍩](https://github.com/CodeEditorLand/Worker) - Service worker
-  for caching and offline support
-- [Vine 🌿](https://github.com/CodeEditorLand/Vine) - `gRPC` protocol
-  definition
-- [Grove 🌳](https://github.com/CodeEditorLand/Grove) - `Rust`/`WASM`
-  extension host
-- [Mountain ⛰️](https://github.com/CodeEditorLand/Mountain) - Native
-  desktop shell and `gRPC` backend
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  Complete documentation index
+- [Wind 🍃](https://github.com/CodeEditorLand/Wind) - Service layer (correlated
+  frontend element)
+- [Worker 🍩](https://github.com/CodeEditorLand/Worker) - Service worker for
+  caching and offline support
+- [Vine 🌿](https://github.com/CodeEditorLand/Vine) - `gRPC` protocol definition
+- [Grove 🌳](https://github.com/CodeEditorLand/Grove) - `Rust`/`WASM` extension
+  host
+- [Mountain ⛰️](https://github.com/CodeEditorLand/Mountain) - Native desktop
+  shell and `gRPC` backend
 
 ---
 
@@ -450,8 +447,8 @@ Cocoon is designed to be compatible with:
 This project is released into the public domain under the **Creative Commons CC0
 Universal** license. You are free to use, modify, distribute, and build upon
 this work for any purpose, without any restrictions. For the full legal text,
-see the [`LICENSE`](https://github.com/CodeEditorLand/Cocoon/tree/Current/LICENSE)
-file.
+see the
+[`LICENSE`](https://github.com/CodeEditorLand/Cocoon/tree/Current/LICENSE) file.
 
 ---
 
@@ -465,9 +462,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

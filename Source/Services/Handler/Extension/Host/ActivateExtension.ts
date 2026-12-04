@@ -14,9 +14,7 @@
 import * as NodeFS from "node:fs";
 
 import FiddeeRoot from "../../../../Platform/FiddeeRoot.js";
-
 import { CocoonDevLog } from "../../../Dev/Log.js";
-
 import type { HandlerContext } from "../../Handler/Context.js";
 
 /**
@@ -45,15 +43,13 @@ export const ActiveExtensionContexts = new Map<string, unknown>();
  * activations).
  */
 export const DisposeExtensionContext = (ExtensionId: string): void => {
-
 	const ExtContext = ActiveExtensionContexts.get(ExtensionId);
 
 	ActiveExtensionContexts.delete(ExtensionId);
 
 	const Subscriptions = (
 		ExtContext as
-			| { subscriptions?: Array<{ dispose?: () => unknown }> }
-			| undefined
+			{ subscriptions?: Array<{ dispose?: () => unknown }> } | undefined
 	)?.subscriptions;
 
 	if (!Array.isArray(Subscriptions) || Subscriptions.length === 0) return;
@@ -86,7 +82,6 @@ export const DisposeExtensionContext = (ExtensionId: string): void => {
 let StoragePrimePromise: Promise<unknown> | null = null;
 
 export const ResetStoragePrime = (): void => {
-
 	StoragePrimePromise = null;
 };
 
@@ -100,7 +95,6 @@ const CreateExtensionContext = (
 
 	ExtensionPath: string,
 ): unknown => {
-
 	const ExtId: string =
 		Extension?.identifier?.value ??
 		Extension?.identifier?.id ??
@@ -147,7 +141,6 @@ const CreateExtensionContext = (
 	// descriptor so every published field is present.
 	let FullPackageJSON: Record<string, unknown> = Extension as Record<
 		string,
-
 		unknown
 	>;
 
@@ -313,10 +306,10 @@ const CreateExtensionContext = (
 					Options?: EnvMutator["options"],
 				) => {
 					Entries.set(Variable, {
-							value: Value,
-							type: 2,
-							options: Options,
-						});
+						value: Value,
+						type: 2,
+						options: Options,
+					});
 
 					Forward("append", {
 						variable: Variable,
@@ -807,7 +800,6 @@ const ActivateExtension = async (
 			// Dynamic import resolves file extensions and handles ESM natively.
 			// Prefer file:// URL to avoid Windows drive-letter quirks.
 			const ImportURL = ModulePath.startsWith("/")
-
 				? `file://${ModulePath}`
 				: ModulePath;
 
@@ -830,7 +822,6 @@ const ActivateExtension = async (
 
 				if (/ERR_REQUIRE_ESM|Cannot use import statement/i.test(Msg)) {
 					const ImportURL = ModulePath.startsWith("/")
-
 						? `file://${ModulePath}`
 						: ModulePath;
 
@@ -1015,7 +1006,6 @@ const ActivateExtension = async (
 						const UriShape =
 							typeof UriField === "string"
 								? `string("${UriField.slice(0, 80)}")`
-
 								: typeof UriField === "object" &&
 									  UriField !== null
 									? `object(scheme=${UriField.scheme ?? "<missing>"} fsPath=${

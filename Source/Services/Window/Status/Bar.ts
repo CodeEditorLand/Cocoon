@@ -46,8 +46,7 @@ export const CreateStatusBarItem = (
 
 	Priority?: number,
 ): Promise<VSCode.StatusBarItem> =>
-	async function() {
-
+	async function () {
 		const ItemId = Id ?? `statusbar-${crypto.randomUUID()}`;
 
 		await Logger.Info(
@@ -71,9 +70,7 @@ export const CreateStatusBarItem = (
 			priority: Priority,
 
 			backgroundColor: undefined as
-				| string
-				| VSCode.ThemeColor
-				| undefined,
+				string | VSCode.ThemeColor | undefined,
 
 			color: undefined as string | VSCode.ThemeColor | undefined,
 

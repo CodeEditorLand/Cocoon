@@ -35,7 +35,6 @@
  * Platform enumeration matching VSCode patterns
  */
 export enum PlatformNumber {
-
 	Web = 0,
 
 	Mac = 1,
@@ -54,7 +53,6 @@ export type PlatformName = "Web" | "Windows" | "Mac" | "Linux";
  * Operating system enumeration
  */
 export enum OperatingSystem {
-
 	Windows = 1,
 
 	Macintosh = 2,
@@ -66,7 +64,6 @@ export enum OperatingSystem {
  * OS architecture
  */
 export enum OSArchitecture {
-
 	X64 = "x64",
 
 	ARM64 = "arm64",
@@ -106,7 +103,6 @@ export const DEFAULT_LOCALE = "en-US";
  * Process environment interface (simplified from VSCode)
  */
 export interface IProcessEnvironment {
-
 	[key: string]: string | undefined;
 }
 
@@ -114,7 +110,6 @@ export interface IProcessEnvironment {
  * Node process interface (simplified from VSCode)
  */
 export interface INodeProcess {
-
 	platform: string;
 
 	arch: string;
@@ -138,7 +133,6 @@ export interface INodeProcess {
  * OS information structure
  */
 export interface OSInfo {
-
 	platform: PlatformName;
 
 	operatingSystem: OperatingSystem;
@@ -199,7 +193,6 @@ let _userAgent: string | undefined = undefined;
  * Initialize OS detection
  */
 function InitializeDetection(): void {
-
 	const nodeProcess: INodeProcess | undefined = GetNodeProcess();
 
 	// Native environment detection
@@ -280,7 +273,6 @@ function InitializeDetection(): void {
  * Get node process
  */
 function GetNodeProcess(): INodeProcess | undefined {
-
 	const globalThisAny = globalThis as any;
 
 	if (
@@ -304,7 +296,6 @@ function GetNodeProcess(): INodeProcess | undefined {
  * Check CI environment
  */
 function CheckCIEnvironment(env: IProcessEnvironment): boolean {
-
 	return !!(
 		env["CI"] ||
 		env["BUILD_ARTIFACTSTAGINGDIRECTORY"] ||
@@ -320,7 +311,6 @@ function CheckCIEnvironment(env: IProcessEnvironment): boolean {
  * Detect architecture from arch string
  */
 function DetectArchitecture(arch: string): OSArchitecture {
-
 	switch (arch.toLowerCase()) {
 		case "x64":
 		case "x86_64":
@@ -347,7 +337,6 @@ function DetectArchitecture(arch: string): OSArchitecture {
  * Detect architecture from web navigator
  */
 function DetectWebArchitecture(): OSArchitecture {
-
 	// In Cocoon (Node.js) use process.arch directly - fastest, no API call.
 	if (typeof process !== "undefined" && process.arch) {
 		return DetectArchitecture(process.arch);
@@ -362,7 +351,6 @@ function DetectWebArchitecture(): OSArchitecture {
  * Detect locale and language from environment
  */
 function DetectLocaleAndLanguage(env: IProcessEnvironment): void {
-
 	// Check for VSCode NLS configuration
 	const rawNlsConfig = env["VSCODE_NLS_CONFIG"];
 
@@ -405,7 +393,6 @@ function DetectLocaleAndLanguage(env: IProcessEnvironment): void {
  * Detect if system is little endian
  */
 function DetectLittleEndian(): boolean {
-
 	if (_isLittleEndianComputed) {
 		return _isLittleEndian;
 	}
@@ -436,7 +423,6 @@ _isLittleEndian = DetectLittleEndian();
  * Get platform number
  */
 export function GetPlatformNumber(): PlatformNumber {
-
 	return _platformNumber;
 }
 
@@ -444,7 +430,6 @@ export function GetPlatformNumber(): PlatformNumber {
  * Get platform name
  */
 export function GetPlatformName(): PlatformName {
-
 	switch (_platformNumber) {
 		case PlatformNumber.Web:
 			return "Web";
@@ -464,7 +449,6 @@ export function GetPlatformName(): PlatformName {
  * Get operating system
  */
 export function GetOperatingSystem(): OperatingSystem {
-
 	return _operatingSystem;
 }
 
@@ -472,7 +456,6 @@ export function GetOperatingSystem(): OperatingSystem {
  * Get architecture
  */
 export function GetArchitecture(): OSArchitecture {
-
 	return _architecture;
 }
 
@@ -480,7 +463,6 @@ export function GetArchitecture(): OSArchitecture {
  * Check if running on Windows
  */
 export function IsWindows(): boolean {
-
 	return _isWindows;
 }
 
@@ -488,7 +470,6 @@ export function IsWindows(): boolean {
  * Check if running on macOS
  */
 export function IsMacintosh(): boolean {
-
 	return _isMacintosh;
 }
 
@@ -496,7 +477,6 @@ export function IsMacintosh(): boolean {
  * Check if running on Linux
  */
 export function IsLinux(): boolean {
-
 	return _isLinux;
 }
 
@@ -504,7 +484,6 @@ export function IsLinux(): boolean {
  * Check if running in web environment
  */
 export function IsWeb(): boolean {
-
 	return _isWeb;
 }
 
@@ -512,7 +491,6 @@ export function IsWeb(): boolean {
  * Check if running in Electron
  */
 export function IsElectron(): boolean {
-
 	return _isElectron;
 }
 
@@ -520,7 +498,6 @@ export function IsElectron(): boolean {
  * Check if running in CI environment
  */
 export function IsCI(): boolean {
-
 	return _isCI;
 }
 
@@ -528,7 +505,6 @@ export function IsCI(): boolean {
  * Get path separator for current platform
  */
 export function GetPathSeparator(): string {
-
 	return _isWindows ? PATH_SEPARATOR_WINDOWS : PATH_SEPARATOR_UNIX;
 }
 
@@ -536,7 +512,6 @@ export function GetPathSeparator(): string {
  * Get line ending for current platform
  */
 export function GetLineEnding(): string {
-
 	return _isWindows ? LINE_ENDING_WINDOWS : LINE_ENDING_UNIX;
 }
 
@@ -544,7 +519,6 @@ export function GetLineEnding(): string {
  * Normalize path separators to current platform
  */
 export function NormalizePath(path: string | null | undefined): string {
-
 	if (!path) {
 		return "";
 	}
@@ -754,9 +728,7 @@ export function DetectPlatformEffect(): Promise<PlatformNumber> {
 /**
  * Effect-TS: Normalize path as Effect
  */
-export function NormalizePathEffect(
-	path: string,
-): Promise<string> {
+export function NormalizePathEffect(path: string): Promise<string> {
 	if (!path) {
 		throw new Error("Path cannot be null or undefined");
 	}

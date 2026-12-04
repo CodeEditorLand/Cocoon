@@ -37,7 +37,6 @@ import type * as VSCode from "vscode";
 
 // Import current Cocoon interfaces
 import { IMountainClientService } from "../../Interfaces/I/Mountain/Client/Service.js";
-
 import FiddeeRoot from "../../Platform/FiddeeRoot.js";
 
 /**
@@ -45,25 +44,15 @@ import FiddeeRoot from "../../Platform/FiddeeRoot.js";
  * @description Logger interface for service logging
  */
 export interface Logger {
+	readonly Trace: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Trace: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
-
-	readonly Debug: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Debug: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Info: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Warn: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Error: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Error: (Message: string, ...Data: unknown[]) => Promise<void>;
 }
 
 /**
@@ -71,7 +60,6 @@ export interface Logger {
  * @description Configuration service interface
  */
 export interface Configuration {
-
 	readonly GetValue: <T>(key: string, defaultValue?: T) => T;
 
 	readonly UpdateValue: <T>(key: string, value: T) => Promise<void>;
@@ -86,7 +74,6 @@ export interface Configuration {
  * Specification: src/vs/workbench/api/common/extHostMemento.ts
  */
 export class Memento {
-
 	private readonly Storage: Map<string, unknown>;
 
 	private readonly ExtensionId: string;
@@ -122,7 +109,7 @@ export class Memento {
 					"Storage.GetItems",
 
 					[],
-					);
+				);
 
 				const Prefix = `${ExtensionId}:`;
 
@@ -240,7 +227,6 @@ export class Memento {
  * Specification: src/vs/workbench/api/common/extHostSecretStorage.ts
  */
 export class ExtensionSecretStorage {
-
 	private readonly ExtensionId: string;
 
 	private readonly Logger: Logger;
@@ -465,11 +451,10 @@ export interface ExtensionContextService {
  * - MIGRATION: Add extension version migration support (LOW)
  * - TELEMETRY: Track extension activation metrics (LOW)
  */
-export class ExtensionContextService extends /* Effect.Service */(
-	"Service/ExtensionContext",
-
+export class ExtensionContextService
+	extends /* Effect.Service */ ("Service/ExtensionContext",
 	{
-		effect: async function() {
+		effect: async function () {
 			// Resolve service dependencies
 			const MountainClient = await IMountainClientService;
 
@@ -478,7 +463,9 @@ export class ExtensionContextService extends /* Effect.Service */(
 			const Logger = await Symbol<Logger>("Service/Logger");
 
 			// Global subscription tracking for all extensions
-			const GlobalSubscriptionsRef = { current: new Map<string, Set<VSCode.Disposable>>(), };
+			const GlobalSubscriptionsRef = {
+				current: new Map<string, Set<VSCode.Disposable>>(),
+			};
 
 			/**
 			 * Create extension context for activation
@@ -494,7 +481,7 @@ export class ExtensionContextService extends /* Effect.Service */(
 
 				ExtensionDescription: IExtensionDescription,
 			): Promise<VSCode.ExtensionContext> =>
-				async function() {
+				async function () {
 					Logger.Info(
 						`[ExtensionContext] Creating context for extension: ${ExtensionId}`,
 					);
@@ -651,7 +638,7 @@ export class ExtensionContextService extends /* Effect.Service */(
 			 * TODO: Add cleanup method to clean up extension state on deactivation
 			 */
 			void ((ExtensionId: string): Promise<void> =>
-				async function() {
+				async function () {
 					const GlobalSubscriptions = GlobalSubscriptionsRef.current;
 
 					const Subscriptions = GlobalSubscriptions.get(ExtensionId);
@@ -692,5 +679,4 @@ export class ExtensionContextService extends /* Effect.Service */(
 
 			return ServiceImplementation;
 		},
-	}
-) {}
+	}) {}

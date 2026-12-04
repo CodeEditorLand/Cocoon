@@ -37,14 +37,12 @@
  */
 
 import { IMountainClientService } from "../../../Interfaces/I/Mountain/Client/Service.js";
-
 import { Logger } from "../../Logger.js";
 
 /**
  * Options for showing a text document
  */
 export interface ShowTextDocumentOptions {
-
 	uri: string;
 
 	viewColumn?: number;
@@ -64,7 +62,6 @@ export interface ShowTextDocumentOptions {
  * Status bar item configuration
  */
 export interface StatusBarItemOptions {
-
 	id: string;
 
 	text: string;
@@ -76,7 +73,6 @@ export interface StatusBarItemOptions {
  * Webview panel configuration
  */
 export interface WebviewPanelOptions {
-
 	viewType: string;
 
 	title: string;
@@ -100,7 +96,6 @@ export interface WebviewPanelOptions {
  * Text edit for applying document edits
  */
 export interface TextEdit {
-
 	range: {
 		start: { line: number; character: number };
 
@@ -115,7 +110,6 @@ export interface TextEdit {
  * Provides Effect-based wrappers for Mountain's Vine protocol operations
  */
 export interface MountainGRPCClientService {
-
 	readonly _serviceBrand: undefined;
 
 	// ==================== Window Operations ====================
@@ -158,9 +152,7 @@ export interface MountainGRPCClientService {
 	 * @param options - Status bar item configuration
 	 * @returns Effect<string, Error> - Returns the item ID
 	 */
-	createStatusBarItem(
-		options: StatusBarItemOptions,
-	): Promise<string>;
+	createStatusBarItem(options: StatusBarItemOptions): Promise<string>;
 
 	/**
 	 * Set the text of a status bar item
@@ -175,9 +167,7 @@ export interface MountainGRPCClientService {
 	 * @param options - Webview panel configuration
 	 * @returns Effect<number, Error> - Returns the panel handle
 	 */
-	createWebviewPanel(
-		options: WebviewPanelOptions,
-	): Promise<number>;
+	createWebviewPanel(options: WebviewPanelOptions): Promise<number>;
 
 	/**
 	 * Set the HTML content of a webview panel
@@ -274,10 +264,7 @@ export interface MountainGRPCClientService {
 	 * @param args - Command arguments
 	 * @returns Effect<any, Error> - Returns the command result
 	 */
-	executeCommand(
-		commandId: string,
-		...args: any[]
-	): Promise<any>;
+	executeCommand(commandId: string, ...args: any[]): Promise<any>;
 
 	/**
 	 * Unregister a command
@@ -367,944 +354,960 @@ export const MountainGRPCClientService =
  * Live implementation of MountainGRPCClientService
  * Uses the underlying IMountainClientService for gRPC communication
  */
-const MountainGRPCClientLive = async function() {
-		const mountainClient = await IMountainClientService;
+const MountainGRPCClientLive = async function () {
+	const mountainClient = await IMountainClientService;
 
-		const logger = await Logger.Logger;
+	const logger = await Logger.Logger;
 
-		const service: MountainGRPCClientService = {
-			_serviceBrand: undefined,
+	const service: MountainGRPCClientService = {
+		_serviceBrand: undefined,
 
-			// ==================== Window Operations ====================
+		// ==================== Window Operations ====================
 
-			showTextDocument: (uri, options = {}) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] showTextDocument: ${uri}`,
+		showTextDocument: (uri, options = {}) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] showTextDocument: ${uri}`,
+				);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest(
+						"showTextDocument",
+
+						{
+							uri: { value: uri },
+							viewColumn: options.viewColumn
+								? options.viewColumn - 2
+								: undefined, // Convert ViewColumn enum (1-based to 0-based)
+							preserveFocus: options.preserveFocus ?? true,
+						},
 					);
-
-					let result;
-					try {
-						result = await mountainClient.sendRequest("showTextDocument", {
-								uri: { value: uri },
-								viewColumn: options.viewColumn
-									? options.viewColumn - 2
-									: undefined, // Convert ViewColumn enum (1-based to 0-based)
-								preserveFocus: options.preserveFocus ?? true,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to show text document: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					if (!result?.success) {
-						throw new Error(`Failed to show text document: ${uri}`);
-					}
-
-					return;
-				},
-
-			showInformationMessage: (message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] showInformationMessage: ${message}`,
+				} catch (error) {
+					throw new Error(
+						`Failed to show text document: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("showInformation", {
-								message,
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to show information message: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				if (!result?.success) {
+					throw new Error(`Failed to show text document: ${uri}`);
+				}
 
-					if (!result?.success) {
-						throw new Error(
-							`Failed to show information message: ${message}`,
-						);
-					}
+				return;
+			},
 
-					return;
-				},
+		showInformationMessage: (message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] showInformationMessage: ${message}`,
+				);
 
-			showWarningMessage: (message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] showWarningMessage: ${message}`,
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest(
+						"showInformation",
+
+						{
+							message,
+						},
 					);
-
-					let result;
-					try {
-						result = await mountainClient.sendRequest("showWarning", {
-								message,
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to show warning message: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					if (!result?.success) {
-						throw new Error(
-							`Failed to show warning message: ${message}`,
-						);
-					}
-
-					return;
-				},
-
-			showErrorMessage: (message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] showErrorMessage: ${message}`,
+				} catch (error) {
+					throw new Error(
+						`Failed to show information message: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("showError", {
-								message,
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to show error message: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					if (!result?.success) {
-						throw new Error(
-							`Failed to show error message: ${message}`,
-						);
-					}
-
-					return;
-				},
-
-			createStatusBarItem: (options) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] createStatusBarItem: ${options.id}`,
+				if (!result?.success) {
+					throw new Error(
+						`Failed to show information message: ${message}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("createStatusBarItem", {
-								id: options.id,
-								text: options.text,
-								tooltip: options.tooltip ?? "",
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to create status bar item: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				return;
+			},
 
-					if (!result?.itemId) {
-						throw new Error(
-							`Failed to create status bar item: ${options.id}`,
-						);
-					}
+		showWarningMessage: (message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] showWarningMessage: ${message}`,
+				);
 
-					return result.itemId;
-				},
+				let result;
 
-			setStatusBarText: (itemId, text) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] setStatusBarText: ${itemId} = ${text}`,
+				try {
+					result = await mountainClient.sendRequest("showWarning", {
+						message,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to show warning message: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					try {
-						await mountainClient.sendRequest("setStatusBarText", {
-								itemId,
-								text,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to set status bar text: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					return;
-				},
-
-			createWebviewPanel: (options) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] createWebviewPanel: ${options.viewType}`,
+				if (!result?.success) {
+					throw new Error(
+						`Failed to show warning message: ${message}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("createWebviewPanel", {
-								viewType: options.viewType,
-								title: options.title,
-								iconPath: options.iconPath ?? "",
-								viewColumn: options.viewColumn
-									? options.viewColumn - 2
-									: undefined,
-								preserveFocus: options.preserveFocus ?? false,
-								enableFindWidget:
-									options.enableFindWidget ?? true,
-								retainContextWhenHidden:
-									options.retainContextWhenHidden ?? false,
-								localResourceRoots:
-									options.localResourceRoots ?? [],
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to create webview panel: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				return;
+			},
 
-					if (result?.handle === undefined) {
-						throw new Error(
-							`Failed to create webview panel: ${options.viewType}`,
-						);
-					}
+		showErrorMessage: (message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] showErrorMessage: ${message}`,
+				);
 
-					return result.handle;
-				},
+				let result;
 
-			setWebviewHtml: (handle, html) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] setWebviewHtml: handle=${handle}`,
+				try {
+					result = await mountainClient.sendRequest("showError", {
+						message,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to show error message: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					try {
-						await mountainClient.sendRequest("setWebviewHtml", {
-								handle,
-								html,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to set webview HTML: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				if (!result?.success) {
+					throw new Error(`Failed to show error message: ${message}`);
+				}
 
-					return;
-				},
+				return;
+			},
 
-			postWebviewMessage: (handle, message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] postWebviewMessage: handle=${handle}`,
+		createStatusBarItem: (options) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] createStatusBarItem: ${options.id}`,
+				);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest(
+						"createStatusBarItem",
+
+						{
+							id: options.id,
+							text: options.text,
+							tooltip: options.tooltip ?? "",
+						},
 					);
-
-					const isString = typeof message === "string";
-
-					try {
-						await mountainClient.sendNotification(
-								"onDidReceiveMessage",
-
-								{
-									handle,
-									stringMessage: isString
-										? message
-										: undefined,
-									bytesMessage: isString
-										? undefined
-										: message,
-								},
-							);
-					} catch (error) {
-						throw new Error(
-							`Failed to post webview message: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					return;
-				},
-
-			// ==================== Workspace Operations ====================
-
-			findFiles: (pattern, include) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] findFiles: ${pattern}`,
+				} catch (error) {
+					throw new Error(
+						`Failed to create status bar item: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("findFiles", {
-								pattern,
-								include: include ?? true,
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to find files: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					return (result?.uris as string[]) ?? [];
-				},
-
-			findTextInFiles: (pattern, include, exclude) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] findTextInFiles: ${pattern}`,
+				if (!result?.itemId) {
+					throw new Error(
+						`Failed to create status bar item: ${options.id}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("findTextInFiles", {
-								pattern,
-								include: include ?? [],
-								exclude: exclude ?? [],
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to find text in files: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				return result.itemId;
+			},
 
-					return (result?.matches as any[]) ?? [];
-				},
+		setStatusBarText: (itemId, text) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] setStatusBarText: ${itemId} = ${text}`,
+				);
 
-			openDocument: (uri, viewColumn) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] openDocument: ${uri}`,
+				try {
+					await mountainClient.sendRequest("setStatusBarText", {
+						itemId,
+						text,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to set status bar text: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("openDocument", {
-								uri: { value: uri },
-								viewColumn: viewColumn
-									? viewColumn - 2
-									: undefined,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to open document: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				return;
+			},
 
-					if (!result?.success) {
-						throw new Error(`Failed to open document: ${uri}`);
-					}
+		createWebviewPanel: (options) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] createWebviewPanel: ${options.viewType}`,
+				);
 
-					return;
-				},
+				let result;
 
-			saveAll: (includeUntitled = false) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] saveAll: includeUntitled=${includeUntitled}`,
+				try {
+					result = await mountainClient.sendRequest(
+						"createWebviewPanel",
+
+						{
+							viewType: options.viewType,
+							title: options.title,
+							iconPath: options.iconPath ?? "",
+							viewColumn: options.viewColumn
+								? options.viewColumn - 2
+								: undefined,
+							preserveFocus: options.preserveFocus ?? false,
+							enableFindWidget: options.enableFindWidget ?? true,
+							retainContextWhenHidden:
+								options.retainContextWhenHidden ?? false,
+							localResourceRoots:
+								options.localResourceRoots ?? [],
+						},
 					);
-
-					let result;
-					try {
-						result = await mountainClient.sendRequest("saveAll", {
-								includeUntitled,
-						});
-					} catch (error) {
-						throw new Error(
-							`Failed to save all: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					if (!result?.success) {
-						throw new Error("Failed to save all documents");
-					}
-
-					return;
-				},
-
-			applyEdit: (uri, edits) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] applyEdit: ${uri}`,
+				} catch (error) {
+					throw new Error(
+						`Failed to create webview panel: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					// Defensive: an extension that builds edits with
-					// `new TextEdit(range, text)` ALWAYS produces well-
-					// formed positions, but quick-fix code-action
-					// providers sometimes serialise edits in odd shapes
-					// after revival, leaving `range.start === undefined`.
-					// Filter those out + log so we don't `.line` on
-					// undefined and crash the entire applyEdit batch.
-					const SafeEdits: Array<{
+				if (result?.handle === undefined) {
+					throw new Error(
+						`Failed to create webview panel: ${options.viewType}`,
+					);
+				}
+
+				return result.handle;
+			},
+
+		setWebviewHtml: (handle, html) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] setWebviewHtml: handle=${handle}`,
+				);
+
+				try {
+					await mountainClient.sendRequest("setWebviewHtml", {
+						handle,
+						html,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to set webview HTML: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				return;
+			},
+
+		postWebviewMessage: (handle, message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] postWebviewMessage: handle=${handle}`,
+				);
+
+				const isString = typeof message === "string";
+
+				try {
+					await mountainClient.sendNotification(
+						"onDidReceiveMessage",
+
+						{
+							handle,
+							stringMessage: isString ? message : undefined,
+							bytesMessage: isString ? undefined : message,
+						},
+					);
+				} catch (error) {
+					throw new Error(
+						`Failed to post webview message: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				return;
+			},
+
+		// ==================== Workspace Operations ====================
+
+		findFiles: (pattern, include) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] findFiles: ${pattern}`,
+				);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest("findFiles", {
+						pattern,
+						include: include ?? true,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to find files: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				return (result?.uris as string[]) ?? [];
+			},
+
+		findTextInFiles: (pattern, include, exclude) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] findTextInFiles: ${pattern}`,
+				);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest(
+						"findTextInFiles",
+
+						{
+							pattern,
+							include: include ?? [],
+							exclude: exclude ?? [],
+						},
+					);
+				} catch (error) {
+					throw new Error(
+						`Failed to find text in files: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				return (result?.matches as any[]) ?? [];
+			},
+
+		openDocument: (uri, viewColumn) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] openDocument: ${uri}`);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest("openDocument", {
+						uri: { value: uri },
+						viewColumn: viewColumn ? viewColumn - 2 : undefined,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to open document: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				if (!result?.success) {
+					throw new Error(`Failed to open document: ${uri}`);
+				}
+
+				return;
+			},
+
+		saveAll: (includeUntitled = false) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] saveAll: includeUntitled=${includeUntitled}`,
+				);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest("saveAll", {
+						includeUntitled,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to save all: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				if (!result?.success) {
+					throw new Error("Failed to save all documents");
+				}
+
+				return;
+			},
+
+		applyEdit: (uri, edits) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] applyEdit: ${uri}`);
+
+				// Defensive: an extension that builds edits with
+				// `new TextEdit(range, text)` ALWAYS produces well-
+				// formed positions, but quick-fix code-action
+				// providers sometimes serialise edits in odd shapes
+				// after revival, leaving `range.start === undefined`.
+				// Filter those out + log so we don't `.line` on
+				// undefined and crash the entire applyEdit batch.
+				const SafeEdits: Array<{
+					range: {
+						start: { line: number; character: number };
+
+						end: { line: number; character: number };
+					};
+
+					newText: string;
+				}> = [];
+
+				for (const edit of edits) {
+					const Start = edit?.range?.start;
+
+					const End = edit?.range?.end;
+
+					if (
+						!Start ||
+						!End ||
+						typeof Start.line !== "number" ||
+						typeof End.line !== "number"
+					) {
+						continue;
+					}
+
+					SafeEdits.push({
 						range: {
-							start: { line: number; character: number };
-
-							end: { line: number; character: number };
-						};
-
-						newText: string;
-					}> = [];
-
-					for (const edit of edits) {
-						const Start = edit?.range?.start;
-
-						const End = edit?.range?.end;
-
-						if (
-							!Start ||
-							!End ||
-							typeof Start.line !== "number" ||
-							typeof End.line !== "number"
-						) {
-							continue;
-						}
-
-						SafeEdits.push({
-							range: {
-								// `+ 1` converts vscode.Range (0-based)
-								// to the workbench's `IRange` (1-based).
-								// Without this, every `workspace.applyEdit`
-								// from an extension lands one row too high
-								// and one column too far left - rename
-								// refactors, quick fixes, snippet inserts
-								// all shred the file silently.
-								start: {
-									line: Start.line + 1,
-									character: (Start.character ?? 0) + 1,
-								},
-								end: {
-									line: End.line + 1,
-									character: (End.character ?? 0) + 1,
-								},
+							// `+ 1` converts vscode.Range (0-based)
+							// to the workbench's `IRange` (1-based).
+							// Without this, every `workspace.applyEdit`
+							// from an extension lands one row too high
+							// and one column too far left - rename
+							// refactors, quick fixes, snippet inserts
+							// all shred the file silently.
+							start: {
+								line: Start.line + 1,
+								character: (Start.character ?? 0) + 1,
 							},
-							newText:
-								typeof edit.newText === "string"
-									? edit.newText
-									: "",
-						});
-					}
+							end: {
+								line: End.line + 1,
+								character: (End.character ?? 0) + 1,
+							},
+						},
+						newText:
+							typeof edit.newText === "string"
+								? edit.newText
+								: "",
+					});
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("applyEdit", {
-								uri: { value: uri },
-								edits: SafeEdits,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to apply edit: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				let result;
 
-					if (!result?.success) {
-						throw new Error(`Failed to apply edit to: ${uri}`);
-					}
-
-					return;
-				},
-
-			// ==================== Command Operations ====================
-
-			registerCommand: (commandId, extensionId, title) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] registerCommand: ${commandId}`,
+				try {
+					result = await mountainClient.sendRequest("applyEdit", {
+						uri: { value: uri },
+						edits: SafeEdits,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to apply edit: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					try {
-						await mountainClient.sendNotification("registerCommand", {
-								commandId,
-								extensionId,
-								title,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to register command: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				if (!result?.success) {
+					throw new Error(`Failed to apply edit to: ${uri}`);
+				}
 
-					return;
-				},
+				return;
+			},
 
-			executeCommand: (commandId, ...args) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] executeCommand: ${commandId}`,
+		// ==================== Command Operations ====================
+
+		registerCommand: (commandId, extensionId, title) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] registerCommand: ${commandId}`,
+				);
+
+				try {
+					await mountainClient.sendNotification("registerCommand", {
+						commandId,
+						extensionId,
+						title,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to register command: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("executeCommand", {
-								commandId,
-								arguments: args.map((arg) => {
-									if (typeof arg === "string") {
-										return { stringValue: arg };
-									}
+				return;
+			},
 
-									if (typeof arg === "number") {
-										return { intValue: arg };
-									}
+		executeCommand: (commandId, ...args) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] executeCommand: ${commandId}`,
+				);
 
-									if (typeof arg === "boolean") {
-										return { boolValue: arg };
-									}
+				let result;
 
-									if (arg instanceof Uint8Array) {
-										return { bytesValue: arg };
-									}
+				try {
+					result = await mountainClient.sendRequest(
+						"executeCommand",
 
-									return { stringValue: String(arg) };
-								}),
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to execute command: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+						{
+							commandId,
+							arguments: args.map((arg) => {
+								if (typeof arg === "string") {
+									return { stringValue: arg };
+								}
 
-					// Check if response contains an error
-					if (result?.error) {
-						throw new Error(
-							`Command execution failed: ${result.error.Message}`,
-						);
-					}
+								if (typeof arg === "number") {
+									return { intValue: arg };
+								}
 
-					// Return the result value if present
-					return result?.value;
-				},
+								if (typeof arg === "boolean") {
+									return { boolValue: arg };
+								}
 
-			unregisterCommand: (commandId) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] unregisterCommand: ${commandId}`,
+								if (arg instanceof Uint8Array) {
+									return { bytesValue: arg };
+								}
+
+								return { stringValue: String(arg) };
+							}),
+						},
 					);
-
-					try {
-						await mountainClient.sendNotification(
-								"unregisterCommand",
-
-								{
-									commandId,
-								},
-							);
-					} catch (error) {
-						throw new Error(
-							`Failed to unregister command: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					return;
-				},
-
-			// ==================== Secret Storage ====================
-
-			getSecret: (key) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] getSecret: ${key}`,
+				} catch (error) {
+					throw new Error(
+						`Failed to execute command: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("getSecret", { key });
-					} catch (error) {
-						throw new Error(
-							`Failed to get secret: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					return result?.value;
-				},
-
-			storeSecret: (key, value) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] storeSecret: ${key}`,
+				// Check if response contains an error
+				if (result?.error) {
+					throw new Error(
+						`Command execution failed: ${result.error.Message}`,
 					);
+				}
 
-					try {
-						await mountainClient.sendNotification("storeSecret", {
-								key,
-								value,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to store secret: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				// Return the result value if present
+				return result?.value;
+			},
 
-					return;
-				},
+		unregisterCommand: (commandId) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClient] unregisterCommand: ${commandId}`,
+				);
 
-			deleteSecret: (key) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] deleteSecret: ${key}`,
+				try {
+					await mountainClient.sendNotification(
+						"unregisterCommand",
+
+						{
+							commandId,
+						},
 					);
-
-					try {
-						await mountainClient.sendNotification("deleteSecret", {
-								key,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to delete secret: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
-
-					return;
-				},
-
-			// ==================== File System Operations ====================
-
-			readFile: (uri) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] readFile: ${uri}`,
+				} catch (error) {
+					throw new Error(
+						`Failed to unregister command: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("readFile", {
-								uri: { value: uri },
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to read file: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				return;
+			},
 
-					if (!result?.content) {
-						throw new Error(`Failed to read file: ${uri}`);
-					}
+		// ==================== Secret Storage ====================
 
-					return result.content as Uint8Array;
-				},
+		getSecret: (key) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] getSecret: ${key}`);
 
-			writeFile: (uri, content, encoding = "utf8") =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClient] writeFile: ${uri}`,
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest("getSecret", {
+						key,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to get secret: ${error instanceof Error ? error.message : String(error)}`,
 					);
+				}
 
-					try {
-						await mountainClient.sendNotification("writeFile", {
-								uri: { value: uri },
-								content,
-								encoding,
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to write file: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				return result?.value;
+			},
 
-					return;
-				},
+		storeSecret: (key, value) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] storeSecret: ${key}`);
 
-			stat: (uri) =>
-				async function() {
-					await logger.debug(`[MountainGRPCClient] stat: ${uri}`);
+				try {
+					await mountainClient.sendNotification("storeSecret", {
+						key,
+						value,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to store secret: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("stat", {
-								uri: { value: uri },
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to stat file: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+				return;
+			},
 
-					if (!result) {
-						throw new Error(`Failed to stat file: ${uri}`);
-					}
+		deleteSecret: (key) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] deleteSecret: ${key}`);
 
-					return result;
-				},
+				try {
+					await mountainClient.sendNotification("deleteSecret", {
+						key,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to delete secret: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
 
-			readdir: (uri) =>
-				async function() {
-					await logger.debug(`[MountainGRPCClient] readdir: ${uri}`);
+				return;
+			},
 
-					let result;
-					try {
-						result = await mountainClient.sendRequest("readdir", {
-								uri: { value: uri },
-							});
-					} catch (error) {
-						throw new Error(
-							`Failed to read directory: ${error instanceof Error ? error.message : String(error)}`,
-						);
-					}
+		// ==================== File System Operations ====================
 
-					return (result?.entries as string[]) ?? [];
-				},
-		};
+		readFile: (uri) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] readFile: ${uri}`);
 
-		return service;
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest("readFile", {
+						uri: { value: uri },
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to read file: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				if (!result?.content) {
+					throw new Error(`Failed to read file: ${uri}`);
+				}
+
+				return result.content as Uint8Array;
+			},
+
+		writeFile: (uri, content, encoding = "utf8") =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] writeFile: ${uri}`);
+
+				try {
+					await mountainClient.sendNotification("writeFile", {
+						uri: { value: uri },
+						content,
+						encoding,
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to write file: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				return;
+			},
+
+		stat: (uri) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] stat: ${uri}`);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest("stat", {
+						uri: { value: uri },
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to stat file: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				if (!result) {
+					throw new Error(`Failed to stat file: ${uri}`);
+				}
+
+				return result;
+			},
+
+		readdir: (uri) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClient] readdir: ${uri}`);
+
+				let result;
+
+				try {
+					result = await mountainClient.sendRequest("readdir", {
+						uri: { value: uri },
+					});
+				} catch (error) {
+					throw new Error(
+						`Failed to read directory: ${error instanceof Error ? error.message : String(error)}`,
+					);
+				}
+
+				return (result?.entries as string[]) ?? [];
+			},
+	};
+
+	return service;
 };
 
 /**
  * Mock implementation for testing
  * Provides in-memory implementations of all operations
  */
-const MountainGRPCClientMock = async function() {
-		const logger = await Logger.Logger;
+const MountainGRPCClientMock = async function () {
+	const logger = await Logger.Logger;
 
-		// In-memory storage for mock data
-		const mockSecrets = new Map<string, string>();
+	// In-memory storage for mock data
+	const mockSecrets = new Map<string, string>();
 
-		const mockStatusBarItems = new Map<string, string>();
+	const mockStatusBarItems = new Map<string, string>();
 
-		const mockWebviewPanels = new Map<number, { html: string }>();
+	const mockWebviewPanels = new Map<number, { html: string }>();
 
-		let mockWebviewHandleCounter = 0;
+	let mockWebviewHandleCounter = 0;
 
-		const service: MountainGRPCClientService = {
-			_serviceBrand: undefined,
+	const service: MountainGRPCClientService = {
+		_serviceBrand: undefined,
 
-			// Window Operations
-			showTextDocument: (uri) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] showTextDocument: ${uri}`,
-					);
+		// Window Operations
+		showTextDocument: (uri) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] showTextDocument: ${uri}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			showInformationMessage: (message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] showInformationMessage: ${message}`,
-					);
+		showInformationMessage: (message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] showInformationMessage: ${message}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			showWarningMessage: (message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] showWarningMessage: ${message}`,
-					);
+		showWarningMessage: (message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] showWarningMessage: ${message}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			showErrorMessage: (message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] showErrorMessage: ${message}`,
-					);
+		showErrorMessage: (message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] showErrorMessage: ${message}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			createStatusBarItem: (options) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] createStatusBarItem: ${options.id}`,
-					);
+		createStatusBarItem: (options) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] createStatusBarItem: ${options.id}`,
+				);
 
-					const itemId = `status-${options.id}`;
+				const itemId = `status-${options.id}`;
 
-					mockStatusBarItems.set(itemId, options.text);
+				mockStatusBarItems.set(itemId, options.text);
 
-					return itemId;
-				},
+				return itemId;
+			},
 
-			setStatusBarText: (itemId, text) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] setStatusBarText: ${itemId}`,
-					);
+		setStatusBarText: (itemId, text) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] setStatusBarText: ${itemId}`,
+				);
 
-					mockStatusBarItems.set(itemId, text);
+				mockStatusBarItems.set(itemId, text);
 
-					return;
-				},
+				return;
+			},
 
-			createWebviewPanel: (options) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] createWebviewPanel: ${options.viewType}`,
-					);
+		createWebviewPanel: (options) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] createWebviewPanel: ${options.viewType}`,
+				);
 
-					const handle = mockWebviewHandleCounter++;
+				const handle = mockWebviewHandleCounter++;
 
-					mockWebviewPanels.set(handle, { html: options.html ?? "" });
+				mockWebviewPanels.set(handle, { html: options.html ?? "" });
 
-					return handle;
-				},
+				return handle;
+			},
 
-			setWebviewHtml: (handle, html) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] setWebviewHtml: ${handle}`,
-					);
+		setWebviewHtml: (handle, html) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] setWebviewHtml: ${handle}`,
+				);
 
-					const panel = mockWebviewPanels.get(handle);
+				const panel = mockWebviewPanels.get(handle);
 
-					if (panel) {
-						panel.html = html;
-					}
+				if (panel) {
+					panel.html = html;
+				}
 
-					return;
-				},
+				return;
+			},
 
-			postWebviewMessage: (handle, message) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] postWebviewMessage: ${handle}`,
-					);
+		postWebviewMessage: (handle, message) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] postWebviewMessage: ${handle}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			// Workspace Operations
-			findFiles: (pattern) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] findFiles: ${pattern}`,
-					);
+		// Workspace Operations
+		findFiles: (pattern) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] findFiles: ${pattern}`,
+				);
 
-					return []; // Return empty array for mock
-				},
+				return []; // Return empty array for mock
+			},
 
-			findTextInFiles: (pattern) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] findTextInFiles: ${pattern}`,
-					);
+		findTextInFiles: (pattern) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] findTextInFiles: ${pattern}`,
+				);
 
-					return []; // Return empty array for mock
-				},
+				return []; // Return empty array for mock
+			},
 
-			openDocument: (uri) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] openDocument: ${uri}`,
-					);
+		openDocument: (uri) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] openDocument: ${uri}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			saveAll: () =>
-				async function() {
-					await logger.debug("[MountainGRPCClientMock] saveAll");
+		saveAll: () =>
+			async function () {
+				await logger.debug("[MountainGRPCClientMock] saveAll");
 
-					return;
-				},
+				return;
+			},
 
-			applyEdit: (uri) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] applyEdit: ${uri}`,
-					);
+		applyEdit: (uri) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] applyEdit: ${uri}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			// Command Operations
-			registerCommand: (commandId) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] registerCommand: ${commandId}`,
-					);
+		// Command Operations
+		registerCommand: (commandId) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] registerCommand: ${commandId}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			executeCommand: (commandId) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] executeCommand: ${commandId}`,
-					);
+		executeCommand: (commandId) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] executeCommand: ${commandId}`,
+				);
 
-					return undefined;
-				},
+				return undefined;
+			},
 
-			unregisterCommand: (commandId) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] unregisterCommand: ${commandId}`,
-					);
+		unregisterCommand: (commandId) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] unregisterCommand: ${commandId}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			// Secret Storage
-			getSecret: (key) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] getSecret: ${key}`,
-					);
+		// Secret Storage
+		getSecret: (key) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] getSecret: ${key}`,
+				);
 
-					return mockSecrets.get(key);
-				},
+				return mockSecrets.get(key);
+			},
 
-			storeSecret: (key, value) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] storeSecret: ${key}`,
-					);
+		storeSecret: (key, value) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] storeSecret: ${key}`,
+				);
 
-					mockSecrets.set(key, value);
+				mockSecrets.set(key, value);
 
-					return;
-				},
+				return;
+			},
 
-			deleteSecret: (key) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] deleteSecret: ${key}`,
-					);
+		deleteSecret: (key) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] deleteSecret: ${key}`,
+				);
 
-					mockSecrets.delete(key);
+				mockSecrets.delete(key);
 
-					return;
-				},
+				return;
+			},
 
-			// File System Operations
-			readFile: (uri) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] readFile: ${uri}`,
-					);
+		// File System Operations
+		readFile: (uri) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClientMock] readFile: ${uri}`);
 
-					return new Uint8Array(0);
-				},
+				return new Uint8Array(0);
+			},
 
-			writeFile: (uri, content) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] writeFile: ${uri}`,
-					);
+		writeFile: (uri, content) =>
+			async function () {
+				await logger.debug(
+					`[MountainGRPCClientMock] writeFile: ${uri}`,
+				);
 
-					return;
-				},
+				return;
+			},
 
-			stat: (uri) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] stat: ${uri}`,
-					);
+		stat: (uri) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClientMock] stat: ${uri}`);
 
-					return {
-						isFile: true,
-						isDirectory: false,
-						size: 0,
-						mtime: Date.now(),
-					};
-				},
+				return {
+					isFile: true,
 
-			readdir: (uri) =>
-				async function() {
-					await logger.debug(
-						`[MountainGRPCClientMock] readdir: ${uri}`,
-					);
+					isDirectory: false,
 
-					return [];
-				},
-		};
+					size: 0,
 
-		return service;
+					mtime: Date.now(),
+				};
+			},
+
+		readdir: (uri) =>
+			async function () {
+				await logger.debug(`[MountainGRPCClientMock] readdir: ${uri}`);
+
+				return [];
+			},
+	};
+
+	return service;
 };
 
 /**

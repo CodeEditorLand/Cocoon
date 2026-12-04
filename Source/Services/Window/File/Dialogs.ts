@@ -12,7 +12,6 @@
 import type * as VSCode from "vscode";
 
 import { ToDTO as OpenDialogOptionToDTO } from "../../../TypeConverter/Dialog/Open/Dialog/Option.js";
-
 import { ToDTO as SaveDialogOptionToDTO } from "../../../TypeConverter/Dialog/Save/Dialog/Option.js";
 
 /**
@@ -35,8 +34,7 @@ export const ShowOpenDialog = (
 
 	Options?: VSCode.OpenDialogOptions,
 ): Promise<VSCode.Uri[] | undefined> =>
-	async function() {
-
+	async function () {
 		await Logger.Debug(`[WindowService] Showing open dialog`);
 
 		// Serialize options using TypeConverter
@@ -91,8 +89,7 @@ export const ShowSaveDialog = (
 
 	Options?: VSCode.SaveDialogOptions,
 ): Promise<VSCode.Uri | undefined> =>
-	async function() {
-
+	async function () {
 		await Logger.Debug(`[WindowService] Showing save dialog`);
 
 		// Serialize options using TypeConverter
@@ -125,11 +122,10 @@ export const ShowSaveDialog = (
 		}
 
 		return Result
-			? await(async () => {
+			? await (async () => {
 					const { Uri } = await import("vscode");
 
 					return Uri.parse(Result.toString());
 				})()
-
 			: undefined;
 	};

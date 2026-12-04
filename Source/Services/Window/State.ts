@@ -7,12 +7,9 @@
 import type { WindowStateConfig } from "./Types.js";
 
 export interface WindowStateService {
-
 	readonly getState: Promise<WindowStateConfig>;
 
-	readonly setState: (
-		state: WindowStateConfig,
-	) => Promise<WindowStateConfig>;
+	readonly setState: (state: WindowStateConfig) => Promise<WindowStateConfig>;
 
 	readonly onStateChange: Promise<void>;
 }
@@ -22,24 +19,23 @@ export const WindowStateService = Symbol<WindowStateService>(
 );
 
 function makeWindowStateService(): WindowStateService {
-
 	let _state: WindowStateConfig = { focused: true, active: true };
 
 	return WindowStateService.of({
-		getState: Effect.suspend(() => ))))))))))))return (_state)),
+		get getState() {
+			return Promise.resolve(_state);
+		},
 
-		setState: (newState: WindowStateConfig) =>
-			{
-				_state = newState;
+		setState: (newState: WindowStateConfig) => {
+			_state = newState;
 
-				return newState;
-			},
+			return newState;
+		},
 
 		onStateChange: undefined,
 	});
 }
 
-export const WindowStateLive = return (makeWindowStateService());
+export const WindowStateLive = makeWindowStateService();
 
-export const WindowStateLayer = makeWindowStateService(),
-);
+export const WindowStateLayer = makeWindowStateService();

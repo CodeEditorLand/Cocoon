@@ -37,10 +37,8 @@ import type * as VSCode from "vscode";
 
 // Import current Cocoon interfaces
 import { IMountainClientService } from "../Interfaces/I/Mountain/Client/Service.js";
-
 // Import type converters
 import { Command as CommandConverter } from "../TypeConverter/Command.js";
-
 import { CocoonDevLog } from "./Dev/Log.js";
 
 /**
@@ -49,7 +47,6 @@ import { CocoonDevLog } from "./Dev/Log.js";
  * its callback, argument transformations, and associated extension metadata.
  */
 export interface InternalCommandMetadata {
-
 	readonly Id: string;
 
 	readonly Callback: (...Args: any[]) => any;
@@ -66,7 +63,6 @@ export interface InternalCommandMetadata {
  * @description Disposable interface for cleanup
  */
 export interface IDisposable {
-
 	dispose(): void;
 }
 
@@ -75,25 +71,15 @@ export interface IDisposable {
  * @description Logger interface for service logging
  */
 export interface Logger {
+	readonly Trace: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Trace: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
-
-	readonly Debug: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Debug: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Info: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Warn: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Error: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Error: (Message: string, ...Data: unknown[]) => Promise<void>;
 }
 
 /**
@@ -101,7 +87,6 @@ export interface Logger {
  * @description Window interface for accessing active text editor
  */
 export interface Window {
-
 	readonly activeTextEditor: VSCode.TextEditor | undefined;
 }
 
@@ -114,7 +99,6 @@ export interface Window {
  * Specification: Dependency/Editor/extHostCommands.ts (ExtHostCommandsShape)
  */
 export interface Command {
-
 	readonly RegisterCommand: (
 		Id: string,
 
@@ -141,9 +125,7 @@ export interface Command {
 		...Arguments: any[]
 	) => Promise<T | undefined>;
 
-	readonly GetCommands: (
-		FilterInternal?: boolean,
-	) => Promise<string[]>;
+	readonly GetCommands: (FilterInternal?: boolean) => Promise<string[]>;
 }
 
 /**
@@ -161,11 +143,10 @@ export interface Command {
  * - SECURITY: Implement command permission checks before execution (HIGH)
  * - MOUNTAIN-INTEGRATION: Complete gRPC method implementations for all operations (HIGH)
  */
-export class CommandService extends /* Effect.Service */(
-	"Service/Command",
-
+export class CommandService
+	extends /* Effect.Service */ ("Service/Command",
 	{
-		effect: async function() {
+		effect: async function () {
 			// Resolve service dependencies
 			const MountainClient = await IMountainClientService;
 
@@ -245,7 +226,7 @@ export class CommandService extends /* Effect.Service */(
 
 				Arguments: any[],
 			): Promise<unknown> =>
-				async function() {
+				async function () {
 					const StartTime = Date.now();
 
 					const {
@@ -259,13 +240,16 @@ export class CommandService extends /* Effect.Service */(
 						`[CommandService] Executing local command '${Id}' with ${Arguments.length} arguments`,
 					);
 
-					const Result = await (async () => {
-	try {
-		return await Promise.resolve(Callback.apply(ThisArg, Arguments));
-	} catch (_e) {
-		throw _e;
-	}
-})() - StartTime;
+					const Result =
+						(await (async () => {
+							try {
+								return await Promise.resolve(
+									Callback.apply(ThisArg, Arguments),
+								);
+							} catch (_e) {
+								throw _e;
+							}
+						})()) - StartTime;
 
 					TrackCommandExecution(Id, "local", Duration, true);
 
@@ -289,7 +273,7 @@ export class CommandService extends /* Effect.Service */(
 				Id: string,
 				...Arguments: any[]
 			): Promise<T | undefined> =>
-				async function() {
+				async function () {
 					const Registry = _commandRegistry;
 
 					// Check if command is registered locally
@@ -317,10 +301,11 @@ export class CommandService extends /* Effect.Service */(
 						// Command.Execute effect.
 						const result = await (async () => {
 							try {
-								return await MountainClient.sendRequest("Command.Execute", [
-									Id,
-									...Arguments,
-								]);
+								return await MountainClient.sendRequest(
+									"Command.Execute",
+
+									[Id, ...Arguments],
+								);
 							} catch (Cause) {
 								throw Cause instanceof Error
 									? Cause
@@ -376,7 +361,7 @@ export class CommandService extends /* Effect.Service */(
 
 				ThisArg?: unknown,
 			): Promise<IDisposable> =>
-				async function() {
+				async function () {
 					// TODO: SECURITY: Validate command ID format before registration (MEDIUM)
 					if (!Id || typeof Id !== "string") {
 						await Logger.Error(
@@ -447,7 +432,7 @@ export class CommandService extends /* Effect.Service */(
 
 				ThisArg?: unknown,
 			): Promise<IDisposable> =>
-				async function() {
+				async function () {
 					// Adapt command callback to inject active text editor
 					const AdaptedCallback = (...Args: any[]): any => {
 						const ActiveEditor = Window.activeTextEditor;
@@ -483,7 +468,7 @@ export class CommandService extends /* Effect.Service */(
 			const GetCommands = (
 				FilterInternal: boolean = false,
 			): Promise<string[]> =>
-				async function() {
+				async function () {
 					const Registry = _commandRegistry;
 
 					const LocalCommandIds = Array.from(Registry.keys());
@@ -491,18 +476,18 @@ export class CommandService extends /* Effect.Service */(
 					try {
 						// Routed by Mountain via Track::SideCarRequest →
 						// Command.GetAll effect; returns the native registry ids.
-						const Response = await (async () => {
-	try {
-		return await MountainClient.sendRequest("Command.GetAll", [
-									FilterInternal,
-								]);
-	} catch (_e) {
-		throw _e;
-	}
-})()
+						const Response = (await (async () => {
+							try {
+								return await MountainClient.sendRequest(
+									"Command.GetAll",
 
+									[FilterInternal],
+								);
+							} catch (_e) {
+								throw _e;
+							}
+						})())
 							? (Response as string[])
-
 							: [];
 
 						await Logger.Info(
@@ -555,5 +540,4 @@ export class CommandService extends /* Effect.Service */(
 
 			return ServiceImplementation;
 		},
-	}
-) {}
+	}) {}

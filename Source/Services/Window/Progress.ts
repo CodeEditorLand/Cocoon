@@ -38,8 +38,7 @@ export const WithProgress = <T>(
 		Token: VSCode.CancellationToken,
 	) => Promise<T>,
 ): Promise<T> =>
-	async function() {
-
+	async function () {
 		const ProgressId = `progress-${crypto.randomUUID()}`;
 
 		await Logger.Info(
@@ -49,6 +48,7 @@ export const WithProgress = <T>(
 		// Create a minimal cancellation token (cancellation via Mountain is a future TODO)
 		const CancellationToken: VSCode.CancellationToken = {
 			isCancellationRequested: false,
+
 			onCancellationRequested: (_Listener: () => any): any => ({
 				dispose: () => {},
 			}),
@@ -83,6 +83,7 @@ export const WithProgress = <T>(
 
 		// Execute the task
 		let Result: T;
+
 		try {
 			Result = await Task(ProgressReporter, CancellationToken);
 		} catch (Error_) {

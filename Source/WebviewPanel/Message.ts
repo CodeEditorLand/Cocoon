@@ -62,7 +62,6 @@ import type { Webview as VSCodeWebview } from "vscode";
  * @description Base message structure for extension ↔ Webview communication
  */
 export interface Message {
-
 	readonly Type: string;
 
 	readonly Payload: unknown;
@@ -77,7 +76,6 @@ export interface Message {
  * @description Request message expecting a response
  */
 export interface RequestMessage extends Message {
-
 	readonly Type: "Request";
 
 	readonly RequestId: string;
@@ -94,7 +92,6 @@ export interface RequestMessage extends Message {
  * @description Response message to a previous request
  */
 export interface ResponseMessage extends Message {
-
 	readonly Type: "Response";
 
 	readonly RequestId: string;
@@ -113,7 +110,6 @@ export interface ResponseMessage extends Message {
  * @description Event message for one-way notification
  */
 export interface EventMessage extends Message {
-
 	readonly Type: "Event";
 
 	readonly Payload: {
@@ -133,16 +129,13 @@ export type WebviewMessage = RequestMessage | ResponseMessage | EventMessage;
  * @interface MessageHandler
  * @description Handler function for processing messages
  */
-export type MessageHandler = (
-	Message: WebviewMessage,
-) => Promise<void>;
+export type MessageHandler = (Message: WebviewMessage) => Promise<void>;
 
 /**
  * @interface MessageRouter
  * @description Routes messages to appropriate handlers based on type
  */
 export interface MessageRouter {
-
 	readonly Handle: (Message: WebviewMessage) => Promise<void>;
 
 	readonly RegisterHandler: (
@@ -158,11 +151,10 @@ export interface MessageRouter {
  * @class MessageService
  * @description Service for message passing and routing
  */
-export class MessageService extends /* Effect.Service */(
-	"Message/WebviewPanel",
-
+export class MessageService
+	extends /* Effect.Service */ ("Message/WebviewPanel",
 	{
-		effect: async function() {
+		effect: async function () {
 			const HandlersRef = { current: new Map<string, MessageHandler>() };
 
 			/**
@@ -171,7 +163,7 @@ export class MessageService extends /* Effect.Service */(
 			const ValidateMessage = (
 				Message: unknown,
 			): Promise<WebviewMessage> =>
-				async function() {
+				async function () {
 					// Defensive: Check if message is an object
 					if (
 						typeof Message !== "object" ||
@@ -226,12 +218,13 @@ export class MessageService extends /* Effect.Service */(
 					} else if (Msg.Type === "Event") {
 						const EventPayload = Msg.Payload as Record<
 							string,
-
 							unknown
 						>;
 
 						if (typeof EventPayload.EventName !== "string") {
-							throw new Error("Event message has invalid payload");
+							throw new Error(
+								"Event message has invalid payload",
+							);
 						}
 					} else {
 						throw new Error(`Unknown message type: ${Msg.Type}`);
@@ -278,7 +271,7 @@ export class MessageService extends /* Effect.Service */(
 
 				Handler: MessageHandler,
 			): Promise<void> =>
-				async function() {
+				async function () {
 					(
 						HandlersRef as { current: Map<string, MessageHandler> }
 					).current.set(Type, Handler);
@@ -287,10 +280,8 @@ export class MessageService extends /* Effect.Service */(
 			/**
 			 * Unregister a handler for a specific message type
 			 */
-			const UnregisterHandler = (
-				Type: string,
-			): Promise<void> =>
-				async function() {
+			const UnregisterHandler = (Type: string): Promise<void> =>
+				async function () {
 					(
 						HandlersRef as { current: Map<string, MessageHandler> }
 					).current.delete(Type);
@@ -299,10 +290,8 @@ export class MessageService extends /* Effect.Service */(
 			/**
 			 * Route a message to its handler
 			 */
-			const RouteMessage = (
-				Message: WebviewMessage,
-			): Promise<void> =>
-				async function() {
+			const RouteMessage = (Message: WebviewMessage): Promise<void> =>
+				async function () {
 					const Handlers = (
 						HandlersRef as { current: Map<string, MessageHandler> }
 					).current;
@@ -322,7 +311,7 @@ export class MessageService extends /* Effect.Service */(
 			 * Handle an incoming message with validation
 			 */
 			const Handle = (Message: unknown): Promise<void> =>
-				async function() {
+				async function () {
 					const ValidatedMessage = await ValidateMessage(Message);
 
 					await RouteMessage(ValidatedMessage);
@@ -340,5 +329,4 @@ export class MessageService extends /* Effect.Service */(
 				Handle,
 			};
 		},
-	}
-) {}
+	}) {}

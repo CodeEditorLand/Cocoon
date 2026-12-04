@@ -9,7 +9,6 @@ import {
 	MAX_BATCH_SIZE,
 	MAX_MESSAGE_SIZE,
 } from "./Constants.js";
-
 import {
 	CompressionHint,
 	type IBatchMessage,
@@ -39,7 +38,6 @@ export const PAYLOAD_LENGTH_CEILING_BYTES = MAX_MESSAGE_SIZE;
  *     (ProtocolMessageType: "request" | "response" | "notification")
  */
 export const KNOWN_MESSAGE_TYPES = [
-
 	"request",
 
 	"response",
@@ -58,7 +56,6 @@ export type KnownMessageType = (typeof KNOWN_MESSAGE_TYPES)[number];
 const _WarnedOnce = new Set<string>();
 
 const _WarnValidationOnce = (Key: string, Message: string): void => {
-
 	if (_WarnedOnce.has(Key)) return;
 
 	_WarnedOnce.add(Key);
@@ -73,18 +70,18 @@ const _WarnValidationOnce = (Key: string, Message: string): void => {
  * A non-Uint8Array payload is rejected here as well.
  */
 export const ValidatePayloadLength = (Data: Uint8Array): boolean => {
-
 	if (!(Data instanceof Uint8Array)) {
+		_WarnValidationOnce(
+			"payload-kind",
 
-		_WarnValidationOnce("payload-kind", "[Cocoon/Validation] payload is not a Uint8Array; rejecting");
+			"[Cocoon/Validation] payload is not a Uint8Array; rejecting",
+		);
 
 		return false;
 	}
 
 	if (Data.length > PAYLOAD_LENGTH_CEILING_BYTES) {
-
 		_WarnValidationOnce(
-
 			"payload-length",
 
 			`[Cocoon/Validation] payload length ${Data.length} exceeds ceiling ${PAYLOAD_LENGTH_CEILING_BYTES}; rejecting`,
@@ -101,18 +98,18 @@ export const ValidatePayloadLength = (Data: Uint8Array): boolean => {
  * Keeps the existing non-empty-string rule and adds the enum membership test.
  */
 export const ValidateMessageType = (MessageType: string): boolean => {
-
 	if (typeof MessageType !== "string" || MessageType.length === 0) {
+		_WarnValidationOnce(
+			"message-type-empty",
 
-		_WarnValidationOnce("message-type-empty", "[Cocoon/Validation] empty message type; rejecting");
+			"[Cocoon/Validation] empty message type; rejecting",
+		);
 
 		return false;
 	}
 
 	if (!(KNOWN_MESSAGE_TYPES as readonly string[]).includes(MessageType)) {
-
 		_WarnValidationOnce(
-
 			"message-type-unknown",
 
 			`[Cocoon/Validation] unknown message type '${MessageType.slice(0, 64)}'; rejecting`,
@@ -135,7 +132,6 @@ export const ValidateMessageType = (MessageType: string): boolean => {
  * @returns True if valid, false otherwise
  */
 export const ValidateMetadata = (Metadata: MessageMetadata): boolean => {
-
 	if (!Metadata) {
 		return false;
 	}
@@ -183,7 +179,6 @@ export const ValidateMetadata = (Metadata: MessageMetadata): boolean => {
  * @returns True if valid, false otherwise
  */
 export const ValidateMessage = (Message: IMessage): boolean => {
-
 	if (!Message) {
 		return false;
 	}
@@ -222,7 +217,6 @@ export const ValidateMessage = (Message: IMessage): boolean => {
  * @returns True if valid, false otherwise
  */
 export const ValidateBatchMessage = (Batch: IBatchMessage): boolean => {
-
 	if (!Batch) {
 		return false;
 	}
@@ -283,8 +277,12 @@ export const ValidateBatchMessage = (Batch: IBatchMessage): boolean => {
 
 export default {
 	ValidateMetadata,
+
 	ValidateMessage,
+
 	ValidateBatchMessage,
+
 	ValidatePayloadLength,
+
 	ValidateMessageType,
 };

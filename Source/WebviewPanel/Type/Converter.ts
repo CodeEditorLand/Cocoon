@@ -74,7 +74,6 @@
 import type { Uri, ViewColumn } from "vscode";
 
 import { MountainDTO } from "../Serializer.js";
-
 import type {
 	PanelState as InternalPanelState,
 	PanelOptions,
@@ -87,7 +86,6 @@ import type {
  * @description Contract for Webview type conversions
  */
 export interface TypeConverter {
-
 	readonly ConvertUriToString: (Uri: Uri) => string;
 
 	readonly ConvertStringToUri: (String: string) => Uri;
@@ -137,11 +135,10 @@ export interface TypeConverter {
  * @class TypeConverterService
  * @description Service for Webview type conversions
  */
-export class TypeConverterService extends /* Effect.Service */(
-	"TypeConverter/WebviewPanel",
-
+export class TypeConverterService
+	extends /* Effect.Service */ ("TypeConverter/WebviewPanel",
 	{
-		effect: async function() {
+		effect: async function () {
 			/**
 			 * Convert VSCode Uri to string representation
 			 */
@@ -199,8 +196,7 @@ export class TypeConverterService extends /* Effect.Service */(
 					RetainContextWhenHidden: Options.RetainContextWhenHidden,
 					EnableFindWidget: Options.EnableFindWidget,
 					LocalResourceRoots: Options.LocalResourceRoots as
-						| readonly string[]
-						| undefined,
+						readonly string[] | undefined,
 					PortMapping: Options.PortMapping,
 				};
 			};
@@ -308,5 +304,4 @@ export class TypeConverterService extends /* Effect.Service */(
 				ConvertDTOToViewState,
 			};
 		},
-	}
-) {}
+	}) {}

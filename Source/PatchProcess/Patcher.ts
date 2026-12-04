@@ -55,9 +55,7 @@
 import ModuleNS from "node:module";
 
 import { ExitPreventedProblem } from "../../Archive/PatchProcess/ExitPreventedProblem.js";
-
 import { InitDataService } from "../Services/Init/Data.js";
-
 import { SecurityPolicy } from "./Security.js";
 
 const Module = ModuleNS as any;
@@ -69,7 +67,6 @@ const Module = ModuleNS as any;
  * Allows other security modules to interact with process controls
  */
 export interface Patcher {
-
 	/**
 	 * Original native process.exit function
 	 */
@@ -95,12 +92,10 @@ export interface Patcher {
  * Tagged error class for module loading patch problems
  */
 class ModulePatchProblem extends Data.TaggedError("ModulePatchProblem")<{
-
 	readonly Context: string;
 
 	readonly Cause?: unknown;
 }> {
-
 	public override readonly message: string;
 
 	constructor(Properties: {
@@ -118,18 +113,19 @@ class ModulePatchProblem extends Data.TaggedError("ModulePatchProblem")<{
  * Service class for process patching
  * Captures native functions before they can be patched, and maintains security configuration
  */
-export class PatcherService extends /* Effect.Service */(
-	"PatchProcess/PatcherService",
-
+export class PatcherService
+	extends /* Effect.Service */ ("PatchProcess/PatcherService",
 	{
-		effect: async function() {
+		effect: async function () {
 			const AllowExit = await Config.boolean("AllowExit").pipe(
 				Effect.catchAll((Error) =>
-					console.warn(
-						"Failed to load Patcher config, using defaults.",
+					console
+						.warn(
+							"Failed to load Patcher config, using defaults.",
 
-						{ Error },
-					).then(() => false),
+							{ Error },
+						)
+						.then(() => false),
 				),
 			);
 
@@ -149,16 +145,14 @@ export class PatcherService extends /* Effect.Service */(
 				GetSecurityPolicy: () => SecurityPolicy,
 			};
 		},
-	}
-) {}
+	}) {}
 
 // --- Individual Patch Effects ---
 
 /**
  * Set ELECTRON_RUN_AS_NODE environment variable for proper process behavior
  */
-const SetElectronRunAsNode = async function() {
-
+const SetElectronRunAsNode = async function () {
 	process.env["ELECTRON_RUN_AS_NODE"] = "1";
 
 	await console.trace("Set `ELECTRON_RUN_AS_NODE` environment variable");
@@ -167,8 +161,7 @@ const SetElectronRunAsNode = async function() {
 /**
  * Increase Error.stackTraceLimit for better debugging while preventing overflow
  */
-const SetStackTraceLimit = async function() {
-
+const SetStackTraceLimit = async function () {
 	Error.stackTraceLimit = 100;
 
 	await console.trace("Increased `Error.stackTraceLimit` to 100");
@@ -178,7 +171,7 @@ const SetStackTraceLimit = async function() {
  * Patch process.crash() to prevent unauthorized process crashes
  * Malicious extensions may call crash() to disrupt the host
  */
-const PatchProcessCrash = async function() {
+const PatchProcessCrash = async function () {
 	const Service = await PatcherService;
 
 	if (Service.NativeCrash) {
@@ -206,7 +199,7 @@ const PatchProcessCrash = async function() {
  * Patch process.exit() to enforce exit policy
  * Extensions cannot terminate the host process without authorization
  */
-const PatchProcessExit = async function() {
+const PatchProcessExit = async function () {
 	const Service = await PatcherService;
 
 	process.exit = (Code?: number): never => {
@@ -285,7 +278,7 @@ const BlockNativesModule = Effect.try({
  * environments that still set VSCODE_PIPE_LOGGING. Host-side forwarding
  * happens via MountainClient notifications, not via the deleted IPCService.
  */
-const PipeLogging = async function() {
+const PipeLogging = async function () {
 	if (process.env["VSCODE_PIPE_LOGGING"] !== "true") {
 		return await console.trace(
 			"Console log piping disabled by environment variable",
@@ -304,7 +297,7 @@ const PipeLogging = async function() {
  * channel. Cocoon used to mirror them via a local IPC channel, but that path
  * was removed with IPCService.
  */
-const HandleException = async function() {
+const HandleException = async function () {
 	if (process.env["VSCODE_HANDLES_UNCAUGHT_ERRORS"] === "true") {
 		return await console.trace(
 			"Skipping global exception handler, will be handled by RPC",
@@ -334,7 +327,7 @@ const HandleException = async function() {
 /**
  * Configure environment variables for secure execution
  */
-const SetupEnvironment = (async function() {
+const SetupEnvironment = async function () {
 	const InitData = await InitDataService;
 
 	if (InitData.environment.useHostProxy) {
@@ -342,7 +335,7 @@ const SetupEnvironment = (async function() {
 			"Host proxy enabled. Proxy environment variables inherited",
 		);
 	}
-}).pipe(
+}.pipe(
 	Effect.tap(() => console.trace("Proxy environment variables configured")),
 );
 
@@ -350,7 +343,7 @@ const SetupEnvironment = (async function() {
  * Monitor parent process for graceful termination
  * When host process dies, terminate extension host cleanly
  */
-const TerminateOnParentExit = async function() {
+const TerminateOnParentExit = async function () {
 	const ParentPidString = process.env["VSCODE_PID"];
 
 	if (!ParentPidString) {
@@ -369,7 +362,7 @@ const TerminateOnParentExit = async function() {
 
 	await console.trace(`Monitoring parent process ${ParentPid} for exit`);
 
-	const MonitoringLoop = (async function() {
+	const MonitoringLoop = (async function () {
 		while (true) {
 			try {
 				process.kill(ParentPid, 0);
@@ -392,7 +385,7 @@ const TerminateOnParentExit = async function() {
  * Apply memory limit enforcement
  * TODO: Integrate with Mountain for dynamic memory quota
  */
-const EnforceMemoryLimit = async function() {
+const EnforceMemoryLimit = async function () {
 	const Service = await PatcherService;
 
 	const Policy = Service.GetSecurityPolicy();
@@ -402,9 +395,7 @@ const EnforceMemoryLimit = async function() {
 
 		// TODO: Implement actual memory limit enforcement via v8.setFlagsFromString
 		// Current JS heap size monitoring is limited, need native integration
-		await console.debug(
-			`Memory limit configured: ${Policy.MaxMemoryMB}MB`,
-		);
+		await console.debug(`Memory limit configured: ${Policy.MaxMemoryMB}MB`);
 	} else {
 		await console.trace("No memory limit configured");
 	}
@@ -417,22 +408,31 @@ const EnforceMemoryLimit = async function() {
  * Runs all patches concurrently where possible
  * Should be one of the first Effects to run at startup
  */
-export const RunPatchProcess = (async function() {
+export const RunPatchProcess = async function () {
 	const AllPatches = [
 		PatchProcessCrash,
+
 		PatchProcessExit,
+
 		SetStackTraceLimit,
+
 		SetupEnvironment,
+
 		SetElectronRunAsNode,
+
 		BlockNativesModule,
+
 		PipeLogging,
+
 		HandleException,
+
 		TerminateOnParentExit,
+
 		EnforceMemoryLimit,
 	];
 
 	await Promise.all(AllPatches, { discard: true, concurrency: "unbounded" });
-}).pipe(
+}.pipe(
 	Effect.tap(() =>
 		console.debug("All core process patches have been applied"),
 	),
@@ -497,7 +497,7 @@ function ParseSecurityPolicy(PolicyString: string): SecurityPolicy {
  * Reload security policy at runtime
  * Allows dynamic policy updates from Mountain
  */
-export const ReloadSecurityPolicy = async function() {
+export const ReloadSecurityPolicy = async function () {
 	await console.info("Reloading security policy...");
 
 	const NewPolicyString = await Config.string("SecurityPolicy").catch(() => {

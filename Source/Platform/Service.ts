@@ -35,18 +35,14 @@
  */
 
 import * as EnvironmentModule from "./Environment.js";
-
 import * as OSModule from "./OS.js";
-
 import * as ProcessModule from "./Process.js";
-
 import * as TypeConverterModule from "./Type/Converter.js";
 
 /**
  * Platform Service interface
  */
 export interface IPlatformService {
-
 	readonly _serviceBrand: undefined;
 
 	// Initialization
@@ -76,11 +72,7 @@ export interface IPlatformService {
 		value: string,
 	): Promise<void>;
 
-	getEnvironmentInfo(): Promise<
-		EnvironmentModule.EnvironmentInfo,
-
-		Error
-	>;
+	getEnvironmentInfo(): Promise<EnvironmentModule.EnvironmentInfo, Error>;
 
 	getLanguage(): Promise<string>;
 
@@ -107,15 +99,12 @@ export interface IPlatformService {
 		options?: ProcessModule.ProcessSpawnOptions,
 	): Promise<
 		{ stdout: string; stderr: string; exitCode: number | null },
-
 		Error
 	>;
 
 	killProcess(pid: number): Promise<boolean>;
 
-	getProcess(
-		pid: number,
-	): Promise<Option.Option<ProcessModule.ProcessInfo>>;
+	getProcess(pid: number): Promise<Option.Option<ProcessModule.ProcessInfo>>;
 
 	// Type conversion operations
 	convertOSInfoToDTO(
@@ -147,7 +136,6 @@ export interface IPlatformService {
  * Platform Service implementation
  */
 export class PlatformService implements IPlatformService {
-
 	readonly _serviceBrand: undefined;
 
 	private startTime: number = 0;
@@ -233,9 +221,7 @@ export class PlatformService implements IPlatformService {
 	 * Detect platform
 	 */
 	detectPlatform(): Promise<OSModule.PlatformNumber> {
-		return this.getCached("platform", () =>
-			OSModule.GetPlatformNumber(),
-		);
+		return this.getCached("platform", () => OSModule.GetPlatformNumber());
 	}
 
 	/**
@@ -284,8 +270,7 @@ export class PlatformService implements IPlatformService {
 	 * Get environment variable
 	 */
 	getEnvironmentVariable(name: string): Promise<Option.Option<string>> {
-		return EnvironmentModule.GetEnvironmentVariable(name,
-		);
+		return EnvironmentModule.GetEnvironmentVariable(name);
 	}
 
 	/**
@@ -307,10 +292,7 @@ export class PlatformService implements IPlatformService {
 	/**
 	 * Get environment information
 	 */
-	getEnvironmentInfo(): Promise<
-		EnvironmentModule.EnvironmentInfo,
-		Error
-	> {
+	getEnvironmentInfo(): Promise<EnvironmentModule.EnvironmentInfo, Error> {
 		return this.getCached("envInfo", () =>
 			EnvironmentModule.GetEnvironmentInfo(),
 		);
@@ -375,7 +357,13 @@ export class PlatformService implements IPlatformService {
 	): Promise<{ stdout: string; stderr: string; exitCode: number | null }> {
 		return (async () => {
 			try {
-				return await ProcessModule.ExecuteCommand(command, args, options || {});
+				return await ProcessModule.ExecuteCommand(
+					command,
+
+					args,
+
+					options || {},
+				);
 			} catch (error) {
 				throw new Error(`Failed to execute command: ${error}`);
 			}
@@ -392,9 +380,7 @@ export class PlatformService implements IPlatformService {
 	/**
 	 * Get process info
 	 */
-	getProcess(
-		pid: number,
-	): Promise<Option.Option<ProcessModule.ProcessInfo>> {
+	getProcess(pid: number): Promise<Option.Option<ProcessModule.ProcessInfo>> {
 		return ProcessModule.GetProcess(pid);
 	}
 
@@ -404,8 +390,7 @@ export class PlatformService implements IPlatformService {
 	convertOSInfoToDTO(
 		osInfo: OSModule.OSInfo,
 	): Promise<TypeConverterModule.MountainPlatformInfoDTO> {
-		return TypeConverterModule.ConvertOSInfoToDTO(osInfo,
-		);
+		return TypeConverterModule.ConvertOSInfoToDTO(osInfo);
 	}
 
 	/**
@@ -414,8 +399,7 @@ export class PlatformService implements IPlatformService {
 	convertEnvironmentInfoToDTO(
 		envInfo: EnvironmentModule.EnvironmentInfo,
 	): Promise<TypeConverterModule.MountainEnvironmentInfoDTO> {
-		return TypeConverterModule.ConvertEnvironmentInfoToDTO(envInfo,
-		);
+		return TypeConverterModule.ConvertEnvironmentInfoToDTO(envInfo);
 	}
 
 	/**
@@ -424,8 +408,7 @@ export class PlatformService implements IPlatformService {
 	convertProcessInfoToDTO(
 		procInfo: ProcessModule.ProcessInfo,
 	): Promise<TypeConverterModule.MountainProcessInfoDTO> {
-		return TypeConverterModule.ConvertProcessInfoToDTO(procInfo,
-		);
+		return TypeConverterModule.ConvertProcessInfoToDTO(procInfo);
 	}
 
 	/**
@@ -459,7 +442,9 @@ export class PlatformService implements IPlatformService {
 
 		return {
 			status,
+
 			uptime,
+
 			lastUpdate,
 		};
 	}
@@ -523,9 +508,7 @@ export const TestPlatformService = new PlatformService();
  */
 export function DetectPlatform(): Promise<
 	OSModule.PlatformNumber,
-
 	never,
-
 	IPlatformService
 > {
 	return Effect.flatMap(
@@ -538,11 +521,7 @@ export function DetectPlatform(): Promise<
 /**
  * Get OS info from context
  */
-export function GetOSInfo(): Promise<
-	OSModule.OSInfo,
-	never,
-	IPlatformService
-> {
+export function GetOSInfo(): Promise<OSModule.OSInfo, never, IPlatformService> {
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -553,9 +532,7 @@ export function GetOSInfo(): Promise<
 /**
  * Normalize path using platform context
  */
-export function NormalizePath(
-	path: string,
-): Promise<string> {
+export function NormalizePath(path: string): Promise<string> {
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 

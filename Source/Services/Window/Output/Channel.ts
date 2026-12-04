@@ -32,8 +32,7 @@ export const CreateOutputChannel = (
 
 	Name: string,
 ): Promise<VSCode.OutputChannel> =>
-	async function() {
-
+	async function () {
 		const ChannelId = `output-${crypto.randomUUID()}`;
 
 		await Logger.Info(
@@ -53,23 +52,27 @@ export const CreateOutputChannel = (
 		// Return output channel proxy forwarding mutations to Mountain
 		const Channel: VSCode.OutputChannel = {
 			name: Name,
+
 			append(Value: string): void {
 				MountainClient.sendNotification("output.append", {
 					channel: ChannelId,
 					value: Value,
 				}).catch(() => {});
 			},
+
 			appendLine(Value: string): void {
 				MountainClient.sendNotification("output.appendLine", {
 					channel: ChannelId,
 					value: Value,
 				}).catch(() => {});
 			},
+
 			clear(): void {
 				MountainClient.sendNotification("output.clear", {
 					channel: ChannelId,
 				}).catch(() => {});
 			},
+
 			show(
 				_ColumnOrPreserveFocus?: boolean | VSCode.ViewColumn,
 
@@ -79,17 +82,20 @@ export const CreateOutputChannel = (
 					channel: ChannelId,
 				}).catch(() => {});
 			},
+
 			hide(): void {
 				MountainClient.sendNotification("output.show", {
 					channel: ChannelId,
 					visible: false,
 				}).catch(() => {});
 			},
+
 			dispose(): void {
 				MountainClient.sendNotification("output.dispose", {
 					channel: ChannelId,
 				}).catch(() => {});
 			},
+
 			replace(_Value: string): void {
 				MountainClient.sendNotification("output.replace", {
 					channel: ChannelId,

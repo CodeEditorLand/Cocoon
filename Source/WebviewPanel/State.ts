@@ -59,7 +59,6 @@
  * @description Position information for panel placement
  */
 export interface PanelPosition {
-
 	readonly ViewColumn: number;
 
 	readonly PreservedFocus: boolean;
@@ -70,7 +69,6 @@ export interface PanelPosition {
  * @description Current view state of panel
  */
 export interface PanelViewState {
-
 	readonly Active: boolean;
 
 	readonly Visible: boolean;
@@ -83,7 +81,6 @@ export interface PanelViewState {
  * @description Panel options stored in state
  */
 export interface PanelOptions {
-
 	readonly EnableScripts?: boolean;
 
 	readonly RetainContextWhenHidden?: boolean;
@@ -100,7 +97,6 @@ export interface PanelOptions {
  * @description Complete state of a Webview panel for persistence
  */
 export interface PanelState {
-
 	readonly Version: number;
 
 	readonly Handle: string;
@@ -139,14 +135,9 @@ export interface PanelState {
  * @description Contract for Webview state management
  */
 export interface StateManager {
+	readonly SavePanelState: (PanelState: PanelState) => Promise<void>;
 
-	readonly SavePanelState: (
-		PanelState: PanelState,
-	) => Promise<void>;
-
-	readonly RestorePanelState: (
-		Handle: string,
-	) => Promise<PanelState | null>;
+	readonly RestorePanelState: (Handle: string) => Promise<PanelState | null>;
 
 	readonly DeletePanelState: (Handle: string) => Promise<void>;
 
@@ -167,11 +158,10 @@ const STATE_VERSION = 1;
  * @class StateService
  * @description Service for managing Webview panel state
  */
-export class StateService extends /* Effect.Service */(
-	"State/WebviewPanel",
-
+export class StateService
+	extends /* Effect.Service */ ("State/WebviewPanel",
 	{
-		effect: async function() {
+		effect: async function () {
 			// In-memory cache of panel states - read path; Mountain storage
 			// is the durable copy keyed `webviewPanelState:<handle>`.
 			const StateCache = new Map<string, PanelState>();
@@ -190,7 +180,6 @@ export class StateService extends /* Effect.Service */(
 							parameters: unknown,
 						) => Promise<unknown>;
 				  }
-
 				| undefined => (globalThis as any).__COCOON_MOUNTAIN_CLIENT__;
 
 			const StorageKey = (Handle: string): string =>
@@ -199,10 +188,8 @@ export class StateService extends /* Effect.Service */(
 			/**
 			 * Validate a PanelState structure
 			 */
-			const ValidateState = (
-				State: unknown,
-			): Promise<PanelState> =>
-				async function() {
+			const ValidateState = (State: unknown): Promise<PanelState> =>
+				async function () {
 					// Defensive: Check if state is an object
 					if (
 						typeof State !== "object" ||
@@ -251,7 +238,9 @@ export class StateService extends /* Effect.Service */(
 					}
 
 					if (typeof Position.PreservedFocus !== "boolean") {
-						throw new Error("Panel state has invalid PreservedFocus");
+						throw new Error(
+							"Panel state has invalid PreservedFocus",
+						);
 					}
 
 					// Validate ViewState
@@ -340,7 +329,7 @@ export class StateService extends /* Effect.Service */(
 			const SavePanelState = (
 				PanelStateData: PanelState,
 			): Promise<void> =>
-				async function() {
+				async function () {
 					StateCache.set(PanelStateData.Handle, PanelStateData);
 
 					void GetMountainClient()
@@ -359,16 +348,17 @@ export class StateService extends /* Effect.Service */(
 			const RestorePanelState = (
 				Handle: string,
 			): Promise<PanelState | null> =>
-				async function() {
+				async function () {
 					let State: unknown = StateCache.get(Handle);
 
 					if (!State) {
 						try {
-							State = (await GetMountainClient()?.sendRequest(
-								"Storage.Get",
+							State =
+								(await GetMountainClient()?.sendRequest(
+									"Storage.Get",
 
-								[StorageKey(Handle)],
-							)) ?? null;
+									[StorageKey(Handle)],
+								)) ?? null;
 						} catch (_e) {
 							State = null;
 						}
@@ -389,10 +379,8 @@ export class StateService extends /* Effect.Service */(
 			/**
 			 * Delete panel state from cache and Mountain storage.
 			 */
-			const DeletePanelState = (
-				Handle: string,
-			): Promise<void> =>
-				async function() {
+			const DeletePanelState = (Handle: string): Promise<void> =>
+				async function () {
 					StateCache.delete(Handle);
 
 					void GetMountainClient()
@@ -406,7 +394,7 @@ export class StateService extends /* Effect.Service */(
 			const GetAllPanelStates = (
 				ExtensionId: string,
 			): Promise<readonly PanelState[]> =>
-				async function() {
+				async function () {
 					return Array.from(StateCache.values()).filter(
 						(State) => State.ExtensionId === ExtensionId,
 					);
@@ -416,7 +404,7 @@ export class StateService extends /* Effect.Service */(
 			 * Clear all panel states from cache and Mountain storage.
 			 */
 			const ClearAllPanelStates = (): Promise<void> =>
-				async function() {
+				async function () {
 					const Handles = Array.from(StateCache.keys());
 
 					StateCache.clear();
@@ -440,5 +428,4 @@ export class StateService extends /* Effect.Service */(
 				ClearAllPanelStates,
 			};
 		},
-	}
-) {}
+	}) {}

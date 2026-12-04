@@ -15,9 +15,7 @@
  */
 
 import type { HandlerContext } from "../../Handler/Context.js";
-
 import WrapCommandsNamespace from "../Wrap/Commands/Namespace.js";
-
 import { LogRoute, Route } from "./Route.js";
 
 const CreateCommandsNamespace = (
@@ -221,9 +219,7 @@ const CreateCommandsNamespace = (
 			const Wrapped = (Payload: unknown) => {
 				try {
 					const E = Payload as
-						| { command: string; arguments: unknown[] }
-
-						| undefined;
+						{ command: string; arguments: unknown[] } | undefined;
 
 					if (E?.command) Listener(E);
 				} catch {
@@ -240,7 +236,7 @@ const CreateCommandsNamespace = (
 							"commands.executed",
 
 							Wrapped,
-							);
+						);
 					} catch {
 						/* swallow */
 					}

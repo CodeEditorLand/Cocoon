@@ -44,7 +44,6 @@
 import * as Process from "node:process";
 
 import { SecurityPolicy } from "../Security.js";
-
 import { ProcessValidationState, ValidationResult } from "../Validator.js";
 
 // --- Mountain DTO Types ---
@@ -54,7 +53,6 @@ import { ProcessValidationState, ValidationResult } from "../Validator.js";
  * Uses PascalCase naming convention for Rust compatibility
  */
 export interface SecurityPolicyDTO {
-
 	readonly AllowExit: boolean;
 
 	readonly MaxMemoryMB: number;
@@ -86,7 +84,6 @@ export interface SecurityPolicyDTO {
  * Mountain DTO for process state
  */
 export interface ProcessStateDTO {
-
 	readonly Pid: number;
 
 	readonly Ppid: number;
@@ -122,7 +119,6 @@ export interface ProcessStateDTO {
  * Mountain DTO for validation state
  */
 export interface ValidationStateDTO {
-
 	readonly TotalValidations: number;
 
 	readonly FailedValidations: number;
@@ -146,7 +142,6 @@ export interface ValidationStateDTO {
  * Mountain DTO for security event
  */
 export interface SecurityEventDTO {
-
 	readonly EventId: string;
 
 	readonly EventType: string;
@@ -166,7 +161,6 @@ export interface SecurityEventDTO {
  * Mountain DTO for validation result
  */
 export interface ValidationResultDTO {
-
 	readonly ProcessId: number;
 
 	readonly ValidationType: string;
@@ -188,7 +182,6 @@ export interface ValidationResultDTO {
  * Tagged error for conversion failures
  */
 export class ConversionError extends Data.TaggedError("ConversionError")<{
-
 	readonly SourceType: string;
 
 	readonly TargetType: string;
@@ -197,7 +190,6 @@ export class ConversionError extends Data.TaggedError("ConversionError")<{
 
 	readonly Data?: unknown;
 }> {
-
 	public override readonly message: string;
 
 	constructor(Properties: any) {
@@ -252,7 +244,7 @@ export const SecurityPolicyToDTO = (
 export const DTOToSecurityPolicy = (
 	DTO: SecurityPolicyDTO,
 ): Promise<SecurityPolicy> => {
-	return (() => {
+	return () => {
 		// Validate DTO structure
 		if (!ValidateSecurityPolicyDTO(DTO)) {
 			throw new ConversionError({
@@ -286,7 +278,7 @@ export const DTOToSecurityPolicy = (
 
 			MaxTimers: DTO.MaxTimers,
 		};
-	});
+	};
 };
 
 /**
@@ -364,7 +356,7 @@ export const ProcessStateToDTO = (
 export const DTOToProcessState = (
 	DTO: ProcessStateDTO,
 ): Promise<Partial<ProcessValidationState>> => {
-	return (() => {
+	return () => {
 		if (!ValidateProcessStateDTO(DTO)) {
 			throw new ConversionError({
 				SourceType: "ProcessStateDTO",
@@ -379,7 +371,7 @@ export const DTOToProcessState = (
 
 			StartTime: DTO.StartTime,
 		};
-	});
+	};
 };
 
 /**

@@ -43,34 +43,22 @@
  */
 
 import { EventEmitter } from "events";
-
 import { createRequire } from "module";
-
 import { dirname } from "path";
-
 import { fileURLToPath } from "url";
 
 import * as grpc from "@grpc/grpc-js";
-
 import * as protoLoader from "@grpc/proto-loader";
 
 import { IGRPCServerService } from "../../../Interfaces/IGRPC/Server/Service.js";
-
 import { CocoonDevLog } from "../../Dev/Log.js";
-
 import DocumentContentHandler from "../../Handler/Document/Content/Handler.js";
-
 import ExtensionHostHandler from "../../Handler/Extension/Host/Handler.js";
-
 // Import handler modules
 import type { HandlerContext } from "../../Handler/Handler/Context.js";
-
 import InvokeLanguageProvider from "../../Handler/Language/Provider/Handler.js";
-
 import HandleSpecificNotification from "../../Handler/Notification/Handler.js";
-
 import RouteRequest from "../../Handler/Request/Routing/Handler.js";
-
 // Import generated interfaces from Vine.proto
 import {
 	CancelOperationRequest,
@@ -92,7 +80,6 @@ const require = createRequire(import.meta.url);
  * Request tracking entry for cancellation support
  */
 interface RequestTrackingEntry {
-
 	method: string;
 
 	startTime: number;
@@ -107,7 +94,6 @@ export class GRPCServerService
 	extends EventEmitter
 	implements IGRPCServerService
 {
-
 	readonly _serviceBrand: undefined;
 
 	private server: grpc.Server | null = null;
@@ -595,7 +581,6 @@ export class GRPCServerService
 							detail:
 								error instanceof Error
 									? (error.stack ?? error.message)
-
 									: String(error),
 						}),
 					),
@@ -785,7 +770,6 @@ export class GRPCServerService
 							detail:
 								error instanceof Error
 									? (error.stack ?? error.message)
-
 									: String(error),
 						}),
 					),
@@ -1127,7 +1111,6 @@ export class GRPCServerService
 
 			if (TaskMethod === "fetchTasks" || TaskMethod === "provideTasks") {
 				const Filter = Array.isArray(parameters)
-
 					? parameters[0]
 					: parameters;
 
@@ -1331,7 +1314,6 @@ export class GRPCServerService
 					"resolveDebugConfigurationWithSubstitutedVariables"
 			) {
 				const Args = Array.isArray(parameters)
-
 					? parameters
 					: [parameters];
 
@@ -1344,7 +1326,6 @@ export class GRPCServerService
 					Context.ExtensionRegistry as any
 				).entries()) {
 					if (!String(Key).startsWith("__debugConfigProvider:"))
-
 						continue;
 
 					try {
@@ -1396,8 +1377,7 @@ export class GRPCServerService
 				const Request = Payload?.request;
 
 				const Adapters = (Context as any).__dapAdapters as
-					| Map<string, any>
-					| undefined;
+					Map<string, any> | undefined;
 
 				const Adapter = Adapters?.get(SessionId);
 

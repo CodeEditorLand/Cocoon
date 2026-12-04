@@ -3,13 +3,17 @@
 		<td colspan="1">
 			<h3 align="center">
 				<picture>
-					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg">
-					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg">
-					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg">
+					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
+					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
+					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
 				</picture>
 			</h3>
 		</td>
-		<td colspan="3" valign="top"><h3 align="center">Cocoon&#x2001;🦋</h3></td>
+		<td colspan="3" valign="top">
+			<h3 align="center">
+				Cocoon&#x2001;🦋
+			</h3>
+		</td>
 	</tr>
 </table>
 
@@ -25,8 +29,8 @@ Mountain.
 
 The tree this document describes is
 [`Source/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source): 219
-files across 21 top-level units. Every path named below was checked against
-that tree.
+files across 21 top-level units. Every path named below was checked against that
+tree.
 
 ---
 
@@ -47,25 +51,26 @@ that tree.
 > shipped with; the corrected locations are given in Corrections to the Record.
 
 ---
+
 ## Corrections to the Record
 
 The previous revision of this document named ten paths that do not exist in
-[`Source/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source).
-There is no `Core/` directory; the provider modules live under `Services/`,
-and the gRPC bridge is split across a client and a server.
+[`Source/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source). There
+is no `Core/` directory; the provider modules live under `Services/`, and the
+gRPC bridge is split across a client and a server.
 
-| Claimed path | Status | Real location |
-| :----------- | :----- | :------------ |
-| **ApiFactory.ts** | renamed | [Services/API/Factory/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts) |
-| **ExtensionHost.ts** | renamed | [Services/Extension/Host/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts) |
-| **RequireInterceptor.ts** | split | [VscodeModuleHooks.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) + [Shim/NodeModuleInterceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts) |
-| **Core/RequireInterceptor.ts** | no **Core/** exists | as above |
-| **CommandsProvider.ts** | renamed | [Services/Command.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Command.ts) |
-| **WorkspaceProvider.ts** | renamed | [Services/Workspace.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Workspace.ts) |
-| **WindowProvider.ts** | renamed | [Services/Window/Index.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Index.ts) |
-| **WebviewProvider.ts** | renamed | [WebviewPanel/Factory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Factory.ts) |
-| **Service/Ipc.ts** | split | [Mountain/Client/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/Client/Service.ts) + [gRPC/Server/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts) |
-| **CocoonManagement.rs** | other repository | [Mountain: ProcessManagement/CocoonManagement.rs](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/ProcessManagement/CocoonManagement.rs) |
+| Claimed path                   | Status              | Real location                                                                                                                                                                                                                                                           |
+| :----------------------------- | :------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ApiFactory.ts**              | renamed             | [Services/API/Factory/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)                                                                                                                                         |
+| **ExtensionHost.ts**           | renamed             | [Services/Extension/Host/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)                                                                                                                                   |
+| **RequireInterceptor.ts**      | split               | [VscodeModuleHooks.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) + [Shim/NodeModuleInterceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts) |
+| **Core/RequireInterceptor.ts** | no **Core/** exists | as above                                                                                                                                                                                                                                                                |
+| **CommandsProvider.ts**        | renamed             | [Services/Command.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Command.ts)                                                                                                                                                                 |
+| **WorkspaceProvider.ts**       | renamed             | [Services/Workspace.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Workspace.ts)                                                                                                                                                             |
+| **WindowProvider.ts**          | renamed             | [Services/Window/Index.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Index.ts)                                                                                                                                                       |
+| **WebviewProvider.ts**         | renamed             | [WebviewPanel/Factory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Factory.ts)                                                                                                                                                         |
+| **Service/Ipc.ts**             | split               | [Mountain/Client/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/Client/Service.ts) + [gRPC/Server/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)                 |
+| **CocoonManagement.rs**        | other repository    | [Mountain: ProcessManagement/CocoonManagement.rs](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/ProcessManagement/CocoonManagement.rs)                                                                                                                 |
 
 > [!IMPORTANT]
 >
@@ -89,6 +94,7 @@ measured per-tier numbers that the code actually documents are in
 [ROUTING.md](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VscodeAPI/ROUTING.md).
 
 ---
+
 ## Deep Dive into `Cocoon`'s Components
 
 ### 1. `Index.ts` (The Orchestrator)
@@ -124,7 +130,8 @@ Cocoon is reparented to `launchd` and `process.ppid` becomes `1`.
 
 > [!NOTE]
 >
-> This is the exact line `Main.ts` writes when the ppid poll observes reparenting.
+> This is the exact line `Main.ts` writes when the ppid poll observes
+> reparenting.
 
 ### 2. `PatchProcess/` (The Foundation)
 
@@ -143,18 +150,19 @@ Cocoon is reparented to `launchd` and `process.ppid` becomes `1`.
 
 The directory is four cooperating modules, each a real file:
 
-| Module | Responsibility |
-| :----- | :------------- |
-| [Patcher.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Patcher.ts) | Orchestrates hardening; `RunPatchProcess` runs once before any extension loads |
-| [Security.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Security.ts) | `DefaultSecurityPolicy` / `TrustedSecurityPolicy` plus tagged denial errors |
+| Module                                                                                                 | Responsibility                                                                   |
+| :----------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| [Patcher.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Patcher.ts)     | Orchestrates hardening; `RunPatchProcess` runs once before any extension loads   |
+| [Security.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Security.ts)   | `DefaultSecurityPolicy` / `TrustedSecurityPolicy` plus tagged denial errors      |
 | [Validator.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Validator.ts) | `ValidateFileSystemAccess`, `ValidateNetworkAccess`, `ValidateChildProcessSpawn` |
-| [Loader.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Loader.ts) | `InstallSecurityHooks` and `SetResourceLimits` at process start |
+| [Loader.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Loader.ts)       | `InstallSecurityHooks` and `SetResourceLimits` at process start                  |
 
 > [!WARNING]
 >
 > `SIGTERM` and `SIGINT` are handled in
 > [Platform/Process.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Process.ts),
 > not inside `PatchProcess/`.
+
 ### 3. `Core/` Modules (The Extension Runtime Engine)
 
 - **Role:** Manages the core extension lifecycle, module interception, and API
@@ -174,13 +182,13 @@ The directory is four cooperating modules, each a real file:
 There is no `Core/` directory. The engine is three real modules, and the
 `require`/`import` split is two separate hooks rather than one interceptor:
 
-| Concern | Real module |
-| :------ | :---------- |
-| Host lifecycle | [Services/Extension/Host/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts) |
-| `require`/`import` of `'vscode'` | [VscodeModuleHooks.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) |
-| `fs` / `child_process` redirection | [Shim/NodeModuleInterceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts) |
-| API surface construction | [Services/API/Factory/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts) |
-| AST security sandboxing | [Services/Module/Interceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Module/Interceptor.ts) |
+| Concern                            | Real module                                                                                                                               |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| Host lifecycle                     | [Services/Extension/Host/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)     |
+| `require`/`import` of `'vscode'`   | [VscodeModuleHooks.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) |
+| `fs` / `child_process` redirection | [Shim/NodeModuleInterceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts)               |
+| API surface construction           | [Services/API/Factory/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)           |
+| AST security sandboxing            | [Services/Module/Interceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Module/Interceptor.ts)             |
 
 `VscodeModuleHooks` implements the Node ESM loader contract directly:
 
@@ -200,14 +208,13 @@ The API object is not synthesised. Real VS Code classes are imported from
 extension:
 
 ```ts
-const VsCodeTypes = await import(
-  "@codeeditorland/output/.../extHostTypes.js");
+const VsCodeTypes = await import("@codeeditorland/output/.../extHostTypes.js");
 ```
 
 > [!NOTE]
 >
-> Loading the constructors once at module init is what makes `instanceof`
-> checks inside extensions behave as they do in VS Code.
+> Loading the constructors once at module init is what makes `instanceof` checks
+> inside extensions behave as they do in VS Code.
 
 `Shim/NodeModuleInterceptor` is gated on the `TierShim` flag and has five
 levels - `None`, `Proxy`, `Replace`, `Own`, `Preempt`. At the default `None`
@@ -230,18 +237,18 @@ esbuild tree-shakes the whole module away.
 
 Those four names map onto real files, and the set is larger than four:
 
-| Namespace | Implementation |
-| :-------- | :------------- |
-| `vscode.commands` | [Services/Command.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Command.ts) |
-| `vscode.workspace` | [Services/Workspace.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Workspace.ts) |
-| `vscode.window` | [Services/Window/Index.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Index.ts) |
-| Webviews | [WebviewPanel/Factory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Factory.ts) |
+| Namespace          | Implementation                                                                                                                                |
+| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vscode.commands`  | [Services/Command.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Command.ts)                                       |
+| `vscode.workspace` | [Services/Workspace.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Workspace.ts)                                   |
+| `vscode.window`    | [Services/Window/Index.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Index.ts)                             |
+| Webviews           | [WebviewPanel/Factory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Factory.ts)                               |
 | `vscode.languages` | [Services/Language/Provider/Registry.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Language/Provider/Registry.ts) |
-| Configuration | [Services/Configuration.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Configuration.ts) |
-| Filesystem | [Services/File/System/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/File/System/Service.ts) |
-| Terminals | [Services/Terminal/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Terminal/Service.ts) |
-| Extension registry | [Services/Extension.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension.ts) |
-| Discovery | [Services/Extensions/Scanner.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extensions/Scanner.ts) |
+| Configuration      | [Services/Configuration.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Configuration.ts)                           |
+| Filesystem         | [Services/File/System/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/File/System/Service.ts)               |
+| Terminals          | [Services/Terminal/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Terminal/Service.ts)                     |
+| Extension registry | [Services/Extension.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension.ts)                                   |
+| Discovery          | [Services/Extensions/Scanner.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extensions/Scanner.ts)                 |
 
 `Services/Window/` is itself split by widget, one file per concern:
 [Dialog.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Dialog.ts),
@@ -250,7 +257,8 @@ Those four names map onto real files, and the set is larger than four:
 [Status/Bar.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Status/Bar.ts),
 [Output/Channel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Output/Channel.ts),
 [Text/Document.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Text/Document.ts),
-[File/Dialogs.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/File/Dialogs.ts) and
+[File/Dialogs.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/File/Dialogs.ts)
+and
 [Webview/Panel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Webview/Panel.ts).
 
 ### 5. `Service/Ipc.ts` (The Communication Bridge)
@@ -270,13 +278,13 @@ Those four names map onto real files, and the set is larger than four:
 There is no single **Ipc.ts**. The bridge is a client and a server, plus a
 transport-agnostic `IPC/` layer:
 
-| Direction | Module |
-| :-------- | :----- |
-| Cocoon → Mountain | [Services/Mountain/Client/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/Client/Service.ts) |
-| Mountain → Cocoon | [Services/gRPC/Server/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts) |
-| Request dispatch | [Handler/Request/Routing/Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Request/Routing/Handler.ts) |
-| Notification fan-out | [Handler/Notification/Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Notification/Handler.ts) |
-| High-level wrapper | [Integration/Mountain/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Integration/Mountain/Client.ts) |
+| Direction            | Module                                                                                                                                         |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cocoon → Mountain    | [Services/Mountain/Client/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/Client/Service.ts)        |
+| Mountain → Cocoon    | [Services/gRPC/Server/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)                |
+| Request dispatch     | [Handler/Request/Routing/Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Request/Routing/Handler.ts) |
+| Notification fan-out | [Handler/Notification/Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Notification/Handler.ts)       |
+| High-level wrapper   | [Integration/Mountain/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Integration/Mountain/Client.ts)                  |
 
 Every wire send is logged with a correlation id:
 
@@ -290,6 +298,7 @@ Every wire send is logged with a correlation id:
 > response in a merged log.
 
 ---
+
 ## Subsystems Not Previously Documented
 
 The sections above cover the runtime path. These twelve top-level units are
@@ -301,10 +310,14 @@ equally real and were absent from earlier revisions.
 independent of gRPC. It defines the message envelope, a batching codec and a
 priority-aware channel.
 
-- [Channel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts) - `MessagePriority`, `ChannelDirection`, `DeliveryStatus`
-- [Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts) - `IPCHandler`, `OperationType`, `RequestHandler`
-- [Message/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message) - `Serialize`, `Deserialize`, `Batch`, `Unbatch`, `VSBuffer`
-- [Protocol.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Protocol.ts) - framing constants
+- [Channel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts) -
+  `MessagePriority`, `ChannelDirection`, `DeliveryStatus`
+- [Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts) -
+  `IPCHandler`, `OperationType`, `RequestHandler`
+- [Message/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message) -
+  `Serialize`, `Deserialize`, `Batch`, `Unbatch`, `VSBuffer`
+- [Protocol.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Protocol.ts) -
+  framing constants
 
 ```ts
 export enum MessagePriority { ... }
@@ -365,7 +378,8 @@ is Cocoon's only sanctioned route to the host:
 [OS.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/OS.ts),
 [Process.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Process.ts),
 [Environment.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Environment.ts),
-[Logger.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Logger.ts) and
+[Logger.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Logger.ts)
+and
 [FiddeeRoot.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/FiddeeRoot.ts),
 which mirrors the Rust atom of the same name.
 [VSCode/Type.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/VSCode/Type.ts)
@@ -419,9 +433,12 @@ export const ToAPI = (dto: any): VSCode.TreeItem => { ... };
 
 [WebviewPanel/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel)
 owns `vscode.WebviewPanel`:
-[Factory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Factory.ts) creates and registers panels,
-[Message.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Message.ts) routes `Request`/`Response`/`Event` traffic,
-[State.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/State.ts) and
+[Factory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Factory.ts)
+creates and registers panels,
+[Message.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Message.ts)
+routes `Request`/`Response`/`Event` traffic,
+[State.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/State.ts)
+and
 [Serializer.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Serializer.ts)
 persist and restore panels across restarts.
 
@@ -443,7 +460,8 @@ has two independent exporters.
 is a fire-and-forget span exporter mirroring Mountain's.
 [PostHog/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/PostHog)
 splits into `Buffer`, `Configuration`, `Event`, `Identifier` and `Transport`,
-with [Post/Hog/Bridge.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/Post/Hog/Bridge.ts)
+with
+[Post/Hog/Bridge.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/Post/Hog/Bridge.ts)
 posting batches over `node:https`.
 
 ```ts
@@ -476,11 +494,11 @@ orchestrate and type the records.
 The pipeline is a reader and a writer, and each half is one directory.
 
 - **Extract/** - decides what counts and walks it. `IsExtHostFile` filters a
-  path against `ExtHostPathSegments`, and `IterateExtHostDecorators` is an
-  async generator that yields one record per decorator found.
+  path against `ExtHostPathSegments`, and `IterateExtHostDecorators` is an async
+  generator that yields one record per decorator found.
 - **Emit/** - serialises those records. `EmitExtHostSchema` returns an
-  `EmitExtHostSchemaOutcome` carrying `OutputPath`, `Bytes` and `Members`,
-  or a `CodegenProblem` if the write fails.
+  `EmitExtHostSchemaOutcome` carrying `OutputPath`, `Bytes` and `Members`, or a
+  `CodegenProblem` if the write fails.
 
 ```ts
 export const IsExtHostFile = (sourcePath: string): boolean => { ... };
@@ -497,10 +515,13 @@ export const EmitExtHostSchema = async ( ... )
 
 [Utility/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility)
 carries five primitives:
-[Result.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Result.ts) (`Ok`/`Err`),
-[Tier.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Tier.ts) (tier-gating flags),
+[Result.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Result.ts)
+(`Ok`/`Err`),
+[Tier.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Tier.ts)
+(tier-gating flags),
 [Glob/To/Regex.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Glob/To/Regex.ts),
-[Event/Stream.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Event/Stream.ts) and
+[Event/Stream.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Event/Stream.ts)
+and
 [Land/Fix/Log.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Land/Fix/Log.ts).
 
 ```ts
@@ -514,8 +535,9 @@ export const CreateEventStream = <T>(): EventStream<T> => { ... };
 
 `Tier.ts` is load-bearing: it resolves capability flags from
 `globalThis.__LandTiers` (substituted by esbuild) falling back to
-`process.env.Tier<Capability>`, and those flags decide whether an operation
-runs in Node or round-trips to Mountain.
+`process.env.Tier<Capability>`, and those flags decide whether an operation runs
+in Node or round-trips to Mountain.
+
 ### `Debug/` - the Node half of the debug server
 
 [Debug/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug/Server.ts)
@@ -566,19 +588,19 @@ targets quoted later in this document.
 Beyond the API namespaces, `Services/` holds the machinery that keeps the host
 honest:
 
-| Module | What it does |
-| :----- | :----------- |
-| [Dual/Track.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dual/Track.ts) | Progressive Rust migration backstop - `TryMountainThenNode` falls back to the Node path when Mountain lacks a method |
-| [Dev/Log.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dev/Log.ts) | `CocoonDevLog(Tag, Message)`, tag-filtered by the `Trace` variable |
-| [Echo/Action/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Echo/Action/Client.ts) | `CocoonEchoClient` - extension-host side of the Echo Element |
-| [Init/Data.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Init/Data.ts) | `InitData` handshake payload |
-| [Security/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Security/Service.ts) | Policy enforcement and audit log |
-| [Error/Handling/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Error/Handling/Service.ts) | Circuit breaker around Mountain calls |
-| [Metrics/Collector.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Metrics/Collector.ts) | `MetricsCollector` counters |
-| [Performance/Monitoring/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Performance/Monitoring/Service.ts) | Zero-overhead shim replacing a 741-line implementation |
-| [Health.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Health.ts) | `HealthStatus` for Mountain services and Cocoon components |
-| [Logger.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Logger.ts) | Internal application logging |
-| [Handler/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler) | Per-namespace `vscode.*` shims and their tier routing |
+| Module                                                                                                                                       | What it does                                                                                                         |
+| :------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| [Dual/Track.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dual/Track.ts)                                         | Progressive Rust migration backstop - `TryMountainThenNode` falls back to the Node path when Mountain lacks a method |
+| [Dev/Log.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dev/Log.ts)                                               | `CocoonDevLog(Tag, Message)`, tag-filtered by the `Trace` variable                                                   |
+| [Echo/Action/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Echo/Action/Client.ts)                         | `CocoonEchoClient` - extension-host side of the Echo Element                                                         |
+| [Init/Data.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Init/Data.ts)                                           | `InitData` handshake payload                                                                                         |
+| [Security/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Security/Service.ts)                             | Policy enforcement and audit log                                                                                     |
+| [Error/Handling/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Error/Handling/Service.ts)                 | Circuit breaker around Mountain calls                                                                                |
+| [Metrics/Collector.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Metrics/Collector.ts)                           | `MetricsCollector` counters                                                                                          |
+| [Performance/Monitoring/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Performance/Monitoring/Service.ts) | Zero-overhead shim replacing a 741-line implementation                                                               |
+| [Health.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Health.ts)                                                 | `HealthStatus` for Mountain services and Cocoon components                                                           |
+| [Logger.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Logger.ts)                                                 | Internal application logging                                                                                         |
+| [Handler/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler)                                                    | Per-namespace `vscode.*` shims and their tier routing                                                                |
 
 ```ts
 export async function TryMountainThenNode<T>( ... )
@@ -589,16 +611,17 @@ export function MarkUnavailable(Method: string): never { ... }
 >
 > `DualTrack` is how a half-migrated method stays callable while its Rust side
 > is still being written.
+
 ### Handler tier routing
 
-Each `vscode.*` namespace shim decides per operation where the work happens.
-The decision is a pure function in that namespace's `Route.ts`.
+Each `vscode.*` namespace shim decides per operation where the work happens. The
+decision is a pure function in that namespace's `Route.ts`.
 
-| Tier | Backend | Latency |
-| :--- | :------ | :------ |
-| **A** | Cocoon `node:fs`, `node:net`, local JS state | ~0.1-0.3 ms |
-| **B** | Cocoon-local plus a fire-and-forget Mountain notification | ~0.5-2 ms |
-| **C** | `MountainClient.sendRequest` over gRPC | ~3-15 ms |
+| Tier  | Backend                                                   | Latency     |
+| :---- | :-------------------------------------------------------- | :---------- |
+| **A** | Cocoon `node:fs`, `node:net`, local JS state              | ~0.1-0.3 ms |
+| **B** | Cocoon-local plus a fire-and-forget Mountain notification | ~0.5-2 ms   |
+| **C** | `MountainClient.sendRequest` over gRPC                    | ~3-15 ms    |
 
 > [!NOTE]
 >
@@ -623,12 +646,13 @@ exposes `StartWebSocketServer` for clients that cannot speak gRPC.
 
 ### `Shim/` and `Integration/`
 
-[Shim/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim)
-holds the tier-gated Node module interceptor described above.
+[Shim/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim) holds
+the tier-gated Node module interceptor described above.
 [Integration/Mountain/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Integration/Mountain/Client.ts)
 wraps the raw gRPC client in a simplified `MountainClient` facade.
 
 ---
+
 ## Concrete Technical Architecture
 
 ### Core Architectural Components
@@ -683,9 +707,9 @@ Cocoon's layer composition ensures deterministic service availability through:
 4. **Runtime Verification:** Layer composition succeeds or fails
    deterministically
 
-Dependency resolution in the tree is by symbol token rather than by Layer
-graph: a service asks for `IMountainClientService` and receives whatever was
-registered against that symbol.
+Dependency resolution in the tree is by symbol token rather than by Layer graph:
+a service asks for `IMountainClientService` and receives whatever was registered
+against that symbol.
 
 #### 2. Module Interception System Architecture
 
@@ -918,13 +942,13 @@ export interface StageResult {
 
 > [!NOTE]
 >
-> A stage records `success: false` rather than throwing, so one failure does
-> not abort the run.
+> A stage records `success: false` rather than throwing, so one failure does not
+> abort the run.
 
 ### Stage order (actual runtime order)
 
 | #   | Stage name           | What it does                                                                                                     |
-| :-- | :------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| :-- | :------------------- | :--------------------------------------------------------------------------------------------------------------- |
 | 1   | `Environment`        | Reads `process.version`, `platform`, `arch`; logs Node details                                                   |
 | 2   | `Configuration`      | Parses env vars (`MOUNTAIN_GRPC_PORT`, `COCOON_GRPC_PORT`, `Trace`, …) into `globalThis.__cocoonBootstrapConfig` |
 | 3   | `RPCServer`          | Binds Cocoon's own gRPC server on `COCOON_GRPC_PORT` (default **50052**)                                         |
@@ -958,11 +982,11 @@ calls `process.exit(1)` rather than linger as an orphan.
 | `MountainProbeTimeoutMs`     | 300 ms | Per-probe connect timeout                           |
 | `MountainConnectMaxAttempts` | 5      | gRPC connect retries (exponential backoff, max 5 s) |
 
-Three further constants govern the probe backoff: `MountainProbeDelayMs` at
-100 ms, `MountainProbeBackoffFactor` at 2, and `MountainProbeMaxDelayMs` at
-500 ms.
+Three further constants govern the probe backoff: `MountainProbeDelayMs` at 100
+ms, `MountainProbeBackoffFactor` at 2, and `MountainProbeMaxDelayMs` at 500 ms.
 
 ---
+
 ## Effect-TS Usage
 
 Cocoon has been migrated away from `NodeRuntime.runMain` and full Layer
@@ -981,8 +1005,8 @@ composition at the process entry point. The current pattern:
 
 > [!WARNING]
 >
-> The migration went further than this list records. Searching the tree finds
-> no occurrence of `Layer.succeed`, `ManagedRuntime`, `NodeRuntime` or
+> The migration went further than this list records. Searching the tree finds no
+> occurrence of `Layer.succeed`, `ManagedRuntime`, `NodeRuntime` or
 > `Effect.runPromise`. Only `Layer.sync` and `Layer.effect` survive, in three
 > files: `Platform/Service.ts`, `Services/gRPC/Server/Service.ts` and
 > `Services/Performance/Monitoring/Service.ts`.
@@ -995,8 +1019,8 @@ export class CommandService extends /* Effect.Service */( ... )
 
 > [!NOTE]
 >
-> The commented-out call is the current state of the migration - the class
-> shape is retained while the Effect dependency is gone.
+> The commented-out call is the current state of the migration - the class shape
+> is retained while the Effect dependency is gone.
 
 ---
 
@@ -1065,8 +1089,8 @@ GitHub Copilot reads `signInDismissed`).
 > [!WARNING]
 >
 > `workspaceState.get` is synchronous in the VS Code API. Without priming it
-> would return the default, the cache would fill afterwards, and the
-> extension's UI would settle into the wrong state.
+> would return the default, the cache would fill afterwards, and the extension's
+> UI would settle into the wrong state.
 
 ---
 
@@ -1099,8 +1123,8 @@ API call.
 This entire flow ensures that VSCode extensions can run with minimal
 modifications while leveraging Land's native backend capabilities.
 
-In current file terms that path is `VscodeModuleHooks` → `Services/Window/`
-→ `Services/Window/Dialog.ts` → `MountainClientService.sendRequest` → Mountain.
+In current file terms that path is `VscodeModuleHooks` → `Services/Window/` →
+`Services/Window/Dialog.ts` → `MountainClientService.sendRequest` → Mountain.
 
 ## Advanced Debugging & Development Patterns
 
@@ -1154,8 +1178,8 @@ Uncaught failures are captured at module load in
 
 > [!NOTE]
 >
-> Installing them at module load means the boundary exists before any
-> extension code can run.
+> Installing them at module load means the boundary exists before any extension
+> code can run.
 
 ---
 

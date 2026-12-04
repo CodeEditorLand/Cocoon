@@ -5,19 +5,16 @@
 // Shim tier: active when TierShim ≠ None (Proxy/Replace/Own/Preempt).
 // esbuild dead-code-eliminates this import when TierShim=None.
 import installNodeModuleInterceptor from "../../../Shim/NodeModuleInterceptor.js";
-
-installNodeModuleInterceptor();
-
 // Import Tier dispatcher *after* __LandTiers is populated.
 import "../../../Utility/Tier.js";
-
 import "../../../Debug/Server.js";
 
 import { runBootstrap } from "../../../Service/Bootstrap.js";
-
 // Dual-layer DebugServer (Cocoon half). Activated by the unified
 // `DebugServer` env var ("cocoon" | "both"). Safe no-op otherwise.
 import { StartWebSocketServer } from "../../WebSocket/Server.js";
+
+installNodeModuleInterceptor();
 
 // PostHog telemetry - early init so bootstrap errors are captured.
 // Dead-code eliminated by esbuild in production (NODE_ENV substitute).
@@ -108,7 +105,6 @@ declare const __LandTier_ExtensionHost__: string;
 declare const __LandTier_WebSocket__: string;
 
 (globalThis as { __LandTiers?: Record<string, string> }).__LandTiers = {
-
 	RemoteProcedureCall:
 		typeof __LandTier_RemoteProcedureCall__ === "string"
 			? __LandTier_RemoteProcedureCall__
@@ -295,8 +291,7 @@ declare const __LandTier_WebSocket__: string;
 // ============================================================================
 
 /** Stable correlation token for this extension-host process. */
-const UnexpectedErrorCorrelationID =
-	`cocoon-${process.pid}-${Date.now().toString(36)}`;
+const UnexpectedErrorCorrelationID = `cocoon-${process.pid}-${Date.now().toString(36)}`;
 
 /** Extension id used for attribution on every forwarded error. */
 const UnexpectedErrorExtensionID = "CocoonMain";
@@ -317,17 +312,21 @@ const UnexpectedErrorWarned: Set<string> = new Set();
 /** Structured error notification forwarded over IPC. */
 type UnexpectedErrorNotification = {
 	CorrelationID: string;
+
 	ExtensionID: string;
+
 	Kind: "uncaughtException" | "unhandledRejection";
+
 	Message: string;
+
 	Stack: string;
+
 	Sequence: number;
 };
 
 /** The attachable IPC notifier; undefined until a channel is available. */
 let UnexpectedErrorNotifier:
-	| ((Notification: UnexpectedErrorNotification) => void)
-	| undefined;
+	((Notification: UnexpectedErrorNotification) => void) | undefined;
 
 /**
  * Register a synchronous IPC error notifier. A missing or disconnected channel
@@ -365,6 +364,7 @@ const DescribeUnexpectedError = (
 		if (Cause instanceof globalThis.Error) {
 			return {
 				Message: Cause.message ?? String(Cause),
+
 				Stack: Cause.stack ?? Cause.message ?? String(Cause),
 			};
 		}
@@ -375,6 +375,7 @@ const DescribeUnexpectedError = (
 	} catch {
 		return {
 			Message: "unserialisable thrown value",
+
 			Stack: "unserialisable thrown value",
 		};
 	}
@@ -390,6 +391,7 @@ const ForwardErrorNotification = (
 	if (typeof UnexpectedErrorNotifier !== "function") {
 		WarnUnexpectedErrorOnce(
 			"CocoonUnexpectedError",
+
 			"IPC channel not ready - error logged locally",
 		);
 
@@ -403,6 +405,7 @@ const ForwardErrorNotification = (
 
 		WarnUnexpectedErrorOnce(
 			"CocoonUnexpectedError",
+
 			`IPC error channel disconnected; forwarding disabled: ${String(Error)}`,
 		);
 	}
@@ -415,6 +418,7 @@ const ForwardErrorNotification = (
  */
 const ForwardUnexpectedError = (
 	Kind: UnexpectedErrorNotification["Kind"],
+
 	Cause: unknown,
 ): void => {
 	try {
@@ -424,6 +428,7 @@ const ForwardUnexpectedError = (
 
 		WarnUnexpectedError(
 			"CocoonUnexpectedError",
+
 			`${Kind} corr=${UnexpectedErrorCorrelationID} ext=${UnexpectedErrorExtensionID} seq=${UnexpectedErrorSequence} ${Stack}`,
 		);
 
@@ -440,6 +445,7 @@ const ForwardUnexpectedError = (
 		if (UnexpectedErrorForwarded >= UnexpectedErrorForwardLimit) {
 			WarnUnexpectedErrorOnce(
 				"CocoonUnexpectedError",
+
 				`forward limit ${UnexpectedErrorForwardLimit} reached - suppressing further IPC error notifications`,
 			);
 
@@ -487,6 +493,7 @@ const WarnOperationFailure = (Operation: string, Cause: unknown): void => {
 
 		WarnUnexpectedError(
 			"CocoonOperationFailure",
+
 			`operation=${Operation} corr=${UnexpectedErrorCorrelationID} ext=${UnexpectedErrorExtensionID} ${Stack}`,
 		);
 	} catch {}
@@ -509,7 +516,6 @@ if (typeof process.send === "function") {
 // Telemetry init gated by esbuild's define - in prod builds the branch
 // folds to false and the dynamic import drops from the bundle.
 if (process.env["NODE_ENV"] !== "production") {
-
 	const PostHogBridge: PostHogBridgeModule =
 		await import("../../../Telemetry/Post/Hog/Bridge.js");
 
@@ -531,7 +537,6 @@ if (process.env["NODE_ENV"] !== "production") {
 }
 
 const main = async () => {
-
 	try {
 		// Parent-death watchdog: when Mountain exits (quit, crash, kill),
 		// Cocoon is reparented to launchd (ppid 1) but keeps running and

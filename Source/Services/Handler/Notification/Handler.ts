@@ -42,13 +42,10 @@
 import type { EventEmitter } from "events";
 
 import { CocoonDevLog } from "../../Dev/Log.js";
-
 import type { HandlerContext } from "../Handler/Context.js";
-
 import * as WindowNamespaceModule from "../VscodeAPI/Window/Namespace.js";
 
 type WorkspaceFolderWire = {
-
 	uri?: string;
 
 	name?: string;
@@ -57,7 +54,6 @@ type WorkspaceFolderWire = {
 };
 
 type WorkspaceDeltaPayload = {
-
 	added?: WorkspaceFolderWire[];
 
 	removed?: WorkspaceFolderWire[];
@@ -78,7 +74,6 @@ type WorkspaceDeltaPayload = {
  * reference and we only register once per process.
  */
 type UriObject = {
-
 	scheme: string;
 
 	authority: string;
@@ -108,7 +103,6 @@ let LazyURIImport: Promise<void> | undefined;
 let WarnedLazyURIUnavailable = false;
 
 const WarnLazyURIUnavailable = (Reason: string): void => {
-
 	if (WarnedLazyURIUnavailable) return;
 
 	WarnedLazyURIUnavailable = true;
@@ -121,7 +115,6 @@ const WarnLazyURIUnavailable = (Reason: string): void => {
 };
 
 const EnsureLazyURI = (): void => {
-
 	if (LazyURI || LazyURIImport) return;
 
 	LazyURIImport =
@@ -155,7 +148,6 @@ EnsureLazyURI();
 // Minimal stub for when LazyURI.parse is unavailable (import failed or not
 // yet resolved). Enough shape for extensions to call fsPath / toString().
 const MakeUriStub = (Raw: string): UriObject => {
-
 	const Path = Raw.replace(/^file:\/\//, "");
 	return {
 		scheme: Raw.startsWith("file://") ? "file" : "unknown",
@@ -201,7 +193,6 @@ const HydrateUri = (Raw: string | UriObject | undefined): UriObject | null => {
 		const RawStr =
 			Raw.toString !== Object.prototype.toString
 				? Raw.toString()
-
 				: (Raw as any).scheme && (Raw as any).path
 					? `${(Raw as any).scheme}://${(Raw as any).authority ?? ""}${(Raw as any).path}`
 					: null;
@@ -238,7 +229,6 @@ if (
 			const Stack =
 				Error instanceof globalThis.Error
 					? Error.stack?.split("\n").slice(0, 6).join(" | ")
-
 					: String(Error);
 
 			process.stdout.write(
@@ -251,7 +241,6 @@ if (
 			const Stack =
 				Reason instanceof globalThis.Error
 					? Reason.stack?.split("\n").slice(0, 6).join(" | ")
-
 					: String(Reason);
 
 			// Benign first-boot probes: extensions read state files that
@@ -586,7 +575,6 @@ const BuildTextDocumentShim = (
 
 			while ((M = R.exec(L)) !== null) {
 				if (M.index <= C && M.index + M[0].length >= C)
-
 					return {
 						start: { line: Pos?.line ?? 0, character: M.index },
 						end: {
@@ -917,7 +905,6 @@ const HandleSpecificNotification = (
 		// that task's CancellationToken.
 		case "progress.cancel": {
 			const CancelPayload = Array.isArray(Parameters)
-
 				? Parameters[0]
 				: Parameters;
 
@@ -946,12 +933,10 @@ const HandleSpecificNotification = (
 			// Payload shape: [uriComponents, { versionId, changes, isDirty }]
 			if (Context) {
 				const UriPart = Array.isArray(Parameters)
-
 					? Parameters[0]
 					: Parameters;
 
 				const EventPart = Array.isArray(Parameters)
-
 					? Parameters[1]
 					: Parameters;
 
@@ -1002,7 +987,6 @@ const HandleSpecificNotification = (
 			// Previously always an empty array; now reflects the real open set.
 			if (Context) {
 				const OpenModels = Array.isArray(Parameters)
-
 					? Parameters
 					: [Parameters];
 
@@ -1150,7 +1134,6 @@ const HandleSpecificNotification = (
 										M.index <= C &&
 										M.index + M[0].length >= C
 									)
-
 										return {
 											start: {
 												line: Pos?.line ?? 0,
@@ -1272,7 +1255,6 @@ const HandleSpecificNotification = (
 			// Remove from workspace.textDocuments
 			if (Context) {
 				const CloseModels = Array.isArray(Parameters)
-
 					? Parameters
 					: [Parameters];
 
@@ -1346,7 +1328,6 @@ const HandleSpecificNotification = (
 			// check `document.isDirty` after saving see the correct state.
 			if (Context) {
 				const SavePayload = Array.isArray(Parameters)
-
 					? Parameters[0]
 					: Parameters;
 
@@ -1763,7 +1744,6 @@ const HandleSpecificNotification = (
 
 						while ((M = R.exec(L)) !== null) {
 							if (M.index <= C && M.index + M[0].length >= C)
-
 								return {
 									start: {
 										line: Pos.line,
@@ -2630,7 +2610,6 @@ const HandleSpecificNotification = (
 					Emitter.emit("commands.executed", {
 						command: CommandId,
 						arguments: Array.isArray(ExecPayload?.arguments)
-
 							? ExecPayload.arguments
 							: [],
 					});
@@ -2971,8 +2950,7 @@ const HandleSpecificNotification = (
 					? "resolveCustomTextEditor"
 					: "resolveCustomEditor";
 			const Resolve = Provider[Method] as
-				| ((...A: unknown[]) => unknown)
-				| undefined;
+				((...A: unknown[]) => unknown) | undefined;
 			if (typeof Resolve !== "function") {
 				try {
 					process.stdout.write(

@@ -38,7 +38,6 @@
  * Process exit status
  */
 export interface ProcessExitStatus {
-
 	code: number | null;
 
 	signal: NodeJS.Signals | null;
@@ -50,7 +49,6 @@ export interface ProcessExitStatus {
  * Process spawn options
  */
 export interface ProcessSpawnOptions {
-
 	cwd?: string;
 
 	env?: Record<string, string>;
@@ -74,7 +72,6 @@ export interface ProcessSpawnOptions {
  * Process monitoring options
  */
 export interface ProcessMonitorOptions {
-
 	heartbeatInterval?: number;
 
 	killTimeout?: number;
@@ -90,7 +87,6 @@ export interface ProcessMonitorOptions {
  * Process information
  */
 export interface ProcessInfo {
-
 	pid: number;
 
 	command: string;
@@ -116,7 +112,6 @@ export interface ProcessInfo {
  * Process signal
  */
 export enum ProcessSignal {
-
 	SIGHUP = "SIGHUP",
 
 	SIGINT = "SIGINT",
@@ -208,7 +203,6 @@ const ProcessRegistry = new Map<number, ProcessInfo>();
  * Check if child_process module is available
  */
 function IsChildProcessAvailable(): boolean {
-
 	try {
 		return typeof require === "function" && require("child_process");
 	} catch {
@@ -220,7 +214,6 @@ function IsChildProcessAvailable(): boolean {
  * Get child_process module
  */
 function GetChildProcessModule(): any {
-
 	if (!IsChildProcessAvailable()) {
 		return null;
 	}
@@ -236,7 +229,6 @@ function GetChildProcessModule(): any {
  * Validate command for security
  */
 export function ValidateCommand(command: string): boolean {
-
 	if (!command || typeof command !== "string") {
 		return false;
 	}
@@ -321,7 +313,6 @@ export async function SpawnProcess(
 
 	options: ProcessSpawnOptions = {},
 ): Promise<ProcessInfo | null> {
-
 	// Security validation
 	if (!ValidateCommand(command)) {
 		console.error("[Process] Invalid command:", command);
@@ -860,9 +851,7 @@ export function ExecuteCommandEffect(
 	args: string[],
 
 	options: ProcessSpawnOptions = {},
-): Promise<
-	{ stdout: string; stderr: string; exitCode: number | null }
-> {
+): Promise<{ stdout: string; stderr: string; exitCode: number | null }> {
 	return ExecuteCommand(command, args, options).catch((error) => {
 		throw new Error(`Failed to execute command: ${error}`);
 	});
@@ -877,9 +866,7 @@ export async function SendSignalEffect(
 	signal: NodeJS.Signals,
 ): Promise<void> {
 	if (!SendSignal(pid, signal)) {
-		throw new Error(
-			`Failed to send signal ${signal} to process ${pid}`,
-		);
+		throw new Error(`Failed to send signal ${signal} to process ${pid}`);
 	}
 }
 

@@ -39,30 +39,17 @@
  * Specification: src/vs/base/common/log.js (ILogger)
  */
 export interface Logger {
+	readonly Trace: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Trace: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
-
-	readonly Debug: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Debug: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Info: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Warn: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Error: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Error: (Message: string, ...Data: unknown[]) => Promise<void>;
 
-	readonly Fatal: (
-		Message: string,
-		...Data: unknown[]
-	) => Promise<void>;
+	readonly Fatal: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly SetExtensionId: (ExtensionId: string) => Promise<void>;
 
@@ -89,13 +76,12 @@ export const Logger: unique symbol = Symbol.for("Service/Logger");
  * FUTURE: Log filtering - filter by extension ID and log level
  * PERFORMANCE: Telemetry - track log count per level for monitoring
  */
-export class LoggerService extends /* Effect.Service */(
-	"Service/Logger",
-
+export class LoggerService
+	extends /* Effect.Service */ ("Service/Logger",
 	{
-		effect: async function() {
+		effect: async function () {
 			// Current extension ID context
-			const ExtensionIdRef = { current: undefined, };
+			const ExtensionIdRef = { current: undefined };
 
 			// Log level configuration
 			const LogLevelRef = { current: "info" };
@@ -143,7 +129,7 @@ export class LoggerService extends /* Effect.Service */(
 				Message: string,
 				...Data: unknown[]
 			): Promise<void> =>
-				async function() {
+				async function () {
 					const LogLevel = LogLevelRef.current;
 
 					const ExtensionId = ExtensionIdRef.current;
@@ -171,7 +157,7 @@ export class LoggerService extends /* Effect.Service */(
 				Message: string,
 				...Data: unknown[]
 			): Promise<void> =>
-				async function() {
+				async function () {
 					const LogLevel = LogLevelRef.current;
 
 					const ExtensionId = ExtensionIdRef.current;
@@ -195,11 +181,8 @@ export class LoggerService extends /* Effect.Service */(
 			/**
 			 * Info level logging
 			 */
-			const Info = (
-				Message: string,
-				...Data: unknown[]
-			): Promise<void> =>
-				async function() {
+			const Info = (Message: string, ...Data: unknown[]): Promise<void> =>
+				async function () {
 					const ExtensionId = ExtensionIdRef.current;
 
 					ForwardToMountain(
@@ -219,11 +202,8 @@ export class LoggerService extends /* Effect.Service */(
 			/**
 			 * Warning level logging
 			 */
-			const Warn = (
-				Message: string,
-				...Data: unknown[]
-			): Promise<void> =>
-				async function() {
+			const Warn = (Message: string, ...Data: unknown[]): Promise<void> =>
+				async function () {
 					const ExtensionId = ExtensionIdRef.current;
 
 					ForwardToMountain(
@@ -247,7 +227,7 @@ export class LoggerService extends /* Effect.Service */(
 				Message: string,
 				...Data: unknown[]
 			): Promise<void> =>
-				async function() {
+				async function () {
 					const ExtensionId = ExtensionIdRef.current;
 
 					ForwardToMountain(
@@ -271,7 +251,7 @@ export class LoggerService extends /* Effect.Service */(
 				Message: string,
 				...Data: unknown[]
 			): Promise<void> =>
-				async function() {
+				async function () {
 					const ExtensionId = ExtensionIdRef.current;
 
 					ForwardToMountain(
@@ -292,7 +272,7 @@ export class LoggerService extends /* Effect.Service */(
 			 * Set extension ID context for logging
 			 */
 			const SetExtensionId = (ExtensionId: string): Promise<void> =>
-				async function() {
+				async function () {
 					ExtensionIdRef.current = ExtensionId;
 				};
 
@@ -300,7 +280,7 @@ export class LoggerService extends /* Effect.Service */(
 			 * Get current extension ID context
 			 */
 			const GetExtensionId = (): Promise<string> =>
-				async function() {
+				async function () {
 					const ExtensionId = ExtensionIdRef.current;
 
 					return ExtensionId ?? "cocoon-core";
@@ -327,5 +307,4 @@ export class LoggerService extends /* Effect.Service */(
 
 			return ServiceImplementation;
 		},
-	}
-) {}
+	}) {}

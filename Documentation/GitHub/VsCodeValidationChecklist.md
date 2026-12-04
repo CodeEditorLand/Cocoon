@@ -6,24 +6,24 @@ Element of Land: it runs unmodified extensions inside a Node.js process that
 speaks gRPC to Mountain rather than VS Code's own message protocol.
 
 Every path named below was checked against the tree on the `Current` branch.
-Where the previous revision of this checklist and the tree disagreed, the
-tree won, and the correction is recorded under Corrections Applied.
+Where the previous revision of this checklist and the tree disagreed, the tree
+won, and the correction is recorded under Corrections Applied.
 
 > [!IMPORTANT]
 >
-> Cocoon ships no hand-written `vscode` shim. Real VS Code type constructors
-> are imported from the compiled Output Element package
-> `@codeeditorland/output`, so the API surface is Microsoft's own code.
+> Cocoon ships no hand-written `vscode` shim. Real VS Code type constructors are
+> imported from the compiled Output Element package `@codeeditorland/output`, so
+> the API surface is Microsoft's own code.
 
 ## Validation Methodology&#x2001;✅
 
 ### Sources Compared
 
-| Side           | What was read                        | Where it lives                                                                                        |
-| -------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Cocoon Source  | The Element's own extension host     | [Source](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source)                                  |
-| VS Code Source | Microsoft's VS Code GitHub repository | Vendored through the Output Element as `@codeeditorland/output`                                        |
-| Vine protocol  | The gRPC contract Cocoon implements  | [Mountain's Vine protocol](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto)   |
+| Side           | What was read                         | Where it lives                                                                                       |
+| -------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Cocoon Source  | The Element's own extension host      | [Source](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source)                               |
+| VS Code Source | Microsoft's VS Code GitHub repository | Vendored through the Output Element as `@codeeditorland/output`                                      |
+| Vine protocol  | The gRPC contract Cocoon implements   | [Mountain's Vine protocol](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) |
 
 **Validation Focus**: Extension host architecture, API compatibility, and
 communication patterns.
@@ -36,6 +36,7 @@ node Scripts/compile-grpc-protocol.js
 >
 > The build step that compiles Mountain's Vine protocol into the TypeScript
 > definitions this Element validates against.
+
 ## Core Extension Host Validation
 
 ###&#x2001;✅ Extension Host Service
@@ -47,9 +48,9 @@ the Output Element rather than copied into this repository.
 **Cocoon Implementation**:
 [Services/Extension/Host/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)
 
-| Feature              | Cocoon Implementation                                | VS Code Equivalent             | Status | Notes                   |
-| -------------------- | ---------------------------------------------------- | ------------------------------ | ------ | ----------------------- |
-| Extension activation | `Service.ts` - `activateExtension()`                 | `activateById()`               | ✅     | Similar activation flow |
+| Feature              | Cocoon Implementation                                 | VS Code Equivalent             | Status | Notes                   |
+| -------------------- | ----------------------------------------------------- | ------------------------------ | ------ | ----------------------- |
+| Extension activation | `Service.ts` - `activateExtension()`                  | `activateById()`               | ✅     | Similar activation flow |
 | Extension lifecycle  | `Service.ts` - `deactivateExtension()`, `terminate()` | `deactivateAll()`              | ✅     | Proper cleanup          |
 | Extension registry   | `Service.ts` - `IExtensionDescription` registry       | `ExtensionDescriptionRegistry` | ✅     | Compatible structure    |
 | Error handling       | Comprehensive error handling                          | Standard error handling        | ✅     | Robust implementation   |
@@ -66,7 +67,8 @@ terminate(reason: string, code?: number): Promise<void>;
 > These are the real interface methods; the historical `ActivateById()` and
 > `DeactivateAll()` spellings do not exist in the tree.
 
-The host also owns two supporting units. [Services/Extension/Context.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Context.ts)
+The host also owns two supporting units.
+[Services/Extension/Context.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Context.ts)
 builds the `ExtensionContext` handed to each `activate()` call, and
 [Services/Extensions/Scanner.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extensions/Scanner.ts)
 is the scanner facade that will replace the hand-built registry with VS Code's
@@ -80,11 +82,11 @@ canonical `IExtensionsScannerService`.
 **Cocoon Implementation**:
 [Services/API/Factory/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)
 
-| Feature           | Cocoon Implementation                    | VS Code Equivalent      | Status | Notes                 |
-| ----------------- | ---------------------------------------- | ----------------------- | ------ | --------------------- |
-| vscode namespace  | `Services/API/Factory/Service.ts`        | `ExtHostApiImpl`        | ✅     | Similar API structure |
-| Service shimming  | Individual service files                 | Service implementations | ✅     | Modular approach      |
-| Context injection | `ExtensionContext` creation              | `ExtensionContext`      | ✅     | Compatible context    |
+| Feature           | Cocoon Implementation             | VS Code Equivalent      | Status | Notes                 |
+| ----------------- | --------------------------------- | ----------------------- | ------ | --------------------- |
+| vscode namespace  | `Services/API/Factory/Service.ts` | `ExtHostApiImpl`        | ✅     | Similar API structure |
+| Service shimming  | Individual service files          | Service implementations | ✅     | Modular approach      |
+| Context injection | `ExtensionContext` creation       | `ExtensionContext`      | ✅     | Compatible context    |
 
 ```ts
 // Services/API/Factory/Service.ts - real VS Code constructors, not shims
@@ -97,13 +99,14 @@ const VsCodeTypes =
 > The factory loads Microsoft's compiled types once at module init, so every
 > extension shares one set of class definitions.
 
-The **IAPI** and **Interfaces** trees declare the contracts the factory
-fulfils: [Interfaces/IAPIFactory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IAPIFactory.ts)
-and [Interfaces/IAPI/Factory/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IAPI/Factory/Service.ts)
+The **IAPI** and **Interfaces** trees declare the contracts the factory fulfils:
+[Interfaces/IAPIFactory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IAPIFactory.ts)
+and
+[Interfaces/IAPI/Factory/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IAPI/Factory/Service.ts)
 describe API construction and per-extension scoping, while
 [Interfaces/I](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/I)
-holds the per-domain service interfaces (Configuration, Error, Extension,
-File, Module, Mountain, Performance, Security, Terminal) and
+holds the per-domain service interfaces (Configuration, Error, Extension, File,
+Module, Mountain, Performance, Security, Terminal) and
 [Interfaces/IGRPC/Server/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IGRPC/Server/Service.ts)
 declares the inbound gRPC server contract.
 
@@ -112,15 +115,16 @@ declares the inbound gRPC server contract.
 **VS Code Source Reference**: Microsoft's `extHostRequireInterceptor.ts` under
 `vs/workbench/api/common/`.
 
-| Feature                | Cocoon Implementation                     | VS Code Equivalent          | Status | Notes            |
-| ---------------------- | ----------------------------------------- | --------------------------- | ------ | ---------------- |
-| require() interception | `Shim/NodeModuleInterceptor.ts`           | `ExtHostRequireInterceptor` | ✅     | Similar pattern  |
-| ESM interception       | `Services/Module/Interceptor.ts`          | N/A (ESM not in VS Code)    | 🔄     | Advanced feature |
-| Module resolution      | Path-based resolution                     | VS Code resolution          | ✅     | Compatible       |
+| Feature                | Cocoon Implementation            | VS Code Equivalent          | Status | Notes            |
+| ---------------------- | -------------------------------- | --------------------------- | ------ | ---------------- |
+| require() interception | `Shim/NodeModuleInterceptor.ts`  | `ExtHostRequireInterceptor` | ✅     | Similar pattern  |
+| ESM interception       | `Services/Module/Interceptor.ts` | N/A (ESM not in VS Code)    | 🔄     | Advanced feature |
+| Module resolution      | Path-based resolution            | VS Code resolution          | ✅     | Compatible       |
 
 ```ts
 // Shim/NodeModuleInterceptor.ts - fs and child_process routed to Mountain
 import type { ShimLevel } from "../../Wind/Source/Shim/Type.js";
+
 export default function installNodeModuleInterceptor(): void;
 ```
 
@@ -132,6 +136,7 @@ export default function installNodeModuleInterceptor(): void;
 [Services/ModuleInterceptor](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/ModuleInterceptor)
 is the barrel that re-exports the interceptor and its types, keeping AST
 analysis, sandboxing, caching and telemetry as one tightly-coupled unit.
+
 ## Communication Layer Validation
 
 ###&#x2001;✅ IPC Communication
@@ -139,20 +144,25 @@ analysis, sandboxing, caching and telemetry as one tightly-coupled unit.
 **VS Code Source Reference**: Microsoft's `extensionHostProtocol.ts` under
 `vs/workbench/services/extensions/common/`.
 
-| Feature               | Cocoon Implementation                              | VS Code Equivalent       | Status | Notes                    |
-| --------------------- | -------------------------------------------------- | ------------------------ | ------ | ------------------------ |
-| Protocol definition   | Mountain's `Vine.proto`                             | `IExtensionHostInitData` | ✅     | gRPC vs custom protocol  |
-| Message passing       | `Services/Mountain/Client/Service.ts` - SendRequestWithRetry | `RPCProtocol`   | ✅     | Different but compatible |
-| Error handling        | `Services/Error/Handling/Service.ts`                | Standard error handling  | ✅     | Comprehensive            |
-| Connection management | gRPC client management                              | IPC channel management   | ✅     | Robust implementation    |
+| Feature               | Cocoon Implementation                                        | VS Code Equivalent       | Status | Notes                    |
+| --------------------- | ------------------------------------------------------------ | ------------------------ | ------ | ------------------------ |
+| Protocol definition   | Mountain's `Vine.proto`                                      | `IExtensionHostInitData` | ✅     | gRPC vs custom protocol  |
+| Message passing       | `Services/Mountain/Client/Service.ts` - SendRequestWithRetry | `RPCProtocol`            | ✅     | Different but compatible |
+| Error handling        | `Services/Error/Handling/Service.ts`                         | Standard error handling  | ✅     | Comprehensive            |
+| Connection management | gRPC client management                                       | IPC channel management   | ✅     | Robust implementation    |
 
-The [IPC](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC)
-tree is the transport itself, split into four concerns:
+The [IPC](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC) tree
+is the transport itself, split into four concerns:
 
-- [IPC/Channel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts) - multi-channel RPC with publish-subscribe routing between Mountain, Wind and Sky.
-- [IPC/Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts) - request/response registration with async execution and cancellation.
-- [IPC/Protocol.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Protocol.ts) - the notification protocol Sky's Astro display subscribes to.
-- [IPC/Message](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message) - serialize, deserialize, batch, unbatch and `VSBuffer` validation.
+- [IPC/Channel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts) -
+  multi-channel RPC with publish-subscribe routing between Mountain, Wind and
+  Sky.
+- [IPC/Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts) -
+  request/response registration with async execution and cancellation.
+- [IPC/Protocol.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Protocol.ts) -
+  the notification protocol Sky's Astro display subscribes to.
+- [IPC/Message](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message) -
+  serialize, deserialize, batch, unbatch and `VSBuffer` validation.
 
 ```ts
 // Services/Mountain/Client/Service.ts - outbound gRPC to Mountain
@@ -181,8 +191,8 @@ SendRequest: <T>(Method: string, Params: unknown[]) => Promise<T>;
 
 The inbound direction is
 [Services/gRPC/Server/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts),
-which implements the `CocoonService` half of Vine with bidirectional
-streaming, and
+which implements the `CocoonService` half of Vine with bidirectional streaming,
+and
 [Integration/Mountain/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Integration/Mountain/Client.ts),
 a convenience wrapper over the client service. The **Mountain** configuration
 surface - host, port, timeouts, retry policy - lives in
@@ -192,17 +202,18 @@ surface - host, port, timeouts, retry policy - lives in
 
 **VS Code Source Reference**: Various `IExtHost*` services.
 
-| Service   | Cocoon Implementation                        | VS Code Equivalent  | Status | Notes             |
-| --------- | -------------------------------------------- | ------------------- | ------ | ----------------- |
-| Commands  | `Services/Command.ts`                        | `IExtHostCommands`  | ✅     | Similar API       |
-| Documents | `Services/Window/Text/Document.ts`           | `IExtHostDocuments` | ✅     | Compatible        |
-| Window    | `Services/Window.ts`                         | `IExtHostWindow`    | ✅     | Similar methods   |
-| Workspace | `Services/Workspace.ts`                      | `IExtHostWorkspace` | ✅     | Compatible        |
-| Debug     | `Debug/Server.ts`                            | `IExtHostDebug`     | ✅     | Similar structure |
-| Terminal  | `Services/Terminal/Service.ts`               | `IExtHostTerminal`  | ✅     | Compatible        |
-| Webview   | `WebviewPanel/Panel.ts`                      | `IExtHostWebview`   | ✅     | Similar API       |
+| Service   | Cocoon Implementation              | VS Code Equivalent  | Status | Notes             |
+| --------- | ---------------------------------- | ------------------- | ------ | ----------------- |
+| Commands  | `Services/Command.ts`              | `IExtHostCommands`  | ✅     | Similar API       |
+| Documents | `Services/Window/Text/Document.ts` | `IExtHostDocuments` | ✅     | Compatible        |
+| Window    | `Services/Window.ts`               | `IExtHostWindow`    | ✅     | Similar methods   |
+| Workspace | `Services/Workspace.ts`            | `IExtHostWorkspace` | ✅     | Compatible        |
+| Debug     | `Debug/Server.ts`                  | `IExtHostDebug`     | ✅     | Similar structure |
+| Terminal  | `Services/Terminal/Service.ts`     | `IExtHostTerminal`  | ✅     | Compatible        |
+| Webview   | `WebviewPanel/Panel.ts`            | `IExtHostWebview`   | ✅     | Similar API       |
 
-The [Services/Window](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window)
+The
+[Services/Window](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window)
 subtree splits the window namespace into one module per operation group -
 **Dialog**, **File** dialogs, Output Channel, Progress, Quick Input, State,
 Status Bar, Text Document and Webview Panel - composed by
@@ -211,9 +222,9 @@ Status Bar, Text Document and Webview Panel - composed by
 ###&#x2001;✅ Notification Fan-out and Handlers
 
 [Services/Handler](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler)
-is the routing layer between Mountain and the API surface. The **Handler**
-tree carries the Document, Extension, Language, Notification, Request,
-VscodeAPI and Workspace routers.
+is the routing layer between Mountain and the API surface. The **Handler** tree
+carries the Document, Extension, Language, Notification, Request, VscodeAPI and
+Workspace routers.
 
 ```ts
 // Services/Handler/Notification/Handler.ts - Mountain to Cocoon fan-out
@@ -226,12 +237,14 @@ VscodeAPI and Workspace routers.
 > Every inbound Mountain method becomes a domain event on either the shared
 > `Emitter` or the `WorkspaceEventEmitter`.
 
-Supporting units: [Services/Init/Data.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Init/Data.ts)
+Supporting units:
+[Services/Init/Data.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Init/Data.ts)
 carries the **Init** payload (commit, version, parentPid, extensions),
 [Services/File/System/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/File/System/Service.ts)
 maps the **File** system API onto Mountain's FS spine, and
 [Services/Language/Provider/Registry.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Language/Provider/Registry.ts)
 maps numeric handles to registered language providers.
+
 ## Architecture Validation
 
 ###&#x2001;✅ Effect-TS Integration
@@ -261,14 +274,16 @@ bridges those layers to the plain-object services the API factory expects.
 
 ###&#x2001;✅ Bootstrap and Process Entry
 
-The [Bootstrap](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap)
+The
+[Bootstrap](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap)
 tree is where the host process actually begins.
 
 ```ts
 // Bootstrap/Implementation/Cocoon/Main.ts - order is load-bearing
-import installNodeModuleInterceptor from "../../../Shim/NodeModuleInterceptor.js";
-installNodeModuleInterceptor();
 import { runBootstrap } from "../../../Service/Bootstrap.js";
+import installNodeModuleInterceptor from "../../../Shim/NodeModuleInterceptor.js";
+
+installNodeModuleInterceptor();
 ```
 
 > [!NOTE]
@@ -286,11 +301,11 @@ authenticated by a secret passed as a query parameter, a
 **VS Code Source Reference**: Microsoft's `extHostProcess.ts` under
 `vs/workbench/api/node/`.
 
-| Feature              | Cocoon Implementation                | VS Code Equivalent | Status | Notes             |
-| -------------------- | ------------------------------------ | ------------------ | ------ | ----------------- |
-| Process hardening    | `PatchProcess/Patcher.ts`            | Process management | ✅     | Enhanced approach |
-| Lifecycle management | Proper shutdown handling             | Graceful shutdown  | ✅     | Robust            |
-| Error recovery       | Comprehensive error handling         | Standard recovery  | ✅     | Improved          |
+| Feature              | Cocoon Implementation        | VS Code Equivalent | Status | Notes             |
+| -------------------- | ---------------------------- | ------------------ | ------ | ----------------- |
+| Process hardening    | `PatchProcess/Patcher.ts`    | Process management | ✅     | Enhanced approach |
+| Lifecycle management | Proper shutdown handling     | Graceful shutdown  | ✅     | Robust            |
+| Error recovery       | Comprehensive error handling | Standard recovery  | ✅     | Improved          |
 
 ```ts
 // PatchProcess/Patcher.ts - runs once before any extension activates
@@ -299,7 +314,8 @@ authenticated by a secret passed as a query parameter, a
 
 > [!NOTE]
 >
-> The [PatchProcess](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess)
+> The
+> [PatchProcess](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess)
 > tree pairs the patcher with Loader, Security, Validator and a Type converter.
 
 ###&#x2001;✅ Platform Abstraction
@@ -351,8 +367,9 @@ expressions, and **Land** Fix Log is the production-survivable logger.
 
 > [!NOTE]
 >
-> Both the file walker and the document selector use this converter, so
-> pattern semantics cannot drift between them.
+> Both the file walker and the document selector use this converter, so pattern
+> semantics cannot drift between them.
+
 ## API Surface Validation
 
 ### Core APIs Validated
@@ -420,10 +437,10 @@ would otherwise surface to the extension as a hard failure.
 | --------------------------------- | ---------------------------------------------------------------- |
 | `ESBuild.ts` / `ESBuild.js`       | Top-level build entry for the Element                            |
 | `Configuration/ESBuild`           | **ESBuild** Bootstrap, Cocoon, Target and Compile configs        |
-| `Configuration/Mountain`          | Mountain connection configuration                                 |
-| `Run.sh`                          | Development-mode run script                                       |
-| `prepublishOnly.sh`               | Pre-publish build, runs codegen and the route manifest generator  |
-| `Scripts/PerformanceBenchmark.js` | **Scripts** benchmark harness for the service layer               |
+| `Configuration/Mountain`          | Mountain connection configuration                                |
+| `Run.sh`                          | Development-mode run script                                      |
+| `prepublishOnly.sh`               | Pre-publish build, runs codegen and the route manifest generator |
+| `Scripts/PerformanceBenchmark.js` | **Scripts** benchmark harness for the service layer              |
 
 ```sh
 Build "Source/Configuration/**/*.{ts,json}" \
@@ -464,30 +481,37 @@ output. `Codegen/Type` carries the decorator record type.
 [Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry)
 has two independent exporters and no vendor SDK in the bundle.
 
-| Unit                          | Role                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `Telemetry/OTLPBridge.ts`     | Fire-and-forget OTLP span exporter, posted to `OTLPEndpoint/v1/traces`   |
-| `Telemetry/Post/Hog/Bridge.ts` | **Post** Hog bridge composing the PostHog atoms                         |
-| `Telemetry/PostHog`           | **PostHog** Buffer, Configuration, Event, Identifier and Transport        |
+| Unit                           | Role                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `Telemetry/OTLPBridge.ts`      | Fire-and-forget OTLP span exporter, posted to `OTLPEndpoint/v1/traces` |
+| `Telemetry/Post/Hog/Bridge.ts` | **Post** Hog bridge composing the PostHog atoms                        |
+| `Telemetry/PostHog`            | **PostHog** Buffer, Configuration, Event, Identifier and Transport     |
 
 ```ts
 // Telemetry/Post/Hog/Bridge.ts - the three call sites the rest of Cocoon uses
-CaptureEvent, CaptureError, Initialize
+(CaptureEvent, CaptureError, Initialize);
 ```
 
 > [!NOTE]
 >
-> Both bridges no-op in production builds, and every span ID is stamped onto
-> the matching PostHog event as `$trace_id` / `$span_id`.
+> Both bridges no-op in production builds, and every span ID is stamped onto the
+> matching PostHog event as `$trace_id` / `$span_id`.
 
 ###&#x2001;✅ Diagnostics
 
-- [Services/Dev/Log.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dev/Log.ts) - **Dev** logger mirroring Mountain's `dev_log!` macro, filtered by the `Trace` variable.
-- [Debug/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug/Server.ts) - the Node half of the dual-layer inspection HTTP surface.
-- [Services/Metrics/Collector.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Metrics/Collector.ts) - minimal metrics collection.
-- [Services/Health.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Health.ts) - host health reporting.
-- [Services/Security/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Security/Service.ts) - **Security** policy enforcement and audit logging.
-- [Services/Echo/Action/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Echo/Action/Client.ts) - **Echo** action client for bidirectional Spine communication.
+- [Services/Dev/Log.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dev/Log.ts) -
+  **Dev** logger mirroring Mountain's `dev_log!` macro, filtered by the `Trace`
+  variable.
+- [Debug/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug/Server.ts) -
+  the Node half of the dual-layer inspection HTTP surface.
+- [Services/Metrics/Collector.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Metrics/Collector.ts) -
+  minimal metrics collection.
+- [Services/Health.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Health.ts) -
+  host health reporting.
+- [Services/Security/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Security/Service.ts) -
+  **Security** policy enforcement and audit logging.
+- [Services/Echo/Action/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Echo/Action/Client.ts) -
+  **Echo** action client for bidirectional Spine communication.
 
 ```sh
 Trace=config-prime tail -f Mountain.dev.log
@@ -496,6 +520,7 @@ Trace=config-prime tail -f Mountain.dev.log
 > [!NOTE]
 >
 > Mountain captures Cocoon's stdout, so one tail shows both halves of a trace.
+
 ## Performance Comparison
 
 ### Expected Performance Characteristics
@@ -543,21 +568,21 @@ Trace=config-prime tail -f Mountain.dev.log
 The previous revision named eleven Cocoon files and one protocol file that do
 not exist in the tree. Each has been replaced with its real path.
 
-| Claimed previously            | Actual path in the tree                       |
-| ----------------------------- | ---------------------------------------------- |
-| `APIFactory.ts`               | `Services/API/Factory/Service.ts`              |
-| `ApplicationConfiguration.ts` | `Services/Configuration.ts`                    |
-| `Debug.ts`                    | `Debug/Server.ts`                              |
-| `ESMInterceptor.ts`           | `Services/Module/Interceptor.ts`               |
-| `ExtensionHost.ts`            | `Services/Extension/Host/Service.ts`           |
-| `IPC.ts`                      | `IPC/Channel.ts`                               |
-| `IPCProblem.ts`               | `Services/Error/Handling/Service.ts`           |
-| `PatchProcess.ts`             | `PatchProcess/Patcher.ts`                      |
-| `RequireInterceptor.ts`       | `Shim/NodeModuleInterceptor.ts`                |
-| `WebViewPanel.ts`             | `WebviewPanel/Panel.ts`                        |
-| `WorkSpace.ts`                | `Services/Workspace.ts`                        |
+| Claimed previously                                  | Actual path in the tree                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `APIFactory.ts`                                     | `Services/API/Factory/Service.ts`                                                                        |
+| `ApplicationConfiguration.ts`                       | `Services/Configuration.ts`                                                                              |
+| `Debug.ts`                                          | `Debug/Server.ts`                                                                                        |
+| `ESMInterceptor.ts`                                 | `Services/Module/Interceptor.ts`                                                                         |
+| `ExtensionHost.ts`                                  | `Services/Extension/Host/Service.ts`                                                                     |
+| `IPC.ts`                                            | `IPC/Channel.ts`                                                                                         |
+| `IPCProblem.ts`                                     | `Services/Error/Handling/Service.ts`                                                                     |
+| `PatchProcess.ts`                                   | `PatchProcess/Patcher.ts`                                                                                |
+| `RequireInterceptor.ts`                             | `Shim/NodeModuleInterceptor.ts`                                                                          |
+| `WebViewPanel.ts`                                   | `WebviewPanel/Panel.ts`                                                                                  |
+| `WorkSpace.ts`                                      | `Services/Workspace.ts`                                                                                  |
 | `Command.ts`, `Document.ts`, `Window.ts`, `Task.ts` | `Services/Command.ts`, `Services/Window/Text/Document.ts`, `Services/Window.ts`, `TypeConverter/Task.ts` |
-| `vine_ipc.proto`              | Mountain's `Proto/Vine.proto`                  |
+| `vine_ipc.proto`                                    | Mountain's `Proto/Vine.proto`                                                                            |
 
 > [!WARNING]
 >
@@ -605,7 +630,8 @@ pnpm test
 
 > [!NOTE]
 >
-> The Element's Vitest suite; `pnpm type-check` runs `tsc --noEmit` alongside it.
+> The Element's Vitest suite; `pnpm type-check` runs `tsc --noEmit` alongside
+> it.
 
 ## Conclusion
 
@@ -637,8 +663,8 @@ architectural improvements:
 - **Findings**: High compatibility with core VS Code architecture
 - **Recommendations**: Proceed with integration testing
 - **Path reconciliation**: Every Cocoon path re-checked against the `Current`
-  branch; twelve phantom references corrected and the build, codegen,
-  telemetry, platform and utility subsystems documented for the first time.
+  branch; twelve phantom references corrected and the build, codegen, telemetry,
+  platform and utility subsystems documented for the first time.
 
 ---
 

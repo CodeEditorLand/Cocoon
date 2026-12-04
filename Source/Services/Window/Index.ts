@@ -24,30 +24,20 @@
 import type * as VSCode from "vscode";
 
 import { IMountainClientService } from "../../Interfaces/I/Mountain/Client/Service.js";
-
 import { CreateEventStream } from "../../Utility/Event/Stream.js";
-
 import { MountainGRPCClientService } from "../Mountain/gRPC/Client.js";
-
 import { ShowOpenDialog, ShowSaveDialog } from "./File/Dialogs.js";
-
 import type { Logger, Window, Workspace } from "./Interfaces.js";
-
 import { CreateOutputChannel } from "./Output/Channel.js";
-
 import { WithProgress } from "./Progress.js";
-
 import { ShowInputBox, ShowQuickPick } from "./Quick/Input.js";
-
 import { CreateStatusBarItem } from "./Status/Bar.js";
-
 import {
 	ShowErrorMessage,
 	ShowInformationMessage,
 	ShowTextDocument,
 	ShowWarningMessage,
 } from "./Text/Document.js";
-
 import { CreateWebviewPanel } from "./Webview/Panel.js";
 
 export type { Logger, Window, Workspace } from "./Interfaces.js";
@@ -61,16 +51,14 @@ export type { VSCodeWindowAPI } from "./Interfaces.js";
  * document display by delegating to Mountain's native UI implementation via
  * gRPC.
  */
-export class WindowService extends /* Effect.Service */(
-	"Service/Window",
-
+export class WindowService
+	extends /* Effect.Service */ ("Service/Window",
 	{
-		effect: async function() {
+		effect: async function () {
 			// Resolve service dependencies
 			const MountainClient = await IMountainClientService;
 
-			const Workspace_ =
-				await Symbol<Workspace>("Service/Workspace");
+			const Workspace_ = await Symbol<Workspace>("Service/Workspace");
 
 			const Logger_ = await Symbol<Logger>("Service/Logger");
 
@@ -92,7 +80,7 @@ export class WindowService extends /* Effect.Service */(
 			 * Fires the onDidChangeWindowState event stream for all subscribers.
 			 */
 			const AcceptWindowStateChange = (State: VSCode.WindowState) =>
-				async function() {
+				async function () {
 					if (
 						_windowState.focused !== State.focused ||
 						_windowState.active !== State.active
@@ -126,8 +114,7 @@ export class WindowService extends /* Effect.Service */(
 					DocumentOrUri: VSCode.Uri | VSCode.TextDocument,
 
 					ColumnOrOptions?:
-						| VSCode.ViewColumn
-						| VSCode.TextDocumentShowOptions,
+						VSCode.ViewColumn | VSCode.TextDocumentShowOptions,
 
 					PreserveFocus?: boolean,
 				) =>
@@ -273,7 +260,6 @@ export class WindowService extends /* Effect.Service */(
 
 			return ServiceImplementation;
 		},
-	}
-) {}
+	}) {}
 
 export default WindowService;
