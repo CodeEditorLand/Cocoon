@@ -433,16 +433,15 @@ export const EnforceMemoryLimit = async function() {
 		);
 
 		throw new MemoryLimitExceededError({
-				LimitMB: Policy.MaxMemoryMB,
-				AttemptedMB: UsedMemoryMB,
-				ProcessId: process.pid,
-			}),
-		))));
+			LimitMB: Policy.MaxMemoryMB,
+			AttemptedMB: UsedMemoryMB,
+			ProcessId: process.pid,
+		});
 	}
 
 	await console.trace(
 		`Memory usage within limits: ${UsedMemoryMB.toFixed(2)}MB / ${Policy.MaxMemoryMB}MB`,
-	;
+	);
 };
 
 /**
@@ -453,14 +452,14 @@ export const EnforceCpuLimit = async function() {
 	const Policy = DefaultSecurityPolicy;
 
 	if (Policy.MaxCpuPercent <= 0) {
-		return await console.trace("No CPU limit configured";
+		return await console.trace("No CPU limit configured");
 	}
 
 	// TODO: Implement actual CPU monitoring
 	// This would require a native module to get accurate CPU usage
 	await console.debug(
 		`CPU limit configured: ${Policy.MaxCpuPercent}% (monitoring not yet implemented)`,
-	;
+	);
 };
 
 // --- Security Audit ---
@@ -488,7 +487,7 @@ export const PerformSecurityAudit = async function() {
 		Timestamp: Date.now(),
 	};
 
-	await console.info("Security audit completed", { Report };
+	await console.info("Security audit completed", { Report });
 
 	return Report;
 };
@@ -500,9 +499,9 @@ export const PerformSecurityAudit = async function() {
 export const GetPolicyHash = (
 	Policy: SecurityPolicy = DefaultSecurityPolicy,
 ): string => {
-	const PolicyString = JSON.stringify(Policy, Object.keys(Policy).sort();
+	const PolicyString = JSON.stringify(Policy, Object.keys(Policy).sort());
 
-	return Buffer.from(PolicyString).toString("base64").slice(0, 16;
+	return Buffer.from(PolicyString).toString("base64").slice(0, 16);
 };
 
 /**

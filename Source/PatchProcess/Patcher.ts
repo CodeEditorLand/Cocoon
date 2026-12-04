@@ -32,7 +32,7 @@
  * | `PipeLogging`           | Legacy hook - Cocoon now pipes console via MountainClient, patch is a no-op    |
  * | `HandleException`       | `uncaughtException` / `unhandledRejection` → stderr (RPC takes over when set)   |
  * | `TerminateOnParentExit` | When `VSCODE_PID` dies, exit cleanly                                            |
- * | `EnforceMemoryLimit`    | Soft-limit using `v8.setFlagsFromString("--max-old-space-size=…")`              |
+ * | `EnforceMemoryLimit`    | Soft-limit using `v8.setFlagsFromString("--max-old-space-size=...")`              |
  *
  * ## Historical notes
  *
@@ -134,12 +134,10 @@ export class PatcherService extends /* Effect.Service */(
 			);
 
 			const SecurityPolicy = await Config.string("SecurityPolicy").pipe(
-				Effect.catchTag("MissingConfig", () =>
-					)))))))))))return ("default"),
-				),
+				Effect.catchTag("MissingConfig", () => "default"),
 
 				Config.map((Value) => ParseSecurityPolicy(Value)),
-			;
+			);
 
 			return {
 				NativeExit: process.exit.bind(process),
@@ -150,8 +148,8 @@ export class PatcherService extends /* Effect.Service */(
 
 				GetSecurityPolicy: () => SecurityPolicy,
 			};
-		}),
-	},
+		},
+	}
 ) {}
 
 // --- Individual Patch Effects ---
@@ -159,25 +157,22 @@ export class PatcherService extends /* Effect.Service */(
 /**
  * Set ELECTRON_RUN_AS_NODE environment variable for proper process behavior
  */
-const SetElectronRunAsNode = {
+const SetElectronRunAsNode = async function() {
 
 	process.env["ELECTRON_RUN_AS_NODE"] = "1";
-}.pipe(
-	Effect.tap(() =>
-		console.trace("Set `ELECTRON_RUN_AS_NODE` environment variable"),
-	),
-;
+
+	await console.trace("Set `ELECTRON_RUN_AS_NODE` environment variable");
+};
 
 /**
  * Increase Error.stackTraceLimit for better debugging while preventing overflow
  */
-const SetStackTraceLimit = {
+const SetStackTraceLimit = async function() {
+
 	Error.stackTraceLimit = 100;
-}.pipe(
-	Effect.tap(() =>
-		console.trace("Increased `Error.stackTraceLimit` to 100"),
-	),
-;
+
+	await console.trace("Increased `Error.stackTraceLimit` to 100");
+};
 
 /**
  * Patch process.crash() to prevent unauthorized process crashes
@@ -192,20 +187,18 @@ const PatchProcessCrash = async function() {
 				"Stack trace for prevented process.crash()",
 			).stack;
 
-			(
-				console.warn(
-					`Call to 'process.crash()' intercepted and PREVENTED by host policy`,
+			console.warn(
+				`Call to 'process.crash()' intercepted and PREVENTED by host policy`,
 
-					`Stack: ${PreventionStack ?? "(unavailable)"}`,
-				),
-			;
+				`Stack: ${PreventionStack ?? "(unavailable)"}`,
+			);
 		};
 
-		await console.trace("Successfully patched 'process.crash'";
+		await console.trace("Successfully patched 'process.crash'");
 	} else {
 		await console.trace(
 			"'process.crash()' not found in environment, skipping patch",
-		;
+		);
 	}
 };
 
@@ -218,13 +211,11 @@ const PatchProcessExit = async function() {
 
 	process.exit = (Code?: number): never => {
 		if (Service.AllowExit()) {
-			(
-				console.info(
-					`'process.exit(${Code ?? ""})' ALLOWED by host policy`,
-				),
-			;
+			console.info(
+				`'process.exit(${Code ?? ""})' ALLOWED by host policy`,
+			);
 
-			return Service.NativeExit(Code;
+			return Service.NativeExit(Code);
 		}
 
 		const ErrorMessage = `'process.exit(${Code ?? ""})' PREVENTED by host policy`;
@@ -232,16 +223,14 @@ const PatchProcessExit = async function() {
 		const PreventionError = new ExitPreventedProblem({
 			message: ErrorMessage,
 			AttemptedCode: Code as any,
-		};
+		});
 
-		(
-			console.warn("Blocked call to process.exit by host policy"),
-		;
+		console.warn("Blocked call to process.exit by host policy");
 
 		throw PreventionError;
 	};
 
-	await console.trace("Successfully patched 'process.exit'";
+	await console.trace("Successfully patched 'process.exit'");
 };
 
 /**
@@ -264,19 +253,21 @@ const BlockNativesModule = Effect.try({
 					const ErrorMessage =
 						"Attempt to load deprecated 'natives' module blocked. Not available in Cocoon runtime";
 
-					console.warn(`[Cocoon Patcher] ${ErrorMessage}`;
+					console.warn(`[Cocoon Patcher] ${ErrorMessage}`);
 
-					throw new Error(ErrorMessage;
+					throw new Error(ErrorMessage);
 				}
 
-				return OriginalLoad.call(this, Request, Parent, IsMain;
+				return OriginalLoad.call(this, Request, Parent, IsMain);
 			};
 		} else {
 			console.warn(
 				"[Cocoon Patcher] Module._load not found, skipping 'natives' block",
-			;
+			);
 		}
-	new ModulePatchProblem({
+	},
+	catch: (Cause) =>
+		new ModulePatchProblem({
 			Context: "Failed during 'natives' block setup",
 			Cause,
 		}),
@@ -284,7 +275,7 @@ const BlockNativesModule = Effect.try({
 	Effect.tap(() =>
 		console.trace("Module._load patched to block 'natives' module"),
 	),
-;
+);
 
 /**
  * Patch console.log/warn/error to forward logs to host
@@ -298,12 +289,12 @@ const PipeLogging = async function() {
 	if (process.env["VSCODE_PIPE_LOGGING"] !== "true") {
 		return await console.trace(
 			"Console log piping disabled by environment variable",
-		;
+		);
 	}
 
 	await console.trace(
 		"VSCODE_PIPE_LOGGING set but Cocoon pipes console via MountainClient; no patch applied",
-	;
+	);
 };
 
 /**
@@ -317,27 +308,27 @@ const HandleException = async function() {
 	if (process.env["VSCODE_HANDLES_UNCAUGHT_ERRORS"] === "true") {
 		return await console.trace(
 			"Skipping global exception handler, will be handled by RPC",
-		;
+		);
 	}
 
 	const LogError = (Type: string, CaughtError: unknown) => {
 		const Message =
 			CaughtError instanceof Error
 				? CaughtError.stack || CaughtError.message
-				: String(CaughtError;
+				: String(CaughtError);
 
-		console.error(`[Patcher] ${Type}: ${Message}`;
+		console.error(`[Patcher] ${Type}: ${Message}`);
 	};
 
 	process.on("uncaughtException", (Error) => {
-		LogError("uncaughtException", Error;
-	};
+		LogError("uncaughtException", Error);
+	});
 
 	process.on("unhandledRejection", (Reason) => {
-		LogError("unhandledRejection", Reason;
-	};
+		LogError("unhandledRejection", Reason);
+	});
 
-	await console.trace("Global exception handlers installed";
+	await console.trace("Global exception handlers installed");
 };
 
 /**
@@ -349,11 +340,11 @@ const SetupEnvironment = async function() {
 	if (InitData.environment.useHostProxy) {
 		await console.info(
 			"Host proxy enabled. Proxy environment variables inherited",
-		;
+		);
 	}
 }).pipe(
 	Effect.tap(() => console.trace("Proxy environment variables configured")),
-;
+);
 
 /**
  * Monitor parent process for graceful termination
@@ -365,29 +356,29 @@ const TerminateOnParentExit = async function() {
 	if (!ParentPidString) {
 		return await console.trace(
 			"No VSCODE_PID found, skipping parent exit monitoring",
-		;
+		);
 	}
 
-	const ParentPid = Number.parseInt(ParentPidString, 10;
+	const ParentPid = Number.parseInt(ParentPidString, 10);
 
 	if (Number.isNaN(ParentPid)) {
 		return await console.warn(
 			`Invalid VSCODE_PID '${ParentPidString}', cannot monitor parent process`,
-		;
+		);
 	}
 
-	await console.trace(`Monitoring parent process ${ParentPid} for exit`;
+	await console.trace(`Monitoring parent process ${ParentPid} for exit`);
 
-	const MonitoringLoop = async function() {
+	const MonitoringLoop = (async function() {
 		while (true) {
 			try {
-				process.kill(ParentPid, 0;
+				process.kill(ParentPid, 0);
 			} catch (Error) {
 				await console.info(
 					`Parent process ${ParentPid} no longer running. Exiting gracefully`,
-				;
+				);
 
-				process.exit(0;
+				process.exit(0);
 			}
 
 			await new Promise((r) => setTimeout(r, 5000));
@@ -404,18 +395,18 @@ const TerminateOnParentExit = async function() {
 const EnforceMemoryLimit = async function() {
 	const Service = await PatcherService;
 
-	const Policy = Service.GetSecurityPolicy(;
+	const Policy = Service.GetSecurityPolicy();
 
 	if (Policy.MaxMemoryMB > 0) {
-		void (Policy.MaxMemoryMB * 1024 * 1024;
+		void (Policy.MaxMemoryMB * 1024 * 1024);
 
 		// TODO: Implement actual memory limit enforcement via v8.setFlagsFromString
 		// Current JS heap size monitoring is limited, need native integration
 		await console.debug(
 			`Memory limit configured: ${Policy.MaxMemoryMB}MB`,
-		;
+		);
 	} else {
-		await console.trace("No memory limit configured";
+		await console.trace("No memory limit configured");
 	}
 };
 

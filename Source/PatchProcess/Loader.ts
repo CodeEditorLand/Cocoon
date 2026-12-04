@@ -94,14 +94,14 @@ export class LoaderService extends /* Effect.Service */(
 	{
 		effect: async function() {
 			await Config.string("SecurityPolicy").pipe(
-				Effect.catchTag("MissingConfig", () =>
-					)))))))))))))return ("default"),
-				),
+				Effect.catchTag("MissingConfig", () => "default"),
 			);
 
 			const EnableMonitoring = await Config.boolean(
 				"EnableMonitoring",
-			).catch(() => return (true));
+			).catch(() => {
+				return true;
+			});
 
 			return {
 				LoadSecurityPatches: RunPatchProcess,
@@ -110,14 +110,14 @@ export class LoaderService extends /* Effect.Service */(
 					if (!EnableMonitoring) {
 						return await console.info(
 							"Security monitoring disabled by configuration",
-						;
+						);
 					}
 
 					await InitializeProcessValidation;
 
-					await console.info("Process monitoring initialized";
-				}),
-				GetSecurityPolicy: return ({
+					await console.info("Process monitoring initialized");
+				},
+				GetSecurityPolicy: Promise.resolve({
 					AllowExit: false,
 					MaxMemoryMB: 512,
 					MaxCpuPercent: 50,
@@ -132,8 +132,8 @@ export class LoaderService extends /* Effect.Service */(
 				}),
 				RunSecurityAudit: PerformSecurityAudit,
 			};
-		}),
-	},
+		},
+	}
 ) {}
 
 // --- Initialization Effects ---
@@ -146,29 +146,29 @@ export const InitializeSecurityLoader = async function() {
 
 	const Loader = await LoaderService;
 
-	await console.info("Initializing Security Loader...";
+	await console.info("Initializing Security Loader...");
 
 	// Load security patches
-	await console.info("Loading security patches...";
+	await console.info("Loading security patches...");
 
 	await Loader.LoadSecurityPatches;
 
 	// Initialize monitoring
-	await console.info("Initializing monitoring...";
+	await console.info("Initializing monitoring...");
 
 	await Loader.InitializeMonitoring;
 
 	// Run initial security audit
-	await console.info("Running initial security audit...";
+	await console.info("Running initial security audit...");
 
 	const AuditResult = await Loader.RunSecurityAudit;
 
-	await console.info("Initial security audit completed", { AuditResult };
+	await console.info("Initial security audit completed", { AuditResult });
 
 	// Periodic security validation
 	await StartPeriodicValidation;
 
-	await console.info("Security Loader initialization completed";
+	await console.info("Security Loader initialization completed");
 };
 
 /**
@@ -180,7 +180,7 @@ const StartPeriodicValidation = async function() {
 
 	await console.debug(
 		`Starting periodic security validation (${IntervalSeconds}s interval)`,
-	;
+	);
 
 	const ValidationLoop = async function() {
 		while (true) {
@@ -193,15 +193,14 @@ const StartPeriodicValidation = async function() {
 						{
 							Error,
 						},
-					;
-				}),
-			;
+					);
+				});
 
 			await console.trace(
 				"Periodic security validation completed",
 
 				ValidationResult,
-			;
+			);
 		}
 	};
 
@@ -219,14 +218,14 @@ export const ValidateFileSystemAccessWrapper = (
 	Operation: "read" | "write" | "delete",
 ): Promise<boolean> =>
 	async function() {
-		const Result = await ValidateFileSystemAccess(File, Operation;
+		const Result = await ValidateFileSystemAccess(File, Operation);
 
 		if (!Result.Valid) {
 			await console.warn("File system access prevented", {
 				File,
 				Operation,
 				Reason: Result.Reason,
-			};
+			});
 
 			return false;
 		}
@@ -244,14 +243,14 @@ export const ValidateNetworkAccessWrapper = (
 	Operation: "connect" | "listen",
 ): Promise<boolean> =>
 	async function() {
-		const Result = await ValidateNetworkAccess(Endpoint, Operation;
+		const Result = await ValidateNetworkAccess(Endpoint, Operation);
 
 		if (!Result.Valid) {
 			await console.warn("Network access prevented", {
 				Endpoint,
 				Operation,
 				Reason: Result.Reason,
-			};
+			});
 
 			return false;
 		}
@@ -269,14 +268,14 @@ export const ValidateChildProcessSpawnWrapper = (
 	Arguments: readonly string[],
 ): Promise<boolean> =>
 	async function() {
-		const Result = await ValidateChildProcessSpawn(Command, Arguments;
+		const Result = await ValidateChildProcessSpawn(Command, Arguments);
 
 		if (!Result.Valid) {
 			await console.warn("Child process spawn prevented", {
 				Command,
 				Arguments,
 				Reason: Result.Reason,
-			};
+			});
 
 			return false;
 		}
@@ -293,7 +292,7 @@ export const ValidateChildProcessSpawnWrapper = (
 const InstallModuleHooks = async function() {
 	// TODO: Implement native module hooks
 	// This requires native addon integration to intercept Node.js C++ APIs
-	await console.trace("Module hooks not yet implemented";
+	await console.trace("Module hooks not yet implemented");
 };
 
 /**
@@ -303,7 +302,7 @@ const InstallModuleHooks = async function() {
 const InstallFileSystemHooks = async function() {
 	// TODO: Implement filesystem module hooks
 	// This requires monkey-patching the fs module
-	await console.trace("Filesystem hooks not yet implemented";
+	await console.trace("Filesystem hooks not yet implemented");
 };
 
 /**
@@ -313,7 +312,7 @@ const InstallFileSystemHooks = async function() {
 const InstallChildProcessHooks = async function() {
 	// TODO: Implement child_process module hooks
 	// This requires monkey-patching the child_process module
-	await console.trace("Child process hooks not yet implemented";
+	await console.trace("Child process hooks not yet implemented");
 };
 
 /**
@@ -321,7 +320,7 @@ const InstallChildProcessHooks = async function() {
  * Installs all module-level interceptors
  */
 export const InstallSecurityHooks = async function() {
-	await console.info("Installing security hooks...";
+	await console.info("Installing security hooks...");
 
 	await InstallModuleHooks;
 
@@ -329,7 +328,7 @@ export const InstallSecurityHooks = async function() {
 
 	await InstallChildProcessHooks;
 
-	await console.info("Security hooks installed";
+	await console.info("Security hooks installed");
 };
 
 // --- Resource Limits ---
@@ -343,7 +342,7 @@ export const SetResourceLimits = async function() {
 	// This requires native Node.js API calls to setrlimit
 	await console.trace(
 		"Resource limit setting not yet implemented (needs native integration)",
-	;
+	);
 };
 
 /**
@@ -371,11 +370,11 @@ export const GetResourceUsage = async function() {
  * Performs graceful shutdown of security monitoring
  */
 export const CleanupSecurityLoader = async function() {
-	await console.info("Cleaning up Security Loader...";
+	await console.info("Cleaning up Security Loader...");
 
 	// TODO: Implement cleanup logic
 
-	await console.info("Security Loader cleanup completed";
+	await console.info("Security Loader cleanup completed");
 };
 
 // --- Layers ---
@@ -392,4 +391,4 @@ export const SecurityLive = Layer.provide(
 	LoaderServiceLive,
 
 	PatcherService.Default,
-;
+);
