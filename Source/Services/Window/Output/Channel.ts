@@ -41,16 +41,19 @@ export const CreateOutputChannel = (
 		);
 
 		// Notify Mountain to create the output channel (Sky renders it)
-		await (async () => {
-	try {
-		return await MountainClient.sendNotification("output.create", {
-					id: ChannelId,
-					name: Name,
-				});
-	} catch (_e) {
-		throw _e;
-	}
-})(): void {
+		try {
+			await MountainClient.sendNotification("output.create", {
+				id: ChannelId,
+				name: Name,
+			});
+		} catch {
+			throw new Error("Failed to create output channel");
+		}
+
+		// Return output channel proxy forwarding mutations to Mountain
+		const Channel: VSCode.OutputChannel = {
+			name: Name,
+			append(Value: string): void {
 				MountainClient.sendNotification("output.append", {
 					channel: ChannelId,
 					value: Value,

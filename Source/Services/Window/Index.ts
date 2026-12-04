@@ -272,8 +272,8 @@ export class WindowService extends /* Effect.Service */(
 			};
 
 			return ServiceImplementation;
-		}),
-	},
+		},
+	}
 ) {}
 
 export default WindowService;

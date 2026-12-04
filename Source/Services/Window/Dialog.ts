@@ -65,30 +65,29 @@ export const DialogLive = async function() {
 		async function() {
 			let Response;
 
-try {
-	Response = await (
-						MountainClient as unknown as {
-							sendRequest: (
-								method: string,
+			try {
+				Response = await (
+					MountainClient as unknown as {
+						sendRequest: (
+							method: string,
 
-								params: unknown,
-							) => Promise<unknown>;))))))))))));
-} catch (_e) {
-	// error handled below
-}.sendRequest("Window.ShowMessage", [
-						{
-							message,
+							params: unknown,
+						) => Promise<unknown>;
+					}
+				).sendRequest("Window.ShowMessage", [
+					{
+						message,
 
-							level,
+						level,
 
-							items: items.map((Item) => ({ title: Item })),
+						items: items.map((Item) => ({ title: Item })),
 
-							options: {},
-						},
-					]),
-
-				catch: (cause) => new DialogError(operation, cause),
-			};
+						options: {},
+					},
+				]);
+			} catch (cause) {
+				throw new DialogError(operation, cause);
+			}
 
 			// Mountain returns the selected action title string or null.
 			const Selected =
