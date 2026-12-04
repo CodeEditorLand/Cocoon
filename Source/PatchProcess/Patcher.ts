@@ -334,7 +334,7 @@ const HandleException = async function() {
 /**
  * Configure environment variables for secure execution
  */
-const SetupEnvironment = async function() {
+const SetupEnvironment = (async function() {
 	const InitData = await InitDataService;
 
 	if (InitData.environment.useHostProxy) {
@@ -417,7 +417,7 @@ const EnforceMemoryLimit = async function() {
  * Runs all patches concurrently where possible
  * Should be one of the first Effects to run at startup
  */
-export const RunPatchProcess = async function() {
+export const RunPatchProcess = (async function() {
 	const AllPatches = [
 		PatchProcessCrash,
 		PatchProcessExit,
@@ -431,7 +431,7 @@ export const RunPatchProcess = async function() {
 		EnforceMemoryLimit,
 	];
 
-	await Promise.all(AllPatches, { discard: true, concurrency: "unbounded" };
+	await Promise.all(AllPatches, { discard: true, concurrency: "unbounded" });
 }).pipe(
 	Effect.tap(() =>
 		console.debug("All core process patches have been applied"),
@@ -446,13 +446,13 @@ export const RunPatchProcess = async function() {
 	),
 
 	Effect.provide(PatcherService.Default),
-;
+);
 
 /**
  * Parse security policy from string configuration
  */
 function ParseSecurityPolicy(PolicyString: string): SecurityPolicy {
-	const Parts = PolicyString.split(",";
+	const Parts = PolicyString.split(",");
 
 	const Policy: SecurityPolicy = {
 		AllowExit: false,
@@ -465,7 +465,7 @@ function ParseSecurityPolicy(PolicyString: string): SecurityPolicy {
 	};
 
 	for (const Part of Parts) {
-		const [Key, Value] = Part.split("=";
+		const [Key, Value] = Part.split("=");
 
 		switch (Key.trim()) {
 			case "AllowExit":
@@ -498,14 +498,15 @@ function ParseSecurityPolicy(PolicyString: string): SecurityPolicy {
  * Allows dynamic policy updates from Mountain
  */
 export const ReloadSecurityPolicy = async function() {
-	await console.info("Reloading security policy...";
+	await console.info("Reloading security policy...");
 
-	const NewPolicyString = await Config.string("SecurityPolicy").catch(() => return ("default"),
-	;
+	const NewPolicyString = await Config.string("SecurityPolicy").catch(() => {
+		return "default";
+	});
 
-	const NewPolicy = ParseSecurityPolicy(NewPolicyString;
+	const NewPolicy = ParseSecurityPolicy(NewPolicyString);
 
-	await console.debug("Security policy reloaded", { NewPolicy };
+	await console.debug("Security policy reloaded", { NewPolicy });
 
 	return NewPolicy;
 };
