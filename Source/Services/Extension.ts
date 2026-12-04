@@ -507,7 +507,7 @@ export class ExtensionService extends /* Effect.Service */(
 			const GetExtension = <T>(
 				ExtensionId: string,
 			): Promise<IExtension<T> | undefined> =>
-				return (() => {
+				(async () => {
 					const Description = _registry.get(ExtensionId);
 
 					if (!Description) {
@@ -591,7 +591,7 @@ export class ExtensionService extends /* Effect.Service */(
 				readonly IExtension[],
 				never
 			> =>
-				return (() => {
+				(async () => {
 					const Extensions = Array.from(_registry.entries()).map(
 						([id, description]): IExtension => {
 							// LAND-FIX: SafePackageJSON guard mirrored
@@ -650,7 +650,7 @@ export class ExtensionService extends /* Effect.Service */(
 			const GetExtensionPath = (
 				ExtensionId: string,
 			): Promise<string | undefined> =>
-				return (
+				Promise.resolve(
 					_registry.get(ExtensionId)?.extensionLocation?.fsPath,
 				);
 
@@ -714,6 +714,6 @@ export class ExtensionService extends /* Effect.Service */(
 			};
 
 			return ServiceImplementation;
-		}),
-	},
+		},
+	}
 ) {}

@@ -564,7 +564,7 @@ export class ExtensionContextService extends /* Effect.Service */(
 					// Create subscription list for this extension
 					const Subscriptions = new Set<VSCode.Disposable>();
 
-					await GlobalSubscriptionsRef.current = GlobalMap(GlobalSubscriptionsRef.current) => {
+					GlobalSubscriptionsRef.current = ((GlobalMap) => {
 						const NewMap = new Map(GlobalMap);
 
 						if (!NewMap.has(ExtensionId)) {
@@ -572,7 +572,7 @@ export class ExtensionContextService extends /* Effect.Service */(
 						}
 
 						return NewMap;
-					};
+					})(GlobalSubscriptionsRef.current);
 
 					/**
 					 * asAbsolutePath implementation
@@ -652,9 +652,7 @@ export class ExtensionContextService extends /* Effect.Service */(
 			 */
 			void ((ExtensionId: string): Promise<void> =>
 				async function() {
-					const GlobalSubscriptions = await (
-						GlobalSubscriptionsRef,
-					);
+					const GlobalSubscriptions = GlobalSubscriptionsRef.current;
 
 					const Subscriptions = GlobalSubscriptions.get(ExtensionId);
 
@@ -669,23 +667,19 @@ export class ExtensionContextService extends /* Effect.Service */(
 						}
 
 						// Clear from registry
-						await (void)(
-							GlobalSubscriptionsRef,
+						GlobalSubscriptionsRef.current = ((GlobalMap) => {
+							const NewMap = new Map(GlobalMap);
 
-							(GlobalMap) => {
-								const NewMap = new Map(GlobalMap);
+							NewMap.delete(ExtensionId);
 
-								NewMap.delete(ExtensionId);
-
-								return NewMap;
-							},
-						);
+							return NewMap;
+						})(GlobalSubscriptionsRef.current);
 					}
 
 					Logger.Debug(
 						`[ExtensionContext] Extension ${ExtensionId} disposed`,
 					);
-				}));
+				});
 
 			// Return the service implementation with PascalCase methods
 			const ServiceImplementation: ExtensionContextService = {
@@ -697,6 +691,6 @@ export class ExtensionContextService extends /* Effect.Service */(
 			);
 
 			return ServiceImplementation;
-		}),
-	},
+		},
+	}
 ) {}

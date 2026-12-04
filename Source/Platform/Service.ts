@@ -355,11 +355,12 @@ export class PlatformService implements IPlatformService {
 		options: ProcessModule.ProcessSpawnOptions,
 	): Promise<ProcessModule.ProcessInfo | null> {
 		return (async () => {
-	try {
-		return await ProcessModule.SpawnProcess(command, args, options);
-	} catch (_e) {
-		return new Error(`Failed to spawn process: ${error}`),
-		};
+			try {
+				return await ProcessModule.SpawnProcess(command, args, options);
+			} catch (error) {
+				throw new Error(`Failed to spawn process: ${error}`);
+			}
+		})();
 	}
 
 	/**
@@ -370,19 +371,21 @@ export class PlatformService implements IPlatformService {
 
 		args: string[],
 
-		options?: ProcessModule.ProcessSpawnOptions;
-	}
-})(): Promise<
-		{ stdout: string; stderr: string; exitCode: number | null },
-		Error
-	> {
+		options?: ProcessModule.ProcessSpawnOptions,
+	): Promise<{ stdout: string; stderr: string; exitCode: number | null }> {
 		return (async () => {
-	try {
-		return await ProcessModule.ExecuteCommand(command, args, options || {});
-	} catch (_e) {
-		throw _e;
+			try {
+				return await ProcessModule.ExecuteCommand(command, args, options || {});
+			} catch (error) {
+				throw new Error(`Failed to execute command: ${error}`);
+			}
+		})();
 	}
-})(): Promise<boolean> {
+
+	/**
+	 * Kill process
+	 */
+	killProcess(pid: number): Promise<boolean> {
 		return ProcessModule.KillProcess(pid);
 	}
 
@@ -509,8 +512,7 @@ export const LivePlatformService = PlatformServiceLayer;
 /**
  * Test platform service layer (for testing)
  */
-export const TestPlatformService = new PlatformService(),
-;
+export const TestPlatformService = new PlatformService();
 
 /**
  * Convenience functions using PlatformService context

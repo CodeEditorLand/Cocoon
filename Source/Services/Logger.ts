@@ -326,6 +326,6 @@ export class LoggerService extends /* Effect.Service */(
 			};
 
 			return ServiceImplementation;
-		}),
-	},
+		},
+	}
 ) {}

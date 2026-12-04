@@ -816,14 +816,10 @@ export function SetEnvironmentVariableEffect(
 	value: string,
 ): Promise<void> {
 	if (!name) {
-		return throw (
-			new Error("Environment variable name cannot be empty"),
-		);
+		throw new Error("Environment variable name cannot be empty");
 	}
 
-	return {
-		SetEnvironmentVariable(name, value);
-	};
+	SetEnvironmentVariable(name, value);
 }
 
 /**

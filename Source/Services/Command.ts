@@ -316,15 +316,24 @@ export class CommandService extends /* Effect.Service */(
 						// Routed by Mountain via Track::SideCarRequest →
 						// Command.Execute effect.
 						const result = await (async () => {
-	try {
-		return await MountainClient.sendRequest("Command.Execute", [
+							try {
+								return await MountainClient.sendRequest("Command.Execute", [
 									Id,
 									...Arguments,
 								]);
-	} catch (_e) {
-		throw _e;
-	}
-})() - startTime,
+							} catch (Cause) {
+								throw Cause instanceof Error
+									? Cause
+									: new Error(String(Cause));
+							}
+						})();
+
+						TrackCommandExecution(
+							Id,
+
+							"remote",
+
+							Date.now() - startTime,
 
 							true,
 						);
@@ -545,6 +554,6 @@ export class CommandService extends /* Effect.Service */(
 			);
 
 			return ServiceImplementation;
-		}),
-	},
+		},
+	}
 ) {}

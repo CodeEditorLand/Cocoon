@@ -873,24 +873,22 @@ const MountainGRPCClientLive = async function() {
 						`[MountainGRPCClient] unregisterCommand: ${commandId}`,
 					);
 
-					await (async () => {
-	try {
-		return await mountainClient.sendNotification(
+					try {
+						await mountainClient.sendNotification(
 								"unregisterCommand",
 
 								{
 									commandId,
 								},
 							);
-	} catch (_e) {
-		return new Error(
-								`Failed to unregister command: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to unregister command: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			// ==================== Secret Storage ====================
 
@@ -901,17 +899,16 @@ const MountainGRPCClientLive = async function() {
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("getSecret", { key);
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to get secret: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					try {
+						result = await mountainClient.sendRequest("getSecret", { key });
+					} catch (error) {
+						throw new Error(
+							`Failed to get secret: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					return result?.value;
-				}),
+				},
 
 			storeSecret: (key, value) =>
 				async function() {
@@ -919,21 +916,19 @@ new Error(
 						`[MountainGRPCClient] storeSecret: ${key}`,
 					);
 
-					await (async () => {
-	try {
-		return await mountainClient.sendNotification("storeSecret", {
+					try {
+						await mountainClient.sendNotification("storeSecret", {
 								key,
 								value,
 							});
-	} catch (_e) {
-		return new Error(
-								`Failed to store secret: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to store secret: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			deleteSecret: (key) =>
 				async function() {
@@ -941,20 +936,18 @@ new Error(
 						`[MountainGRPCClient] deleteSecret: ${key}`,
 					);
 
-					await (async () => {
-	try {
-		return await mountainClient.sendNotification("deleteSecret", {
+					try {
+						await mountainClient.sendNotification("deleteSecret", {
 								key,
 							});
-	} catch (_e) {
-		return new Error(
-								`Failed to delete secret: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to delete secret: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			// ==================== File System Operations ====================
 
@@ -964,21 +957,23 @@ new Error(
 						`[MountainGRPCClient] readFile: ${uri}`,
 					);
 
-					const result = await (async () => {
-	try {
-		return await mountainClient.sendRequest("readFile", {
+					let result;
+					try {
+						result = await mountainClient.sendRequest("readFile", {
 								uri: { value: uri },
 							});
-	} catch (_e) {
-		throw _e;
-	}
-})() {
-						throw new Error(`Failed to read file: ${uri}`),
+					} catch (error) {
+						throw new Error(
+							`Failed to read file: ${error instanceof Error ? error.message : String(error)}`,
 						);
 					}
 
+					if (!result?.content) {
+						throw new Error(`Failed to read file: ${uri}`);
+					}
+
 					return result.content as Uint8Array;
-				}),
+				},
 
 			writeFile: (uri, content, encoding = "utf8") =>
 				async function() {
@@ -986,62 +981,64 @@ new Error(
 						`[MountainGRPCClient] writeFile: ${uri}`,
 					);
 
-					await (async () => {
-	try {
-		return await mountainClient.sendNotification("writeFile", {
+					try {
+						await mountainClient.sendNotification("writeFile", {
 								uri: { value: uri },
 								content,
 								encoding,
 							});
-	} catch (_e) {
-		return new Error(
-								`Failed to write file: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to write file: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			stat: (uri) =>
 				async function() {
 					await logger.debug(`[MountainGRPCClient] stat: ${uri}`);
 
-					const result = await (async () => {
-	try {
-		return await mountainClient.sendRequest("stat", {
+					let result;
+					try {
+						result = await mountainClient.sendRequest("stat", {
 								uri: { value: uri },
 							});
-	} catch (_e) {
-		throw _e;
-	}
-})() {
-						throw new Error(`Failed to stat file: ${uri}`),
+					} catch (error) {
+						throw new Error(
+							`Failed to stat file: ${error instanceof Error ? error.message : String(error)}`,
 						);
 					}
 
+					if (!result) {
+						throw new Error(`Failed to stat file: ${uri}`);
+					}
+
 					return result;
-				}),
+				},
 
 			readdir: (uri) =>
 				async function() {
 					await logger.debug(`[MountainGRPCClient] readdir: ${uri}`);
 
-					const result = await (async () => {
-	try {
-		return await mountainClient.sendRequest("readdir", {
+					let result;
+					try {
+						result = await mountainClient.sendRequest("readdir", {
 								uri: { value: uri },
 							});
-	} catch (_e) {
-		throw _e;
-	}
-})() ?? [];
-				}),
+					} catch (error) {
+						throw new Error(
+							`Failed to read directory: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
+
+					return (result?.entries as string[]) ?? [];
+				},
 		};
 
 		return service;
-	}),
-);
+};
 
 /**
  * Mock implementation for testing
@@ -1070,7 +1067,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			showInformationMessage: (message) =>
 				async function() {
@@ -1079,7 +1076,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			showWarningMessage: (message) =>
 				async function() {
@@ -1088,7 +1085,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			showErrorMessage: (message) =>
 				async function() {
@@ -1097,7 +1094,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			createStatusBarItem: (options) =>
 				async function() {
@@ -1110,7 +1107,7 @@ const MountainGRPCClientMock = async function() {
 					mockStatusBarItems.set(itemId, options.text);
 
 					return itemId;
-				}),
+				},
 
 			setStatusBarText: (itemId, text) =>
 				async function() {
@@ -1121,7 +1118,7 @@ const MountainGRPCClientMock = async function() {
 					mockStatusBarItems.set(itemId, text);
 
 					return;
-				}),
+				},
 
 			createWebviewPanel: (options) =>
 				async function() {
@@ -1134,7 +1131,7 @@ const MountainGRPCClientMock = async function() {
 					mockWebviewPanels.set(handle, { html: options.html ?? "" });
 
 					return handle;
-				}),
+				},
 
 			setWebviewHtml: (handle, html) =>
 				async function() {
@@ -1149,7 +1146,7 @@ const MountainGRPCClientMock = async function() {
 					}
 
 					return;
-				}),
+				},
 
 			postWebviewMessage: (handle, message) =>
 				async function() {
@@ -1158,7 +1155,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			// Workspace Operations
 			findFiles: (pattern) =>
@@ -1168,7 +1165,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return []; // Return empty array for mock
-				}),
+				},
 
 			findTextInFiles: (pattern) =>
 				async function() {
@@ -1177,7 +1174,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return []; // Return empty array for mock
-				}),
+				},
 
 			openDocument: (uri) =>
 				async function() {
@@ -1186,14 +1183,14 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			saveAll: () =>
 				async function() {
 					await logger.debug("[MountainGRPCClientMock] saveAll");
 
 					return;
-				}),
+				},
 
 			applyEdit: (uri) =>
 				async function() {
@@ -1202,7 +1199,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			// Command Operations
 			registerCommand: (commandId) =>
@@ -1212,7 +1209,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			executeCommand: (commandId) =>
 				async function() {
@@ -1221,7 +1218,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return undefined;
-				}),
+				},
 
 			unregisterCommand: (commandId) =>
 				async function() {
@@ -1230,7 +1227,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			// Secret Storage
 			getSecret: (key) =>
@@ -1240,7 +1237,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return mockSecrets.get(key);
-				}),
+				},
 
 			storeSecret: (key, value) =>
 				async function() {
@@ -1251,7 +1248,7 @@ const MountainGRPCClientMock = async function() {
 					mockSecrets.set(key, value);
 
 					return;
-				}),
+				},
 
 			deleteSecret: (key) =>
 				async function() {
@@ -1262,7 +1259,7 @@ const MountainGRPCClientMock = async function() {
 					mockSecrets.delete(key);
 
 					return;
-				}),
+				},
 
 			// File System Operations
 			readFile: (uri) =>
@@ -1272,7 +1269,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return new Uint8Array(0);
-				}),
+				},
 
 			writeFile: (uri, content) =>
 				async function() {
@@ -1281,7 +1278,7 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return;
-				}),
+				},
 
 			stat: (uri) =>
 				async function() {
@@ -1295,7 +1292,7 @@ const MountainGRPCClientMock = async function() {
 						size: 0,
 						mtime: Date.now(),
 					};
-				}),
+				},
 
 			readdir: (uri) =>
 				async function() {
@@ -1304,12 +1301,11 @@ const MountainGRPCClientMock = async function() {
 					);
 
 					return [];
-				}),
+				},
 		};
 
 		return service;
-	}),
-);
+};
 
 /**
  * Export layers.
