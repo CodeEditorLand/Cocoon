@@ -299,13 +299,13 @@ export const ValidateFileSystemAccess = (
 				Timestamp: Date.now(),
 			};
 
-			Metrics.RecordValidation(StartTime, false;
+			Metrics.RecordValidation(StartTime, false);
 
 			await console.warn("File system access denied", {
 				File,
 				Operation,
 				ProcessId: Process.pid,
-			};
+			});
 
 			return Result;
 		}
@@ -318,7 +318,7 @@ export const ValidateFileSystemAccess = (
 			Timestamp: Date.now(),
 		};
 
-		Metrics.RecordValidation(StartTime, true;
+		Metrics.RecordValidation(StartTime, true);
 
 		return Result;
 	};
@@ -332,11 +332,11 @@ export const ValidateNetworkAccess = (
 	Operation: "connect" | "listen",
 ): Promise<ValidationResult> =>
 	async function() {
-		const StartTime = Date.now(;
+		const StartTime = Date.now();
 
-		const Metrics = ValidationMetricsStore.GetInstance(;
+		const Metrics = ValidationMetricsStore.GetInstance();
 
-		const State = ProcessValidationStates.get(Process.pid;
+		const State = ProcessValidationStates.get(Process.pid);
 
 		if (!State) {
 			const Result: ValidationResult = {
@@ -346,7 +346,7 @@ export const ValidateNetworkAccess = (
 				Timestamp: Date.now(),
 			};
 
-			Metrics.RecordValidation(StartTime, false;
+			Metrics.RecordValidation(StartTime, false);
 
 			return Result;
 		}
@@ -355,14 +355,14 @@ export const ValidateNetworkAccess = (
 			Endpoint,
 
 			State.SecurityPolicy,
-		;
+		);
 
 		if (!NetworkValid) {
 			State.ViolationCount++;
 
 			const Count = (State.NetworkAccessCount.get(Endpoint) || 0) + 1;
 
-			State.NetworkAccessCount.set(Endpoint, Count;
+			State.NetworkAccessCount.set(Endpoint, Count);
 
 			const Result: ValidationResult = {
 				Valid: false,
@@ -371,13 +371,13 @@ export const ValidateNetworkAccess = (
 				Timestamp: Date.now(),
 			};
 
-			Metrics.RecordValidation(StartTime, false;
+			Metrics.RecordValidation(StartTime, false);
 
 			await console.warn("Network access denied", {
 				Endpoint,
 				Operation,
 				ProcessId: Process.pid,
-			};
+			});
 
 			return Result;
 		}
@@ -390,7 +390,7 @@ export const ValidateNetworkAccess = (
 			Timestamp: Date.now(),
 		};
 
-		Metrics.RecordValidation(StartTime, true;
+		Metrics.RecordValidation(StartTime, true);
 
 		return Result;
 	};
@@ -404,11 +404,11 @@ export const ValidateChildProcessSpawn = (
 	Arguments: readonly string[],
 ): Promise<ValidationResult> =>
 	async function() {
-		const StartTime = Date.now(;
+		const StartTime = Date.now();
 
-		const Metrics = ValidationMetricsStore.GetInstance(;
+		const Metrics = ValidationMetricsStore.GetInstance();
 
-		const State = ProcessValidationStates.get(Process.pid;
+		const State = ProcessValidationStates.get(Process.pid);
 
 		if (!State) {
 			const Result: ValidationResult = {
@@ -418,7 +418,7 @@ export const ValidateChildProcessSpawn = (
 				Timestamp: Date.now(),
 			};
 
-			Metrics.RecordValidation(StartTime, false;
+			Metrics.RecordValidation(StartTime, false);
 
 			return Result;
 		}
@@ -429,7 +429,7 @@ export const ValidateChildProcessSpawn = (
 			Arguments,
 
 			State.SecurityPolicy,
-		;
+		);
 
 		if (!SpawnValid) {
 			State.ViolationCount++;
@@ -443,13 +443,13 @@ export const ValidateChildProcessSpawn = (
 				Timestamp: Date.now(),
 			};
 
-			Metrics.RecordValidation(StartTime, false;
+			Metrics.RecordValidation(StartTime, false);
 
 			await console.warn("Child process spawn denied", {
 				Command,
 				Arguments,
 				ProcessId: Process.pid,
-			};
+			});
 
 			return Result;
 		}
@@ -464,7 +464,7 @@ export const ValidateChildProcessSpawn = (
 			Timestamp: Date.now(),
 		};
 
-		Metrics.RecordValidation(StartTime, true;
+		Metrics.RecordValidation(StartTime, true);
 
 		return Result;
 	};
@@ -473,11 +473,11 @@ export const ValidateChildProcessSpawn = (
  * Validate process memory usage
  */
 export const ValidateMemoryUsage = async function() {
-	const StartTime = Date.now(;
+	const StartTime = Date.now();
 
-	const Metrics = ValidationMetricsStore.GetInstance(;
+	const Metrics = ValidationMetricsStore.GetInstance();
 
-	const State = ProcessValidationStates.get(Process.pid;
+	const State = ProcessValidationStates.get(Process.pid);
 
 	if (!State) {
 		const Result: ValidationResult = {
@@ -487,14 +487,14 @@ export const ValidateMemoryUsage = async function() {
 			Timestamp: Date.now(),
 		};
 
-		Metrics.RecordValidation(StartTime, false;
+		Metrics.RecordValidation(StartTime, false);
 
 		return Result;
 	}
 
-	const MemoryUsage = Process.memoryUsage(;
+	const MemoryUsage = Process.memoryUsage();
 
-	const UsedMemoryMB = MemoryUsage.heapUsed / (1024 * 1024;
+	const UsedMemoryMB = MemoryUsage.heapUsed / (1024 * 1024);
 
 	const MaxMemoryMB = State.SecurityPolicy.MaxMemoryMB;
 
@@ -508,13 +508,13 @@ export const ValidateMemoryUsage = async function() {
 			Timestamp: Date.now(),
 		};
 
-		Metrics.RecordValidation(StartTime, false;
+		Metrics.RecordValidation(StartTime, false);
 
 		await console.error("Memory limit exceeded", {
 			UsedMemoryMB,
 			MaxMemoryMB,
 			ProcessId: Process.pid,
-		};
+		});
 
 		return Result;
 	}
@@ -527,7 +527,7 @@ export const ValidateMemoryUsage = async function() {
 		Timestamp: Date.now(),
 	};
 
-	Metrics.RecordValidation(StartTime, true;
+	Metrics.RecordValidation(StartTime, true);
 
 	return Result;
 };
@@ -537,7 +537,7 @@ export const ValidateMemoryUsage = async function() {
  * Analyzes accumulated metrics for anomalies
  */
 export const DetectSuspiciousBehavior = async function() {
-	const State = ProcessValidationStates.get(Process.pid;
+	const State = ProcessValidationStates.get(Process.pid);
 
 	if (!State) {
 		throw new ValidationError({
@@ -545,8 +545,8 @@ export const DetectSuspiciousBehavior = async function() {
 				ValidationType: "BehaviorDetection",
 				Reason: "Process validation state not initialized",
 				Severity: "error",
-			}),
-		;
+			});
+
 	}
 
 	const UptimeMinutes = (Date.now() - State.StartTime) / 60000;
@@ -555,13 +555,13 @@ export const DetectSuspiciousBehavior = async function() {
 		(a, b) => a + b,
 
 		0,
-	;
+	);
 
 	const NetworkRate = Array.from(State.NetworkAccessCount.values()).reduce(
 		(a, b) => a + b,
 
 		0,
-	;
+	);
 
 	// Detect rapid file access (possible scanning)
 	if (UptimeMinutes > 0 && AccessRate / UptimeMinutes > 100) {
@@ -569,7 +569,7 @@ export const DetectSuspiciousBehavior = async function() {
 			AccessRate,
 			UptimeMinutes,
 			ProcessId: Process.pid,
-		};
+		});
 	}
 
 	// Detect many network connections (possible exfiltration)
@@ -578,7 +578,7 @@ export const DetectSuspiciousBehavior = async function() {
 			NetworkRate,
 			UptimeMinutes,
 			ProcessId: Process.pid,
-		};
+		});
 	}
 
 	// Detect excessive child processes
@@ -586,7 +586,7 @@ export const DetectSuspiciousBehavior = async function() {
 		await console.warn("Excessive child process spawning", {
 			ChildProcessCount: State.ChildProcessCount,
 			ProcessId: Process.pid,
-		};
+		});
 	}
 
 	// Detect many security violations
@@ -594,7 +594,7 @@ export const DetectSuspiciousBehavior = async function() {
 		await console.error("Multiple security violations detected", {
 			ViolationCount: State.ViolationCount,
 			ProcessId: Process.pid,
-		};
+		});
 	}
 
 	return {
@@ -612,17 +612,17 @@ export const DetectSuspiciousBehavior = async function() {
  * Get validation metrics
  */
 export const GetValidationMetrics = (): ValidationMetrics => {
-	return ValidationMetricsStore.GetInstance().GetMetrics(;
+	return ValidationMetricsStore.GetInstance().GetMetrics();
 };
 
 /**
  * Reset validation metrics
  */
-export const ResetValidationMetrics = {
-	ValidationMetricsStore.GetInstance(.Reset(;
+export const ResetValidationMetrics = (() => {
+	ValidationMetricsStore.GetInstance().Reset();
 
 	return;
-};
+});
 
 /**
  * Get process validation state
@@ -630,7 +630,7 @@ export const ResetValidationMetrics = {
 export const GetProcessValidationState = (
 	ProcessId: number = Process.pid,
 ): ProcessValidationState | undefined => {
-	return ProcessValidationStates.get(ProcessId;
+	return ProcessValidationStates.get(ProcessId);
 };
 
 /**
@@ -639,9 +639,9 @@ export const GetProcessValidationState = (
 export const ClearProcessValidationState = (
 	ProcessId: number = Process.pid,
 ): Promise<void> => {
-	return {
-		ProcessValidationStates.delete(ProcessId;
-	};
+	return (() => {
+		ProcessValidationStates.delete(ProcessId);
+	});
 };
 
 /**
@@ -667,7 +667,7 @@ export const RunSecurityValidation = async function() {
 		"Comprehensive security validation completed",
 
 		Result,
-	;
+	);
 
 	return Result;
 };

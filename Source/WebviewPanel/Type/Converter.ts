@@ -147,7 +147,7 @@ export class TypeConverterService extends /* Effect.Service */(
 			 */
 			const ConvertUriToString = (Uri: Uri): string => {
 				// Convert VSCode Uri to string for DTO transport
-				return Uri.toString(;
+				return Uri.toString();
 			};
 
 			/**
@@ -307,6 +307,6 @@ export class TypeConverterService extends /* Effect.Service */(
 
 				ConvertDTOToViewState,
 			};
-		}),
-	},
+		},
+	}
 ) {}
