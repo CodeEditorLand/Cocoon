@@ -272,50 +272,50 @@ function makeRPCServer(): RPCServerService {
 				address: currentConfig.host,
 				port: currentConfig.port,
 				startedAt: serverStartTime,
-			};
+			});
 
 			telemetry.log(
 				"info",
 
 				`[RPCServer] gRPC server started on ${currentConfig.host}:${currentConfig.port}`,
-			;
+			);
 		} catch (error) {
-			setState({ _tag: "Error", error: String(error) };
+			setState({ _tag: "Error", error: String(error) });
 
 			telemetry.log(
 				"error",
 
 				`[RPCServer] Failed to start gRPC server: ${String(error)}`,
-			;
+			);
 
-			throw new ServerStartError("Failed to start gRPC server", error;
+			throw new ServerStartError("Failed to start gRPC server", error);
 		}
 	};
 
 	const stop = async (): Promise<void> => {
 		if (state._tag !== "Running") {
-			telemetry.log("warn", "[RPCServer] Server is not running";
+			telemetry.log("warn", "[RPCServer] Server is not running");
 
-			throw new ServerNotRunningError(;
+			throw new ServerNotRunningError();
 		}
 
-		setState({ _tag: "Stopping" };
+		setState({ _tag: "Stopping" });
 
-		telemetry.log("info", "[RPCServer] Stopping gRPC server...";
+		telemetry.log("info", "[RPCServer] Stopping gRPC server...");
 
 		if (grpcServer) {
-			await grpcServer.stop(;
+			await grpcServer.stop();
 
 			grpcServer = undefined;
 		}
 
-		setState({ _tag: "Stopped" };
+		setState({ _tag: "Stopped" });
 
-		telemetry.log("info", "[RPCServer] Server stopped successfully";
+		telemetry.log("info", "[RPCServer] Server stopped successfully");
 	};
 
 	const handleRequest = async (request: RPCRequest): Promise<RPCResponse> => {
-		const requestStartTime = Date.now(;
+		const requestStartTime = Date.now();
 
 		if (state._tag !== "Running") {
 			return {
@@ -335,21 +335,21 @@ function makeRPCServer(): RPCServerService {
 			"debug",
 
 			`[RPCServer] Handling request: ${request.method} (${request.requestId})`,
-		;
+		);
 
 		try {
 			// Simulate request handling (in production, this routes to actual RPC handlers)
 			metrics.requestsHandled = metrics.requestsHandled + 1;
 
 			// Simulate processing time
-			await new Promise<void>((r) => setTimeout(r, 5);
+			await new Promise<void>((r) => setTimeout(r, 5));
 
 			const processingTime = Date.now() - requestStartTime;
 
-			latencies.push(processingTime;
+			latencies.push(processingTime);
 
 			if (latencies.length > 100) {
-				latencies.shift(;
+				latencies.shift();
 			}
 
 			metrics.averageLatency =
@@ -359,7 +359,7 @@ function makeRPCServer(): RPCServerService {
 				"debug",
 
 				`[RPCServer] Request completed: ${request.method} (${processingTime}ms)`,
-			;
+			);
 
 			// Return mock response (in production, this calls actual handler)
 			return {
@@ -378,7 +378,7 @@ function makeRPCServer(): RPCServerService {
 				"error",
 
 				`[RPCServer] Request failed: ${request.method} (${error})`,
-			;
+			);
 
 			return {
 				requestId: request.requestId,
@@ -396,7 +396,7 @@ function makeRPCServer(): RPCServerService {
 
 	const getMetrics = (): ServerMetrics => {
 		if (state._tag !== "Running") {
-			throw new ServerNotRunningError(;
+			throw new ServerNotRunningError();
 		}
 
 		metrics.uptime = Date.now() - serverStartTime;
@@ -420,7 +420,7 @@ function makeRPCServer(): RPCServerService {
 }
 
 // Singleton instance
-export const RPCServerLive: RPCServerService = makeRPCServer(;
+export const RPCServerLive: RPCServerService = makeRPCServer();
 
 // ============================================================================
 // MOCK FOR TESTING
@@ -447,13 +447,13 @@ export const makeMockRPCServer = (): RPCServerService => {
 				startedAt: Date.now(),
 			};
 
-			mockHistory.push(mockState;
+			mockHistory.push(mockState);
 		},
 
 		stop: async (): Promise<void> => {
 			mockState = { _tag: "Stopped" };
 
-			mockHistory.push(mockState;
+			mockHistory.push(mockState);
 		},
 
 		handleRequest: async (request: RPCRequest): Promise<RPCResponse> => ({
@@ -473,4 +473,4 @@ export const makeMockRPCServer = (): RPCServerService => {
 	};
 };
 
-export const RPCServerMock: RPCServerService = makeMockRPCServer(;
+export const RPCServerMock: RPCServerService = makeMockRPCServer();

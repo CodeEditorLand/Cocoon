@@ -357,27 +357,27 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 					"ext-host",
 
 					`[ModuleInterceptor] require('vscode') called but no API registered (parent: ${ParentFilename.slice(-80)})`,
-				;
+				);
 
 				return {};
 			}
 
 			// All other modules: pass through to Node.js
-			return OriginalLoad.apply(this, [Request, Parent, IsMain];
+			return OriginalLoad.apply(this, [Request, Parent, IsMain]);
 		};
 
 		telemetry.log(
 			"info",
 
 			"[ModuleInterceptor] Module._load hook installed - require('vscode') intercepted",
-		;
+		);
 	};
 
 	// Atom: Intercept require
 	const interceptRequire = async (
 		request: ModuleInterceptionRequest,
 	): Promise<ModuleInterceptionResult> => {
-		const startTime = Date.now(;
+		const startTime = Date.now();
 
 		// Update statistics
 		stats = { ...stats, totalInterceptions: stats.totalInterceptions + 1 };
@@ -394,7 +394,7 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 				"warn",
 
 				`[ModuleInterceptor] No policy for extension ${request.extensionId}, using default`,
-			;
+			);
 		}
 
 		// Check blocked modules
@@ -403,7 +403,7 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 				"warn",
 
 				`[ModuleInterceptor] Blocked module access: ${request.moduleId} for ${request.extensionId}`,
-			;
+			);
 
 			stats = {
 				...stats,
@@ -432,7 +432,7 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 				"warn",
 
 				`[ModuleInterceptor] Module not in allowlist: ${request.moduleId} for ${request.extensionId}`,
-			;
+			);
 
 			stats = {
 				...stats,
@@ -454,12 +454,12 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 		// Check cache first
 		const cacheKey = `${request.extensionId}:${request.moduleId}`;
 
-		const cachedModule = moduleCache.get(cacheKey;
+		const cachedModule = moduleCache.get(cacheKey);
 
 		if (cachedModule !== undefined) {
 			const duration = Date.now() - startTime;
 
-			resolutionTimes.push(duration;
+			resolutionTimes.push(duration);
 
 			const avgTime =
 				resolutionTimes.reduce((a, b) => a + b, 0) /
@@ -471,7 +471,7 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 				"debug",
 
 				`[ModuleInterceptor] Module cache hit: ${request.moduleId} (${duration}ms)`,
-			;
+			);
 
 			return {
 				success: true,
@@ -489,17 +489,17 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 			"info",
 
 			`[ModuleInterceptor] Module loaded: ${request.moduleId} for ${request.extensionId}`,
-		;
+		);
 
 		// For now, return a mock module object
 		const loadedModule: unknown = { module: request.moduleId };
 
 		// Cache the module
-		moduleCache.set(cacheKey, loadedModule;
+		moduleCache.set(cacheKey, loadedModule);
 
 		const duration = Date.now() - startTime;
 
-		resolutionTimes.push(duration;
+		resolutionTimes.push(duration);
 
 		const avgTime =
 			resolutionTimes.reduce((a, b) => a + b, 0) / resolutionTimes.length;
@@ -522,11 +522,11 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 		modulePath: string,
 	): Promise<string> => {
 		// In production, this would resolve the actual module path
-		await new Promise<void>((r) => setTimeout(r, 5);
+		await new Promise<void>((r) => setTimeout(r, 5));
 
 		// Mock resolution
 		if (!modulePath) {
-			throw new ModuleNotFoundError(modulePath, extensionId;
+			throw new ModuleNotFoundError(modulePath, extensionId);
 		}
 
 		// Return resolved path (mock)
@@ -535,23 +535,23 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 
 	// Atom: Set security policy
 	const setSecurityPolicy = async (policy: SecurityPolicy): Promise<void> => {
-		policies.set(policy.extensionId, policy;
+		policies.set(policy.extensionId, policy);
 
 		telemetry.log(
 			"info",
 
 			`[ModuleInterceptor] Security policy set for extension ${policy.extensionId} (${policy.securityLevel})`,
-		;
+		);
 	};
 
 	// Atom: Get security policy
 	const getSecurityPolicy = async (
 		extensionId: string,
 	): Promise<SecurityPolicy> => {
-		const policy = policies.get(extensionId;
+		const policy = policies.get(extensionId);
 
 		if (policy === undefined) {
-			throw new SecurityPolicyNotFoundError(extensionId;
+			throw new SecurityPolicyNotFoundError(extensionId);
 		}
 
 		return policy;
@@ -573,7 +573,7 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 			!policy.blockedModules.includes(moduleId) ||
 			policy.allowedModules.includes(moduleId) ||
 			isNodeBuiltin(moduleId)
-		;
+		);
 	};
 
 	// Atom: Get statistics
@@ -585,13 +585,13 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 
 		api: unknown,
 	): Promise<void> => {
-		vscodeAPIRegistry.set(extensionId, api;
+		vscodeAPIRegistry.set(extensionId, api);
 
 		telemetry.log(
 			"info",
 
 			`[ModuleInterceptor] Registered vscode API for extension: ${extensionId}`,
-		;
+		);
 	};
 
 	return {
@@ -623,7 +623,7 @@ let _instance: ModuleInterceptorService | undefined;
 
 export async function getModuleInterceptor(): Promise<ModuleInterceptorService> {
 	if (_instance === undefined) {
-		_instance = await makeModuleInterceptorService(;
+		_instance = await makeModuleInterceptorService();
 	}
 
 	return _instance;
@@ -631,7 +631,7 @@ export async function getModuleInterceptor(): Promise<ModuleInterceptorService> 
 
 // Eagerly-created live layer (resolves on first access)
 export const ModuleInterceptorLive: Promise<ModuleInterceptorService> =
-	makeModuleInterceptorService(;
+	makeModuleInterceptorService();
 
 // ============================================================================
 // MOCK FOR TESTING
@@ -639,19 +639,19 @@ export const ModuleInterceptorLive: Promise<ModuleInterceptorService> =
 
 export const makeMockModuleInterceptor = (): ModuleInterceptorService => ({
 	initialize: async () => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 	},
 
 	install: async () => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 	},
 
 	registerVscodeAPI: async (_extensionId, _api) => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 	},
 
 	interceptRequire: async (request) => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 
 		return {
 			success: true,
@@ -661,17 +661,17 @@ export const makeMockModuleInterceptor = (): ModuleInterceptorService => ({
 	},
 
 	resolveModule: async (_extensionId, modulePath) => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 
 		return `/node_modules/${modulePath}/index.js`;
 	},
 
 	setSecurityPolicy: async (_policy) => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 	},
 
 	getSecurityPolicy: async (extensionId) => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 
 		return {
 			extensionId,
@@ -682,13 +682,13 @@ export const makeMockModuleInterceptor = (): ModuleInterceptorService => ({
 	},
 
 	validateModuleSecurity: async (_extensionId, _moduleId) => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 
 		return true;
 	},
 
 	getStatistics: async () => {
-		await new Promise<void>((r) => setTimeout(r, 1);
+		await new Promise<void>((r) => setTimeout(r, 1));
 
 		return {
 			totalInterceptions: 100,
@@ -697,7 +697,7 @@ export const makeMockModuleInterceptor = (): ModuleInterceptorService => ({
 			securityViolations: 3,
 		} satisfies InterceptionStats;
 	},
-};
+});
 
 export const ModuleInterceptorMock: ModuleInterceptorService =
-	makeMockModuleInterceptor(;
+	makeMockModuleInterceptor();

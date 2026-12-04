@@ -223,7 +223,7 @@ const makeHealthChecker = (): HealthService => ({
 
 		const healthResults = await Promise.all(
 			services.map((service) => healthChecker.checkService(service)),
-		;
+		);
 
 		// Determine overall status
 		const unhealthyCount = healthResults.filter(
@@ -256,9 +256,9 @@ const makeHealthChecker = (): HealthService => ({
 	},
 
 	getOverallStatus: async (): Promise<HealthStatus> => {
-		const healthChecker = makeHealthChecker(;
+		const healthChecker = makeHealthChecker();
 
-		const systemHealth = await healthChecker.checkAllServices(;
+		const systemHealth = await healthChecker.checkAllServices();
 
 		return systemHealth.overallStatus;
 	},
@@ -268,16 +268,16 @@ const makeHealthChecker = (): HealthService => ({
 
 		intervalMs: number,
 	): Promise<void> => {
-		const healthChecker = makeHealthChecker(;
+		const healthChecker = makeHealthChecker();
 
 		// Periodic health check loop
 		while (true) {
-			await healthChecker.checkService(serviceName;
+			await healthChecker.checkService(serviceName);
 
-			await new Promise<void>((r) => setTimeout(r, intervalMs);
+			await new Promise<void>((r) => setTimeout(r, intervalMs));
 		}
 	},
-};
+});
 
 // ============================================================================
 // SINGLETON
@@ -287,7 +287,7 @@ let _health: HealthService | undefined;
 
 export const getHealth = (): HealthService => {
 	if (_health === undefined) {
-		_health = makeHealthChecker(;
+		_health = makeHealthChecker();
 	}
 
 	return _health;
@@ -315,7 +315,7 @@ export const makeMockHealth = (
 				: "Mock service unhealthy",
 
 			0,
-		;
+		);
 	},
 
 	checkAllServices: async (): Promise<SystemHealth> => {
@@ -331,7 +331,7 @@ export const makeMockHealth = (
 
 				0,
 			),
-		;
+		);
 
 		return {
 			overallStatus: "healthy",
@@ -349,8 +349,8 @@ export const makeMockHealth = (
 	getOverallStatus: async (): Promise<HealthStatus> => "healthy",
 
 	monitorService: async (): Promise<void> => {},
-};
+});
 
-export const HealthLive: HealthService = getHealth(;
+export const HealthLive: HealthService = getHealth();
 
-export const HealthMock: HealthService = makeMockHealth(;
+export const HealthMock: HealthService = makeMockHealth();
