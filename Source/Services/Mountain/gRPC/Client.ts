@@ -383,25 +383,27 @@ const MountainGRPCClientLive = async function() {
 						`[MountainGRPCClient] showTextDocument: ${uri}`,
 					);
 
-					const result = await (async () => {
-	try {
-		return await mountainClient.sendRequest("showTextDocument", {
+					let result;
+					try {
+						result = await mountainClient.sendRequest("showTextDocument", {
 								uri: { value: uri },
 								viewColumn: options.viewColumn
 									? options.viewColumn - 2
 									: undefined, // Convert ViewColumn enum (1-based to 0-based)
 								preserveFocus: options.preserveFocus ?? true,
 							});
-	} catch (_e) {
-		throw _e;
-	}
-})() {
-						throw new Error(`Failed to show text document: ${uri}`),
+					} catch (error) {
+						throw new Error(
+							`Failed to show text document: ${error instanceof Error ? error.message : String(error)}`,
 						);
 					}
 
+					if (!result?.success) {
+						throw new Error(`Failed to show text document: ${uri}`);
+					}
+
 					return;
-				}),
+				},
 
 			showInformationMessage: (message) =>
 				async function() {
@@ -410,25 +412,24 @@ const MountainGRPCClientLive = async function() {
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("showInformation", {
-								message,;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to show information message: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					try {
+						result = await mountainClient.sendRequest("showInformation", {
+								message,
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to show information message: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					if (!result?.success) {
 						throw new Error(
-								`Failed to show information message: ${message}`,
-							),
+							`Failed to show information message: ${message}`,
 						);
 					}
 
 					return;
-				}),
+				},
 
 			showWarningMessage: (message) =>
 				async function() {
@@ -437,25 +438,24 @@ new Error(
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("showWarning", {
-								message,;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to show warning message: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					try {
+						result = await mountainClient.sendRequest("showWarning", {
+								message,
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to show warning message: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					if (!result?.success) {
 						throw new Error(
-								`Failed to show warning message: ${message}`,
-							),
+							`Failed to show warning message: ${message}`,
 						);
 					}
 
 					return;
-				}),
+				},
 
 			showErrorMessage: (message) =>
 				async function() {
@@ -464,25 +464,24 @@ new Error(
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("showError", {
-								message,;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to show error message: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					try {
+						result = await mountainClient.sendRequest("showError", {
+								message,
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to show error message: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					if (!result?.success) {
 						throw new Error(
-								`Failed to show error message: ${message}`,
-							),
+							`Failed to show error message: ${message}`,
 						);
 					}
 
 					return;
-				}),
+				},
 
 			createStatusBarItem: (options) =>
 				async function() {
@@ -491,27 +490,26 @@ new Error(
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("createStatusBarItem", {
+					try {
+						result = await mountainClient.sendRequest("createStatusBarItem", {
 								id: options.id,
 								text: options.text,
-								tooltip: options.tooltip ?? "",;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to create status bar item: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+								tooltip: options.tooltip ?? "",
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to create status bar item: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					if (!result?.itemId) {
 						throw new Error(
-								`Failed to create status bar item: ${options.id}`,
-							),
+							`Failed to create status bar item: ${options.id}`,
 						);
 					}
 
 					return result.itemId;
-				}),
+				},
 
 			setStatusBarText: (itemId, text) =>
 				async function() {
@@ -519,21 +517,19 @@ new Error(
 						`[MountainGRPCClient] setStatusBarText: ${itemId} = ${text}`,
 					);
 
-					await (async () => {
-	try {
-		return await mountainClient.sendRequest("setStatusBarText", {
+					try {
+						await mountainClient.sendRequest("setStatusBarText", {
 								itemId,
 								text,
 							});
-	} catch (_e) {
-		return new Error(
-								`Failed to set status bar text: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to set status bar text: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			createWebviewPanel: (options) =>
 				async function() {
@@ -542,8 +538,8 @@ new Error(
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("createWebviewPanel", {
+					try {
+						result = await mountainClient.sendRequest("createWebviewPanel", {
 								viewType: options.viewType,
 								title: options.title,
 								iconPath: options.iconPath ?? "",
@@ -556,23 +552,22 @@ try {
 								retainContextWhenHidden:
 									options.retainContextWhenHidden ?? false,
 								localResourceRoots:
-									options.localResourceRoots ?? [],;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to create webview panel: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+									options.localResourceRoots ?? [],
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to create webview panel: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					if (result?.handle === undefined) {
 						throw new Error(
-								`Failed to create webview panel: ${options.viewType}`,
-							),
+							`Failed to create webview panel: ${options.viewType}`,
 						);
 					}
 
 					return result.handle;
-				}),
+				},
 
 			setWebviewHtml: (handle, html) =>
 				async function() {
@@ -580,21 +575,19 @@ new Error(
 						`[MountainGRPCClient] setWebviewHtml: handle=${handle}`,
 					);
 
-					await (async () => {
-	try {
-		return await mountainClient.sendRequest("setWebviewHtml", {
+					try {
+						await mountainClient.sendRequest("setWebviewHtml", {
 								handle,
 								html,
 							});
-	} catch (_e) {
-		return new Error(
-								`Failed to set webview HTML: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to set webview HTML: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			postWebviewMessage: (handle, message) =>
 				async function() {
@@ -604,9 +597,8 @@ new Error(
 
 					const isString = typeof message === "string";
 
-					await (async () => {
-	try {
-		return await mountainClient.sendNotification(
+					try {
+						await mountainClient.sendNotification(
 								"onDidReceiveMessage",
 
 								{
@@ -619,15 +611,14 @@ new Error(
 										: message,
 								},
 							);
-	} catch (_e) {
-		return new Error(
-								`Failed to post webview message: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to post webview message: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			// ==================== Workspace Operations ====================
 
@@ -638,19 +629,19 @@ new Error(
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("findFiles", {
+					try {
+						result = await mountainClient.sendRequest("findFiles", {
 								pattern,
-								include: include ?? true,;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to find files: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+								include: include ?? true,
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to find files: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					return (result?.uris as string[]) ?? [];
-				}),
+				},
 
 			findTextInFiles: (pattern, include, exclude) =>
 				async function() {
@@ -659,20 +650,20 @@ new Error(
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("findTextInFiles", {
+					try {
+						result = await mountainClient.sendRequest("findTextInFiles", {
 								pattern,
 								include: include ?? [],
-								exclude: exclude ?? [],;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to find text in files: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+								exclude: exclude ?? [],
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to find text in files: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
 					return (result?.matches as any[]) ?? [];
-				}),
+				},
 
 			openDocument: (uri, viewColumn) =>
 				async function() {
@@ -680,24 +671,26 @@ new Error(
 						`[MountainGRPCClient] openDocument: ${uri}`,
 					);
 
-					const result = await (async () => {
-	try {
-		return await mountainClient.sendRequest("openDocument", {
+					let result;
+					try {
+						result = await mountainClient.sendRequest("openDocument", {
 								uri: { value: uri },
 								viewColumn: viewColumn
 									? viewColumn - 2
 									: undefined,
 							});
-	} catch (_e) {
-		throw _e;
-	}
-})() {
-						throw new Error(`Failed to open document: ${uri}`),
+					} catch (error) {
+						throw new Error(
+							`Failed to open document: ${error instanceof Error ? error.message : String(error)}`,
 						);
 					}
 
+					if (!result?.success) {
+						throw new Error(`Failed to open document: ${uri}`);
+					}
+
 					return;
-				}),
+				},
 
 			saveAll: (includeUntitled = false) =>
 				async function() {
@@ -706,23 +699,22 @@ new Error(
 					);
 
 					let result;
-try {
-	result = await mountainClient.sendRequest("saveAll", {
-								includeUntitled,;
-} catch (_e) {
-	// error handled below
-new Error(
-								`Failed to save all: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
-
-					if (!result?.success) {
-						throw new Error("Failed to save all documents"),
+					try {
+						result = await mountainClient.sendRequest("saveAll", {
+								includeUntitled,
+						});
+					} catch (error) {
+						throw new Error(
+							`Failed to save all: ${error instanceof Error ? error.message : String(error)}`,
 						);
 					}
 
+					if (!result?.success) {
+						throw new Error("Failed to save all documents");
+					}
+
 					return;
-				}),
+				},
 
 			applyEdit: (uri, edits) =>
 				async function() {
@@ -786,22 +778,24 @@ new Error(
 						});
 					}
 
-					const result = await (async () => {
-	try {
-		return await mountainClient.sendRequest("applyEdit", {
+					let result;
+					try {
+						result = await mountainClient.sendRequest("applyEdit", {
 								uri: { value: uri },
 								edits: SafeEdits,
 							});
-	} catch (_e) {
-		throw _e;
-	}
-})() {
-						throw new Error(`Failed to apply edit to: ${uri}`),
+					} catch (error) {
+						throw new Error(
+							`Failed to apply edit: ${error instanceof Error ? error.message : String(error)}`,
 						);
 					}
 
+					if (!result?.success) {
+						throw new Error(`Failed to apply edit to: ${uri}`);
+					}
+
 					return;
-				}),
+				},
 
 			// ==================== Command Operations ====================
 
@@ -811,22 +805,20 @@ new Error(
 						`[MountainGRPCClient] registerCommand: ${commandId}`,
 					);
 
-					await (async () => {
-	try {
-		return await mountainClient.sendNotification("registerCommand", {
+					try {
+						await mountainClient.sendNotification("registerCommand", {
 								commandId,
 								extensionId,
 								title,
 							});
-	} catch (_e) {
-		return new Error(
-								`Failed to register command: ${error instanceof Error ? error.message : String(error)}`,
-							),
-					};
+					} catch (error) {
+						throw new Error(
+							`Failed to register command: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
 
-					return;;
-	}
-})(),
+					return;
+				},
 
 			executeCommand: (commandId, ...args) =>
 				async function() {
@@ -834,9 +826,9 @@ new Error(
 						`[MountainGRPCClient] executeCommand: ${commandId}`,
 					);
 
-					const result = await (async () => {
-	try {
-		return await mountainClient.sendRequest("executeCommand", {
+					let result;
+					try {
+						result = await mountainClient.sendRequest("executeCommand", {
 								commandId,
 								arguments: args.map((arg) => {
 									if (typeof arg === "string") {
@@ -858,19 +850,22 @@ new Error(
 									return { stringValue: String(arg) };
 								}),
 							});
-	} catch (_e) {
-		throw _e;
-	}
-})() {
+					} catch (error) {
 						throw new Error(
-								`Command execution failed: ${result.error.Message}`,
-							),
+							`Failed to execute command: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
+
+					// Check if response contains an error
+					if (result?.error) {
+						throw new Error(
+							`Command execution failed: ${result.error.Message}`,
 						);
 					}
 
 					// Return the result value if present
 					return result?.value;
-				}),
+				},
 
 			unregisterCommand: (commandId) =>
 				async function() {
