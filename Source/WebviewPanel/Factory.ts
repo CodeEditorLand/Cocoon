@@ -146,22 +146,20 @@ export class FactoryService extends /* Effect.Service */(
 				async function() {
 					// Defensive: Validate required options
 					if (!Options?.ViewType || !Options?.Title) {
-						throw new Error("Panel requires ViewType and Title"),
-						)))))))))))));
+						throw new Error("Panel requires ViewType and Title");
 					}
 
 					// Generate unique handle for this panel
 					const Handle = `panel_${generateUuid()}`;
 
 					// Create dispose callback for registry cleanup
-					const OnDispose = () =>
-						void ActivePanelsRef.current = Registry(ActivePanelsRef.current) => {
-							const Updated = new Map(Registry;
+					const OnDispose = () => {
+						const Updated = new Map(ActivePanelsRef.current);
 
-							Updated.delete(Handle;
+						Updated.delete(Handle);
 
-							return Updated;
-						}).catch(() => {};
+						ActivePanelsRef.current = Updated;
+					};
 
 					// Create the panel instance
 					const PanelInstance = PanelModule.Create({
@@ -172,22 +170,20 @@ export class FactoryService extends /* Effect.Service */(
 						ShowOptions: Options.ShowOptions,
 						Options: Options.Options,
 						OnDispose,
-					};
+					});
 
 					// Register panel for tracking
-					await ActivePanelsRef.current = Registry(ActivePanelsRef.current) => {
-						const Updated = new Map(Registry;
+					const Registered = new Map(ActivePanelsRef.current);
 
-						Updated.set(Handle, {
-							Handle,
-							Panel: PanelInstance,
-							ExtensionId: Extension.identifier.value,
-							ViewType: Options.ViewType,
-							CreatedAt: new Date(),
-						};
+					Registered.set(Handle, {
+						Handle,
+						Panel: PanelInstance,
+						ExtensionId: Extension.identifier.value,
+						ViewType: Options.ViewType,
+						CreatedAt: new Date(),
+					});
 
-						return Updated;
-					};
+					ActivePanelsRef.current = Registered;
 
 					return PanelInstance;
 				};
@@ -199,13 +195,12 @@ export class FactoryService extends /* Effect.Service */(
 				async function() {
 					const Registry = ActivePanelsRef.current;
 
-					const Entry = Registry.get(Handle;
+					const Entry = Registry.get(Handle);
 
 					if (!Entry) {
 						throw new Error(
-								`Panel with handle '${Handle}' not found`,
-							),
-						;
+							`Panel with handle '${Handle}' not found`,
+						);
 					}
 
 					return Entry.Panel;
@@ -220,7 +215,7 @@ export class FactoryService extends /* Effect.Service */(
 
 					return Array.from(Registry.values()).map(
 						(Entry) => Entry.Panel,
-					;
+					);
 				};
 
 			/**
@@ -230,10 +225,10 @@ export class FactoryService extends /* Effect.Service */(
 				async function() {
 					const Registry = ActivePanelsRef.current;
 
-					const Entry = Registry.get(Handle;
+					const Entry = Registry.get(Handle);
 
 					if (Entry) {
-						Entry.Panel.dispose(;
+						Entry.Panel.dispose();
 					}
 				};
 
@@ -244,12 +239,11 @@ export class FactoryService extends /* Effect.Service */(
 				async function() {
 					const Registry = ActivePanelsRef.current;
 
-					await Promise.all(Array.from(Registry.values()).map((Entry) =>
+					await Promise.all(
+						Array.from(Registry.values()).map((Entry) =>
 							Entry.Panel.dispose(),
 						),
-
-						{ concurrency: "unbounded" },
-					;
+					);
 				};
 
 			return {
@@ -263,6 +257,6 @@ export class FactoryService extends /* Effect.Service */(
 
 				DisposeAllPanels,
 			};
-		}),
-	},
+		},
+	}
 ) {}

@@ -158,59 +158,49 @@ export class SerializerService extends /* Effect.Service */(
 						DTO === null ||
 						Array.isArray(DTO)
 					) {
-						throw new Error("Mountain DTO must be an object"),
-						)))))))))))));
+						throw new Error("Mountain DTO must be an object");
 					}
 
 					const D = DTO as Record<string, unknown>;
 
 					// Check required fields
 					if (typeof D.Version !== "number") {
-						throw new Error("Mountain DTO missing Version"),
-						;
+						throw new Error("Mountain DTO missing Version");
 					}
 
 					if (typeof D.Handle !== "string") {
-						throw new Error("Mountain DTO missing Handle"),
-						;
+						throw new Error("Mountain DTO missing Handle");
 					}
 
 					if (typeof D.ExtensionId !== "string") {
-						throw new Error("Mountain DTO missing ExtensionId"),
-						;
+						throw new Error("Mountain DTO missing ExtensionId");
 					}
 
 					if (typeof D.ViewType !== "string") {
-						throw new Error("Mountain DTO missing ViewType"),
-						;
+						throw new Error("Mountain DTO missing ViewType");
 					}
 
 					if (typeof D.Title !== "string") {
-						throw new Error("Mountain DTO missing Title"),
-						;
+						throw new Error("Mountain DTO missing Title");
 					}
 
 					// Validate numeric fields
 					if (typeof D.ViewColumn !== "number") {
-						throw new Error("Mountain DTO has invalid ViewColumn"),
-						;
+						throw new Error("Mountain DTO has invalid ViewColumn");
 					}
 
 					if (typeof D.PreservedFocus !== "boolean") {
 						throw new Error(
-								"Mountain DTO has invalid PreservedFocus",
-							),
-						;
+							"Mountain DTO has invalid PreservedFocus",
+						);
 					}
 
 					if (typeof D.IsActive !== "boolean") {
-						throw new Error("Mountain DTO has invalid IsActive"),
-						;
+						throw new Error("Mountain DTO has invalid IsActive");
 					}
 
 					if (typeof D.IsVisible !== "boolean") {
-						throw new Error("Mountain DTO has invalid IsVisible"),
-						;
+						throw new Error("Mountain DTO has invalid IsVisible");
 					}
 
 					// Validate Options object
@@ -219,8 +209,7 @@ export class SerializerService extends /* Effect.Service */(
 						D.Options === null ||
 						Array.isArray(D.Options)
 					) {
-						throw new Error("Mountain DTO has invalid Options"),
-						;
+						throw new Error("Mountain DTO has invalid Options");
 					}
 
 					const Options = D.Options as Record<string, unknown>;
@@ -230,9 +219,8 @@ export class SerializerService extends /* Effect.Service */(
 						typeof Options.EnableScripts !== "boolean"
 					) {
 						throw new Error(
-								"Mountain DTO has invalid EnableScripts option",
-							),
-						;
+							"Mountain DTO has invalid EnableScripts option",
+						);
 					}
 
 					return D as MountainDTO;
@@ -299,7 +287,7 @@ export class SerializerService extends /* Effect.Service */(
 			): Promise<PanelState> =>
 				async function() {
 					// Validate DTO structure
-					const ValidatedDTO = await ValidateDTO(DTO;
+					const ValidatedDTO = await ValidateDTO(DTO);
 
 					// Convert DTO to PanelState
 					const State: PanelState = {
@@ -375,6 +363,6 @@ export class SerializerService extends /* Effect.Service */(
 
 				RestoreFromMountain,
 			};
-		}),
-	},
+		},
+	}
 ) {}

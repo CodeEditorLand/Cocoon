@@ -70,32 +70,35 @@ export const WithProgress = <T>(
 		};
 
 		// Notify Mountain to show the progress indicator
-		await (async () => {
-	try {
-		return await MountainClient.sendNotification("progress.start", {
-					id: ProgressId,
-					location: Options.location,
-					title: Options.title,
-					cancellable: Options.cancellable ?? false,
-				});
-	} catch (_e) {
-		throw _e;
-	}
-})() => Task(ProgressReporter, CancellationToken),
-			catch: (Error_) => {
-				throw new Error(
-					`Progress task failed: ${(Error_ as Error).message}`,
-				);
-			},
-		};
+		try {
+			await MountainClient.sendNotification("progress.start", {
+				id: ProgressId,
+				location: Options.location,
+				title: Options.title,
+				cancellable: Options.cancellable ?? false,
+			});
+		} catch {
+			throw new Error("Failed to start progress");
+		}
+
+		// Execute the task
+		let Result: T;
+		try {
+			Result = await Task(ProgressReporter, CancellationToken);
+		} catch (Error_) {
+			throw new Error(
+				`Progress task failed: ${(Error_ as Error).message}`,
+			);
+		}
 
 		// Notify Mountain to dismiss the progress indicator
-		await (async () => {
-	try {
-		return await MountainClient.sendNotification("progress.complete", {
-					id: ProgressId,
-				});
-	} catch (_e) {
-		throw _e;
-	}
-})()
+		try {
+			await MountainClient.sendNotification("progress.complete", {
+				id: ProgressId,
+			});
+		} catch {
+			throw new Error("Failed to complete progress");
+		}
+
+		return Result;
+	};

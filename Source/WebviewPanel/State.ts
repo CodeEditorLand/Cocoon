@@ -209,36 +209,30 @@ export class StateService extends /* Effect.Service */(
 						State === null ||
 						Array.isArray(State)
 					) {
-						throw new Error("Panel state must be an object"),
-						))))))))))));
+						throw new Error("Panel state must be an object");
 					}
 
 					const S = State as Record<string, unknown>;
 
 					// Check required fields
 					if (typeof S.Version !== "number") {
-						throw new Error("Panel state missing Version"),
-						;
+						throw new Error("Panel state missing Version");
 					}
 
 					if (typeof S.Handle !== "string") {
-						throw new Error("Panel state missing Handle"),
-						;
+						throw new Error("Panel state missing Handle");
 					}
 
 					if (typeof S.ExtensionId !== "string") {
-						throw new Error("Panel state missing ExtensionId"),
-						;
+						throw new Error("Panel state missing ExtensionId");
 					}
 
 					if (typeof S.ViewType !== "string") {
-						throw new Error("Panel state missing ViewType"),
-						;
+						throw new Error("Panel state missing ViewType");
 					}
 
 					if (typeof S.Title !== "string") {
-						throw new Error("Panel state missing Title"),
-						;
+						throw new Error("Panel state missing Title");
 					}
 
 					// Validate nested objects
@@ -247,20 +241,17 @@ export class StateService extends /* Effect.Service */(
 						S.Position === null ||
 						Array.isArray(S.Position)
 					) {
-						throw new Error("Panel state has invalid Position"),
-						;
+						throw new Error("Panel state has invalid Position");
 					}
 
 					const Position = S.Position as Record<string, unknown>;
 
 					if (typeof Position.ViewColumn !== "number") {
-						throw new Error("Panel state has invalid ViewColumn"),
-						;
+						throw new Error("Panel state has invalid ViewColumn");
 					}
 
 					if (typeof Position.PreservedFocus !== "boolean") {
-						throw new Error("Panel state has invalid PreservedFocus"),
-						;
+						throw new Error("Panel state has invalid PreservedFocus");
 					}
 
 					// Validate ViewState
@@ -269,8 +260,7 @@ export class StateService extends /* Effect.Service */(
 						S.ViewState === null ||
 						Array.isArray(S.ViewState)
 					) {
-						throw new Error("Panel state has invalid ViewState"),
-						;
+						throw new Error("Panel state has invalid ViewState");
 					}
 
 					const ViewState = S.ViewState as Record<string, unknown>;
@@ -280,8 +270,7 @@ export class StateService extends /* Effect.Service */(
 						typeof ViewState.Visible !== "boolean" ||
 						typeof ViewState.ViewColumn !== "number"
 					) {
-						throw new Error("Panel state has invalid ViewState"),
-						;
+						throw new Error("Panel state has invalid ViewState");
 					}
 
 					return S as PanelState;
@@ -352,7 +341,7 @@ export class StateService extends /* Effect.Service */(
 				PanelStateData: PanelState,
 			): Promise<void> =>
 				async function() {
-					StateCache.set(PanelStateData.Handle, PanelStateData;
+					StateCache.set(PanelStateData.Handle, PanelStateData);
 
 					void GetMountainClient()
 						?.sendRequest("Storage.Set", [
@@ -360,7 +349,7 @@ export class StateService extends /* Effect.Service */(
 
 							PanelStateData,
 						])
-						.catch(() => undefined;
+						.catch(() => undefined);
 				};
 
 			/**
@@ -371,7 +360,7 @@ export class StateService extends /* Effect.Service */(
 				Handle: string,
 			): Promise<PanelState | null> =>
 				async function() {
-					let State: unknown = StateCache.get(Handle;
+					let State: unknown = StateCache.get(Handle);
 
 					if (!State) {
 						try {
@@ -390,9 +379,9 @@ export class StateService extends /* Effect.Service */(
 					}
 
 					// Validate loaded state
-					const ValidatedState = await ValidateState(State;
+					const ValidatedState = await ValidateState(State);
 
-					StateCache.set(Handle, ValidatedState;
+					StateCache.set(Handle, ValidatedState);
 
 					return ValidatedState;
 				};
@@ -404,11 +393,11 @@ export class StateService extends /* Effect.Service */(
 				Handle: string,
 			): Promise<void> =>
 				async function() {
-					StateCache.delete(Handle;
+					StateCache.delete(Handle);
 
 					void GetMountainClient()
 						?.sendRequest("Storage.Set", [StorageKey(Handle), null])
-						.catch(() => undefined;
+						.catch(() => undefined);
 				};
 
 			/**
@@ -420,7 +409,7 @@ export class StateService extends /* Effect.Service */(
 				async function() {
 					return Array.from(StateCache.values()).filter(
 						(State) => State.ExtensionId === ExtensionId,
-					;
+					);
 				};
 
 			/**
@@ -428,18 +417,18 @@ export class StateService extends /* Effect.Service */(
 			 */
 			const ClearAllPanelStates = (): Promise<void> =>
 				async function() {
-					const Handles = Array.from(StateCache.keys();
+					const Handles = Array.from(StateCache.keys());
 
-					StateCache.clear(;
+					StateCache.clear();
 
-					const Client = GetMountainClient(;
+					const Client = GetMountainClient();
 
 					for (const Handle of Handles) {
 						void Client?.sendRequest("Storage.Set", [
 							StorageKey(Handle),
 
 							null,
-						]).catch(() => undefined;
+						]).catch(() => undefined);
 					}
 				};
 
@@ -450,6 +439,6 @@ export class StateService extends /* Effect.Service */(
 				GetAllPanelStates,
 				ClearAllPanelStates,
 			};
-		}),
-	},
+		},
+	}
 ) {}

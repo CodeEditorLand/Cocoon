@@ -376,25 +376,21 @@ const ValidateWindowStateDTO = (
 	async function() {
 
 		if (typeof dto.IsFocused !== "boolean") {
-			throw new Error("WindowStateDTO.IsFocused must be a boolean"),
-			)))))))))))));
+			throw new Error("WindowStateDTO.IsFocused must be a boolean");;
 		}
 
 		if (typeof dto.IsFullScreen !== "boolean") {
-			throw new Error("WindowStateDTO.IsFullScreen must be a boolean"),
-			;
+			throw new Error("WindowStateDTO.IsFullScreen must be a boolean");
 		}
 
 		if (typeof dto.ZoomLevel !== "number") {
-			throw new Error("WindowStateDTO.ZoomLevel must be a number"),
-			;
+			throw new Error("WindowStateDTO.ZoomLevel must be a number");
 		}
 
 		if (dto.ZoomLevel < MIN_ZOOM_LEVEL || dto.ZoomLevel > MAX_ZOOM_LEVEL) {
 			throw new Error(
 					`WindowStateDTO.ZoomLevel must be between ${MIN_ZOOM_LEVEL} and ${MAX_ZOOM_LEVEL}, got ${dto.ZoomLevel}`,
-				),
-			;
+				);
 		}
 
 		return dto;
@@ -411,67 +407,58 @@ const ValidateDocumentStateDTO = (
 
 		// Validate URI
 		if (typeof dto.URI !== "string" || dto.URI.trim().length === 0) {
-			throw new Error("DocumentStateDTO.URI cannot be empty"),
-			;
+			throw new Error("DocumentStateDTO.URI cannot be empty");
 		}
 
 		try {
 			// Attempt to parse as URI to validate format
-			new URL(dto.URI;
+			new URL(dto.URI);
 		} catch {
 			throw new Error(
 					`DocumentStateDTO.URI has invalid format: ${dto.URI}`,
-				),
-			;
+				);
 		}
 
 		// Validate LanguageIdentifier
 		if (typeof dto.LanguageIdentifier !== "string") {
 			throw new Error(
 					"DocumentStateDTO.LanguageIdentifier must be a string",
-				),
-			;
+				);
 		}
 
 		if (dto.LanguageIdentifier.length > MAX_LANGUAGE_ID_LENGTH) {
 			throw new Error(
 					`DocumentStateDTO.LanguageIdentifier exceeds maximum length of ${MAX_LANGUAGE_ID_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate Version
 		if (typeof dto.Version !== "number" || dto.Version < 1) {
-			throw new Error("DocumentStateDTO.Version must be a positive number"),
-			;
+			throw new Error("DocumentStateDTO.Version must be a positive number");
 		}
 
 		// Validate Lines array
 		if (!Array.isArray(dto.Lines)) {
-			throw new Error("DocumentStateDTO.Lines must be an array"),
-			;
+			throw new Error("DocumentStateDTO.Lines must be an array");
 		}
 
 		if (dto.Lines.length > MAX_DOCUMENT_LINES) {
 			throw new Error(
 					`DocumentStateDTO.Lines exceeds maximum line count of ${MAX_DOCUMENT_LINES}`,
-				),
-			;
+				);
 		}
 
 		for (let i = 0; i < dto.Lines.length; i++) {
 			const line = dto.Lines[i]!;
 
 			if (typeof line !== "string") {
-				throw new Error(`DocumentStateDTO.Lines[${i}] must be a string`),
-				;
+				throw new Error(`DocumentStateDTO.Lines[${i}] must be a string`);
 			}
 
 			if (line.length > MAX_LINE_LENGTH) {
 				throw new Error(
 						`DocumentStateDTO.Lines[${i}] exceeds maximum length of ${MAX_LINE_LENGTH} bytes`,
-					),
-				;
+					);
 			}
 		}
 
@@ -479,20 +466,17 @@ const ValidateDocumentStateDTO = (
 		if (dto.EOL !== "\n" && dto.EOL !== "\r\n") {
 			throw new Error(
 					"DocumentStateDTO.EOL must be either '\\n' or '\\r\\n'",
-				),
-			;
+				);
 		}
 
 		// Validate IsDirty
 		if (typeof dto.IsDirty !== "boolean") {
-			throw new Error("DocumentStateDTO.IsDirty must be a boolean"),
-			;
+			throw new Error("DocumentStateDTO.IsDirty must be a boolean");
 		}
 
 		// Validate Encoding
 		if (typeof dto.Encoding !== "string" || dto.Encoding.length === 0) {
-			throw new Error("DocumentStateDTO.Encoding cannot be empty"),
-			;
+			throw new Error("DocumentStateDTO.Encoding cannot be empty");
 		}
 
 		return dto;
@@ -508,109 +492,93 @@ const ValidateWebviewStateDTO = (
 	async function() {
 		// Validate Handle
 		if (typeof dto.Handle !== "string" || dto.Handle.trim().length === 0) {
-			throw new Error("WebviewStateDTO.Handle cannot be empty"),
-			;
+			throw new Error("WebviewStateDTO.Handle cannot be empty");
 		}
 
 		if (dto.Handle.length > MAX_HANDLE_LENGTH) {
 			throw new Error(
 					`WebviewStateDTO.Handle exceeds maximum length of ${MAX_HANDLE_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate ViewType
 		if (typeof dto.ViewType !== "string") {
-			throw new Error("WebviewStateDTO.ViewType must be a string"),
-			;
+			throw new Error("WebviewStateDTO.ViewType must be a string");
 		}
 
 		if (dto.ViewType.length > MAX_VIEW_TYPE_LENGTH) {
 			throw new Error(
 					`WebviewStateDTO.ViewType exceeds maximum length of ${MAX_VIEW_TYPE_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate Title
 		if (typeof dto.Title !== "string") {
-			throw new Error("WebviewStateDTO.Title must be a string"),
-			;
+			throw new Error("WebviewStateDTO.Title must be a string");
 		}
 
 		if (dto.Title.length > MAX_WEBVIEW_TITLE_LENGTH) {
 			throw new Error(
 					`WebviewStateDTO.Title exceeds maximum length of ${MAX_WEBVIEW_TITLE_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate ContentOptions
 		if (!dto.ContentOptions || typeof dto.ContentOptions !== "object") {
-			throw new Error("WebviewStateDTO.ContentOptions must be an object"),
-			;
+			throw new Error("WebviewStateDTO.ContentOptions must be an object");
 		}
 
 		if (typeof dto.ContentOptions.EnableScripts !== "boolean") {
 			throw new Error(
 					"WebviewStateDTO.ContentOptions.EnableScripts must be a boolean",
-				),
-			;
+				);
 		}
 
 		if (!Array.isArray(dto.ContentOptions.LocalResourceRoots)) {
 			throw new Error(
 					"WebviewStateDTO.ContentOptions.LocalResourceRoots must be an array",
-				),
-			;
+				);
 		}
 
 		// Validate PanelOptions
 		if (dto.PanelOptions !== null && typeof dto.PanelOptions !== "object") {
 			throw new Error(
 					"WebviewStateDTO.PanelOptions must be an object or null",
-				),
-			;
+				);
 		}
 
 		// Validate SideCarIdentifier
 		if (typeof dto.SideCarIdentifier !== "string") {
-			throw new Error("WebviewStateDTO.SideCarIdentifier must be a string"),
-			;
+			throw new Error("WebviewStateDTO.SideCarIdentifier must be a string");
 		}
 
 		if (dto.SideCarIdentifier.length > MAX_SIDECAR_IDENTIFIER_LENGTH) {
 			throw new Error(
 					`WebviewStateDTO.SideCarIdentifier exceeds maximum length of ${MAX_SIDECAR_IDENTIFIER_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate ExtensionIdentifier
 		if (typeof dto.ExtensionIdentifier !== "string") {
 			throw new Error(
 					"WebviewStateDTO.ExtensionIdentifier must be a string",
-				),
-			;
+				);
 		}
 
 		if (dto.ExtensionIdentifier.length > MAX_EXTENSION_IDENTIFIER_LENGTH) {
 			throw new Error(
 					`WebviewStateDTO.ExtensionIdentifier exceeds maximum length of ${MAX_EXTENSION_IDENTIFIER_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate IsActive
 		if (typeof dto.IsActive !== "boolean") {
-			throw new Error("WebviewStateDTO.IsActive must be a boolean"),
-			;
+			throw new Error("WebviewStateDTO.IsActive must be a boolean");
 		}
 
 		// Validate IsVisible
 		if (typeof dto.IsVisible !== "boolean") {
-			throw new Error("WebviewStateDTO.IsVisible must be a boolean"),
-			;
+			throw new Error("WebviewStateDTO.IsVisible must be a boolean");
 		}
 
 		return dto;
@@ -628,47 +596,40 @@ const ValidateTerminalStateDTO = (
 		if (typeof dto.Identifier !== "number" || dto.Identifier <= 0) {
 			throw new Error(
 					"TerminalStateDTO.Identifier must be a positive number",
-				),
-			;
+				);
 		}
 
 		// Validate Name
 		if (typeof dto.Name !== "string") {
-			throw new Error("TerminalStateDTO.Name must be a string"),
-			;
+			throw new Error("TerminalStateDTO.Name must be a string");
 		}
 
 		if (dto.Name.length > MAX_TERMINAL_NAME_LENGTH) {
 			throw new Error(
 					`TerminalStateDTO.Name exceeds maximum length of ${MAX_TERMINAL_NAME_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate ShellPath
 		if (typeof dto.ShellPath !== "string") {
-			throw new Error("TerminalStateDTO.ShellPath must be a string"),
-			;
+			throw new Error("TerminalStateDTO.ShellPath must be a string");
 		}
 
 		if (dto.ShellPath.length > MAX_SHELL_PATH_LENGTH) {
 			throw new Error(
 					`TerminalStateDTO.ShellPath exceeds maximum length of ${MAX_SHELL_PATH_LENGTH} bytes`,
-				),
-			;
+				);
 		}
 
 		// Validate ShellArguments
 		if (!Array.isArray(dto.ShellArguments)) {
-			throw new Error("TerminalStateDTO.ShellArguments must be an array"),
-			;
+			throw new Error("TerminalStateDTO.ShellArguments must be an array");
 		}
 
 		if (dto.ShellArguments.length > MAX_SHELL_ARGUMENTS) {
 			throw new Error(
 					`TerminalStateDTO.ShellArguments exceeds maximum count of ${MAX_SHELL_ARGUMENTS}`,
-				),
-			;
+				);
 		}
 
 		for (let i = 0; i < dto.ShellArguments.length; i++) {
@@ -677,22 +638,19 @@ const ValidateTerminalStateDTO = (
 			if (typeof arg !== "string") {
 				throw new Error(
 						`TerminalStateDTO.ShellArguments[${i}] must be a string`,
-					),
-				;
+					);
 			}
 
 			if (arg.length > MAX_ARGUMENT_LENGTH) {
 				throw new Error(
 						`TerminalStateDTO.ShellArguments[${i}] exceeds maximum length of ${MAX_ARGUMENT_LENGTH} bytes`,
-					),
-				;
+					);
 			}
 		}
 
 		// Validate IsPTY
 		if (typeof dto.IsPTY !== "boolean") {
-			throw new Error("TerminalStateDTO.IsPTY must be a boolean"),
-			;
+			throw new Error("TerminalStateDTO.IsPTY must be a boolean");
 		}
 
 		return dto;
@@ -717,7 +675,7 @@ export const WindowStateConvertToDTO = (
 			ZoomLevel: state.zoomLevel,
 		};
 
-		return await ValidateWindowStateDTO(dto;
+		return await ValidateWindowStateDTO(dto);
 	};
 
 /**
@@ -738,7 +696,7 @@ export const DocumentStateConvertToDTO = (
 			VersionIdentifier: state.versionIdentifier,
 		};
 
-		return await ValidateDocumentStateDTO(dto;
+		return await ValidateDocumentStateDTO(dto);
 	};
 
 /**
@@ -763,7 +721,7 @@ export const WebviewStateConvertToDTO = (
 			IsVisible: state.isVisible,
 		};
 
-		return await ValidateWebviewStateDTO(dto;
+		return await ValidateWebviewStateDTO(dto);
 	};
 
 /**
@@ -784,7 +742,7 @@ export const TerminalStateConvertToDTO = (
 			IsPTY: state.isPTY,
 		};
 
-		return await ValidateTerminalStateDTO(dto;
+		return await ValidateTerminalStateDTO(dto);
 	};
 
 // ============================================================================
@@ -798,7 +756,7 @@ export const WindowStateConvertFromDTO = (
 	dto: WindowStateDTO,
 ): Promise<WindowState> =>
 	async function() {
-		const validated = await ValidateWindowStateDTO(dto;
+		const validated = await ValidateWindowStateDTO(dto);
 
 		return {
 			isFocused: validated.IsFocused,
@@ -814,7 +772,7 @@ export const DocumentStateConvertFromDTO = (
 	dto: DocumentStateDTO,
 ): Promise<DocumentState> =>
 	async function() {
-		const validated = await ValidateDocumentStateDTO(dto;
+		const validated = await ValidateDocumentStateDTO(dto);
 
 		// Parse URI using the real VS Code URI class from @codeeditorland/output.
 		const uri = URI.parse(validated.URI) as unknown as Uri;
@@ -841,7 +799,7 @@ export const WebviewStateConvertFromDTO = (
 	dto: WebviewStateDTO,
 ): Promise<WebviewState> =>
 	async function() {
-		const validated = await ValidateWebviewStateDTO(dto;
+		const validated = await ValidateWebviewStateDTO(dto);
 
 		return {
 			handle: validated.Handle,
@@ -866,7 +824,7 @@ export const TerminalStateConvertFromDTO = (
 	dto: TerminalStateDTO,
 ): Promise<TerminalState> =>
 	async function() {
-		const validated = await ValidateTerminalStateDTO(dto;
+		const validated = await ValidateTerminalStateDTO(dto);
 
 		return {
 			identifier: validated.Identifier,
@@ -930,7 +888,6 @@ export const ValidateDTO = <T extends Record<string, unknown>>(
 			default:
 				throw new Error(
 						`Unknown DTO type: ${typename}. Cannot validate.`,
-					),
-				;
+					);
 		}
 	};

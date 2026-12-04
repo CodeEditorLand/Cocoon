@@ -118,9 +118,8 @@ export const ShowTextDocument = (
 
 		if (!Editor) {
 			throw new Error(
-					`[WindowService] Could not find text editor with ID ${EditorId} after Mountain confirmation`,
-				),
-			))))));
+				`[WindowService] Could not find text editor with ID ${EditorId} after Mountain confirmation`,
+			);
 		}
 
 		return Editor;
@@ -154,22 +153,18 @@ export const ShowInformationMessage = (
 		);
 
 		let InfoResponse;
-try {
-	InfoResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
-					{
-						message: Message,
-						level: "info",
-						items: Items.map((I) => ({ title: I })),
-} catch (_e) {
-	// error handled below
-}),
-
-						options: {},
-					},
-				]),
-
-			catch: () => null,
-		};
+		try {
+			InfoResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
+				{
+					message: Message,
+					level: "info",
+					items: Items.map((I) => ({ title: I })),
+					options: {},
+				},
+			]);
+		} catch {
+			InfoResponse = null;
+		}
 
 		// Mountain returns the selected action title string or null.
 		const InfoSelected =
@@ -209,22 +204,18 @@ export const ShowWarningMessage = (
 		);
 
 		let WarnResponse;
-try {
-	WarnResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
-					{
-						message: Message,
-						level: "warn",
-						items: Items.map((I) => ({ title: I })),
-} catch (_e) {
-	// error handled below
-}),
-
-						options: {},
-					},
-				]),
-
-			catch: () => null,
-		};
+		try {
+			WarnResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
+				{
+					message: Message,
+					level: "warn",
+					items: Items.map((I) => ({ title: I })),
+					options: {},
+				},
+			]);
+		} catch {
+			WarnResponse = null;
+		}
 
 		const WarnSelected =
 			typeof WarnResponse === "string"
@@ -263,22 +254,18 @@ export const ShowErrorMessage = (
 		);
 
 		let ErrorResponse;
-try {
-	ErrorResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
-					{
-						message: Message,
-						level: "error",
-						items: Items.map((I) => ({ title: I })),
-} catch (_e) {
-	// error handled below
-}),
-
-						options: {},
-					},
-				]),
-
-			catch: () => null,
-		};
+		try {
+			ErrorResponse = await GRPCClient.sendRequest("Window.ShowMessage", [
+				{
+					message: Message,
+					level: "error",
+					items: Items.map((I) => ({ title: I })),
+					options: {},
+				},
+			]);
+		} catch {
+			ErrorResponse = null;
+		}
 
 		const ErrorSelected =
 			typeof ErrorResponse === "string"

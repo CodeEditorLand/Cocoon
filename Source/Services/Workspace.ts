@@ -636,8 +636,7 @@ export class WorkspaceService extends /* Effect.Service */(
 
 						if (!ActiveEditor) {
 							throw new Error(
-									"[WorkspaceService] No active text editor to open",
-								),
+								"[WorkspaceService] No active text editor to open",
 							);
 						}
 
@@ -1040,7 +1039,7 @@ export class WorkspaceService extends /* Effect.Service */(
 					VisibleEditorIds: string[],
 				): void => {
 					void (
-						AcceptEditorState(ActiveEditorId, VisibleEditorIds),
+						AcceptEditorState(ActiveEditorId, VisibleEditorIds)
 					).catch(() => {});
 				},
 
@@ -1054,8 +1053,8 @@ export class WorkspaceService extends /* Effect.Service */(
 			};
 
 			return ServiceImplementation;
-		}),
-	},
+		},
+	}
 ) {}
 
 /**

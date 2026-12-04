@@ -163,11 +163,7 @@ export class MessageService extends /* Effect.Service */(
 
 	{
 		effect: async function() {
-			const HandlersRef = await Effect.tryMap(
-				new Map<string, MessageHandler>(),
-
-				(error) => new Error(`Failed to create handlers map: ${error}`),
-			);
+			const HandlersRef = { current: new Map<string, MessageHandler>() };
 
 			/**
 			 * Validate a message structure
@@ -182,34 +178,29 @@ export class MessageService extends /* Effect.Service */(
 						Message === null ||
 						Array.isArray(Message)
 					) {
-						throw new Error("Message must be an object"),
-						))))))))))));
+						throw new Error("Message must be an object");
 					}
 
 					const Msg = Message as Record<string, unknown>;
 
 					// Check required fields
 					if (typeof Msg.Type !== "string") {
-						throw new Error("Message missing Type"),
-						;
+						throw new Error("Message missing Type");
 					}
 
 					if (
 						typeof Msg.Payload !== "object" ||
 						Msg.Payload === null
 					) {
-						throw new Error("Message missing Payload"),
-						;
+						throw new Error("Message missing Payload");
 					}
 
 					if (typeof Msg.Timestamp !== "number") {
-						throw new Error("Message missing Timestamp"),
-						;
+						throw new Error("Message missing Timestamp");
 					}
 
 					if (typeof Msg.Id !== "string") {
-						throw new Error("Message missing Id"),
-						;
+						throw new Error("Message missing Id");
 					}
 
 					// Type-specific validation
@@ -218,21 +209,19 @@ export class MessageService extends /* Effect.Service */(
 
 						if (
 							typeof Payload.Method !== "string" ||
-							!Array.isArray(payload.Parameters)
+							!Array.isArray(Payload.Parameters)
 						) {
 							throw new Error(
-									"Request message has invalid payload",
-								),
-							;
+								"Request message has invalid payload",
+							);
 						}
 					} else if (Msg.Type === "Response") {
 						const Payload = Msg.Payload as Record<string, unknown>;
 
 						if (typeof Payload.Success !== "boolean") {
 							throw new Error(
-									"Response message has invalid payload",
-								),
-							;
+								"Response message has invalid payload",
+							);
 						}
 					} else if (Msg.Type === "Event") {
 						const EventPayload = Msg.Payload as Record<
@@ -242,12 +231,10 @@ export class MessageService extends /* Effect.Service */(
 						>;
 
 						if (typeof EventPayload.EventName !== "string") {
-							throw new Error("Event message has invalid payload"),
-							;
+							throw new Error("Event message has invalid payload");
 						}
 					} else {
-						throw new Error(`Unknown message type: ${Msg.Type}`),
-						;
+						throw new Error(`Unknown message type: ${Msg.Type}`);
 					}
 
 					return Msg as WebviewMessage;
@@ -265,7 +252,7 @@ export class MessageService extends /* Effect.Service */(
 				Payload: Payload as object,
 				Timestamp: Date.now(),
 				Id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-			};
+			});
 
 			/**
 			 * Send a message to a Webview
@@ -276,11 +263,12 @@ export class MessageService extends /* Effect.Service */(
 				Message: WebviewMessage,
 			): Promise<boolean> =>
 				(async () => {
-	try {
-		return await Webview.postMessage(Message);
-	} catch (_e) {
-		return false,
-				};
+					try {
+						return await Webview.postMessage(Message);
+					} catch (_e) {
+						return false;
+					}
+				})();
 
 			/**
 			 * Register a handler for a specific message type
@@ -288,13 +276,12 @@ export class MessageService extends /* Effect.Service */(
 			const RegisterHandler = (
 				Type: string,
 
-				Handler: MessageHandler;
-	}
-})(): Promise<void> =>
-				{
+				Handler: MessageHandler,
+			): Promise<void> =>
+				async function() {
 					(
 						HandlersRef as { current: Map<string, MessageHandler> }
-					.current.set(Type, Handler;
+					).current.set(Type, Handler);
 				};
 
 			/**
@@ -303,10 +290,10 @@ export class MessageService extends /* Effect.Service */(
 			const UnregisterHandler = (
 				Type: string,
 			): Promise<void> =>
-				{
+				async function() {
 					(
 						HandlersRef as { current: Map<string, MessageHandler> }
-					.current.delete(Type;
+					).current.delete(Type);
 				};
 
 			/**
@@ -320,16 +307,15 @@ export class MessageService extends /* Effect.Service */(
 						HandlersRef as { current: Map<string, MessageHandler> }
 					).current;
 
-					const Handler = Handlers.get(Message.Type;
+					const Handler = Handlers.get(Message.Type);
 
 					if (!Handler) {
 						throw new Error(
-								`No handler registered for type: ${Message.Type}`,
-							),
-						;
+							`No handler registered for type: ${Message.Type}`,
+						);
 					}
 
-					await Handler(Message;
+					await Handler(Message);
 				};
 
 			/**
@@ -337,9 +323,9 @@ export class MessageService extends /* Effect.Service */(
 			 */
 			const Handle = (Message: unknown): Promise<void> =>
 				async function() {
-					const ValidatedMessage = await ValidateMessage(Message;
+					const ValidatedMessage = await ValidateMessage(Message);
 
-					await RouteMessage(ValidatedMessage;
+					await RouteMessage(ValidatedMessage);
 				};
 
 			return {
@@ -353,6 +339,6 @@ export class MessageService extends /* Effect.Service */(
 
 				Handle,
 			};
-		}),
-	},
+		},
+	}
 ) {}
