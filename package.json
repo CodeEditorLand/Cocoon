@@ -35,17 +35,17 @@
 		"google-protobuf": "4.0.3",
 		"protobufjs": "8.8.1",
 		"ts-protoc-gen": "0.15.0",
-		"ws": "8.23.0"
+		"ws": "8.23.1"
 	},
 	"devDependencies": {
-		"@playform/build": "0.3.5",
-		"@types/node": "26.6.6",
-		"@vitest/coverage-v8": "5.1.0",
+		"@playform/build": "0.3.6",
+		"@types/node": "26.6.11",
+		"@vitest/coverage-v8": "5.1.2",
 		"cross-env": "10.1.0",
 		"deepmerge-ts": "8.0.2",
 		"esbuild": "0.28.2",
 		"ulid": "3.0.2",
-		"vitest": "5.1.0"
+		"vitest": "5.1.2"
 	},
 	"publishConfig": {
 		"access": "public",
