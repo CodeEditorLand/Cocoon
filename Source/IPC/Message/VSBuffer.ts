@@ -133,12 +133,12 @@ export default class VSBuffer {
 		let Offset = 0;
 
 		for (const Buffer of Buffers) {
-			Result.set(Buffer.buffer, Offset;
+			Result.set(Buffer.buffer, Offset);
 
 			Offset += Buffer.length;
 		}
 
-		return new VSBuffer(Result;
+		return new VSBuffer(Result);
 	}
 
 	/**
@@ -162,7 +162,7 @@ export default class VSBuffer {
 			this.buffer.byteOffset,
 
 			this.length,
-		;
+		);
 	}
 
 	/**
@@ -174,7 +174,7 @@ export default class VSBuffer {
 	public toString(Encoding: BufferEncoding = "utf-8"): string {
 		return new TextDecoder(Encoding).decode(
 			this.buffer.subarray(0, this.length),
-		;
+		);
 	}
 
 	/**
@@ -188,7 +188,7 @@ export default class VSBuffer {
 		if (Index < 0 || Index >= this.length) {
 			throw new Error(
 				`Index ${Index} out of bounds for buffer of length ${this.length}`,
-			;
+			);
 		}
 
 		return this.buffer[Index];
@@ -205,13 +205,13 @@ export default class VSBuffer {
 		if (Index < 0 || Index >= this.length) {
 			throw new Error(
 				`Index ${Index} out of bounds for buffer of length ${this.length}`,
-			;
+			);
 		}
 
 		if (Value < 0 || Value > 255 || !Number.isInteger(Value)) {
 			throw new Error(
 				`Invalid byte value: ${Value} (must be 0-255 integer)`,
-			;
+			);
 		}
 
 		this.buffer[Index] = Value;
@@ -228,20 +228,20 @@ export default class VSBuffer {
 		if (Offset < 0 || Offset >= this.length) {
 			throw new Error(
 				`Offset ${Offset} out of bounds for buffer of length ${this.length}`,
-			;
+			);
 		}
 
 		if (!Values) {
-			throw new Error("Values buffer cannot be null or undefined";
+			throw new Error("Values buffer cannot be null or undefined");
 		}
 
 		if (Offset + Values.length > this.length) {
 			throw new Error(
 				`Cannot set ${Values.length} bytes at offset ${Offset} in buffer of length ${this.length}`,
-			;
+			);
 		}
 
-		this.buffer.set(Values, Offset;
+		this.buffer.set(Values, Offset);
 	}
 
 	/**
@@ -255,7 +255,7 @@ export default class VSBuffer {
 		if (Offset < 0 || Offset + 4 > this.length) {
 			throw new Error(
 				`Cannot read UInt32LE at offset ${Offset} in buffer of length ${this.length}`,
-			;
+			);
 		}
 
 		return (
@@ -264,7 +264,7 @@ export default class VSBuffer {
 				(this.buffer[Offset + 2]! << 16) |
 				(this.buffer[Offset + 3]! << 24)) >>>
 			0
-		;
+		);
 	}
 
 	/**
@@ -278,11 +278,11 @@ export default class VSBuffer {
 		if (Offset < 0 || Offset + 4 > this.length) {
 			throw new Error(
 				`Cannot write UInt32LE at offset ${Offset} in buffer of length ${this.length}`,
-			;
+			);
 		}
 
 		if (Value < 0 || Value > 0xffffffff || !Number.isInteger(Value)) {
-			throw new Error(`Invalid UInt32 value: ${Value}`;
+			throw new Error(`Invalid UInt32 value: ${Value}`);
 		}
 
 		this.buffer[Offset] = Value & 0xff;
@@ -306,7 +306,7 @@ export default class VSBuffer {
 		if (Start < 0 || Start > this.length) {
 			throw new Error(
 				`Invalid start index ${Start} for buffer of length ${this.length}`,
-			;
+			);
 		}
 
 		const ActualEnd = End ?? this.length;
@@ -314,9 +314,9 @@ export default class VSBuffer {
 		if (ActualEnd < Start || ActualEnd > this.length) {
 			throw new Error(
 				`Invalid end index ${ActualEnd} for buffer of length ${this.length}`,
-			;
+			);
 		}
 
-		return new VSBuffer(this.buffer.slice(Start, ActualEnd);
+		return new VSBuffer(this.buffer.slice(Start, ActualEnd));
 	}
 }

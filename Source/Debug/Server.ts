@@ -208,7 +208,7 @@ async function ReadJsonBody(Req: Http.IncomingMessage): Promise<unknown> {
 	if (Chunks.length === 0) return {};
 
 	try {
-		return JSON.parse(Buffer.concat(Chunks).toString("utf8");
+		return JSON.parse(Buffer.concat(Chunks).toString("utf8"));
 	} catch {
 		return {};
 	}
@@ -221,15 +221,15 @@ function SendJson(
 
 	Body: unknown,
 ): void {
-	const Text = JSON.stringify(Body;
+	const Text = JSON.stringify(Body);
 
 	Res.statusCode = Status;
 
-	Res.setHeader("content-type", "application/json";
+	Res.setHeader("content-type", "application/json");
 
-	Res.setHeader("content-length", Buffer.byteLength(Text).toString();
+	Res.setHeader("content-length", Buffer.byteLength(Text).toString());
 
-	Res.end(Text;
+	Res.end(Text);
 }
 
 async function HandleRequest(
@@ -237,11 +237,11 @@ async function HandleRequest(
 
 	Res: Http.ServerResponse,
 ): Promise<void> {
-	const Url = new URL(Req.url ?? "/", "http://127.0.0.1";
+	const Url = new URL(Req.url ?? "/", "http://127.0.0.1");
 
 	const Path = Url.pathname;
 
-	const Method = (Req.method ?? "GET").toUpperCase(;
+	const Method = (Req.method ?? "GET").toUpperCase();
 
 	// ---------- discovery -------------------------------------------------
 	if (Method === "GET" && Path === "/health") {
@@ -260,7 +260,7 @@ async function HandleRequest(
 				"command",
 				"processes",
 			],
-		};
+		});
 	}
 
 	if (Method === "GET" && Path === "/layers") {
@@ -271,7 +271,7 @@ async function HandleRequest(
 			},
 			cocoon: { enabled: CocoonEnabled(ParseMode()), port: CocoonPort() },
 			mode: ParseMode(),
-		};
+		});
 	}
 
 	// ---------- EH eval ---------------------------------------------------
@@ -282,9 +282,9 @@ async function HandleRequest(
 			target?: string;
 		};
 
-		const Js = String(Body.js ?? "";
+		const Js = String(Body.js ?? "");
 
-		if (!Js) return SendJson(Res, 400, { error: "missing js" };
+		if (!Js) return SendJson(Res, 400, { error: "missing js" });
 
 		const Target = Body.target ?? "extension-host";
 
@@ -295,21 +295,21 @@ async function HandleRequest(
 		)
 			return SendJson(Res, 400, {
 				error: `unsupported target: ${Target}`,
-			};
+			});
 
 		try {
 			// Indirect eval so the script runs in the global scope.
-			const Result = await (0, eval)(Js;
+			const Result = await (0, eval)(Js);
 
 			return SendJson(Res, 200, {
 				ok: true,
 				result: SafeSerialize(Result),
-			};
+			});
 		} catch (Err) {
 			return SendJson(Res, 500, {
 				ok: false,
 				error: String((Err as Error)?.stack ?? Err),
-			};
+			});
 		}
 	}
 
@@ -321,11 +321,11 @@ async function HandleRequest(
 			return SendJson(Res, 200, {
 				extensions: Ids,
 				source: Hooks.ListExtensions ? "hook" : "unavailable",
-			};
+			});
 		} catch (Err) {
 			return SendJson(Res, 500, {
 				error: String((Err as Error)?.message ?? Err),
-			};
+			});
 		}
 	}
 
@@ -336,11 +336,11 @@ async function HandleRequest(
 			return SendJson(Res, 200, {
 				commands: Ids,
 				source: Hooks.ListCommands ? "hook" : "unavailable",
-			};
+			});
 		} catch (Err) {
 			return SendJson(Res, 500, {
 				error: String((Err as Error)?.message ?? Err),
-			};
+			});
 		}
 	}
 
@@ -351,34 +351,34 @@ async function HandleRequest(
 			args?: unknown[];
 		};
 
-		const Id = String(Body.id ?? "";
+		const Id = String(Body.id ?? "");
 
 		const Args = Array.isArray(Body.args) ? Body.args : [];
 
-		if (!Id) return SendJson(Res, 400, { error: "missing id" };
+		if (!Id) return SendJson(Res, 400, { error: "missing id" });
 
 		if (!Hooks.ExecuteCommand)
 			return SendJson(Res, 503, {
 				error: "ExecuteCommand hook not registered",
-			};
+			});
 
 		try {
-			const Result = await Hooks.ExecuteCommand(Id, Args;
+			const Result = await Hooks.ExecuteCommand(Id, Args);
 
 			return SendJson(Res, 200, {
 				ok: true,
 				result: SafeSerialize(Result),
-			};
+			});
 		} catch (Err) {
 			return SendJson(Res, 500, {
 				ok: false,
 				error: String((Err as Error)?.stack ?? Err),
-			};
+			});
 		}
 	}
 
 	if (Method === "GET" && Path === "/processes") {
-		const Mem = process.memoryUsage(;
+		const Mem = process.memoryUsage();
 
 		return SendJson(Res, 200, {
 			pid: process.pid,
@@ -389,10 +389,10 @@ async function HandleRequest(
 			heapTotalMb: Math.round(Mem.heapTotal / 1024 / 1024),
 			arch: process.arch,
 			platform: process.platform,
-		};
+		});
 	}
 
-	SendJson(Res, 404, { error: "not found", method: Method, path: Path };
+	SendJson(Res, 404, { error: "not found", method: Method, path: Path });
 }
 
 /**
@@ -403,10 +403,10 @@ function SafeSerialize(V: unknown): unknown {
 	if (V === undefined) return null;
 
 	try {
-		JSON.stringify(V;
+		JSON.stringify(V);
 
 		return V;
 	} catch {
-		return String(V;
+		return String(V);
 	}
 }

@@ -170,7 +170,7 @@ const ExpandBraces = (Input: string): string[] => {
 	for (const Alternative of Alternatives) {
 		for (const Sub of ExpandBraces(Alternative)) {
 			for (const Tail of ExpandBraces(Suffix)) {
-				Expanded.push(`${Prefix}${Sub}${Tail}`;
+				Expanded.push(`${Prefix}${Sub}${Tail}`);
 			}
 		}
 	}
@@ -217,16 +217,16 @@ const PlainGlobToRegexSource = (Glob: string): string => {
 				Character === "!") &&
 			Next === "("
 		) {
-			const CloseAt = FindMatchingBrace(Glob, I + 1, "(", ")";
+			const CloseAt = FindMatchingBrace(Glob, I + 1, "(", ")");
 
 			if (CloseAt !== -1) {
-				const Inside = Glob.slice(I + 2, CloseAt;
+				const Inside = Glob.slice(I + 2, CloseAt);
 
 				const Alternatives = SplitTopLevelCommas(
 					Inside.replace(/\|/g, ","),
-				).map((Alternative) => PlainGlobToRegexSource(Alternative);
+				).map((Alternative) => PlainGlobToRegexSource(Alternative));
 
-				const Joined = Alternatives.join("|";
+				const Joined = Alternatives.join("|");
 
 				switch (Character) {
 					case "?":
@@ -278,10 +278,10 @@ const PlainGlobToRegexSource = (Glob: string): string => {
 		}
 
 		if (Character === "[") {
-			const CloseAt = Glob.indexOf("]", I + 1;
+			const CloseAt = Glob.indexOf("]", I + 1);
 
 			if (CloseAt !== -1) {
-				let Class = Glob.slice(I + 1, CloseAt;
+				let Class = Glob.slice(I + 1, CloseAt);
 
 				if (Class.startsWith("!")) Class = `^${Class.slice(1)}`;
 
@@ -294,14 +294,14 @@ const PlainGlobToRegexSource = (Glob: string): string => {
 		}
 
 		if (Character === "\\" && Next !== undefined) {
-			Expression += RegexEscape(Next;
+			Expression += RegexEscape(Next);
 
 			I += 2;
 
 			continue;
 		}
 
-		Expression += RegexEscape(Character;
+		Expression += RegexEscape(Character);
 
 		I++;
 	}
@@ -310,14 +310,14 @@ const PlainGlobToRegexSource = (Glob: string): string => {
 };
 
 const GlobToRegex = (Glob: string): RegExp => {
-	const Variants = ExpandBraces(Glob;
+	const Variants = ExpandBraces(Glob);
 
 	const Source =
 		Variants.length === 1
 			? PlainGlobToRegexSource(Variants[0]!)
 			: `(?:${Variants.map(PlainGlobToRegexSource).join("|")})`;
 
-	return new RegExp(`^${Source}$`;
+	return new RegExp(`^${Source}$`);
 };
 
 export default GlobToRegex;

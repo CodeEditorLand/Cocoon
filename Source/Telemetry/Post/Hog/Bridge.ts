@@ -124,14 +124,14 @@ export const Initialize = (): void => {
 
 	process.once("SIGINT", OnExit);
 
-	process.once("SIGTERM", OnExit;
+	process.once("SIGTERM", OnExit);
 
 	CaptureEvent("land:cocoon:session:start", {
 		pid: process.pid,
 		platform: process.platform,
 		arch: process.arch,
 		node_version: process.version,
-	};
+	});
 };
 
 /**
@@ -153,7 +153,7 @@ export const CaptureHandler = (
 		feature: Feature,
 		duration_ms: DurationMs,
 		ok: Ok,
-	};
+	});
 };
 
 /**
@@ -166,7 +166,7 @@ export const CaptureStub = (Feature: string, Reason: string): void => {
 	CaptureEvent("land:cocoon:stub:active", {
 		feature: Feature,
 		reason: Reason,
-	};
+	});
 };
 
 /**
@@ -175,14 +175,14 @@ export const CaptureStub = (Feature: string, Reason: string): void => {
  * Lifecycle dashboard funnels these to detect entry-point regressions.
  */
 export const CaptureEntryLoad = (Entry: string): void => {
-	CaptureEvent("land:cocoon:entry:load", { entry: Entry };
+	CaptureEvent("land:cocoon:entry:load", { entry: Entry });
 };
 
 export const CaptureEntryLoaded = (Entry: string, DurationMs: number): void => {
 	CaptureEvent("land:cocoon:entry:loaded", {
 		entry: Entry,
 		duration_ms: DurationMs,
-	};
+	});
 };
 
 export default {

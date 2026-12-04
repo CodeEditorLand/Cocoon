@@ -1400,6 +1400,6 @@ const CreateLanguagesNamespace = (
 
 			return Item;
 		},
-	};
+	});
 
 export default CreateLanguagesNamespace;

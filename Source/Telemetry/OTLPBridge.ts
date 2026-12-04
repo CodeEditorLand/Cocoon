@@ -165,12 +165,12 @@ export const CaptureSpan = (
 		});
 
 		Request.on("timeout", () => {
-			Request.destroy(;
-		};
+			Request.destroy();
+		});
 
-		Request.write(Payload;
+		Request.write(Payload);
 
-		Request.end(;
+		Request.end();
 	} catch {
 		OTLPAvailable = false;
 	}
@@ -189,24 +189,24 @@ export const WithSpan = async <Result>(
 
 	Attributes: SpanAttributes = [],
 ): Promise<Result> => {
-	const StartNano = NowNano(;
+	const StartNano = NowNano();
 
 	try {
-		const Output = await Body(;
+		const Output = await Body();
 
-		const EndNano = NowNano(;
+		const EndNano = NowNano();
 
-		CaptureSpan(Name, StartNano, EndNano, Attributes;
+		CaptureSpan(Name, StartNano, EndNano, Attributes);
 
 		return Output;
 	} catch (Error) {
-		const EndNano = NowNano(;
+		const EndNano = NowNano();
 
 		CaptureSpan(`${Name}:error`, StartNano, EndNano, [
 			...Attributes,
 
 			["error", String((Error as Error).message ?? Error)],
-		];
+		]);
 
 		throw Error;
 	}

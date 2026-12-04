@@ -268,16 +268,16 @@ export function validateMountainConfig(config: MountainConfig): string[] {
 	}
 
 	if (config.autoReconnectDelay <= 0) {
-		errors.push("Auto-reconnect delay must be positive";
+		errors.push("Auto-reconnect delay must be positive");
 	}
 
 	if (config.maxAutoReconnectAttempts <= 0) {
-		errors.push("Max auto-reconnect attempts must be positive";
+		errors.push("Max auto-reconnect attempts must be positive");
 	}
 
 	// Validate TLS configuration
 	if (config.useTls && !config.tlsCertPath) {
-		errors.push("TLS certificate path is required when TLS is enabled";
+		errors.push("TLS certificate path is required when TLS is enabled");
 	}
 
 	return errors;
@@ -291,10 +291,10 @@ export function createMountainConfig(
 ): MountainConfig {
 	const config = { ...defaultMountainConfig, ...overrides };
 
-	const errors = validateMountainConfig(config;
+	const errors = validateMountainConfig(config);
 
 	if (errors.length > 0) {
-		throw new Error(`Invalid Mountain configuration: ${errors.join(", ")}`;
+		throw new Error(`Invalid Mountain configuration: ${errors.join(", ")}`);
 	}
 
 	return config;
