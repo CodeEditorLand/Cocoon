@@ -741,14 +741,14 @@ export function IsEnglishVariant(): boolean {
  * Effect-TS: Get OS information as Effect
  */
 export function GetOSInfoEffect(): Promise<OSInfo> {
-	return return (GetOSInfo());
+	return GetOSInfo();
 }
 
 /**
  * Effect-TS: Detect platform as Effect
  */
 export function DetectPlatformEffect(): Promise<PlatformNumber> {
-	return return (GetPlatformNumber());
+	return GetPlatformNumber();
 }
 
 /**
@@ -758,10 +758,10 @@ export function NormalizePathEffect(
 	path: string,
 ): Promise<string> {
 	if (!path) {
-		return throw (new Error("Path cannot be null or undefined"));
+		throw new Error("Path cannot be null or undefined");
 	}
 
-	return return (NormalizePath(path));
+	return NormalizePath(path);
 }
 
 /**

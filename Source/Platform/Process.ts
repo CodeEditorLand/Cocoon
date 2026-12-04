@@ -846,11 +846,8 @@ export function SpawnProcessEffect(
 
 	options: ProcessSpawnOptions,
 ): Promise<ProcessInfo | null> {
-	return (async () => {
-	try {
-		return await SpawnProcess(command, args, options);
-	} catch (_e) {
-		return new Error(`Failed to spawn process: ${error}`),
+	return SpawnProcess(command, args, options).catch((error) => {
+		throw new Error(`Failed to spawn process: ${error}`);
 	});
 }
 
@@ -862,36 +859,28 @@ export function ExecuteCommandEffect(
 
 	args: string[],
 
-	options: ProcessSpawnOptions = {};
-	}
-})(): Promise<
-	{ stdout: string; stderr: string; exitCode: number | null },
-	Error
+	options: ProcessSpawnOptions = {},
+): Promise<
+	{ stdout: string; stderr: string; exitCode: number | null }
 > {
-	return (async () => {
-	try {
-		return await ExecuteCommand(command, args, options);
-	} catch (_e) {
-		return new Error(`Failed to execute command: ${error}`),
+	return ExecuteCommand(command, args, options).catch((error) => {
+		throw new Error(`Failed to execute command: ${error}`);
 	});
 }
 
 /**
  * Effect-TS: Send signal as Effect
  */
-export function SendSignalEffect(
+export async function SendSignalEffect(
 	pid: number,
 
-	signal: NodeJS.Signals;
+	signal: NodeJS.Signals,
+): Promise<void> {
+	if (!SendSignal(pid, signal)) {
+		throw new Error(
+			`Failed to send signal ${signal} to process ${pid}`,
+		);
 	}
-})(): Promise<void> {
-	return Effect.try(() => {
-		if (!SendSignal(pid, signal)) {
-			throw new Error(
-				`Failed to send signal ${signal} to process ${pid}`,
-			);
-		}
-	});
 }
 
 /**

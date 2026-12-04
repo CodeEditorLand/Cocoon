@@ -6,15 +6,15 @@
  * `fs` and `child_process` modules through Mountain's native layer.
  *
  * Gated behind the TierShim environment variable. When TierShim is
- * "None" (the default), this interceptor is a no-op — esbuild
+ * "None" (the default), this interceptor is a no-op - esbuild
  * tree-shakes the entire module at build time.
  *
  * Activation levels:
- *   None     — No interception (passthrough)
- *   Proxy    — Audit-only (no redirect, but hooks are installed for observation)
- *   Replace  — Redirect fs/child_process to Mountain
- *   Own      — Full Land ownership of fs/child_process
- *   Preempt  — Land preempts all module loads
+ *   None     - No interception (passthrough)
+ *   Proxy    - Audit-only (no redirect, but hooks are installed for observation)
+ *   Replace  - Redirect fs/child_process to Mountain
+ *   Own      - Full Land ownership of fs/child_process
+ *   Preempt  - Land preempts all module loads
  *
  * Architecture:
  *   - `fs` → createLandFSProxy: wraps real fs with a Proxy that
@@ -478,7 +478,7 @@ function extractFSResult(
 		case "truncateSync":
 		case "copyFile":
 		case "copyFileSync":
-			// Void operations — return undefined or success indicator
+			// Void operations - return undefined or success indicator
 			return undefined;
 
 		case "stat":
@@ -549,7 +549,7 @@ function createAsyncFSWrapper(
 			return promise;
 		}
 
-		// Fallback: gRPC client not initialized — use the real fs
+		// Fallback: gRPC client not initialized - use the real fs
 		if (callback) {
 			args.push(callback);
 
@@ -579,7 +579,7 @@ function createSyncFSWrapper(
 		const client = getMountainClient();
 
 		if (client?.isReady) {
-			// Mountain gRPC is async — sync operations degrade to local fs.
+			// Mountain gRPC is async - sync operations degrade to local fs.
 			// Log a warning so extension authors know to prefer async variants.
 			console.warn(
 				`[Cocoon] Sync fs operation '${method}' called while Mountain is active. ` +
@@ -722,9 +722,9 @@ function createLandFSProxy(realFs: typeof import("fs")): typeof import("fs") {
  *   - fork
  *
  * Behavior per TierShim level:
- *   Replace — spawn/exec go through Mountain; fork is blocked
- *   Own      — All process creation goes through Mountain
- *   Preempt  — Same as Own, with additional restrictions
+ *   Replace - spawn/exec go through Mountain; fork is blocked
+ *   Own      - All process creation goes through Mountain
+ *   Preempt  - Same as Own, with additional restrictions
  */
 function createLandSpawnProxy(
 	realCp: typeof import("child_process"),
@@ -944,7 +944,7 @@ function createLandSpawnProxy(
 				maxBuffer: options?.maxBuffer,
 			};
 
-			// execSync is synchronous, but gRPC is async — we must
+			// execSync is synchronous, but gRPC is async - we must
 			// fall through to the real implementation.
 			console.warn(
 				"[Cocoon] execSync called while Mountain is active. " +
@@ -1109,7 +1109,7 @@ function createLandSpawnProxy(
 		const client = mountainProc();
 
 		if (client) {
-			// fork creates a new V8 instance — not sandboxable via gRPC.
+			// fork creates a new V8 instance - not sandboxable via gRPC.
 			// In Mountain mode, fork should be blocked or redirected.
 			throw new Error(
 				"[Cocoon] fork() is not supported when Mountain is active. " +
@@ -1153,7 +1153,7 @@ export default function installNodeModuleInterceptor(): void {
 
 	// Module._load interception
 	// eslint-disable-next-line @typescript-eslint/no-require-imports
-	const Module = )))))))))))))require("module") as {
+	const Module = require("module") as {
 		_load: (request: string, parent: unknown, isMain: boolean) => unknown;
 	};
 
