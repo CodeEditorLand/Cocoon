@@ -12,14 +12,12 @@
  */
 
 import { IMountainClientService } from "../../Interfaces/I/Mountain/Client/Service.js";
-
 import { DialogError } from "./Errors.js";
 
 /**
  * Dialog service interface
  */
 export interface DialogService {
-
 	readonly ShowInformationMessage: (
 		message: string,
 
@@ -48,7 +46,6 @@ export const DialogService = Symbol<DialogService>("Service/Window/Dialog");
  * Create dialog service layer
  */
 export const DialogLive = async function () {
-
 	const MountainClient = await IMountainClientService;
 
 	const ShowMessage = (
@@ -95,7 +92,6 @@ export const DialogLive = async function () {
 
 			return Selected
 				? (items.find((Item) => Item === Selected) ?? Selected)
-
 				: undefined;
 		};
 

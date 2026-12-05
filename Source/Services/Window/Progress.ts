@@ -39,7 +39,6 @@ export const WithProgress = <T>(
 	) => Promise<T>,
 ): Promise<T> =>
 	async function () {
-
 		const ProgressId = `progress-${crypto.randomUUID()}`;
 
 		await Logger.Info(

@@ -23,16 +23,13 @@
  */
 
 import { type VSBuffer } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/common/buffer.js";
-
 import { type CancellationToken } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/common/cancellation.js";
-
 import { type IDisposable } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/common/lifecycle.js";
 
 /**
  * Request message sent from extension host to request data or actions
  */
 export interface IPCRequest {
-
 	readonly Id: string;
 
 	readonly Channel: string;
@@ -48,7 +45,6 @@ export interface IPCRequest {
  * Response message sent back for a request
  */
 export interface IPCResponse {
-
 	readonly Id: string;
 
 	readonly Success: boolean;
@@ -64,7 +60,6 @@ export interface IPCResponse {
  * Notification message (fire-and-forget, no response expected)
  */
 export interface IPCNotification {
-
 	readonly Channel: string;
 
 	readonly Type: string;
@@ -85,7 +80,6 @@ export type IPCProtocolMessage =
  * `vs/base/parts/ipc/common/ipc.ts`.
  */
 export interface IPCCancel {
-
 	readonly Type: "cancel";
 
 	readonly CorrelationId?: string;
@@ -97,7 +91,6 @@ export interface IPCCancel {
  * Typed error used to reject the pending resolver of a cancelled request.
  */
 export class CancelledError extends Error {
-
 	readonly Code = "CANCELLED";
 
 	readonly CorrelationId?: string;
@@ -115,7 +108,6 @@ export class CancelledError extends Error {
 
 /** Warn without ever throwing - cancellation must degrade, not crash. */
 function WarnCancellation(Message: string): void {
-
 	try {
 		if (
 			typeof console !== "undefined" &&
@@ -130,7 +122,6 @@ function WarnCancellation(Message: string): void {
 
 /** True when a protocol message is the `cancel` variant. */
 export function IsCancel(message: IPCProtocolMessage): message is IPCCancel {
-
 	return (
 		typeof message === "object" &&
 		message !== null &&
@@ -149,7 +140,6 @@ export function CreateCancelRequest(
 
 	Reason?: string,
 ): IPCCancel | undefined {
-
 	const Id = typeof CorrelationId === "string" ? CorrelationId.trim() : "";
 
 	if (Id.length === 0) {
@@ -181,7 +171,6 @@ export function RejectAsCancelled(
 
 	Reason?: string,
 ): void {
-
 	if (typeof reject !== "function") {
 		WarnCancellation(
 			`cancel for ${CorrelationId ?? "<missing id>"} has no pending resolver - already settled?`,
@@ -216,7 +205,6 @@ export function BindCancellation(
 
 	reject: (error: Error) => void,
 ): () => void {
-
 	let Settled = false;
 
 	let Cancelled = false;
@@ -224,7 +212,6 @@ export function BindCancellation(
 	const Id =
 		typeof CorrelationId === "string" && CorrelationId.trim().length > 0
 			? CorrelationId.trim()
-
 			: undefined;
 
 	if (Id === undefined) {
@@ -298,7 +285,6 @@ export function BindCancellation(
  * Message type enum for protocol routing
  */
 export enum ProtocolMessageType {
-
 	Request = "request",
 
 	Response = "response",
@@ -314,7 +300,6 @@ export enum ProtocolMessageType {
  * Protocol message with type discriminator
  */
 export interface ProtocolMessage {
-
 	readonly Type: ProtocolMessageType;
 
 	readonly Message: IPCProtocolMessage;
@@ -340,7 +325,6 @@ export type NotificationHandler<T = unknown> = (
  * Channel handler registration
  */
 export interface ChannelHandler {
-
 	readonly Channel: string;
 
 	readonly Method: string;
@@ -354,7 +338,6 @@ export interface ChannelHandler {
  * Notification subscription
  */
 export interface NotificationSubscription {
-
 	readonly Channel: string;
 
 	readonly Type: string;
@@ -368,7 +351,6 @@ export interface NotificationSubscription {
  * Protocol configuration options
  */
 export interface ProtocolOptions {
-
 	readonly Timeout: number;
 
 	readonly MaxMessageSize: number;
@@ -382,7 +364,6 @@ export interface ProtocolOptions {
  * Default protocol configuration
  */
 export const DEFAULT_PROTOCOL_OPTIONS: ProtocolOptions = {
-
 	Timeout: 30000,
 
 	MaxMessageSize: 10485760, // 10MB
@@ -396,7 +377,6 @@ export const DEFAULT_PROTOCOL_OPTIONS: ProtocolOptions = {
  * Create a unique request ID for correlation
  */
 export function CreateRequestId(): string {
-
 	return `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`;
 }
 
@@ -406,7 +386,6 @@ export function CreateRequestId(): string {
 export function GetMessageType(
 	message: IPCProtocolMessage,
 ): ProtocolMessageType {
-
 	// New variant first: a cancel carries no Channel/Method, so the normal
 	// request/response/notification checks below stay byte-for-byte intact.
 	if (IsCancel(message)) {
@@ -432,7 +411,6 @@ export function GetMessageType(
  * Validate IPC message structure
  */
 export function ValidateMessage(message: unknown): boolean {
-
 	if (typeof message !== "object" || message === null) {
 		return false;
 	}
@@ -476,7 +454,6 @@ export function ValidateMessage(message: unknown): boolean {
  * Wrap message in protocol envelope
  */
 export function WrapMessage(message: IPCProtocolMessage): ProtocolMessage {
-
 	return {
 		Type: GetMessageType(message),
 
@@ -488,7 +465,6 @@ export function WrapMessage(message: IPCProtocolMessage): ProtocolMessage {
  * Extract message from protocol envelope
  */
 export function UnwrapMessage(envelope: ProtocolMessage): IPCProtocolMessage {
-
 	return envelope.Message;
 }
 
@@ -502,7 +478,6 @@ export function CreateErrorResponse(
 
 	code?: number,
 ): IPCResponse {
-
 	return {
 		Id: id,
 
@@ -518,7 +493,6 @@ export function CreateErrorResponse(
  * Create success response
  */
 export function CreateSuccessResponse<T>(id: string, data: T): IPCResponse {
-
 	return {
 		Id: id,
 
@@ -532,7 +506,6 @@ export function CreateSuccessResponse<T>(id: string, data: T): IPCResponse {
  * Serialize protocol message to VSBuffer
  */
 export function SerializeMessage(message: ProtocolMessage): VSBuffer {
-
 	const json = JSON.stringify(message);
 
 	return VSBuffer.fromString(json);
@@ -542,7 +515,6 @@ export function SerializeMessage(message: ProtocolMessage): VSBuffer {
  * Deserialize VSBuffer to protocol message
  */
 export function DeserializeMessage(buffer: VSBuffer): ProtocolMessage {
-
 	try {
 		const json = buffer.toString();
 
@@ -564,7 +536,6 @@ export function DeserializeMessage(buffer: VSBuffer): ProtocolMessage {
  * Check if message is a request
  */
 export function IsRequest(message: IPCProtocolMessage): message is IPCRequest {
-
 	return (
 		"Id" in message &&
 		"Channel" in message &&
@@ -580,7 +551,6 @@ export function IsRequest(message: IPCProtocolMessage): message is IPCRequest {
 export function IsResponse(
 	message: IPCProtocolMessage,
 ): message is IPCResponse {
-
 	return (
 		"Id" in message &&
 		"Success" in message &&
@@ -595,7 +565,6 @@ export function IsResponse(
 export function IsNotification(
 	message: IPCProtocolMessage,
 ): message is IPCNotification {
-
 	return (
 		"Channel" in message &&
 		"Type" in message &&

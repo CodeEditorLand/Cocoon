@@ -37,14 +37,12 @@
  */
 
 import { IMountainClientService } from "../../../Interfaces/I/Mountain/Client/Service.js";
-
 import { Logger } from "../../Logger.js";
 
 /**
  * Options for showing a text document
  */
 export interface ShowTextDocumentOptions {
-
 	uri: string;
 
 	viewColumn?: number;
@@ -64,7 +62,6 @@ export interface ShowTextDocumentOptions {
  * Status bar item configuration
  */
 export interface StatusBarItemOptions {
-
 	id: string;
 
 	text: string;
@@ -76,7 +73,6 @@ export interface StatusBarItemOptions {
  * Webview panel configuration
  */
 export interface WebviewPanelOptions {
-
 	viewType: string;
 
 	title: string;
@@ -100,7 +96,6 @@ export interface WebviewPanelOptions {
  * Text edit for applying document edits
  */
 export interface TextEdit {
-
 	range: {
 		start: { line: number; character: number };
 
@@ -115,7 +110,6 @@ export interface TextEdit {
  * Provides Effect-based wrappers for Mountain's Vine protocol operations
  */
 export interface MountainGRPCClientService {
-
 	readonly _serviceBrand: undefined;
 
 	// ==================== Window Operations ====================
@@ -361,7 +355,6 @@ export const MountainGRPCClientService =
  * Uses the underlying IMountainClientService for gRPC communication
  */
 const MountainGRPCClientLive = async function () {
-
 	const mountainClient = await IMountainClientService;
 
 	const logger = await Logger.Logger;
@@ -1058,7 +1051,6 @@ const MountainGRPCClientLive = async function () {
  * Provides in-memory implementations of all operations
  */
 const MountainGRPCClientMock = async function () {
-
 	const logger = await Logger.Logger;
 
 	// In-memory storage for mock data

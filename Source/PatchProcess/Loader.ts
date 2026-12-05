@@ -44,9 +44,7 @@
 import * as Process from "node:process";
 
 import { PatcherService, RunPatchProcess } from "./Patcher.js";
-
 import { PerformSecurityAudit, SecurityPolicy } from "./Security.js";
-
 import {
 	InitializeProcessValidation,
 	RunSecurityValidation,
@@ -62,7 +60,6 @@ import {
  * Provides methods for loading and applying security measures
  */
 export interface Loader {
-
 	/**
 	 * Load and apply all security patches
 	 */
@@ -90,7 +87,6 @@ export interface Loader {
  */
 export class LoaderService
 	extends /* Effect.Service */ ("PatchProcess/LoaderService",
-
 	{
 		effect: async function () {
 			await Config.string("SecurityPolicy").pipe(
@@ -142,7 +138,6 @@ export class LoaderService
  * Loads all security measures and prepares environment
  */
 export const InitializeSecurityLoader = async function () {
-
 	const Loader = await LoaderService;
 
 	await console.info("Initializing Security Loader...");
@@ -175,7 +170,6 @@ export const InitializeSecurityLoader = async function () {
  * Runs validation checks at regular intervals
  */
 const StartPeriodicValidation = async function () {
-
 	const IntervalSeconds = 30;
 
 	await console.debug(
@@ -220,7 +214,6 @@ export const ValidateFileSystemAccessWrapper = (
 	Operation: "read" | "write" | "delete",
 ): Promise<boolean> =>
 	async function () {
-
 		const Result = await ValidateFileSystemAccess(File, Operation);
 
 		if (!Result.Valid) {
@@ -246,7 +239,6 @@ export const ValidateNetworkAccessWrapper = (
 	Operation: "connect" | "listen",
 ): Promise<boolean> =>
 	async function () {
-
 		const Result = await ValidateNetworkAccess(Endpoint, Operation);
 
 		if (!Result.Valid) {
@@ -272,7 +264,6 @@ export const ValidateChildProcessSpawnWrapper = (
 	Arguments: readonly string[],
 ): Promise<boolean> =>
 	async function () {
-
 		const Result = await ValidateChildProcessSpawn(Command, Arguments);
 
 		if (!Result.Valid) {
@@ -295,7 +286,6 @@ export const ValidateChildProcessSpawnWrapper = (
  * Intercepts dangerous operations at the module level
  */
 const InstallModuleHooks = async function () {
-
 	// TODO: Implement native module hooks
 	// This requires native addon integration to intercept Node.js C++ APIs
 	await console.trace("Module hooks not yet implemented");
@@ -306,7 +296,6 @@ const InstallModuleHooks = async function () {
  * Intercepts fs module calls
  */
 const InstallFileSystemHooks = async function () {
-
 	// TODO: Implement filesystem module hooks
 	// This requires monkey-patching the fs module
 	await console.trace("Filesystem hooks not yet implemented");
@@ -317,7 +306,6 @@ const InstallFileSystemHooks = async function () {
  * Intercepts child_process module calls
  */
 const InstallChildProcessHooks = async function () {
-
 	// TODO: Implement child_process module hooks
 	// This requires monkey-patching the child_process module
 	await console.trace("Child process hooks not yet implemented");
@@ -328,7 +316,6 @@ const InstallChildProcessHooks = async function () {
  * Installs all module-level interceptors
  */
 export const InstallSecurityHooks = async function () {
-
 	await console.info("Installing security hooks...");
 
 	await InstallModuleHooks;
@@ -347,7 +334,6 @@ export const InstallSecurityHooks = async function () {
  * Applies OS-level resource restrictions
  */
 export const SetResourceLimits = async function () {
-
 	// TODO: Implement resource limit setting
 	// This requires native Node.js API calls to setrlimit
 	await console.trace(
@@ -360,7 +346,6 @@ export const SetResourceLimits = async function () {
  * Returns current resource statistics
  */
 export const GetResourceUsage = async function () {
-
 	return {
 		Memory: Process.memoryUsage(),
 
@@ -389,7 +374,6 @@ export const GetResourceUsage = async function () {
  * Performs graceful shutdown of security monitoring
  */
 export const CleanupSecurityLoader = async function () {
-
 	await console.info("Cleaning up Security Loader...");
 
 	// TODO: Implement cleanup logic

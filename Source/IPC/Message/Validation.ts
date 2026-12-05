@@ -9,7 +9,6 @@ import {
 	MAX_BATCH_SIZE,
 	MAX_MESSAGE_SIZE,
 } from "./Constants.js";
-
 import {
 	CompressionHint,
 	type IBatchMessage,
@@ -57,7 +56,6 @@ export type KnownMessageType = (typeof KNOWN_MESSAGE_TYPES)[number];
 const _WarnedOnce = new Set<string>();
 
 const _WarnValidationOnce = (Key: string, Message: string): void => {
-
 	if (_WarnedOnce.has(Key)) return;
 
 	_WarnedOnce.add(Key);
@@ -72,7 +70,6 @@ const _WarnValidationOnce = (Key: string, Message: string): void => {
  * A non-Uint8Array payload is rejected here as well.
  */
 export const ValidatePayloadLength = (Data: Uint8Array): boolean => {
-
 	if (!(Data instanceof Uint8Array)) {
 		_WarnValidationOnce(
 			"payload-kind",
@@ -101,7 +98,6 @@ export const ValidatePayloadLength = (Data: Uint8Array): boolean => {
  * Keeps the existing non-empty-string rule and adds the enum membership test.
  */
 export const ValidateMessageType = (MessageType: string): boolean => {
-
 	if (typeof MessageType !== "string" || MessageType.length === 0) {
 		_WarnValidationOnce(
 			"message-type-empty",
@@ -136,7 +132,6 @@ export const ValidateMessageType = (MessageType: string): boolean => {
  * @returns True if valid, false otherwise
  */
 export const ValidateMetadata = (Metadata: MessageMetadata): boolean => {
-
 	if (!Metadata) {
 		return false;
 	}
@@ -184,7 +179,6 @@ export const ValidateMetadata = (Metadata: MessageMetadata): boolean => {
  * @returns True if valid, false otherwise
  */
 export const ValidateMessage = (Message: IMessage): boolean => {
-
 	if (!Message) {
 		return false;
 	}
@@ -223,7 +217,6 @@ export const ValidateMessage = (Message: IMessage): boolean => {
  * @returns True if valid, false otherwise
  */
 export const ValidateBatchMessage = (Batch: IBatchMessage): boolean => {
-
 	if (!Batch) {
 		return false;
 	}
@@ -283,7 +276,6 @@ export const ValidateBatchMessage = (Batch: IBatchMessage): boolean => {
 };
 
 export default {
-
 	ValidateMetadata,
 
 	ValidateMessage,

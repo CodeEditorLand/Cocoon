@@ -55,9 +55,7 @@
 import ModuleNS from "node:module";
 
 import { ExitPreventedProblem } from "../../Archive/PatchProcess/ExitPreventedProblem.js";
-
 import { InitDataService } from "../Services/Init/Data.js";
-
 import { SecurityPolicy } from "./Security.js";
 
 const Module = ModuleNS as any;
@@ -69,7 +67,6 @@ const Module = ModuleNS as any;
  * Allows other security modules to interact with process controls
  */
 export interface Patcher {
-
 	/**
 	 * Original native process.exit function
 	 */
@@ -95,12 +92,10 @@ export interface Patcher {
  * Tagged error class for module loading patch problems
  */
 class ModulePatchProblem extends Data.TaggedError("ModulePatchProblem")<{
-
 	readonly Context: string;
 
 	readonly Cause?: unknown;
 }> {
-
 	public override readonly message: string;
 
 	constructor(Properties: {
@@ -120,7 +115,6 @@ class ModulePatchProblem extends Data.TaggedError("ModulePatchProblem")<{
  */
 export class PatcherService
 	extends /* Effect.Service */ ("PatchProcess/PatcherService",
-
 	{
 		effect: async function () {
 			const AllowExit = await Config.boolean("AllowExit").pipe(
@@ -159,7 +153,6 @@ export class PatcherService
  * Set ELECTRON_RUN_AS_NODE environment variable for proper process behavior
  */
 const SetElectronRunAsNode = async function () {
-
 	process.env["ELECTRON_RUN_AS_NODE"] = "1";
 
 	await console.trace("Set `ELECTRON_RUN_AS_NODE` environment variable");
@@ -169,7 +162,6 @@ const SetElectronRunAsNode = async function () {
  * Increase Error.stackTraceLimit for better debugging while preventing overflow
  */
 const SetStackTraceLimit = async function () {
-
 	Error.stackTraceLimit = 100;
 
 	await console.trace("Increased `Error.stackTraceLimit` to 100");
@@ -180,7 +172,6 @@ const SetStackTraceLimit = async function () {
  * Malicious extensions may call crash() to disrupt the host
  */
 const PatchProcessCrash = async function () {
-
 	const Service = await PatcherService;
 
 	if (Service.NativeCrash) {
@@ -209,7 +200,6 @@ const PatchProcessCrash = async function () {
  * Extensions cannot terminate the host process without authorization
  */
 const PatchProcessExit = async function () {
-
 	const Service = await PatcherService;
 
 	process.exit = (Code?: number): never => {
@@ -289,7 +279,6 @@ const BlockNativesModule = Effect.try({
  * happens via MountainClient notifications, not via the deleted IPCService.
  */
 const PipeLogging = async function () {
-
 	if (process.env["VSCODE_PIPE_LOGGING"] !== "true") {
 		return await console.trace(
 			"Console log piping disabled by environment variable",
@@ -309,7 +298,6 @@ const PipeLogging = async function () {
  * was removed with IPCService.
  */
 const HandleException = async function () {
-
 	if (process.env["VSCODE_HANDLES_UNCAUGHT_ERRORS"] === "true") {
 		return await console.trace(
 			"Skipping global exception handler, will be handled by RPC",
@@ -340,7 +328,6 @@ const HandleException = async function () {
  * Configure environment variables for secure execution
  */
 const SetupEnvironment = async function () {
-
 	const InitData = await InitDataService;
 
 	if (InitData.environment.useHostProxy) {
@@ -357,7 +344,6 @@ const SetupEnvironment = async function () {
  * When host process dies, terminate extension host cleanly
  */
 const TerminateOnParentExit = async function () {
-
 	const ParentPidString = process.env["VSCODE_PID"];
 
 	if (!ParentPidString) {
@@ -400,7 +386,6 @@ const TerminateOnParentExit = async function () {
  * TODO: Integrate with Mountain for dynamic memory quota
  */
 const EnforceMemoryLimit = async function () {
-
 	const Service = await PatcherService;
 
 	const Policy = Service.GetSecurityPolicy();
@@ -424,7 +409,6 @@ const EnforceMemoryLimit = async function () {
  * Should be one of the first Effects to run at startup
  */
 export const RunPatchProcess = async function () {
-
 	const AllPatches = [
 		PatchProcessCrash,
 
@@ -468,7 +452,6 @@ export const RunPatchProcess = async function () {
  * Parse security policy from string configuration
  */
 function ParseSecurityPolicy(PolicyString: string): SecurityPolicy {
-
 	const Parts = PolicyString.split(",");
 
 	const Policy: SecurityPolicy = {
@@ -515,7 +498,6 @@ function ParseSecurityPolicy(PolicyString: string): SecurityPolicy {
  * Allows dynamic policy updates from Mountain
  */
 export const ReloadSecurityPolicy = async function () {
-
 	await console.info("Reloading security policy...");
 
 	const NewPolicyString = await Config.string("SecurityPolicy").catch(() => {

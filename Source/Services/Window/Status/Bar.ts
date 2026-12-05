@@ -47,7 +47,6 @@ export const CreateStatusBarItem = (
 	Priority?: number,
 ): Promise<VSCode.StatusBarItem> =>
 	async function () {
-
 		const ItemId = Id ?? `statusbar-${crypto.randomUUID()}`;
 
 		await Logger.Info(

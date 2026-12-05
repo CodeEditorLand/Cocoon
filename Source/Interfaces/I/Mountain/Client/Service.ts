@@ -10,7 +10,6 @@
 import * as Effect from "effect/Effect";
 
 export interface IMountainClientService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -61,7 +60,6 @@ export interface IMountainClientService {
 
 export const IMountainClientService =
 	/* Effect.Service */ ("Service/MountainClient",
-
 	{
 		effect: async function () {
 			// Implementation will be provided in MountainClientService.ts

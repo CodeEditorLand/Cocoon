@@ -5,14 +5,11 @@
 // Shim tier: active when TierShim ≠ None (Proxy/Replace/Own/Preempt).
 // esbuild dead-code-eliminates this import when TierShim=None.
 import installNodeModuleInterceptor from "../../../Shim/NodeModuleInterceptor.js";
-
 // Import Tier dispatcher *after* __LandTiers is populated.
 import "../../../Utility/Tier.js";
-
 import "../../../Debug/Server.js";
 
 import { runBootstrap } from "../../../Service/Bootstrap.js";
-
 // Dual-layer DebugServer (Cocoon half). Activated by the unified
 // `DebugServer` env var ("cocoon" | "both"). Safe no-op otherwise.
 import { StartWebSocketServer } from "../../WebSocket/Server.js";
@@ -108,7 +105,6 @@ declare const __LandTier_ExtensionHost__: string;
 declare const __LandTier_WebSocket__: string;
 
 (globalThis as { __LandTiers?: Record<string, string> }).__LandTiers = {
-
 	RemoteProcedureCall:
 		typeof __LandTier_RemoteProcedureCall__ === "string"
 			? __LandTier_RemoteProcedureCall__
@@ -315,7 +311,6 @@ const UnexpectedErrorWarned: Set<string> = new Set();
 
 /** Structured error notification forwarded over IPC. */
 type UnexpectedErrorNotification = {
-
 	CorrelationID: string;
 
 	ExtensionID: string;
@@ -340,13 +335,11 @@ let UnexpectedErrorNotifier:
 export const AttachUnexpectedErrorNotifier = (
 	Notifier: (Notification: UnexpectedErrorNotification) => void,
 ): void => {
-
 	UnexpectedErrorNotifier = Notifier;
 };
 
 /** Throw-free stderr sink - this file's only logger. */
 const WarnUnexpectedError = (Tag: string, Detail: string): void => {
-
 	try {
 		process.stderr.write(`[${Tag}] ${Detail}\n`);
 	} catch {}
@@ -354,7 +347,6 @@ const WarnUnexpectedError = (Tag: string, Detail: string): void => {
 
 /** One warning per condition, so repeated failures cannot flood the log. */
 const WarnUnexpectedErrorOnce = (Tag: string, Detail: string): void => {
-
 	if (UnexpectedErrorWarned.has(Tag)) {
 		return;
 	}
@@ -368,7 +360,6 @@ const WarnUnexpectedErrorOnce = (Tag: string, Detail: string): void => {
 const DescribeUnexpectedError = (
 	Cause: unknown,
 ): { Message: string; Stack: string } => {
-
 	try {
 		if (Cause instanceof globalThis.Error) {
 			return {
@@ -397,7 +388,6 @@ const DescribeUnexpectedError = (
 const ForwardErrorNotification = (
 	Notification: UnexpectedErrorNotification,
 ): void => {
-
 	if (typeof UnexpectedErrorNotifier !== "function") {
 		WarnUnexpectedErrorOnce(
 			"CocoonUnexpectedError",
@@ -431,7 +421,6 @@ const ForwardUnexpectedError = (
 
 	Cause: unknown,
 ): void => {
-
 	try {
 		const { Message, Stack } = DescribeUnexpectedError(Cause);
 
@@ -478,7 +467,6 @@ const ForwardUnexpectedError = (
 
 /** Install the handler once per process; a distinct guard avoids the LandFix pair. */
 const InstallUnexpectedErrorHandler = (): void => {
-
 	const Scope = process as typeof process & {
 		_cocoonUnexpectedErrorHandlerInstalled?: boolean;
 	};
@@ -500,7 +488,6 @@ const InstallUnexpectedErrorHandler = (): void => {
 
 /** Warn on a failed boot operation, naming the operation and error. */
 const WarnOperationFailure = (Operation: string, Cause: unknown): void => {
-
 	try {
 		const { Stack } = DescribeUnexpectedError(Cause);
 
@@ -518,7 +505,6 @@ InstallUnexpectedErrorHandler();
 // point in boot. Use it as the default notifier when Cocoon was spawned with
 // one; a gRPC bridge may replace it via AttachUnexpectedErrorNotifier later.
 if (typeof process.send === "function") {
-
 	AttachUnexpectedErrorNotifier((Notification) => {
 		process.send?.({
 			Channel: "cocoon:unexpected-error",
@@ -530,7 +516,6 @@ if (typeof process.send === "function") {
 // Telemetry init gated by esbuild's define - in prod builds the branch
 // folds to false and the dynamic import drops from the bundle.
 if (process.env["NODE_ENV"] !== "production") {
-
 	const PostHogBridge: PostHogBridgeModule =
 		await import("../../../Telemetry/Post/Hog/Bridge.js");
 
@@ -552,7 +537,6 @@ if (process.env["NODE_ENV"] !== "production") {
 }
 
 const main = async () => {
-
 	try {
 		// Parent-death watchdog: when Mountain exits (quit, crash, kill),
 		// Cocoon is reparented to launchd (ppid 1) but keeps running and

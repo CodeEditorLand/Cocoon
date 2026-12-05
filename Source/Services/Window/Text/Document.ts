@@ -11,7 +11,6 @@
 import type * as VSCode from "vscode";
 
 import { FromAPI as ViewColumnFromAPI } from "../../../TypeConverter/Main/View/Column.js";
-
 import type { Workspace } from "../Interfaces.js";
 
 /**
@@ -59,7 +58,6 @@ export const ShowTextDocument = (
 	PreserveFocus?: boolean,
 ): Promise<VSCode.TextEditor> =>
 	async function () {
-
 		// Extract URI from either Uri or TextDocument
 		const Uri = "uri" in DocumentOrUri ? DocumentOrUri.uri : DocumentOrUri;
 
@@ -102,7 +100,6 @@ export const ShowTextDocument = (
 						line: Selection.start.line,
 						character: Selection.start.character,
 					}
-
 				: undefined,
 		});
 
@@ -147,7 +144,6 @@ export const ShowInformationMessage = (
 	...Items: string[]
 ): Promise<string | undefined> =>
 	async function () {
-
 		await Logger.Debug(
 			`[WindowService] Showing information message: ${Message}`,
 		);
@@ -175,7 +171,6 @@ export const ShowInformationMessage = (
 
 		return InfoSelected
 			? (Items.find((I) => I === InfoSelected) ?? InfoSelected)
-
 			: undefined;
 	};
 
@@ -201,7 +196,6 @@ export const ShowWarningMessage = (
 	...Items: string[]
 ): Promise<string | undefined> =>
 	async function () {
-
 		await Logger.Debug(
 			`[WindowService] Showing warning message: ${Message}`,
 		);
@@ -228,7 +222,6 @@ export const ShowWarningMessage = (
 
 		return WarnSelected
 			? (Items.find((I) => I === WarnSelected) ?? WarnSelected)
-
 			: undefined;
 	};
 
@@ -254,7 +247,6 @@ export const ShowErrorMessage = (
 	...Items: string[]
 ): Promise<string | undefined> =>
 	async function () {
-
 		await Logger.Debug(`[WindowService] Showing error message: ${Message}`);
 
 		let ErrorResponse;
@@ -283,6 +275,5 @@ export const ShowErrorMessage = (
 						(typeof I === "string" ? I : (I as any).title) ===
 						ErrorSelected,
 				) ?? undefined)
-
 			: undefined;
 	};
