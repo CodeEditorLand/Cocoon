@@ -20,8 +20,8 @@ export interface InitData {
 // InitDataService was a Symbol; now a plain type
 export type InitDataService = InitData;
 
-// Atom I5: single source of truth is .env.Land → Maintain/Script/
-// TierEnvironment.sh → process.env. `ProductVersion` / `ProductCommit`
+// Atom I5: single source of truth is .env.Land → `Maintain script
+// environment` → process.env. `ProductVersion` / `ProductCommit`
 // reach Cocoon because Mountain spawns it with the same environment
 // block that sourced .env.Land. Fall back to VS Code base + "dev" if
 // the env vars are somehow missing so the extension host still boots.

@@ -29,7 +29,7 @@ order:
 
 1. `globalThis.__LandTiers.<Capability>` - populated by esbuild's
    `__LandTier_<Capability>__` define substitutions at build time (values
-   sourced from `.env.Land` by `Maintain/Script/TierEnvironment.sh`).
+   sourced from `.env.Land` by `Maintain script environment`).
 2. `process.env.Tier<Capability>` - runtime fallback for Cocoon runs that bypass
    Maintain (pnpm dev scripts, tests).
 
@@ -47,7 +47,7 @@ Override per-run by exporting before launch:
 
 ```bash
 export TierFileSystem=Layer4
-./Maintain/Debug/Build.sh --profile debug-electron
+Element/Maintain/Target/release/Maintain build --profile debug-electron
 ```
 
 The chosen tier is logged on Cocoon boot by `Utility/Tier.ts`'s single banner:

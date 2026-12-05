@@ -255,7 +255,7 @@ const EnsureVscodeAPIRegistered = async (
 			...(VsCodeTypes as unknown as Record<string, unknown>),
 
 			// Atom I5: read from process.env - single source is .env.Land
-			// propagated by Maintain/Script/TierEnvironment.sh. Fallback
+			// propagated by `Maintain script environment`. Fallback
 			// tracks the VS Code base from Dependency/.../Editor/package.json.
 			version: process.env["ProductVersion"] ?? "1.118.0",
 

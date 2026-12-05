@@ -282,7 +282,7 @@ export async function TryMountainThenNode<T>(
 	// tier-2/3 dispatch. If the manifest is stale (manifest says "no"
 	// but Mountain actually gained a handler), the fallback still runs
 	// correctly - the only cost is one extra fallback invocation until
-	// the next `sh Maintain/Script/GenerateRouteManifest.sh` rebuild.
+	// the next `Maintain codegen route` rebuild.
 	if (!MountainMethods.has(Method)) {
 		LogDualTrack(Method, "node-fallback");
 
