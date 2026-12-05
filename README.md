@@ -138,7 +138,7 @@ runtime introspection.
 | Principle                 | Description                                                                                                                                    | Key Components                                                                                                 |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Fiber Isolation**       | Each extension is a separate `Effect` fiber with its own supervision tree, cancellation scope, and error channel. Failures don't cascade.      | `Service/Effect/Extension.ts`, `Service/Effect/Bootstrap.ts`, `Service/Effect/Module/Interceptor.ts`           |
-| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` and `Grove` 🌳.                        | `Services/API/Factory/`, `Services/Handler/VscodeAPI/*`, `Services/Extension/Host/`                            |
+| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` and `Grove` 🌳.                         | `Services/API/Factory/`, `Services/Handler/VscodeAPI/*`, `Services/Extension/Host/`                            |
 | **Defense in Depth**      | Process-level hardening (`PatchProcess`) + `Effect-TS` error boundaries + configurable `SecurityPolicy` + platform-native sandboxing (future). | `PatchProcess/Patcher.ts`, `PatchProcess/Security.ts`, `PatchProcess/Validator.ts`                             |
 | **Transport Flexibility** | Multiple communication channels (`gRPC`, `WebSocket`, `IPC`) for different deployment topologies, each behind a typed interface.               | `Services/gRPC/Server/`, `Services/Mountain/gRPC/Client.ts`, `Bootstrap/WebSocket/Server.ts`, `IPC/Channel.ts` |
 
@@ -228,8 +228,8 @@ graph LR
 | Extension Host   | `Source/Services/Extension/Host/Service.ts`      | Manages extension activation and lifecycle with module interception and API injection                                                                                    |
 | IPC Channel      | `Source/IPC/Channel.ts`                          | Multi-channel RPC system management with advanced message routing                                                                                                        |
 | gRPC Client      | `Source/Services/Mountain/gRPC/Client.ts`        | `Effect-TS` wrapper for `Mountain` ⛰️ `gRPC` operations                                                                                                                  |
-| gRPC Server      | `Source/Services/gRPC/Server/Service.ts`         | Cocoon's `gRPC` server implementing the `Vine` 🌿 protocol with bidirectional streaming                                                                                  |
-| WebSocket Server | `Source/Bootstrap/WebSocket/Server.ts`           | JSON-RPC `WebSocket` server for `Sky` 🌌↔Cocoon direct transport with cryptographic authentication                                                                       |
+| gRPC Server      | `Source/Services/gRPC/Server/Service.ts`         | Cocoon's `gRPC` server implementing the `Vine` 🌿 protocol with bidirectional streaming                                                                                   |
+| WebSocket Server | `Source/Bootstrap/WebSocket/Server.ts`           | JSON-RPC `WebSocket` server for `Sky` 🌌↔Cocoon direct transport with cryptographic authentication                                                                        |
 | PatchProcess     | `Source/PatchProcess/`                           | Process hardening: patches `process.exit`, handles exceptions, enforces security policy                                                                                  |
 | TypeConverter    | `Source/TypeConverter/`                          | Pure functions to serialize `TypeScript` types into plain DTOs for `gRPC` transport                                                                                      |
 | Codegen          | `Source/Codegen/`                                | Code generation pipeline walking VS Code extension-host source to emit `IExtHost*Upstream` schemas                                                                       |
@@ -301,8 +301,8 @@ allows existing VS Code extensions to run unmodified within Land 🏞️. It
 complements `Grove` 🌳 (`Rust`/`WASM`) as the second extension host, together
 providing the two execution environments for Land's extension system:
 
-| Host          | Language                   | Runtime                   | Isolation                                   |
-| ------------- | -------------------------- | ------------------------- | ------------------------------------------- |
+| Host         | Language                   | Runtime                   | Isolation                                   |
+| ------------ | -------------------------- | ------------------------- | ------------------------------------------- |
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` via `Effect-TS` | Fiber-level supervision + process hardening |
 | **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`                | Hardware-enforced capabilities              |
 
@@ -390,11 +390,11 @@ Cocoon is designed to be compatible with:
 
 | Target          | Integration                                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
-| **Grove** 🌳    | Shares VS Code API surface, activation semantics, and manifest parsing for seamless extension porting |
+| **Grove** 🌳     | Shares VS Code API surface, activation semantics, and manifest parsing for seamless extension porting |
 | **VS Code**     | Implements `vscode.d.ts` type definitions; existing extensions run unmodified                         |
-| **Mountain** ⛰️ | Integrates via `gRPC` using the `Vine` 🌿 protocol on port `:50052` with bidirectional streaming      |
-| **Sky** 🌌      | Direct `WebSocket` `JSON-RPC` transport with cryptographic authentication                             |
-| **Output** ⚫   | Consumes compiled VS Code platform code from `@codeeditorland/output`                                 |
+| **Mountain** ⛰️ | Integrates via `gRPC` using the `Vine` 🌿 protocol on port `:50052` with bidirectional streaming       |
+| **Sky** 🌌       | Direct `WebSocket` `JSON-RPC` transport with cryptographic authentication                             |
+| **Output** ⚫    | Consumes compiled VS Code platform code from `@codeeditorland/output`                                 |
 
 ---
 

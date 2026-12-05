@@ -891,7 +891,7 @@ hardens the process before extension code runs: `Loader`, `Patcher`, `Security`,
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim             | 🔵 Coverage Shim                |
+| 🟠 Low-Level Shim              | 🔵 Coverage Shim                 |
 | ----------------------------- | ------------------------------- |
 | Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
 | Engine prototype hooks        | Service routing + audit         |

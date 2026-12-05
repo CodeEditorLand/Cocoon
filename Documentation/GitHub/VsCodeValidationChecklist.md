@@ -50,10 +50,10 @@ the Output Element rather than copied into this repository.
 
 | Feature              | Cocoon Implementation                                 | VS Code Equivalent             | Status | Notes                   |
 | -------------------- | ----------------------------------------------------- | ------------------------------ | ------ | ----------------------- |
-| Extension activation | `Service.ts` - `activateExtension()`                  | `activateById()`               | ✅     | Similar activation flow |
-| Extension lifecycle  | `Service.ts` - `deactivateExtension()`, `terminate()` | `deactivateAll()`              | ✅     | Proper cleanup          |
-| Extension registry   | `Service.ts` - `IExtensionDescription` registry       | `ExtensionDescriptionRegistry` | ✅     | Compatible structure    |
-| Error handling       | Comprehensive error handling                          | Standard error handling        | ✅     | Robust implementation   |
+| Extension activation | `Service.ts` - `activateExtension()`                  | `activateById()`               | ✅      | Similar activation flow |
+| Extension lifecycle  | `Service.ts` - `deactivateExtension()`, `terminate()` | `deactivateAll()`              | ✅      | Proper cleanup          |
+| Extension registry   | `Service.ts` - `IExtensionDescription` registry       | `ExtensionDescriptionRegistry` | ✅      | Compatible structure    |
+| Error handling       | Comprehensive error handling                          | Standard error handling        | ✅      | Robust implementation   |
 
 ```ts
 // Interfaces/I/Extension/Host/Service.ts - the activation contract
@@ -84,9 +84,9 @@ canonical `IExtensionsScannerService`.
 
 | Feature           | Cocoon Implementation             | VS Code Equivalent      | Status | Notes                 |
 | ----------------- | --------------------------------- | ----------------------- | ------ | --------------------- |
-| vscode namespace  | `Services/API/Factory/Service.ts` | `ExtHostApiImpl`        | ✅     | Similar API structure |
-| Service shimming  | Individual service files          | Service implementations | ✅     | Modular approach      |
-| Context injection | `ExtensionContext` creation       | `ExtensionContext`      | ✅     | Compatible context    |
+| vscode namespace  | `Services/API/Factory/Service.ts` | `ExtHostApiImpl`        | ✅      | Similar API structure |
+| Service shimming  | Individual service files          | Service implementations | ✅      | Modular approach      |
+| Context injection | `ExtensionContext` creation       | `ExtensionContext`      | ✅      | Compatible context    |
 
 ```ts
 // Services/API/Factory/Service.ts - real VS Code constructors, not shims
@@ -117,9 +117,9 @@ declares the inbound gRPC server contract.
 
 | Feature                | Cocoon Implementation            | VS Code Equivalent          | Status | Notes            |
 | ---------------------- | -------------------------------- | --------------------------- | ------ | ---------------- |
-| require() interception | `Shim/NodeModuleInterceptor.ts`  | `ExtHostRequireInterceptor` | ✅     | Similar pattern  |
-| ESM interception       | `Services/Module/Interceptor.ts` | N/A (ESM not in VS Code)    | 🔄     | Advanced feature |
-| Module resolution      | Path-based resolution            | VS Code resolution          | ✅     | Compatible       |
+| require() interception | `Shim/NodeModuleInterceptor.ts`  | `ExtHostRequireInterceptor` | ✅      | Similar pattern  |
+| ESM interception       | `Services/Module/Interceptor.ts` | N/A (ESM not in VS Code)    | 🔄      | Advanced feature |
+| Module resolution      | Path-based resolution            | VS Code resolution          | ✅      | Compatible       |
 
 ```ts
 // Shim/NodeModuleInterceptor.ts - fs and child_process routed to Mountain
@@ -146,10 +146,10 @@ analysis, sandboxing, caching and telemetry as one tightly-coupled unit.
 
 | Feature               | Cocoon Implementation                                        | VS Code Equivalent       | Status | Notes                    |
 | --------------------- | ------------------------------------------------------------ | ------------------------ | ------ | ------------------------ |
-| Protocol definition   | Mountain's `Vine.proto`                                      | `IExtensionHostInitData` | ✅     | gRPC vs custom protocol  |
-| Message passing       | `Services/Mountain/Client/Service.ts` - SendRequestWithRetry | `RPCProtocol`            | ✅     | Different but compatible |
-| Error handling        | `Services/Error/Handling/Service.ts`                         | Standard error handling  | ✅     | Comprehensive            |
-| Connection management | gRPC client management                                       | IPC channel management   | ✅     | Robust implementation    |
+| Protocol definition   | Mountain's `Vine.proto`                                      | `IExtensionHostInitData` | ✅      | gRPC vs custom protocol  |
+| Message passing       | `Services/Mountain/Client/Service.ts` - SendRequestWithRetry | `RPCProtocol`            | ✅      | Different but compatible |
+| Error handling        | `Services/Error/Handling/Service.ts`                         | Standard error handling  | ✅      | Comprehensive            |
+| Connection management | gRPC client management                                       | IPC channel management   | ✅      | Robust implementation    |
 
 The [IPC](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC) tree
 is the transport itself, split into four concerns:
@@ -204,13 +204,13 @@ surface - host, port, timeouts, retry policy - lives in
 
 | Service   | Cocoon Implementation              | VS Code Equivalent  | Status | Notes             |
 | --------- | ---------------------------------- | ------------------- | ------ | ----------------- |
-| Commands  | `Services/Command.ts`              | `IExtHostCommands`  | ✅     | Similar API       |
-| Documents | `Services/Window/Text/Document.ts` | `IExtHostDocuments` | ✅     | Compatible        |
-| Window    | `Services/Window.ts`               | `IExtHostWindow`    | ✅     | Similar methods   |
-| Workspace | `Services/Workspace.ts`            | `IExtHostWorkspace` | ✅     | Compatible        |
-| Debug     | `Debug/Server.ts`                  | `IExtHostDebug`     | ✅     | Similar structure |
-| Terminal  | `Services/Terminal/Service.ts`     | `IExtHostTerminal`  | ✅     | Compatible        |
-| Webview   | `WebviewPanel/Panel.ts`            | `IExtHostWebview`   | ✅     | Similar API       |
+| Commands  | `Services/Command.ts`              | `IExtHostCommands`  | ✅      | Similar API       |
+| Documents | `Services/Window/Text/Document.ts` | `IExtHostDocuments` | ✅      | Compatible        |
+| Window    | `Services/Window.ts`               | `IExtHostWindow`    | ✅      | Similar methods   |
+| Workspace | `Services/Workspace.ts`            | `IExtHostWorkspace` | ✅      | Compatible        |
+| Debug     | `Debug/Server.ts`                  | `IExtHostDebug`     | ✅      | Similar structure |
+| Terminal  | `Services/Terminal/Service.ts`     | `IExtHostTerminal`  | ✅      | Compatible        |
+| Webview   | `WebviewPanel/Panel.ts`            | `IExtHostWebview`   | ✅      | Similar API       |
 
 The
 [Services/Window](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window)
@@ -251,8 +251,8 @@ maps numeric handles to registered language providers.
 
 **Innovation**: Cocoon uses Effect-TS while VS Code uses traditional OOP.
 
-| Aspect               | Cocoon Approach    | VS Code Approach      | Compatibility   |
-| -------------------- | ------------------ | --------------------- | --------------- |
+| Aspect               | Cocoon Approach    | VS Code Approach      | Compatibility  |
+| -------------------- | ------------------ | --------------------- | -------------- |
 | Dependency injection | Effect-TS Layers   | Service collection    | ✅ (Bridged)    |
 | Error handling       | Effect error types | Exception handling    | ✅ (Mapped)     |
 | Async operations     | Effect pipelines   | Promises/async-await  | ✅ (Compatible) |
@@ -303,9 +303,9 @@ authenticated by a secret passed as a query parameter, a
 
 | Feature              | Cocoon Implementation        | VS Code Equivalent | Status | Notes             |
 | -------------------- | ---------------------------- | ------------------ | ------ | ----------------- |
-| Process hardening    | `PatchProcess/Patcher.ts`    | Process management | ✅     | Enhanced approach |
-| Lifecycle management | Proper shutdown handling     | Graceful shutdown  | ✅     | Robust            |
-| Error recovery       | Comprehensive error handling | Standard recovery  | ✅     | Improved          |
+| Process hardening    | `PatchProcess/Patcher.ts`    | Process management | ✅      | Enhanced approach |
+| Lifecycle management | Proper shutdown handling     | Graceful shutdown  | ✅      | Robust            |
+| Error recovery       | Comprehensive error handling | Standard recovery  | ✅      | Improved          |
 
 ```ts
 // PatchProcess/Patcher.ts - runs once before any extension activates
@@ -527,10 +527,10 @@ Trace=config-prime tail -f Mountain.dev.log
 
 | Metric              | VS Code  | Cocoon (Expected) | Status |
 | ------------------- | -------- | ----------------- | ------ |
-| Extension load time | ~1-2s    | ~1-2s             | ✅     |
-| API call latency    | <100ms   | <100ms            | ✅     |
-| Memory usage        | Moderate | Comparable        | ✅     |
-| Startup time        | Fast     | Comparable        | ✅     |
+| Extension load time | ~1-2s    | ~1-2s             | ✅      |
+| API call latency    | <100ms   | <100ms            | ✅      |
+| Memory usage        | Moderate | Comparable        | ✅      |
+| Startup time        | Fast     | Comparable        | ✅      |
 
 ### Optimization Opportunities
 
