@@ -33,6 +33,7 @@ export const CreateOutputChannel = (
 	Name: string,
 ): Promise<VSCode.OutputChannel> =>
 	async function () {
+
 		const ChannelId = `output-${crypto.randomUUID()}`;
 
 		await Logger.Info(

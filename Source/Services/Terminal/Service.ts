@@ -18,11 +18,13 @@
  */
 
 import { IMountainClientService } from "../../Interfaces/I/Mountain/Client/Service.js";
+
 import { CocoonDevLog } from "../Dev/Log.js";
 
 // --- Interfaces ---
 
 export interface ITerminalService {
+
 	createTerminal(
 		name: string,
 
@@ -43,6 +45,7 @@ export const ITerminalService: unique symbol = Symbol.for("ITerminalService");
 // --- Implementation ---
 
 export class TerminalService implements ITerminalService {
+
 	constructor(private mountainClient: IMountainClientService) {}
 
 	async createTerminal(
@@ -105,6 +108,7 @@ export class TerminalService implements ITerminalService {
  * Service Layer
  */
 export const TerminalServiceLayer = async function () {
+
 	const mountainClient = await IMountainClientService;
 
 	return new TerminalService(mountainClient);

@@ -188,8 +188,8 @@ These now live under
 The table keeps its original assessment; the New Name Pattern column is the
 proposal as written, and the real on-disk path follows underneath.
 
-| Current File                  | Status     | Action | New Name Pattern              | Notes                    |
-| ----------------------------- | ---------- | ------ | ----------------------------- | ------------------------ |
+| Current File                  | Status      | Action | New Name Pattern              | Notes                    |
+| ----------------------------- | ----------- | ------ | ----------------------------- | ------------------------ |
 | `Effect/Bootstrap.ts`         | ✅ Good     | Refine | `Effect/Bootstrap.ts`         | Already follows patterns |
 | `Effect/Extension.ts`         | ✅ Good     | Refine | `Effect/Extension.ts`         | Already follows patterns |
 | `Effect/Health.ts`            | ✅ Good     | Refine | `Effect/Health.ts`            | Already follows patterns |
@@ -245,9 +245,9 @@ Real locations and sizes, verified against the tree:
 | `Services/ExtensionHostService.ts` | ⚠️ Mixed   | Refine | `Extension/Activate.ts` | 192 lines                      |
 | `Services/Window.ts`               | ⚠️ Massive | Split  | Multiple files          | 1498 lines - needs major split |
 | `Services/Workspace.ts`            | ⚠️ Large   | Split  | Multiple files          | 720 lines - needs split        |
-| `Services/ExtensionContext.ts`     | ✅ OK       | Refine | `Extension/Context.ts`  | Single concern                 |
-| `Services/Logger.ts`               | ✅ OK       | Refine | `Logger.ts`             | Move to Utility/               |
-| `Services/Health.ts`               | ✅ OK       | Refine | `Health.ts`             | Move to Utility/               |
+| `Services/ExtensionContext.ts`     | ✅ OK      | Refine | `Extension/Context.ts`  | Single concern                 |
+| `Services/Logger.ts`               | ✅ OK      | Refine | `Logger.ts`             | Move to Utility/               |
+| `Services/Health.ts`               | ✅ OK      | Refine | `Health.ts`             | Move to Utility/               |
 
 #### Progress Against That Table
 

@@ -10,6 +10,7 @@ import { IMountainClientService } from "../../../Interfaces/I/Mountain/Client/Se
 // --- Interfaces ---
 
 export interface IFileSystemService {
+
 	stat(uri: any): Promise<any>;
 
 	readFile(uri: any): Promise<Uint8Array>;
@@ -37,6 +38,7 @@ export const IFileSystemService: unique symbol =
 // --- Implementation ---
 
 export class FileSystemService implements IFileSystemService {
+
 	constructor(private mountainClient: IMountainClientService) {}
 
 	async stat(uri: any): Promise<any> {
@@ -144,6 +146,7 @@ export class FileSystemService implements IFileSystemService {
  * Service Layer
  */
 export const FileSystemServiceLayer = async function () {
+
 	const mountainClient = await IMountainClientService;
 
 	return new FileSystemService(mountainClient);

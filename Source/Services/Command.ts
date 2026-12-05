@@ -37,8 +37,10 @@ import type * as VSCode from "vscode";
 
 // Import current Cocoon interfaces
 import { IMountainClientService } from "../Interfaces/I/Mountain/Client/Service.js";
+
 // Import type converters
 import { Command as CommandConverter } from "../TypeConverter/Command.js";
+
 import { CocoonDevLog } from "./Dev/Log.js";
 
 /**
@@ -47,6 +49,7 @@ import { CocoonDevLog } from "./Dev/Log.js";
  * its callback, argument transformations, and associated extension metadata.
  */
 export interface InternalCommandMetadata {
+
 	readonly Id: string;
 
 	readonly Callback: (...Args: any[]) => any;
@@ -63,6 +66,7 @@ export interface InternalCommandMetadata {
  * @description Disposable interface for cleanup
  */
 export interface IDisposable {
+
 	dispose(): void;
 }
 
@@ -71,6 +75,7 @@ export interface IDisposable {
  * @description Logger interface for service logging
  */
 export interface Logger {
+
 	readonly Trace: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Debug: (Message: string, ...Data: unknown[]) => Promise<void>;
@@ -87,6 +92,7 @@ export interface Logger {
  * @description Window interface for accessing active text editor
  */
 export interface Window {
+
 	readonly activeTextEditor: VSCode.TextEditor | undefined;
 }
 
@@ -99,6 +105,7 @@ export interface Window {
  * Specification: Dependency/Editor/extHostCommands.ts (ExtHostCommandsShape)
  */
 export interface Command {
+
 	readonly RegisterCommand: (
 		Id: string,
 
@@ -145,6 +152,7 @@ export interface Command {
  */
 export class CommandService
 	extends /* Effect.Service */ ("Service/Command",
+
 	{
 		effect: async function () {
 			// Resolve service dependencies
@@ -487,7 +495,9 @@ export class CommandService
 								throw _e;
 							}
 						})())
+
 							? (Response as string[])
+
 							: [];
 
 						await Logger.Info(

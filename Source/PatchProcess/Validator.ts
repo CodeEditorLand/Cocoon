@@ -57,6 +57,7 @@ import {
  * Result of a validation operation
  */
 export interface ValidationResult {
+
 	readonly Valid: boolean;
 
 	readonly Reason?: string;
@@ -70,6 +71,7 @@ export interface ValidationResult {
  * Process validation state tracking
  */
 interface ProcessValidationState {
+
 	readonly ProcessId: number;
 
 	readonly StartTime: number;
@@ -91,6 +93,7 @@ interface ProcessValidationState {
  * Tagged error for validation failures
  */
 export class ValidationError extends Data.TaggedError("ValidationError")<{
+
 	readonly ProcessId: number;
 
 	readonly ValidationType: string;
@@ -99,6 +102,7 @@ export class ValidationError extends Data.TaggedError("ValidationError")<{
 
 	readonly Severity: "warning" | "error" | "critical";
 }> {
+
 	public override readonly message: string;
 
 	constructor(Properties: any) {
@@ -114,6 +118,7 @@ export class ValidationError extends Data.TaggedError("ValidationError")<{
 export class BehaviorViolationError extends Data.TaggedError(
 	"BehaviorViolationError",
 )<{
+
 	readonly ProcessId: number;
 
 	readonly ViolationType: string;
@@ -126,6 +131,7 @@ export class BehaviorViolationError extends Data.TaggedError(
 // --- Metrics Tracking ---
 
 interface ValidationMetrics {
+
 	readonly TotalValidations: number;
 
 	readonly FailedValidations: number;
@@ -136,6 +142,7 @@ interface ValidationMetrics {
 }
 
 class ValidationMetricsStore {
+
 	private static _instance: ValidationMetricsStore;
 
 	private _metrics: ValidationMetrics = {
@@ -206,6 +213,7 @@ export let ValidationAlertQueue: Queue.Queue<ValidationResult> | null = null;
  * Initialize process validation state
  */
 export const InitializeProcessValidation = async function () {
+
 	const State: ProcessValidationState = {
 		ProcessId: Process.pid,
 
@@ -242,6 +250,7 @@ export const ValidateFileSystemAccess = (
 	Operation: "read" | "write" | "delete",
 ): Promise<ValidationResult> =>
 	async function () {
+
 		const StartTime = Date.now();
 
 		const Metrics = ValidationMetricsStore.GetInstance();
@@ -323,6 +332,7 @@ export const ValidateNetworkAccess = (
 	Operation: "connect" | "listen",
 ): Promise<ValidationResult> =>
 	async function () {
+
 		const StartTime = Date.now();
 
 		const Metrics = ValidationMetricsStore.GetInstance();
@@ -401,6 +411,7 @@ export const ValidateChildProcessSpawn = (
 	Arguments: readonly string[],
 ): Promise<ValidationResult> =>
 	async function () {
+
 		const StartTime = Date.now();
 
 		const Metrics = ValidationMetricsStore.GetInstance();
@@ -476,6 +487,7 @@ export const ValidateChildProcessSpawn = (
  * Validate process memory usage
  */
 export const ValidateMemoryUsage = async function () {
+
 	const StartTime = Date.now();
 
 	const Metrics = ValidationMetricsStore.GetInstance();
@@ -546,6 +558,7 @@ export const ValidateMemoryUsage = async function () {
  * Analyzes accumulated metrics for anomalies
  */
 export const DetectSuspiciousBehavior = async function () {
+
 	const State = ProcessValidationStates.get(Process.pid);
 
 	if (!State) {
@@ -620,6 +633,7 @@ export const DetectSuspiciousBehavior = async function () {
  * Get validation metrics
  */
 export const GetValidationMetrics = (): ValidationMetrics => {
+
 	return ValidationMetricsStore.GetInstance().GetMetrics();
 };
 
@@ -627,6 +641,7 @@ export const GetValidationMetrics = (): ValidationMetrics => {
  * Reset validation metrics
  */
 export const ResetValidationMetrics = () => {
+
 	ValidationMetricsStore.GetInstance().Reset();
 
 	return;
@@ -638,6 +653,7 @@ export const ResetValidationMetrics = () => {
 export const GetProcessValidationState = (
 	ProcessId: number = Process.pid,
 ): ProcessValidationState | undefined => {
+
 	return ProcessValidationStates.get(ProcessId);
 };
 
@@ -647,6 +663,7 @@ export const GetProcessValidationState = (
 export const ClearProcessValidationState = (
 	ProcessId: number = Process.pid,
 ): Promise<void> => {
+
 	return () => {
 		ProcessValidationStates.delete(ProcessId);
 	};
@@ -657,6 +674,7 @@ export const ClearProcessValidationState = (
  * Performs all validation checks in sequence
  */
 export const RunSecurityValidation = async function () {
+
 	await ValidateMemoryUsage;
 
 	const BehaviorCheck = await DetectSuspiciousBehavior;

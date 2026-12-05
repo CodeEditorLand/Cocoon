@@ -102,6 +102,7 @@ const { URI } =
  * Matches: Element/Mountain/Source/ApplicationState/DTO/WindowStateDTO.rs
  */
 export interface WindowStateDTO {
+
 	readonly IsFocused: boolean;
 
 	readonly IsFullScreen: boolean;
@@ -115,6 +116,7 @@ export interface WindowStateDTO {
  * Matches: Element/Mountain/Source/ApplicationState/DTO/DocumentStateDTO.rs
  */
 export interface DocumentStateDTO {
+
 	readonly URI: string;
 
 	readonly LanguageIdentifier: string;
@@ -138,6 +140,7 @@ export interface DocumentStateDTO {
  * Matches: Element/Mountain/Source/ApplicationState/DTO/WebviewStateDTO.rs
  */
 export interface WebviewStateDTO {
+
 	readonly Handle: string;
 
 	readonly ViewType: string;
@@ -168,6 +171,7 @@ export interface WebviewStateDTO {
  * Runtime handles (PTYInputTransmitter, ReaderTaskHandle, ProcessWaitHandle) are excluded
  */
 export interface TerminalStateDTO {
+
 	readonly Identifier: number;
 
 	readonly Name: string;
@@ -191,6 +195,7 @@ export interface TerminalStateDTO {
  * @description Mountain's OutputChannelStateDTO serialized from Rust
  */
 export interface OutputChannelStateDTO {
+
 	readonly Name: string;
 
 	readonly URI: string;
@@ -205,6 +210,7 @@ export interface OutputChannelStateDTO {
  * @description Mountain's TreeViewStateDTO serialized from Rust
  */
 export interface TreeViewStateDTO {
+
 	readonly ViewId: string;
 
 	readonly Title: string;
@@ -221,6 +227,7 @@ export interface TreeViewStateDTO {
  * @description Mountain's WorkspaceFolderStateDTO serialized from Rust
  */
 export interface WorkspaceFolderStateDTO {
+
 	readonly URI: string;
 
 	readonly Name: string;
@@ -237,6 +244,7 @@ export interface WorkspaceFolderStateDTO {
  * @description Wind's internal WindowState type
  */
 export interface WindowState {
+
 	readonly isFocused: boolean;
 
 	readonly isFullScreen: boolean;
@@ -249,6 +257,7 @@ export interface WindowState {
  * @description Wind's internal DocumentState type
  */
 export interface DocumentState {
+
 	readonly uri: Uri;
 
 	readonly languageIdentifier: string;
@@ -271,6 +280,7 @@ export interface DocumentState {
  * @description Wind's internal WebviewState type
  */
 export interface WebviewState {
+
 	readonly handle: string;
 
 	readonly viewType: string;
@@ -299,6 +309,7 @@ export interface WebviewState {
  * @description Wind's internal TerminalState type
  */
 export interface TerminalState {
+
 	readonly identifier: number;
 
 	readonly name: string;
@@ -359,6 +370,7 @@ const MAX_EXTENSION_IDENTIFIER_LENGTH = 128;
  */
 const ValidateWindowStateDTO = (dto: WindowStateDTO): Promise<WindowStateDTO> =>
 	async function () {
+
 		if (typeof dto.IsFocused !== "boolean") {
 			throw new Error("WindowStateDTO.IsFocused must be a boolean");
 		}
@@ -388,6 +400,7 @@ const ValidateDocumentStateDTO = (
 	dto: DocumentStateDTO,
 ): Promise<DocumentStateDTO> =>
 	async function () {
+
 		// Validate URI
 		if (typeof dto.URI !== "string" || dto.URI.trim().length === 0) {
 			throw new Error("DocumentStateDTO.URI cannot be empty");
@@ -477,6 +490,7 @@ const ValidateWebviewStateDTO = (
 	dto: WebviewStateDTO,
 ): Promise<WebviewStateDTO> =>
 	async function () {
+
 		// Validate Handle
 		if (typeof dto.Handle !== "string" || dto.Handle.trim().length === 0) {
 			throw new Error("WebviewStateDTO.Handle cannot be empty");
@@ -581,6 +595,7 @@ const ValidateTerminalStateDTO = (
 	dto: TerminalStateDTO,
 ): Promise<TerminalStateDTO> =>
 	async function () {
+
 		// Validate Identifier
 		if (typeof dto.Identifier !== "number" || dto.Identifier <= 0) {
 			throw new Error(
@@ -656,6 +671,7 @@ export const WindowStateConvertToDTO = (
 	state: WindowState,
 ): Promise<WindowStateDTO> =>
 	async function () {
+
 		const dto: WindowStateDTO = {
 			IsFocused: state.isFocused,
 
@@ -674,6 +690,7 @@ export const DocumentStateConvertToDTO = (
 	state: DocumentState,
 ): Promise<DocumentStateDTO> =>
 	async function () {
+
 		const dto: DocumentStateDTO = {
 			URI: state.uri.toString(),
 
@@ -702,6 +719,7 @@ export const WebviewStateConvertToDTO = (
 	state: WebviewState,
 ): Promise<WebviewStateDTO> =>
 	async function () {
+
 		const dto: WebviewStateDTO = {
 			Handle: state.handle,
 
@@ -736,6 +754,7 @@ export const TerminalStateConvertToDTO = (
 	state: TerminalState,
 ): Promise<TerminalStateDTO> =>
 	async function () {
+
 		const dto: TerminalStateDTO = {
 			Identifier: state.identifier,
 
@@ -768,6 +787,7 @@ export const WindowStateConvertFromDTO = (
 	dto: WindowStateDTO,
 ): Promise<WindowState> =>
 	async function () {
+
 		const validated = await ValidateWindowStateDTO(dto);
 
 		return {
@@ -786,6 +806,7 @@ export const DocumentStateConvertFromDTO = (
 	dto: DocumentStateDTO,
 ): Promise<DocumentState> =>
 	async function () {
+
 		const validated = await ValidateDocumentStateDTO(dto);
 
 		// Parse URI using the real VS Code URI class from @codeeditorland/output.
@@ -820,6 +841,7 @@ export const WebviewStateConvertFromDTO = (
 	dto: WebviewStateDTO,
 ): Promise<WebviewState> =>
 	async function () {
+
 		const validated = await ValidateWebviewStateDTO(dto);
 
 		return {
@@ -854,6 +876,7 @@ export const TerminalStateConvertFromDTO = (
 	dto: TerminalStateDTO,
 ): Promise<TerminalState> =>
 	async function () {
+
 		const validated = await ValidateTerminalStateDTO(dto);
 
 		return {
@@ -887,6 +910,7 @@ export const ValidateDTO = <T extends Record<string, unknown>>(
 	dto: T & { readonly __typename?: string },
 ): Promise<T> =>
 	async function () {
+
 		// Infer DTO type from __typename field or structure
 		const typename =
 			dto.__typename || (dto as { readonly URI?: string }).URI

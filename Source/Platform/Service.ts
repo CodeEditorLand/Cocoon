@@ -35,14 +35,18 @@
  */
 
 import * as EnvironmentModule from "./Environment.js";
+
 import * as OSModule from "./OS.js";
+
 import * as ProcessModule from "./Process.js";
+
 import * as TypeConverterModule from "./Type/Converter.js";
 
 /**
  * Platform Service interface
  */
 export interface IPlatformService {
+
 	readonly _serviceBrand: undefined;
 
 	// Initialization
@@ -99,6 +103,7 @@ export interface IPlatformService {
 		options?: ProcessModule.ProcessSpawnOptions,
 	): Promise<
 		{ stdout: string; stderr: string; exitCode: number | null },
+
 		Error
 	>;
 
@@ -136,6 +141,7 @@ export interface IPlatformService {
  * Platform Service implementation
  */
 export class PlatformService implements IPlatformService {
+
 	readonly _serviceBrand: undefined;
 
 	private startTime: number = 0;
@@ -508,9 +514,12 @@ export const TestPlatformService = new PlatformService();
  */
 export function DetectPlatform(): Promise<
 	OSModule.PlatformNumber,
+
 	never,
+
 	IPlatformService
 > {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -522,6 +531,7 @@ export function DetectPlatform(): Promise<
  * Get OS info from context
  */
 export function GetOSInfo(): Promise<OSModule.OSInfo, never, IPlatformService> {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -533,6 +543,7 @@ export function GetOSInfo(): Promise<OSModule.OSInfo, never, IPlatformService> {
  * Normalize path using platform context
  */
 export function NormalizePath(path: string): Promise<string> {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -546,6 +557,7 @@ export function NormalizePath(path: string): Promise<string> {
 export function GetEnvironmentVariable(
 	name: string,
 ): Promise<Option.Option<string>> {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -561,6 +573,7 @@ export function SetEnvironmentVariable(
 
 	value: string,
 ): Promise<void> {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -580,9 +593,12 @@ export function ExecuteCommand(
 	options?: ProcessModule.ProcessSpawnOptions,
 ): Promise<
 	{ stdout: string; stderr: string; exitCode: number | null },
+
 	never,
+
 	IPlatformService
 > {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -601,6 +617,7 @@ export function SpawnProcess(
 
 	options: ProcessModule.ProcessSpawnOptions,
 ): Promise<ProcessModule.ProcessInfo | null> {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -614,15 +631,19 @@ export function SpawnProcess(
  */
 export function GetHealthStatus(): Promise<
 	{
+
 		status: "healthy" | "degraded" | "unhealthy";
 
 		uptime: number;
 
 		lastUpdate: number;
 	},
+
 	never,
+
 	IPlatformService
 > {
+
 	return Effect.flatMap(
 		Effect.service(PlatformServiceTag),
 
@@ -634,6 +655,7 @@ export function GetHealthStatus(): Promise<
  * Initialize platform service
  */
 export function InitializePlatformService(): Promise<void> {
+
 	const service = new PlatformService();
 
 	return service.initialize().then(() => undefined);
@@ -643,6 +665,7 @@ export function InitializePlatformService(): Promise<void> {
  * Export Platform service module
  */
 export const PlatformServiceModule = {
+
 	IPlatformService,
 
 	PlatformService,

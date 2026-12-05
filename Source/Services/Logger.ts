@@ -39,6 +39,7 @@
  * Specification: src/vs/base/common/log.js (ILogger)
  */
 export interface Logger {
+
 	readonly Trace: (Message: string, ...Data: unknown[]) => Promise<void>;
 
 	readonly Debug: (Message: string, ...Data: unknown[]) => Promise<void>;
@@ -78,6 +79,7 @@ export const Logger: unique symbol = Symbol.for("Service/Logger");
  */
 export class LoggerService
 	extends /* Effect.Service */ ("Service/Logger",
+
 	{
 		effect: async function () {
 			// Current extension ID context

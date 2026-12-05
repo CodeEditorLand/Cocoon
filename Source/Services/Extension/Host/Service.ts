@@ -6,8 +6,11 @@
  */
 
 import { IExtensionHostService } from "../../../Interfaces/I/Extension/Host/Service.js";
+
 import { IModuleInterceptorService } from "../../../Interfaces/I/Module/Interceptor/Service.js";
+
 import { IAPIFactoryService } from "../../API/Factory/Service.js";
+
 import { CocoonDevLog } from "../../Dev/Log.js";
 
 // ============================================================================
@@ -24,6 +27,7 @@ export const ACTIVATION_TIMEOUT_MS = 10000;
 
 // Types matching VSCode patterns
 interface IExtensionDescription {
+
 	identifier: string;
 
 	extensionLocation: string;
@@ -34,6 +38,7 @@ interface IExtensionDescription {
 }
 
 interface IExtensionContextShape {
+
 	subscriptions: Array<{ dispose(): unknown }>;
 
 	[Key: string]: unknown;
@@ -46,9 +51,11 @@ interface IExtensionContextShape {
  */
 type HostActivationState =
 	| { readonly _tag: "Active" }
+
 	| { readonly _tag: "Error"; readonly error: string };
 
 interface ActivatedExtension {
+
 	readonly state: HostActivationState;
 
 	activationTimes: {
@@ -68,6 +75,7 @@ interface ActivatedExtension {
  * ExtensionHostService implementation
  */
 export class ExtensionHostService implements IExtensionHostService {
+
 	readonly _serviceBrand: undefined;
 
 	// Completed extensions (Active or Error)
@@ -472,6 +480,7 @@ export class ExtensionHostService implements IExtensionHostService {
  * Service Layer
  */
 export const ExtensionHostLayer = async function () {
+
 	const moduleInterceptor = await IModuleInterceptorService;
 
 	const apiFactory = await IAPIFactoryService;

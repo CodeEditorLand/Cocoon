@@ -38,6 +38,7 @@ export const ShowQuickPick = <T extends string>(
 	Options?: VSCode.QuickPickOptions,
 ): Promise<T | VSCode.QuickPickItem | undefined> =>
 	async function () {
+
 		await Logger.Debug(
 			`[WindowService] Showing quick pick with ${Items.length} items`,
 		);
@@ -47,6 +48,7 @@ export const ShowQuickPick = <T extends string>(
 
 		const ButtonsDTO = Options?.buttons
 			? SerializeButtons(Options.buttons)
+
 			: undefined;
 
 		// Construct request payload
@@ -65,6 +67,7 @@ export const ShowQuickPick = <T extends string>(
 
 						canPickMany: Options.canPickMany,
 					}
+
 				: undefined,
 
 			buttons: ButtonsDTO,
@@ -131,6 +134,7 @@ export const ShowInputBox = (
 	Options?: VSCode.InputBoxOptions,
 ): Promise<string | undefined> =>
 	async function () {
+
 		await Logger.Debug(
 			`[WindowService] Showing input box${Options ? ` with placeholder: ${Options.placeholder}` : ""}`,
 		);
@@ -154,8 +158,10 @@ export const ShowInputBox = (
 
 					validateInput: Options.validateInput
 						? Options.validateInput.toString()
+
 						: undefined,
 				}
+
 			: undefined;
 
 		// Delegates to Mountain's native input box implementation via gRPC

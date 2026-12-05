@@ -7,6 +7,7 @@
 import type { WindowStateConfig } from "./Types.js";
 
 export interface WindowStateService {
+
 	readonly getState: Promise<WindowStateConfig>;
 
 	readonly setState: (state: WindowStateConfig) => Promise<WindowStateConfig>;
@@ -19,6 +20,7 @@ export const WindowStateService = Symbol<WindowStateService>(
 );
 
 function makeWindowStateService(): WindowStateService {
+
 	let _state: WindowStateConfig = { focused: true, active: true };
 
 	return WindowStateService.of({
