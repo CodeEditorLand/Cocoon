@@ -5,7 +5,7 @@
 # hard import in Source/Services/DualTrack.ts; without it esbuild
 # fails with "Could not resolve ../Generated/RouteManifest.js" and
 # the launch falls into degraded mode (no Cocoon, no extensions).
-../../Element/Maintain/Target/release/Maintain codegen route
+../../Element/Maintain/Target/release/Maintain Codegen Route
 
 # Build configuration files
 Build "Source/Configuration/**/*.{ts,json}" \
