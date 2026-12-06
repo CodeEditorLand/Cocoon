@@ -138,13 +138,13 @@ export function ToUri(Input: unknown): URI | undefined {
  * descendant of `from`.
  */
 export function RelativePath(From: unknown, To: unknown): string | undefined {
-	const FromUri = ToUri(From);
+	const FromURI = ToUri(From);
 
-	const ToUriValue = ToUri(To);
+	const ToURIValue = ToUri(To);
 
-	if (!FromUri || !ToUriValue) return undefined;
+	if (!FromURI || !ToURIValue) return undefined;
 
-	return StockRelativePath(FromUri, ToUriValue);
+	return StockRelativePath(FromURI, ToURIValue);
 }
 
 /**

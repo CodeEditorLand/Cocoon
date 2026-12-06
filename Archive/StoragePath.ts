@@ -30,11 +30,11 @@ const EnsureDirectory = (
 	Effect.if(DirectoryUri !== undefined, {
 		onTrue: () =>
 			Effect.gen(function* () {
-				const TheUri = DirectoryUri!;
+				const TheURI = DirectoryUri!;
 				const FileSystem = yield* FileSystemService;
 				const Logger = yield* LoggerService;
 				yield* Effect.tryPromise(() =>
-					FileSystem.createDirectory(TheUri),
+					FileSystem.createDirectory(TheURI),
 				).pipe(
 					Effect.catchAll((Error) =>
 						Logger.Error(
@@ -82,13 +82,13 @@ export class StoragePathService extends Effect.Service<StoragePathService>()(
 			const InitData = yield* InitDataService;
 			const Logger = yield* LoggerService;
 
-			const GlobalStorageUri = InitData.environment
+			const GlobalStorageURI = InitData.environment
 				.globalStorageHome as Uri;
-			const WorkspaceStorageUri = InitData.environment
+			const WorkspaceStorageURI = InitData.environment
 				.workspaceStorageHome as Uri;
 
-			yield* EnsureDirectory(GlobalStorageUri, "Global");
-			yield* EnsureDirectory(WorkspaceStorageUri, "Workspace");
+			yield* EnsureDirectory(GlobalStorageURI, "Global");
+			yield* EnsureDirectory(WorkspaceStorageURI, "Workspace");
 
 			const GetPathForExtension = (
 				BaseUri: Uri | undefined,
@@ -104,16 +104,16 @@ export class StoragePathService extends Effect.Service<StoragePathService>()(
 
 			return {
 				GetWorkspaceStorageUri: (Extension: IExtensionDescription) =>
-					GetPathForExtension(WorkspaceStorageUri, Extension),
+					GetPathForExtension(WorkspaceStorageURI, Extension),
 				GetGlobalStorageUri: (
 					Extension: IExtensionDescription,
 				): Uri => {
-					const UriResult = GetPathForExtension(
-						GlobalStorageUri,
+					const URIResult = GetPathForExtension(
+						GlobalStorageURI,
 
 						Extension,
 					);
-					if (!UriResult) {
+					if (!URIResult) {
 						// This is a critical failure. Fallback to a local path to prevent crashes.
 						const EmergencyPath = Path.join(
 							process.cwd(),
@@ -129,7 +129,7 @@ export class StoragePathService extends Effect.Service<StoragePathService>()(
 						);
 						return Uri.file(EmergencyPath);
 					}
-					return UriResult;
+					return URIResult;
 				},
 			};
 		}),

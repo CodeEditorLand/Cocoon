@@ -214,7 +214,7 @@ export class WorkspaceService
 			 * builder provides the getters extensions rely on (`fsPath`,
 			 * `toString`), mirroring the notification handler's stub.
 			 */
-			const ParseUri = (Raw: string): VSCode.Uri => {
+			const ParseURI = (Raw: string): VSCode.Uri => {
 				const Match =
 					/^([A-Za-z][A-Za-z0-9+.-]*):(?:\/\/([^/]*))?(.*)$/.exec(
 						Raw,
@@ -239,7 +239,7 @@ export class WorkspaceService
 						authority: Authority,
 						path: Path,
 					}),
-					with: () => ParseUri(Raw),
+					with: () => ParseURI(Raw),
 				} as unknown as VSCode.Uri;
 			};
 
@@ -311,7 +311,7 @@ export class WorkspaceService
 							if (!SourceString) continue;
 
 							Folders.push({
-								uri: ParseUri(SourceString),
+								uri: ParseURI(SourceString),
 								name:
 									(F as any).name ??
 									(typeof F === "string"
@@ -327,16 +327,16 @@ export class WorkspaceService
 
 					// Same defensive parse for the optional `configuration`
 					// URI - empty string would throw `[UriError]`.
-					let ConfigurationUri: VSCode.Uri | undefined;
+					let ConfigurationURI: VSCode.Uri | undefined;
 
 					if (
 						typeof Data.configuration === "string" &&
 						Data.configuration.length > 0
 					) {
 						try {
-							ConfigurationUri = ParseUri(Data.configuration);
+							ConfigurationURI = ParseURI(Data.configuration);
 						} catch {
-							ConfigurationUri = undefined;
+							ConfigurationURI = undefined;
 						}
 					}
 
@@ -344,7 +344,7 @@ export class WorkspaceService
 						ID: Data.id,
 						Name: Data.name,
 						Folders,
-						Configuration: ConfigurationUri,
+						Configuration: ConfigurationURI,
 					};
 
 					_internalWorkspace = NewWorkspace;
@@ -452,12 +452,12 @@ export class WorkspaceService
 					return undefined;
 				}
 
-				const UriString = uri.toString();
+				const URIString = uri.toString();
 
 				return Workspace.Folders.find((folder) => {
 					const FolderUri = folder.uri.toString();
 
-					return UriString.startsWith(FolderUri);
+					return URIString.startsWith(FolderUri);
 				});
 			};
 
@@ -603,7 +603,7 @@ export class WorkspaceService
 							Uri = uriOrOptions;
 						} else {
 							// Create untitled document
-							Uri = ParseUri(
+							Uri = ParseURI(
 								`untitled:${Language}-${Date.now()}`,
 							);
 
@@ -692,40 +692,40 @@ export class WorkspaceService
 						},
 						lineCount: DocumentLines.length,
 						lineAt: (LineOrPos: any) => {
-							const Num =
+							const LineNumber =
 								typeof LineOrPos === "number"
 									? LineOrPos
 									: LineOrPos.line;
 
-							const Text = DocumentLines[Num] ?? "";
+							const Text = DocumentLines[LineNumber] ?? "";
 
 							return {
-								lineNumber: Num,
+								lineNumber: LineNumber,
 								text: Text,
 								range: {
-									start: { line: Num, character: 0 },
-									end: { line: Num, character: Text.length },
+									start: { line: LineNumber, character: 0 },
+									end: { line: LineNumber, character: Text.length },
 								},
 								firstNonWhitespaceCharacterIndex:
 									Text.search(/\S|$/),
 							};
 						},
-						offsetAt: (Pos: any) =>
-							DocumentLines.slice(0, Pos.line).reduce(
+						offsetAt: (Position: any) =>
+							DocumentLines.slice(0, Position.line).reduce(
 								(Sum: number, L: string) => Sum + L.length + 1,
 
 								0,
-							) + Pos.character,
+							) + Position.character,
 						positionAt: (Offset: number) => {
 							let Remaining = Offset;
 
 							for (let I = 0; I < DocumentLines.length; I++) {
-								const Len = DocumentLines[I]!.length + 1;
+								const Length = DocumentLines[I]!.length + 1;
 
-								if (Remaining < Len)
+								if (Remaining < Length)
 									return { line: I, character: Remaining };
 
-								Remaining -= Len;
+								Remaining -= Length;
 							}
 
 							return {

@@ -8,7 +8,7 @@
 
 import GlobToRegex from "../../../../Utility/Glob/To/Regex.js";
 import type { HandlerContext } from "../../Handler/Context.js";
-import { ToUri as StockToUri } from "../Stock/Lift.js";
+import { ToUri as StockToURI } from "../Stock/Lift.js";
 import WrapLanguagesNamespace from "../Wrap/Languages/Namespace.js";
 
 /**
@@ -17,12 +17,12 @@ import WrapLanguagesNamespace from "../Wrap/Languages/Namespace.js";
  * under `String(uri)` and every diagnostic collection key collides,
  * silently merging errors across files.
  */
-const UriKey = (Value: unknown): string => {
+const URIKey = (Value: unknown): string => {
 	if (Value == null) return "";
 
 	if (typeof Value === "string") return Value;
 
-	const Hydrated = StockToUri(Value);
+	const Hydrated = StockToURI(Value);
 
 	if (Hydrated) return Hydrated.toString();
 
@@ -706,7 +706,7 @@ const CreateLanguagesNamespace = (
 				return 4;
 			};
 
-			const Pos = (V: unknown): { line: number; character: number } => {
+			const Position = (V: unknown): { line: number; character: number } => {
 				const O = (V ?? {}) as { line?: number; character?: number };
 
 				return {
@@ -738,9 +738,9 @@ const CreateLanguagesNamespace = (
 
 				const Range = Obj.range ?? {};
 
-				const Start = Pos((Range as { start?: unknown }).start);
+				const Start = Position((Range as { start?: unknown }).start);
 
-				const End = Pos((Range as { end?: unknown }).end);
+				const End = Position((Range as { end?: unknown }).end);
 
 				const RawMsg =
 					typeof Obj.message === "string"
@@ -794,12 +794,12 @@ const CreateLanguagesNamespace = (
 
 							const RIRange = Loc?.range ?? {};
 
-							const RIStart = Pos(
+							const RIStart = Position(
 								(RIRange as { start?: unknown }).start ??
 									RIRange,
 							);
 
-							const RIEnd = Pos(
+							const RIEnd = Position(
 								(RIRange as { end?: unknown }).end ?? RIRange,
 							);
 
@@ -875,7 +875,7 @@ const CreateLanguagesNamespace = (
 					const ClearedKeys: string[] = [];
 
 					const Apply = (Uri: unknown, D: unknown[] | undefined) => {
-						const Key = UriKey(Uri);
+						const Key = URIKey(Uri);
 
 						if (Array.isArray(D) && D.length > 0) {
 							Store.set(Key, D);
@@ -941,12 +941,12 @@ const CreateLanguagesNamespace = (
 				},
 
 				delete: (Uri: unknown) => {
-					Store.delete(UriKey(Uri));
+					Store.delete(URIKey(Uri));
 
 					_AllDiagnostics.set(Owner, new Map(Store));
 
 					Context.Emitter.emit("diagnostics.didChange", {
-						uris: [UriKey(Uri)],
+						uris: [URIKey(Uri)],
 					});
 
 					Context.MountainClient?.sendRequest("Diagnostic.Set", [
@@ -1001,9 +1001,9 @@ const CreateLanguagesNamespace = (
 					}
 				},
 
-				get: (Uri: unknown): unknown[] => Store.get(UriKey(Uri)) ?? [],
+				get: (Uri: unknown): unknown[] => Store.get(URIKey(Uri)) ?? [],
 
-				has: (Uri: unknown): boolean => Store.has(UriKey(Uri)),
+				has: (Uri: unknown): boolean => Store.has(URIKey(Uri)),
 
 				dispose: () => {
 					if (Disposed) return;
@@ -1217,7 +1217,7 @@ const CreateLanguagesNamespace = (
 			//   getDiagnostics(uri)  → Diagnostic[]
 			//   getDiagnostics()     → [Uri, Diagnostic[]][]
 			if (Resource !== undefined) {
-				const Key = UriKey(Resource);
+				const Key = URIKey(Resource);
 
 				const Merged: unknown[] = [];
 

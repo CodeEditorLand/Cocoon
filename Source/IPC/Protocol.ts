@@ -376,7 +376,7 @@ export const DEFAULT_PROTOCOL_OPTIONS: ProtocolOptions = {
 /**
  * Create a unique request ID for correlation
  */
-export function CreateRequestId(): string {
+export function CreateRequestID(): string {
 	return `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`;
 }
 

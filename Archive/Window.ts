@@ -99,7 +99,7 @@ export class WindowService extends Effect.Service<WindowService>()(
 				preserveFocus?: boolean,
 			): Effect.Effect<TextEditor, Error> =>
 				Effect.gen(function* () {
-					const TheUri: Uri =
+					const TheURI: Uri =
 						"uri" in documentOrUri
 							? documentOrUri.uri
 							: documentOrUri;
@@ -121,14 +121,14 @@ export class WindowService extends Effect.Service<WindowService>()(
 							? ViewColumnFromAPI(columnOrOptions)
 							: undefined;
 
-					const EditorId = yield* IPC.SendRequest<string>(
+					const EditorID = yield* IPC.SendRequest<string>(
 						"$showTextDocument",
 
-						[TheUri.toJSON(), ViewColumnDTO, OptionsDTO],
+						[TheURI.toJSON(), ViewColumnDTO, OptionsDTO],
 					);
 
 					const Editor = Workspace.visibleTextEditors.find(
-						(e) => (e as any).id === EditorId,
+						(e) => (e as any).id === EditorID,
 					);
 
 					if (!Editor) {

@@ -23,7 +23,7 @@ import {
 	CustomEditorProviders,
 	CustomEditorProvidersByViewType,
 	TreeDataProviders,
-	TreeDataProvidersByViewId,
+	TreeDataProvidersByViewID,
 	WebviewPanels,
 	WebviewViewBuilders,
 	WebviewViewProviders,
@@ -33,7 +33,7 @@ export {
 	CustomEditorProviders,
 	CustomEditorProvidersByViewType,
 	TreeDataProviders,
-	TreeDataProvidersByViewId,
+	TreeDataProvidersByViewID,
 	WebviewPanels,
 	WebviewViewBuilders,
 	WebviewViewProviders,
@@ -249,7 +249,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 	// (cross-origin file:// from the `vscode-webview://` shell is
 	// blocked by WKWebView), so the panel renders blank even when
 	// the surrounding workbench resolution chain is healthy.
-	const ToWebviewUri = (Input: unknown): unknown => {
+	const ToWebviewURI = (Input: unknown): unknown => {
 		if (Input == null) return Input;
 
 		if (typeof Input === "string") {
@@ -457,7 +457,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 		},
 
 		createStatusBarItem: (
-			AlignmentOrId?: unknown,
+			AlignmentOrID?: unknown,
 
 			PriorityOrAlignment?: unknown,
 
@@ -468,7 +468,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 
 				NextProviderHandle(),
 
-				AlignmentOrId,
+				AlignmentOrID,
 
 				PriorityOrAlignment,
 
@@ -947,7 +947,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 
 				Options as Record<string, unknown> | undefined,
 
-				ToWebviewUri,
+				ToWebviewURI,
 
 				SharedCspSource,
 			);
@@ -979,30 +979,30 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 			// handler on the happy path.
 			const Doc = _Document as any;
 
-			let UriRaw = "";
+			let URIRaw = "";
 
 			if (typeof Doc === "string") {
-				UriRaw = Doc;
+				URIRaw = Doc;
 			} else if (Doc) {
-				const RawUri = Doc.uri ?? Doc;
+				const RawURI = Doc.uri ?? Doc;
 
-				if (typeof RawUri === "string") {
-					UriRaw = RawUri;
-				} else if (RawUri) {
+				if (typeof RawURI === "string") {
+					URIRaw = RawURI;
+				} else if (RawURI) {
 					if (
-						typeof RawUri.toString === "function" &&
-						RawUri.toString !== Object.prototype.toString
+						typeof RawURI.toString === "function" &&
+						RawURI.toString !== Object.prototype.toString
 					) {
-						UriRaw = String(RawUri);
-					} else if (typeof RawUri.external === "string") {
-						UriRaw = RawUri.external;
+						URIRaw = String(RawURI);
+					} else if (typeof RawURI.external === "string") {
+						URIRaw = RawURI.external;
 					} else if (
-						typeof RawUri.scheme === "string" &&
-						typeof RawUri.path === "string"
+						typeof RawURI.scheme === "string" &&
+						typeof RawURI.path === "string"
 					) {
-						UriRaw = `${RawUri.scheme}://${RawUri.authority ?? ""}${RawUri.path}`;
-					} else if (typeof RawUri.fsPath === "string") {
-						UriRaw = RawUri.fsPath;
+						URIRaw = `${RawUri.scheme}://${RawUri.authority ?? ""}${RawUri.path}`;
+					} else if (typeof RawURI.fsPath === "string") {
+						URIRaw = RawURI.fsPath;
 					}
 				}
 			}
@@ -1031,7 +1031,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 				// raw doc object) so the workbench never renders the tab as
 				// "[object Object]".
 				await Context.MountainClient?.sendRequest("showTextDocument", {
-					uri: UriRaw,
+					uri: URIRaw,
 
 					viewColumn: ViewColumn,
 
@@ -1044,15 +1044,15 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 			// If the active editor now matches the requested URI, return it.
 			const Active = (Context as any).__activeTextEditor;
 
-			const ActiveUri = Active?.document?.uri?.toString?.() ?? "";
+			const ActiveURI = Active?.document?.uri?.toString?.() ?? "";
 
-			if (Active && (ActiveUri === UriRaw || !UriRaw)) {
+			if (Active && (ActiveURI === URIRaw || !URIRaw)) {
 				return Active;
 			}
 
 			// Build a live TextEditor shim that routes mutations through Mountain.
 			const DocText =
-				(Context as any).DocumentContentCache?.get(UriRaw) ?? "";
+				(Context as any).DocumentContentCache?.get(URIRaw) ?? "";
 
 			const DocLines = DocText.split(/\r?\n/);
 
@@ -1083,7 +1083,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 
 			const KnownDoc = RegisteredDocs.find(
 				(D: any) =>
-					(D?.uri?.toString?.() ?? String(D?.uri ?? "")) === UriRaw,
+					(D?.uri?.toString?.() ?? String(D?.uri ?? "")) === URIRaw,
 			);
 
 			const ExtensionLanguageMap: Record<string, string> = {
@@ -1140,10 +1140,10 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 				sh: "shellscript",
 			};
 
-			const DocLanguageId: string =
+			const DocLanguageID: string =
 				KnownDoc?.languageId ??
 				ExtensionLanguageMap[
-					(UriRaw.split(".").pop() ?? "")
+					(URIRaw.split(".").pop() ?? "")
 						.toLowerCase()
 						.split("?")[0] ?? ""
 				] ??
@@ -1152,13 +1152,13 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 			return {
 				document: {
 					uri: {
-						toString: () => UriRaw,
+						toString: () => URIRaw,
 
-						fsPath: UriRaw.replace(/^file:\/\//, ""),
+						fsPath: URIRaw.replace(/^file:\/\//, ""),
 						scheme: "file",
 					},
-					fileName: UriRaw.replace(/^file:\/\//, ""),
-					languageId: DocLanguageId,
+					fileName: URIRaw.replace(/^file:\/\//, ""),
+					languageId: DocLanguageID,
 
 					version: 1,
 
@@ -1250,7 +1250,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 							: (Type?.key ?? Type?.id ?? String(Type));
 					Context.SendToMountain("window.setTextEditorDecorations", {
 						decorationTypeKey: Key,
-						uri: UriRaw,
+						uri: URIRaw,
 						rangesOrOptions: Ranges,
 						// Decoration type options ride along so Mountain
 						// can lazily register the type if the create
@@ -1287,7 +1287,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 					}
 					if (!Collected.length) return Promise.resolve(true);
 					return Context.SendToMountain("window.applyTextEdits", {
-						uri: UriRaw,
+						uri: URIRaw,
 						edits: Collected,
 					})
 						.then(() => true)
@@ -1303,7 +1303,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 							? Snippet
 							: (Snippet?.value ?? "");
 					await Context.SendToMountain("window.applyTextEdits", {
-						uri: UriRaw,
+						uri: URIRaw,
 						edits: [{ range: Location ?? LiveSel, text: Text }],
 					}).catch(() => {});
 					return true;
@@ -1313,7 +1313,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 						"window.revealRange",
 
 						{
-							uri: UriRaw,
+							uri: URIRaw,
 							range: Range,
 							revealType: RevealType ?? 0,
 						},
@@ -1324,7 +1324,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 						"showTextDocument",
 
 						[
-							{ uri: UriRaw, viewColumn: ViewColumn ?? 1 },
+							{ uri: URIRaw, viewColumn: ViewColumn ?? 1 },
 
 							ViewColumn ?? 1,
 						],
@@ -1451,12 +1451,12 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 				try {
 					const EditorGroups = (globalThis as any).__CEL_SERVICES__
 						?.EditorGroups;
-					const TabUri = (Tab as any)?.input?.uri;
-					if (EditorGroups && TabUri) {
+					const TabURI = (Tab as any)?.input?.uri;
+					if (EditorGroups && TabURI) {
 						const Group = EditorGroups.activeGroup;
 
 						if (Group?.closeEditor) {
-							const Editor = Group.findEditor?.(TabUri);
+							const Editor = Group.findEditor?.(TabURI);
 
 							if (Editor) {
 								await Group.closeEditor(Editor, {
@@ -1532,7 +1532,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 				const Handle = NextProviderHandle();
 				RegisteredHandle = Handle;
 				TreeDataProviders.set(String(Handle), Provider);
-				TreeDataProvidersByViewId.set(Id, Provider);
+				TreeDataProvidersByViewID.set(Id, Provider);
 				// Send ONLY the serialisable primitive options to Mountain.
 				// The previous version forwarded `Options` verbatim, which
 				// included the `treeDataProvider` itself - the provider's
@@ -1644,7 +1644,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 					if (RegisteredHandle !== undefined) {
 						TreeDataProviders.delete(String(RegisteredHandle));
 					}
-					TreeDataProvidersByViewId.delete(Id);
+					TreeDataProvidersByViewID.delete(Id);
 					ViewEmitters.delete(Id);
 					Context.MountainClient?.sendRequest("tree.dispose", [
 						Id,
@@ -1684,7 +1684,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 		registerTreeDataProvider: (ViewId: string, Provider: any) => {
 			const Handle = NextProviderHandle();
 			TreeDataProviders.set(String(Handle), Provider);
-			TreeDataProvidersByViewId.set(ViewId, Provider);
+			TreeDataProvidersByViewID.set(ViewId, Provider);
 			SendTreeRegister(Context, Handle, ViewId, {});
 
 			// Subscribe to the provider's `onDidChangeTreeData` event.
@@ -1731,7 +1731,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 						/* swallow */
 					}
 					TreeDataProviders.delete(String(Handle));
-					TreeDataProvidersByViewId.delete(ViewId);
+					TreeDataProvidersByViewID.delete(ViewId);
 					Context.MountainClient?.sendRequest("tree.unregister", [
 						Handle,
 					]).catch(() => {});
@@ -1799,7 +1799,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 
 					ViewId,
 
-					ToWebviewUri,
+					ToWebviewURI,
 
 					SharedCspSource,
 				);
@@ -2141,18 +2141,18 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 			// initial send; the hide never fired and the message stuck
 			// to the status bar forever. Now we drive the clear-side
 			// explicitly so all three modes match upstream.
-			const HandleId = `transient:${Math.random().toString(36).slice(2)}`;
+			const HandleID = `transient:${Math.random().toString(36).slice(2)}`;
 			let Disposed = false;
 			const Clear = () => {
 				if (Disposed) return;
 				Disposed = true;
 				Context.SendToMountain("statusBar.clearMessage", {
-					id: HandleId,
+					id: HandleID,
 				}).catch(() => {});
 			};
 
 			Context.SendToMountain("statusBar.message", {
-				id: HandleId,
+				id: HandleID,
 				text: Text,
 			}).catch(() => {});
 

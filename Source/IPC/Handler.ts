@@ -22,7 +22,7 @@ const { CancellationTokenSource } =
 /**
  * Represents a unique request identifier
  */
-export type RequestId = string;
+export type RequestID = string;
 
 /**
  * Represents the type of operation being requested
@@ -41,7 +41,7 @@ export enum OperationType {
  * Generic request payload interface
  */
 export interface Request<TPayload = unknown> {
-	id: RequestId;
+	id: RequestID;
 
 	type: OperationType;
 
@@ -56,7 +56,7 @@ export interface Request<TPayload = unknown> {
  * Generic response payload interface
  */
 export interface Response<TData = unknown, TError = unknown> {
-	id: RequestId;
+	id: RequestID;
 
 	success: boolean;
 
@@ -134,7 +134,7 @@ interface HandlerConfig {
 export class IPCHandler {
 	private readonly handlers: Map<string, HandlerRegistration>;
 
-	private readonly pendingRequests: Map<RequestId, CancellationTokenSource>;
+	private readonly pendingRequests: Map<RequestID, CancellationTokenSource>;
 
 	private readonly handlerStats: Map<string, HandlerStats>;
 
@@ -356,7 +356,7 @@ export class IPCHandler {
 	 * @param requestId - The ID of the request to cancel
 	 * @returns Result indicating success or failure
 	 */
-	public CancelOperation(requestId: RequestId): Result<boolean, Error> {
+	public CancelOperation(requestId: RequestID): Result<boolean, Error> {
 		try {
 			if (!requestId) {
 				return Result.Err(new Error("Request ID cannot be empty"));

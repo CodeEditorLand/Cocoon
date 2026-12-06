@@ -127,11 +127,11 @@ export async function FindTextInFilesNodeFallback(
 
 	if (!Pattern) return { limitHit: false };
 
-	const Opts = (Options ?? {}) as OptionsShape;
+	const ResolvedOptions = (Options ?? {}) as OptionsShape;
 
-	const Max = typeof Opts.maxResults === "number" ? Opts.maxResults : 10_000;
+	const Max = typeof ResolvedOptions.maxResults === "number" ? ResolvedOptions.maxResults : 10_000;
 
-	const Encoding = (Opts.encoding as BufferEncoding) ?? "utf8";
+	const Encoding = (ResolvedOptions.encoding as BufferEncoding) ?? "utf8";
 
 	// Reuse the proven glob engine so include/exclude semantics match
 	// what `findFiles` gives the same extensions - consistency matters.
@@ -140,9 +140,9 @@ export async function FindTextInFilesNodeFallback(
 
 		Folders,
 
-		Opts.include ?? "**/*",
+		ResolvedOptions.include ?? "**/*",
 
-		Opts.exclude,
+		ResolvedOptions.exclude,
 
 		// Don't let the file-enumeration phase cap us below the match cap.
 		Math.max(Max * 4, 10_000),

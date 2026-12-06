@@ -39,9 +39,9 @@ export class FileSystemService extends Effect.Service<FileSystemService>()(
 
 			const Stat = (uri: Uri): Effect.Effect<FileStat, Error> =>
 				Effect.gen(function* () {
-					const UriDTO = uri.toJSON();
+					const URIDTO = uri.toJSON();
 					const StatDTO = yield* IPC.SendRequest<any>("$stat", [
-						UriDTO,
+						URIDTO,
 					]);
 					return {
 						type: StatDTO.type,

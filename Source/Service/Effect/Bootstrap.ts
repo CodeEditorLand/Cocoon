@@ -494,13 +494,13 @@ const makeBootstrap = (): BootstrapService => ({
 		// activation is NOT gated on stage order: Mountain drives it via
 		// `InitializeExtensionHost` / `$activateByEvent` over the gRPC
 		// server (stage6 below only logs the delegation).
-		const RpcServerPromise = runStage("RPCServer", stage5_RPCServer);
+		const RPCServerPromise = runStage("RPCServer", stage5_RPCServer);
 
 		// runStage never rejects (errors become `success: false`), so this
 		// chain cannot produce an unhandled rejection.
 		const MountainConnectionPromise: Promise<StageResult> =
-			RpcServerPromise.then((RpcResult) =>
-				RpcResult.success
+			RPCServerPromise.then((RPCResult) =>
+				RPCResult.success
 					? runStage("MountainConnection", stage3_MountainConnection)
 					: {
 							stageName: "MountainConnection",
@@ -513,17 +513,17 @@ const makeBootstrap = (): BootstrapService => ({
 						},
 			);
 
-		const [RpcResult, InterceptorResult] = await Promise.all([
-			RpcServerPromise,
+		const [RPCResult, InterceptorResult] = await Promise.all([
+			RPCServerPromise,
 
 			runStage("ModuleInterceptor", stage4_ModuleInterceptor),
 		]);
 
-		results.push(RpcResult, InterceptorResult);
+		results.push(RPCResult, InterceptorResult);
 
 		// An unreachable gRPC server makes Cocoon an orphan Mountain
 		// can never contact; exit instead of lingering degraded.
-		if (!RpcResult.success) {
+		if (!RPCResult.success) {
 			CocoonDevLog(
 				"bootstrap",
 

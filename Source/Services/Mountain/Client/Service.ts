@@ -862,9 +862,9 @@ message RPCDataPayload {
 				// every downstream read for 60s - cascading unhandled
 				// rejections in extensions that then treat "circuit open" as
 				// a fatal I/O error.
-				const RpcMessage = String(rpcError.Message ?? "");
+				const RPCMessage = String(rpcError.Message ?? "");
 
-				const RpcCode = Number(rpcError.Code ?? 0);
+				const RPCCode = Number(rpcError.Code ?? 0);
 
 				const IsFileSystemMethod =
 					method === "FileSystem.ReadFile" ||
@@ -879,16 +879,16 @@ message RPCDataPayload {
 				const IsFileWatcherBenign =
 					method === "FileWatcher.Register" &&
 					/no path was found|no such file or directory|entity not found|path not found|os error 2|enoent/i.test(
-						RpcMessage,
+						RPCMessage,
 					);
 
 				// Mountain stamps -32004 for benign 404s; the regex is a
 				// belt-and-suspenders fallback for older Mountain builds.
 				const IsBenignNotFound =
 					(IsFileSystemMethod &&
-						(RpcCode === -32004 ||
+						(RPCCode === -32004 ||
 							/resource not found|ENOENT|not found|no such file or directory|entity not found|os error 2|path is outside of the registered workspace|permission denied for operation|workspace is not trusted/i.test(
-								RpcMessage,
+								RPCMessage,
 							))) ||
 					IsFileWatcherBenign;
 
@@ -1631,12 +1631,12 @@ message RPCDataPayload {
 		// `Trace=grpc-verbose` so the quiet path is silent and the
 		// noisy path is one env var away. The existing failure `console.error`
 		// below stays unconditional.
-		const TraceGrpcVerbose =
+		const TracegRPCVerbose =
 			typeof process !== "undefined" &&
 			typeof process.env["Trace"] === "string" &&
 			process.env["Trace"].includes("grpc-verbose");
 
-		if (TraceGrpcVerbose) {
+		if (TracegRPCVerbose) {
 			CocoonDevLog(
 				"mountain-client",
 
@@ -1653,7 +1653,7 @@ message RPCDataPayload {
 
 			await this.makeNotification(notification);
 
-			if (TraceGrpcVerbose) {
+			if (TracegRPCVerbose) {
 				CocoonDevLog(
 					"mountain-client",
 

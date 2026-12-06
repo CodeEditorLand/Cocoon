@@ -10,7 +10,7 @@ import { CancellationTokenSource } from "@codeeditorland/output/vs/base/common/c
 import { Effect, HashMap, Ref, type Scope } from "effect";
 import type { CancellationToken } from "vscode";
 
-import { InvalidTokenIdProblem } from "./Cancellation/InvalidTokenIdProblem.js";
+import { InvalidTokenIDProblem } from "./Cancellation/InvalidTokenIDProblem.js";
 
 /**
  * @interface Cancellation
@@ -19,7 +19,7 @@ import { InvalidTokenIdProblem } from "./Cancellation/InvalidTokenIdProblem.js";
 export interface Cancellation {
 	readonly ObtainToken: (
 		TokenId: number,
-	) => Effect.Effect<CancellationToken, InvalidTokenIdProblem, Scope.Scope>;
+	) => Effect.Effect<CancellationToken, InvalidTokenIDProblem, Scope.Scope>;
 
 	readonly CancelToken: (TokenId: number) => Effect.Effect<void, never>;
 
@@ -45,7 +45,7 @@ export class CancellationService extends Effect.Service<CancellationService>()(
 				Effect.acquireRelease(
 					Effect.gen(function* () {
 						if (TokenId <= 0) {
-							return yield* new InvalidTokenIdProblem({
+							return yield* new InvalidTokenIDProblem({
 								TokenId,
 							});
 						}

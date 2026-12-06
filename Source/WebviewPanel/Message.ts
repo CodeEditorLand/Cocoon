@@ -173,31 +173,31 @@ export class MessageService
 						throw new Error("Message must be an object");
 					}
 
-					const Msg = Message as Record<string, unknown>;
+					const MessageObject = Message as Record<string, unknown>;
 
 					// Check required fields
-					if (typeof Msg.Type !== "string") {
+					if (typeof MessageObject.Type !== "string") {
 						throw new Error("Message missing Type");
 					}
 
 					if (
-						typeof Msg.Payload !== "object" ||
-						Msg.Payload === null
+						typeof MessageObject.Payload !== "object" ||
+						MessageObject.Payload === null
 					) {
 						throw new Error("Message missing Payload");
 					}
 
-					if (typeof Msg.Timestamp !== "number") {
+					if (typeof MessageObject.Timestamp !== "number") {
 						throw new Error("Message missing Timestamp");
 					}
 
-					if (typeof Msg.Id !== "string") {
+					if (typeof MessageObject.Id !== "string") {
 						throw new Error("Message missing Id");
 					}
 
 					// Type-specific validation
-					if (Msg.Type === "Request") {
-						const Payload = Msg.Payload as Record<string, unknown>;
+					if (MessageObject.Type === "Request") {
+						const Payload = MessageObject.Payload as Record<string, unknown>;
 
 						if (
 							typeof Payload.Method !== "string" ||
@@ -207,16 +207,16 @@ export class MessageService
 								"Request message has invalid payload",
 							);
 						}
-					} else if (Msg.Type === "Response") {
-						const Payload = Msg.Payload as Record<string, unknown>;
+					} else if (MessageObject.Type === "Response") {
+						const Payload = MessageObject.Payload as Record<string, unknown>;
 
 						if (typeof Payload.Success !== "boolean") {
 							throw new Error(
 								"Response message has invalid payload",
 							);
 						}
-					} else if (Msg.Type === "Event") {
-						const EventPayload = Msg.Payload as Record<
+					} else if (MessageObject.Type === "Event") {
+						const EventPayload = MessageObject.Payload as Record<
 							string,
 							unknown
 						>;
@@ -227,10 +227,10 @@ export class MessageService
 							);
 						}
 					} else {
-						throw new Error(`Unknown message type: ${Msg.Type}`);
+						throw new Error(`Unknown message type: ${MessageObject.Type}`);
 					}
 
-					return Msg as WebviewMessage;
+					return MessageObject as WebviewMessage;
 				};
 
 			/**

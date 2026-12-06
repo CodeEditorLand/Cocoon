@@ -13,8 +13,8 @@ import type { HandlerContext } from "../../../Handler/Context.js";
 import {
 	IsEqualOrParent as StockIsEqualOrParent,
 	RelativePath as StockRelativePath,
-	ToUri as StockToUri,
-	Uri as StockUri,
+	ToUri as StockToURI,
+	Uri as StockURI,
 } from "../../Stock/Lift.js";
 import {
 	BuildGetConfiguration,
@@ -56,7 +56,7 @@ import WrapWorkspaceNamespace from "./Wrap/Workspace/Namespace.js";
  * `path` properties) intact - hydrating an already-hydrated value is
  * a no-op via `URI.from()`.
  */
-const HydrateUriResults = (Raw: unknown[]): unknown[] => {
+const HydrateURIResults = (Raw: unknown[]): unknown[] => {
 	if (!Array.isArray(Raw)) return [];
 
 	return Raw.map((Item) => {
@@ -70,7 +70,7 @@ const HydrateUriResults = (Raw: unknown[]): unknown[] => {
 			if (Item.length === 0) return Item;
 
 			try {
-				return StockUri.parse(Item);
+				return StockURI.parse(Item);
 			} catch {
 				return Item;
 			}
@@ -78,11 +78,11 @@ const HydrateUriResults = (Raw: unknown[]): unknown[] => {
 
 		if (Item && typeof Item === "object") {
 			try {
-				const Hydrated = StockToUri(Item);
+				const Hydrated = StockToURI(Item);
 
 				if (Hydrated) return Hydrated;
 			} catch {
-				/* StockToUri shouldn't throw (it has its own try/catch),
+				/* StockToURI shouldn't throw (it has its own try/catch),
 				 * but defending here keeps the map() loop alive even
 				 * if an exotic Item shape sneaks through */
 			}
@@ -135,7 +135,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 
 		FallbackIndex: number,
 	): { uri: unknown; name: string; index: number } | null => {
-		const Hydrated = StockToUri(Raw?.uri);
+		const Hydrated = StockToURI(Raw?.uri);
 
 		if (!Hydrated) return null;
 
@@ -287,7 +287,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 				async (Args) => {
 					const [I, _O] = Args;
 
-					const Opts = _O as
+					const ResolvedOptions = _O as
 						{ exclude?: unknown; maxResults?: number } | undefined;
 
 					return FindFilesLocal(
@@ -297,16 +297,16 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 
 						I,
 
-						Opts?.exclude,
+						ResolvedOptions?.exclude,
 
-						Opts?.maxResults,
+						ResolvedOptions?.maxResults,
 					);
 				},
 
 				(R) => !Array.isArray(R) || R.length === 0,
 			);
 
-			return HydrateUriResults(Raw);
+			return HydrateURIResults(Raw);
 		},
 
 		// `findFiles2` - VS Code 1.90+ multi-pattern signature.
@@ -341,7 +341,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 				async (Args) => {
 					const [I, _O] = Args;
 
-					const Opts = _O as
+					const ResolvedOptions = _O as
 						{ exclude?: unknown; maxResults?: number } | undefined;
 
 					return FindFilesLocal(
@@ -351,16 +351,16 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 
 						I,
 
-						Opts?.exclude,
+						ResolvedOptions?.exclude,
 
-						Opts?.maxResults,
+						ResolvedOptions?.maxResults,
 					);
 				},
 
 				(R) => !Array.isArray(R) || R.length === 0,
 			);
 
-			return HydrateUriResults(Raw);
+			return HydrateURIResults(Raw);
 		},
 
 		// `findTextInFiles` / `findTextInFiles2` - dual-track Mountain
@@ -650,9 +650,9 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 
 			return {
 				dispose: () => {
-					const Idx = List.indexOf(Listener);
+					const Index = List.indexOf(Listener);
 
-					if (Idx !== -1) List.splice(Idx, 1);
+					if (Index !== -1) List.splice(Index, 1);
 
 					Context.WorkspaceEventEmitter.removeListener(
 						"willSaveTextDocument",

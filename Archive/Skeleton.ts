@@ -21,7 +21,7 @@ import type {
 } from "@codeeditorland/output/vs/workbench/api/common/extHostTelemetry.js";
 import type { IExtensionHostInitData } from "@codeeditorland/output/vs/workbench/services/extensions/common/extensionHostProtocol.js";
 import { DevTools } from "@effect/experimental";
-import { NodeSdk } from "@effect/opentelemetry";
+import { NodeSDK } from "@effect/opentelemetry";
 import { NodeRuntime, NodeSocket } from "@effect/platform-node";
 import { Effect, Layer } from "effect";
 import { LogLevel, UIKind } from "vscode";
@@ -518,7 +518,7 @@ const composeAppLayer = (_initializationData: IExtensionHostInitData) => {
 };
 
 // --- Utility Layers ---
-const TracingLive = NodeSdk.layer(() => ({
+const TracingLive = NodeSDK.layer(() => ({
 	resource: { serviceName: "cocoon" },
 }));
 

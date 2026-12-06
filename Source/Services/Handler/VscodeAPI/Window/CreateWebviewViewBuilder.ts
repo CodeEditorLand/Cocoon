@@ -26,7 +26,7 @@ export default (
 
 	SharedCspSource: string,
 ): any => {
-	let CurrentHtml = "";
+	let CurrentHTML = "";
 
 	let CurrentWebviewViewOptions: Record<string, unknown> = {
 		enableScripts: true,
@@ -182,11 +182,11 @@ export default (
 
 		webview: {
 			get html() {
-				return CurrentHtml;
+				return CurrentHTML;
 			},
 
 			set html(Value: string) {
-				CurrentHtml = String(Value ?? "");
+				CurrentHTML = String(Value ?? "");
 
 				// Diagnostic: prove the setter was reached. If we see
 				// `[WebviewView] set-html-enter` in the log but no
@@ -209,7 +209,7 @@ export default (
 				Context.SendToMountain("webview.setHtml", {
 					handle: Handle,
 					viewId: ViewId,
-					html: CurrentHtml,
+					html: CurrentHTML,
 				}).then(
 					() => {
 						try {

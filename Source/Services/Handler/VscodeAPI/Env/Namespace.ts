@@ -9,11 +9,11 @@
 
 import LandFixLog from "../../../../Utility/Land/Fix/Log.js";
 import type { HandlerContext } from "../../Handler/Context.js";
-import { ToUri as StockToUri } from "../Stock/Lift.js";
+import { ToUri as StockToURI } from "../Stock/Lift.js";
 import WrapEnvNamespace from "../Wrap/Env/Namespace.js";
 
 const CreateEnvNamespace = (Context: HandlerContext) => {
-	const Env = (Context.ExtensionHostInitData?.environment ?? {}) as Record<
+	const Environment = (Context.ExtensionHostInitData?.environment ?? {}) as Record<
 		string,
 		unknown
 	>;
@@ -89,17 +89,17 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 	};
 
 	const Concrete = {
-		appName: (Env["appName"] as string) ?? "fiddee",
+		appName: (Environment["appName"] as string) ?? "fiddee",
 
-		appRoot: NormalizeAppRoot(Env["appRoot"]),
+		appRoot: NormalizeAppRoot(Environment["appRoot"]),
 
-		appHost: (Env["appHost"] as string) ?? "desktop",
+		appHost: (Environment["appHost"] as string) ?? "desktop",
 
 		uiKind: 1, // vscode.UIKind.Desktop
-		language: (Env["language"] as string) ?? "en",
+		language: (Environment["language"] as string) ?? "en",
 
 		machineId:
-			(Env["machineId"] as string) ??
+			(Environment["machineId"] as string) ??
 			(Context.ExtensionHostInitData?.telemetryInfo?.machineId as
 				string | undefined) ??
 			(Context.ExtensionHostInitData?.telemetry?.machineId as
@@ -113,7 +113,7 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		// regenerated id across orphan recovery desyncs Mountain's
 		// session bookkeeping.
 		sessionId:
-			(Env["sessionId"] as string) ??
+			(Environment["sessionId"] as string) ??
 			(Context.ExtensionHostInitData?.telemetryInfo?.sessionId as
 				string | undefined) ??
 			(Context.ExtensionHostInitData?.telemetry?.sessionId as
@@ -128,9 +128,9 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		// `appCommit?.substring is not a function`. Default to empty
 		// string so optional-chained reads short-circuit cleanly; populate
 		// from build env when a real commit hash is available.
-		appCommit: (Env["appCommit"] as string) ?? "",
+		appCommit: (Environment["appCommit"] as string) ?? "",
 
-		appQuality: (Env["appQuality"] as string) ?? "stable",
+		appQuality: (Environment["appQuality"] as string) ?? "stable",
 
 		isNewAppInstall: false,
 
@@ -140,8 +140,8 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		// today; honour it if/when one appears, otherwise telemetry is
 		// off by default.
 		isTelemetryEnabled:
-			typeof Env["isTelemetryEnabled"] === "boolean"
-				? (Env["isTelemetryEnabled"] as boolean)
+			typeof Environment["isTelemetryEnabled"] === "boolean"
+				? (Environment["isTelemetryEnabled"] as boolean)
 				: false,
 
 		onDidChangeTelemetryEnabled: () => ({ dispose: () => {} }),
@@ -151,9 +151,9 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		// disposable contract extensions rely on at activation time.
 		onDidChangeShell: () => ({ dispose: () => {} }),
 
-		uriScheme: (Env["uriScheme"] as string) ?? "vscode",
+		uriScheme: (Environment["uriScheme"] as string) ?? "vscode",
 
-		shell: (Env["shell"] as string) ?? process.env["SHELL"] ?? "",
+		shell: (Environment["shell"] as string) ?? process.env["SHELL"] ?? "",
 
 		remoteName: undefined,
 
@@ -288,7 +288,7 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 			const Hydrate = (Raw: unknown): string => {
 				if (typeof Raw === "string") return Raw;
 
-				const Direct = StockToUri(Raw);
+				const Direct = StockToURI(Raw);
 
 				if (Direct) return Direct.toString();
 
@@ -318,7 +318,7 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 
 				if (Shape.scheme.length === 0) return String(Raw);
 
-				const Rehydrated = StockToUri(Shape);
+				const Rehydrated = StockToURI(Shape);
 
 				return Rehydrated
 					? Rehydrated.toString()
@@ -327,12 +327,12 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 						}${Shape.fragment ? `#${Shape.fragment}` : ""}`;
 			};
 
-			const Url = Hydrate(Target);
+			const ParsedURL = Hydrate(Target);
 
 			const OkFromMountain = await Call<boolean>(
 				"NativeHost.OpenExternal",
 
-				[Url],
+				[ParsedURL],
 			);
 
 			if (OkFromMountain === true) return true;
@@ -345,10 +345,10 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 
 				const Command: [string, string[]] =
 					process.platform === "darwin"
-						? ["open", [Url]]
+						? ["open", [ParsedURL]]
 						: process.platform === "win32"
-							? ["cmd.exe", ["/c", "start", "", Url]]
-							: ["xdg-open", [Url]];
+							? ["cmd.exe", ["/c", "start", "", ParsedURL]]
+							: ["xdg-open", [ParsedURL]];
 
 				const Ok = await new Promise<boolean>((Resolve) => {
 					const Child = spawn(Command[0], Command[1], {
@@ -390,7 +390,7 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		// `(await asExternalUri(u)).toString()` in OAuth redirect URLs,
 		// and a POJO yields `[object Object]`.
 		asExternalUri: async (Target: unknown) => {
-			const Direct = StockToUri(Target);
+			const Direct = StockToURI(Target);
 
 			if (Direct) return Direct;
 
@@ -418,7 +418,7 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 				fragment: Component("fragment"),
 			};
 
-			const Rehydrated = StockToUri(Shape);
+			const Rehydrated = StockToURI(Shape);
 
 			if (Rehydrated) return Rehydrated;
 

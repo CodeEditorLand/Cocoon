@@ -103,7 +103,7 @@ if (process.env["Trace"]) {
 }
 
 /**
- * Env-controlled Rust deference. Default: defer to Mountain (Rust)
+ * environment-controlled Rust deference. Default: defer to Mountain (Rust)
  * before falling back to Node. The knobs let the user opt OUT per-
  * method, per-domain, or globally - useful when:
  *   - Diagnosing a Mountain handler bug (force Node path for A/B).
@@ -259,7 +259,7 @@ export async function TryMountainThenNode<T>(
 
 	NodeFallback: (Arguments: unknown[]) => Promise<T>,
 ): Promise<T> {
-	// Env-controlled bypass: `Defer=false` (global),
+	// environment-controlled bypass: `Defer=false` (global),
 	// `Defer<DOMAIN>=false` (per-domain), or
 	// `Defer<METHOD>=false` (per-method) skip the
 	// Mountain round-trip and run the Node fallback directly. Logged
@@ -358,7 +358,7 @@ export async function TryMountainWithEmptyFallback<T>(
 
 	IsEmpty: (Result: T) => boolean,
 ): Promise<T> {
-	// Env-controlled bypass mirrors `TryMountainThenNode`. When set,
+	// environment-controlled bypass mirrors `TryMountainThenNode`. When set,
 	// skip Mountain and rely on the Node fallback directly.
 	if (!IsRustDeferralEnabled(Method)) {
 		LogDualTrack(Method, "node-bypass");

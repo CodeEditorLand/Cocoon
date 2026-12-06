@@ -25,7 +25,7 @@ import { promises as FsPromises } from "node:fs";
 import { dirname as PathDirname } from "node:path";
 
 import type { HandlerContext } from "../../../../../Handler/Context.js";
-import { ToUri as StockToUri } from "../../../../Stock/Lift.js";
+import { ToUri as StockToURI } from "../../../../Stock/Lift.js";
 import { Call } from "../../Helpers.js";
 import {
 	ExtractFsPath,
@@ -56,7 +56,7 @@ import {
  *   5. Anything else → `String(value)` (last-resort; won't panic but
  *      Mountain will reject "[object Object]" with a clear error).
  */
-const UriToString = (Value: unknown): string => {
+const URIToString = (Value: unknown): string => {
 	if (Value == null) return "";
 
 	if (typeof Value === "string") {
@@ -77,7 +77,7 @@ const UriToString = (Value: unknown): string => {
 			if (Rendered && Rendered !== "[object Object]") return Rendered;
 		}
 
-		const Hydrated = StockToUri(Value);
+		const Hydrated = StockToURI(Value);
 
 		if (Hydrated) return Hydrated.toString();
 
@@ -171,9 +171,9 @@ const LogRoute = (
 };
 
 const ThrowFileNotFound = (Uri: unknown): never => {
-	const Api = (globalThis as any).__cocoonVscodeAPI;
+	const API = (globalThis as any).__cocoonVscodeAPI;
 
-	const FileNotFound = Api?.FileSystemError?.FileNotFound;
+	const FileNotFound = API?.FileSystemError?.FileNotFound;
 
 	if (typeof FileNotFound === "function") throw FileNotFound(Uri);
 
@@ -234,7 +234,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 
 		return (
 			(await Call<StatShape>(Context, "FileSystem.Stat", [
-				UriToString(Uri),
+				URIToString(Uri),
 			])) ?? {
 				type: FileType.File,
 				size: 0,
@@ -266,13 +266,13 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		// be able to pass directly to `JSON.parse(...)` - a plain
 		// `Uint8Array` fails because its `.toString()` is comma-joined.
 		// Node `Buffer` extends `Uint8Array` and decodes UTF-8 by default.
-		const UriString = UriToString(Uri);
+		const URIString = URIToString(Uri);
 
 		try {
 			const Raw = await Context.MountainClient?.sendRequest(
 				"FileSystem.ReadFile",
 
-				[UriString],
+				[URIString],
 			);
 
 			if (Raw == null) return Buffer.alloc(0);
@@ -302,7 +302,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 				// `Trace=fs-read` re-enables the trace.
 				if (TraceFsRead) {
 					process.stdout.write(
-						`[LandFix:FsRead] 404 → FileNotFound for ${UriString}\n`,
+						`[LandFix:FsRead] 404 → FileNotFound for ${URIString}\n`,
 					);
 				}
 
@@ -312,7 +312,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			// Non-404 failures surface unconditionally - these indicate
 			// genuine IO / permission / protocol problems.
 			process.stdout.write(
-				`[LandFix:FsRead] non-404 failure for ${UriString}: ${Message}\n`,
+				`[LandFix:FsRead] non-404 failure for ${URIString}: ${Message}\n`,
 			);
 
 			throw Err;
@@ -354,7 +354,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		const Bytes: number[] = Array.from(Content);
 
 		await Call<void>(Context, "FileSystem.WriteFile", [
-			UriToString(Uri),
+			URIToString(Uri),
 
 			Bytes,
 		]);
@@ -394,7 +394,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 
 			"FileSystem.ReadDirectory",
 
-			[UriToString(Uri)],
+			[URIToString(Uri)],
 		)) ?? []) as Array<[string, number]>;
 	},
 
@@ -412,7 +412,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		}
 
 		await Call<void>(Context, "FileSystem.CreateDirectory", [
-			UriToString(Uri),
+			URIToString(Uri),
 		]);
 	},
 
@@ -443,7 +443,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		}
 
 		await Call<void>(Context, "FileSystem.Delete", [
-			UriToString(Uri),
+			URIToString(Uri),
 
 			Options?.recursive ?? false,
 		]);
@@ -487,9 +487,9 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		}
 
 		await Call<void>(Context, "FileSystem.Rename", [
-			UriToString(Source),
+			URIToString(Source),
 
-			UriToString(Target),
+			URIToString(Target),
 		]);
 	},
 
@@ -537,9 +537,9 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		}
 
 		await Call<void>(Context, "FileSystem.Copy", [
-			UriToString(Source),
+			URIToString(Source),
 
-			UriToString(Target),
+			URIToString(Target),
 		]);
 	},
 

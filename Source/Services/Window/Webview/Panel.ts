@@ -78,7 +78,7 @@ export const CreateWebviewPanel = (
 	Options?: VSCode.WebviewPanelOptions & VSCode.WebviewOptions,
 ): Promise<VSCode.WebviewPanel> =>
 	async function () {
-		const PanelId = `webview-${crypto.randomUUID()}`;
+		const PanelID = `webview-${crypto.randomUUID()}`;
 
 		await Logger.Info(
 			`[WindowService] Creating webview panel: ${ViewType} - ${Title} (${PanelId})`,
@@ -139,7 +139,7 @@ export const CreateWebviewPanel = (
 				).catch(() => {});
 
 				return MountainClient.sendNotification("webview.postMessage", {
-					panelId: PanelId,
+					panelId: PanelID,
 					method: Method,
 					params: Params,
 				}).catch(() => {});
@@ -160,7 +160,7 @@ export const CreateWebviewPanel = (
 
 		// Create and return webview panel implementation
 		const WebviewPanel = new WebviewPanelImplementation(
-			PanelId,
+			PanelID,
 
 			IPCProxy,
 
@@ -169,7 +169,7 @@ export const CreateWebviewPanel = (
 			() => {
 				// Dispose callback: notify Mountain to destroy the webview panel
 				MountainClient.sendNotification("webview.dispose", {
-					panelId: PanelId,
+					panelId: PanelID,
 				}).catch(() => {});
 			},
 

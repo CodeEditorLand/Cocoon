@@ -1,5 +1,5 @@
 /**
- * @module InvalidTokenIdProblem
+ * @module InvalidTokenIDProblem
  * @description Defines a custom, tagged error for when an invalid token ID
  * is provided to the Cancellation service.
  */
@@ -7,12 +7,12 @@
 import { Data } from "effect";
 
 /**
- * @class InvalidTokenIdProblem
+ * @class InvalidTokenIDProblem
  * @description A tagged error indicating that an invalid token ID was provided.
  * Cancellation tokens are identified by positive integers.
  */
-export class InvalidTokenIdProblem extends Data.TaggedError(
-	"InvalidTokenIdProblem",
+export class InvalidTokenIDProblem extends Data.TaggedError(
+	"InvalidTokenIDProblem",
 )<{
 	readonly TokenId: number;
 }> {

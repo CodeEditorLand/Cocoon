@@ -312,7 +312,7 @@ export const ProcessStateToDTO = (
 ): ProcessStateDTO => {
 	const MemoryUsage = Process.memoryUsage();
 
-	const CpuUsage = Process.cpuUsage();
+	const CPUUsage = Process.cpuUsage();
 
 	const Uptime = Process.uptime();
 
@@ -329,9 +329,9 @@ export const ProcessStateToDTO = (
 
 		MemoryLimitMB: ValidationState.SecurityPolicy.MaxMemoryMB,
 
-		CpuUsageUser: CpuUsage.user,
+		CpuUsageUser: CPUUsage.user,
 
-		CpuUsageSystem: CpuUsage.system,
+		CpuUsageSystem: CPUUsage.system,
 
 		Platform: Process.platform,
 

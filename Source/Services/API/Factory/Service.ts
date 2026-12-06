@@ -560,17 +560,17 @@ const createVSCodeAPI = (
 
 							{
 								commandId: command,
-								arguments: args.map((Arg) => {
-									if (typeof Arg === "string")
-										return { stringValue: Arg };
+								arguments: args.map((Argument) => {
+									if (typeof Argument === "string")
+										return { stringValue: Argument };
 
-									if (typeof Arg === "number")
-										return { intValue: Arg };
+									if (typeof Argument === "number")
+										return { intValue: Argument };
 
-									if (typeof Arg === "boolean")
-										return { boolValue: Arg };
+									if (typeof Argument === "boolean")
+										return { boolValue: Argument };
 
-									return { stringValue: JSON.stringify(Arg) };
+									return { stringValue: JSON.stringify(Argument) };
 								}),
 							},
 						);
@@ -634,13 +634,13 @@ const createVSCodeAPI = (
 			},
 
 			openExternal: async (target: any) => {
-				const Url =
+				const ParsedURL =
 					typeof target === "string"
 						? target
 						: (target?.toString?.() ?? "");
 
 				await mountainClient.sendNotification("openExternal", {
-					url: Url,
+					url: ParsedURL,
 				});
 
 				return true;

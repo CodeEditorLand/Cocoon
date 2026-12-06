@@ -71,7 +71,7 @@ type CommentThread = {
 };
 
 const ThreadKey = (Uri: unknown, Range: unknown): string => {
-	const UriStr =
+	const URIStr =
 		typeof Uri === "string"
 			? Uri
 			: ((Uri as { toString?: () => string })?.toString?.() ?? "");

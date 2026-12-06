@@ -136,7 +136,7 @@ export class IPCService extends Effect.Service<IPCService>()("Service/IPC", {
 				),
 		);
 
-		const RequestIdCounter = yield* Ref.make(1);
+		const RequestIDCounter = yield* Ref.make(1);
 		const OnMessageEmitter = new Emitter<VSBuffer>();
 		const InvokeHandlersRef = yield* Ref.make(
 			new Map<string, (...args: any[]) => Promise<any>>(),
@@ -175,14 +175,14 @@ export class IPCService extends Effect.Service<IPCService>()("Service/IPC", {
 				Parameters: readonly unknown[],
 			) =>
 				Effect.gen(function* () {
-					const RequestId = yield* Ref.getAndUpdate(
-						RequestIdCounter,
+					const RequestID = yield* Ref.getAndUpdate(
+						RequestIDCounter,
 
 						(n) => n + 1,
 					);
 					const EncodedParameter = yield* EncodeValue(Parameters);
 					const RequestMessage = new GenericRequest();
-					RequestMessage.setRequestid(RequestId);
+					RequestMessage.setRequestid(RequestID);
 					RequestMessage.setMethod(Method);
 					RequestMessage.setParams(EncodedParameter);
 					const ResponseMessage = (yield* Effect.tryPromise({

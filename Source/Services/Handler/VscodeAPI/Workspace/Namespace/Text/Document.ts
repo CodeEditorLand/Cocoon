@@ -12,30 +12,30 @@ import type { HandlerContext } from "../../../../Handler/Context.js";
 import { ExtractFsPath, Route } from "../File/System/Route.js";
 import { Call, EventSubscriber } from "../Helpers.js";
 import {
-	DeriveLanguageIdFromUri,
+	DeriveLanguageIDFromURI,
 	FireOnLanguageActivation,
 } from "../Language/Activation.js";
 
 export const BuildOpenTextDocument =
-	(Context: HandlerContext) => async (UriOrPath: any) => {
+	(Context: HandlerContext) => async (URIOrPath: any) => {
 		// Handle `openTextDocument({ language, content })` - creates an untitled
 		// document with pre-populated content and the specified language.
 		// VS Code's overload: `openTextDocument(options: { language?: string, content?: string })`.
 		if (
-			UriOrPath &&
-			typeof UriOrPath === "object" &&
-			!UriOrPath.scheme &&
-			!UriOrPath.path &&
-			!UriOrPath.fsPath &&
-			(typeof UriOrPath.language === "string" ||
-				typeof UriOrPath.content === "string")
+			URIOrPath &&
+			typeof URIOrPath === "object" &&
+			!URIOrPath.scheme &&
+			!URIOrPath.path &&
+			!URIOrPath.fsPath &&
+			(typeof URIOrPath.language === "string" ||
+				typeof URIOrPath.content === "string")
 		) {
 			const InlineContent =
-				typeof UriOrPath.content === "string" ? UriOrPath.content : "";
+				typeof URIOrPath.content === "string" ? URIOrPath.content : "";
 
 			const InlineLang =
-				typeof UriOrPath.language === "string"
-					? UriOrPath.language
+				typeof URIOrPath.language === "string"
+					? URIOrPath.language
 					: "plaintext";
 
 			const UntitledKey = `untitled:Untitled-${Date.now()}`;
@@ -46,7 +46,7 @@ export const BuildOpenTextDocument =
 			if (!Array.isArray((Context as any).__textDocuments))
 				(Context as any).__textDocuments = [];
 
-			const UriShape = {
+			const URIShape = {
 				toString: () => UntitledKey,
 
 				fsPath: "",
@@ -87,7 +87,7 @@ export const BuildOpenTextDocument =
 			};
 
 			const Doc = {
-				uri: UriShape,
+				uri: URIShape,
 
 				fileName: UntitledKey,
 
@@ -159,29 +159,29 @@ export const BuildOpenTextDocument =
 			return Doc;
 		}
 
-		const UriString =
-			typeof UriOrPath === "string"
-				? UriOrPath
-				: (UriOrPath?.toString?.() ?? "");
+		const URIString =
+			typeof URIOrPath === "string"
+				? URIOrPath
+				: (URIOrPath?.toString?.() ?? "");
 
 		// `untitled:` scheme - blank document, no backend needed.
-		if (UriString.startsWith("untitled:") || UriString === "") {
-			const Content = Context.DocumentContentCache.get(UriString) ?? "";
+		if (URIString.startsWith("untitled:") || URIString === "") {
+			const Content = Context.DocumentContentCache.get(URIString) ?? "";
 
 			const ULines = Content.split("\n");
 
-			const UntitledLang = DeriveLanguageIdFromUri(UriString);
+			const UntitledLang = DeriveLanguageIDFromURI(URIString);
 
 			return {
-				uri: UriOrPath ?? {
-					toString: () => UriString,
+				uri: URIOrPath ?? {
+					toString: () => URIString,
 
 					scheme: "untitled",
 
-					path: UriString.slice("untitled:".length),
+					path: URIString.slice("untitled:".length),
 				},
 
-				fileName: UriString,
+				fileName: URIString,
 
 				languageId: UntitledLang,
 
@@ -261,7 +261,7 @@ export const BuildOpenTextDocument =
 
 		// Cache hit short-circuits every backend - typed model registry
 		// already holds the latest contents.
-		const Cached = Context.DocumentContentCache.get(UriString);
+		const Cached = Context.DocumentContentCache.get(URIString);
 
 		let Text: string;
 
@@ -307,13 +307,13 @@ export const BuildOpenTextDocument =
 			// Calling the provider directly is faster than a Mountain round-trip
 			// (no gRPC, no 10s timeout on miss).
 			const Scheme = (() => {
-				if (typeof UriOrPath === "object" && (UriOrPath as any)?.scheme)
-					return String((UriOrPath as any).scheme);
+				if (typeof URIOrPath === "object" && (URIOrPath as any)?.scheme)
+					return String((URIOrPath as any).scheme);
 
-				if (typeof UriString === "string") {
-					const C = UriString.indexOf(":");
+				if (typeof URIString === "string") {
+					const C = URIString.indexOf(":");
 
-					if (C > 0 && C < 32) return UriString.slice(0, C);
+					if (C > 0 && C < 32) return URIString.slice(0, C);
 				}
 
 				return "file";
@@ -334,19 +334,19 @@ export const BuildOpenTextDocument =
 						onCancellationRequested: () => ({ dispose: () => {} }),
 					};
 
-					let ProviderUri: unknown = UriOrPath;
+					let ProviderURI: unknown = URIOrPath;
 
 					try {
 						const API = (globalThis as any).__cocoonVscodeAPI;
 
-						if (API?.Uri && UriString)
-							ProviderUri = API.Uri.parse(UriString);
+						if (API?.Uri && URIString)
+							ProviderURI = API.Uri.parse(URIString);
 					} catch {}
 
 					try {
 						const Content =
 							await Provider.provideTextDocumentContent(
-								ProviderUri,
+								ProviderURI,
 
 								CancellationToken,
 							);
@@ -361,7 +361,7 @@ export const BuildOpenTextDocument =
 
 					// Cache and build document without going to Mountain.
 					if (Text !== undefined) {
-						Context.DocumentContentCache.set(UriString, Text);
+						Context.DocumentContentCache.set(URIString, Text);
 					} else {
 						Text = "";
 					}
@@ -372,18 +372,18 @@ export const BuildOpenTextDocument =
 			// through Cocoon's own Node backend; everything else (Mountain-
 			// owned schemes, custom-provider schemes) routes through the
 			// FileSystem.ReadFile gRPC effect.
-			const Decision = Route(UriOrPath);
+			const Decision = Route(URIOrPath);
 
 			// Only go to disk/Mountain if content wasn't served by a provider.
 			// @ts-ignore - `Text` may have been set above by content provider.
 			if (Text === undefined) {
 				if (Decision === "native") {
-					const Path = ExtractFsPath(UriOrPath);
+					const Path = ExtractFsPath(URIOrPath);
 
 					if (Path !== undefined) {
 						if (process.env["Trace"]) {
 							process.stdout.write(
-								`[DEV:FS-ROUTE] op=openTextDocument route=native uri=${UriString}\n`,
+								`[DEV:FS-ROUTE] op=openTextDocument route=native uri=${URIString}\n`,
 							);
 						}
 
@@ -399,20 +399,20 @@ export const BuildOpenTextDocument =
 
 								"FileSystem.ReadFile",
 
-								[UriString],
+								[URIString],
 							),
 						);
 					}
 				} else {
 					if (process.env["Trace"]) {
 						process.stdout.write(
-							`[DEV:FS-ROUTE] op=openTextDocument route=mountain uri=${UriString}\n`,
+							`[DEV:FS-ROUTE] op=openTextDocument route=mountain uri=${URIString}\n`,
 						);
 					}
 
 					Text = DecodeRaw(
 						await Call<unknown>(Context, "FileSystem.ReadFile", [
-							UriString,
+							URIString,
 						]),
 					);
 				}
@@ -427,10 +427,10 @@ export const BuildOpenTextDocument =
 		// extensions (vscode.typescript-language-features,
 		// redhat.vscode-yaml, rust-analyzer, …) activate on document
 		// open just like they do in stock VS Code.
-		const LanguageId = DeriveLanguageIdFromUri(UriString);
+		const LanguageID = DeriveLanguageIDFromURI(URIString);
 
-		if (LanguageId !== "plaintext") {
-			FireOnLanguageActivation(Context, LanguageId);
+		if (LanguageID !== "plaintext") {
+			FireOnLanguageActivation(Context, LanguageID);
 		}
 
 		// Pre-compute line-start offsets so positionAt/offsetAt/lineAt are
@@ -571,11 +571,11 @@ export const BuildOpenTextDocument =
 		};
 
 		return {
-			uri: UriOrPath,
+			uri: URIOrPath,
 
-			fileName: UriString,
+			fileName: URIString,
 
-			languageId: LanguageId,
+			languageId: LanguageID,
 
 			isDirty: false,
 
@@ -789,9 +789,9 @@ export const BuildDocumentEventMembers = (Context: HandlerContext) => ({
 				const All = (Context as any).__willSaveListeners as any[];
 
 				if (Array.isArray(All)) {
-					const Idx = All.indexOf(Bound);
+					const Index = All.indexOf(Bound);
 
-					if (Idx !== -1) All.splice(Idx, 1);
+					if (Index !== -1) All.splice(Index, 1);
 				}
 
 				Context.WorkspaceEventEmitter.removeListener(

@@ -42,7 +42,7 @@
  *   guard at the top of `Start()`.
  */
 
-import * as Http from "node:http";
+import * as HTTP from "node:http";
 
 type LayerMode = "off" | "mountain" | "cocoon" | "both";
 
@@ -99,7 +99,7 @@ function CocoonPort(): number {
 	return Number.isFinite(N) ? N : 9934;
 }
 
-let ServerInstance: Http.Server | null = null;
+let ServerInstance: HTTP.Server | null = null;
 
 /**
  * Hook supplied by the Cocoon command-router so `/command` and `/commands`
@@ -138,14 +138,14 @@ export function Start(): number | null {
 
 	const Port = CocoonPort();
 
-	const Server = Http.createServer((Req, Res) => {
-		HandleRequest(Req, Res).catch((Err) => {
+	const Server = HTTP.createServer((IncomingRequest, OutgoingResponse) => {
+		HandleRequest(IncomingRequest, OutgoingResponse).catch((Err) => {
 			try {
-				Res.statusCode = 500;
+				OutgoingResponse.statusCode = 500;
 
-				Res.setHeader("content-type", "application/json");
+				OutgoingResponse.setHeader("content-type", "application/json");
 
-				Res.end(JSON.stringify({ error: String(Err?.stack ?? Err) }));
+				OutgoingResponse.end(JSON.stringify({ error: String(Err?.stack ?? Err) }));
 			} catch {
 				/* ignore */
 			}
@@ -187,10 +187,10 @@ export function Stop(): void {
 // Request handler
 // ============================================================================
 
-async function ReadJsonBody(Req: Http.IncomingMessage): Promise<unknown> {
+async function ReadJSONBody(IncomingRequest: HTTP.IncomingMessage): Promise<unknown> {
 	const Chunks: Buffer[] = [];
 
-	for await (const C of Req) Chunks.push(C as Buffer);
+	for await (const C of IncomingRequest) Chunks.push(C as Buffer);
 
 	if (Chunks.length === 0) return {};
 
@@ -201,8 +201,8 @@ async function ReadJsonBody(Req: Http.IncomingMessage): Promise<unknown> {
 	}
 }
 
-function SendJson(
-	Res: Http.ServerResponse,
+function SendJSON(
+	OutgoingResponse: HTTP.ServerResponse,
 
 	Status: number,
 
@@ -210,29 +210,29 @@ function SendJson(
 ): void {
 	const Text = JSON.stringify(Body);
 
-	Res.statusCode = Status;
+	OutgoingResponse.statusCode = Status;
 
-	Res.setHeader("content-type", "application/json");
+	OutgoingResponse.setHeader("content-type", "application/json");
 
-	Res.setHeader("content-length", Buffer.byteLength(Text).toString());
+	OutgoingResponse.setHeader("content-length", Buffer.byteLength(Text).toString());
 
-	Res.end(Text);
+	OutgoingResponse.end(Text);
 }
 
 async function HandleRequest(
-	Req: Http.IncomingMessage,
+	IncomingRequest: HTTP.IncomingMessage,
 
-	Res: Http.ServerResponse,
+	OutgoingResponse: HTTP.ServerResponse,
 ): Promise<void> {
-	const Url = new URL(Req.url ?? "/", "http://127.0.0.1");
+	const ParsedURL = new URL(IncomingRequest.url ?? "/", "http://127.0.0.1");
 
-	const Path = Url.pathname;
+	const Path = ParsedURL.pathname;
 
-	const Method = (Req.method ?? "GET").toUpperCase();
+	const Method = (IncomingRequest.method ?? "GET").toUpperCase();
 
 	// ---------- discovery -------------------------------------------------
 	if (Method === "GET" && Path === "/health") {
-		return SendJson(Res, 200, {
+		return SendJSON(OutgoingResponse, 200, {
 			layer: "cocoon",
 			pid: process.pid,
 			node: process.version,
@@ -251,7 +251,7 @@ async function HandleRequest(
 	}
 
 	if (Method === "GET" && Path === "/layers") {
-		return SendJson(Res, 200, {
+		return SendJSON(OutgoingResponse, 200, {
 			mountain: {
 				enabled: ParseMode() !== "cocoon" && ParseMode() !== "off",
 				port: MountainPort(),
@@ -263,15 +263,15 @@ async function HandleRequest(
 
 	// ---------- EH eval ---------------------------------------------------
 	if (Method === "POST" && Path === "/execute") {
-		const Body = (await ReadJsonBody(Req)) as {
+		const Body = (await ReadJSONBody(IncomingRequest)) as {
 			js?: string;
 
 			target?: string;
 		};
 
-		const Js = String(Body.js ?? "");
+		const JavaScriptSource = String(Body.js ?? "");
 
-		if (!Js) return SendJson(Res, 400, { error: "missing js" });
+		if (!JavaScriptSource) return SendJSON(OutgoingResponse, 400, { error: "missing js" });
 
 		const Target = Body.target ?? "extension-host";
 
@@ -280,20 +280,20 @@ async function HandleRequest(
 			Target !== "eh" &&
 			Target !== "cocoon"
 		)
-			return SendJson(Res, 400, {
+			return SendJSON(OutgoingResponse, 400, {
 				error: `unsupported target: ${Target}`,
 			});
 
 		try {
 			// Indirect eval so the script runs in the global scope.
-			const Result = await (0, eval)(Js);
+			const Result = await (0, eval)(JavaScriptSource);
 
-			return SendJson(Res, 200, {
+			return SendJSON(OutgoingResponse, 200, {
 				ok: true,
 				result: SafeSerialize(Result),
 			});
 		} catch (Err) {
-			return SendJson(Res, 500, {
+			return SendJSON(OutgoingResponse, 500, {
 				ok: false,
 				error: String((Err as Error)?.stack ?? Err),
 			});
@@ -305,12 +305,12 @@ async function HandleRequest(
 		try {
 			const Ids = Hooks.ListExtensions?.() ?? [];
 
-			return SendJson(Res, 200, {
+			return SendJSON(OutgoingResponse, 200, {
 				extensions: Ids,
 				source: Hooks.ListExtensions ? "hook" : "unavailable",
 			});
 		} catch (Err) {
-			return SendJson(Res, 500, {
+			return SendJSON(OutgoingResponse, 500, {
 				error: String((Err as Error)?.message ?? Err),
 			});
 		}
@@ -320,19 +320,19 @@ async function HandleRequest(
 		try {
 			const Ids = Hooks.ListCommands?.() ?? [];
 
-			return SendJson(Res, 200, {
+			return SendJSON(OutgoingResponse, 200, {
 				commands: Ids,
 				source: Hooks.ListCommands ? "hook" : "unavailable",
 			});
 		} catch (Err) {
-			return SendJson(Res, 500, {
+			return SendJSON(OutgoingResponse, 500, {
 				error: String((Err as Error)?.message ?? Err),
 			});
 		}
 	}
 
 	if (Method === "POST" && Path === "/command") {
-		const Body = (await ReadJsonBody(Req)) as {
+		const Body = (await ReadJSONBody(IncomingRequest)) as {
 			id?: string;
 
 			args?: unknown[];
@@ -342,22 +342,22 @@ async function HandleRequest(
 
 		const Args = Array.isArray(Body.args) ? Body.args : [];
 
-		if (!Id) return SendJson(Res, 400, { error: "missing id" });
+		if (!Id) return SendJSON(OutgoingResponse, 400, { error: "missing id" });
 
 		if (!Hooks.ExecuteCommand)
-			return SendJson(Res, 503, {
+			return SendJSON(OutgoingResponse, 503, {
 				error: "ExecuteCommand hook not registered",
 			});
 
 		try {
 			const Result = await Hooks.ExecuteCommand(Id, Args);
 
-			return SendJson(Res, 200, {
+			return SendJSON(OutgoingResponse, 200, {
 				ok: true,
 				result: SafeSerialize(Result),
 			});
 		} catch (Err) {
-			return SendJson(Res, 500, {
+			return SendJSON(OutgoingResponse, 500, {
 				ok: false,
 				error: String((Err as Error)?.stack ?? Err),
 			});
@@ -367,7 +367,7 @@ async function HandleRequest(
 	if (Method === "GET" && Path === "/processes") {
 		const Mem = process.memoryUsage();
 
-		return SendJson(Res, 200, {
+		return SendJSON(OutgoingResponse, 200, {
 			pid: process.pid,
 			ppid: process.ppid,
 			uptimeSeconds: Math.round(process.uptime()),
@@ -379,7 +379,7 @@ async function HandleRequest(
 		});
 	}
 
-	SendJson(Res, 404, { error: "not found", method: Method, path: Path });
+	SendJSON(OutgoingResponse, 404, { error: "not found", method: Method, path: Path });
 }
 
 /**

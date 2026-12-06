@@ -9,7 +9,7 @@ import * as Path from "node:path";
 
 import type { IExtensionHostInitData } from "@codeeditorland/output/vs/workbench/services/extensions/common/extensionHostProtocol.js";
 import { DevTools } from "@effect/experimental";
-import { NodeSdk } from "@effect/opentelemetry";
+import { NodeSDK } from "@effect/opentelemetry";
 import { NodeRuntime, NodeSocket } from "@effect/platform-node";
 import {
 	BatchSpanProcessor,
@@ -66,7 +66,7 @@ const VSCodeOutputDirectory =
 (module as any).paths.unshift(VSCodeOutputDirectory);
 
 // --- Utility Layers ---
-const TracingLive = NodeSdk.layer(() => ({
+const TracingLive = NodeSDK.layer(() => ({
 	resource: { serviceName: "cocoon" },
 }));
 

@@ -81,7 +81,7 @@ export class LoggerService
 	{
 		effect: async function () {
 			// Current extension ID context
-			const ExtensionIdRef = { current: undefined };
+			const ExtensionIDRef = { current: undefined };
 
 			// Log level configuration
 			const LogLevelRef = { current: "info" };
@@ -132,7 +132,7 @@ export class LoggerService
 				async function () {
 					const LogLevel = LogLevelRef.current;
 
-					const ExtensionId = ExtensionIdRef.current;
+					const ExtensionId = ExtensionIDRef.current;
 
 					if (LogLevel === "trace") {
 						ForwardToMountain(
@@ -160,7 +160,7 @@ export class LoggerService
 				async function () {
 					const LogLevel = LogLevelRef.current;
 
-					const ExtensionId = ExtensionIdRef.current;
+					const ExtensionId = ExtensionIDRef.current;
 
 					if (LogLevel === "trace" || LogLevel === "debug") {
 						ForwardToMountain(
@@ -183,7 +183,7 @@ export class LoggerService
 			 */
 			const Info = (Message: string, ...Data: unknown[]): Promise<void> =>
 				async function () {
-					const ExtensionId = ExtensionIdRef.current;
+					const ExtensionId = ExtensionIDRef.current;
 
 					ForwardToMountain(
 						"info",
@@ -204,7 +204,7 @@ export class LoggerService
 			 */
 			const Warn = (Message: string, ...Data: unknown[]): Promise<void> =>
 				async function () {
-					const ExtensionId = ExtensionIdRef.current;
+					const ExtensionId = ExtensionIDRef.current;
 
 					ForwardToMountain(
 						"warn",
@@ -228,7 +228,7 @@ export class LoggerService
 				...Data: unknown[]
 			): Promise<void> =>
 				async function () {
-					const ExtensionId = ExtensionIdRef.current;
+					const ExtensionId = ExtensionIDRef.current;
 
 					ForwardToMountain(
 						"error",
@@ -252,7 +252,7 @@ export class LoggerService
 				...Data: unknown[]
 			): Promise<void> =>
 				async function () {
-					const ExtensionId = ExtensionIdRef.current;
+					const ExtensionId = ExtensionIDRef.current;
 
 					ForwardToMountain(
 						"fatal",
@@ -273,7 +273,7 @@ export class LoggerService
 			 */
 			const SetExtensionId = (ExtensionId: string): Promise<void> =>
 				async function () {
-					ExtensionIdRef.current = ExtensionId;
+					ExtensionIDRef.current = ExtensionId;
 				};
 
 			/**
@@ -281,7 +281,7 @@ export class LoggerService
 			 */
 			const GetExtensionId = (): Promise<string> =>
 				async function () {
-					const ExtensionId = ExtensionIdRef.current;
+					const ExtensionId = ExtensionIDRef.current;
 
 					return ExtensionId ?? "cocoon-core";
 				};

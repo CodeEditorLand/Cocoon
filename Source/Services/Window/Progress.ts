@@ -39,7 +39,7 @@ export const WithProgress = <T>(
 	) => Promise<T>,
 ): Promise<T> =>
 	async function () {
-		const ProgressId = `progress-${crypto.randomUUID()}`;
+		const ProgressID = `progress-${crypto.randomUUID()}`;
 
 		await Logger.Info(
 			`[WindowService] Starting progress: ${Options.location} (${ProgressId})`,
@@ -62,7 +62,7 @@ export const WithProgress = <T>(
 		}> = {
 			report(Value: { message?: string; increment?: number }): void {
 				MountainClient.sendNotification("progress.update", {
-					id: ProgressId,
+					id: ProgressID,
 					message: Value.message,
 					increment: Value.increment,
 				}).catch(() => {});
@@ -72,7 +72,7 @@ export const WithProgress = <T>(
 		// Notify Mountain to show the progress indicator
 		try {
 			await MountainClient.sendNotification("progress.start", {
-				id: ProgressId,
+				id: ProgressID,
 				location: Options.location,
 				title: Options.title,
 				cancellable: Options.cancellable ?? false,
@@ -95,7 +95,7 @@ export const WithProgress = <T>(
 		// Notify Mountain to dismiss the progress indicator
 		try {
 			await MountainClient.sendNotification("progress.complete", {
-				id: ProgressId,
+				id: ProgressID,
 			});
 		} catch {
 			throw new Error("Failed to complete progress");

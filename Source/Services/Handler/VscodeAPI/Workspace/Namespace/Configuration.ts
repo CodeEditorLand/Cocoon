@@ -186,7 +186,7 @@ export const CreateConfigurationState = (
 
 		let Skipped = 0;
 
-		let ExtensionId = "";
+		let ExtensionID = "";
 
 		const ManifestShape = (PackageJSON ?? {}) as {
 			publisher?: string;
@@ -195,7 +195,7 @@ export const CreateConfigurationState = (
 		};
 
 		if (ManifestShape.publisher && ManifestShape.name) {
-			ExtensionId = `${ManifestShape.publisher}.${ManifestShape.name}`;
+			ExtensionID = `${ManifestShape.publisher}.${ManifestShape.name}`;
 		}
 
 		for (const Section of Sections) {
@@ -386,14 +386,14 @@ export const BuildGetConfiguration =
 			// VS Code stores language overrides as `[rust]`, `[typescript]` top-level keys
 			// in settings.json. When the extension accesses a scoped configuration, we
 			// check the `[<language>].<section>.<key>` path in the cache first.
-			const LangId: string | undefined =
+			const LangID: string | undefined =
 				typeof (Scope as any)?.languageId === "string"
 					? (Scope as any).languageId
 					: typeof (Scope as any)?.language === "string"
 						? (Scope as any).language
 						: undefined;
 
-			if (LangId) {
+			if (LangID) {
 				const LangFull = `[${LangId}].${Full}`;
 
 				if (State.ConfigCache.has(LangFull)) {
@@ -412,19 +412,19 @@ export const BuildGetConfiguration =
 				if (LangSubtree !== undefined) {
 					const Parts = Key.split(".");
 
-					let Cur: unknown = LangSubtree;
+					let Current: unknown = LangSubtree;
 
 					for (const Part of Parts) {
-						Cur = (Cur as Record<string, unknown>)?.[Part];
+						Current = (Current as Record<string, unknown>)?.[Part];
 
-						if (Cur === undefined) {
-							Cur = undefined;
+						if (Current === undefined) {
+							Current = undefined;
 
 							break;
 						}
 					}
 
-					if (Cur !== undefined) return Cur as T;
+					if (Current !== undefined) return Current as T;
 				}
 
 				// Trigger a background prime for the language-scoped key

@@ -186,14 +186,14 @@ const MakePermissiveExports = (): any => {
 const NormalizeLocation = (
 	Raw: unknown,
 ): { ExtensionPath: string; ExtensionUri: any } => {
-	const VsCodeUri = (globalThis as any).__cocoonVscodeAPI?.Uri;
+	const VsCodeURI = (globalThis as any).__cocoonVscodeAPI?.Uri;
 
-	const UriFactoryAvailable =
-		VsCodeUri && typeof VsCodeUri.file === "function";
+	const URIFactoryAvailable =
+		VsCodeURI && typeof VsCodeURI.file === "function";
 
-	const MakeUri = (Path: string): any => {
-		if (UriFactoryAvailable) {
-			return VsCodeUri.file(Path);
+	const MakeURI = (Path: string): any => {
+		if (URIFactoryAvailable) {
+			return VsCodeURI.file(Path);
 		}
 
 		return {
@@ -240,7 +240,7 @@ const NormalizeLocation = (
 
 		Path = Path.replace(/\/$/, "");
 
-		if (UriFactoryAvailable) {
+		if (URIFactoryAvailable) {
 			LandFixLog.DebugOnce(
 				"ExtNs",
 
@@ -258,7 +258,7 @@ const NormalizeLocation = (
 			);
 		}
 
-		return { ExtensionPath: Path, ExtensionUri: MakeUri(Path) };
+		return { ExtensionPath: Path, ExtensionUri: MakeURI(Path) };
 	}
 
 	if (Raw && typeof Raw === "object") {
@@ -271,7 +271,7 @@ const NormalizeLocation = (
 				? NormalizeLocation(Obj["external"]).ExtensionPath
 				: "");
 
-		if (UriFactoryAvailable) {
+		if (URIFactoryAvailable) {
 			LandFixLog.DebugOnce(
 				"ExtNs",
 
@@ -289,7 +289,7 @@ const NormalizeLocation = (
 			);
 		}
 
-		return { ExtensionPath: Path, ExtensionUri: MakeUri(Path) };
+		return { ExtensionPath: Path, ExtensionUri: MakeURI(Path) };
 	}
 
 	LandFixLog.Warn(
@@ -298,7 +298,7 @@ const NormalizeLocation = (
 		`extensionLocation missing or unsupported type: ${typeof Raw}; using empty path`,
 	);
 
-	return { ExtensionPath: "", ExtensionUri: MakeUri("") };
+	return { ExtensionPath: "", ExtensionUri: MakeURI("") };
 };
 
 const ToExtensionObject = (_Context: HandlerContext, Id: string, Raw: any) => {

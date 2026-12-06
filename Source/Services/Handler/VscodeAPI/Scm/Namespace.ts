@@ -51,7 +51,7 @@ const ScmTrace = (Message: string): void => {
  * Best-effort string form of a URI-like value (string, UriComponents
  * POJO, or hydrated vscode.Uri). Returns undefined for non-URI shapes.
  */
-const UriLikeToString = (Value: unknown): string | undefined => {
+const URILikeToString = (Value: unknown): string | undefined => {
 	if (typeof Value === "string") return Value;
 
 	if (Value == null || typeof Value !== "object") return undefined;
@@ -103,12 +103,12 @@ const SanitizeResourceState = (Raw: unknown): unknown => {
 			? (C["arguments"] as unknown[])
 			: undefined;
 
-		const ProjectArg = (Arg: unknown): unknown => {
-			if (Arg == null) return Arg;
+		const ProjectArg = (Argument: unknown): unknown => {
+			if (Argument == null) return Argument;
 
-			if (typeof Arg !== "object") return Arg;
+			if (typeof Argument !== "object") return Argument;
 
-			const Holder = Arg as Record<string, unknown>;
+			const Holder = Argument as Record<string, unknown>;
 
 			const Projected: Record<string, unknown> = {};
 
@@ -169,7 +169,7 @@ const SanitizeResourceState = (Raw: unknown): unknown => {
 					: undefined) ??
 				Holder["uri"];
 
-			const RepositoryRootString = UriLikeToString(RepositoryRoot);
+			const RepositoryRootString = URILikeToString(RepositoryRoot);
 
 			if (RepositoryRootString !== undefined)
 				Projected["__celRepositoryRoot"] = RepositoryRootString;
@@ -238,17 +238,17 @@ const SanitizeResourceState = (Raw: unknown): unknown => {
 
 const CreateScmNamespace = (Context: HandlerContext) =>
 	WrapScmNamespace({
-		createSourceControl: (Id: string, Label: string, RootUri?: unknown) => {
+		createSourceControl: (Id: string, Label: string, RootURI?: unknown) => {
 			const Handle = NextProviderHandle();
 
-			const RootUriDescription =
-				RootUri == null
+			const RootURIDescription =
+				RootURI == null
 					? "null"
-					: typeof RootUri === "string"
+					: typeof RootURI === "string"
 						? `string("${RootUri}")`
-						: typeof RootUri === "object"
+						: typeof RootURI === "object"
 							? `object(scheme=${(RootUri as { scheme?: unknown })?.scheme ?? "<missing>"})`
-							: typeof RootUri;
+							: typeof RootURI;
 
 			ScmTrace(
 				`createSourceControl id="${Id}" label="${Label}" rootUri=${RootUriDescription} handle=${Handle}`,
@@ -262,22 +262,22 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 			// stock VS Code, and so JSON.stringify doesn't traverse any hidden
 			// back-references via the Repository → Model → openRepositories
 			// chain that vscode.git's Uri instances carry.
-			const RootUriShape =
-				RootUri && typeof RootUri === "object"
+			const RootURIShape =
+				RootURI && typeof RootURI === "object"
 					? {
 							scheme:
-								(RootUri as { scheme?: unknown })?.scheme ?? "",
+								(RootURI as { scheme?: unknown })?.scheme ?? "",
 							authority:
-								(RootUri as { authority?: unknown })
+								(RootURI as { authority?: unknown })
 									?.authority ?? "",
-							path: (RootUri as { path?: unknown })?.path ?? "",
+							path: (RootURI as { path?: unknown })?.path ?? "",
 							query:
-								(RootUri as { query?: unknown })?.query ?? "",
+								(RootURI as { query?: unknown })?.query ?? "",
 							fragment:
-								(RootUri as { fragment?: unknown })?.fragment ??
+								(RootURI as { fragment?: unknown })?.fragment ??
 								"",
 						}
-					: RootUri;
+					: RootURI;
 
 			// vscode.git fires `createResourceGroup(...)` and the
 			// `resourceStates` setter synchronously after `createSourceControl`
@@ -300,7 +300,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 					handle: Handle,
 					id: Id,
 					label: Label,
-					rootUri: RootUriShape,
+					rootUri: RootURIShape,
 					extensionId: "",
 				},
 			)
@@ -342,7 +342,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 			const ConcreteSourceControl = {
 				id: Id,
 				label: Label,
-				rootUri: RootUri,
+				rootUri: RootURI,
 				inputBox: WrapNamespaceWithHeuristics(
 					`scm.sourceControl[${Id}].inputBox`,
 

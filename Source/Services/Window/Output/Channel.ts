@@ -33,7 +33,7 @@ export const CreateOutputChannel = (
 	Name: string,
 ): Promise<VSCode.OutputChannel> =>
 	async function () {
-		const ChannelId = `output-${crypto.randomUUID()}`;
+		const ChannelID = `output-${crypto.randomUUID()}`;
 
 		await Logger.Info(
 			`[WindowService] Creating output channel: ${Name} (${ChannelId})`,
@@ -42,7 +42,7 @@ export const CreateOutputChannel = (
 		// Notify Mountain to create the output channel (Sky renders it)
 		try {
 			await MountainClient.sendNotification("output.create", {
-				id: ChannelId,
+				id: ChannelID,
 				name: Name,
 			});
 		} catch {
@@ -55,21 +55,21 @@ export const CreateOutputChannel = (
 
 			append(Value: string): void {
 				MountainClient.sendNotification("output.append", {
-					channel: ChannelId,
+					channel: ChannelID,
 					value: Value,
 				}).catch(() => {});
 			},
 
 			appendLine(Value: string): void {
 				MountainClient.sendNotification("output.appendLine", {
-					channel: ChannelId,
+					channel: ChannelID,
 					value: Value,
 				}).catch(() => {});
 			},
 
 			clear(): void {
 				MountainClient.sendNotification("output.clear", {
-					channel: ChannelId,
+					channel: ChannelID,
 				}).catch(() => {});
 			},
 
@@ -79,26 +79,26 @@ export const CreateOutputChannel = (
 				_PreserveFocus?: boolean,
 			): void {
 				MountainClient.sendNotification("output.show", {
-					channel: ChannelId,
+					channel: ChannelID,
 				}).catch(() => {});
 			},
 
 			hide(): void {
 				MountainClient.sendNotification("output.show", {
-					channel: ChannelId,
+					channel: ChannelID,
 					visible: false,
 				}).catch(() => {});
 			},
 
 			dispose(): void {
 				MountainClient.sendNotification("output.dispose", {
-					channel: ChannelId,
+					channel: ChannelID,
 				}).catch(() => {});
 			},
 
 			replace(_Value: string): void {
 				MountainClient.sendNotification("output.replace", {
-					channel: ChannelId,
+					channel: ChannelID,
 					value: _Value,
 				}).catch(() => {});
 			},

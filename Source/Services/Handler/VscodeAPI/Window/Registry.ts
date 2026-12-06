@@ -19,7 +19,7 @@ export const TreeDataProviders = new Map<string, any>();
  * on viewId (not the Cocoon-side counter) so both maps must be updated
  * together in register and dispose paths.
  */
-export const TreeDataProvidersByViewId = new Map<string, any>();
+export const TreeDataProvidersByViewID = new Map<string, any>();
 
 /** Webview-view providers keyed by handle. */
 export const WebviewViewProviders = new Map<string, any>();

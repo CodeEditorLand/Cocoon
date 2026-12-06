@@ -59,15 +59,15 @@ const EnsureVscodeAPIRegistered = async (
 
 			if (Base instanceof URI) return Base;
 
-			const WithUri = Base as { uri?: unknown };
+			const WithURI = Base as { uri?: unknown };
 
-			if (typeof WithUri.uri !== "undefined") {
-				if (WithUri.uri instanceof URI) return Base;
+			if (typeof WithURI.uri !== "undefined") {
+				if (WithURI.uri instanceof URI) return Base;
 
 				const ReviveInput =
-					typeof WithUri.uri === "string"
-						? URI.parse(WithUri.uri)
-						: URI.revive(WithUri.uri as any);
+					typeof WithURI.uri === "string"
+						? URI.parse(WithURI.uri)
+						: URI.revive(WithURI.uri as any);
 
 				return { ...(Base as object), uri: ReviveInput };
 			}

@@ -22,7 +22,7 @@ import {
 
 import { IPCService } from "./IPC.js";
 import { ToAPI as RangeToAPI } from "./TypeConverter/Main/Range.js";
-import { ToAPI as UriToAPI } from "./TypeConverter/Main/URI.js";
+import { ToAPI as URIToAPI } from "./TypeConverter/Main/URI.js";
 import { CreateEventStream } from "./Utility/EventStream.js";
 
 /**
@@ -84,11 +84,11 @@ export class DocumentService extends Effect.Service<DocumentService>()(
 			// --- RPC Handlers ---
 			const AcceptModelAdded = (Data: any) =>
 				Effect.gen(function* () {
-					const RevivedUri = UriToAPI(Data.uri);
+					const RevivedURI = URIToAPI(Data.uri);
 					const DocumentData = new ExtHostDocumentData(
 						MainThreadDocumentsProxy,
 
-						RevivedUri,
+						RevivedURI,
 
 						Data.lines,
 
@@ -114,15 +114,15 @@ export class DocumentService extends Effect.Service<DocumentService>()(
 
 			const AcceptModelRemoved = (UriDTO: any) =>
 				Effect.gen(function* () {
-					const UriString = UriToAPI(UriDTO).toString();
+					const URIString = URIToAPI(UriDTO).toString();
 					const DocumentData = (yield* Ref.get(DocumentMapRef)).get(
-						UriString,
+						URIString,
 					);
 					if (DocumentData) {
 						yield* Ref.update(
 							DocumentMapRef,
 
-							(Map) => (Map.delete(UriString), Map),
+							(Map) => (Map.delete(URIString), Map),
 						);
 						yield* FireClose(DocumentData.document);
 					}
@@ -130,9 +130,9 @@ export class DocumentService extends Effect.Service<DocumentService>()(
 
 			const AcceptModelChanged = (UriDTO: any, ChangeEventDTO: any) =>
 				Effect.gen(function* () {
-					const UriString = UriToAPI(UriDTO).toString();
+					const URIString = URIToAPI(UriDTO).toString();
 					const DocumentData = (yield* Ref.get(DocumentMapRef)).get(
-						UriString,
+						URIString,
 					);
 					if (DocumentData) {
 						const ModelChangedEvent: IModelChangedEvent = {
@@ -160,7 +160,7 @@ export class DocumentService extends Effect.Service<DocumentService>()(
 
 			const ProvideTextDocumentContent = (UriComponents: any) =>
 				Effect.gen(function* () {
-					const Uri = UriToAPI(UriComponents);
+					const Uri = URIToAPI(UriComponents);
 					const Scheme = Uri.scheme;
 					const Providers = yield* Ref.get(ContentProvidersRef);
 					const Provider = Option.fromNullable(Providers.get(Scheme));

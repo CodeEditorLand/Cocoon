@@ -75,12 +75,12 @@ export const BuildRegisterTextDocumentContentProvider = (
 			if (Provider && typeof Provider.onDidChange === "function") {
 				try {
 					Provider.onDidChange((Uri: unknown) => {
-						const UriStr =
+						const URIStr =
 							typeof Uri === "string"
 								? Uri
 								: ((Uri as any)?.toString?.() ?? "");
 
-						if (!UriStr) return;
+						if (!URIStr) return;
 
 						const CancellationToken = {
 							isCancellationRequested: false,
@@ -99,7 +99,7 @@ export const BuildRegisterTextDocumentContentProvider = (
 							.then((Content: unknown) => {
 								if (typeof Content === "string") {
 									Context.DocumentContentCache?.set(
-										UriStr,
+										URIStr,
 
 										Content,
 									);
@@ -112,13 +112,13 @@ export const BuildRegisterTextDocumentContentProvider = (
 										{
 											document: {
 												uri: {
-													toString: () => UriStr,
+													toString: () => URIStr,
 													scheme: Scheme,
-													path: UriStr.slice(
+													path: URIStr.slice(
 														Scheme.length + 1,
 													),
 												},
-												fileName: UriStr,
+												fileName: URIStr,
 												languageId: "plaintext",
 												version: Date.now(),
 												isDirty: false,

@@ -50,11 +50,11 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 	};
 
 	Context.Emitter.on("debug.didStartSession", (Session: any) => {
-		const SessionId = Session?.id ?? Session?.sessionId;
+		const SessionID = Session?.id ?? Session?.sessionId;
 
 		const DebugType = Session?.type ?? Session?.configuration?.type;
 
-		if (!SessionId || !DebugType) return;
+		if (!SessionID || !DebugType) return;
 
 		const Factory = ResolveFactory(String(DebugType));
 
@@ -68,14 +68,14 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 			);
 
 			const Resolve = (Value: any) => {
-				const Impl = Value?.implementation ?? Value;
+				const Implementation = Value?.implementation ?? Value;
 
-				if (!Impl || typeof Impl.handleMessage !== "function") return;
+				if (!Implementation || typeof Implementation.handleMessage !== "function") return;
 
 				try {
-					Impl.onDidSendMessage?.((Message: unknown) => {
+					Implementation.onDidSendMessage?.((Message: unknown) => {
 						Context.SendToMountain("debug.dap-response", {
-							sessionId: SessionId,
+							sessionId: SessionID,
 							message: Message,
 						}).catch(() => {});
 					});
@@ -83,7 +83,7 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 					/* adapter has no event subscription support */
 				}
 
-				Anchor.__dapAdapters!.set(String(SessionId), Impl);
+				Anchor.__dapAdapters!.set(String(SessionID), Implementation);
 			};
 
 			if (Descriptor && typeof (Descriptor as any).then === "function") {
@@ -98,11 +98,11 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 	});
 
 	Context.Emitter.on("debug.didTerminateSession", (Session: any) => {
-		const SessionId = Session?.id ?? Session?.sessionId;
+		const SessionID = Session?.id ?? Session?.sessionId;
 
-		if (!SessionId) return;
+		if (!SessionID) return;
 
-		const Adapter = Anchor.__dapAdapters!.get(String(SessionId));
+		const Adapter = Anchor.__dapAdapters!.get(String(SessionID));
 
 		try {
 			Adapter?.dispose?.();
@@ -110,7 +110,7 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 			/* ignore */
 		}
 
-		Anchor.__dapAdapters!.delete(String(SessionId));
+		Anchor.__dapAdapters!.delete(String(SessionID));
 	});
 };
 
@@ -229,13 +229,13 @@ const CreateDebugNamespace = (Context: HandlerContext) => {
 			try {
 				// Mountain's CreateEffectForRequest now routes `Debug.Stop`
 				// directly to `DebugService::StopDebugging(SessionId)`.
-				const SessionId =
+				const SessionID =
 					typeof Session === "string"
 						? Session
 						: ((Session as { id?: unknown })?.id ?? "");
 
 				await Context.MountainClient?.sendRequest("Debug.Stop", [
-					SessionId,
+					SessionID,
 				]);
 			} catch {}
 		},

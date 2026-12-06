@@ -15,7 +15,7 @@
 
 import GlobToRegex from "../../../../../../Utility/Glob/To/Regex.js";
 import type { HandlerContext } from "../../../../Handler/Context.js";
-import { GlobParsePattern, Uri as StockUri } from "../../../Stock/Lift.js";
+import { GlobParsePattern, Uri as StockURI } from "../../../Stock/Lift.js";
 import {
 	DefaultExcludeSegments,
 	ExtractGlobPattern,
@@ -209,7 +209,7 @@ export const FindFilesLocal = async (
 			// behaviour as stock VS Code. A POJO `{scheme,path,fsPath}`
 			// serialises to `"[object Object]"`, which Mountain rejects
 			// as a sandbox denial.
-			Results.push(StockUri.file(Full));
+			Results.push(StockURI.file(Full));
 		}
 
 		// Bounded parallel descent: 4 concurrent readdir()s per level keeps

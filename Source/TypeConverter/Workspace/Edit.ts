@@ -16,7 +16,7 @@ import {
 	FromAPI as TextEditFromAPI,
 	ToAPI as TextEditToAPI,
 } from "../Main/Text/Edit.js";
-import { FromAPI as UriFromAPI, ToAPI as UriToAPI } from "../Main/URI.js";
+import { FromAPI as URIFromAPI, ToAPI as URIToAPI } from "../Main/URI.js";
 
 // --- DTO Interfaces for IPC ---
 // These define the plain, serializable objects for IPC, decoupling from complex VS Code internal types.
@@ -65,9 +65,9 @@ export const FromAPI = (
 	const Result: IWorkspaceEditDTO = { edits: [] };
 
 	for (const [URI, URIEditArray] of Edit.entries()) {
-		const Resource = UriFromAPI(URI);
+		const Resource = URIFromAPI(URI);
 
-		const VersionId = VersionProvider?.GetTextDocumentVersion(URI);
+		const VersionID = VersionProvider?.GetTextDocumentVersion(URI);
 
 		for (const SingleEdit of URIEditArray) {
 			if (SingleEdit instanceof VSCodeTextEdit) {
@@ -80,8 +80,8 @@ export const FromAPI = (
 					edit: TextEditFromAPI(SingleEdit),
 				};
 
-				if (VersionId !== undefined) {
-					textEditDto.versionId = VersionId;
+				if (VersionID !== undefined) {
+					textEditDto.versionId = VersionID;
 				}
 
 				Result.edits.push(textEditDto);
@@ -105,7 +105,7 @@ export const ToAPI = (DTO: IWorkspaceEditDTO): VSCode.WorkspaceEdit => {
 
 	for (const Edit of DTO.edits) {
 		if (Edit._type === "text") {
-			const URI = UriToAPI(Edit.resource);
+			const URI = URIToAPI(Edit.resource);
 
 			const TextEditArray = [TextEditToAPI(Edit.edit)];
 
@@ -113,16 +113,16 @@ export const ToAPI = (DTO: IWorkspaceEditDTO): VSCode.WorkspaceEdit => {
 		} else if (Edit._type === "file") {
 			if (Edit.oldResource && Edit.newResource) {
 				Result.renameFile(
-					UriToAPI(Edit.oldResource),
+					URIToAPI(Edit.oldResource),
 
-					UriToAPI(Edit.newResource),
+					URIToAPI(Edit.newResource),
 
 					Edit.options,
 				);
 			} else if (Edit.newResource) {
-				Result.createFile(UriToAPI(Edit.newResource), Edit.options);
+				Result.createFile(URIToAPI(Edit.newResource), Edit.options);
 			} else if (Edit.oldResource) {
-				Result.deleteFile(UriToAPI(Edit.oldResource), Edit.options);
+				Result.deleteFile(URIToAPI(Edit.oldResource), Edit.options);
 			}
 		}
 	}

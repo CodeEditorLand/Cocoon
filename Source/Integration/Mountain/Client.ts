@@ -124,12 +124,12 @@ export class MountainClient {
 		// `Services/MountainClientService.ts::sendNotification`. The quiet
 		// default drops the per-call send/success pair; failures stay
 		// logged unconditionally below.
-		const TraceGrpcVerbose =
+		const TracegRPCVerbose =
 			typeof process !== "undefined" &&
 			typeof process.env["Trace"] === "string" &&
 			process.env["Trace"].includes("grpc-verbose");
 
-		if (TraceGrpcVerbose) {
+		if (TracegRPCVerbose) {
 			CocoonDevLog(
 				"mountain-client",
 
@@ -140,7 +140,7 @@ export class MountainClient {
 		try {
 			await this.clientService.sendNotification(method, data || {});
 
-			if (TraceGrpcVerbose) {
+			if (TracegRPCVerbose) {
 				CocoonDevLog(
 					"mountain-client",
 

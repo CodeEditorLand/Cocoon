@@ -110,20 +110,20 @@ const CreateTasksNamespace = (Context: HandlerContext) => {
 				const Resolved = Response as
 					{ id?: string; task?: unknown } | undefined;
 
-				const TaskId = String(Resolved?.id ?? "");
+				const TaskID = String(Resolved?.id ?? "");
 
 				const Execution = {
 					task: Resolved?.task ?? Task,
 					terminate: () => {
 						Context.SendToMountain("terminate_task", {
-							id: TaskId,
+							id: TaskID,
 						}).catch(() => {});
 
-						Executions.delete(TaskId);
+						Executions.delete(TaskID);
 					},
 				};
 
-				if (TaskId) Executions.set(TaskId, Execution);
+				if (TaskID) Executions.set(TaskID, Execution);
 
 				return Execution;
 			} catch {

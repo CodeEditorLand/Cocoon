@@ -371,7 +371,7 @@ const CreateTestsNamespace = (Context: HandlerContext) => {
 
 					SupportsContinuousRun?: boolean,
 				) => {
-					const ProfileId = ++ProfileSeq;
+					const ProfileID = ++ProfileSeq;
 
 					const Profile = {
 						label: ProfileLabel,
@@ -389,11 +389,11 @@ const CreateTestsNamespace = (Context: HandlerContext) => {
 						configureHandler: undefined,
 
 						dispose: () => {
-							Profiles.delete(ProfileId);
+							Profiles.delete(ProfileID);
 						},
 					};
 
-					Profiles.set(ProfileId, Profile);
+					Profiles.set(ProfileID, Profile);
 
 					return Profile;
 				},

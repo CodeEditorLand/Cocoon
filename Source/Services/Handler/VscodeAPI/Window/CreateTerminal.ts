@@ -43,12 +43,12 @@ export default (
 		options: Options ?? {},
 	}).catch(() => {});
 
-	let ProcessIdPromise: Promise<number | undefined> | undefined;
+	let ProcessIDPromise: Promise<number | undefined> | undefined;
 
-	const ResolveProcessId = (): Promise<number | undefined> => {
-		if (ProcessIdPromise !== undefined) return ProcessIdPromise;
+	const ResolveProcessID = (): Promise<number | undefined> => {
+		if (ProcessIDPromise !== undefined) return ProcessIDPromise;
 
-		ProcessIdPromise = (async () => {
+		ProcessIDPromise = (async () => {
 			try {
 				const Response = await Context.MountainClient?.sendRequest(
 					"Terminal.GetProcessId",
@@ -71,7 +71,7 @@ export default (
 			}
 		})();
 
-		return ProcessIdPromise;
+		return ProcessIDPromise;
 	};
 
 	// Track terminal state. VS Code 1.81+: `Terminal.state` is
@@ -112,7 +112,7 @@ export default (
 		name: Name,
 
 		get processId() {
-			return ResolveProcessId();
+			return ResolveProcessID();
 		},
 
 		get state() {

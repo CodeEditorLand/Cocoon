@@ -468,14 +468,14 @@ const InstallVscodeModuleHooks = async (): Promise<void> => {
 					return NextResolve(Specifier, Context);
 				}
 
-				export async function load(Url, Context, NextLoad) {
+				export async function load(URLString, Context, NextLoad) {
 
-					if (Url === BRIDGE_URL) {
+					if (URLString === BRIDGE_URL) {
 
 						return { format: 'module', source: BRIDGE_SOURCE, shortCircuit: true };
 					}
 
-					return NextLoad(Url, Context);
+					return NextLoad(URLString, Context);
 				}
 
 			`;

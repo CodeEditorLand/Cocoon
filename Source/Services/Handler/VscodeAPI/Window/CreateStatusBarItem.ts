@@ -33,7 +33,7 @@ const PairedStatusBarForeground: Record<string, string> = {
 	"statusBarItem.warningBackground": "statusBarItem.warningForeground",
 };
 
-const ThemeColorId = (Value: unknown): string | undefined => {
+const ThemeColorID = (Value: unknown): string | undefined => {
 	const Id = (Value as { id?: unknown } | null)?.id;
 
 	return typeof Id === "string" ? Id : undefined;
@@ -42,7 +42,7 @@ const ThemeColorId = (Value: unknown): string | undefined => {
 const SerializeColor = (Value: unknown): unknown => {
 	if (typeof Value === "string") return Value;
 
-	const Id = ThemeColorId(Value);
+	const Id = ThemeColorID(Value);
 
 	return Id === undefined ? undefined : { id: Id };
 };
@@ -90,7 +90,7 @@ export default (
 
 	Handle: string | number,
 
-	AlignmentOrId?: unknown,
+	AlignmentOrID?: unknown,
 
 	PriorityOrAlignment?: unknown,
 
@@ -102,7 +102,7 @@ export default (
 		Alignment,
 
 		Priority: ResolvedPriority,
-	} = ResolveOverload(AlignmentOrId, PriorityOrAlignment, Priority);
+	} = ResolveOverload(AlignmentOrID, PriorityOrAlignment, Priority);
 
 	let CurrentText = "";
 
@@ -146,7 +146,7 @@ export default (
 						}
 					: undefined;
 
-		const BackgroundId = ThemeColorId(CurrentBackgroundColor);
+		const BackgroundID = ThemeColorID(CurrentBackgroundColor);
 
 		Context.SendToMountain("statusBar.update", {
 			handle: Handle,
@@ -157,11 +157,11 @@ export default (
 			tooltip: CurrentTooltip,
 			command: NormalisedCommand,
 			backgroundColor:
-				BackgroundId === undefined ? undefined : { id: BackgroundId },
+				BackgroundID === undefined ? undefined : { id: BackgroundID },
 			color:
-				BackgroundId === undefined
+				BackgroundID === undefined
 					? SerializeColor(CurrentColor)
-					: { id: PairedStatusBarForeground[BackgroundId] },
+					: { id: PairedStatusBarForeground[BackgroundID] },
 			visible: true,
 			name: CurrentName,
 			accessibilityInformation: CurrentAccessibility,
@@ -227,7 +227,7 @@ export default (
 		set backgroundColor(Value: unknown) {
 			if (Disposed) return;
 
-			const Id = ThemeColorId(Value);
+			const Id = ThemeColorID(Value);
 
 			CurrentBackgroundColor =
 				Id !== undefined && Id in PairedStatusBarForeground

@@ -73,7 +73,7 @@ type WorkspaceDeltaPayload = {
  * fan out to extension callbacks. One handler is enough - Node dedupes via
  * reference and we only register once per process.
  */
-type UriObject = {
+type URIObject = {
 	scheme: string;
 
 	authority: string;
@@ -96,7 +96,7 @@ type UriObject = {
 // vscode.git). The import is cached in a module-level promise; while it is
 // pending or after it fails, `HydrateUri` falls back to `MakeUriStub` and a
 // one-time CocoonDevLog warn records the degradation.
-let LazyURI: { parse: (Raw: string) => UriObject } | undefined;
+let LazyURI: { parse: (Raw: string) => URIObject } | undefined;
 
 let LazyURIImport: Promise<void> | undefined;
 
@@ -121,7 +121,7 @@ const EnsureLazyURI = (): void => {
 		import("@codeeditorland/output/Target/Microsoft/VSCode/vs/base/common/uri.js")
 			.then((Module) => {
 				const Candidate = (
-					Module as { URI?: { parse: (Raw: string) => UriObject } }
+					Module as { URI?: { parse: (Raw: string) => URIObject } }
 				).URI;
 
 				if (Candidate && typeof Candidate.parse === "function") {
@@ -142,12 +142,12 @@ const EnsureLazyURI = (): void => {
 };
 
 // Warm the cache at module load (non-blocking) so the pending-import window
-// where HydrateUri must hand out stubs is as short as possible.
+// where HydrateURI must hand out stubs is as short as possible.
 EnsureLazyURI();
 
 // Minimal stub for when LazyURI.parse is unavailable (import failed or not
 // yet resolved). Enough shape for extensions to call fsPath / toString().
-const MakeUriStub = (Raw: string): UriObject => {
+const MakeURIStub = (Raw: string): URIObject => {
 	const Path = Raw.replace(/^file:\/\//, "");
 	return {
 		scheme: Raw.startsWith("file://") ? "file" : "unknown",
@@ -160,7 +160,7 @@ const MakeUriStub = (Raw: string): UriObject => {
 	};
 };
 
-const HydrateUri = (Raw: string | UriObject | undefined): UriObject | null => {
+const HydrateURI = (Raw: string | URIObject | undefined): URIObject | null => {
 	EnsureLazyURI();
 
 	if (!Raw) return null;
@@ -170,7 +170,7 @@ const HydrateUri = (Raw: string | UriObject | undefined): UriObject | null => {
 			// folder is not silently dropped from the workspace list.
 			WarnLazyURIUnavailable("import pending or failed at parse time");
 
-			return MakeUriStub(Raw);
+			return MakeURIStub(Raw);
 		}
 
 		try {
@@ -178,7 +178,7 @@ const HydrateUri = (Raw: string | UriObject | undefined): UriObject | null => {
 		} catch {
 			// Parse error - fall back to a stub so the folder is not
 			// silently dropped from the workspace list.
-			return MakeUriStub(Raw);
+			return MakeURIStub(Raw);
 		}
 	}
 	// Already a URI-shaped object - check for the critical getters extensions
@@ -186,7 +186,7 @@ const HydrateUri = (Raw: string | UriObject | undefined): UriObject | null => {
 	// reparse via `toString()`.
 	if (
 		typeof Raw.toString === "function" &&
-		typeof (Raw as UriObject).fsPath === "string"
+		typeof (Raw as URIObject).fsPath === "string"
 	)
 		return Raw;
 	try {
@@ -202,7 +202,7 @@ const HydrateUri = (Raw: string | UriObject | undefined): UriObject | null => {
 		if (!LazyURI) {
 			WarnLazyURIUnavailable("import pending or failed at parse time");
 
-			return MakeUriStub(RawStr);
+			return MakeURIStub(RawStr);
 		}
 
 		return LazyURI.parse(RawStr);
@@ -214,7 +214,7 @@ const HydrateUri = (Raw: string | UriObject | undefined): UriObject | null => {
 					? `${(Raw as any).scheme}://${(Raw as any).authority ?? ""}${(Raw as any).path}`
 					: null;
 
-		return FallbackStr ? MakeUriStub(FallbackStr) : null;
+		return FallbackStr ? MakeURIStub(FallbackStr) : null;
 	}
 };
 
@@ -366,8 +366,8 @@ const ApplyWorkspaceDelta = (
 		),
 	);
 
-	const Init = (Context.ExtensionHostInitData ??= {});
-	const Workspace = (Init.workspace ??= Init.workspaceData ?? {});
+	const InitialData = (Context.ExtensionHostInitData ??= {});
+	const Workspace = (InitialData.workspace ??= InitialData.workspaceData ?? {});
 	const Existing: WorkspaceFolderWire[] = Array.isArray(Workspace.folders)
 		? (Workspace.folders as WorkspaceFolderWire[])
 		: [];
@@ -394,7 +394,7 @@ const ApplyWorkspaceDelta = (
 	Workspace.folders = Kept;
 	// Workspace.workspaceData mirror for consumers that read the alternate
 	// shape - keep them in sync so no extension reads stale state.
-	Init.workspaceData = Workspace;
+	InitialData.workspaceData = Workspace;
 	// Null the hydrated-folder memo the WorkspaceNamespace getter caches on
 	// Context so the next `workspace.workspaceFolders` read re-hydrates from
 	// the mutated list.
@@ -488,9 +488,9 @@ const BuildTextDocumentShim = (
 		: [];
 	const Found = ExistingDocs.find((D: any) => {
 		try {
-			const DocUri = D?.uri?.toString?.() ?? "";
+			const DocURI = D?.uri?.toString?.() ?? "";
 
-			return DocUri === Uri || D?.fileName === Uri;
+			return DocURI === Uri || D?.fileName === Uri;
 		} catch {
 			return false;
 		}
@@ -562,23 +562,23 @@ const BuildTextDocumentShim = (
 			};
 		},
 		save: async () => false,
-		getWordRangeAtPosition: (Pos: any, Pat?: RegExp) => {
-			const L = Lines[Pos?.line ?? 0] ?? "";
+		getWordRangeAtPosition: (Position: any, Pat?: RegExp) => {
+			const L = Lines[Position?.line ?? 0] ?? "";
 
 			const R = Pat ?? /\w+/g;
 
 			R.lastIndex = 0;
 
-			const C = Pos?.character ?? 0;
+			const C = Position?.character ?? 0;
 
 			let M: RegExpExecArray | null;
 
 			while ((M = R.exec(L)) !== null) {
 				if (M.index <= C && M.index + M[0].length >= C)
 					return {
-						start: { line: Pos?.line ?? 0, character: M.index },
+						start: { line: Position?.line ?? 0, character: M.index },
 						end: {
-							line: Pos?.line ?? 0,
+							line: Position?.line ?? 0,
 							character: M.index + M[0].length,
 						},
 					};
@@ -932,7 +932,7 @@ const HandleSpecificNotification = (
 			// compare document.version don't see stale values.
 			// Payload shape: [uriComponents, { versionId, changes, isDirty }]
 			if (Context) {
-				const UriPart = Array.isArray(Parameters)
+				const URIPart = Array.isArray(Parameters)
 					? Parameters[0]
 					: Parameters;
 
@@ -940,25 +940,25 @@ const HandleSpecificNotification = (
 					? Parameters[1]
 					: Parameters;
 
-				const ChangeUri =
-					UriPart?.external ??
-					UriPart?.uri ??
-					UriPart?.Uri ??
-					UriPart?.fileName;
+				const ChangeURI =
+					URIPart?.external ??
+					URIPart?.uri ??
+					URIPart?.Uri ??
+					URIPart?.fileName;
 
 				const NewVersion =
 					EventPart?.versionId ??
 					EventPart?.VersionId ??
 					EventPart?.version ??
-					UriPart?.version;
+					URIPart?.version;
 
-				if (ChangeUri) {
+				if (ChangeURI) {
 					const TextDocs = (Context as any).__textDocuments ?? [];
 
 					const Doc = TextDocs.find(
 						(D: any) =>
-							D?.uri?.toString?.() === ChangeUri ||
-							D?.fileName === ChangeUri,
+							D?.uri?.toString?.() === ChangeURI ||
+							D?.fileName === ChangeURI,
 					);
 
 					if (Doc) {
@@ -998,7 +998,7 @@ const HandleSpecificNotification = (
 
 					if (!Uri) continue;
 
-					const LangId =
+					const LangID =
 						Model?.LanguageIdentifier ??
 						Model?.languageId ??
 						"plaintext";
@@ -1009,7 +1009,7 @@ const HandleSpecificNotification = (
 					);
 
 					if (!Existing) {
-						const DocUri = {
+						const DocURI = {
 							toString: () => Uri,
 							fsPath: Uri.replace(/^file:\/\//, ""),
 							scheme: Uri.includes(":")
@@ -1020,9 +1020,9 @@ const HandleSpecificNotification = (
 							external: Uri,
 						};
 						TextDocs.push({
-							uri: DocUri,
+							uri: DocURI,
 							fileName: Uri.replace(/^file:\/\//, ""),
-							languageId: LangId,
+							languageId: LangID,
 
 							version: Model?.VersionId ?? Model?.version ?? 1,
 
@@ -1110,7 +1110,7 @@ const HandleSpecificNotification = (
 							save: async () => false,
 
 							getWordRangeAtPosition: (
-								Pos: any,
+								Position: any,
 
 								Pat?: RegExp,
 							) => {
@@ -1119,13 +1119,13 @@ const HandleSpecificNotification = (
 
 								const Lines = Text.split(/\r?\n/);
 
-								const L = Lines[Pos?.line ?? 0] ?? "";
+								const L = Lines[Position?.line ?? 0] ?? "";
 
 								const R = Pat ?? /\w+/g;
 
 								R.lastIndex = 0;
 
-								const C = Pos?.character ?? 0;
+								const C = Position?.character ?? 0;
 
 								let M: RegExpExecArray | null;
 
@@ -1136,11 +1136,11 @@ const HandleSpecificNotification = (
 									)
 										return {
 											start: {
-												line: Pos?.line ?? 0,
+												line: Position?.line ?? 0,
 												character: M.index,
 											},
 											end: {
-												line: Pos?.line ?? 0,
+												line: Position?.line ?? 0,
 												character:
 													M.index + M[0].length,
 											},
@@ -1331,18 +1331,18 @@ const HandleSpecificNotification = (
 					? Parameters[0]
 					: Parameters;
 
-				const SaveUri =
+				const SaveURI =
 					SavePayload?.uri ??
 					SavePayload?.Uri ??
 					SavePayload?.external;
 
-				if (SaveUri) {
+				if (SaveURI) {
 					const TextDocs = (Context as any).__textDocuments ?? [];
 
 					const SaveDoc = TextDocs.find(
 						(D: any) =>
-							D?.uri?.toString?.() === SaveUri ||
-							D?.fileName === SaveUri,
+							D?.uri?.toString?.() === SaveURI ||
+							D?.fileName === SaveURI,
 					);
 					if (SaveDoc) {
 						SaveDoc.isDirty = false;
@@ -1450,11 +1450,11 @@ const HandleSpecificNotification = (
 
 				Index: number,
 			): {
-				uri: UriObject;
+				uri: URIObject;
 				name: string;
 				index: number;
 			} | null => {
-				const Uri = HydrateUri(Wire.uri);
+				const Uri = HydrateURI(Wire.uri);
 				if (!Uri) return null;
 				return {
 					uri: Uri,
@@ -1536,7 +1536,7 @@ const HandleSpecificNotification = (
 			const Payload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const UriRaw: string | undefined =
+			const URIRaw: string | undefined =
 				typeof Payload === "string"
 					? Payload
 					: (Payload?.uri ??
@@ -1648,27 +1648,27 @@ const HandleSpecificNotification = (
 
 				return Map[Ext] ?? "plaintext";
 			};
-			const LanguageId: string =
-				Payload?.languageId ?? Payload?.language ?? DeriveLang(UriRaw);
-			const HydratedUri = UriRaw ? HydrateUri(UriRaw) : null;
+			const LanguageID: string =
+				Payload?.languageId ?? Payload?.language ?? DeriveLang(URIRaw);
+			const HydratedURI = URIRaw ? HydrateURI(URIRaw) : null;
 			// Update `vscode.window.activeTextEditor`. Extensions read this
 			// synchronously; mutating the shim's `__activeTextEditor` makes
 			// it observable without a restart. The stub now includes a real
 			// `setDecorations`, `edit`, and `selection` so language extensions
 			// (Error Lens, GitLens, formatters) can call them immediately.
-			const DocCached = UriRaw
-				? Context?.DocumentContentCache?.get(UriRaw)
+			const DocCached = URIRaw
+				? Context?.DocumentContentCache?.get(URIRaw)
 				: undefined;
 			const DocText = DocCached ?? "";
 			const DocLines = DocText.split(/\r?\n/);
 			const MakeDoc = (RealText: string) => {
 				const Lines = RealText.split(/\r?\n/);
 				return {
-					uri: HydratedUri,
+					uri: HydratedURI,
 
-					fileName: HydratedUri?.fsPath ?? UriRaw ?? "",
+					fileName: HydratedURI?.fsPath ?? URIRaw ?? "",
 
-					languageId: LanguageId,
+					languageId: LanguageID,
 
 					version: Payload?.version ?? 1,
 
@@ -1731,14 +1731,14 @@ const HandleSpecificNotification = (
 
 					save: async () => false,
 
-					getWordRangeAtPosition: (Pos: any, Pat?: RegExp) => {
-						const L = Lines[Pos?.line ?? 0] ?? "";
+					getWordRangeAtPosition: (Position: any, Pat?: RegExp) => {
+						const L = Lines[Position?.line ?? 0] ?? "";
 
 						const R = Pat ?? /\w+/g;
 
 						R.lastIndex = 0;
 
-						const C = Pos?.character ?? 0;
+						const C = Position?.character ?? 0;
 
 						let M: RegExpExecArray | null;
 
@@ -1746,11 +1746,11 @@ const HandleSpecificNotification = (
 							if (M.index <= C && M.index + M[0].length >= C)
 								return {
 									start: {
-										line: Pos.line,
+										line: Position.line,
 										character: M.index,
 									},
 									end: {
-										line: Pos.line,
+										line: Position.line,
 										character: M.index + M[0].length,
 									},
 								};
@@ -1804,7 +1804,7 @@ const HandleSpecificNotification = (
 				isReversed: false,
 				isSingleLine: true,
 			};
-			const TextEditorStub = HydratedUri
+			const TextEditorStub = HydratedURI
 				? {
 						document: MakeDoc(DocText),
 						get selection() {
@@ -1842,7 +1842,7 @@ const HandleSpecificNotification = (
 
 								{
 									decorationTypeKey: Key,
-									uri: UriRaw,
+									uri: URIRaw,
 									rangesOrOptions: RangesOrOptions,
 								},
 							).catch(() => {});
@@ -1887,7 +1887,7 @@ const HandleSpecificNotification = (
 							return Context.SendToMountain(
 								"window.applyTextEdits",
 
-								{ uri: UriRaw, edits: Collected },
+								{ uri: URIRaw, edits: Collected },
 							)
 								.then(() => true)
 								.catch(() => false);
@@ -1909,7 +1909,7 @@ const HandleSpecificNotification = (
 								"window.applyTextEdits",
 
 								{
-									uri: UriRaw,
+									uri: URIRaw,
 									edits: [{ range: Range, text: Text }],
 								},
 							).catch(() => {});
@@ -1922,7 +1922,7 @@ const HandleSpecificNotification = (
 								"window.revealRange",
 
 								{
-									uri: UriRaw,
+									uri: URIRaw,
 									range: Range,
 									revealType: RevealType ?? 0,
 								},
@@ -1935,7 +1935,7 @@ const HandleSpecificNotification = (
 
 								[
 									{
-										uri: UriRaw,
+										uri: URIRaw,
 										viewColumn: ViewColumn ?? 1,
 									},
 
@@ -1958,17 +1958,17 @@ const HandleSpecificNotification = (
 				)
 					? (Context as any).__visibleTextEditors
 					: [];
-				const UriKey =
+				const URIKey =
 					TextEditorStub?.document?.uri?.toString?.() ?? "";
-				const Idx = UriKey
+				const Index = URIKey
 					? Visible.findIndex(
 							(E: unknown) =>
 								(E as any)?.document?.uri?.toString?.() ===
-								UriKey,
+								URIKey,
 						)
 					: -1;
-				if (Idx >= 0) {
-					Visible[Idx] = TextEditorStub;
+				if (Index >= 0) {
+					Visible[Index] = TextEditorStub;
 				} else if (TextEditorStub) {
 					Visible.push(TextEditorStub);
 				}
@@ -1979,11 +1979,11 @@ const HandleSpecificNotification = (
 				try {
 					const Bridge = (globalThis as any)
 						.__COCOON_WORKSPACE_BRIDGE__;
-					if (Bridge && TextEditorStub && UriKey) {
-						Bridge.RegisterTextEditor?.(UriKey, TextEditorStub);
+					if (Bridge && TextEditorStub && URIKey) {
+						Bridge.RegisterTextEditor?.(URIKey, TextEditorStub);
 
 						Bridge.AcceptEditorState?.(
-							UriKey,
+							URIKey,
 
 							Visible.map(
 								(E: unknown) =>
@@ -2100,12 +2100,12 @@ const HandleSpecificNotification = (
 			const Payload = Array.isArray(Parameters)
 				? Parameters
 				: [Parameters];
-			const TerminalId = Payload[0];
+			const TerminalID = Payload[0];
 			const Data = Payload[1];
-			if (TerminalId !== undefined) {
+			if (TerminalID !== undefined) {
 				Emitter.emit(`terminal:data:${TerminalId}`, Data);
 			}
-			Emitter.emit("terminalData", { id: TerminalId, data: Data });
+			Emitter.emit("terminalData", { id: TerminalID, data: Data });
 			break;
 		}
 		case "$acceptTerminalProcessExit": {
@@ -2115,11 +2115,11 @@ const HandleSpecificNotification = (
 			const Payload = Array.isArray(Parameters)
 				? Parameters
 				: [Parameters];
-			const TerminalId = Payload[0];
-			if (TerminalId !== undefined) {
+			const TerminalID = Payload[0];
+			if (TerminalID !== undefined) {
 				Emitter.emit(`terminal:exit:${TerminalId}`);
 			}
-			Emitter.emit("terminalExit", { id: TerminalId });
+			Emitter.emit("terminalExit", { id: TerminalID });
 			break;
 		}
 
@@ -2130,23 +2130,23 @@ const HandleSpecificNotification = (
 			const OpenPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const OpenId = OpenPayload?.id ?? OpenPayload;
+			const OpenID = OpenPayload?.id ?? OpenPayload;
 			const OpenName = OpenPayload?.name ?? `Terminal ${OpenId}`;
-			if (Context && OpenId !== undefined) {
+			if (Context && OpenID !== undefined) {
 				if (!Array.isArray((Context as any).__terminals)) {
 					(Context as any).__terminals = [];
 				}
 
 				const Already = ((Context as any).__terminals as any[]).some(
-					(T: any) => T?.handle === OpenId || T?.id === OpenId,
+					(T: any) => T?.handle === OpenID || T?.id === OpenID,
 				);
 				if (!Already) {
 					// Push a minimal terminal stub matching the shape from
 					// Window/Namespace.ts createTerminal().
 					const Stub: any = {
 						name: OpenName,
-						handle: OpenId,
-						id: OpenId,
+						handle: OpenID,
+						id: OpenID,
 						processId: Promise.resolve(
 							undefined as number | undefined,
 						),
@@ -2182,14 +2182,14 @@ const HandleSpecificNotification = (
 			const StartPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const TermId =
+			const TermID =
 				typeof StartPayload?.id === "number" ? StartPayload.id : -1;
-			if (TermId < 0) {
+			if (TermID < 0) {
 				break;
 			}
 			const Terminals = ((Context as any).__terminals as any[]) ?? [];
 			const Terminal = Terminals.find(
-				(T: any) => T?.id === TermId || T?.handle === TermId,
+				(T: any) => T?.id === TermID || T?.handle === TermID,
 			);
 			const CommandLine =
 				typeof StartPayload?.commandLine === "string"
@@ -2199,7 +2199,7 @@ const HandleSpecificNotification = (
 				typeof StartPayload?.cwd === "string" ? StartPayload.cwd : "";
 			try {
 				Emitter.emit("window.didStartTerminalShellExecution", {
-					terminal: Terminal ?? { id: TermId },
+					terminal: Terminal ?? { id: TermID },
 					shellIntegration: Terminal?.shellIntegration ?? {
 						cwd: Cwd ? { fsPath: Cwd } : undefined,
 					},
@@ -2231,14 +2231,14 @@ const HandleSpecificNotification = (
 			const EndPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const TermId =
+			const TermID =
 				typeof EndPayload?.id === "number" ? EndPayload.id : -1;
-			if (TermId < 0) {
+			if (TermID < 0) {
 				break;
 			}
 			const Terminals = ((Context as any).__terminals as any[]) ?? [];
 			const Terminal = Terminals.find(
-				(T: any) => T?.id === TermId || T?.handle === TermId,
+				(T: any) => T?.id === TermID || T?.handle === TermID,
 			);
 			const CommandLine =
 				typeof EndPayload?.commandLine === "string"
@@ -2252,7 +2252,7 @@ const HandleSpecificNotification = (
 					: -1;
 			try {
 				Emitter.emit("window.didEndTerminalShellExecution", {
-					terminal: Terminal ?? { id: TermId },
+					terminal: Terminal ?? { id: TermID },
 					shellIntegration: Terminal?.shellIntegration ?? {
 						cwd: Cwd ? { fsPath: Cwd } : undefined,
 					},
@@ -2275,9 +2275,9 @@ const HandleSpecificNotification = (
 			const ExecPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const TermId =
+			const TermID =
 				typeof ExecPayload?.id === "number" ? ExecPayload.id : -1;
-			if (TermId < 0) {
+			if (TermID < 0) {
 				break;
 			}
 			const CommandLine =
@@ -2503,28 +2503,28 @@ const HandleSpecificNotification = (
 			const DiffPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const ModifiedUri =
+			const ModifiedURI =
 				typeof DiffPayload?.modifiedUri === "string"
 					? DiffPayload.modifiedUri
 					: "";
-			const OriginalUri =
+			const OriginalURI =
 				typeof DiffPayload?.originalUri === "string"
 					? DiffPayload.originalUri
 					: "";
 			const Changes = Array.isArray(DiffPayload?.changes)
 				? DiffPayload.changes
 				: [];
-			if (!ModifiedUri) {
+			if (!ModifiedURI) {
 				break;
 			}
 			try {
 				Emitter.emit("window.didChangeTextEditorDiffInformation", {
 					textEditor: {
-						document: BuildTextDocumentShim(Context, ModifiedUri),
+						document: BuildTextDocumentShim(Context, ModifiedURI),
 					},
 					diffInformation: {
-						modified: ModifiedUri,
-						original: OriginalUri,
+						modified: ModifiedURI,
+						original: OriginalURI,
 						changes: Changes,
 					},
 				});
@@ -2576,14 +2576,14 @@ const HandleSpecificNotification = (
 			const ThemePayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const ThemeId =
+			const ThemeID =
 				typeof ThemePayload?.id === "string" ? ThemePayload.id : "";
 			const ThemeKind =
 				typeof ThemePayload?.kind === "number" ? ThemePayload.kind : 2;
 			try {
 				Emitter.emit("window.didChangeActiveColorTheme", {
 					kind: ThemeKind,
-					id: ThemeId,
+					id: ThemeID,
 				});
 			} catch {
 				/* listener threw */
@@ -2601,14 +2601,14 @@ const HandleSpecificNotification = (
 			const ExecPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const CommandId =
+			const CommandID =
 				typeof ExecPayload?.command === "string"
 					? ExecPayload.command
 					: "";
-			if (CommandId) {
+			if (CommandID) {
 				try {
 					Emitter.emit("commands.executed", {
-						command: CommandId,
+						command: CommandID,
 						arguments: Array.isArray(ExecPayload?.arguments)
 							? ExecPayload.arguments
 							: [],
@@ -2624,18 +2624,18 @@ const HandleSpecificNotification = (
 			const ClosePayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const CloseId = ClosePayload?.id ?? ClosePayload;
-			if (Context && CloseId !== undefined) {
+			const CloseID = ClosePayload?.id ?? ClosePayload;
+			if (Context && CloseID !== undefined) {
 				const All = ((Context as any).__terminals as any[]) ?? [];
 				const Removed = All.filter(
-					(T: any) => T?.handle === CloseId || T?.id === CloseId,
+					(T: any) => T?.handle === CloseID || T?.id === CloseID,
 				);
 				(Context as any).__terminals = All.filter(
-					(T: any) => T?.handle !== CloseId && T?.id !== CloseId,
+					(T: any) => T?.handle !== CloseID && T?.id !== CloseID,
 				);
 				if (
-					(Context as any).__activeTerminal?.handle === CloseId ||
-					(Context as any).__activeTerminal?.id === CloseId
+					(Context as any).__activeTerminal?.handle === CloseID ||
+					(Context as any).__activeTerminal?.id === CloseID
 				) {
 					(Context as any).__activeTerminal = undefined;
 
@@ -2655,16 +2655,16 @@ const HandleSpecificNotification = (
 			const ActivePayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const ActiveId =
+			const ActiveID =
 				ActivePayload?.id ??
 				(typeof ActivePayload === "number" ? ActivePayload : null);
-			if (ActiveId === null || ActiveId === undefined) {
+			if (ActiveID === null || ActiveID === undefined) {
 				(Context as any).__activeTerminal = undefined;
 
 				Emitter.emit("window.didChangeActiveTerminal", undefined);
 			} else {
 				const Found = ((Context as any).__terminals ?? []).find(
-					(T: any) => T?.handle === ActiveId || T?.id === ActiveId,
+					(T: any) => T?.handle === ActiveID || T?.id === ActiveID,
 				);
 				if (Found) {
 					(Context as any).__activeTerminal = Found;
@@ -2683,15 +2683,15 @@ const HandleSpecificNotification = (
 			const ActivatedPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const ActivatedId =
+			const ActivatedID =
 				ActivatedPayload?.id ??
 				(typeof ActivatedPayload === "number"
 					? ActivatedPayload
 					: null);
-			if (ActivatedId !== null && ActivatedId !== undefined) {
+			if (ActivatedID !== null && ActivatedID !== undefined) {
 				const ActivatedTerm = ((Context as any).__terminals ?? []).find(
 					(T: any) =>
-						T?.handle === ActivatedId || T?.id === ActivatedId,
+						T?.handle === ActivatedID || T?.id === ActivatedID,
 				);
 				if (ActivatedTerm && !ActivatedTerm.shellIntegration) {
 					ActivatedTerm.shellIntegration = {
@@ -2717,13 +2717,13 @@ const HandleSpecificNotification = (
 			const StatePayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const StateTermId = StatePayload?.id ?? null;
+			const StateTermID = StatePayload?.id ?? null;
 			const Interacted = Boolean(StatePayload?.interactedWith);
-			if (StateTermId === null || StateTermId === undefined) {
+			if (StateTermID === null || StateTermID === undefined) {
 				break;
 			}
 			const StateTerm = ((Context as any).__terminals ?? []).find(
-				(T: any) => T?.handle === StateTermId || T?.id === StateTermId,
+				(T: any) => T?.handle === StateTermID || T?.id === StateTermID,
 			);
 			if (StateTerm) {
 				const PrevState = StateTerm.state ?? {
@@ -2750,7 +2750,7 @@ const HandleSpecificNotification = (
 				// the state-change signal.
 				try {
 					Emitter.emit("window.didChangeTerminalState", {
-						id: StateTermId,
+						id: StateTermID,
 						state: { isInteractedWith: Interacted },
 					});
 				} catch {
@@ -2767,12 +2767,12 @@ const HandleSpecificNotification = (
 			const CwdPayload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			const CwdTermId = CwdPayload?.id ?? null;
+			const CwdTermID = CwdPayload?.id ?? null;
 			const NewCwd: string = CwdPayload?.cwd ?? "";
 			if (NewCwd) {
 				// Build a URI-like object so extensions can call .cwd.fsPath
 				// without special-casing (VS Code's vscode.Uri shape).
-				const CwdUri = {
+				const CwdURI = {
 					scheme: "file",
 
 					authority: "",
@@ -2788,18 +2788,18 @@ const HandleSpecificNotification = (
 					toString: () => `file://${NewCwd}`,
 				};
 				const TermEntry = ((Context as any).__terminals ?? []).find(
-					(T: any) => T?.handle === CwdTermId || T?.id === CwdTermId,
+					(T: any) => T?.handle === CwdTermID || T?.id === CwdTermID,
 				);
 				if (TermEntry) {
 					TermEntry.shellIntegration = {
 						...(TermEntry.shellIntegration ?? {}),
-						cwd: CwdUri,
+						cwd: CwdURI,
 						executeCommand: () => ({ read: async function* () {} }),
 					};
 				}
 				Emitter.emit("window.didChangeTerminalShellIntegration", {
 					terminal: TermEntry ?? null,
-					shellIntegration: { cwd: CwdUri },
+					shellIntegration: { cwd: CwdURI },
 				});
 			}
 			break;
@@ -2965,7 +2965,7 @@ const HandleSpecificNotification = (
 			// wire payload; rich save / backup state flows through the
 			// `customEditor.*` reverse-RPCs handled below.
 			const Document = {
-				uri: HydrateUri(UriComponents) ?? UriComponents,
+				uri: HydrateURI(UriComponents) ?? UriComponents,
 				dispose: () => {},
 			};
 			const WebviewPanel = {
@@ -3086,11 +3086,11 @@ const HandleSpecificNotification = (
 		// Tree view selection/visibility/collapse/expand forwarded from Sky → Mountain
 		case "$treeView:selectionChanged": {
 			const P = Array.isArray(Parameters) ? Parameters[0] : Parameters;
-			const ViewId = P?.viewId ?? P?.id ?? "";
+			const ViewID = P?.viewId ?? P?.id ?? "";
 			const ViewEmitters: Map<string, unknown> = (Context as any)
 				?.__treeViewEmitters;
-			if (ViewId && ViewEmitters) {
-				const Emitter2 = ViewEmitters.get(ViewId) as any;
+			if (ViewID && ViewEmitters) {
+				const Emitter2 = ViewEmitters.get(ViewID) as any;
 
 				Emitter2?.emit("treeView.selectionChanged", {
 					selection: P?.selection ?? [],
@@ -3100,11 +3100,11 @@ const HandleSpecificNotification = (
 		}
 		case "$treeView:visibilityChanged": {
 			const P = Array.isArray(Parameters) ? Parameters[0] : Parameters;
-			const ViewId = P?.viewId ?? P?.id ?? "";
+			const ViewID = P?.viewId ?? P?.id ?? "";
 			const ViewEmitters: Map<string, unknown> = (Context as any)
 				?.__treeViewEmitters;
-			if (ViewId && ViewEmitters) {
-				const Emitter2 = ViewEmitters.get(ViewId) as any;
+			if (ViewID && ViewEmitters) {
+				const Emitter2 = ViewEmitters.get(ViewID) as any;
 				Emitter2?.emit("treeView.visibilityChanged", {
 					visible: P?.visible ?? false,
 				});
@@ -3113,11 +3113,11 @@ const HandleSpecificNotification = (
 		}
 		case "$treeView:collapseElement": {
 			const P = Array.isArray(Parameters) ? Parameters[0] : Parameters;
-			const ViewId = P?.viewId ?? "";
+			const ViewID = P?.viewId ?? "";
 			const ViewEmitters: Map<string, unknown> = (Context as any)
 				?.__treeViewEmitters;
-			if (ViewId && ViewEmitters) {
-				const Emitter2 = ViewEmitters.get(ViewId) as any;
+			if (ViewID && ViewEmitters) {
+				const Emitter2 = ViewEmitters.get(ViewID) as any;
 				Emitter2?.emit("treeView.collapseElement", {
 					element: P?.element,
 				});
@@ -3126,11 +3126,11 @@ const HandleSpecificNotification = (
 		}
 		case "$treeView:expandElement": {
 			const P = Array.isArray(Parameters) ? Parameters[0] : Parameters;
-			const ViewId = P?.viewId ?? "";
+			const ViewID = P?.viewId ?? "";
 			const ViewEmitters: Map<string, unknown> = (Context as any)
 				?.__treeViewEmitters;
-			if (ViewId && ViewEmitters) {
-				const Emitter2 = ViewEmitters.get(ViewId) as any;
+			if (ViewID && ViewEmitters) {
+				const Emitter2 = ViewEmitters.get(ViewID) as any;
 				Emitter2?.emit("treeView.expandElement", {
 					element: P?.element,
 				});

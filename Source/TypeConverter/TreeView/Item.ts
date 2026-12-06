@@ -10,7 +10,7 @@ import type * as VSCode from "vscode";
 import * as ExtHostTypes from "../../Platform/VSCode/Type.js";
 import type { Command } from "../Command.js";
 import { FromAPI as MarkdownStringFromAPI } from "../Main/Markdown/String.js";
-import { FromAPI as UriFromAPI, ToAPI as UriToAPI } from "../Main/URI.js";
+import { FromAPI as URIFromAPI, ToAPI as URIToAPI } from "../Main/URI.js";
 
 const { TreeItemCollapsibleState } = ExtHostTypes;
 
@@ -41,7 +41,7 @@ export const FromAPI = (
 
 		iconPath: IconPath,
 
-		resourceUri: ResourceUri,
+		resourceUri: ResourceURI,
 
 		tooltip: Tooltip,
 
@@ -82,7 +82,7 @@ export const FromAPI = (
 
 		description: Description,
 
-		resourceUri: ResourceUri ? UriFromAPI(ResourceUri) : undefined,
+		resourceUri: ResourceURI ? URIFromAPI(ResourceURI) : undefined,
 
 		tooltip:
 			typeof Tooltip === "string"
@@ -103,11 +103,11 @@ export const FromAPI = (
 		icon: Icon
 			? "light" in Icon && "dark" in Icon
 				? {
-						light: UriFromAPI(Icon.light),
+						light: URIFromAPI(Icon.light),
 
-						dark: UriFromAPI(Icon.dark),
+						dark: URIFromAPI(Icon.dark),
 					}
-				: UriFromAPI(Icon as VSCode.Uri)
+				: URIFromAPI(Icon as VSCode.Uri)
 			: undefined,
 
 		accessibilityInformation: AccessibilityInformation,
@@ -130,7 +130,7 @@ export const ToAPI = (dto: any): VSCode.TreeItem => {
 
 	// FIX: Conditionally assign resourceUri only if it exists in the DTO.
 	if (dto.resourceUri) {
-		Item.resourceUri = UriToAPI(dto.resourceUri);
+		Item.resourceUri = URIToAPI(dto.resourceUri);
 	}
 
 	return Item;

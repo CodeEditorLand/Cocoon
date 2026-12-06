@@ -7,8 +7,8 @@
 
 import { isWindows } from "@codeeditorland/output/vs/base/common/platform.js";
 import {
-	ExtUri,
-	type IExtUri,
+	ExtURI,
+	type IExtURI,
 } from "@codeeditorland/output/vs/base/common/resources.js";
 import { FileSystemProviderCapabilities } from "@codeeditorland/output/vs/platform/files/common/files.js";
 import { Effect, HashMap, Ref } from "effect";
@@ -24,7 +24,7 @@ import { CreateEventStream } from "./Utility/EventStream.js";
  * @description The contract for the FileSystemInformation service.
  */
 export interface FileSystemInformation {
-	readonly ExtURI: IExtUri;
+	readonly ExtURI: IExtURI;
 
 	readonly onDidChangeFile: Event<readonly FileChangeEvent[]>;
 
@@ -70,7 +70,7 @@ export class FileSystemInformationService extends Effect.Service<FileSystemInfor
 					}),
 				);
 
-			const ExtUriInstance: IExtUri = new ExtUri((Uri) => {
+			const ExtURIInstance: IExtURI = new ExtURI((Uri) => {
 				const Capabilities = Effect.runSync(
 					GetCapabilities(Uri.scheme),
 				);
@@ -136,7 +136,7 @@ export class FileSystemInformationService extends Effect.Service<FileSystemInfor
 			);
 
 			return {
-				ExtURI: ExtUriInstance,
+				ExtURI: ExtURIInstance,
 				GetCapabilities,
 				onDidChangeFile: OnDidChangeFileEvent,
 				IsWritableFileSystem: (Scheme: string) => {

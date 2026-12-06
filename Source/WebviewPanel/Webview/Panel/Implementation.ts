@@ -51,7 +51,7 @@ import type {
 	WebviewPanelOptions,
 } from "vscode";
 
-import { FromAPI as UriFromAPI } from "../../../TypeConverter/Main/URI.js";
+import { FromAPI as URIFromAPI } from "../../../TypeConverter/Main/URI.js";
 import { ConvertShowOptionToDTO } from "../../../TypeConverter/Webview/Convert/Show/Option/To/DTO.js";
 import { CreateEventStream } from "../../../Utility/Event/Stream.js";
 import { WebviewImplementation, type IPC } from "../Implementation.js";
@@ -183,14 +183,14 @@ export class WebviewPanelImplementation implements WebviewPanel {
 		const IconPathDTO = internalValue
 			? "light" in internalValue && "dark" in internalValue
 				? {
-						light: UriFromAPI(internalValue.light),
+						light: URIFromAPI(internalValue.light),
 
-						dark: UriFromAPI(internalValue.dark),
+						dark: URIFromAPI(internalValue.dark),
 					}
 				: {
-						light: UriFromAPI(internalValue as Uri),
+						light: URIFromAPI(internalValue as Uri),
 
-						dark: UriFromAPI(internalValue as Uri),
+						dark: URIFromAPI(internalValue as Uri),
 					}
 			: undefined;
 

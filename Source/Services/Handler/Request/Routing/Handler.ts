@@ -174,14 +174,14 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 		// providers by the same viewId the extension declared in its
 		// contributes.views manifest - the only stable key Mountain has.
 		"^\\$provideTreeChildren$": async (_Method: string, Params: any) => {
-			const { TreeDataProvidersByViewId } =
+			const { TreeDataProvidersByViewID } =
 				await import("../../VscodeAPI/Window/Namespace.js");
 
-			const ViewId = Params?.viewId ?? Params?.[0];
+			const ViewID = Params?.viewId ?? Params?.[0];
 
 			const ItemHandle = Params?.treeItemHandle ?? Params?.[1] ?? "";
 
-			const Provider = TreeDataProvidersByViewId.get(String(ViewId));
+			const Provider = TreeDataProvidersByViewID.get(String(ViewID));
 
 			if (!Provider) {
 				return { items: [] };
@@ -304,7 +304,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 											{ value?: string } | undefined
 									)?.value;
 
-						const ResourceUri = Raw.resourceUri;
+						const ResourceURI = Raw.resourceUri;
 
 						const ContextValue =
 							typeof Raw.contextValue === "string"
@@ -327,7 +327,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 							icon: String(Icon),
 							description: Description,
 							tooltip: Tooltip,
-							resourceUri: ResourceUri,
+							resourceUri: ResourceURI,
 							contextValue: ContextValue,
 							command: Command,
 							accessibilityInformation: AccessibilityInformation,
@@ -681,13 +681,13 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 
 		if (!Context) return null;
 
-		const UriRaw = Params?.uri ?? Params?.[0];
+		const URIRaw = Params?.uri ?? Params?.[0];
 
-		const UriStr =
-			typeof UriRaw === "string"
-				? UriRaw
-				: (UriRaw?.external ??
-					(UriRaw?.scheme && UriRaw?.path
+		const URIStr =
+			typeof URIRaw === "string"
+				? URIRaw
+				: (URIRaw?.external ??
+					(URIRaw?.scheme && URIRaw?.path
 						? `${UriRaw.scheme}://${UriRaw.authority ?? ""}${UriRaw.path}`
 						: "") ??
 					"");
@@ -695,12 +695,12 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 		// Extract scheme from URI string or object.
 		let Scheme = "file";
 
-		if (typeof UriRaw === "object" && UriRaw?.scheme) {
-			Scheme = String(UriRaw.scheme);
-		} else if (typeof UriStr === "string") {
-			const Colon = UriStr.indexOf(":");
+		if (typeof URIRaw === "object" && URIRaw?.scheme) {
+			Scheme = String(URIRaw.scheme);
+		} else if (typeof URIStr === "string") {
+			const Colon = URIStr.indexOf(":");
 
-			if (Colon > 0 && Colon < 32) Scheme = UriStr.slice(0, Colon);
+			if (Colon > 0 && Colon < 32) Scheme = URIStr.slice(0, Colon);
 		}
 
 		const Provider = Context.ExtensionRegistry?.get(
@@ -722,20 +722,20 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 
 		try {
 			// Hydrate URI to a real vscode.Uri instance if possible.
-			let UriArg: unknown = UriRaw;
+			let URIArg: unknown = URIRaw;
 
 			const API = (globalThis as any).__cocoonVscodeAPI;
 
-			if (API?.Uri && UriStr) {
+			if (API?.Uri && URIStr) {
 				try {
-					UriArg = API.Uri.parse(UriStr);
+					URIArg = API.Uri.parse(URIStr);
 				} catch {
-					UriArg = UriRaw;
+					URIArg = URIRaw;
 				}
 			}
 
 			const Content = await Provider.provideTextDocumentContent(
-				UriArg,
+				URIArg,
 
 				CancellationToken,
 			);

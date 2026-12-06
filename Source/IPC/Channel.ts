@@ -1122,7 +1122,7 @@ export class ChannelManager {
  * Generate a unique message identifier.
  * @returns Message ID
  */
-export function GenerateMessageId(): string {
+export function GenerateMessageID(): string {
 	const timestamp = Date.now();
 
 	const random = Math.random().toString(36).substring(2, 15);
@@ -1134,7 +1134,7 @@ export function GenerateMessageId(): string {
  * Generate a unique correlation ID for request-response tracking.
  * @returns Correlation ID
  */
-export function GenerateCorrelationId(): string {
+export function GenerateCorrelationID(): string {
 	const timestamp = Date.now();
 
 	const random = Math.random().toString(36).substring(2, 15);
@@ -1167,7 +1167,7 @@ export function CreateRequestMessage(
 	} & Partial<BaseMessage>,
 ): RequestMessage {
 	return {
-		id: params.id || GenerateMessageId(),
+		id: params.id || GenerateMessageID(),
 
 		type: "request",
 
@@ -1183,7 +1183,7 @@ export function CreateRequestMessage(
 
 		timestamp: params.timestamp || Date.now(),
 
-		correlationId: params.correlationId || GenerateCorrelationId(),
+		correlationId: params.correlationId || GenerateCorrelationID(),
 
 		...(params.timeout !== undefined ? { timeout: params.timeout } : {}),
 
@@ -1224,7 +1224,7 @@ export function CreateResponseMessage(
 	} & Partial<BaseMessage>,
 ): ResponseMessage {
 	return {
-		id: params.id || GenerateMessageId(),
+		id: params.id || GenerateMessageID(),
 
 		type: "response",
 
@@ -1271,7 +1271,7 @@ export function CreateEventMessage(
 	} & Partial<BaseMessage>,
 ): EventMessage {
 	return {
-		id: params.id || GenerateMessageId(),
+		id: params.id || GenerateMessageID(),
 
 		type: "event",
 

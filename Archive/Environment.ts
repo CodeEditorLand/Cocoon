@@ -20,7 +20,7 @@ import {
 import { ClipboardService } from "./Clipboard.js";
 import { InitDataService } from "./InitData.js";
 import { IPCService } from "./IPC.js";
-import { ToAPI as UriToApi } from "./TypeConverter/Main/URI.js";
+import { ToAPI as URIToAPI } from "./TypeConverter/Main/URI.js";
 import { CreateEventStream } from "./Utility/EventStream.js";
 
 /**
@@ -106,15 +106,15 @@ export class EnvironmentService extends Effect.Service<EnvironmentService>()(
 					{ allowExternalSchemes: true },
 				]).pipe(Effect.map((Result) => !!Result));
 
-			const AsExternalUri = (Target: Uri) =>
+			const AsExternalURI = (Target: Uri) =>
 				IPC.SendRequest<any>("$asExternalUri", [Target.toJSON()]).pipe(
-					Effect.map((Dto) => UriToApi(Dto)),
+					Effect.map((Dto) => URIToAPI(Dto)),
 				);
 
 			const GetAppRoot = () => {
-				const AppRootUri = InitData.environment.appRoot;
-				return AppRootUri?.scheme === Schemas.file
-					? AppRootUri.fsPath
+				const AppRootURI = InitData.environment.appRoot;
+				return AppRootURI?.scheme === Schemas.file
+					? AppRootURI.fsPath
 					: undefined;
 			};
 
@@ -160,7 +160,7 @@ export class EnvironmentService extends Effect.Service<EnvironmentService>()(
 				openExternal: (Target) =>
 					Effect.runPromise(OpenExternal(Target)),
 				asExternalUri: (Target) =>
-					Effect.runPromise(AsExternalUri(Target)),
+					Effect.runPromise(AsExternalURI(Target)),
 			};
 
 			return ServiceImplementation;

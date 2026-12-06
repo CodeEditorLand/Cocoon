@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/Languages/UriKey
+ * @module Handler/VscodeAPI/Languages/URIKey
  *
  * Serialise a URI value (real VS Code URI instance, POJO, or string) to a
  * stable string key suitable for use in diagnostic collection Maps.
@@ -9,18 +9,18 @@
  * across files.
  */
 
-import { ToUri as StockToUri } from "../Stock/Lift.js";
+import { ToUri as StockToURI } from "../Stock/Lift.js";
 
 /**
  * Derive a stable string key from any URI-shaped value.
  * Priority: real URI → scheme+path → fsPath → String().
  */
-export const UriKey = (Value: unknown): string => {
+export const URIKey = (Value: unknown): string => {
 	if (Value == null) return "";
 
 	if (typeof Value === "string") return Value;
 
-	const Hydrated = StockToUri(Value);
+	const Hydrated = StockToURI(Value);
 
 	if (Hydrated) return Hydrated.toString();
 

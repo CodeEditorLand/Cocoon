@@ -44,7 +44,7 @@ export default (
 
 	SharedCspSource: string,
 ): any => {
-	let CurrentHtml = "";
+	let CurrentHTML = "";
 
 	let CurrentTitle: string = Title;
 
@@ -274,13 +274,13 @@ export default (
 			},
 
 			get html() {
-				return CurrentHtml;
+				return CurrentHTML;
 			},
 
 			set html(Value: string) {
 				if (Disposed) return;
 
-				CurrentHtml = Value;
+				CurrentHTML = Value;
 
 				// `viewId` aliases the panel's `viewType` for Sky's
 				// `InstallWebview.ts:300-302` resolution path - same

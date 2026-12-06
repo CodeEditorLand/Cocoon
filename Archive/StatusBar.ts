@@ -287,7 +287,7 @@ export class StatusBarService extends Effect.Service<StatusBarService>()(
 				) =>
 					Effect.sync(() => {
 						const EntryId = generateUuid();
-						const ItemId =
+						const ItemID =
 							Id ?? `${Extension.identifier.value}.${EntryId}`;
 						const FinalAlignment =
 							Alignment ?? StatusBarAlignment.Left;
@@ -310,7 +310,7 @@ export class StatusBarService extends Effect.Service<StatusBarService>()(
 
 							OnDispose,
 
-							ItemId,
+							ItemID,
 
 							FinalAlignment,
 
@@ -328,16 +328,16 @@ export class StatusBarService extends Effect.Service<StatusBarService>()(
 
 					hideOrPromise?: number | Promise<any>,
 				) => {
-					const HideId = `status.message.${generateUuid()}`;
+					const HideID = `status.message.${generateUuid()}`;
 					const ShowEffect = IPC.SendNotification(
 						"$setStatusBarMessage",
 
-						[HideId, text],
+						[HideID, text],
 					);
 					const HideEffect = IPC.SendNotification(
 						"$disposeStatusBarMessage",
 
-						[HideId],
+						[HideID],
 					);
 					Effect.runFork(ShowEffect);
 					if (typeof hideOrPromise === "number") {

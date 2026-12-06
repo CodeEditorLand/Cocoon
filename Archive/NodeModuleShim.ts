@@ -15,7 +15,7 @@ import { LoggerService } from "./Logger.js";
 import { CreateCryptoShim } from "./NodeModuleShim/Crypto.js";
 import { ModuleBlockedProblem } from "./NodeModuleShim/ModuleBlockedProblem.js";
 import { ModuleNotShimmedProblem } from "./NodeModuleShim/ModuleNotShimmedProblem.js";
-import { CreateOsShim } from "./NodeModuleShim/Os.js";
+import { CreateOSShim } from "./NodeModuleShim/OS.js";
 import { ProcessShim } from "./NodeModuleShim/Process.js";
 
 /**
@@ -26,14 +26,14 @@ export interface NodeModuleShim {
 	/**
 	 * Loads a shim for a requested built-in Node.js module.
 	 * @param Request The name of the module being required (e.g., 'os').
-	 * @param ParentUri The URI of the module making the `require` call.
+	 * @param ParentURI The URI of the module making the `require` call.
 	 * @returns An `Exit` value that is either a `Success` containing the shim
 	 * or a `Failure` with a `ModuleBlockedProblem` or `ModuleNotShimmedProblem`.
 	 */
 	readonly Load: (
 		Request: string,
 
-		ParentUri?: Uri,
+		ParentURI?: Uri,
 	) => Exit.Exit<any, ModuleBlockedProblem | ModuleNotShimmedProblem>;
 }
 
@@ -50,7 +50,7 @@ export class NodeModuleShimService extends Effect.Service<NodeModuleShimService>
 			const InitData =
 				(yield* InitDataService) as unknown as IExtensionHostInitData;
 
-			const OsShim = CreateOsShim(InitData);
+			const OSShim = CreateOSShim(InitData);
 			const CryptoShim = CreateCryptoShim();
 
 			const BlockedModules = new Set<string>([
@@ -83,9 +83,9 @@ export class NodeModuleShimService extends Effect.Service<NodeModuleShimService>
 				"node:vm",
 			]);
 			const Shims = new Map<string, any>([
-				["os", OsShim],
+				["os", OSShim],
 
-				["node:os", OsShim],
+				["node:os", OSShim],
 
 				["crypto", CryptoShim],
 
@@ -99,12 +99,12 @@ export class NodeModuleShimService extends Effect.Service<NodeModuleShimService>
 			const Load = (
 				Request: string,
 
-				ParentUri?: Uri,
+				ParentURI?: Uri,
 			): Exit.Exit<
 				any,
 				ModuleBlockedProblem | ModuleNotShimmedProblem
 			> => {
-				const RequesterPath = ParentUri?.fsPath || "unknown module";
+				const RequesterPath = ParentURI?.fsPath || "unknown module";
 				Effect.runFork(
 					Logger.Trace(
 						`Intercepted require('${Request}') from '${RequesterPath}'.`,

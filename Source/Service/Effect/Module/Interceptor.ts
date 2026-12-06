@@ -317,8 +317,8 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 					Parent?.filename ?? Parent?.id ?? "";
 
 				// Look up registered API for this extension, or use default
-				for (const [ExtensionId, API] of vscodeAPIRegistry) {
-					if (ParentFilename.includes(ExtensionId)) {
+				for (const [ExtensionID, API] of vscodeAPIRegistry) {
+					if (ParentFilename.includes(ExtensionID)) {
 						return API;
 					}
 				}

@@ -38,7 +38,7 @@ const WORKSPACE_CONTAINS_PREFIX = "workspaceContains:";
  * Strip `file://` from a workspace folder URI to get a filesystem path. Mirrors
  * the helper in WorkspaceNamespace - kept local to avoid circular imports.
  */
-const UriToFsPath = (Uri: unknown): string | undefined => {
+const URIToFsPath = (Uri: unknown): string | undefined => {
 	const Raw =
 		typeof Uri === "string"
 			? Uri
@@ -253,7 +253,7 @@ export const ActivateWorkspaceContainsExtensions = async (
 	if (AddedFolders.length === 0) return;
 
 	const FolderPaths = AddedFolders.map((Folder) => ({
-		FsPath: UriToFsPath(Folder?.uri),
+		FsPath: URIToFsPath(Folder?.uri),
 		Uri: Folder?.uri ?? "",
 	})).filter(
 		(Record): Record is { FsPath: string; Uri: string } =>

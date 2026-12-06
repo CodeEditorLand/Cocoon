@@ -95,7 +95,7 @@ const CreateExtensionContext = (
 
 	ExtensionPath: string,
 ): unknown => {
-	const ExtId: string =
+	const ExtID: string =
 		Extension?.identifier?.value ??
 		Extension?.identifier?.id ??
 		Extension?.identifier ??
@@ -114,11 +114,11 @@ const CreateExtensionContext = (
 
 	const LogBase = `${FiddeeRootPath}/logs`;
 
-	const ExtStoragePath = `${StorageBase}/${ExtId}`;
+	const ExtStoragePath = `${StorageBase}/${ExtID}`;
 
-	const GlobalStoragePath = `${GlobalStorageBase}/${ExtId}`;
+	const GlobalStoragePath = `${GlobalStorageBase}/${ExtID}`;
 
-	const LogPath = `${LogBase}/${ExtId}`;
+	const LogPath = `${LogBase}/${ExtID}`;
 
 	// Ensure directories exist (fire-and-forget). Cocoon runs as an ESM
 	// bundle, so bare `require("node:fs")` throws "Dynamic require of
@@ -168,11 +168,11 @@ const CreateExtensionContext = (
 	// `EnsureVscodeAPIRegistered` has already stashed the real URI class on
 	// `globalThis.__cocoonVscodeAPI.Uri`; use it when available so
 	// `URI.file(Path).with(...)` behaves like the real thing.
-	const VsCodeUri = (globalThis as any).__cocoonVscodeAPI?.Uri;
+	const VsCodeURI = (globalThis as any).__cocoonVscodeAPI?.Uri;
 
-	const MakeUri = (Path: string): unknown => {
-		if (VsCodeUri && typeof VsCodeUri.file === "function") {
-			return VsCodeUri.file(Path);
+	const MakeURI = (Path: string): unknown => {
+		if (VsCodeURI && typeof VsCodeURI.file === "function") {
+			return VsCodeURI.file(Path);
 		}
 
 		return {
@@ -201,7 +201,7 @@ const CreateExtensionContext = (
 
 		extensionPath: ExtensionPath,
 
-		extensionUri: MakeUri(ExtensionPath),
+		extensionUri: MakeURI(ExtensionPath),
 
 		// VS Code API: `context.asAbsolutePath(relative)` returns the
 		// extension path joined with a relative path. The 4 language-
@@ -215,9 +215,9 @@ const CreateExtensionContext = (
 		storagePath: ExtStoragePath,
 		globalStoragePath: GlobalStoragePath,
 		logPath: LogPath,
-		storageUri: MakeUri(ExtStoragePath),
-		globalStorageUri: MakeUri(GlobalStoragePath),
-		logUri: MakeUri(LogPath),
+		storageUri: MakeURI(ExtStoragePath),
+		globalStorageUri: MakeURI(GlobalStoragePath),
+		logUri: MakeURI(LogPath),
 		environmentVariableCollection: (() => {
 			// Real `EnvironmentVariableCollection`: extensions (Copilot,
 			// GitHub PR, Pyright) call `context.environmentVariableCollection
@@ -232,7 +232,7 @@ const CreateExtensionContext = (
 			// spawn path picks them up. Cross-session persistence is
 			// handled by Mountain (it survives across reloads via the
 			// global memento under `__envCollection:<extensionId>`).
-			const ExtIdCached = ExtId;
+			const ExtIDCached = ExtID;
 
 			type EnvMutator = {
 				readonly value: string;
@@ -250,7 +250,7 @@ const CreateExtensionContext = (
 
 			const Forward = (Op: string, Extra: Record<string, unknown>) => {
 				Context.SendToMountain("terminal.envCollection." + Op, {
-					extensionId: ExtIdCached,
+					extensionId: ExtIDCached,
 					persistent: Persistent,
 					description: Description,
 					...Extra,
@@ -384,7 +384,7 @@ const CreateExtensionContext = (
 		})(),
 		// Real secrets - routes to Mountain's AES-256-GCM encrypted storage.
 		secrets: (() => {
-			const ExtIdCached = ExtId;
+			const ExtIDCached = ExtID;
 
 			const Listeners: Array<(Event: { key: string }) => void> = [];
 
@@ -395,7 +395,7 @@ const CreateExtensionContext = (
 							await Context.MountainClient?.sendRequest(
 								"secrets.get",
 
-								{ key: Key, extensionId: ExtIdCached },
+								{ key: Key, extensionId: ExtIDCached },
 							);
 
 						return typeof Result === "string" ? Result : undefined;
@@ -411,7 +411,7 @@ const CreateExtensionContext = (
 							{
 								key: Key,
 								value: Value,
-								extensionId: ExtIdCached,
+								extensionId: ExtIDCached,
 							},
 						);
 
@@ -429,7 +429,7 @@ const CreateExtensionContext = (
 
 							{
 								key: Key,
-								extensionId: ExtIdCached,
+								extensionId: ExtIDCached,
 							},
 						);
 
@@ -464,7 +464,7 @@ const CreateExtensionContext = (
 		// read returns the default, the cache fills later, and the
 		// extension's UI ends up in the wrong state.
 		workspaceState: ((): unknown => {
-			const ExtIdCached = ExtId;
+			const ExtIDCached = ExtID;
 
 			const Cache = new Map<string, unknown>();
 
@@ -480,7 +480,7 @@ const CreateExtensionContext = (
 					// value. Stays best-effort; missing or absent keys
 					// stay at default forever (matches VS Code semantics).
 					void Context.MountainClient?.sendRequest("Storage.Get", [
-						`${ExtIdCached}:workspace:${Key}`,
+						`${ExtIDCached}:workspace:${Key}`,
 					])
 						.then((V) => {
 							if (V !== undefined) Cache.set(Key, V);
@@ -493,7 +493,7 @@ const CreateExtensionContext = (
 					Cache.set(Key, Value);
 
 					await Context.MountainClient?.sendRequest("Storage.Set", [
-						`${ExtIdCached}:workspace:${Key}`,
+						`${ExtIDCached}:workspace:${Key}`,
 
 						Value,
 					]).catch(() => {});
@@ -513,7 +513,7 @@ const CreateExtensionContext = (
 			return State;
 		})(),
 		globalState: ((): unknown => {
-			const ExtIdCached = ExtId;
+			const ExtIDCached = ExtID;
 
 			const Cache = new Map<string, unknown>();
 
@@ -526,7 +526,7 @@ const CreateExtensionContext = (
 					}
 
 					void Context.MountainClient?.sendRequest("Storage.Get", [
-						`${ExtIdCached}:global:${Key}`,
+						`${ExtIDCached}:global:${Key}`,
 					])
 						.then((V) => {
 							if (V !== undefined) Cache.set(Key, V);
@@ -539,7 +539,7 @@ const CreateExtensionContext = (
 					Cache.set(Key, Value);
 
 					await Context.MountainClient?.sendRequest("Storage.Set", [
-						`${ExtIdCached}:global:${Key}`,
+						`${ExtIDCached}:global:${Key}`,
 
 						Value,
 					]).catch(() => {});
@@ -559,7 +559,7 @@ const CreateExtensionContext = (
 		})(),
 		extensionMode: 1,
 		extension: {
-			id: ExtId,
+			id: ExtID,
 
 			// Use the SAME `MakeUri()` helper as `context.extensionUri`
 			// above. Plain-object URI stubs without `.with()` / `.toString()`
@@ -570,7 +570,7 @@ const CreateExtensionContext = (
 			// which is the standard pattern for resolving bundled assets
 			// (Roo Code, Continue, Claude, every webview-based extension
 			// does this on activate or first command invocation).
-			extensionUri: MakeUri(ExtensionPath),
+			extensionUri: MakeURI(ExtensionPath),
 
 			extensionPath: ExtensionPath,
 
@@ -815,12 +815,12 @@ const ActivateExtension = async (
 			} catch (RequireErr: unknown) {
 				// Fallback for extensions whose main is actually ESM despite
 				// no `"type": "module"` field - try dynamic import().
-				const Msg =
+				const Message =
 					RequireErr instanceof Error
 						? RequireErr.message
 						: String(RequireErr);
 
-				if (/ERR_REQUIRE_ESM|Cannot use import statement/i.test(Msg)) {
+				if (/ERR_REQUIRE_ESM|Cannot use import statement/i.test(Message)) {
 					const ImportURL = ModulePath.startsWith("/")
 						? `file://${ModulePath}`
 						: ModulePath;
@@ -1001,19 +1001,19 @@ const ActivateExtension = async (
 						: [];
 
 					const FolderShape = InitFolders.map((F: any, I: number) => {
-						const UriField = F?.uri;
+						const URIField = F?.uri;
 
-						const UriShape =
-							typeof UriField === "string"
+						const URIShape =
+							typeof URIField === "string"
 								? `string("${UriField.slice(0, 80)}")`
-								: typeof UriField === "object" &&
-									  UriField !== null
+								: typeof URIField === "object" &&
+									  URIField !== null
 									? `object(scheme=${UriField.scheme ?? "<missing>"} fsPath=${
-											typeof UriField.fsPath === "string"
-												? UriField.fsPath.slice(0, 80)
+											typeof URIField.fsPath === "string"
+												? URIField.fsPath.slice(0, 80)
 												: "<not-a-string>"
 										})`
-									: typeof UriField;
+									: typeof URIField;
 
 						return `[${I}] name=${F?.name ?? "?"} uri=${UriShape}`;
 					}).join(" | ");

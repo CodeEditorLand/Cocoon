@@ -103,14 +103,14 @@ export const ShowTextDocument = (
 				: undefined,
 		});
 
-		const EditorId = "editor-" + Uri.toString().slice(-8);
+		const EditorID = "editor-" + Uri.toString().slice(-8);
 
 		await Logger.Debug(
 			`[WindowService] Showed text document with ID: ${EditorId}`,
 		);
 
 		const Editor = Workspace_.visibleTextEditors.find(
-			(E) => (E as any).id === EditorId,
+			(E) => (E as any).id === EditorID,
 		);
 
 		if (!Editor) {

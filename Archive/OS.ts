@@ -1,11 +1,11 @@
 /**
- * @module Os
+ * @module OS
  * @description Creates a safe shim for the Node.js 'os' module. This shim
  * provides static, host-approved data received during initialization, preventing
  * extensions from directly accessing potentially sensitive, real-time OS information.
  */
 
-import * as NodeOs from "node:os";
+import * as NodeOS from "node:os";
 
 import type { IExtensionHostInitData } from "@codeeditorland/output/vs/workbench/services/extensions/common/extensionHostProtocol.js";
 
@@ -16,23 +16,23 @@ import type { IExtensionHostInitData } from "@codeeditorland/output/vs/workbench
  * @param InitData The initial data payload from the `Mountain` host.
  * @returns A shim object that implements a safe subset of the `os` module's API.
  */
-export const CreateOsShim = (InitData: IExtensionHostInitData) => {
+export const CreateOSShim = (InitData: IExtensionHostInitData) => {
 	const IsWindows = process.platform === "win32";
 
 	const UserHome = InitData.environment.globalStorageHome;
 
-	const OsShim = {
+	const OSShim = {
 		EOL: IsWindows ? "\r\n" : "\n",
 
 		arch: () => process.arch,
 
 		platform: () => process.platform,
 
-		constants: NodeOs.constants,
+		constants: NodeOS.constants,
 
-		cpus: () => NodeOs.cpus(),
+		cpus: () => NodeOS.cpus(),
 
-		freemem: () => NodeOs.freemem(),
+		freemem: () => NodeOS.freemem(),
 
 		homedir: () =>
 			UserHome.fsPath ||
@@ -42,15 +42,15 @@ export const CreateOsShim = (InitData: IExtensionHostInitData) => {
 
 		hostname: () => InitData.environment.appHost || "localhost",
 
-		loadavg: () => NodeOs.loadavg(),
+		loadavg: () => NodeOS.loadavg(),
 
-		networkInterfaces: () => NodeOs.networkInterfaces(),
+		networkInterfaces: () => NodeOS.networkInterfaces(),
 
-		release: () => NodeOs.release(),
+		release: () => NodeOS.release(),
 
-		tmpdir: () => NodeOs.tmpdir(),
+		tmpdir: () => NodeOS.tmpdir(),
 
-		totalmem: () => NodeOs.totalmem(),
+		totalmem: () => NodeOS.totalmem(),
 
 		type: () =>
 			IsWindows
@@ -76,8 +76,8 @@ export const CreateOsShim = (InitData: IExtensionHostInitData) => {
 			};
 		},
 
-		uptime: () => NodeOs.uptime(),
+		uptime: () => NodeOS.uptime(),
 	};
 
-	return Object.freeze(OsShim);
+	return Object.freeze(OSShim);
 };

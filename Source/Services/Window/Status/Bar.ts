@@ -47,7 +47,7 @@ export const CreateStatusBarItem = (
 	Priority?: number,
 ): Promise<VSCode.StatusBarItem> =>
 	async function () {
-		const ItemId = Id ?? `statusbar-${crypto.randomUUID()}`;
+		const ItemID = Id ?? `statusbar-${crypto.randomUUID()}`;
 
 		await Logger.Info(
 			`[WindowService] Creating status bar item with id '${ItemId}'`,
@@ -55,7 +55,7 @@ export const CreateStatusBarItem = (
 
 		// Track status bar item state locally
 		const State = {
-			id: ItemId,
+			id: ItemID,
 
 			name: undefined as string | undefined,
 
@@ -79,7 +79,7 @@ export const CreateStatusBarItem = (
 
 		// Register the item with Mountain
 		await GRPCClient.createStatusBarItem({
-			id: ItemId,
+			id: ItemID,
 			text: "",
 			tooltip: undefined,
 		});
@@ -114,7 +114,7 @@ export const CreateStatusBarItem = (
 				State.text = Value;
 
 				MountainClient.sendNotification("setStatusBarText", {
-					itemId: ItemId,
+					itemId: ItemID,
 					text: Value,
 				}).catch(() => {});
 			},
@@ -155,7 +155,7 @@ export const CreateStatusBarItem = (
 				State.isVisible = true;
 
 				MountainClient.sendNotification("setStatusBarText", {
-					itemId: ItemId,
+					itemId: ItemID,
 					text: State.text,
 					visible: true,
 				}).catch(() => {});
@@ -165,7 +165,7 @@ export const CreateStatusBarItem = (
 				State.isVisible = false;
 
 				MountainClient.sendNotification("setStatusBarText", {
-					itemId: ItemId,
+					itemId: ItemID,
 					text: State.text,
 					visible: false,
 				}).catch(() => {});
@@ -175,7 +175,7 @@ export const CreateStatusBarItem = (
 				State.isVisible = false;
 
 				MountainClient.sendNotification("disposeStatusBarItem", {
-					itemId: ItemId,
+					itemId: ItemID,
 				}).catch(() => {});
 			},
 

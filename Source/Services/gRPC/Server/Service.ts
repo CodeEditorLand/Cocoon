@@ -469,25 +469,25 @@ export class GRPCServerService
 		// nonzero ChannelId come from a stale (pre-reopen) registry entry
 		// and are discarded. "0" / absent is a wildcard (older Mountain
 		// builds, client-originated frames) and is never discarded.
-		let SessionChannelId: string | null = null;
+		let SessionChannelID: string | null = null;
 
 		// Handle incoming data
 		stream.on("data", (request: GenericRequest) => {
-			const FrameChannelId = String(
+			const FrameChannelID = String(
 				(request as { ChannelId?: string | number | bigint })
 					.ChannelId ?? "0",
 			);
 
-			if (FrameChannelId !== "0") {
-				if (SessionChannelId === null) {
-					SessionChannelId = FrameChannelId;
+			if (FrameChannelID !== "0") {
+				if (SessionChannelID === null) {
+					SessionChannelID = FrameChannelID;
 
 					CocoonDevLog(
 						"grpc",
 
 						`[GRPCServerService] Streaming session ChannelId=${SessionChannelId}`,
 					);
-				} else if (FrameChannelId !== SessionChannelId) {
+				} else if (FrameChannelID !== SessionChannelID) {
 					CocoonDevLog(
 						"grpc",
 
@@ -1008,12 +1008,12 @@ export class GRPCServerService
 			// Parameters shape: [commandId, arguments]
 			const Args = Array.isArray(parameters) ? parameters : [parameters];
 
-			const CommandId: string =
+			const CommandID: string =
 				typeof Args[0] === "string" ? Args[0] : "";
 
 			const CommandArguments: unknown = Args[1];
 
-			if (CommandId) {
+			if (CommandID) {
 				// `onCommand:<id>` activation: the owning extension may not
 				// be active yet (its registerCommand only runs inside
 				// activate()). Activate matching extensions before the
@@ -1041,7 +1041,7 @@ export class GRPCServerService
 						: [CommandArguments];
 
 				return (LanguageProviderRegistry as any).ExecuteCommand(
-					CommandId,
+					CommandID,
 					...ExtensionArguments,
 				);
 			}
@@ -1075,7 +1075,7 @@ export class GRPCServerService
 					? parameters
 					: [parameters];
 
-				const ProviderId = typeof Args[0] === "string" ? Args[0] : "";
+				const ProviderID = typeof Args[0] === "string" ? Args[0] : "";
 
 				const Scopes = Array.isArray(Args[1]) ? Args[1] : [];
 
@@ -1144,7 +1144,7 @@ export class GRPCServerService
 			}
 
 			if (TaskMethod === "executeTask") {
-				const TaskId = String(Date.now());
+				const TaskID = String(Date.now());
 
 				const TaskDef = Array.isArray(parameters)
 					? parameters[0]
@@ -1168,7 +1168,7 @@ export class GRPCServerService
 						// Emit task start event
 						Context.Emitter.emit("task.didStart", {
 							execution: { task: TaskDef, terminate: () => {} },
-							id: TaskId,
+							id: TaskID,
 						});
 
 						// Call runHandler if available (for custom task providers)
@@ -1188,7 +1188,7 @@ export class GRPCServerService
 											task: TaskDef,
 											terminate: () => {},
 										},
-										id: TaskId,
+										id: TaskID,
 									}),
 								)
 								.catch(() =>
@@ -1197,7 +1197,7 @@ export class GRPCServerService
 											task: TaskDef,
 											terminate: () => {},
 										},
-										id: TaskId,
+										id: TaskID,
 									}),
 								);
 						}
@@ -1206,7 +1206,7 @@ export class GRPCServerService
 					}
 				}
 
-				return { id: TaskId, task: TaskDef };
+				return { id: TaskID, task: TaskDef };
 			}
 
 			return null;
@@ -1372,14 +1372,14 @@ export class GRPCServerService
 					request?: unknown;
 				};
 
-				const SessionId = String(Payload?.sessionId ?? "");
+				const SessionID = String(Payload?.sessionId ?? "");
 
 				const Request = Payload?.request;
 
 				const Adapters = (Context as any).__dapAdapters as
 					Map<string, any> | undefined;
 
-				const Adapter = Adapters?.get(SessionId);
+				const Adapter = Adapters?.get(SessionID);
 
 				if (!Adapter || typeof Adapter.handleMessage !== "function") {
 					return {
@@ -1387,7 +1387,7 @@ export class GRPCServerService
 
 						reason: "no inline adapter registered for session",
 
-						sessionId: SessionId,
+						sessionId: SessionID,
 					};
 				}
 
@@ -1397,7 +1397,7 @@ export class GRPCServerService
 					return {
 						success: true,
 
-						sessionId: SessionId,
+						sessionId: SessionID,
 
 						transport: "inline",
 					};
@@ -1405,7 +1405,7 @@ export class GRPCServerService
 					return {
 						success: false,
 
-						sessionId: SessionId,
+						sessionId: SessionID,
 
 						error: String(
 							(Error as { message?: unknown })?.message ?? Error,
@@ -1482,18 +1482,18 @@ export class GRPCServerService
 
 			const Args = Array.isArray(parameters) ? parameters : [parameters];
 
-			const UriArg = Args[0];
+			const URIArg = Args[0];
 
-			const UriStr =
-				typeof UriArg === "string"
-					? UriArg
-					: ((UriArg as any)?.external ??
-						((UriArg as any)?.scheme && (UriArg as any)?.path
+			const URIStr =
+				typeof URIArg === "string"
+					? URIArg
+					: ((URIArg as any)?.external ??
+						((URIArg as any)?.scheme && (URIArg as any)?.path
 							? `${(UriArg as any).scheme}://${(UriArg as any).authority ?? ""}${(UriArg as any).path}`
 							: "") ??
 						"");
 
-			const Scheme = UriStr.split(":")[0] ?? "file";
+			const Scheme = URIStr.split(":")[0] ?? "file";
 
 			const ProviderKey = `__fileSystemProvider:${Scheme}`;
 
@@ -1506,13 +1506,13 @@ export class GRPCServerService
 					switch (FSMethod) {
 						case "readFile":
 							return (
-								(await (Provider as any).readFile?.(UriArg)) ??
+								(await (Provider as any).readFile?.(URIArg)) ??
 								new Uint8Array()
 							);
 
 						case "writeFile":
 							return await (Provider as any).writeFile?.(
-								UriArg,
+								URIArg,
 
 								Args[1],
 
@@ -1521,7 +1521,7 @@ export class GRPCServerService
 
 						case "stat":
 							return (
-								(await (Provider as any).stat?.(UriArg)) ?? {
+								(await (Provider as any).stat?.(URIArg)) ?? {
 									type: 1,
 									size: 0,
 									ctime: 0,
@@ -1532,25 +1532,25 @@ export class GRPCServerService
 						case "readDirectory":
 							return (
 								(await (Provider as any).readDirectory?.(
-									UriArg,
+									URIArg,
 								)) ?? []
 							);
 
 						case "createDirectory":
 							return await (Provider as any).createDirectory?.(
-								UriArg,
+								URIArg,
 							);
 
 						case "delete":
 							return await (Provider as any).delete?.(
-								UriArg,
+								URIArg,
 
 								Args[1],
 							);
 
 						case "rename":
 							return await (Provider as any).rename?.(
-								UriArg,
+								URIArg,
 
 								Args[1],
 
@@ -1559,7 +1559,7 @@ export class GRPCServerService
 
 						case "copy":
 							return await (Provider as any).copy?.(
-								UriArg,
+								URIArg,
 
 								Args[1],
 

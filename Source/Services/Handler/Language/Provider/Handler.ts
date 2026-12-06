@@ -94,7 +94,7 @@ const ResolveLanguageIdentifier = (Extension: string): string => {
  * Extensions calling getText() get real file content; lineAt() returns real lines.
  */
 const BuildVsDocument = async (
-	UriString: string,
+	URIString: string,
 
 	FsPath: string,
 
@@ -113,7 +113,7 @@ const BuildVsDocument = async (
 	// synchronous TextDocument surface (getText/lineAt/offsetAt) never
 	// performs I/O. The document content cache (unsaved edits mirrored from
 	// Mountain) still takes precedence below.
-	if (DocumentContentCache.get(UriString) === undefined) {
+	if (DocumentContentCache.get(URIString) === undefined) {
 		if (FsPromisesModule === null) {
 			FsPromisesModule = await import("node:fs/promises");
 		}
@@ -127,7 +127,7 @@ const BuildVsDocument = async (
 
 	const LoadContent = (): string => {
 		// Prefer document content cache (has unsaved edits from Mountain)
-		const MirrorContent = DocumentContentCache.get(UriString);
+		const MirrorContent = DocumentContentCache.get(URIString);
 
 		if (MirrorContent !== undefined) {
 			CachedContent = MirrorContent;
@@ -148,11 +148,11 @@ const BuildVsDocument = async (
 
 	return {
 		uri: {
-			toString: () => UriString,
+			toString: () => URIString,
 
 			fsPath: FsPath,
 
-			external: UriString,
+			external: URIString,
 
 			$mid: 1,
 
@@ -238,18 +238,18 @@ const BuildVsDocument = async (
 			return GetLines().length;
 		},
 
-		offsetAt: (Pos: any) => {
+		offsetAt: (Position: any) => {
 			const Lines = GetLines();
 
 			let Offset = 0;
 
-			const TargetLine = Pos?.line ?? 0;
+			const TargetLine = Position?.line ?? 0;
 
 			for (let I = 0; I < TargetLine && I < Lines.length; I++) {
 				Offset += (Lines[I] ?? "").length + 1; // +1 for newline
 			}
 
-			return Offset + (Pos?.character ?? 0);
+			return Offset + (Position?.character ?? 0);
 		},
 
 		positionAt: (Offset: number) => {
@@ -278,14 +278,14 @@ const BuildVsDocument = async (
 
 		validatePosition: (P: any) => P,
 
-		getWordRangeAtPosition: (Pos: any, Pattern?: RegExp) => {
+		getWordRangeAtPosition: (Position: any, Pattern?: RegExp) => {
 			const Lines = GetLines();
 
-			const Line = Lines[Pos?.line ?? 0] ?? "";
+			const Line = Lines[Position?.line ?? 0] ?? "";
 
 			const Regex = Pattern ?? /\w+/g;
 
-			const Col = Pos?.character ?? 0;
+			const Col = Position?.character ?? 0;
 
 			let Match: RegExpExecArray | null;
 
@@ -298,11 +298,11 @@ const BuildVsDocument = async (
 					Match.index + Match[0].length >= Col
 				) {
 					return new Range(
-						Pos.line,
+						Position.line,
 
 						Match.index,
 
-						Pos.line,
+						Position.line,
 
 						Match.index + Match[0].length,
 					);
@@ -353,12 +353,12 @@ const InvokeLanguageProvider = async (
 	}
 
 	// Build VS Code-compatible document and position shims from Mountain params.
-	const UriObj = Args[1] as { external?: string } | string | undefined;
+	const URIObj = Args[1] as { external?: string } | string | undefined;
 
-	const UriString =
-		typeof UriObj === "string"
-			? UriObj
-			: (UriObj?.external ?? "file:///unknown");
+	const URIString =
+		typeof URIObj === "string"
+			? URIObj
+			: (URIObj?.external ?? "file:///unknown");
 
 	const RawPos = Args[2] as
 		| {
@@ -403,18 +403,18 @@ const InvokeLanguageProvider = async (
 
 	const VsPosition = new Position(PosLine, PosChar);
 
-	const Ext = UriString.split(".").pop() ?? "";
+	const Ext = URIString.split(".").pop() ?? "";
 
-	const LangId = ResolveLanguageIdentifier(Ext);
+	const LangID = ResolveLanguageIdentifier(Ext);
 
-	const FsPath = UriString.replace(/^file:\/\//, "");
+	const FsPath = URIString.replace(/^file:\/\//, "");
 
 	const VsDocument = await BuildVsDocument(
-		UriString,
+		URIString,
 
 		FsPath,
 
-		LangId,
+		LangID,
 
 		DocumentContentCache,
 	);
@@ -450,7 +450,7 @@ const InvokeLanguageProvider = async (
 					CocoonDevLog(
 						"exthost",
 
-						`[DEV:EXTHOST] provideHover dispatch uri=${UriString} line=${VsPosition?.line} char=${VsPosition?.character} providerHasMethod=${typeof (Provider as any).provideHover === "function"}`,
+						`[DEV:EXTHOST] provideHover dispatch uri=${URIString} line=${VsPosition?.line} char=${VsPosition?.character} providerHasMethod=${typeof (Provider as any).provideHover === "function"}`,
 					);
 				}
 
@@ -582,7 +582,7 @@ const InvokeLanguageProvider = async (
 
 				// Shape: Vec<LocationDTO> { Uri: string, Range: RangeDTO }
 				return Locations.map((L: any) => ({
-					Uri: (L.uri ?? L.targetUri)?.toString?.() ?? UriString,
+					Uri: (L.uri ?? L.targetUri)?.toString?.() ?? URIString,
 					Range: NormalizeRange(L.range ?? L.targetSelectionRange),
 				}));
 			}
@@ -601,7 +601,7 @@ const InvokeLanguageProvider = async (
 				if (!Result) return null;
 
 				return (Result as any[]).map((L: any) => ({
-					Uri: L.uri?.toString?.() ?? UriString,
+					Uri: L.uri?.toString?.() ?? URIString,
 					Range: NormalizeRange(L.range),
 				}));
 			}
@@ -669,13 +669,13 @@ const InvokeLanguageProvider = async (
 
 				const OptionsArg = Args[3];
 
-				const Fn =
+				const MethodName =
 					Method === "$provideDocumentFormattingEdits" ||
 					Method === "$provideDocumentFormatting"
 						? "provideDocumentFormattingEdits"
 						: "provideDocumentRangeFormattingEdits";
 
-				const Result = await (Provider as any)[Fn]?.(
+				const Result = await (Provider as any)[MethodName]?.(
 					VsDocument,
 
 					RangeArg,
@@ -1029,30 +1029,30 @@ const InvokeLanguageProvider = async (
 			// File decoration provider: called for each URI in the explorer.
 			// Args: [handle, uri]
 			case "$provideFileDecoration": {
-				const UriArg = Args[1] ?? VsDocument?.uri ?? Args[0];
+				const URIArg = Args[1] ?? VsDocument?.uri ?? Args[0];
 
-				let UriValue: unknown = UriArg;
+				let URIValue: unknown = URIArg;
 
 				try {
 					const API = (globalThis as any).__cocoonVscodeAPI;
 
 					if (API?.Uri) {
-						const UriStr =
-							typeof UriArg === "string"
-								? UriArg
-								: ((UriArg as any)?.external ??
-									((UriArg as any)?.scheme &&
-									(UriArg as any)?.path
+						const URIStr =
+							typeof URIArg === "string"
+								? URIArg
+								: ((URIArg as any)?.external ??
+									((URIArg as any)?.scheme &&
+									(URIArg as any)?.path
 										? `${(UriArg as any).scheme}://${(UriArg as any).authority ?? ""}${(UriArg as any).path}`
 										: "") ??
 									"");
 
-						if (UriStr) UriValue = API.Uri.parse(UriStr);
+						if (URIStr) URIValue = API.Uri.parse(URIStr);
 					}
 				} catch {}
 
 				const Result = await (Provider as any).provideFileDecoration?.(
-					UriValue,
+					URIValue,
 
 					VsToken,
 				);

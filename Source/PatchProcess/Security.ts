@@ -220,7 +220,7 @@ export class ChildProcessDeniedError extends Data.TaggedError(
 /**
  * Tagged error for CPU limit violations
  */
-export class CpuLimitExceededError extends Data.TaggedError(
+export class CPULimitExceededError extends Data.TaggedError(
 	"CpuLimitExceededError",
 )<{
 	readonly LimitPercent: number;
@@ -434,7 +434,7 @@ export const EnforceMemoryLimit = async function () {
  * Monitor CPU usage and enforce limits
  * TODO: Implement actual CPU monitoring via native module
  */
-export const EnforceCpuLimit = async function () {
+export const EnforceCPULimit = async function () {
 	const Policy = DefaultSecurityPolicy;
 
 	if (Policy.MaxCpuPercent <= 0) {

@@ -67,8 +67,8 @@ const HandleInitializeExtensionHost = async (
 	// `context.subscriptions` before the registry is rebuilt, so watchers,
 	// status-bar items, and providers from the prior host generation do not
 	// leak into the new one.
-	for (const ActivatedId of [...ActiveExtensionContexts.keys()]) {
-		DisposeExtensionContext(ActivatedId);
+	for (const ActivatedID of [...ActiveExtensionContexts.keys()]) {
+		DisposeExtensionContext(ActivatedID);
 	}
 
 	// Build extension registry and activation event index
@@ -316,13 +316,13 @@ const HandleActivateByEvent = async (
 
 		// Activate each declared dependency first (sequentially so we
 		// honour transitive ordering without races).
-		for (const DepId of Deps) {
+		for (const DepID of Deps) {
 			if (
-				!Context.ActivatedExtensions.has(DepId) &&
-				!InProgress.has(DepId) &&
-				!IsExtensionActivating(DepId)
+				!Context.ActivatedExtensions.has(DepID) &&
+				!InProgress.has(DepID) &&
+				!IsExtensionActivating(DepID)
 			) {
-				await ActivateWithDeps(DepId, Event, Depth + 1).catch(
+				await ActivateWithDeps(DepID, Event, Depth + 1).catch(
 					(Err: unknown) => {
 						CocoonDevLog(
 							"ext-activate",
@@ -336,12 +336,12 @@ const HandleActivateByEvent = async (
 
 		// Now activate the extension itself.
 		await ActivateExtension(Context, ExtId, Event).catch((Err: unknown) => {
-			const Msg = Err instanceof Error ? Err.message : String(Err);
+			const Message = Err instanceof Error ? Err.message : String(Err);
 
 			CocoonDevLog(
 				"ext-activate",
 
-				`[ExtensionHostHandler] Activation failed for ${ExtId}: ${Msg}`,
+				`[ExtensionHostHandler] Activation failed for ${ExtId}: ${Message}`,
 			);
 
 			if (Err instanceof Error && Err.stack) {

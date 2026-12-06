@@ -164,7 +164,7 @@ const STATIC_EXTENSION_TO_LANGUAGE: Record<string, string> = {
  * Astro, Prisma) to surface even when the static table above has
  * drifted behind upstream.
  */
-function ResolveLanguageIdFromRegistry(
+function ResolveLanguageIDFromRegistry(
 	Context: HandlerContext,
 
 	FileExtension: string,
@@ -205,11 +205,11 @@ function ResolveLanguageIdFromRegistry(
  * Map a URI string (or `file:` path) to a VS Code language identifier.
  * Returns `plaintext` when nothing matches.
  */
-export function DeriveLanguageIdFromUri(UriString: string): string {
-	if (!UriString) return "plaintext";
+export function DeriveLanguageIDFromURI(URIString: string): string {
+	if (!URIString) return "plaintext";
 
 	// Strip scheme + query + hash so we're left with the path.
-	let Path = UriString;
+	let Path = URIString;
 
 	const SchemeEnd = Path.indexOf("://");
 

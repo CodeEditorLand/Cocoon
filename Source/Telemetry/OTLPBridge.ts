@@ -17,7 +17,7 @@
  * one Cocoon process so all its spans roll into one Jaeger trace.
  */
 
-import * as NodeHttp from "node:http";
+import * as NodeHTTP from "node:http";
 import * as NodeHttps from "node:https";
 
 import ReadConfiguration from "./PostHog/Configuration.js";
@@ -127,9 +127,9 @@ export const CaptureSpan = (
 	try {
 		const Address = new URL("/v1/traces", Configuration.OTLPEndpoint);
 
-		const HttpModule = Address.protocol === "https:" ? NodeHttps : NodeHttp;
+		const HTTPModule = Address.protocol === "https:" ? NodeHttps : NodeHTTP;
 
-		const Request = HttpModule.request(
+		const Request = HTTPModule.request(
 			{
 				method: "POST",
 				hostname: Address.hostname,

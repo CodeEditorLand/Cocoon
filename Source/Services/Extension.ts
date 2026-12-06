@@ -395,7 +395,7 @@ export class ExtensionService
 								// activation. Synthesise a `file://` URI from
 								// the extension id when the location is
 								// blank - same pattern as the Empty-URI-Guard
-								// skill at HydrateUriResults / StockLift.
+								// skill at HydrateURIResults / StockLift.
 								extensionLocation:
 									ExtensionLocation &&
 									ExtensionLocation.length > 0

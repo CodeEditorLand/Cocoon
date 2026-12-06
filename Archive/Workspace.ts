@@ -53,7 +53,7 @@ import { ApplicationConfigurationService } from "./ApplicationConfiguration.js";
 import { DocumentService } from "./Document.js";
 import { FileSystemService } from "./FileSystem.js";
 import { IPCService } from "./IPC.js";
-import { ToAPI as UriToAPI } from "./TypeConverter/Main/URI.js";
+import { ToAPI as URIToAPI } from "./TypeConverter/Main/URI.js";
 import { FromDTO as WorkspaceFolderFromDTO } from "./TypeConverter/Main/WorkspaceFolder.js";
 import { FromAPI as WorkspaceEditFromAPI } from "./TypeConverter/WorkspaceEdit.js";
 import { CreateEventStream } from "./Utility/EventStream.js";
@@ -219,7 +219,7 @@ export class WorkspaceService extends Effect.Service<WorkspaceService>()(
 						),
 
 						Data.configuration
-							? UriToAPI(Data.configuration)
+							? URIToAPI(Data.configuration)
 							: undefined,
 					);
 					yield* Ref.set(InternalWorkspaceRef, NewWorkspace);
@@ -275,8 +275,8 @@ export class WorkspaceService extends Effect.Service<WorkspaceService>()(
 			IPC.RegisterInvokeHandler(
 				"$acceptEditorState",
 
-				([ActiveId, VisibleIds]) =>
-					Effect.runPromise(AcceptEditorState(ActiveId, VisibleIds)),
+				([ActiveID, VisibleIds]) =>
+					Effect.runPromise(AcceptEditorState(ActiveID, VisibleIds)),
 			);
 
 			const service: Workspace = {
@@ -326,14 +326,14 @@ export class WorkspaceService extends Effect.Service<WorkspaceService>()(
 					),
 
 				openTextDocument: (
-					OptionsOrUri?:
+					OptionsOrURI?:
 						| Uri
 						| { language?: string; content?: string },
 				): Effect.Effect<TextDocument, Error> => {
 					return Effect.gen(function* () {
-						if (OptionsOrUri instanceof URI) {
+						if (OptionsOrURI instanceof URI) {
 							const maybeDoc =
-								yield* Document.GetDocument(OptionsOrUri);
+								yield* Document.GetDocument(OptionsOrURI);
 							if (Option.isSome(maybeDoc)) {
 								// FIX: Always return an Effect from a generator
 								return yield* Effect.succeed(maybeDoc.value);
@@ -341,9 +341,9 @@ export class WorkspaceService extends Effect.Service<WorkspaceService>()(
 						}
 
 						const DTO =
-							OptionsOrUri instanceof URI
-								? OptionsOrUri.toJSON()
-								: OptionsOrUri;
+							OptionsOrURI instanceof URI
+								? OptionsOrURI.toJSON()
+								: OptionsOrURI;
 						const ResultDTO = yield* IPC.SendRequest<{ uri: any }>(
 							"$openTextDocument",
 
@@ -354,10 +354,10 @@ export class WorkspaceService extends Effect.Service<WorkspaceService>()(
 							),
 						);
 
-						const ResultUri = UriToAPI(ResultDTO.uri);
+						const ResultURI = URIToAPI(ResultDTO.uri);
 
 						const getDocEffect = Document.GetDocument(
-							ResultUri,
+							ResultURI,
 						).pipe(
 							Effect.flatMap((maybeDoc) =>
 								Option.match(maybeDoc, {
