@@ -197,7 +197,10 @@ export class MessageService
 
 					// Type-specific validation
 					if (MessageObject.Type === "Request") {
-						const Payload = MessageObject.Payload as Record<string, unknown>;
+						const Payload = MessageObject.Payload as Record<
+							string,
+							unknown
+						>;
 
 						if (
 							typeof Payload.Method !== "string" ||
@@ -208,7 +211,10 @@ export class MessageService
 							);
 						}
 					} else if (MessageObject.Type === "Response") {
-						const Payload = MessageObject.Payload as Record<string, unknown>;
+						const Payload = MessageObject.Payload as Record<
+							string,
+							unknown
+						>;
 
 						if (typeof Payload.Success !== "boolean") {
 							throw new Error(
@@ -227,7 +233,9 @@ export class MessageService
 							);
 						}
 					} else {
-						throw new Error(`Unknown message type: ${MessageObject.Type}`);
+						throw new Error(
+							`Unknown message type: ${MessageObject.Type}`,
+						);
 					}
 
 					return MessageObject as WebviewMessage;

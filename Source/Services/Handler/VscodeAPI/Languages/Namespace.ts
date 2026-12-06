@@ -706,7 +706,9 @@ const CreateLanguagesNamespace = (
 				return 4;
 			};
 
-			const Position = (V: unknown): { line: number; character: number } => {
+			const Position = (
+				V: unknown,
+			): { line: number; character: number } => {
 				const O = (V ?? {}) as { line?: number; character?: number };
 
 				return {

@@ -570,7 +570,9 @@ const createVSCodeAPI = (
 									if (typeof Argument === "boolean")
 										return { boolValue: Argument };
 
-									return { stringValue: JSON.stringify(Argument) };
+									return {
+										stringValue: JSON.stringify(Argument),
+									};
 								}),
 							},
 						);

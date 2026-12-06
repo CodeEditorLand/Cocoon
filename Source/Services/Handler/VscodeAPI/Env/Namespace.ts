@@ -13,10 +13,8 @@ import { ToUri as StockToURI } from "../Stock/Lift.js";
 import WrapEnvNamespace from "../Wrap/Env/Namespace.js";
 
 const CreateEnvNamespace = (Context: HandlerContext) => {
-	const Environment = (Context.ExtensionHostInitData?.environment ?? {}) as Record<
-		string,
-		unknown
-	>;
+	const Environment = (Context.ExtensionHostInitData?.environment ??
+		{}) as Record<string, unknown>;
 
 	// Mountain delivers `appRoot` as a `file://` URL string
 	// (`url::Url::from_directory_path`). VS Code's `vscode.env.appRoot`

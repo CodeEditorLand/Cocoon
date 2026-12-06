@@ -145,7 +145,9 @@ export function Start(): number | null {
 
 				OutgoingResponse.setHeader("content-type", "application/json");
 
-				OutgoingResponse.end(JSON.stringify({ error: String(Err?.stack ?? Err) }));
+				OutgoingResponse.end(
+					JSON.stringify({ error: String(Err?.stack ?? Err) }),
+				);
 			} catch {
 				/* ignore */
 			}
@@ -187,7 +189,9 @@ export function Stop(): void {
 // Request handler
 // ============================================================================
 
-async function ReadJSONBody(IncomingRequest: HTTP.IncomingMessage): Promise<unknown> {
+async function ReadJSONBody(
+	IncomingRequest: HTTP.IncomingMessage,
+): Promise<unknown> {
 	const Chunks: Buffer[] = [];
 
 	for await (const C of IncomingRequest) Chunks.push(C as Buffer);
@@ -214,7 +218,11 @@ function SendJSON(
 
 	OutgoingResponse.setHeader("content-type", "application/json");
 
-	OutgoingResponse.setHeader("content-length", Buffer.byteLength(Text).toString());
+	OutgoingResponse.setHeader(
+		"content-length",
+
+		Buffer.byteLength(Text).toString(),
+	);
 
 	OutgoingResponse.end(Text);
 }
@@ -271,7 +279,8 @@ async function HandleRequest(
 
 		const JavaScriptSource = String(Body.js ?? "");
 
-		if (!JavaScriptSource) return SendJSON(OutgoingResponse, 400, { error: "missing js" });
+		if (!JavaScriptSource)
+			return SendJSON(OutgoingResponse, 400, { error: "missing js" });
 
 		const Target = Body.target ?? "extension-host";
 
@@ -342,7 +351,8 @@ async function HandleRequest(
 
 		const Args = Array.isArray(Body.args) ? Body.args : [];
 
-		if (!Id) return SendJSON(OutgoingResponse, 400, { error: "missing id" });
+		if (!Id)
+			return SendJSON(OutgoingResponse, 400, { error: "missing id" });
 
 		if (!Hooks.ExecuteCommand)
 			return SendJSON(OutgoingResponse, 503, {
@@ -379,7 +389,11 @@ async function HandleRequest(
 		});
 	}
 
-	SendJSON(OutgoingResponse, 404, { error: "not found", method: Method, path: Path });
+	SendJSON(OutgoingResponse, 404, {
+		error: "not found",
+		method: Method,
+		path: Path,
+	});
 }
 
 /**

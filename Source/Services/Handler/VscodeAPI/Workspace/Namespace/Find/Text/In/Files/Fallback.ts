@@ -129,7 +129,10 @@ export async function FindTextInFilesNodeFallback(
 
 	const ResolvedOptions = (Options ?? {}) as OptionsShape;
 
-	const Max = typeof ResolvedOptions.maxResults === "number" ? ResolvedOptions.maxResults : 10_000;
+	const Max =
+		typeof ResolvedOptions.maxResults === "number"
+			? ResolvedOptions.maxResults
+			: 10_000;
 
 	const Encoding = (ResolvedOptions.encoding as BufferEncoding) ?? "utf8";
 

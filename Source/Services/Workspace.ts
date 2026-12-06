@@ -704,7 +704,10 @@ export class WorkspaceService
 								text: Text,
 								range: {
 									start: { line: LineNumber, character: 0 },
-									end: { line: LineNumber, character: Text.length },
+									end: {
+										line: LineNumber,
+										character: Text.length,
+									},
 								},
 								firstNonWhitespaceCharacterIndex:
 									Text.search(/\S|$/),

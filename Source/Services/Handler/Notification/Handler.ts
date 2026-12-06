@@ -367,7 +367,8 @@ const ApplyWorkspaceDelta = (
 	);
 
 	const InitialData = (Context.ExtensionHostInitData ??= {});
-	const Workspace = (InitialData.workspace ??= InitialData.workspaceData ?? {});
+	const Workspace = (InitialData.workspace ??=
+		InitialData.workspaceData ?? {});
 	const Existing: WorkspaceFolderWire[] = Array.isArray(Workspace.folders)
 		? (Workspace.folders as WorkspaceFolderWire[])
 		: [];
@@ -576,7 +577,10 @@ const BuildTextDocumentShim = (
 			while ((M = R.exec(L)) !== null) {
 				if (M.index <= C && M.index + M[0].length >= C)
 					return {
-						start: { line: Position?.line ?? 0, character: M.index },
+						start: {
+							line: Position?.line ?? 0,
+							character: M.index,
+						},
 						end: {
 							line: Position?.line ?? 0,
 							character: M.index + M[0].length,

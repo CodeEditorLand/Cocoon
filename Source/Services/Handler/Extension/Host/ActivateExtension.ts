@@ -820,7 +820,9 @@ const ActivateExtension = async (
 						? RequireErr.message
 						: String(RequireErr);
 
-				if (/ERR_REQUIRE_ESM|Cannot use import statement/i.test(Message)) {
+				if (
+					/ERR_REQUIRE_ESM|Cannot use import statement/i.test(Message)
+				) {
 					const ImportURL = ModulePath.startsWith("/")
 						? `file://${ModulePath}`
 						: ModulePath;

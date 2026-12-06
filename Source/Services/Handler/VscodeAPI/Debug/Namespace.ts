@@ -70,7 +70,11 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 			const Resolve = (Value: any) => {
 				const Implementation = Value?.implementation ?? Value;
 
-				if (!Implementation || typeof Implementation.handleMessage !== "function") return;
+				if (
+					!Implementation ||
+					typeof Implementation.handleMessage !== "function"
+				)
+					return;
 
 				try {
 					Implementation.onDidSendMessage?.((Message: unknown) => {
