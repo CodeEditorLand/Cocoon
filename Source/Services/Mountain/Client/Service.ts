@@ -53,12 +53,10 @@ import { IMountainClientService } from "../../../Interfaces/I/Mountain/Client/Se
 import { CocoonDevLog } from "../../Dev/Log.js";
 import {
 	CancelOperationRequest,
-	Empty,
 	GenericNotification,
 	GenericRequest,
 	GenericResponse,
 	MountainServiceClient,
-	RPCError,
 } from "../Generated/Vine";
 
 // ESM compatibility
