@@ -2206,20 +2206,9 @@ export class GRPCServerService
 	}
 }
 
-/**
- * Service layer for GRPCServerService
- */
-export const GRPCServerServiceLayer = Layer.effect(
-	IGRPCServerService,
-
-	new GRPCServerService(),
-);
-
-/**
- * Live implementation
- */
-export const GRPCServerServiceLive = Layer.effect(
-	IGRPCServerService,
-
-	new GRPCServerService(),
-);
+// The former `GRPCServerServiceLayer` / `GRPCServerServiceLive` exports were
+// removed: they called `Layer.effect(Tag, new GRPCServerService())`, which is
+// neither imported nor the Effect-Layer call shape (the second argument must be
+// an effect, not an instance), and nothing in the tree imported either name.
+// The live service is reached through `EffectServices.getRPCServer()` in
+// `Service/Mapping.ts`.

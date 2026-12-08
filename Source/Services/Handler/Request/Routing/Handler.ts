@@ -58,6 +58,13 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 	> = {
 		"extension.\\w+": async (Method: string, Params: any) => {
 			// Route to ExtensionHostService via ServiceMapping
+			// NOTE: `ServiceMapping` is not an export of this module - the export is
+			// `EffectServices`, whose getters return layer descriptors rather than
+			// services, and none of them exposes `activateExtension`. The only
+			// declaration of that method is the interface
+			// `Interfaces/I/Extension/Host/Service.ts`; no implementation of it
+			// exists in this tree. These three routes therefore throw on first use
+			// and need an owner decision, not a rename.
 			const { ServiceMapping } =
 				await import("../../../../Service/Mapping.js");
 
