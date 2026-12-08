@@ -1,5 +1,4 @@
 /**
-import { CocoonDevLog } from "../../Dev/Log.js";
  * @module Services/LanguageProviderRegistry
  * @description
  * Singleton registry mapping numeric provider handles to VS Code extension
@@ -18,6 +17,8 @@ import { CocoonDevLog } from "../../Dev/Log.js";
  *   → provider.provideHover(document, position, token) executes
  *   → result serialized and returned to Mountain → Sky → Monaco
  */
+
+import { CocoonDevLog } from "../../Dev/Log.js";
 
 /** Raw VS Code provider object stored by handle. */
 type ProviderObject = Record<string, unknown>;
