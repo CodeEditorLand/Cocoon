@@ -283,11 +283,12 @@ declare const __LandTier_WebSocket__: string;
 // notification when a channel is available. It is additive: it does not reorder
 // boot and never exits the process on its own.
 //
-// `Source/IPC/Channel.ts` exports only a channel *manager* class and message
-// constructors - there is no module-level channel instance or notification
-// sender to reuse (the file also carries unrelated syntax damage). Forwarding
-// is therefore kept local to this boot entry: a notifier can be attached by an
-// IPC bridge, and Node's own process IPC channel is used when one is present.
+// `Source/IPC/` used to export a channel *manager* class and message
+// constructors, but had no module-level channel instance or notification
+// sender to reuse - and no importer at all. The directory has been deleted.
+// Forwarding is therefore kept local to this boot entry: a notifier can be
+// attached by an IPC bridge, and Node's own process IPC channel is used when
+// one is present.
 // ============================================================================
 
 /** Stable correlation token for this extension-host process. */
