@@ -230,12 +230,13 @@ export class MountainClientService implements IMountainClientService {
 
 		const mountainPort = process.env.MOUNTAIN_GRPC_PORT || "50051";
 
-		const connectionTimeout =
-			process.env.MOUNTAIN_CONNECTION_TIMEOUT || "30000";
-
 		const maxRetries = process.env.MOUNTAIN_MAX_RETRIES || "3";
 
-		const enableTLS = process.env.MOUNTAIN_ENABLE_TLS || "false";
+		// `MOUNTAIN_CONNECTION_TIMEOUT` and `MOUNTAIN_ENABLE_TLS` were read here and
+		// then discarded: no field consumed them, and `connect()` builds the channel
+		// with `grpc.credentials.createInsecure()` unconditionally. Setting either
+		// variable changed nothing - including TLS, which cannot be enabled by
+		// configuration in this transport.
 
 		const healthCheckPeriod =
 			process.env.MOUNTAIN_HEALTH_CHECK_PERIOD || "30000";
