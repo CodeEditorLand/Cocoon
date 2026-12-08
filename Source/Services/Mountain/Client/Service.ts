@@ -1896,12 +1896,8 @@ message RPCDataPayload {
 	}
 }
 
-/**
- * Service layer for MountainClientService
- */
-export const MountainClientServiceLayer =
-	IMountainClientService.Default as Layer.Layer<
-		IMountainClientService,
-		never,
-		never
-	>;
+// The former `MountainClientServiceLayer` export was removed: it cast
+// `IMountainClientService.Default` - a property that does not exist on the
+// module's export - to `Layer.Layer<...>` from a namespace that was never
+// imported, and nothing in the tree imported the name. The live singleton is
+// `EffectServices.getMountainClient()` in `Service/Mapping.ts`.
