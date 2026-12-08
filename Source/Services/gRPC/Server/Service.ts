@@ -225,7 +225,7 @@ export class GRPCServerService
 						{ activationEvent: Event },
 					);
 				},
-			} as HandlerContext,
+			} as unknown as HandlerContext,
 
 			{
 				ExtensionHostInitData: {
