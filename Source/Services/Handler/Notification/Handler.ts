@@ -1876,7 +1876,11 @@ const HandleSpecificNotification = (
 								return Promise.resolve(false);
 							}
 							if (!Collected.length) return Promise.resolve(true);
-							return Context?.SendToMountain(
+							// No context means the edit cannot be applied; report that
+							// rather than returning `undefined` from a boolean promise.
+							if (!Context) return Promise.resolve(false);
+
+							return Context.SendToMountain(
 								"window.applyTextEdits",
 
 								{ uri: URIRaw, edits: Collected },

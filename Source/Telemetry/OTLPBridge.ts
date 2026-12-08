@@ -24,7 +24,11 @@ import ReadConfiguration from "./PostHog/Configuration.js";
 
 const Configuration = ReadConfiguration();
 
-let OTLPAvailable = Configuration.OTLPEnabled;
+// `Configuration` has no `OTLPEnabled` field: the bridge was reading a name the
+// config reader never produced, so `OTLPAvailable` was always `undefined` and
+// OTLP export never ran. `Emit` is the real emission switch; `Pipe` is the real
+// OTLP endpoint (default http://127.0.0.1:4318).
+let OTLPAvailable = Configuration.Emit;
 
 const RandomHex = (Bytes: number): string => {
 	let Output = "";
@@ -125,7 +129,7 @@ export const CaptureSpan = (
 	});
 
 	try {
-		const Address = new URL("/v1/traces", Configuration.OTLPEndpoint);
+		const Address = new URL("/v1/traces", Configuration.Pipe);
 
 		const HTTPModule = Address.protocol === "https:" ? NodeHttps : NodeHTTP;
 
