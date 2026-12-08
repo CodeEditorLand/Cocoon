@@ -62,11 +62,12 @@ type WorkspaceDeltaPayload = {
 /**
  * Atom I3 - last-resort uncaught-exception handler.
  *
- * The project's `PatchProcess/Patcher.ts` registers one via an Effect, but
- * esbuild tree-shakes that path out of `Cocoon/Main.js` (bundle scan confirms
- * zero `uncaughtException` strings). Without a handler, Node's default is
- * log-and-exit-1, which is exactly how we've been losing Cocoon when the
- * built-in `gulp` extension throws on workspace folder changes.
+ * `PatchProcess/` used to register one via an Effect, but esbuild
+ * tree-shook that path out of `Cocoon/Main.js` (a bundle scan found zero
+ * `uncaughtException` strings) and the subsystem has since been deleted
+ * outright. Without a handler, Node's default is log-and-exit-1, which is
+ * exactly how we've been losing Cocoon when the built-in `gulp` extension
+ * throws on workspace folder changes.
  *
  * This module-level registration is intentionally colocated with the
  * notification dispatch because that's where the explosive event cascades
