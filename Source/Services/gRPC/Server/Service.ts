@@ -67,7 +67,7 @@ import {
 	GenericNotification,
 	GenericRequest,
 	GenericResponse,
-} from "../Generated/Vine.js";
+} from "../../../Generated/Vine.js";
 
 // ESM compatibility - provide __dirname and require() for proto loading
 const __filename = fileURLToPath(import.meta.url);
@@ -1494,8 +1494,7 @@ export class GRPCServerService
 					: ((URIArg as any)?.external ??
 						((URIArg as any)?.scheme && (URIArg as any)?.path
 							? `${(URIArg as any).scheme}://${(URIArg as any).authority ?? ""}${(URIArg as any).path}`
-							: "") ??
-						"");
+							: ""));
 
 			const Scheme = URIStr.split(":")[0] ?? "file";
 

@@ -47,7 +47,6 @@ import { fileURLToPath } from "url";
 
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
-import { v4 as uuidv4 } from "uuid";
 
 import { IMountainClientService } from "../../../Interfaces/I/Mountain/Client/Service.js";
 import { CocoonDevLog } from "../../Dev/Log.js";
@@ -57,7 +56,7 @@ import {
 	GenericRequest,
 	GenericResponse,
 	MountainServiceClient,
-} from "../Generated/Vine";
+} from "../../../Generated/Vine.js";
 
 // ESM compatibility
 const __filename = fileURLToPath(import.meta.url);
@@ -200,9 +199,9 @@ export class MountainClientService implements IMountainClientService {
 	// `clientVersion` was removed: it was declared and never sent in a handshake or
 	// read anywhere.
 
-	private clientId: string = uuidv4();
+	private clientId: string = crypto.randomUUID();
 
-	private sessionId: string = uuidv4();
+	private sessionId: string = crypto.randomUUID();
 
 	constructor() {
 		this._serviceBrand = undefined;
