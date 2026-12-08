@@ -16,9 +16,7 @@ import * as LanguageProviderRegistry from "../../../Language/Provider/Registry.j
 import type { HandlerContext } from "../../Handler/Context.js";
 import InstallVscodeModuleHooks from "./VscodeModuleHooks.js";
 
-const Register = async (
-	Context: HandlerContext,
-): Promise<void> => {
+const Register = async (Context: HandlerContext): Promise<void> => {
 	// Install hooks *before* anything else - idempotent, runs once.
 	await InstallVscodeModuleHooks();
 

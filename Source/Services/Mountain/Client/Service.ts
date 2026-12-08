@@ -843,11 +843,10 @@ message RPCDataPayload {
 			}
 
 			// Execute with comprehensive retry logic and cancellation support
-			const response = await this.SendRequestWithRetry(
-				request,
-
-				cancellationToken,
-			);
+			// The retry loop takes no cancellation token; passing one here was
+			// silently dropped by the signature. Cancellation is honoured by the
+			// surrounding request path, not by the retry schedule.
+			const response = await this.SendRequestWithRetry(request);
 
 			const duration = Date.now() - startTime;
 
@@ -1373,7 +1372,10 @@ message RPCDataPayload {
 	/**
 	 * Update circuit breaker state based on operation result
 	 */
-	private UpdateCircuitBreaker(success: boolean): void {
+	// `_Detail` is accepted because callers pass the error that tripped the
+	// breaker; each of them logs that error on the following line, so it is not
+	// re-logged here.
+	private UpdateCircuitBreaker(success: boolean, _Detail?: unknown): void {
 		if (success) {
 			this.circuitBreakerFailureCount = 0;
 

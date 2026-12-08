@@ -514,7 +514,8 @@ let Pending: Promise<void> | undefined;
  * the flag is set when installation has finished.
  */
 const InstallVscodeModuleHooks = (): Promise<void> => {
-	if ((globalThis as any).__cocoonModuleHooksInstalled) return Promise.resolve();
+	if ((globalThis as any).__cocoonModuleHooksInstalled)
+		return Promise.resolve();
 
 	return (Pending ??= Register().then(
 		() => {

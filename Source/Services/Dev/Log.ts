@@ -48,12 +48,25 @@ const IsEnabled = (Tag: string): boolean => {
  * enabled via `Trace`. Line format matches Mountain's
  * `[DEV:<TAG>]` prefix so grep patterns work across both sources.
  */
-export const CocoonDevLog = (Tag: string, Message: string): void => {
+export const CocoonDevLog = (
+	Tag: string,
+	Message: string,
+	Detail?: unknown,
+): void => {
 	if (!IsEnabled(Tag)) return;
 
 	const TagUpper = Tag.toUpperCase();
 
-	process.stdout.write(`[DEV:${TagUpper}] ${Message}\n`);
+	// Sixteen call sites pass the caught error as a third argument. The
+	// signature only had two, so every one of those lines read
+	// "Failed to connect to Mountain:" with no reason attached - a transport
+	// failure was indistinguishable from a routine diagnostic.
+	const Rendered =
+		Detail === undefined
+			? ""
+			: ` ${Detail instanceof Error ? Detail.message : String(Detail)}`;
+
+	process.stdout.write(`[DEV:${TagUpper}] ${Message}${Rendered}\n`);
 };
 
 export default CocoonDevLog;
