@@ -50,15 +50,6 @@ import { fileURLToPath } from "url";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
 
-import { IGRPCServerService } from "../../../Interfaces/IGRPC/Server/Service.js";
-import { CocoonDevLog } from "../../Dev/Log.js";
-import DocumentContentHandler from "../../Handler/Document/Content/Handler.js";
-import ExtensionHostHandler from "../../Handler/Extension/Host/Handler.js";
-// Import handler modules
-import type { HandlerContext } from "../../Handler/Handler/Context.js";
-import InvokeLanguageProvider from "../../Handler/Language/Provider/Handler.js";
-import HandleSpecificNotification from "../../Handler/Notification/Handler.js";
-import RouteRequest from "../../Handler/Request/Routing/Handler.js";
 // Import generated interfaces from Vine.proto
 import {
 	CancelOperationRequest,
@@ -68,6 +59,15 @@ import {
 	GenericRequest,
 	GenericResponse,
 } from "../../../Generated/Vine.js";
+import { IGRPCServerService } from "../../../Interfaces/IGRPC/Server/Service.js";
+import { CocoonDevLog } from "../../Dev/Log.js";
+import DocumentContentHandler from "../../Handler/Document/Content/Handler.js";
+import ExtensionHostHandler from "../../Handler/Extension/Host/Handler.js";
+// Import handler modules
+import type { HandlerContext } from "../../Handler/Handler/Context.js";
+import InvokeLanguageProvider from "../../Handler/Language/Provider/Handler.js";
+import HandleSpecificNotification from "../../Handler/Notification/Handler.js";
+import RouteRequest from "../../Handler/Request/Routing/Handler.js";
 
 // ESM compatibility - provide __dirname and require() for proto loading
 const __filename = fileURLToPath(import.meta.url);

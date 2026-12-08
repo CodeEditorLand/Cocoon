@@ -48,8 +48,6 @@ import { fileURLToPath } from "url";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
 
-import { IMountainClientService } from "../../../Interfaces/I/Mountain/Client/Service.js";
-import { CocoonDevLog } from "../../Dev/Log.js";
 import {
 	CancelOperationRequest,
 	GenericNotification,
@@ -57,6 +55,8 @@ import {
 	GenericResponse,
 	MountainServiceClient,
 } from "../../../Generated/Vine.js";
+import { IMountainClientService } from "../../../Interfaces/I/Mountain/Client/Service.js";
+import { CocoonDevLog } from "../../Dev/Log.js";
 
 // ESM compatibility
 const __filename = fileURLToPath(import.meta.url);
