@@ -102,12 +102,24 @@ export default (
 	// `outputChannel.logLevel:<handle>`.
 	const LevelChannel = `outputChannel.logLevel:${Handle}`;
 
+	// `LogLevel` is a `const enum`: its object is erased at compile time, so
+	// `(LogLevel as any)[Name]` could never have resolved at runtime. These are
+	// the same six members, named explicitly and matched case-insensitively.
+	const LevelFromName: Record<string, LogLevel> = {
+		off: LogLevel.Off,
+		trace: LogLevel.Trace,
+		debug: LogLevel.Debug,
+		info: LogLevel.Info,
+		warning: LogLevel.Warning,
+		error: LogLevel.Error,
+	};
+
 	const LevelListener = (NextLevel: unknown) => {
 		const Resolved =
 			typeof NextLevel === "number"
 				? (NextLevel as LogLevel)
 				: typeof NextLevel === "string"
-					? ((LogLevel as any)[NextLevel] ?? CurrentLevel)
+					? (LevelFromName[NextLevel.toLowerCase()] ?? CurrentLevel)
 					: CurrentLevel;
 
 		if (Resolved === CurrentLevel) return;
