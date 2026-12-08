@@ -2,10 +2,8 @@
 	"$schema": "https://json.schemastore.org/tsconfig",
 	"compilerOptions": {
 		"allowImportingTsExtensions": false,
-		"baseUrl": "./",
 		"composite": true,
 		"declarationMap": true,
-		"downlevelIteration": true,
 		"emitDeclarationOnly": true,
 		"emitDecoratorMetadata": true,
 		"exactOptionalPropertyTypes": true,
