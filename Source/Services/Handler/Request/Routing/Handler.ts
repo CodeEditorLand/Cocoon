@@ -796,7 +796,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 	// -----------------------------------------------------------------------
 
 	Object.assign(RoutePatterns, {
-		"languages:\\w+": async (Method: string, Params: any) => {
+		"languages:\\w+": async (Method: string, _Params: any) => {
 			// Route to vscode.languages namespace via the API shim. Most
 			// `languages:*` calls come from Wind's TauriMainProcessService
 			// when TierIPC=NodeDeferred. The getAll call returns the
@@ -822,7 +822,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			}
 		},
 
-		"scm:\\w+": async (Method: string, Params: any) => {
+		"scm:\\w+": async (Method: string, _Params: any) => {
 			// vscode.scm.* namespace - route to Cocoon's SCM namespace impl.
 			const API = (globalThis as any).__cocoonVscodeAPI;
 
@@ -837,7 +837,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			}
 		},
 
-		"debug:\\w+": async (Method: string, Params: any) => {
+		"debug:\\w+": async (Method: string, _Params: any) => {
 			const API = (globalThis as any).__cocoonVscodeAPI;
 
 			if (!API?.debug) return null;
@@ -854,7 +854,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			}
 		},
 
-		"tasks:\\w+": async (Method: string, Params: any) => {
+		"tasks:\\w+": async (Method: string, _Params: any) => {
 			const API = (globalThis as any).__cocoonVscodeAPI;
 
 			if (!API?.tasks) return null;
@@ -868,7 +868,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			}
 		},
 
-		"auth:\\w+": async (Method: string, Params: any) => {
+		"auth:\\w+": async (Method: string, _Params: any) => {
 			const API = (globalThis as any).__cocoonVscodeAPI;
 
 			if (!API?.authentication) return null;
