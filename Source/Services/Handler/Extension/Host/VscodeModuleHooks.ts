@@ -12,11 +12,7 @@
 
 import { CocoonDevLog } from "../../../Dev/Log.js";
 
-const InstallVscodeModuleHooks = async (): Promise<void> => {
-	if ((globalThis as any).__cocoonModuleHooksInstalled) return;
-
-	(globalThis as any).__cocoonModuleHooksInstalled = true;
-
+const Register = async (): Promise<void> => {
 	// Cocoon runs as an ESM bundle (bundle: true in ESBuild). Bare `require`
 	// is not defined here - we must go through createRequire. This is what
 	// failed Effect-TS Stage 4 in past runs.
@@ -505,6 +501,32 @@ const InstallVscodeModuleHooks = async (): Promise<void> => {
 			`[ExtensionHostHandler] ESM loader setup skipped: ${Err instanceof Error ? Err.message : String(Err)}`,
 		);
 	}
+};
+
+let Pending: Promise<void> | undefined;
+
+/**
+ * Install the CJS and ESM hooks exactly once.
+ *
+ * The installed flag used to be set before the first await, so a second caller
+ * observed "installed" while the loader was still being patched and could
+ * `require('vscode')` against an unpatched module. The promise is the barrier;
+ * the flag is set when installation has finished.
+ */
+const InstallVscodeModuleHooks = (): Promise<void> => {
+	if ((globalThis as any).__cocoonModuleHooksInstalled) return Promise.resolve();
+
+	return (Pending ??= Register().then(
+		() => {
+			(globalThis as any).__cocoonModuleHooksInstalled = true;
+		},
+
+		(Error: unknown) => {
+			Pending = undefined;
+
+			throw Error;
+		},
+	));
 };
 
 export default InstallVscodeModuleHooks;

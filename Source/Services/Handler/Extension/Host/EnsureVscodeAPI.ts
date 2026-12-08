@@ -16,7 +16,7 @@ import * as LanguageProviderRegistry from "../../../Language/Provider/Registry.j
 import type { HandlerContext } from "../../Handler/Context.js";
 import InstallVscodeModuleHooks from "./VscodeModuleHooks.js";
 
-const EnsureVscodeAPIRegistered = async (
+const Register = async (
 	Context: HandlerContext,
 ): Promise<void> => {
 	// Install hooks *before* anything else - idempotent, runs once.
@@ -609,5 +609,29 @@ const EnsureVscodeAPIRegistered = async (
 		);
 	}
 };
+
+let Pending: Promise<void> | undefined;
+
+/**
+ * Ensure the shim is built exactly once.
+ *
+ * The old guard read `__cocoonVscodeAPI` at the top of the builder and assigned
+ * it 515 lines and 17 dynamic imports later, so two concurrent callers could
+ * both pass the check and build two shims. A pending promise is the barrier. A
+ * build that did not produce the global clears it, so the next caller retries
+ * instead of inheriting a silent failure.
+ */
+const EnsureVscodeAPIRegistered = (Context: HandlerContext): Promise<void> =>
+	(Pending ??= Register(Context).then(
+		() => {
+			if (!(globalThis as any).__cocoonVscodeAPI) Pending = undefined;
+		},
+
+		(Error: unknown) => {
+			Pending = undefined;
+
+			throw Error;
+		},
+	));
 
 export default EnsureVscodeAPIRegistered;
