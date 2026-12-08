@@ -179,6 +179,10 @@ export async function FindTextInFilesNodeFallback(
 		for (let LineNumber = 0; LineNumber < Lines.length; LineNumber++) {
 			const Line = Lines[LineNumber];
 
+			// `noUncheckedIndexedAccess`: the index is in range for this loop, but
+			// the type does not know that - skip rather than assert.
+			if (Line === undefined) continue;
+
 			Pattern.lastIndex = 0;
 
 			const Ranges: TextSearchMatch["ranges"] = [];
