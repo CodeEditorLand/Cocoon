@@ -151,7 +151,9 @@ export class MountainClientService implements IMountainClientService {
 	private circuitBreakerHalfOpenAttempts: number = 0;
 
 	// Retry config with exponential backoff
-	private readonly maxRetries: number = 3;
+	// Not `readonly`: the constructor reads MOUNTAIN_MAX_RETRIES, validates it
+	// and clamps it to 3 when out of range.
+	private maxRetries: number = 3;
 
 	private readonly baseRetryDelay: number = 1000;
 
@@ -162,7 +164,9 @@ export class MountainClientService implements IMountainClientService {
 	// Health monitoring
 	private healthCheckInterval: NodeJS.Timeout | null = null;
 
-	private readonly healthCheckPeriod: number = 30000;
+	// Not `readonly` for the same reason: MOUNTAIN_HEALTH_CHECK_PERIOD is
+	// validated and clamped to 30000 when out of range.
+	private healthCheckPeriod: number = 30000;
 
 	private lastHealthCheck: number = 0;
 

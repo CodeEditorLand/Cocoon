@@ -34,5 +34,8 @@ export interface IGRPCServerService {
 	};
 }
 
-export const IGRPCServerService =
-	Context.GenericTag<IGRPCServerService>("IGRPCServerService");
+// The `Context.GenericTag` value was removed: its only consumers were the two
+// `Layer.effect` exports in `Services/gRPC/Server/Service.ts`, which were
+// themselves dead. The interface above is still implemented by
+// `GRPCServerService`; the live singleton is reached through
+// `EffectServices.getRPCServer()` in `Service/Mapping.ts`.
