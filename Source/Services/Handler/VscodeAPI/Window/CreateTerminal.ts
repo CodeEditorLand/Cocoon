@@ -25,6 +25,16 @@ export default (
 
 	readonly processId: Promise<number | undefined>;
 
+	// VSCode's `Terminal.state` is `TerminalState` - an object, not an enum value:
+	// `{ readonly isInteractedWith: boolean }`. Extensions read it to distinguish
+	// a live terminal from a closed one; the getter below already returned it.
+	readonly state: { readonly isInteractedWith: boolean };
+
+	// Declared required with a possibly-undefined value: the getter always exists
+	// and reports `undefined` while the shell is alive, which is not the same as
+	// the property being absent under `exactOptionalPropertyTypes`.
+	readonly exitStatus: { code: number | undefined } | undefined;
+
 	sendText: (Text: string, _AddNewLine?: boolean) => Promise<void>;
 
 	show: (PreserveFocus?: boolean) => void;
