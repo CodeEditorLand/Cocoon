@@ -198,7 +198,7 @@ export default (
 				try {
 					if (process.env["Trace"]) {
 						process.stdout.write(
-							`[WebviewView] set-html-enter handle=${Handle} viewId=${ViewId} htmlLen=${CurrentHtml.length}
+							`[WebviewView] set-html-enter handle=${Handle} viewId=${ViewId} htmlLen=${CurrentHTML.length}
 `,
 						);
 					}

@@ -1009,17 +1009,17 @@ const ActivateExtension = async (
 
 						const URIShape =
 							typeof URIField === "string"
-								? `string("${UriField.slice(0, 80)}")`
+								? `string("${URIField.slice(0, 80)}")`
 								: typeof URIField === "object" &&
 									  URIField !== null
-									? `object(scheme=${UriField.scheme ?? "<missing>"} fsPath=${
+									? `object(scheme=${URIField.scheme ?? "<missing>"} fsPath=${
 											typeof URIField.fsPath === "string"
 												? URIField.fsPath.slice(0, 80)
 												: "<not-a-string>"
 										})`
 									: typeof URIField;
 
-						return `[${I}] name=${F?.name ?? "?"} uri=${UriShape}`;
+						return `[${I}] name=${F?.name ?? "?"} uri=${URIShape}`;
 					}).join(" | ");
 
 					// Surface the typed value the extension will read from

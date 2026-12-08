@@ -4,7 +4,7 @@
  * Mountain client service managing the gRPC client for Cocoon → Mountain communication.
  */
 
-import { MountainClientService as RealMountainClient } from "../../Services/Mountain/Client/Service.js";
+import { MountainClientService as RealMountainClient } from "../../../Services/Mountain/Client/Service.js";
 import { TelemetryLive } from "../Telemetry.js";
 
 // ============================================================================

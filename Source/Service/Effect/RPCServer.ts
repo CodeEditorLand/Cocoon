@@ -5,8 +5,8 @@
  * Manages the gRPC server for Mountain ← Cocoon communication.
  */
 
-import { CocoonDevLog } from "../Services/Dev/Log.js";
-import { GRPCServerService } from "../Services/gRPC/Server/Service.js";
+import { CocoonDevLog } from "../../Services/Dev/Log.js";
+import { GRPCServerService } from "../../Services/gRPC/Server/Service.js";
 import { TelemetryLive } from "./Telemetry.js";
 
 // ============================================================================

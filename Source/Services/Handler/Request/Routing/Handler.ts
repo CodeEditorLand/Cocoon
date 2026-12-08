@@ -319,7 +319,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 						return {
 							handle: String(
 								Raw.id ??
-									`${ViewId}/${ItemHandle || "root"}/${Index}`,
+									`${ViewID}/${ItemHandle || "root"}/${Index}`,
 							),
 							label: Label,
 							collapsibleState: CollapsibleState,
@@ -688,7 +688,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 				? URIRaw
 				: (URIRaw?.external ??
 					(URIRaw?.scheme && URIRaw?.path
-						? `${UriRaw.scheme}://${UriRaw.authority ?? ""}${UriRaw.path}`
+						? `${URIRaw.scheme}://${URIRaw.authority ?? ""}${URIRaw.path}`
 						: "") ??
 					"");
 
@@ -745,7 +745,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			CocoonDevLog(
 				"model",
 
-				`[RequestRoutingHandler] $provideTextDocumentContent provider error for ${UriStr}: ${(ProviderErr as any)?.message ?? String(ProviderErr)}`,
+				`[RequestRoutingHandler] $provideTextDocumentContent provider error for ${URIStr}: ${(ProviderErr as any)?.message ?? String(ProviderErr)}`,
 			);
 
 			return null;

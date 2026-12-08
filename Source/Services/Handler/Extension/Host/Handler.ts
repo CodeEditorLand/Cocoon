@@ -327,7 +327,7 @@ const HandleActivateByEvent = async (
 						CocoonDevLog(
 							"ext-activate",
 
-							`[ExtensionHostHandler] Dep activation failed ${DepId} (required by ${ExtId}): ${Err instanceof Error ? Err.message : String(Err)}`,
+							`[ExtensionHostHandler] Dep activation failed ${DepID} (required by ${ExtId}): ${Err instanceof Error ? Err.message : String(Err)}`,
 						);
 					},
 				);

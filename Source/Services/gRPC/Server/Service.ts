@@ -485,13 +485,13 @@ export class GRPCServerService
 					CocoonDevLog(
 						"grpc",
 
-						`[GRPCServerService] Streaming session ChannelId=${SessionChannelId}`,
+						`[GRPCServerService] Streaming session ChannelId=${SessionChannelID}`,
 					);
 				} else if (FrameChannelID !== SessionChannelID) {
 					CocoonDevLog(
 						"grpc",
 
-						`[GRPCServerService] Discarding stale-channel frame: ChannelId=${FrameChannelId} != session ChannelId=${SessionChannelId}`,
+						`[GRPCServerService] Discarding stale-channel frame: ChannelId=${FrameChannelID} != session ChannelId=${SessionChannelID}`,
 					);
 
 					return;
@@ -512,7 +512,7 @@ export class GRPCServerService
 			CocoonDevLog(
 				"grpc",
 
-				`[GRPCServerService] Bidirectional streaming connection closed (session ChannelId=${SessionChannelId ?? "0"})`,
+				`[GRPCServerService] Bidirectional streaming connection closed (session ChannelId=${SessionChannelID ?? "0"})`,
 			);
 
 			this.streamingHandlers.delete(stream);
@@ -1019,7 +1019,7 @@ export class GRPCServerService
 				// activate()). Activate matching extensions before the
 				// registry lookup so the handler exists when invoked.
 				const PendingOnCommand = (
-					this.activationEventIndex.get(`onCommand:${CommandId}`) ??
+					this.activationEventIndex.get(`onCommand:${CommandID}`) ??
 					[]
 				).filter((Id) => !this.activatedExtensions.has(Id));
 
@@ -1027,7 +1027,7 @@ export class GRPCServerService
 					await ExtensionHostHandler.HandleActivateByEvent(
 						this.GetHandlerContext(),
 
-						{ activationEvent: `onCommand:${CommandId}` },
+						{ activationEvent: `onCommand:${CommandID}` },
 					).catch(() => {});
 				}
 
@@ -1081,7 +1081,7 @@ export class GRPCServerService
 
 				const Options = Args[2] ?? {};
 
-				const ProviderKey = `__authProvider:${ProviderId}`;
+				const ProviderKey = `__authProvider:${ProviderID}`;
 
 				const Provider = (Context.ExtensionRegistry as any)?.get(
 					ProviderKey,
@@ -1489,7 +1489,7 @@ export class GRPCServerService
 					? URIArg
 					: ((URIArg as any)?.external ??
 						((URIArg as any)?.scheme && (URIArg as any)?.path
-							? `${(UriArg as any).scheme}://${(UriArg as any).authority ?? ""}${(UriArg as any).path}`
+							? `${(URIArg as any).scheme}://${(URIArg as any).authority ?? ""}${(URIArg as any).path}`
 							: "") ??
 						"");
 

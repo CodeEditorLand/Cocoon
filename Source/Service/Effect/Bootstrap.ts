@@ -7,8 +7,8 @@
 
 import { createConnection } from "node:net";
 
-import { CocoonDevLog } from "../Services/Dev/Log.js";
-import LandFixLog from "../Utility/Land/Fix/Log.js";
+import { CocoonDevLog } from "../../Services/Dev/Log.js";
+import LandFixLog from "../../Utility/Land/Fix/Log.js";
 
 // ============================================================================
 // TYPES
@@ -527,11 +527,11 @@ const makeBootstrap = (): BootstrapService => ({
 			CocoonDevLog(
 				"bootstrap",
 
-				`[Bootstrap] FATAL: RPCServer stage failed (${RpcResult.error?.message ?? "unknown error"}); exiting to avoid orphan Cocoon`,
+				`[Bootstrap] FATAL: RPCServer stage failed (${RPCResult.error?.message ?? "unknown error"}); exiting to avoid orphan Cocoon`,
 			);
 
 			process.stderr.write(
-				`[LandFix:Bootstrap] FATAL: RPCServer stage failed (${RpcResult.error?.message ?? "unknown error"}); exiting\n`,
+				`[LandFix:Bootstrap] FATAL: RPCServer stage failed (${RPCResult.error?.message ?? "unknown error"}); exiting\n`,
 			);
 
 			process.exit(1);

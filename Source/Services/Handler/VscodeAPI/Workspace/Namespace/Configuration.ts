@@ -243,7 +243,7 @@ export const CreateConfigurationState = (
 		CocoonDevLog(
 			"config-prime",
 
-			`[ConfigPrime] prepopulate ext=${ExtensionId || "<unknown>"} seeded=${Seeded} skipped=${Skipped}`,
+			`[ConfigPrime] prepopulate ext=${ExtensionID || "<unknown>"} seeded=${Seeded} skipped=${Skipped}`,
 		);
 	};
 

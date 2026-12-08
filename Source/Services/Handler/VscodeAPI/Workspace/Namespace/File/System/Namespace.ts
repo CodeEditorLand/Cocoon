@@ -166,7 +166,7 @@ const LogRoute = (
 	if (!Enabled || !Enabled.includes("fs-route")) return;
 
 	process.stdout.write(
-		`[DEV:FS-ROUTE] op=${Operation} route=${Decision} scheme=${ExtractScheme(Uri)} uri=${UriToString(Uri)}\n`,
+		`[DEV:FS-ROUTE] op=${Operation} route=${Decision} scheme=${ExtractScheme(Uri)} uri=${URIToString(Uri)}\n`,
 	);
 };
 
@@ -178,7 +178,7 @@ const ThrowFileNotFound = (Uri: unknown): never => {
 	if (typeof FileNotFound === "function") throw FileNotFound(Uri);
 
 	const Synthetic: any = new Error(
-		`EntryNotFound (FileSystemError): ${UriToString(Uri)}`,
+		`EntryNotFound (FileSystemError): ${URIToString(Uri)}`,
 	);
 
 	Synthetic.code = "FileNotFound";

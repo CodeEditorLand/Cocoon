@@ -245,13 +245,13 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 				RootURI == null
 					? "null"
 					: typeof RootURI === "string"
-						? `string("${RootUri}")`
+						? `string("${RootURI}")`
 						: typeof RootURI === "object"
-							? `object(scheme=${(RootUri as { scheme?: unknown })?.scheme ?? "<missing>"})`
+							? `object(scheme=${(RootURI as { scheme?: unknown })?.scheme ?? "<missing>"})`
 							: typeof RootURI;
 
 			ScmTrace(
-				`createSourceControl id="${Id}" label="${Label}" rootUri=${RootUriDescription} handle=${Handle}`,
+				`createSourceControl id="${Id}" label="${Label}" rootUri=${RootURIDescription} handle=${Handle}`,
 			);
 
 			// vscode.git's `Uri.file()` returns a Uri instance whose getters

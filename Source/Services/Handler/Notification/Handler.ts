@@ -2078,7 +2078,7 @@ const HandleSpecificNotification = (
 			const TerminalID = Payload[0];
 			const Data = Payload[1];
 			if (TerminalID !== undefined) {
-				Emitter.emit(`terminal:data:${TerminalId}`, Data);
+				Emitter.emit(`terminal:data:${TerminalID}`, Data);
 			}
 			Emitter.emit("terminalData", { id: TerminalID, data: Data });
 			break;
@@ -2092,7 +2092,7 @@ const HandleSpecificNotification = (
 				: [Parameters];
 			const TerminalID = Payload[0];
 			if (TerminalID !== undefined) {
-				Emitter.emit(`terminal:exit:${TerminalId}`);
+				Emitter.emit(`terminal:exit:${TerminalID}`);
 			}
 			Emitter.emit("terminalExit", { id: TerminalID });
 			break;
@@ -2106,7 +2106,7 @@ const HandleSpecificNotification = (
 				? Parameters[0]
 				: Parameters;
 			const OpenID = OpenPayload?.id ?? OpenPayload;
-			const OpenName = OpenPayload?.name ?? `Terminal ${OpenId}`;
+			const OpenName = OpenPayload?.name ?? `Terminal ${OpenID}`;
 			if (Context && OpenID !== undefined) {
 				if (!Array.isArray((Context as any).__terminals)) {
 					(Context as any).__terminals = [];

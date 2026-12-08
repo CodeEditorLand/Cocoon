@@ -83,7 +83,7 @@ const ThreadKey = (Uri: unknown, Range: unknown): string => {
 
 	const Char = R?.start?.character ?? 0;
 
-	return `${UriStr}:${Line}:${Char}`;
+	return `${URIStr}:${Line}:${Char}`;
 };
 
 const CreateCommentsNamespace = (Context: HandlerContext) => {

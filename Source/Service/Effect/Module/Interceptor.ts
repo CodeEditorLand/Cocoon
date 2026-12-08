@@ -5,7 +5,7 @@
  * Provides AST-based security sandboxing and module isolation for extensions.
  */
 
-import { CocoonDevLog } from "../../Services/Dev/Log.js";
+import { CocoonDevLog } from "../../../Services/Dev/Log.js";
 import { getTelemetry, type TelemetryService } from "../Telemetry.js";
 
 // ============================================================================

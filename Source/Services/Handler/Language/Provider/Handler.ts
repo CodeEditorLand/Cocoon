@@ -1043,7 +1043,7 @@ const InvokeLanguageProvider = async (
 								: ((URIArg as any)?.external ??
 									((URIArg as any)?.scheme &&
 									(URIArg as any)?.path
-										? `${(UriArg as any).scheme}://${(UriArg as any).authority ?? ""}${(UriArg as any).path}`
+										? `${(URIArg as any).scheme}://${(URIArg as any).authority ?? ""}${(URIArg as any).path}`
 										: "") ??
 									"");
 

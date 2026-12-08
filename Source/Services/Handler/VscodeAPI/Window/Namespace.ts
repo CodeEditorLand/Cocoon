@@ -1000,7 +1000,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 						typeof RawURI.scheme === "string" &&
 						typeof RawURI.path === "string"
 					) {
-						URIRaw = `${RawUri.scheme}://${RawUri.authority ?? ""}${RawUri.path}`;
+						URIRaw = `${RawURI.scheme}://${RawURI.authority ?? ""}${RawURI.path}`;
 					} else if (typeof RawURI.fsPath === "string") {
 						URIRaw = RawURI.fsPath;
 					}

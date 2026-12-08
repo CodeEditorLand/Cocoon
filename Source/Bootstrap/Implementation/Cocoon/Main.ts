@@ -9,7 +9,7 @@ import installNodeModuleInterceptor from "../../../Shim/NodeModuleInterceptor.js
 import "../../../Utility/Tier.js";
 import "../../../Debug/Server.js";
 
-import { runBootstrap } from "../../../Service/Bootstrap.js";
+import { runBootstrap } from "../../../Service/Effect/Bootstrap.js";
 // Dual-layer DebugServer (Cocoon half). Activated by the unified
 // `DebugServer` env var ("cocoon" | "both"). Safe no-op otherwise.
 import { StartWebSocketServer } from "../../WebSocket/Server.js";
