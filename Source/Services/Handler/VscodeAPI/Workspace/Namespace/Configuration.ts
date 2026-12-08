@@ -394,14 +394,14 @@ export const BuildGetConfiguration =
 						: undefined;
 
 			if (LangID) {
-				const LangFull = `[${LangId}].${Full}`;
+				const LangFull = `[${LangID}].${Full}`;
 
 				if (State.ConfigCache.has(LangFull)) {
 					return State.ConfigCache.get(LangFull) as T;
 				}
 
 				// Also check the scope directly in the `[language]` block if Section matches
-				const LangSection = `[${LangId}].${Section ?? ""}`;
+				const LangSection = `[${LangID}].${Section ?? ""}`;
 
 				const LangSubtree = SynthesiseSubtree(
 					State.ConfigCache,
