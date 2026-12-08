@@ -7,7 +7,6 @@
  * Based on Mountain's Vine protocol specification.
  */
 
-import * as Effect from "effect/Effect";
 
 export interface IMountainClientService {
 	readonly _serviceBrand: undefined;
@@ -58,11 +57,13 @@ export interface IMountainClientService {
 	};
 }
 
-export const IMountainClientService =
-	/* Effect.Service */ ("Service/MountainClient",
-	{
-		effect: async function () {
-			// Implementation will be provided in MountainClientService.ts
-			return {} as IMountainClientService;
-		},
-	});
+// The `Effect.Service(...)` wrapper was commented out and its argument list left
+// behind, so this was a comma expression: `"Service/MountainClient"` was
+// evaluated and discarded, and the object below is what the export actually
+// held. Written plainly, with the same shape and no dead operand.
+export const IMountainClientService = {
+	effect: async function () {
+		// Implementation will be provided in MountainClientService.ts
+		return {} as IMountainClientService;
+	},
+};
