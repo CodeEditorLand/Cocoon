@@ -1830,7 +1830,7 @@ const HandleSpecificNotification = (
 									: (DecorationType?.key ??
 										DecorationType?.id ??
 										String(DecorationType));
-							Context.SendToMountain(
+							Context?.SendToMountain(
 								"window.setTextEditorDecorations",
 
 								{
@@ -1877,7 +1877,7 @@ const HandleSpecificNotification = (
 								return Promise.resolve(false);
 							}
 							if (!Collected.length) return Promise.resolve(true);
-							return Context.SendToMountain(
+							return Context?.SendToMountain(
 								"window.applyTextEdits",
 
 								{ uri: URIRaw, edits: Collected },
@@ -1898,7 +1898,7 @@ const HandleSpecificNotification = (
 										? Snippet.value
 										: String(Snippet);
 							const Range = Location ?? LiveSelection;
-							await Context.SendToMountain(
+							await Context?.SendToMountain(
 								"window.applyTextEdits",
 
 								{

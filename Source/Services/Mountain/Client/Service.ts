@@ -138,17 +138,18 @@ export class MountainClientService implements IMountainClientService {
 
 	private circuitBreakerFailureCount: number = 0;
 
-	private circuitBreakerSuccessCount: number = 0;
-
 	private readonly circuitBreakerThreshold: number = 5;
-
-	private readonly circuitBreakerSuccessThreshold: number = 3;
 
 	private readonly circuitBreakerTimeout: number = 60000; // 60s recovery timeout
 
 	private circuitBreakerOpenTime: number = 0;
 
-	private circuitBreakerHalfOpenAttempts: number = 0;
+	// `circuitBreakerSuccessCount`, `circuitBreakerSuccessThreshold` and
+	// `circuitBreakerHalfOpenAttempts` were removed: recovery is timeout-based -
+	// Open becomes HalfOpen after `circuitBreakerTimeout`, and the first success
+	// in HalfOpen closes the breaker. No path counts successes or bounds
+	// half-open attempts, so the fields advertised a rule the breaker does not
+	// implement.
 
 	// Retry config with exponential backoff
 	// Not `readonly`: the constructor reads MOUNTAIN_MAX_RETRIES, validates it
@@ -159,7 +160,9 @@ export class MountainClientService implements IMountainClientService {
 
 	private readonly maxRetryDelay: number = 10000;
 
-	private readonly retryJitterFactor: number = 0.2;
+	// `retryJitterFactor` was removed: it was declared and never read, so the
+	// retry loop applies no jitter and the field advertised a backoff policy the
+	// code does not implement.
 
 	// Health monitoring
 	private healthCheckInterval: NodeJS.Timeout | null = null;
