@@ -905,29 +905,4 @@ export class APIFactoryService implements IAPIFactoryService {
 	}
 }
 
-/**
- * Service Layer
- */
-export const APIFactoryLayer = async function () {
-	const mountainClient = await IMountainClientService;
 
-	const configService = await IConfigurationService;
-
-	const fsService = await IFileSystemService;
-
-	const terminalService = await ITerminalService;
-
-	const moduleInterceptor = await IModuleInterceptorService;
-
-	return new APIFactoryService(
-		mountainClient,
-
-		configService,
-
-		fsService,
-
-		terminalService,
-
-		moduleInterceptor,
-	);
-};

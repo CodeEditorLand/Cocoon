@@ -468,13 +468,4 @@ export class ExtensionHostService implements IExtensionHostService {
 	}
 }
 
-/**
- * Service Layer
- */
-export const ExtensionHostLayer = async function () {
-	const moduleInterceptor = await IModuleInterceptorService;
 
-	const apiFactory = await IAPIFactoryService;
-
-	return new ExtensionHostService(moduleInterceptor, apiFactory);
-};

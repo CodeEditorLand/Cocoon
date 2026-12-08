@@ -140,37 +140,32 @@ const CreateCommandsNamespace = (
 			LogRoute(Command, Decision);
 
 			if (Decision === "local") {
+				// Ownership is decided by registration presence, never by the
+				// return value. A command that returns `undefined` ran: it did
+				// not ask for a second implementation, and falling through here
+				// executes the same command twice when Mountain routes it back.
 				const LocalResult = LanguageProviderRegistry.ExecuteCommand(
 					Command,
 					...Arguments,
 				);
 
-				if (LocalResult !== undefined) {
-					// Symmetric with the Mountain branch: fire the
-					// `commands.executed` event for local routes too so
-					// `vscode.commands.onDidExecuteCommand` callbacks see
-					// extension-to-extension executeCommand calls. The
-					// Mountain branch gets this via Mountain's dual-emit;
-					// the local branch never reaches Mountain so we emit
-					// here directly.
-					try {
-						Context.Emitter.emit("commands.executed", {
-							command: Command,
-							arguments: Arguments,
-						});
-					} catch {
-						/* listener threw - swallow */
-					}
-
-					return LocalResult;
+				// Symmetric with the Mountain branch: fire the
+				// `commands.executed` event for local routes too so
+				// `vscode.commands.onDidExecuteCommand` callbacks see
+				// extension-to-extension executeCommand calls. The
+				// Mountain branch gets this via Mountain's dual-emit;
+				// the local branch never reaches Mountain so we emit
+				// here directly.
+				try {
+					Context.Emitter.emit("commands.executed", {
+						command: Command,
+						arguments: Arguments,
+					});
+				} catch {
+					/* listener threw - swallow */
 				}
 
-				// Local handler returned undefined - either the extension's
-				// command legitimately has no return value, or (rare) the
-				// handler was deregistered between `Has` probe and invoke.
-				// Fall through to Mountain so workbench commands with the
-				// same id as a legitimate extension no-op still reach their
-				// native handler.
+				return LocalResult;
 			}
 
 			try {
