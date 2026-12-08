@@ -18,7 +18,7 @@
 
 import { CocoonDevLog } from "../../../../Dev/Log.js";
 import type { HandlerContext } from "../../../Handler/Context.js";
-import { Call } from "./Helpers.js";
+import { Call, CallStrict } from "./Helpers.js";
 
 export type ConfigurationChangeEvent = {
 	affectsConfiguration: (Key: string) => boolean;
@@ -516,7 +516,7 @@ export const BuildGetConfiguration =
 							? Target
 							: 0;
 
-			await Call<void>(Context, "Configuration.Update", [
+			await CallStrict<void>(Context, "Configuration.Update", [
 				Full,
 
 				Value,

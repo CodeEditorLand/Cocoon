@@ -26,7 +26,7 @@ import { dirname as PathDirname } from "node:path";
 
 import type { HandlerContext } from "../../../../../Handler/Context.js";
 import { ToUri as StockToURI } from "../../../../Stock/Lift.js";
-import { Call } from "../../Helpers.js";
+import { Call, CallStrict } from "../../Helpers.js";
 import {
 	ExtractFsPath,
 	ExtractScheme,
@@ -353,7 +353,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		// `FileSystem.WriteFile` accepts both shapes.
 		const Bytes: number[] = Array.from(Content);
 
-		await Call<void>(Context, "FileSystem.WriteFile", [
+		await CallStrict<void>(Context, "FileSystem.WriteFile", [
 			URIToString(Uri),
 
 			Bytes,
@@ -411,7 +411,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			return;
 		}
 
-		await Call<void>(Context, "FileSystem.CreateDirectory", [
+		await CallStrict<void>(Context, "FileSystem.CreateDirectory", [
 			URIToString(Uri),
 		]);
 	},
@@ -442,7 +442,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			}
 		}
 
-		await Call<void>(Context, "FileSystem.Delete", [
+		await CallStrict<void>(Context, "FileSystem.Delete", [
 			URIToString(Uri),
 
 			Options?.recursive ?? false,
@@ -486,7 +486,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			}
 		}
 
-		await Call<void>(Context, "FileSystem.Rename", [
+		await CallStrict<void>(Context, "FileSystem.Rename", [
 			URIToString(Source),
 
 			URIToString(Target),
@@ -536,7 +536,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			}
 		}
 
-		await Call<void>(Context, "FileSystem.Copy", [
+		await CallStrict<void>(Context, "FileSystem.Copy", [
 			URIToString(Source),
 
 			URIToString(Target),

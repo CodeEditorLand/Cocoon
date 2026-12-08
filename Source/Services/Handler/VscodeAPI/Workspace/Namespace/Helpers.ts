@@ -50,6 +50,33 @@ export const Call = async <T>(
 	}
 };
 
+/**
+ * Strict sibling of `Call`: a rejected request is an error, not `undefined`.
+ *
+ * `Call` is right for optional reads, where "no answer" is a meaningful result.
+ * It is wrong for a mutation: a write, rename or configuration update that did
+ * not happen must not resolve as though it did. Those call sites use this, so a
+ * failure reaches the extension as a rejection instead of silence.
+ *
+ * A missing provider is also a failure - `Call`'s optional chaining turned an
+ * absent Mountain client into `undefined`, which read as success.
+ */
+export const CallStrict = async <T>(
+	Context: HandlerContext,
+
+	Method: string,
+
+	Parameters: unknown,
+): Promise<T> => {
+	const Client = Context.MountainClient;
+
+	if (!Client) {
+		throw new Error(`Selected provider unavailable: ${Method}`);
+	}
+
+	return (await Client.sendRequest(Method, Parameters)) as T;
+};
+
 // Directories that nearly every extension wants excluded from `findFiles`. The
 // stub previously returned `[]`, which was conservative but broke
 // `npm.hasPackageJson`, TS tsconfig discovery, and a handful of others. Now we
