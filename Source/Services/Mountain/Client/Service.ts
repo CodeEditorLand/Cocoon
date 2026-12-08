@@ -175,9 +175,10 @@ export class MountainClientService implements IMountainClientService {
 
 	private consecutiveSuccessfulHealthChecks: number = 0;
 
-	private healthCheckFailures: number = 0;
-
-	private lastHealthCheckError: Error | null = null;
+	// `healthCheckFailures` and `lastHealthCheckError` were removed: the first was
+	// only ever reset to zero and the second never assigned, so neither described
+	// health-check state the code tracks. `consecutiveSuccessfulHealthChecks`
+	// above is the counter that is actually maintained.
 
 	// Performance metrics
 	private totalRequests: number = 0;
@@ -193,7 +194,8 @@ export class MountainClientService implements IMountainClientService {
 	private minResponseTime: number = Infinity;
 
 	// Connection metadata
-	private clientVersion: string = "1.0.0";
+	// `clientVersion` was removed: it was declared and never sent in a handshake or
+	// read anywhere.
 
 	private clientId: string = uuidv4();
 
@@ -455,8 +457,6 @@ export class MountainClientService implements IMountainClientService {
 			this.errorCount = 0;
 
 			this.consecutiveSuccessfulHealthChecks = 0;
-
-			this.healthCheckFailures = 0;
 
 			// Start comprehensive health monitoring
 			this.startHealthMonitoring();
