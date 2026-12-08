@@ -7,7 +7,6 @@
  * Based on Mountain's Vine protocol specification.
  */
 
-
 export interface IMountainClientService {
 	readonly _serviceBrand: undefined;
 

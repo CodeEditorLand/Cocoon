@@ -107,10 +107,15 @@ export default (
 	// the same six members, named explicitly and matched case-insensitively.
 	const LevelFromName: Record<string, LogLevel> = {
 		off: LogLevel.Off,
+
 		trace: LogLevel.Trace,
+
 		debug: LogLevel.Debug,
+
 		info: LogLevel.Info,
+
 		warning: LogLevel.Warning,
+
 		error: LogLevel.Error,
 	};
 

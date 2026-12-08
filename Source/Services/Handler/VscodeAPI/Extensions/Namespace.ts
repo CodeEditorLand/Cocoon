@@ -93,12 +93,11 @@ const MakeMultiStub = (): any => {
 	];
 
 	for (const Name of ArrayMethods) {
-		(StubTarget as Record<string, unknown>)[Name as string] = (
+		(StubTarget as Record<string, unknown>)[Name as string] =
 			// Deliberate monkey-patch: an array shim is being read as a record of
 			// its method names. Cast through `unknown` because the two shapes share
 			// no members the compiler can verify.
-			ArrayShim as unknown as Record<string, unknown>
-		)[Name as string];
+			(ArrayShim as unknown as Record<string, unknown>)[Name as string];
 	}
 
 	const StubProxy: any = new Proxy(StubTarget, {

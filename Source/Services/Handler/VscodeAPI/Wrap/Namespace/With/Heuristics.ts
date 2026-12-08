@@ -209,7 +209,6 @@ const RecordGap = (
 const BuildHeuristicMethod =
 	(NamespaceName: string, Property: string, Heuristic: Heuristic) =>
 	(...Arguments: unknown[]): unknown => {
-
 		// Direct call - no Effect fiber on every VS Code API invocation.
 		try {
 			try {

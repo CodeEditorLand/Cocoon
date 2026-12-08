@@ -207,6 +207,7 @@ function ResolveLanguageIDFromRegistry(
  */
 export function DeriveLanguageIDFromURI(
 	URIString: string,
+
 	Context?: HandlerContext,
 ): string {
 	if (!URIString) return "plaintext";
