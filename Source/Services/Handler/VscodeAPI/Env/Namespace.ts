@@ -162,7 +162,8 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 			// Each branch swallows errors so the extension host never crashes
 			// on an unavailable clipboard subsystem.
 			readText: async (): Promise<string> => {
-				const FromMountain = await Call<string>("Clipboard.Read", []);
+				// `Context` was missing here too - see `writeText` below.
+				const FromMountain = await Call<string>(Context, "Clipboard.Read", []);
 
 				if (typeof FromMountain === "string") return FromMountain;
 
@@ -232,7 +233,11 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 			},
 
 			writeText: async (Value: string): Promise<void> => {
-				await Call<void>("Clipboard.Write", [Value]);
+				// `Context` was missing from this call: the method string arrived as
+				// the context, `Context.MountainClient` was therefore undefined, and
+				// the optional chain made the whole write a silent no-op. Only the
+				// native mirror below ever ran.
+				await Call<void>(Context, "Clipboard.Write", [Value]);
 
 				// Mirror to native clipboard as well so the UI and terminal
 				// stay in sync even when only one route is wired up.
@@ -328,6 +333,8 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 			const ParsedURL = Hydrate(Target);
 
 			const OkFromMountain = await Call<boolean>(
+				Context,
+
 				"NativeHost.OpenExternal",
 
 				[ParsedURL],
