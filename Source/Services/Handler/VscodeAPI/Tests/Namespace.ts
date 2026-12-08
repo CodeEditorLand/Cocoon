@@ -226,14 +226,16 @@ const MakeTestRun = (
 
 			Results.set(Item.id, {
 				state: State,
-				duration:
-					typeof MaybeDuration === "number"
-						? MaybeDuration
-						: undefined,
-				message:
-					MaybeMessage && State !== "passed" && State !== "skipped"
-						? MaybeMessage
-						: undefined,
+				// `exactOptionalPropertyTypes`: an absent duration is not the same as
+				// `duration: undefined`, and RunResult declares the former. The old
+				// ternary always produced `undefined` for a non-number, which is the
+				// case the type forbids.
+				...(typeof MaybeDuration === "number"
+					? { duration: MaybeDuration }
+					: {}),
+				...(MaybeMessage && State !== "passed" && State !== "skipped"
+					? { message: MaybeMessage }
+					: {}),
 			});
 
 			// Forward individual result to Mountain for Sky bridge

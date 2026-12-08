@@ -290,7 +290,9 @@ const CreateExtensionContext = (
 					Entries.set(Variable, {
 						value: Value,
 						type: 1,
-						options: Options,
+						// `exactOptionalPropertyTypes` distinguishes an absent option
+						// from `options: undefined`; `EnvMutator` declares the former.
+						...(Options ? { options: Options } : {}),
 					});
 
 					Forward("replace", {
@@ -309,7 +311,7 @@ const CreateExtensionContext = (
 					Entries.set(Variable, {
 						value: Value,
 						type: 2,
-						options: Options,
+						...(Options ? { options: Options } : {}),
 					});
 
 					Forward("append", {
@@ -328,7 +330,7 @@ const CreateExtensionContext = (
 					Entries.set(Variable, {
 						value: Value,
 						type: 3,
-						options: Options,
+						...(Options ? { options: Options } : {}),
 					});
 
 					Forward("prepend", {
