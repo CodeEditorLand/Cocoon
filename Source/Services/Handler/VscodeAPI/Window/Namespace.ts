@@ -20,8 +20,6 @@ import CreateWebviewPanel from "./CreateWebviewPanel.js";
 import CreateWebviewViewBuilder from "./CreateWebviewViewBuilder.js";
 import RegisterCustomEditor from "./RegisterCustomEditor.js";
 import {
-	CustomEditorProviders,
-	CustomEditorProvidersByViewType,
 	TreeDataProviders,
 	TreeDataProvidersByViewID,
 	WebviewPanels,

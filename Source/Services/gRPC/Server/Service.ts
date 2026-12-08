@@ -1079,7 +1079,10 @@ export class GRPCServerService
 
 				const Scopes = Array.isArray(Args[1]) ? Args[1] : [];
 
-				const Options = Args[2] ?? {};
+				// `Args[2]` carries the provider's options. It is deliberately not
+				// extracted: nothing in this handler forwards them to the provider,
+				// so parsing them into an unused local only suggested they were
+				// honoured. Wiring them through is a separate card.
 
 				const ProviderKey = `__authProvider:${ProviderID}`;
 
@@ -1110,9 +1113,8 @@ export class GRPCServerService
 			const Context = this.GetHandlerContext();
 
 			if (TaskMethod === "fetchTasks" || TaskMethod === "provideTasks") {
-				const Filter = Array.isArray(parameters)
-					? parameters[0]
-					: parameters;
+				// `parameters` is normalised here, but the task handlers below read
+				// `Config` instead - the normalised array was never used.
 
 				const AllTasks: unknown[] = [];
 
@@ -1320,7 +1322,9 @@ export class GRPCServerService
 				const Config = Args[1] ?? Args[0] ?? {};
 
 				// Find registered debug config provider for the type.
-				const DebugType = (Config as any)?.type ?? "";
+				// NOTE: `Config.type` is not consulted below - the provider is chosen
+				// without regard to the debug type the client asked for. Extracting
+				// it into an unused local implied otherwise; wiring it is a card.
 
 				for (const [Key, Provider] of (
 					Context.ExtensionRegistry as any
