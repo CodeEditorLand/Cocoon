@@ -119,7 +119,13 @@ const MakeTestItemCollection = (Owner: TestItem | null): TestItemCollection => {
 		add(Item) {
 			if (!Item?.id) return;
 
-			(Item as { parent?: TestItem }).parent = Owner ?? undefined;
+			// `exactOptionalPropertyTypes`: assign when there is an owner, and
+			// remove the property when there is not - `parent: undefined` is not
+			// the same as an absent parent.
+			const Mutable = Item as { parent?: TestItem };
+
+			if (Owner) Mutable.parent = Owner;
+			else delete Mutable.parent;
 
 			Items.set(Item.id, Item);
 		},
@@ -137,7 +143,11 @@ const MakeTestItemCollection = (Owner: TestItem | null): TestItemCollection => {
 
 			for (const Item of Next) {
 				if (Item?.id) {
-					(Item as { parent?: TestItem }).parent = Owner ?? undefined;
+					// Same `exactOptionalPropertyTypes` rule as `add` above.
+					const Mutable = Item as { parent?: TestItem };
+
+					if (Owner) Mutable.parent = Owner;
+					else delete Mutable.parent;
 
 					Items.set(Item.id, Item);
 				}
