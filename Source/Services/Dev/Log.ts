@@ -50,7 +50,9 @@ const IsEnabled = (Tag: string): boolean => {
  */
 export const CocoonDevLog = (
 	Tag: string,
+
 	Message: string,
+
 	Detail?: unknown,
 ): void => {
 	if (!IsEnabled(Tag)) return;
