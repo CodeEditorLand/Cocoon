@@ -8,12 +8,14 @@
  * `ExtensionContext` (including real storage paths under `~/.fiddee/`).
  *
  * `CreateExtensionContext` is co-located here because it is only called
- * from `ActivateExtension` and both depend on `NodeFS` and `FiddeeRoot`.
+ * from `ActivateExtension` and both depend on `NodeFS` and the `~/.fiddee` root.
  */
 
 import * as NodeFS from "node:fs";
 
-import FiddeeRoot from "../../../../Platform/FiddeeRoot.js";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
 import { CocoonDevLog } from "../../../Dev/Log.js";
 import type { HandlerContext } from "../../Handler/Context.js";
 
@@ -106,7 +108,7 @@ const CreateExtensionContext = (
 	// `~/.fiddee/extensions/` so the user-extension scanner in Mountain's
 	// `ScanPathConfigure.rs` doesn't warn on non-extension siblings like
 	// `storage/`.
-	const FiddeeRootPath = FiddeeRoot();
+	const FiddeeRootPath = join(homedir(), ".fiddee");
 
 	const StorageBase = `${FiddeeRootPath}/extensionStorage`;
 
