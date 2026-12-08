@@ -49,6 +49,7 @@
 			}
 		],
 		"rootDir": "./Source",
+		"skipLibCheck": true,
 		"strict": true,
 		"target": "ESNext"
 	},

@@ -2943,7 +2943,13 @@ const HandleSpecificNotification = (
 			// wire payload; rich save / backup state flows through the
 			// `customEditor.*` reverse-RPCs handled below.
 			const Document = {
-				uri: HydrateURI(UriComponents) ?? UriComponents,
+				// The wire payload is `unknown`; `HydrateURI` accepts a string, a URI
+				// object or undefined and returns null for anything else, so the
+				// cast states the contract rather than asserting a shape.
+				uri:
+					HydrateURI(
+						UriComponents as string | URIObject | undefined,
+					) ?? UriComponents,
 				dispose: () => {},
 			};
 			const WebviewPanel = {

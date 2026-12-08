@@ -133,11 +133,12 @@ const CreateCommentsNamespace = (Context: HandlerContext) => {
 
 						canReply: true,
 
-						contextValue: undefined,
+						// `CommentThread.contextValue` is optional; under
+						// `exactOptionalPropertyTypes` the way to say "no context" is an
+						// absent property, not a property holding `undefined`.
 
-						label: undefined,
-
-						state: undefined,
+						// `label` and `state` are optional for the same reason as
+						// `contextValue`: absent, not `undefined`.
 
 						dispose: () => {
 							Threads.delete(Key);
