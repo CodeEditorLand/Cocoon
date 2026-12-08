@@ -11,7 +11,7 @@ import {
 	MountainClientLive,
 	RPCServerLive,
 	TelemetryLive,
-} from "../Effect/index.js";
+} from "./Effect/index.js";
 
 // ============================================================================
 
