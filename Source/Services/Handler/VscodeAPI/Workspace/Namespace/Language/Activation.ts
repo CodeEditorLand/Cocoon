@@ -205,7 +205,10 @@ function ResolveLanguageIDFromRegistry(
  * Map a URI string (or `file:` path) to a VS Code language identifier.
  * Returns `plaintext` when nothing matches.
  */
-export function DeriveLanguageIDFromURI(URIString: string): string {
+export function DeriveLanguageIDFromURI(
+	URIString: string,
+	Context?: HandlerContext,
+): string {
 	if (!URIString) return "plaintext";
 
 	// Strip scheme + query + hash so we're left with the path.
@@ -257,7 +260,22 @@ export function DeriveLanguageIDFromURI(URIString: string): string {
 
 	const Extension = FileName.slice(Dot + 1).toLowerCase();
 
-	return STATIC_EXTENSION_TO_LANGUAGE[Extension] ?? "plaintext";
+	const Static = STATIC_EXTENSION_TO_LANGUAGE[Extension];
+
+	if (Static) return Static;
+
+	// The static table is a snapshot of upstream's built-in languages; a
+	// language contributed by an installed extension (Svelte, Astro, Prisma) is
+	// not in it. `ResolveLanguageIDFromRegistry` exists for exactly this
+	// fallback and had never been called - the resolver had no context with
+	// which to consult the registry. Callers that hold one now pass it.
+	if (Context) {
+		const FromRegistry = ResolveLanguageIDFromRegistry(Context, Extension);
+
+		if (FromRegistry) return FromRegistry;
+	}
+
+	return "plaintext";
 }
 
 /**

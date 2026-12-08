@@ -1653,7 +1653,6 @@ const HandleSpecificNotification = (
 				? Context?.DocumentContentCache?.get(URIRaw)
 				: undefined;
 			const DocText = DocCached ?? "";
-			const DocLines = DocText.split(/\r?\n/);
 			const MakeDoc = (RealText: string) => {
 				const Lines = RealText.split(/\r?\n/);
 				return {

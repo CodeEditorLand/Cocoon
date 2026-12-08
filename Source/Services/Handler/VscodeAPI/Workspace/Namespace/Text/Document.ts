@@ -170,7 +170,7 @@ export const BuildOpenTextDocument =
 
 			const ULines = Content.split("\n");
 
-			const UntitledLang = DeriveLanguageIDFromURI(URIString);
+			const UntitledLang = DeriveLanguageIDFromURI(URIString, Context);
 
 			return {
 				uri: URIOrPath ?? {
@@ -427,7 +427,7 @@ export const BuildOpenTextDocument =
 		// extensions (vscode.typescript-language-features,
 		// redhat.vscode-yaml, rust-analyzer, …) activate on document
 		// open just like they do in stock VS Code.
-		const LanguageID = DeriveLanguageIDFromURI(URIString);
+		const LanguageID = DeriveLanguageIDFromURI(URIString, Context);
 
 		if (LanguageID !== "plaintext") {
 			FireOnLanguageActivation(Context, LanguageID);

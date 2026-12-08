@@ -115,7 +115,10 @@ export class MountainClientService implements IMountainClientService {
 	// Core gRPC state
 	private client: MountainServiceClient | null = null;
 
-	private channel: grpc.Client | null = null;
+	// `channel` was removed: declared as `grpc.Client | null` and never assigned
+	// or read. `connect()` builds the channel locally and hands it to the service
+	// client, so no field was needed. The `grpc` import is still used for
+	// `loadPackageDefinition`, `ChannelOptions` and `credentials`.
 
 	private mountainHost: string = "localhost";
 
