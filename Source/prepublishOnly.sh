@@ -26,8 +26,32 @@ Build "Source/Configuration/**/*.{ts,json}" \
 # The previous `|| true` made "a module could not be resolved" indistinguishable
 # from "tsc complained", which is how an unresolvable import in a live module
 # (`Service/Mapping.ts` pointing at `../Effect/index.js`) could ship unnoticed.
-Build "Source/**/*.ts" \
-	--ESBuild Configuration/ESBuild/Target.js
+# `Compiler=Rest` compiles the per-file pass with Rest; the bootstrap below stays
+# on the bundler either way, because a single-file bundle is a different output
+# than a module tree and Rest does not produce one.
+case "${Compiler:-esbuild}" in
+Rest)
+	RestBinary="${RestBinary:-../../Target/debug/Rest}"
+
+	if [ ! -x "$RestBinary" ]; then
+		printf 'Compiler=Rest but no executable at %s (cargo build -p Rest)\n' "$RestBinary" >&2
+
+		exit 1
+	fi
+
+	"$RestBinary" compile \
+		--input Source \
+		--output Target \
+		--module esmodule \
+		--target esnext \
+		--Exclude "node_modules,.d.ts,/test/"
+	;;
+
+*)
+	Build "Source/**/*.ts" \
+		--ESBuild Configuration/ESBuild/Target.js
+	;;
+esac
 
 # Bootstrap: self-contained single-file bundle for .app distribution.
 # Inlines all npm deps (effect, @grpc/grpc-js, ...) - no node_modules needed
