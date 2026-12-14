@@ -21,7 +21,7 @@
 		"noUnusedParameters": true,
 		"outDir": "Target",
 		"paths": {
-			"@codeeditorland/output/*": ["../Output/*"],
+			"@codeeditorland/rest/*": ["../Rest/*"],
 
 			"vscode": [
 				"../../Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts"
