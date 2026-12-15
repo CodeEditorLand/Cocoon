@@ -23,7 +23,7 @@
 import { promises as FsPromises } from "node:fs";
 
 import type { HandlerContext } from "../../../../../../../Handler/Context.js";
-import { FolderToFsPath } from "../../../../Helpers.js";
+import { FolderToFSPath } from "../../../../Helpers.js";
 import { FindFilesLocal } from "../../../Files.js";
 
 interface QueryShape {
@@ -156,7 +156,7 @@ export async function FindTextInFilesNodeFallback(
 	for (const Candidate of Candidates) {
 		if (Emitted >= Max) return { limitHit: true };
 
-		const Path = FolderToFsPath(Candidate);
+		const Path = FolderToFSPath(Candidate);
 
 		if (!Path) continue;
 

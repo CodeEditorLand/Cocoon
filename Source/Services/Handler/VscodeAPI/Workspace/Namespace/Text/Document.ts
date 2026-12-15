@@ -9,7 +9,7 @@
 import { promises as FsPromises } from "node:fs";
 
 import type { HandlerContext } from "../../../../Handler/Context.js";
-import { ExtractFsPath, Route } from "../File/System/Route.js";
+import { ExtractFSPath, Route } from "../File/System/Route.js";
 import { Call, EventSubscriber } from "../Helpers.js";
 import {
 	DeriveLanguageIDFromURI,
@@ -378,7 +378,7 @@ export const BuildOpenTextDocument =
 			// @ts-ignore - `Text` may have been set above by content provider.
 			if (Text === undefined) {
 				if (Decision === "native") {
-					const Path = ExtractFsPath(URIOrPath);
+					const Path = ExtractFSPath(URIOrPath);
 
 					if (Path !== undefined) {
 						if (process.env["Trace"]) {

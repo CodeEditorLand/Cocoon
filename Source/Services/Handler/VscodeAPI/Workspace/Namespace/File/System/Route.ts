@@ -86,7 +86,7 @@ export function ExtractScheme(Uri: unknown): string {
  * assuming tier A - a missing `fsPath` on a `file` URI still forces
  * Mountain routing.
  */
-export function ExtractFsPath(Uri: unknown): string | undefined {
+export function ExtractFSPath(Uri: unknown): string | undefined {
 	if (Uri && typeof Uri === "object") {
 		const WithPath = Uri as { fsPath?: unknown; path?: unknown };
 
@@ -154,14 +154,14 @@ export function Route(Uri: unknown): FileSystemRoute {
 
 	if (Tier.FileSystem === "Layer4") {
 		// Prefer native even if fsPath extraction would normally fail;
-		// ExtractFsPath also accepts `.path` as a synthesised filesystem
+		// ExtractFSPath also accepts `.path` as a synthesised filesystem
 		// path. Last-resort fallback to Mountain if even that is empty.
-		return ExtractFsPath(Uri) !== undefined ? "native" : "mountain";
+		return ExtractFSPath(Uri) !== undefined ? "native" : "mountain";
 	}
 
 	// Layer3 (default): native fs.promises is safe only when we can
 	// resolve the URI to a real path. A `file://` URI without a usable
 	// fsPath is treated as Mountain's problem so we don't synthesise a
 	// wrong path.
-	return ExtractFsPath(Uri) !== undefined ? "native" : "mountain";
+	return ExtractFSPath(Uri) !== undefined ? "native" : "mountain";
 }

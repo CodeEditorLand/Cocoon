@@ -28,7 +28,7 @@ import type { HandlerContext } from "../../../../../Handler/Context.js";
 import { ToUri as StockToURI } from "../../../../Stock/Lift.js";
 import { Call, CallStrict } from "../../Helpers.js";
 import {
-	ExtractFsPath,
+	ExtractFSPath,
 	ExtractScheme,
 	Route,
 	type FileSystemRoute,
@@ -219,7 +219,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("stat", Uri, Decision);
 
 		if (Decision === "native") {
-			const Path = ExtractFsPath(Uri)!;
+			const Path = ExtractFSPath(Uri)!;
 
 			try {
 				const Metadata = await FsPromises.lstat(Path);
@@ -250,7 +250,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("readFile", Uri, Decision);
 
 		if (Decision === "native") {
-			const Path = ExtractFsPath(Uri)!;
+			const Path = ExtractFSPath(Uri)!;
 
 			try {
 				return await FsPromises.readFile(Path);
@@ -325,7 +325,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("writeFile", Uri, Decision);
 
 		if (Decision === "native") {
-			const Path = ExtractFsPath(Uri)!;
+			const Path = ExtractFSPath(Uri)!;
 
 			// Create parent directory best-effort - stock VS Code's
 			// DiskFileSystemProvider does the same (`EnsureDir` before
@@ -366,7 +366,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("readDirectory", Uri, Decision);
 
 		if (Decision === "native") {
-			const Path = ExtractFsPath(Uri)!;
+			const Path = ExtractFSPath(Uri)!;
 
 			try {
 				const Entries = await FsPromises.readdir(Path, {
@@ -404,7 +404,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("createDirectory", Uri, Decision);
 
 		if (Decision === "native") {
-			const Path = ExtractFsPath(Uri)!;
+			const Path = ExtractFSPath(Uri)!;
 
 			await FsPromises.mkdir(Path, { recursive: true });
 
@@ -426,7 +426,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("delete", Uri, Decision);
 
 		if (Decision === "native") {
-			const Path = ExtractFsPath(Uri)!;
+			const Path = ExtractFSPath(Uri)!;
 
 			try {
 				await FsPromises.rm(Path, {
@@ -471,9 +471,9 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("rename", Source, Decision);
 
 		if (Decision === "native") {
-			const SourcePath = ExtractFsPath(Source)!;
+			const SourcePath = ExtractFSPath(Source)!;
 
-			const TargetPath = ExtractFsPath(Target)!;
+			const TargetPath = ExtractFSPath(Target)!;
 
 			try {
 				await FsPromises.rename(SourcePath, TargetPath);
@@ -512,9 +512,9 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		LogRoute("copy", Source, Decision);
 
 		if (Decision === "native") {
-			const SourcePath = ExtractFsPath(Source)!;
+			const SourcePath = ExtractFSPath(Source)!;
 
-			const TargetPath = ExtractFsPath(Target)!;
+			const TargetPath = ExtractFSPath(Target)!;
 
 			// Ensure parent exists, matching writeFile's contract.
 			const Parent = PathDirname(TargetPath);
