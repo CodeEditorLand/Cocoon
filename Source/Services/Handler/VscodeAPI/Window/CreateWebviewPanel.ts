@@ -40,7 +40,7 @@ export default (
 
 	Options: Record<string, unknown> | undefined,
 
-	ToWebviewUri: (Input: unknown) => unknown,
+	ToWebviewURI: (Input: unknown) => unknown,
 
 	SharedCspSource: string,
 ): any => {
@@ -301,7 +301,7 @@ export default (
 				return SharedCspSource;
 			},
 
-			asWebviewUri: ToWebviewUri,
+			asWebviewUri: ToWebviewURI,
 
 			postMessage: async (Message: unknown) => {
 				if (Disposed) return false;

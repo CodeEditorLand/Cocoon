@@ -22,7 +22,7 @@ export default (
 
 	ViewId: string,
 
-	ToWebviewUri: (Input: unknown) => unknown,
+	ToWebviewURI: (Input: unknown) => unknown,
 
 	SharedCspSource: string,
 ): any => {
@@ -267,7 +267,7 @@ export default (
 
 			cspSource: SharedCspSource,
 
-			asWebviewUri: ToWebviewUri,
+			asWebviewUri: ToWebviewURI,
 
 			postMessage: async (Message: unknown) => {
 				await Context.SendToMountain("webview.postMessage", {

@@ -805,14 +805,14 @@ const CreateLanguagesNamespace = (
 								(RIRange as { end?: unknown }).end ?? RIRange,
 							);
 
-							const RIUri = Loc?.uri ?? RI?.resource ?? null;
+							const RIURI = Loc?.uri ?? RI?.resource ?? null;
 
 							return {
 								resource:
-									RIUri && typeof RIUri === "object"
-										? RIUri
-										: typeof RIUri === "string"
-											? RIUri
+									RIURI && typeof RIURI === "object"
+										? RIURI
+										: typeof RIURI === "string"
+											? RIURI
 											: null,
 								message: String(RI?.message ?? ""),
 								startLineNumber: RIStart.line + 1,
@@ -865,7 +865,7 @@ const CreateLanguagesNamespace = (
 			return {
 				name: Owner,
 
-				set: (UriOrEntries: unknown, Diagnostics?: unknown[]) => {
+				set: (URIOrEntries: unknown, Diagnostics?: unknown[]) => {
 					// Two overloads: (uri, diagnostics) and (entries: [uri, diagnostics][])
 					//
 					// Empty/undefined diagnostics DELETE the URI key instead
@@ -889,10 +889,10 @@ const CreateLanguagesNamespace = (
 					};
 
 					if (
-						Array.isArray(UriOrEntries) &&
+						Array.isArray(URIOrEntries) &&
 						Diagnostics === undefined
 					) {
-						const Entries = UriOrEntries as Array<
+						const Entries = URIOrEntries as Array<
 							[unknown, unknown[]]
 						>;
 
@@ -900,7 +900,7 @@ const CreateLanguagesNamespace = (
 							Apply(Uri, D);
 						}
 					} else {
-						Apply(UriOrEntries, Diagnostics);
+						Apply(URIOrEntries, Diagnostics);
 					}
 
 					// Mirror into the module-level cache so getDiagnostics()

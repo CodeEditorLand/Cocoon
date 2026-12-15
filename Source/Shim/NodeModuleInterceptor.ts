@@ -590,7 +590,7 @@ function createSyncFSWrapper(
  *   - open / close / read / write (raw fd operations)
  *   - constants, promises, Dir, Stats, etc.
  */
-function createLandFSProxy(realFs: typeof import("fs")): typeof import("fs") {
+function createLandFSProxy(realFS: typeof import("fs")): typeof import("fs") {
 	// Set of all intercepted method names
 	const interceptedMethods = new Set(Object.keys(FS_TO_MOUNTAIN));
 
@@ -641,7 +641,7 @@ function createLandFSProxy(realFs: typeof import("fs")): typeof import("fs") {
 	// a new closure on every property access.
 	const wrapperCache = new Map<string, (...args: unknown[]) => unknown>();
 
-	return new Proxy(realFs, {
+	return new Proxy(realFS, {
 		get(target, prop, receiver) {
 			const value = Reflect.get(target, prop, receiver);
 
@@ -1139,7 +1139,7 @@ export default function installNodeModuleInterceptor(): void {
 	): unknown {
 		// Redirect fs module to Land's proxy
 		if (request === "fs" || request === "node:fs") {
-			const realFs = originalLoad.call(
+			const realFS = originalLoad.call(
 				this,
 
 				request,
@@ -1149,7 +1149,7 @@ export default function installNodeModuleInterceptor(): void {
 				isMain,
 			) as typeof import("fs");
 
-			return createLandFSProxy(realFs);
+			return createLandFSProxy(realFS);
 		}
 
 		// Redirect child_process to Land's proxy

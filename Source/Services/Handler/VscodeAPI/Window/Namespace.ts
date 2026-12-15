@@ -345,7 +345,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 	// Shared `cspSource` value. Both panel-mode and webview-view proxies
 	// expose this so extensions interpolate it into their `<meta http-equiv
 	// "Content-Security-Policy">` directives. Includes `vscode-file:` so
-	// the assets emitted by `ToWebviewUri` survive the CSP gate, plus the
+	// the assets emitted by `ToWebviewURI` survive the CSP gate, plus the
 	// legacy schemes (`vscode-resource:`, `vscode-webview-resource:`) for
 	// extensions that hard-code those, plus `https:` for marketplace
 	// remote assets.

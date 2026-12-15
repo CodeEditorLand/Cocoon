@@ -10,7 +10,7 @@
 import LandFixLog from "../../../../Utility/Land/Fix/Log.js";
 import type { HandlerContext } from "../../Handler/Context.js";
 import { ToURI as StockToURI } from "../Stock/Lift.js";
-import WrapEnvNamespace from "../Wrap/Env/Namespace.js";
+import WrapENVNamespace from "../Wrap/Env/Namespace.js";
 
 const CreateEnvNamespace = (Context: HandlerContext) => {
 	const Environment = (Context.ExtensionHostInitData?.environment ??
@@ -450,7 +450,7 @@ const CreateEnvNamespace = (Context: HandlerContext) => {
 		onDidChangeLogLevel: () => ({ dispose: () => {} }),
 	};
 
-	return WrapEnvNamespace(Concrete);
+	return WrapENVNamespace(Concrete);
 };
 
 export default CreateEnvNamespace;

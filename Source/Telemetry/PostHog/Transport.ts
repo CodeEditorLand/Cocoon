@@ -7,7 +7,7 @@
  * and those are sampled separately via PostHog's own project dashboards.
  */
 
-import * as NodeHttps from "node:https";
+import * as NodeHTTPS from "node:https";
 
 import Event, { type Event as QueuedEvent } from "./Event.js";
 
@@ -37,7 +37,7 @@ export default (
 	try {
 		const Address = new URL("/batch/", Host);
 
-		const Request = NodeHttps.request(
+		const Request = NodeHTTPS.request(
 			{
 				method: "POST",
 				hostname: Address.hostname,

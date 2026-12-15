@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapEnvNamespace
+ * @module Handler/VscodeAPI/WrapENVNamespace
  * @description
  * Per-namespace wrapper for `vscode.env`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown env-surface methods (e.g.
@@ -14,7 +14,7 @@
 
 import WrapNamespaceWithHeuristics from "../Namespace/With/Heuristics.js";
 
-const WrapEnvNamespace = <T extends object>(Concrete: T): T =>
+const WrapENVNamespace = <T extends object>(Concrete: T): T =>
 	WrapNamespaceWithHeuristics("env", Concrete);
 
-export default WrapEnvNamespace;
+export default WrapENVNamespace;

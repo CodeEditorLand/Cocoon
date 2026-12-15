@@ -18,7 +18,7 @@
  */
 
 import * as NodeHTTP from "node:http";
-import * as NodeHttps from "node:https";
+import * as NodeHTTPS from "node:https";
 
 import ReadConfiguration from "./PostHog/Configuration.js";
 
@@ -131,7 +131,7 @@ export const CaptureSpan = (
 	try {
 		const Address = new URL("/v1/traces", Configuration.Pipe);
 
-		const HTTPModule = Address.protocol === "https:" ? NodeHttps : NodeHTTP;
+		const HTTPModule = Address.protocol === "https:" ? NodeHTTPS : NodeHTTP;
 
 		const Request = HTTPModule.request(
 			{

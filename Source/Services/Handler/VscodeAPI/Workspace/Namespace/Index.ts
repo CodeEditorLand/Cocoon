@@ -542,23 +542,23 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 		// back to the raw input when the URI can't be coerced (matches
 		// stock VS Code's own behaviour at the workspace boundary).
 		asRelativePath: (
-			PathOrUri: unknown,
+			PathOrURI: unknown,
 
 			IncludeWorkspaceFolder?: boolean,
 		) => {
 			const Raw =
-				typeof PathOrUri === "string"
-					? PathOrUri
-					: ((PathOrUri as { fsPath?: string; path?: string })
+				typeof PathOrURI === "string"
+					? PathOrURI
+					: ((PathOrURI as { fsPath?: string; path?: string })
 							?.fsPath ??
-						(PathOrUri as { fsPath?: string; path?: string })
+						(PathOrURI as { fsPath?: string; path?: string })
 							?.path ??
-						String(PathOrUri));
+						String(PathOrURI));
 
 			const Folders = ReadFolders();
 
 			for (const Folder of Folders) {
-				const Relative = StockRelativePath(Folder.uri, PathOrUri);
+				const Relative = StockRelativePath(Folder.uri, PathOrURI);
 
 				if (Relative !== undefined) {
 					if (IncludeWorkspaceFolder && Folders.length > 1) {
