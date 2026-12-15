@@ -119,7 +119,7 @@ const EnsureLazyURI = (): void => {
 	if (LazyURI || LazyURIImport) return;
 
 	LazyURIImport =
-		import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/base/common/uri.js")
+		import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js")
 			.then((Module) => {
 				const Candidate = (
 					Module as { URI?: { parse: (Raw: string) => URIObject } }

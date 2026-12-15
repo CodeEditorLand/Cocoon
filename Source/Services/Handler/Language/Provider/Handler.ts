@@ -103,7 +103,7 @@ const BuildVsDocument = async (
 	DocumentContentCache: Map<string, string>,
 ): Promise<any> => {
 	const { Position, Range } =
-		await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/workbench/api/common/extHostTypes.js");
+		await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/workbench/api/common/extHostTypes.js");
 
 	let CachedContent: string | null = null;
 
@@ -399,7 +399,7 @@ const InvokeLanguageProvider = async (
 
 	// Real VS Code Position class from @codeeditorland/output.
 	const { Position } =
-		await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/workbench/api/common/extHostTypes.js");
+		await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/workbench/api/common/extHostTypes.js");
 
 	const VsPosition = new Position(PosLine, PosChar);
 
@@ -420,7 +420,7 @@ const InvokeLanguageProvider = async (
 	);
 
 	const { CancellationTokenSource } =
-		await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/base/common/cancellation.js");
+		await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/cancellation.js");
 
 	// The token handed to the provider flips isCancellationRequested when
 	// Mountain's CancelOperation aborts the per-request signal, so

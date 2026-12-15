@@ -24,16 +24,16 @@ const Register = async (Context: HandlerContext): Promise<void> => {
 
 	try {
 		const VsCodeTypes =
-			await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/workbench/api/common/extHostTypes.js");
+			await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/workbench/api/common/extHostTypes.js");
 
 		const { URI } =
-			await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/base/common/uri.js");
+			await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js");
 
 		const { CancellationTokenSource } =
-			await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/base/common/cancellation.js");
+			await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/cancellation.js");
 
 		const { Emitter } =
-			await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/base/common/event.js");
+			await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/event.js");
 
 		// Defensive RelativePattern wrapper. Stock `extHostTypes.RelativePattern`
 		// (extHostTypes.ts:1914) throws `Illegal argument: base` unless the
