@@ -38,7 +38,7 @@ const WORKSPACE_CONTAINS_PREFIX = "workspaceContains:";
  * Strip `file://` from a workspace folder URI to get a filesystem path. Mirrors
  * the helper in WorkspaceNamespace - kept local to avoid circular imports.
  */
-const URIToFsPath = (Uri: unknown): string | undefined => {
+const URIToFSPath = (Uri: unknown): string | undefined => {
 	const Raw =
 		typeof Uri === "string"
 			? Uri
@@ -103,7 +103,7 @@ const FolderContainsGlobViaMountain = async (
  * pathological patterns. Returns the first hit and stops.
  */
 const FolderContainsGlob = async (
-	FsPath: string,
+	FSPath: string,
 
 	Glob: string,
 ): Promise<boolean> => {
@@ -118,7 +118,7 @@ const FolderContainsGlob = async (
 
 	if (IsLiteral) {
 		try {
-			await stat(join(FsPath, Glob));
+			await stat(join(FSPath, Glob));
 
 			return true;
 		} catch {
@@ -204,7 +204,7 @@ const FolderContainsGlob = async (
 
 			const Full = join(Current, Name);
 
-			const Rel = relative(FsPath, Full).split(sep).join("/");
+			const Rel = relative(FSPath, Full).split(sep).join("/");
 
 			if (Matcher.test(Rel)) return true;
 
@@ -218,7 +218,7 @@ const FolderContainsGlob = async (
 		return false;
 	};
 
-	return Walk(FsPath, 0);
+	return Walk(FSPath, 0);
 };
 
 const GetActivationEvents = (Extension: unknown): string[] => {
@@ -253,11 +253,11 @@ export const ActivateWorkspaceContainsExtensions = async (
 	if (AddedFolders.length === 0) return;
 
 	const FolderPaths = AddedFolders.map((Folder) => ({
-		FsPath: URIToFsPath(Folder?.uri),
+		FSPath: URIToFSPath(Folder?.uri),
 		Uri: Folder?.uri ?? "",
 	})).filter(
-		(Record): Record is { FsPath: string; Uri: string } =>
-			typeof Record.FsPath === "string" && Record.FsPath.length > 0,
+		(Record): Record is { FSPath: string; Uri: string } =>
+			typeof Record.FSPath === "string" && Record.FSPath.length > 0,
 	);
 
 	if (FolderPaths.length === 0) return;
@@ -320,7 +320,7 @@ export const ActivateWorkspaceContainsExtensions = async (
 
 				if (IsLiteral) {
 					// eslint-disable-next-line no-await-in-loop
-					Hit = await FolderContainsGlob(Folder.FsPath, Glob);
+					Hit = await FolderContainsGlob(Folder.FSPath, Glob);
 				} else {
 					// eslint-disable-next-line no-await-in-loop
 					const Mountain = await FolderContainsGlobViaMountain(
@@ -333,14 +333,14 @@ export const ActivateWorkspaceContainsExtensions = async (
 						Hit = Mountain;
 					} else {
 						// eslint-disable-next-line no-await-in-loop
-						Hit = await FolderContainsGlob(Folder.FsPath, Glob);
+						Hit = await FolderContainsGlob(Folder.FSPath, Glob);
 					}
 				}
 
 				if (Hit) {
 					MatchingGlob = Glob;
 
-					MatchingFolder = Folder.FsPath;
+					MatchingFolder = Folder.FSPath;
 
 					break;
 				}

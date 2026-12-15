@@ -500,19 +500,19 @@ const BuildTextDocumentShim = (
 	if (Found) return Found;
 	const Text = Context?.DocumentContentCache?.get(Uri) ?? "";
 	const Lines = Text.split(/\r?\n/);
-	const FsPath = Uri.replace(/^file:\/\//, "");
+	const FSPath = Uri.replace(/^file:\/\//, "");
 	return {
 		uri: {
 			toString: () => Uri,
-			fsPath: FsPath,
-			path: FsPath,
+			fsPath: FSPath,
+			path: FSPath,
 			scheme: Uri.split(":")[0] || "file",
 			authority: "",
 			query: "",
 			fragment: "",
 			external: Uri,
 		},
-		fileName: FsPath,
+		fileName: FSPath,
 		languageId: "plaintext",
 		version: 1,
 		isDirty: false,

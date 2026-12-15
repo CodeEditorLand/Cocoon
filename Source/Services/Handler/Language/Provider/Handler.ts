@@ -96,7 +96,7 @@ const ResolveLanguageIdentifier = (Extension: string): string => {
 const BuildVsDocument = async (
 	URIString: string,
 
-	FsPath: string,
+	FSPath: string,
 
 	LanguageIdentifier: string,
 
@@ -119,7 +119,7 @@ const BuildVsDocument = async (
 		}
 
 		try {
-			CachedContent = await FsPromisesModule.readFile(FsPath, "utf8");
+			CachedContent = await FsPromisesModule.readFile(FSPath, "utf8");
 		} catch {
 			CachedContent = "";
 		}
@@ -150,7 +150,7 @@ const BuildVsDocument = async (
 		uri: {
 			toString: () => URIString,
 
-			fsPath: FsPath,
+			fsPath: FSPath,
 
 			external: URIString,
 
@@ -158,10 +158,10 @@ const BuildVsDocument = async (
 
 			scheme: "file",
 
-			path: FsPath,
+			path: FSPath,
 		},
 
-		fileName: FsPath,
+		fileName: FSPath,
 
 		languageId: LanguageIdentifier,
 
@@ -407,12 +407,12 @@ const InvokeLanguageProvider = async (
 
 	const LangID = ResolveLanguageIdentifier(Ext);
 
-	const FsPath = URIString.replace(/^file:\/\//, "");
+	const FSPath = URIString.replace(/^file:\/\//, "");
 
 	const VsDocument = await BuildVsDocument(
 		URIString,
 
-		FsPath,
+		FSPath,
 
 		LangID,
 

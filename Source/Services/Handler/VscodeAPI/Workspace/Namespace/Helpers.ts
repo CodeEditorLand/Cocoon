@@ -134,7 +134,7 @@ export const ExtractGlobPattern = (Raw: unknown): string | undefined => {
  * Strip `file://` from a workspace-folder URI (string or UriComponents-ish
  * object) to get a filesystem path we can walk with `fs.readdir`.
  */
-export const FolderToFsPath = (FolderUri: unknown): string | undefined => {
+export const FolderToFSPath = (FolderUri: unknown): string | undefined => {
 	const Raw =
 		typeof FolderUri === "string"
 			? FolderUri
@@ -162,7 +162,7 @@ export type WorkspaceFolderRecord = {
 
 	index: number;
 
-	FsPath?: string;
+	FSPath?: string;
 };
 
 export const ResolveWorkspaceFolders = (
@@ -176,11 +176,11 @@ export const ResolveWorkspaceFolders = (
 
 	return (InitWorkspace.folders ?? []).map(
 		(Folder): WorkspaceFolderRecord => {
-			const FsPath = FolderToFsPath(Folder?.uri);
+			const FSPath = FolderToFSPath(Folder?.uri);
 
 			const Record: WorkspaceFolderRecord = { ...Folder };
 
-			if (typeof FsPath === "string") Record.FsPath = FsPath;
+			if (typeof FSPath === "string") Record.FSPath = FSPath;
 
 			return Record;
 		},

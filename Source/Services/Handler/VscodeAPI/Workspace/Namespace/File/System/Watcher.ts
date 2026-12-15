@@ -59,7 +59,7 @@ export const CreateFileSystemWatcher = (
 	const Root =
 		(Pattern as any)?.baseUri?.fsPath ??
 		(Pattern as any)?.base ??
-		Folders[0]?.FsPath;
+		Folders[0]?.FSPath;
 
 	if (!Root) {
 		return StubWatcher;

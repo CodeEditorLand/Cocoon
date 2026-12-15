@@ -19,7 +19,7 @@ import { GlobParsePattern, Uri as StockURI } from "../../../Stock/Lift.js";
 import {
 	DefaultExcludeSegments,
 	ExtractGlobPattern,
-	FolderToFsPath,
+	FolderToFSPath,
 	ResolveWorkspaceFolders,
 } from "../Helpers.js";
 
@@ -250,9 +250,9 @@ export const FindFilesLocal = async (
 	const Roots: string[] = [];
 
 	for (const Folder of EffectiveFolders) {
-		const FsPath = FolderToFsPath(Folder?.uri);
+		const FSPath = FolderToFSPath(Folder?.uri);
 
-		if (!FsPath) {
+		if (!FSPath) {
 			if (process.env["Trace"]?.includes("wsns"))
 				process.stdout.write(
 					`[LandFix:WsNs] findFiles: folder has no fsPath (name=${Folder?.name})\n`,
@@ -261,7 +261,7 @@ export const FindFilesLocal = async (
 			continue;
 		}
 
-		Roots.push(FsPath);
+		Roots.push(FSPath);
 	}
 
 	if (Roots.length === 0) {
