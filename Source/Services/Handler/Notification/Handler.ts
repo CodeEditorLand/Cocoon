@@ -1510,10 +1510,10 @@ const HandleSpecificNotification = (
 						.then(({ default: Activate }) =>
 							Activate(CapturedContext, Added),
 						)
-						.catch((Error) => {
+						.catch((Cause) => {
 							try {
 								process.stdout.write(
-									`[LandFix:Activator] activation pass failed: ${Error instanceof Error ? Error.message : String(Error)}\n`,
+									`[LandFix:Activator] activation pass failed: ${Cause instanceof Error ? Cause.message : String(Cause)}\n`,
 								);
 							} catch {}
 						});
