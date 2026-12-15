@@ -16,7 +16,7 @@ import { CocoonDevLog } from "../../../Dev/Log.js";
 import * as LanguageProviderRegistry from "../../../Language/Provider/Registry.js";
 
 /** Cached node:fs/promises module - loaded once on first cache-miss read. */
-let FsPromisesModule: typeof import("node:fs/promises") | null = null;
+let FSPromisesModule: typeof import("node:fs/promises") | null = null;
 
 /**
  * Normalize a VS Code range { start: { line, character }, end: {...} } to
@@ -114,12 +114,12 @@ const BuildVsDocument = async (
 	// performs I/O. The document content cache (unsaved edits mirrored from
 	// Mountain) still takes precedence below.
 	if (DocumentContentCache.get(URIString) === undefined) {
-		if (FsPromisesModule === null) {
-			FsPromisesModule = await import("node:fs/promises");
+		if (FSPromisesModule === null) {
+			FSPromisesModule = await import("node:fs/promises");
 		}
 
 		try {
-			CachedContent = await FsPromisesModule.readFile(FSPath, "utf8");
+			CachedContent = await FSPromisesModule.readFile(FSPath, "utf8");
 		} catch {
 			CachedContent = "";
 		}

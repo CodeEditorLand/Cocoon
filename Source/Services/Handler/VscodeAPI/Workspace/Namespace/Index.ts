@@ -13,7 +13,7 @@ import type { HandlerContext } from "../../../Handler/Context.js";
 import {
 	IsEqualOrParent as StockIsEqualOrParent,
 	RelativePath as StockRelativePath,
-	ToUri as StockToURI,
+	ToURI as StockToURI,
 	Uri as StockURI,
 } from "../../Stock/Lift.js";
 import {
@@ -66,7 +66,7 @@ const HydrateURIResults = (Raw: unknown[]): unknown[] => {
 			// illegal characters. (len:0)`. Returning the empty
 			// string verbatim lets the caller decide whether it's
 			// useful (most callers map+filter and will drop the
-			// `""`). See also the same guard in `StockLift.ToUri`.
+			// `""`). See also the same guard in `StockLift.ToURI`.
 			if (Item.length === 0) return Item;
 
 			try {
@@ -125,7 +125,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 	//     at URI.file (…/Cocoon/Main.js)
 	//     at Model.openRepository (…/git/out/model.js:532)
 	//
-	// Hydrate per read via `StockLift.ToUri` (which handles both
+	// Hydrate per read via `StockLift.ToURI` (which handles both
 	// UriComponents objects and pre-hydrated Uri instances, returning the
 	// same instance in the latter case). The same hydration runs inside
 	// `NotificationHandler.$deltaWorkspaceFolders`; doing it here too

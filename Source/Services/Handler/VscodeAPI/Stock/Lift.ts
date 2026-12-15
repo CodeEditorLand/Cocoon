@@ -64,7 +64,7 @@ import { URI } from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/co
  * Returns `undefined` when the input can't be converted (avoids throwing
  * during a fallback that already has a safe no-op return).
  */
-export function ToUri(Input: unknown): URI | undefined {
+export function ToURI(Input: unknown): URI | undefined {
 	if (Input == null) return undefined;
 
 	if (Input instanceof URI) return Input;
@@ -138,9 +138,9 @@ export function ToUri(Input: unknown): URI | undefined {
  * descendant of `from`.
  */
 export function RelativePath(From: unknown, To: unknown): string | undefined {
-	const FromURI = ToUri(From);
+	const FromURI = ToURI(From);
 
-	const ToURIValue = ToUri(To);
+	const ToURIValue = ToURI(To);
 
 	if (!FromURI || !ToURIValue) return undefined;
 
@@ -159,9 +159,9 @@ export function IsEqualOrParent(
 
 	Candidate: unknown,
 ): boolean {
-	const R = ToUri(Resource);
+	const R = ToURI(Resource);
 
-	const C = ToUri(Candidate);
+	const C = ToURI(Candidate);
 
 	if (!R || !C) return false;
 
@@ -174,19 +174,19 @@ export function IsEqualOrParent(
  * implementations.
  */
 export function Basename(Resource: unknown): string {
-	const U = ToUri(Resource);
+	const U = ToURI(Resource);
 
 	return U ? StockBasename(U) : "";
 }
 
 export function Dirname(Resource: unknown): URI | undefined {
-	const U = ToUri(Resource);
+	const U = ToURI(Resource);
 
 	return U ? StockDirname(U) : undefined;
 }
 
 export function Extname(Resource: unknown): string {
-	const U = ToUri(Resource);
+	const U = ToURI(Resource);
 
 	return U ? StockExtname(U) : "";
 }
@@ -195,7 +195,7 @@ export function JoinPath(
 	Resource: unknown,
 	...Parts: string[]
 ): URI | undefined {
-	const U = ToUri(Resource);
+	const U = ToURI(Resource);
 
 	return U ? StockJoinPath(U, ...Parts) : undefined;
 }

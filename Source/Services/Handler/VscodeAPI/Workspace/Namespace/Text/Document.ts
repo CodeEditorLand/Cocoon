@@ -6,7 +6,7 @@
  * document/file/notebook event subscriptions.
  */
 
-import { promises as FsPromises } from "node:fs";
+import { promises as FSPromises } from "node:fs";
 
 import type { HandlerContext } from "../../../../Handler/Context.js";
 import { ExtractFSPath, Route } from "../File/System/Route.js";
@@ -388,7 +388,7 @@ export const BuildOpenTextDocument =
 						}
 
 						try {
-							Text = await FsPromises.readFile(Path, "utf8");
+							Text = await FSPromises.readFile(Path, "utf8");
 						} catch {
 							Text = "";
 						}

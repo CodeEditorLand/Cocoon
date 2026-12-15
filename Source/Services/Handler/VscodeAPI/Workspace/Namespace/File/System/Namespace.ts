@@ -21,11 +21,11 @@
  * `.code === "FileNotFound"` checks work identically in both tiers.
  */
 
-import { promises as FsPromises } from "node:fs";
+import { promises as FSPromises } from "node:fs";
 import { dirname as PathDirname } from "node:path";
 
 import type { HandlerContext } from "../../../../../Handler/Context.js";
-import { ToUri as StockToURI } from "../../../../Stock/Lift.js";
+import { ToURI as StockToURI } from "../../../../Stock/Lift.js";
 import { Call, CallStrict } from "../../Helpers.js";
 import {
 	ExtractFSPath,
@@ -49,7 +49,7 @@ import {
  * Resolution order:
  *   1. Real `vscode.Uri` instance → `.toString()` (mangler-safe, handles
  *      percent-encoding and slash normalisation).
- *   2. POJO with `scheme` → hydrate via `StockLift.ToUri` then
+ *   2. POJO with `scheme` → hydrate via `StockLift.ToURI` then
  *      `.toString()`.
  *   3. Plain string that looks like a URL → return verbatim.
  *   4. Path string starting with `/` → prefix with `file://`.
@@ -222,7 +222,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			const Path = ExtractFSPath(Uri)!;
 
 			try {
-				const Metadata = await FsPromises.lstat(Path);
+				const Metadata = await FSPromises.lstat(Path);
 
 				return MetadataToStat(Metadata);
 			} catch (Err: any) {
@@ -253,7 +253,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			const Path = ExtractFSPath(Uri)!;
 
 			try {
-				return await FsPromises.readFile(Path);
+				return await FSPromises.readFile(Path);
 			} catch (Err: any) {
 				if (Err?.code === "ENOENT") ThrowFileNotFound(Uri);
 
@@ -335,12 +335,12 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			const Parent = PathDirname(Path);
 
 			if (Parent && Parent !== Path) {
-				await FsPromises.mkdir(Parent, { recursive: true }).catch(
+				await FSPromises.mkdir(Parent, { recursive: true }).catch(
 					() => {},
 				);
 			}
 
-			await FsPromises.writeFile(Path, Content);
+			await FSPromises.writeFile(Path, Content);
 
 			return;
 		}
@@ -369,7 +369,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			const Path = ExtractFSPath(Uri)!;
 
 			try {
-				const Entries = await FsPromises.readdir(Path, {
+				const Entries = await FSPromises.readdir(Path, {
 					withFileTypes: true,
 				});
 
@@ -406,7 +406,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 		if (Decision === "native") {
 			const Path = ExtractFSPath(Uri)!;
 
-			await FsPromises.mkdir(Path, { recursive: true });
+			await FSPromises.mkdir(Path, { recursive: true });
 
 			return;
 		}
@@ -429,7 +429,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			const Path = ExtractFSPath(Uri)!;
 
 			try {
-				await FsPromises.rm(Path, {
+				await FSPromises.rm(Path, {
 					recursive: Options?.recursive ?? false,
 					force: false,
 				});
@@ -476,7 +476,7 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			const TargetPath = ExtractFSPath(Target)!;
 
 			try {
-				await FsPromises.rename(SourcePath, TargetPath);
+				await FSPromises.rename(SourcePath, TargetPath);
 
 				return;
 			} catch (Err: any) {
@@ -520,13 +520,13 @@ export const BuildFileSystemNamespace = (Context: HandlerContext) => ({
 			const Parent = PathDirname(TargetPath);
 
 			if (Parent && Parent !== TargetPath) {
-				await FsPromises.mkdir(Parent, { recursive: true }).catch(
+				await FSPromises.mkdir(Parent, { recursive: true }).catch(
 					() => {},
 				);
 			}
 
 			try {
-				await FsPromises.copyFile(SourcePath, TargetPath);
+				await FSPromises.copyFile(SourcePath, TargetPath);
 
 				return;
 			} catch (Err: any) {

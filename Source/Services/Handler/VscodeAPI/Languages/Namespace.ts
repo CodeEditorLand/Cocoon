@@ -8,7 +8,7 @@
 
 import GlobToRegex from "../../../../Utility/Glob/To/Regex.js";
 import type { HandlerContext } from "../../Handler/Context.js";
-import { ToUri as StockToURI } from "../Stock/Lift.js";
+import { ToURI as StockToURI } from "../Stock/Lift.js";
 import WrapLanguagesNamespace from "../Wrap/Languages/Namespace.js";
 
 /**

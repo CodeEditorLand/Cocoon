@@ -20,7 +20,7 @@
  * correctness + API compat, not peak throughput.
  */
 
-import { promises as FsPromises } from "node:fs";
+import { promises as FSPromises } from "node:fs";
 
 import type { HandlerContext } from "../../../../../../../Handler/Context.js";
 import { FolderToFSPath } from "../../../../Helpers.js";
@@ -163,7 +163,7 @@ export async function FindTextInFilesNodeFallback(
 		let Content: string;
 
 		try {
-			Content = await FsPromises.readFile(Path, Encoding);
+			Content = await FSPromises.readFile(Path, Encoding);
 		} catch {
 			// Read failures on candidate files are expected (permission,
 			// symlink loops, binary files that tripped the read) - skip.
