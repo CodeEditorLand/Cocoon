@@ -3,9 +3,10 @@
 # Cocoon - Changes
 
 revision: `working-tree`
-digest: `1727a6c3af334c5bbd0f0ad242865a1b6bf22be7ef641145af4898ae0c6b9840`
+digest: `4c6e207068804841e05e9ed1173c56b555717dd48e0475f72f48aadbed8eadc7`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
-| eccdac97f7d2 | Element/Cocoon/Model/Proxies.md | Tuple: Cocoon Model/Proxies.md projection (Store::Model::Proxies; store project Cocoon; cocoon_model_current gate) + REPL proxy <id> lookup | landed | cargo test -p Build |
-| f3e475d2c42f | Element/Cocoon/Model/Services.md | Tuple: Cocoon Model/Services.md projection (store project Cocoon; cocoon_services_current gate) + REPL walk <Name> command (meaning walk over Store::Schema) | landed | cargo test -p Build |
+| `7b60a9902d24` | `Element/Cocoon/Model/Changes.md` | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
+| `eccdac97f7d2` | `Element/Cocoon/Model/Proxies.md` | Tuple: Cocoon Model/Proxies.md projection (Store::Model::Proxies; store project Cocoon; cocoon_model_current gate) + REPL proxy <id> lookup | `landed` | cargo test -p Build |
+| `f3e475d2c42f` | `Element/Cocoon/Model/Services.md` | Tuple: Cocoon Model/Services.md projection (store project Cocoon; cocoon_services_current gate) + REPL walk <Name> command (meaning walk over Store::Schema) | `landed` | cargo test -p Build |
