@@ -238,8 +238,8 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 	// instead translate to `vscode-file://vscode-app/<absPath>` which
 	// Mountain's existing `VSCodeFileSchemeHandler` serves directly
 	// from disk with permissive CORS. The result is a URI that
-	// extensions can drop into `<script src=…>` / `<link href=…>` /
-	// `<img src=…>` etc. and the iframe loads them via WKWebView's
+	// extensions can drop into `<script src=...>` / `<link href=...>` /
+	// `<img src=...>` etc. and the iframe loads them via WKWebView's
 	// vscode-file:// custom-protocol handler without any SW
 	// round-trip. Without this, Roo / Claude / GitLens / every
 	// React-based webview ships HTML referencing
@@ -2370,7 +2370,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 		// `extensions/git/out/main.js` (via the diff decoration pipeline
 		// it registers post-activation). Stock `extHostWindow.ts`
 		// exposes this event; our shim didn't, so git activate() threw
-		// `TypeError: …onDidChangeTextEditorDiffInformation is not a
+		// `TypeError: ...onDidChangeTextEditorDiffInformation is not a
 		// function` and never reached `scm.createSourceControl`, leaving
 		// the Source Control panel showing "No source control providers
 		// registered". No Mountain-side event source yet; stub with the

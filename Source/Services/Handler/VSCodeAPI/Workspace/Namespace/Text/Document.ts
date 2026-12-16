@@ -425,7 +425,7 @@ export const BuildOpenTextDocument =
 		// instead of a blanket `plaintext`. Fire the matching
 		// activation event in the background so language-gated
 		// extensions (vscode.typescript-language-features,
-		// redhat.vscode-yaml, rust-analyzer, …) activate on document
+		// redhat.vscode-yaml, rust-analyzer, ...) activate on document
 		// open just like they do in stock VS Code.
 		const LanguageID = DeriveLanguageIDFromURI(URIString, Context);
 

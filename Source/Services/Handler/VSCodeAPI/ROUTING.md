@@ -51,7 +51,7 @@ Element/Maintain/Target/release/Maintain Build --Profile debug-electron
 ```
 
 The chosen tier is logged on Cocoon boot by `Utility/Tier.ts`'s single banner:
-`[DEV:TIER] Cocoon tier set resolved: {"FileSystem":"Layer3", …}`.
+`[DEV:TIER] Cocoon tier set resolved: {"FileSystem":"Layer3", ...}`.
 
 ## Landed routers
 
@@ -121,7 +121,7 @@ operations are serving as compatibility scaffolding.
 
 Extends DualTrack with a third tier that lifts **stock VS Code source** bundled
 by Output. `Services/Handler/VSCodeAPI/StockLift.ts` provides thin adapters over
-`@codeeditorland/output/vs/…` imports. Every Cocoon shim method that would
+`@codeeditorland/output/vs/...` imports. Every Cocoon shim method that would
 otherwise need bespoke logic should first check whether stock VS Code already
 implements the behaviour as a pure function; if so, lift it.
 
@@ -152,7 +152,7 @@ InstantiationService DI container:
 
 Files under `vs/workbench/api/common/extHost<Namespace>.ts` (e.g.
 `extHostWorkspace.ts`, `extHostCommands.ts`) run **only** inside stock VS Code's
-`extensionHostProcess.ts` bootstrap because they do `this._proxy.$x(…)` into
+`extensionHostProcess.ts` bootstrap because they do `this._proxy.$x(...)` into
 `MainContext.MainThread<Namespace>Shape`. Lifting those requires implementing an
 `RPCProtocol` that bridges to Mountain + `MainThreadShape` adapters on
 Mountain's side for every namespace. That's the multi-week structural refactor
@@ -177,7 +177,7 @@ separately scoped - until it lands, those namespaces stay in tier 3 (bespoke).
    inputs (plain strings, URI-like objects, real URIs) into the stock function's
    expected types, delegates, and returns.
 4. Replace the hand-rolled logic in `<Namespace>Namespace.ts` with the new
-   `StockLift.X(…)` call.
+   `StockLift.X(...)` call.
 5. Update the "Landed stock lifts" table above.
 
 ### Composing stock with DualTrack
@@ -217,7 +217,7 @@ go quiet automatically.
    `Element/Wind/Source/Utility/Tier.ts`, add the default value in
    `.env.Land.Sample`, and declare it in
    `Element/Mountain/build.rs::IsDeclaredTierFeature` if Rust cares about it.
-4. Document the tag in `Element/Mountain/Source/IPC/DevLog.rs` so `Trace=…`
+4. Document the tag in `Element/Mountain/Source/IPC/DevLog.rs` so `Trace=...`
    autocompletes know about it.
 5. Reference the new router in the "Landed routers" table above.
 

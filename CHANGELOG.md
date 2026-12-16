@@ -60,9 +60,9 @@ extensions need.
   Proxy so any future API the workbench reaches for that we haven't shimmed
   surfaces as an audit log line under `[VSCODE-API-GAP]` instead of a
   `TypeError` that crashes the host. Classifier infers the right shape from the
-  property name: `requestResourceTrust` → `true`, `onDid…` → noop disposable,
-  `register…` → disposable, `is…`/`has…`/`should…` → `false`,
-  `create…`/`get…`/`make…` → `undefined`.
+  property name: `requestResourceTrust` → `true`, `onDid...` → noop disposable,
+  `register...` → disposable, `is...`/`has...`/`should...` → `false`,
+  `create...`/`get...`/`make...` → `undefined`.
 - **Workspace events** via `WorkspaceEventEmitter`: `didOpenTextDocument`,
   `didChangeTextDocument`, `didCloseTextDocument`, `didSaveTextDocument`.
 - **`DocumentContentHandler`**: `BuildTextDocument()` with 35+ language

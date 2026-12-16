@@ -276,7 +276,7 @@ if (
 			// which masked shim regressions inside listed extensions):
 			// benign requires EVERY path-bearing frame to sit inside an
 			// extension directory AND no frame to touch Cocoon's own
-			// source or compiled bundle (`…/Cocoon/Main.js`).
+			// source or compiled bundle (`.../Cocoon/Main.js`).
 			// Node-internal and `<anonymous>` frames are neutral.
 			const FrameLines = Text.split(" | ")
 				.map((Line) => Line.trim())
@@ -422,7 +422,7 @@ const ApplyWorkSpaceDelta = (
  *
  * Atom I2 (2026-04-21): the built-in `gulp` extension's
  * `TaskDetector.updateWorkspaceFolders` throws
- * `ERR_INVALID_ARG_TYPE` (`path.join(undefined, …)`) whenever the
+ * `ERR_INVALID_ARG_TYPE` (`path.join(undefined, ...)`) whenever the
  * workspace transitions from empty to one-folder. Without SafeEmit,
  * that kills Cocoon with exit code 1 - every extension dies, and the
  * whole post-folder-open experience silently breaks.
@@ -1442,9 +1442,9 @@ const HandleSpecificNotification = (
 			} catch {}
 			// Atom I3 (root-cause fix): hydrate wire URIs into real
 			// `vscode.Uri` objects before emitting. Built-in extensions
-			// (gulp, task-detectors, lint providers, …) call
+			// (gulp, task-detectors, lint providers, ...) call
 			// `folder.uri.fsPath`, `folder.uri.toString()`, `URI.revive`
-			// etc. on the folder payload. Raw wire `{uri: "file://…"}`
+			// etc. on the folder payload. Raw wire `{uri: "file://..."}`
 			// strings don't carry those getters, so `add.uri.fsPath` is
 			// undefined and downstream `path.join(undefined)` explodes.
 			//
@@ -2897,7 +2897,7 @@ const HandleSpecificNotification = (
 		// forwards the positional payload `[ResourceUriComponents,
 		// ViewType, WebviewPanelHandle]` from
 		// `Track/Effect/CreateEffectForRequest/Webview.rs`. Without this
-		// case, the workbench's "Open With…" dispatch silently drops every
+		// case, the workbench's "Open With..." dispatch silently drops every
 		// custom-editor open - Jupyter notebooks, hex viewer, image
 		// preview, etc. all fail to load. Look up the registered provider
 		// by viewType, build a minimal `CustomDocument` shape (what the
@@ -3045,7 +3045,7 @@ const HandleSpecificNotification = (
 			const Payload = Array.isArray(Parameters)
 				? Parameters[0]
 				: Parameters;
-			// Map Mountain's `$on…CustomDocument` reverse-RPC names to the
+			// Map Mountain's `$on...CustomDocument` reverse-RPC names to the
 			// channel suffixes that `WindowNamespace.ts:198-206` subscribes
 			// to. Save variants drop the `Custom` infix
 			// (`$onSaveCustomDocument` → `saveDocument`); revert / backup

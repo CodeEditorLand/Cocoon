@@ -179,8 +179,8 @@ const MakePermissiveExports = (): any => {
 };
 
 // Mountain ships `extensionLocation` as either a `file://` URL string or an
-// already-shaped UriComponents object. `vscode.extensions.all[…].extensionUri`
-// is handed straight to `Uri.joinPath(uri, …)` by the language-features
+// already-shaped UriComponents object. `vscode.extensions.all[...].extensionUri`
+// is handed straight to `Uri.joinPath(uri, ...)` by the language-features
 // extensions; that call throws `cannot call joinPath on URI without path`
 // unless the value is a real `URI` instance (or at minimum an object with a
 // non-empty `.path` and a working `.with({ path })`). Normalise every

@@ -950,7 +950,7 @@ export interface StageResult {
 | #   | Stage name           | What it does                                                                                                     |
 | :-- | :------------------- | :--------------------------------------------------------------------------------------------------------------- |
 | 1   | `Environment`        | Reads `process.version`, `platform`, `arch`; logs Node details                                                   |
-| 2   | `Configuration`      | Parses env vars (`MOUNTAIN_GRPC_PORT`, `COCOON_GRPC_PORT`, `Trace`, …) into `globalThis.__cocoonBootstrapConfig` |
+| 2   | `Configuration`      | Parses env vars (`MOUNTAIN_GRPC_PORT`, `COCOON_GRPC_PORT`, `Trace`, ...) into `globalThis.__cocoonBootstrapConfig` |
 | 3   | `RPCServer`          | Binds Cocoon's own gRPC server on `COCOON_GRPC_PORT` (default **50052**)                                         |
 | 4   | `ModuleInterceptor`  | Installs the `require('vscode')` / ESM import interceptor                                                        |
 | 5   | `MountainConnection` | TCP-probes Mountain's gRPC port (default **50051**), then connects                                               |
@@ -1050,7 +1050,7 @@ activate(ExtId):
   InProgress.add(ExtId)
   for each DepId in extensionDependencies:
     if not activated and not InProgress → activate(DepId)
-  … load & call activate() …
+  ... load & call activate() ...
   ActivatedExtensions.add(ExtId)
   InProgress.delete(ExtId)
 ```

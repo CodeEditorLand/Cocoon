@@ -417,7 +417,7 @@ other.
 
 > ```ts
 > // TypeConverter/Main/URI.ts - split out to break an import cycle
-> import type { UriComponents } from "@codeeditorland/output/…/uri.js";
+> import type { UriComponents } from "@codeeditorland/output/.../uri.js";
 > ```
 
 > [!NOTE]
@@ -538,7 +538,7 @@ of each RPC cannot drift apart by hand.
 
 > ```ts
 > // Codegen/Codegen.ts - exits non-zero on any CodegenProblem
-> const Main = async (): Promise<void> => { … };
+> const Main = async (): Promise<void> => { ... };
 > ```
 
 > [!IMPORTANT]

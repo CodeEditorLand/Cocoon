@@ -182,7 +182,7 @@ export const FindFilesLocal = async (
 			if (DefaultExcludeSegments.has(Name)) continue;
 
 			// Refuse to follow symlinks - common source of infinite recursion
-			// (e.g. `node_modules/.bin/node → ../node/bin/node → …`).
+			// (e.g. `node_modules/.bin/node → ../node/bin/node → ...`).
 			if (
 				typeof Entry.isSymbolicLink === "function" &&
 				Entry.isSymbolicLink()

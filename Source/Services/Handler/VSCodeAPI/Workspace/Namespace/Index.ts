@@ -111,19 +111,19 @@ const CreateWorkSpaceNamespace = (Context: HandlerContext) => {
 	// `fsPath` / `toString` getters), not the raw `UriComponents` wire
 	// object. The stock built-in extensions (`git`, `gulp`, `grunt`, `jake`,
 	// `npm`, `merge-conflict`, most task detectors) call `folder.uri.fsPath`
-	// straight into `path.join(…)` or `Uri.file(…)`. Without hydration
+	// straight into `path.join(...)` or `Uri.file(...)`. Without hydration
 	// `fsPath` is `undefined` and the call throws:
 	//
 	//   TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of
 	//   type string. Received undefined
 	//     at Object.join (node:path)
-	//     at findGulpCommand / findGruntCommand / findJakeCommand / …
+	//     at findGulpCommand / findGruntCommand / findJakeCommand / ...
 	//
 	// or, for git specifically:
 	//
 	//   TypeError: Cannot read properties of undefined (reading '0')
-	//     at URI.file (…/Cocoon/Main.js)
-	//     at Model.openRepository (…/git/out/model.js:532)
+	//     at URI.file (.../Cocoon/Main.js)
+	//     at Model.openRepository (.../git/out/model.js:532)
 	//
 	// Hydrate per read via `StockLift.ToURI` (which handles both
 	// UriComponents objects and pre-hydrated Uri instances, returning the
@@ -733,7 +733,7 @@ const CreateWorkSpaceNamespace = (Context: HandlerContext) => {
 
 		// `vscode.git`'s activate() subscribes to both of these during boot
 		// via `extensions/git/out/main.js`. Missing either crashes the git
-		// extension with `TypeError: …onWillCreateEditSessionIdentity is
+		// extension with `TypeError: ...onWillCreateEditSessionIdentity is
 		// not a function`, which then cascades into "No source control
 		// providers registered" because `vscode.git.createSourceControl`
 		// never runs. Stub-as-subscription is safe: Land has no edit-
@@ -754,7 +754,7 @@ const CreateWorkSpaceNamespace = (Context: HandlerContext) => {
 		// "trusted folders set changed" event can never fire. Expose a
 		// real no-op subscription whose disposable is safe to call - any
 		// missing property here crashes git activation with
-		// `TypeError: …onDidChangeWorkspaceTrustedFolders is not a function`
+		// `TypeError: ...onDidChangeWorkspaceTrustedFolders is not a function`
 		// and the Source Control panel then shows "No source control
 		// providers registered" because `vscode.git.createSourceControl`
 		// never runs. Added for parity with

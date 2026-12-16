@@ -362,7 +362,7 @@ external tool can address either layer. It exposes `/health`, `/layers`,
 
 **`Source/Utility/Glob/To/Regex.ts`**
 
-    // The resulting regex is always anchored with ^…$. Unknown constructs
+    // The resulting regex is always anchored with ^...$. Unknown constructs
     // fall through as literal characters.
 
 > [!NOTE]

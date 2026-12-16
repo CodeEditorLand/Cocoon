@@ -11,7 +11,7 @@ import * as Environment from "../../Constant/Environment/Constant.js";
  * bundle at Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/
  * Main.js, where no node_modules directory exists.
  *
- * All Cocoon runtime deps (effect, @effect/platform-node, @grpc/grpc-js, …)
+ * All Cocoon runtime deps (effect, @effect/platform-node, @grpc/grpc-js, ...)
  * are pure JavaScript - no native .node bindings - so full inlining is safe.
  * Only Node.js built-ins (node:*) and the vscode/electron stubs that are
  * never reached at runtime are kept external.

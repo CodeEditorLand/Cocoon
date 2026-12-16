@@ -113,7 +113,7 @@ const FolderContainsGlob = async (
 
 	// Fast-path: literal file probe. Most of VS Code's shipped
 	// workspaceContains triggers are plain names (`package.json`,
-	// `Cargo.toml`, `pyproject.toml`, `requirements.txt`, …).
+	// `Cargo.toml`, `pyproject.toml`, `requirements.txt`, ...).
 	const IsLiteral = !/[*?[\]]/.test(Glob);
 
 	if (IsLiteral) {

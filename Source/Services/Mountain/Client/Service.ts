@@ -956,7 +956,7 @@ message RPCDataPayload {
 
 			// Benign 404s on `FileSystem.*` reads are very common - every
 			// extension that probes for an optional cache file (terminal-
-			// suggest, json-language-features schema associations, …) hits
+			// suggest, json-language-features schema associations, ...) hits
 			// this path. Downgrade to `info` so the error log stays focused
 			// on genuine failures. The downstream `readFile` shim converts
 			// the throw into `vscode.FileSystemError.FileNotFound` and

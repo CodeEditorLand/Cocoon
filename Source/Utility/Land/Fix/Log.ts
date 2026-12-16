@@ -1,7 +1,7 @@
 /**
  * @module Utility/LandFixLog
  * @description
- * Production-survivable structured logger for Cocoon's `[LandFix:…]`
+ * Production-survivable structured logger for Cocoon's `[LandFix:...]`
  * diagnostic breadcrumbs. Uses `process.stdout.write` / `process.stderr.write`
  * directly so esbuild's `drop: ["console"]` (active in every non-dev build)
  * cannot strip the call sites away. Lines are ISO-timestamped and tag-prefixed

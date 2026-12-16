@@ -36,7 +36,7 @@
  * only when the local path returns `undefined`. That's already the right
  * behaviour. The benefit of extracting the decision is:
  *
- *   - **Observability**: every dispatch logs `[DEV:CMD-ROUTE] route=…`
+ *   - **Observability**: every dispatch logs `[DEV:CMD-ROUTE] route=...`
  *     so the tier split is verifiable empirically per-run, same as
  *     `[DEV:FS-ROUTE]`.
  *   - **Explicit bypass**: a future `Tier.Commands` value can force

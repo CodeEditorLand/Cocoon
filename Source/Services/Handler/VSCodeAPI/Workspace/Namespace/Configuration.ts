@@ -38,7 +38,7 @@ export type ConfigurationState = {
 	/**
 	 * Walk `contributes.configuration.properties` on the given extension
 	 * manifest and seed the cache with each declared default. Extensions
-	 * (GitLens, rust-analyzer, vscodevim, …) reach into sub-sections
+	 * (GitLens, rust-analyzer, vscodevim, ...) reach into sub-sections
 	 * synchronously during `activate()` via
 	 * `workspace.getConfiguration('gitlens').blame.format` - without the
 	 * declared defaults the first reads hit empty cache → `undefined`

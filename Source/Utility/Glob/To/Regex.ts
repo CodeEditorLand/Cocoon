@@ -20,7 +20,7 @@
  * |                                 | chars that together don't match `p`       |
  * | `\` + any char                  | Escape (treat char as literal)            |
  *
- * The resulting regex is always anchored with `^…$`. Unknown constructs fall
+ * The resulting regex is always anchored with `^...$`. Unknown constructs fall
  * through as literal characters so a stricter pattern simply matches nothing
  * instead of throwing.
  */
