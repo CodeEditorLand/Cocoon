@@ -108,22 +108,25 @@ export function ToURI(Input: unknown): URI | undefined {
 		try {
 			return URI.from(
 				{
-				scheme: WithScheme.scheme,
-				authority:
-					typeof WithScheme.authority === "string"
-						? WithScheme.authority
-						: "",
-				path:
-					typeof WithScheme.path === "string" ? WithScheme.path : "",
-				query:
-					typeof WithScheme.query === "string"
-						? WithScheme.query
-						: "",
+					scheme: WithScheme.scheme,
+					authority:
+						typeof WithScheme.authority === "string"
+							? WithScheme.authority
+							: "",
+					path:
+						typeof WithScheme.path === "string"
+							? WithScheme.path
+							: "",
+					query:
+						typeof WithScheme.query === "string"
+							? WithScheme.query
+							: "",
 					fragment:
 						typeof WithScheme.fragment === "string"
 							? WithScheme.fragment
 							: "",
 				},
+
 				false,
 			) as unknown as URI;
 		} catch {

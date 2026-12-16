@@ -65,13 +65,12 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			// `Interfaces/I/Extension/Host/Service.ts`; no implementation of it
 			// exists in this tree. These three routes therefore throw on first use
 			// and need an owner decision, not a rename.
-			const { ServiceMapping } = (await import(
-				"../../../../Service/Mapping.js"
-			)) as unknown as {
-				ServiceMapping: {
-					getService: (Token: unknown) => Promise<any>;
+			const { ServiceMapping } =
+				(await import("../../../../Service/Mapping.js")) as unknown as {
+					ServiceMapping: {
+						getService: (Token: unknown) => Promise<any>;
+					};
 				};
-			};
 
 			const { IExtensionHostService } =
 				await import("../../../../Interfaces/I/Extension/Host/Service.js");
@@ -123,13 +122,12 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 
 		"configuration.\\w+": async (Method: string, Params: any) => {
 			// Route to ConfigurationService via ServiceMapping
-			const { ServiceMapping } = (await import(
-				"../../../../Service/Mapping.js"
-			)) as unknown as {
-				ServiceMapping: {
-					getService: (Token: unknown) => Promise<any>;
+			const { ServiceMapping } =
+				(await import("../../../../Service/Mapping.js")) as unknown as {
+					ServiceMapping: {
+						getService: (Token: unknown) => Promise<any>;
+					};
 				};
-			};
 
 			const { IConfigurationService } =
 				await import("../../../../Interfaces/I/Configuration/Service.js");
@@ -604,13 +602,12 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 
 		"performance.\\w+": async (Method: string, _Params: any) => {
 			// Route to PerformanceMonitoringService via ServiceMapping
-			const { ServiceMapping } = (await import(
-				"../../../../Service/Mapping.js"
-			)) as unknown as {
-				ServiceMapping: {
-					getService: (Token: unknown) => Promise<any>;
+			const { ServiceMapping } =
+				(await import("../../../../Service/Mapping.js")) as unknown as {
+					ServiceMapping: {
+						getService: (Token: unknown) => Promise<any>;
+					};
 				};
-			};
 
 			const { IPerformanceMonitoringService } =
 				await import("../../../../Interfaces/I/Performance/Monitoring/Service.js");
@@ -647,13 +644,12 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 
 		"security.\\w+": async (Method: string, Params: any) => {
 			// Route to SecurityService via ServiceMapping
-			const { ServiceMapping } = (await import(
-				"../../../../Service/Mapping.js"
-			)) as unknown as {
-				ServiceMapping: {
-					getService: (Token: unknown) => Promise<any>;
+			const { ServiceMapping } =
+				(await import("../../../../Service/Mapping.js")) as unknown as {
+					ServiceMapping: {
+						getService: (Token: unknown) => Promise<any>;
+					};
 				};
-			};
 
 			const { ISecurityService } =
 				await import("../../../../Interfaces/I/Security/Service.js");
