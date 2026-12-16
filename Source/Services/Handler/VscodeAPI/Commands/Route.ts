@@ -44,7 +44,7 @@
  *     build profile) without touching call sites.
  *   - **Symmetry**: every namespace routing decision lives in a peer
  *     file next to the namespace it serves. The pattern scales to
- *     `WindowRoute`, `DebugRoute`, `ScmRoute` without bespoke shapes
+ *     `WindowRoute`, `DebugRoute`, `SCMRoute` without bespoke shapes
  *     per namespace.
  */
 

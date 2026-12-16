@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/ScmNamespace
+ * @module Handler/VscodeAPI/SCMNamespace
  * @description
  * Factory for the vscode.scm namespace shim. Each `createSourceControl` call
  * produces a handle-backed SourceControl whose resource groups and input box
@@ -10,7 +10,7 @@
 import { NextProviderHandle } from "../../../Language/Provider/Registry.js";
 import type { HandlerContext } from "../../Handler/Context.js";
 import WrapNamespaceWithHeuristics from "../Wrap/Namespace/With/Heuristics.js";
-import WrapScmNamespace from "../Wrap/Scm/Namespace.js";
+import WrapSCMNamespace from "../Wrap/SCM/Namespace.js";
 
 /**
  * Mountain.dev.log diagnostic so SCM-side wiring failures are visible.
@@ -24,11 +24,11 @@ import WrapScmNamespace from "../Wrap/Scm/Namespace.js";
  * gate on `dev_log!` already strips logging in release builds; this
  * env check mirrors that for the Cocoon side.
  */
-const ScmTraceEnabled =
+const SCMTraceEnabled =
 	typeof process !== "undefined" && typeof process.env["Trace"] === "string";
 
-const ScmTrace = (Message: string): void => {
-	if (!ScmTraceEnabled) return;
+const SCMTrace = (Message: string): void => {
+	if (!SCMTraceEnabled) return;
 
 	try {
 		process.stdout.write(`[DEV:SCM-TRACE] ${Message}\n`);
@@ -236,8 +236,8 @@ const SanitizeResourceState = (Raw: unknown): unknown => {
 	return Out;
 };
 
-const CreateScmNamespace = (Context: HandlerContext) =>
-	WrapScmNamespace({
+const CreateSCMNamespace = (Context: HandlerContext) =>
+	WrapSCMNamespace({
 		createSourceControl: (Id: string, Label: string, RootURI?: unknown) => {
 			const Handle = NextProviderHandle();
 
@@ -250,14 +250,14 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 							? `object(scheme=${(RootURI as { scheme?: unknown })?.scheme ?? "<missing>"})`
 							: typeof RootURI;
 
-			ScmTrace(
+			SCMTrace(
 				`createSourceControl id="${Id}" label="${Label}" rootUri=${RootURIDescription} handle=${Handle}`,
 			);
 
 			// vscode.git's `Uri.file()` returns a Uri instance whose getters
 			// (`fsPath`, `path`) and prototype methods don't serialise cleanly
 			// across the gRPC wire. Project to the upstream UriComponents shape
-			// so Mountain's `RegisterScmProvider.rs` reads the same plain
+			// so Mountain's `RegisterSCMProvider.rs` reads the same plain
 			// `{scheme, authority, path, query, fragment}` data it expects from
 			// stock VS Code, and so JSON.stringify doesn't traverse any hidden
 			// back-references via the Repository → Model → openRepositories
@@ -305,7 +305,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 				},
 			)
 				.then(() =>
-					ScmTrace(
+					SCMTrace(
 						`register_scm_provider ack id="${Id}" handle=${Handle}`,
 					),
 				)
@@ -315,7 +315,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 							? Error.message
 							: String(Error);
 
-					ScmTrace(
+					SCMTrace(
 						`register_scm_provider FAILED id="${Id}" handle=${Handle} error=${Message}`,
 					);
 				});
@@ -385,7 +385,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 						resourceStates: [],
 					});
 
-					ScmTrace(
+					SCMTrace(
 						`createResourceGroup scm="${Id}" handle=${Handle} groupId="${GroupId}" groupLabel="${GroupLabel}"`,
 					);
 
@@ -397,7 +397,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 							label: GroupLabel,
 						}),
 					).catch((Error: unknown) => {
-						ScmTrace(
+						SCMTrace(
 							`register_scm_resource_group FAILED scm=${Handle} group="${GroupId}" error=${
 								Error instanceof globalThis.Error
 									? Error.message
@@ -420,7 +420,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 						set resourceStates(Value: unknown[]) {
 							State.resourceStates = Value;
 
-							ScmTrace(
+							SCMTrace(
 								`update_scm_group scm=${Handle} group="${GroupId}" resourceCount=${
 									Array.isArray(Value) ? Value.length : 0
 								}`,
@@ -448,13 +448,13 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 							// `createResourceGroup`).
 							GroupReady.then(() =>
 								Context.SendToMountain("update_scm_group", {
-									// Proto UpdateScmGroupRequest field names:
+									// Proto UpdateSCMGroupRequest field names:
 									// providerId (string scm id) + groupId (string).
 									// `scmHandle` and `groupHandle` are included so
 									// multi-repo workspaces (all sharing scmId="git")
 									// route updates to the correct provider -
 									// without them Mountain logs `scm_handle=None`
-									// and Sky's `ResolveScmShim` falls back to a
+									// and Sky's `ResolveSCMShim` falls back to a
 									// non-unique scmId lookup, dropping updates
 									// against the wrong workbench provider.
 									scmHandle: Handle,
@@ -464,7 +464,7 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 									resourceStates: SanitizedStates,
 								}),
 							).catch((Error: unknown) => {
-								ScmTrace(
+								SCMTrace(
 									`update_scm_group FAILED scm=${Handle} group="${GroupId}" error=${
 										Error instanceof globalThis.Error
 											? Error.message
@@ -555,4 +555,4 @@ const CreateScmNamespace = (Context: HandlerContext) =>
 		},
 	});
 
-export default CreateScmNamespace;
+export default CreateSCMNamespace;

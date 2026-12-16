@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapScmNamespace
+ * @module Handler/VscodeAPI/WrapSCMNamespace
  * @description
  * Per-namespace wrapper for `vscode.scm`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown scm-surface methods return
@@ -14,7 +14,7 @@
 
 import WrapNamespaceWithHeuristics from "../Namespace/With/Heuristics.js";
 
-const WrapScmNamespace = <T extends object>(Concrete: T): T =>
+const WrapSCMNamespace = <T extends object>(Concrete: T): T =>
 	WrapNamespaceWithHeuristics("scm", Concrete);
 
-export default WrapScmNamespace;
+export default WrapSCMNamespace;

@@ -314,7 +314,7 @@ const Register = async (Context: HandlerContext): Promise<void> => {
 				Context,
 			),
 
-			scm: (await import("../../VscodeAPI/Scm/Namespace.js")).default(
+			scm: (await import("../../VscodeAPI/SCM/Namespace.js")).default(
 				Context,
 			),
 

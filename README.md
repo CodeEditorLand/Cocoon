@@ -278,7 +278,7 @@ Element/Cocoon/
 │   │   ├── Handler/               # API request routing and dispatch
 │   │   │   └── VscodeAPI/         # Individual vscode namespace handlers:
 │   │   │       Authentication/, Commands/, Comments/, Debug/, Env/,
-│   │   │       Extensions/, Languages/, Scm/, Tasks/, Tests/,
+│   │   │       Extensions/, Languages/, SCM/, Tasks/, Tests/,
 │   │   │       Window/, Workspace/
 │   │   ├── Mountain/gRPC/         # gRPC client for Mountain communication
 │   │   └── Window/                # Window service (dialogs, output, status bar,

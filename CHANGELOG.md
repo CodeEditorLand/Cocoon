@@ -55,7 +55,7 @@ extensions need.
   `WindowNamespace.ts`, `WorkspaceNamespace.ts`, `LanguagesNamespace.ts` (27
   `register*Provider` methods sharing a single `RegisterProvider` helper),
   `CommandsNamespace.ts`, `DebugNamespace.ts`, `TasksNamespace.ts`,
-  `ScmNamespace.ts`, `AuthenticationNamespace.ts`, `ExtensionsNamespace.ts`,
+  `SCMNamespace.ts`, `AuthenticationNamespace.ts`, `ExtensionsNamespace.ts`,
   `EnvNamespace.ts`. We also wrapped each namespace in an Effect-TS heuristic
   Proxy so any future API the workbench reaches for that we haven't shimmed
   surfaces as an audit log line under `[VSCODE-API-GAP]` instead of a
