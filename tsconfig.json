@@ -53,6 +53,6 @@
 		"strict": true,
 		"target": "ESNext"
 	},
-	"exclude": ["Target", "Scripts/**/*.cjs", "**/*.cjs", "Archive"],
+	"exclude": ["Target", "Scripts/**/*.cjs", "**/*.cjs"],
 	"include": ["Source"]
 }
