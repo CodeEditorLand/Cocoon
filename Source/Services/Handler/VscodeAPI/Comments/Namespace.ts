@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/CommentsNamespace
+ * @module Handler/VSCodeAPI/CommentsNamespace
  * @description
  * Factory for the `vscode.comments` namespace shim. Provides a registry-backed
  * CommentController surface so extensions calling

@@ -122,7 +122,7 @@ export interface ModuleInterceptorService {
 	 * Register a vscode API instance for an extension.
 	 * When the extension calls require('vscode'), this API is returned.
 	 */
-	readonly registerVscodeAPI: (
+	readonly registerVSCodeAPI: (
 		extensionId: string,
 
 		api: unknown,
@@ -330,10 +330,10 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 					return LastAPI;
 				}
 
-				// Bridge fallback: GRPCServerService sets globalThis.__cocoonVscodeAPI
+				// Bridge fallback: GRPCServerService sets globalThis.__cocoonVSCodeAPI
 				// before activating extensions. Bridges imperative activation
 				// with the module interception layer.
-				const GlobalAPI = (globalThis as any).__cocoonVscodeAPI;
+				const GlobalAPI = (globalThis as any).__cocoonVSCodeAPI;
 
 				if (GlobalAPI) {
 					return GlobalAPI;
@@ -567,7 +567,7 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 	const getStatistics = async (): Promise<InterceptionStats> => stats;
 
 	// Atom: Register vscode API for an extension
-	const registerVscodeAPI = async (
+	const registerVSCodeAPI = async (
 		extensionId: string,
 
 		api: unknown,
@@ -586,7 +586,7 @@ async function makeModuleInterceptorService(): Promise<ModuleInterceptorService>
 
 		install,
 
-		registerVscodeAPI,
+		registerVSCodeAPI,
 
 		interceptRequire,
 
@@ -633,7 +633,7 @@ export const makeMockModuleInterceptor = (): ModuleInterceptorService => ({
 		await new Promise<void>((r) => setTimeout(r, 1));
 	},
 
-	registerVscodeAPI: async (_extensionId, _api) => {
+	registerVSCodeAPI: async (_extensionId, _api) => {
 		await new Promise<void>((r) => setTimeout(r, 1));
 	},
 

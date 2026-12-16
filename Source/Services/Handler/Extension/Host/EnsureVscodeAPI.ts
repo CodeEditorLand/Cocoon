@@ -1,26 +1,26 @@
 /**
- * @module Handler/ExtensionHost/EnsureVscodeAPI
+ * @module Handler/ExtensionHost/EnsureVSCodeAPI
  * @description
- * Builds and registers the `vscode` API shim on `globalThis.__cocoonVscodeAPI`
+ * Builds and registers the `vscode` API shim on `globalThis.__cocoonVSCodeAPI`
  * so that extension code can call `require('vscode')` / `import 'vscode'` and
  * receive a complete API surface backed by real VS Code type constructors from
  * `@codeeditorland/output`. Idempotent - a second call returns immediately if
  * the shim is already registered.
  *
  * Namespace implementations (window, workspace, commands, etc.) live under
- * `VscodeAPI/*.ts` and are imported here via dynamic await import().
+ * `VSCodeAPI/*.ts` and are imported here via dynamic await import().
  */
 
 import { CocoonDevLog } from "../../../Dev/Log.js";
 import * as LanguageProviderRegistry from "../../../Language/Provider/Registry.js";
 import type { HandlerContext } from "../../Handler/Context.js";
-import InstallVscodeModuleHooks from "./VscodeModuleHooks.js";
+import InstallVSCodeModuleHooks from "./VSCodeModuleHooks.js";
 
 const Register = async (Context: HandlerContext): Promise<void> => {
 	// Install hooks *before* anything else - idempotent, runs once.
-	await InstallVscodeModuleHooks();
+	await InstallVSCodeModuleHooks();
 
-	if ((globalThis as any).__cocoonVscodeAPI) return;
+	if ((globalThis as any).__cocoonVSCodeAPI) return;
 
 	try {
 		const VsCodeTypes =
@@ -281,45 +281,45 @@ const Register = async (Context: HandlerContext): Promise<void> => {
 
 			IndentAction,
 
-			// Namespaces - each in its own file under VscodeAPI/
+			// Namespaces - each in its own file under VSCodeAPI/
 			window: (
-				await import("../../VscodeAPI/Window/Namespace.js")
+				await import("../../VSCodeAPI/Window/Namespace.js")
 			).default(Context),
 
 			workspace: (
-				await import("../../VscodeAPI/Workspace/Namespace.js")
+				await import("../../VSCodeAPI/Workspace/Namespace.js")
 			).default(Context),
 
 			commands: (
-				await import("../../VscodeAPI/Commands/Namespace.js")
+				await import("../../VSCodeAPI/Commands/Namespace.js")
 			).default(Context, LanguageProviderRegistry),
 
 			languages: (
-				await import("../../VscodeAPI/Languages/Namespace.js")
+				await import("../../VSCodeAPI/Languages/Namespace.js")
 			).default(Context, LanguageProviderRegistry),
 
 			extensions: (
-				await import("../../VscodeAPI/Extensions/Namespace.js")
+				await import("../../VSCodeAPI/Extensions/Namespace.js")
 			).default(Context),
 
-			env: (await import("../../VscodeAPI/Env/Namespace.js")).default(
+			env: (await import("../../VSCodeAPI/Env/Namespace.js")).default(
 				Context,
 			),
 
-			debug: (await import("../../VscodeAPI/Debug/Namespace.js")).default(
+			debug: (await import("../../VSCodeAPI/Debug/Namespace.js")).default(
 				Context,
 			),
 
-			tasks: (await import("../../VscodeAPI/Tasks/Namespace.js")).default(
+			tasks: (await import("../../VSCodeAPI/Tasks/Namespace.js")).default(
 				Context,
 			),
 
-			scm: (await import("../../VscodeAPI/SCM/Namespace.js")).default(
+			scm: (await import("../../VSCodeAPI/SCM/Namespace.js")).default(
 				Context,
 			),
 
 			authentication: (
-				await import("../../VscodeAPI/Authentication/Namespace.js")
+				await import("../../VSCodeAPI/Authentication/Namespace.js")
 			).default(Context),
 
 			// Lightweight stub namespaces - no Mountain route yet, returns
@@ -495,12 +495,12 @@ const Register = async (Context: HandlerContext): Promise<void> => {
 				registerChatSessionItemProvider: () => ({ dispose: () => {} }),
 			},
 
-			tests: (await import("../../VscodeAPI/Tests/Namespace.js")).default(
+			tests: (await import("../../VSCodeAPI/Tests/Namespace.js")).default(
 				Context,
 			),
 
 			comments: (
-				await import("../../VscodeAPI/Comments/Namespace.js")
+				await import("../../VSCodeAPI/Comments/Namespace.js")
 			).default(Context),
 
 			interactive: {
@@ -535,10 +535,10 @@ const Register = async (Context: HandlerContext): Promise<void> => {
 			},
 		};
 
-		(globalThis as any).__cocoonVscodeAPI = API;
+		(globalThis as any).__cocoonVSCodeAPI = API;
 
 		process.stdout.write(
-			"[ExtensionHostHandler] vscode API shim registered on globalThis.__cocoonVscodeAPI\n",
+			"[ExtensionHostHandler] vscode API shim registered on globalThis.__cocoonVSCodeAPI\n",
 		);
 
 		// Diagnostic: log which critical base classes are resolved at shim
@@ -613,16 +613,16 @@ let Pending: Promise<void> | undefined;
 /**
  * Ensure the shim is built exactly once.
  *
- * The old guard read `__cocoonVscodeAPI` at the top of the builder and assigned
+ * The old guard read `__cocoonVSCodeAPI` at the top of the builder and assigned
  * it 515 lines and 17 dynamic imports later, so two concurrent callers could
  * both pass the check and build two shims. A pending promise is the barrier. A
  * build that did not produce the global clears it, so the next caller retries
  * instead of inheriting a silent failure.
  */
-const EnsureVscodeAPIRegistered = (Context: HandlerContext): Promise<void> =>
+const EnsureVSCodeAPIRegistered = (Context: HandlerContext): Promise<void> =>
 	(Pending ??= Register(Context).then(
 		() => {
-			if (!(globalThis as any).__cocoonVscodeAPI) Pending = undefined;
+			if (!(globalThis as any).__cocoonVSCodeAPI) Pending = undefined;
 		},
 
 		(Error: unknown) => {
@@ -632,4 +632,4 @@ const EnsureVscodeAPIRegistered = (Context: HandlerContext): Promise<void> =>
 		},
 	));
 
-export default EnsureVscodeAPIRegistered;
+export default EnsureVSCodeAPIRegistered;

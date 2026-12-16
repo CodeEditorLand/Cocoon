@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/LanguagesNamespace
+ * @module Handler/VSCodeAPI/LanguagesNamespace
  * @description
  * Factory for the vscode.languages namespace shim.
  * Provides: all register*Provider methods, createDiagnosticCollection,

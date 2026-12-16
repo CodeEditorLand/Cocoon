@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace
+ * @module Handler/VSCodeAPI/WorkspaceNamespace
  * @description
  * Factory for the vscode.workspace namespace shim. Filesystem and
  * configuration operations proxy to Mountain over the reverse gRPC channel

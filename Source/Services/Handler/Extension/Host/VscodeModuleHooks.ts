@@ -1,5 +1,5 @@
 /**
- * @module Handler/ExtensionHost/VscodeModuleHooks
+ * @module Handler/ExtensionHost/VSCodeModuleHooks
  * @description
  * Patches Node.js module resolution so that both `require('vscode')` and
  * `import 'vscode'` return Cocoon's API shim. Runs exactly once per process
@@ -44,7 +44,7 @@ const Register = async (): Promise<void> => {
 			IsMain: boolean,
 		): unknown {
 			if (Request === "vscode") {
-				const API = (globalThis as any).__cocoonVscodeAPI;
+				const API = (globalThis as any).__cocoonVSCodeAPI;
 
 				if (API) return API;
 
@@ -55,13 +55,13 @@ const Register = async (): Promise<void> => {
 				);
 
 				// Lazy facade: every trap reads through to the live
-				// `globalThis.__cocoonVscodeAPI` at access time, so extensions
+				// `globalThis.__cocoonVSCodeAPI` at access time, so extensions
 				// that capture the module object before the shim registers
 				// still see the full API once registration completes.
 				const Resolve = (): object =>
-					Reflect.has(globalThis, "__cocoonVscodeAPI") &&
-					(globalThis as any).__cocoonVscodeAPI
-						? (globalThis as any).__cocoonVscodeAPI
+					Reflect.has(globalThis, "__cocoonVSCodeAPI") &&
+					(globalThis as any).__cocoonVSCodeAPI
+						? (globalThis as any).__cocoonVSCodeAPI
 						: {};
 
 				return new Proxy(Object.create(null), {
@@ -110,7 +110,7 @@ const Register = async (): Promise<void> => {
 
 	try {
 		// ESM path: register a loader that resolves `import 'vscode'` to a
-		// virtual data: URL re-exporting globalThis.__cocoonVscodeAPI.
+		// virtual data: URL re-exporting globalThis.__cocoonVSCodeAPI.
 		// Node.js 20.6+ supports `module.register()` from inside the main
 		// process. Older Node silently no-ops - CJS path still works.
 		const NodeModule = LocalRequire("module") as {
@@ -127,10 +127,10 @@ const Register = async (): Promise<void> => {
 			// The bridge module source exports every named member the VS Code
 			// API surface has. Extensions doing `import { commands } from 'vscode'`
 			// or `import * as vscode from 'vscode'` both resolve correctly. Each
-			// exported binding reads through to `globalThis.__cocoonVscodeAPI`
+			// exported binding reads through to `globalThis.__cocoonVSCodeAPI`
 			// at runtime - so as long as the shim is registered before ESM
 			// evaluation, the exports are live.
-			const VscodeExportNames = [
+			const VSCodeExportNames = [
 				// Namespaces
 				"window",
 
@@ -431,16 +431,16 @@ const Register = async (): Promise<void> => {
 				"version",
 			];
 
-			const NamedExports = VscodeExportNames.map(
+			const NamedExports = VSCodeExportNames.map(
 				(Name) => `export const ${Name} = API.${Name};`,
 			).join("\n");
 
 			// The virtual bridge module. Reads once at evaluation time, which
-			// happens after EnsureVscodeAPIRegistered sets `__cocoonVscodeAPI`,
-			// because $activateByEvent triggers EnsureVscodeAPIRegistered
+			// happens after EnsureVSCodeAPIRegistered sets `__cocoonVSCodeAPI`,
+			// because $activateByEvent triggers EnsureVSCodeAPIRegistered
 			// before any extension ESM source is loaded.
 			const BridgeSource = [
-				"const API = globalThis.__cocoonVscodeAPI || {};",
+				"const API = globalThis.__cocoonVSCodeAPI || {};",
 
 				NamedExports,
 
@@ -513,7 +513,7 @@ let Pending: Promise<void> | undefined;
  * `require('vscode')` against an unpatched module. The promise is the barrier;
  * the flag is set when installation has finished.
  */
-const InstallVscodeModuleHooks = (): Promise<void> => {
+const InstallVSCodeModuleHooks = (): Promise<void> => {
 	if ((globalThis as any).__cocoonModuleHooksInstalled)
 		return Promise.resolve();
 
@@ -530,4 +530,4 @@ const InstallVscodeModuleHooks = (): Promise<void> => {
 	));
 };
 
-export default InstallVscodeModuleHooks;
+export default InstallVSCodeModuleHooks;

@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapSCMNamespace
+ * @module Handler/VSCodeAPI/WrapSCMNamespace
  * @description
  * Per-namespace wrapper for `vscode.scm`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown scm-surface methods return

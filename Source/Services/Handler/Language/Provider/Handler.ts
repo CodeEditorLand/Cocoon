@@ -1034,7 +1034,7 @@ const InvokeLanguageProvider = async (
 				let URIValue: unknown = URIArg;
 
 				try {
-					const API = (globalThis as any).__cocoonVscodeAPI;
+					const API = (globalThis as any).__cocoonVSCodeAPI;
 
 					if (API?.Uri) {
 						const URIStr =

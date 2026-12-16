@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/SCMNamespace
+ * @module Handler/VSCodeAPI/SCMNamespace
  * @description
  * Factory for the vscode.scm namespace shim. Each `createSourceControl` call
  * produces a handle-backed SourceControl whose resource groups and input box

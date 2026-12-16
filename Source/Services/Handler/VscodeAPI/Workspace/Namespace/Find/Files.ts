@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/FindFiles
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/FindFiles
  * @description
  * Local filesystem walk implementing `vscode.workspace.findFiles`. Filters
  * by include/exclude glob patterns using stock VS Code's `glob.parse`

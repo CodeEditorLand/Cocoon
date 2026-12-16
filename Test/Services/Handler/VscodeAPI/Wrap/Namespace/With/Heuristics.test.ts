@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapNamespaceWithHeuristics Tests
+ * @module Handler/VSCodeAPI/WrapNamespaceWithHeuristics Tests
  * @description
  * Contract tests for the Proxy heuristic fallback that backs every
  * `vscode.<namespace>` shim. Locks in the `Reflect.has` guard: a
@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import WrapNamespaceWithHeuristics from "../../../../../../../Source/Services/Handler/VscodeAPI/Wrap/Namespace/With/Heuristics";
+import WrapNamespaceWithHeuristics from "../../../../../../../Source/Services/Handler/VSCodeAPI/Wrap/Namespace/With/Heuristics";
 
 const Wrap = (Namespace: object): Record<string, unknown> =>
 	WrapNamespaceWithHeuristics("workspace", Namespace) as Record<

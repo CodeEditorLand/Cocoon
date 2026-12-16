@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/CommandsRoute
+ * @module Handler/VSCodeAPI/CommandsRoute
  * @description
  * Routing decision for `vscode.commands.executeCommand`. Matches the
  * pattern from `WorkspaceNamespace/FileSystemRoute.ts`: pure function,

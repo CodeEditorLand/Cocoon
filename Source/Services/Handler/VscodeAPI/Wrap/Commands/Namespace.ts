@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapCommandsNamespace
+ * @module Handler/VSCodeAPI/WrapCommandsNamespace
  * @description
  * Per-namespace wrapper for `vscode.commands`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown command-surface methods

@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapENVNamespace
+ * @module Handler/VSCodeAPI/WrapENVNamespace
  * @description
  * Per-namespace wrapper for `vscode.env`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown env-surface methods (e.g.

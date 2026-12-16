@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapDebugNamespace
+ * @module Handler/VSCodeAPI/WrapDebugNamespace
  * @description
  * Per-namespace wrapper for `vscode.debug`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown debug-surface methods

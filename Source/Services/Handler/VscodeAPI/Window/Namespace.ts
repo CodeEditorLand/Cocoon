@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WindowNamespace
+ * @module Handler/VSCodeAPI/WindowNamespace
  * @description
  * Factory for the vscode.window namespace shim. Bridges extension-side VS Code
  * API calls to Mountain via SendToMountain. Subscribes to `window*` events on
@@ -236,7 +236,7 @@ const CreateWindowNamespace = (Context: HandlerContext) => {
 	// rejects SW registration on the `vscode-webview://` custom
 	// protocol - see Output `PatchWebviewIframeServiceWorker`), so we
 	// instead translate to `vscode-file://vscode-app/<absPath>` which
-	// Mountain's existing `VscodeFileSchemeHandler` serves directly
+	// Mountain's existing `VSCodeFileSchemeHandler` serves directly
 	// from disk with permissive CORS. The result is a URI that
 	// extensions can drop into `<script src=…>` / `<link href=…>` /
 	// `<img src=…>` etc. and the iframe loads them via WKWebView's

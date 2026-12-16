@@ -182,7 +182,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 		// contributes.views manifest - the only stable key Mountain has.
 		"^\\$provideTreeChildren$": async (_Method: string, Params: any) => {
 			const { TreeDataProvidersByViewID } =
-				await import("../../VscodeAPI/Window/Namespace.js");
+				await import("../../VSCodeAPI/Window/Namespace.js");
 
 			const ViewID = Params?.viewId ?? Params?.[0];
 
@@ -350,7 +350,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			// Mountain asks Cocoon for tree data; route to the registered
 			// TreeDataProvider for the handle and serialise the response.
 			const { TreeDataProviders } =
-				await import("../../VscodeAPI/Window/Namespace.js");
+				await import("../../VSCodeAPI/Window/Namespace.js");
 
 			const Handle = Params?.handle ?? Params?.[0];
 
@@ -413,7 +413,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 				WebviewViewBuilders,
 
 				CustomEditorProviders,
-			} = await import("../../VscodeAPI/Window/Namespace.js");
+			} = await import("../../VSCodeAPI/Window/Namespace.js");
 
 			const Handle = Params?.handle ?? Params?.[0];
 
@@ -731,7 +731,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			// Hydrate URI to a real vscode.Uri instance if possible.
 			let URIArg: unknown = URIRaw;
 
-			const API = (globalThis as any).__cocoonVscodeAPI;
+			const API = (globalThis as any).__cocoonVSCodeAPI;
 
 			if (API?.Uri && URIStr) {
 				try {
@@ -810,7 +810,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 			// registered language IDs from the extension host.
 			const Context = (globalThis as any).__cocoonGRPCContext ?? {};
 
-			const API = (globalThis as any).__cocoonVscodeAPI;
+			const API = (globalThis as any).__cocoonVSCodeAPI;
 
 			if (!API) return null;
 
@@ -831,7 +831,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 
 		"scm:\\w+": async (Method: string, _Params: any) => {
 			// vscode.scm.* namespace - route to Cocoon's SCM namespace impl.
-			const API = (globalThis as any).__cocoonVscodeAPI;
+			const API = (globalThis as any).__cocoonVSCodeAPI;
 
 			if (!API?.scm) return null;
 
@@ -845,7 +845,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 		},
 
 		"debug:\\w+": async (Method: string, _Params: any) => {
-			const API = (globalThis as any).__cocoonVscodeAPI;
+			const API = (globalThis as any).__cocoonVSCodeAPI;
 
 			if (!API?.debug) return null;
 
@@ -862,7 +862,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 		},
 
 		"tasks:\\w+": async (Method: string, _Params: any) => {
-			const API = (globalThis as any).__cocoonVscodeAPI;
+			const API = (globalThis as any).__cocoonVSCodeAPI;
 
 			if (!API?.tasks) return null;
 
@@ -876,7 +876,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 		},
 
 		"auth:\\w+": async (Method: string, _Params: any) => {
-			const API = (globalThis as any).__cocoonVscodeAPI;
+			const API = (globalThis as any).__cocoonVSCodeAPI;
 
 			if (!API?.authentication) return null;
 

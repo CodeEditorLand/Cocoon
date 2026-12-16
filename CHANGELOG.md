@@ -19,7 +19,7 @@ actually arrive.
   port-sweep band-aid.
 - **`-32004` benign-404 classification** in `Services/MountainClientService.ts`
   (RPC-error path + catch path) and
-  `Services/Handler/VscodeAPI/WorkspaceNamespace/FileSystemNamespace.ts`. We
+  `Services/Handler/VSCodeAPI/WorkspaceNamespace/FileSystemNamespace.ts`. We
   honour the JSON-RPC code first; the regex stays as a fallback for older
   Mountain builds. Classifier matches `no such file or directory`,
   `entity not found`, `os error 2`,
@@ -51,7 +51,7 @@ extensions need.
   `DocumentContentHandler.ts`, `NotificationHandler.ts`,
   `RequestRoutingHandler.ts`. Each owns one axis of the inbound gRPC stream so
   adding a method or fixing a routing bug stays scoped.
-- **`vscode` API split into 10 namespaces** under `Services/Handler/VscodeAPI/`:
+- **`vscode` API split into 10 namespaces** under `Services/Handler/VSCodeAPI/`:
   `WindowNamespace.ts`, `WorkspaceNamespace.ts`, `LanguagesNamespace.ts` (27
   `register*Provider` methods sharing a single `RegisterProvider` helper),
   `CommandsNamespace.ts`, `DebugNamespace.ts`, `TasksNamespace.ts`,

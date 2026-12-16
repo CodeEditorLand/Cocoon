@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapNamespaceWithHeuristics
+ * @module Handler/VSCodeAPI/WrapNamespaceWithHeuristics
  * @description
  * Generic Proxy-based fallback for `vscode.<namespace>` shims. Wraps a
  * concrete namespace object so unknown property access returns a

@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapExtensionsNamespace
+ * @module Handler/VSCodeAPI/WrapExtensionsNamespace
  * @description
  * Per-namespace wrapper for `vscode.extensions`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown extensions-surface methods

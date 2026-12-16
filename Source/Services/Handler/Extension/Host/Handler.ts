@@ -9,8 +9,8 @@
  *
  * The heavy implementation (vscode shim registration, module hook patching,
  * extension loading) lives in the neighbouring atomic modules:
- * - VscodeModuleHooks.ts - CJS/ESM `require('vscode')` interception
- * - EnsureVscodeAPI.ts  - builds globalThis.__cocoonVscodeAPI shim
+ * - VSCodeModuleHooks.ts - CJS/ESM `require('vscode')` interception
+ * - EnsureVSCodeAPI.ts  - builds globalThis.__cocoonVSCodeAPI shim
  * - ActivateExtension.ts - loads + activates a single extension from disk
  */
 
@@ -22,7 +22,7 @@ import ActivateExtension, {
 	IsExtensionActivating,
 	ResetStoragePrime,
 } from "./ActivateExtension.js";
-import EnsureVscodeAPIRegistered from "./EnsureVscodeAPI.js";
+import EnsureVSCodeAPIRegistered from "./EnsureVSCodeAPI.js";
 
 /**
  * One-shot guard for the deferred `onStartupFinished` activation pass.
@@ -226,7 +226,7 @@ const HandleActivateByEvent = async (
 	Parameters: any,
 ): Promise<any> => {
 	// Ensure the vscode API shim is available before any extension loads
-	await EnsureVscodeAPIRegistered(Context);
+	await EnsureVSCodeAPIRegistered(Context);
 
 	const ActivationEvent =
 		typeof Parameters === "string"

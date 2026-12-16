@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/ExtensionsNamespace
+ * @module Handler/VSCodeAPI/ExtensionsNamespace
  * @description
  * Factory for the vscode.extensions namespace shim.
  * Backed by HandlerContext.ExtensionRegistry - populated by
@@ -188,7 +188,7 @@ const MakePermissiveExports = (): any => {
 const NormalizeLocation = (
 	Raw: unknown,
 ): { ExtensionPath: string; ExtensionURI: any } => {
-	const VsCodeURI = (globalThis as any).__cocoonVscodeAPI?.Uri;
+	const VsCodeURI = (globalThis as any).__cocoonVSCodeAPI?.Uri;
 
 	const URIFactoryAvailable =
 		VsCodeURI && typeof VsCodeURI.file === "function";

@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/Providers
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/Providers
  * @description
  * Provider registration builders for the workspace shim:
  * registerTextDocumentContentProvider, registerFileSystemProvider,

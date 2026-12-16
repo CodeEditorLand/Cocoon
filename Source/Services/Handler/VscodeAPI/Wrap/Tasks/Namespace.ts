@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapTasksNamespace
+ * @module Handler/VSCodeAPI/WrapTasksNamespace
  * @description
  * Per-namespace wrapper for `vscode.tasks`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown tasks-surface methods

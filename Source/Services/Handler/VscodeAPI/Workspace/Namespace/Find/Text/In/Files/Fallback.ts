@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/FindTextInFilesFallback
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/FindTextInFilesFallback
  * @description
  * Node-side fallback implementation of `workspace.findTextInFiles(2)`.
  *

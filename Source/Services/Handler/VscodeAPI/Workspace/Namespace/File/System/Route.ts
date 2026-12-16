@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/FileSystemRoute
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/FileSystemRoute
  * @description
  * Tier-gated routing decision for `vscode.workspace.fs.*` operations.
  *

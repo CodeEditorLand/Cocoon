@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/Window/RegisterCustomEditor
+ * @module Handler/VSCodeAPI/Window/RegisterCustomEditor
  * @description
  * Shared registration body for `registerCustomEditorProvider` and
  * `registerCustomReadonlyEditorProvider`. Subscribes to the

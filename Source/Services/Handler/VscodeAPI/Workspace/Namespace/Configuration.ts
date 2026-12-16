@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/Configuration
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/Configuration
  * @description
  * Configuration read/write proxy for the workspace shim.
  *

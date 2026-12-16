@@ -166,10 +166,10 @@ const CreateExtensionContext = (
 
 	// VS Code's `URI.joinPath(uri, ...)` throws `[UriError]: cannot call
 	// joinPath on URI without path` when handed a plain-object URI stub.
-	// `EnsureVscodeAPIRegistered` has already stashed the real URI class on
-	// `globalThis.__cocoonVscodeAPI.Uri`; use it when available so
+	// `EnsureVSCodeAPIRegistered` has already stashed the real URI class on
+	// `globalThis.__cocoonVSCodeAPI.Uri`; use it when available so
 	// `URI.file(Path).with(...)` behaves like the real thing.
-	const VsCodeURI = (globalThis as any).__cocoonVscodeAPI?.Uri;
+	const VsCodeURI = (globalThis as any).__cocoonVSCodeAPI?.Uri;
 
 	const MakeURI = (Path: string): unknown => {
 		if (VsCodeURI && typeof VsCodeURI.file === "function") {

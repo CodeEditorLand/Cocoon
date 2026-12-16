@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/StockLift
+ * @module Handler/VSCodeAPI/StockLift
  * @description
  * Thin adapters that lift **stock VS Code source** (as bundled by
  * Output's `@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/…` export map) and expose it with

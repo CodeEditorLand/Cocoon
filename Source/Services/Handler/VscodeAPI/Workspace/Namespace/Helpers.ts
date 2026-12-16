@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/Helpers
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/Helpers
  * @description
  * Shared utilities for the WorkspaceNamespace shim: event subscription helper,
  * generic gRPC call wrapper, default exclude segments, glob-pattern extraction,

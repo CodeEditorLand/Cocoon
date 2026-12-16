@@ -25,7 +25,7 @@
  * ## Subscription contracts
  *
  * All emitters use Node's built-in `EventEmitter`. Subscribers added via
- * the vscode API shims (in `Handler/VscodeAPI/*`) return a VS Code
+ * the vscode API shims (in `Handler/VSCodeAPI/*`) return a VS Code
  * `Disposable` whose `dispose()` calls `Emitter.removeListener`. The
  * per-event memory leak check (`MaxListeners`) is left at the Node
  * default (10) - extensions that register >10 listeners receive a
@@ -43,7 +43,7 @@ import type { EventEmitter } from "events";
 
 import { CocoonDevLog } from "../../Dev/Log.js";
 import type { HandlerContext } from "../Handler/Context.js";
-import * as WindowNamespaceModule from "../VscodeAPI/Window/Namespace.js";
+import * as WindowNamespaceModule from "../VSCodeAPI/Window/Namespace.js";
 
 type WorkspaceFolderWire = {
 	uri?: string;
@@ -1381,7 +1381,7 @@ const HandleSpecificNotification = (
 				// view is later re-resolved (workbench may show the
 				// panel again).
 				try {
-					import("../VscodeAPI/Window/Namespace.js").then(
+					import("../VSCodeAPI/Window/Namespace.js").then(
 						({ WebviewViewBuilders: _Builders }) => {
 							/* builders are factories - no per-instance state to dispose here */
 						},
@@ -2573,7 +2573,7 @@ const HandleSpecificNotification = (
 		// every `commands:execute` round-trip. Payload: `{ command, arguments }`.
 		// Fan out to the per-extension subscriber loop via the shared Emitter
 		// channel `commands.executed`. The matching subscriber lives in
-		// `Services/Handler/VscodeAPI/Commands/Namespace.ts::onDidExecuteCommand`
+		// `Services/Handler/VSCodeAPI/Commands/Namespace.ts::onDidExecuteCommand`
 		// (replaces the dead Tauri-listen path that did not work in Node).
 		case "$acceptCommandExecuted": {
 			const ExecPayload = Array.isArray(Parameters)

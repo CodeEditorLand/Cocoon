@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/Window/Registry
+ * @module Handler/VSCodeAPI/Window/Registry
  *
  * Shared mutable Maps that back vscode.window provider registrations.
  * Exported from one canonical location so that Window/Namespace.ts,

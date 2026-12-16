@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/EnvNamespace
+ * @module Handler/VSCodeAPI/EnvNamespace
  * @description
  * Factory for the vscode.env namespace shim.
  * Values prefer init-data from Mountain (`ExtensionHostInitData.environment`)

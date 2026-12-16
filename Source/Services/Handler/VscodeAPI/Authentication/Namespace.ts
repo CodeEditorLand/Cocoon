@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/AuthenticationNamespace
+ * @module Handler/VSCodeAPI/AuthenticationNamespace
  * @description
  * Factory for the vscode.authentication namespace shim. Registers auth
  * providers with Mountain via `register_authentication_provider` and proxies

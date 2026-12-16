@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/DebugNamespace
+ * @module Handler/VSCodeAPI/DebugNamespace
  * @description
  * Factory for the vscode.debug namespace shim. Bridges registrations and
  * session lifecycle to Mountain via `register_debug_adapter`,

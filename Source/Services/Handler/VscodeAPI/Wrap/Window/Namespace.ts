@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapWindowNamespace
+ * @module Handler/VSCodeAPI/WrapWindowNamespace
  * @description
  * Per-namespace wrapper for `vscode.window`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown methods on the window

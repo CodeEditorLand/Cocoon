@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/WrapWorkspaceNamespace
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/WrapWorkspaceNamespace
  * @description
  * Per-namespace wrapper for `vscode.workspace`. Delegates the Proxy
  * heuristic to the shared `WrapNamespaceWithHeuristics` helper so

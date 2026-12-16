@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/TasksNamespace
+ * @module Handler/VSCodeAPI/TasksNamespace
  * @description
  * Factory for the vscode.tasks namespace shim. Bridges provider registration
  * and execution to Mountain via `register_task_provider`, `execute_task`,

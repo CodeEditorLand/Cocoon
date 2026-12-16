@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/TestsNamespace
+ * @module Handler/VSCodeAPI/TestsNamespace
  * @description
  * Factory for the `vscode.tests` namespace shim. Provides a registry-backed
  * TestController surface so extensions calling `vscode.tests.createTestController(id, label)`

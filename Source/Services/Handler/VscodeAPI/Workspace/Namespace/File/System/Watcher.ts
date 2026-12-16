@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/FileSystemWatcher
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/FileSystemWatcher
  * @description
  * Implements `vscode.workspace.createFileSystemWatcher`. Tier-gated:
  * - Tier.FileWatcher !== "Layer4" → true no-op stub (safe at activation time).

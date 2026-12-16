@@ -138,7 +138,7 @@ runtime introspection.
 | Principle                 | Description                                                                                                                                    | Key Components                                                                                                 |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Fiber Isolation**       | Each extension is a separate `Effect` fiber with its own supervision tree, cancellation scope, and error channel. Failures don't cascade.      | `Service/Effect/Extension.ts`, `Service/Effect/Bootstrap.ts`, `Service/Effect/Module/Interceptor.ts`           |
-| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` and `Grove` 🌳.                        | `Services/API/Factory/`, `Services/Handler/VscodeAPI/*`, `Services/Extension/Host/`                            |
+| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` and `Grove` 🌳.                        | `Services/API/Factory/`, `Services/Handler/VSCodeAPI/*`, `Services/Extension/Host/`                            |
 | **Defense in Depth**      | Process-level hardening (`PatchProcess`) + `Effect-TS` error boundaries + configurable `SecurityPolicy` + platform-native sandboxing (future). | `PatchProcess/Patcher.ts`, `PatchProcess/Security.ts`, `PatchProcess/Validator.ts`                             |
 | **Transport Flexibility** | Multiple communication channels (`gRPC`, `WebSocket`, `IPC`) for different deployment topologies, each behind a typed interface.               | `Services/gRPC/Server/`, `Services/Mountain/gRPC/Client.ts`, `Bootstrap/WebSocket/Server.ts`, `IPC/Channel.ts` |
 
@@ -276,7 +276,7 @@ Element/Cocoon/
 │   │   ├── Extensions/            # Extension scanner
 │   │   ├── gRPC/Server/           # Vine gRPC protocol implementation
 │   │   ├── Handler/               # API request routing and dispatch
-│   │   │   └── VscodeAPI/         # Individual vscode namespace handlers:
+│   │   │   └── VSCodeAPI/         # Individual vscode namespace handlers:
 │   │   │       Authentication/, Commands/, Comments/, Debug/, Env/,
 │   │   │       Extensions/, Languages/, SCM/, Tasks/, Tests/,
 │   │   │       Window/, Workspace/

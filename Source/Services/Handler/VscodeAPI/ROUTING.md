@@ -1,4 +1,4 @@
-# Cocoon VscodeAPI tier-split routing
+# Cocoon VSCodeAPI tier-split routing
 
 Every Cocoon `vscode.*` namespace shim owns a **routing decision** for each
 operation: does the work happen locally in Cocoon's Node runtime (Tier A), does
@@ -120,7 +120,7 @@ operations are serving as compatibility scaffolding.
 ## Three-tier fallback hierarchy (the "lift" pattern)
 
 Extends DualTrack with a third tier that lifts **stock VS Code source** bundled
-by Output. `Services/Handler/VscodeAPI/StockLift.ts` provides thin adapters over
+by Output. `Services/Handler/VSCodeAPI/StockLift.ts` provides thin adapters over
 `@codeeditorland/output/vs/…` imports. Every Cocoon shim method that would
 otherwise need bespoke logic should first check whether stock VS Code already
 implements the behaviour as a pure function; if so, lift it.

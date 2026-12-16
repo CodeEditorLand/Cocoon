@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapAuthenticationNamespace
+ * @module Handler/VSCodeAPI/WrapAuthenticationNamespace
  * @description
  * Per-namespace wrapper for `vscode.authentication`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown authentication-surface

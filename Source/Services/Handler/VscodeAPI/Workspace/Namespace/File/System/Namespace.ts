@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/FileSystemNamespace
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/FileSystemNamespace
  * @description
  * Builds the `workspace.fs` sub-namespace. Operations route via two tiers
  * per `FileSystemRoute::Route(uri)`:
@@ -171,7 +171,7 @@ const LogRoute = (
 };
 
 const ThrowFileNotFound = (Uri: unknown): never => {
-	const API = (globalThis as any).__cocoonVscodeAPI;
+	const API = (globalThis as any).__cocoonVSCodeAPI;
 
 	const FileNotFound = API?.FileSystemError?.FileNotFound;
 

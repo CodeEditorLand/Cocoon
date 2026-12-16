@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WorkspaceNamespace/TextDocument
+ * @module Handler/VSCodeAPI/WorkspaceNamespace/TextDocument
  * @description
  * Document lifecycle operations for the workspace shim:
  * openTextDocument, saveAll, applyEdit, updateWorkspaceFolders, and all
@@ -337,7 +337,7 @@ export const BuildOpenTextDocument =
 					let ProviderURI: unknown = URIOrPath;
 
 					try {
-						const API = (globalThis as any).__cocoonVscodeAPI;
+						const API = (globalThis as any).__cocoonVSCodeAPI;
 
 						if (API?.Uri && URIString)
 							ProviderURI = API.Uri.parse(URIString);

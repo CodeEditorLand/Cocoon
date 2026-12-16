@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/WrapLanguagesNamespace
+ * @module Handler/VSCodeAPI/WrapLanguagesNamespace
  * @description
  * Per-namespace wrapper for `vscode.languages`. Delegates to
  * `WrapNamespaceWithHeuristics` so unknown languages-surface methods

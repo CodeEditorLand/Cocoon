@@ -1,5 +1,5 @@
 /**
- * @module Handler/VscodeAPI/CommandsNamespace
+ * @module Handler/VSCodeAPI/CommandsNamespace
  * @description
  * Factory for the vscode.commands namespace shim.
  *
