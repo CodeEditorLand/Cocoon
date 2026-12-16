@@ -1,5 +1,5 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/FindFiles
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/FindFiles
  * @description
  * Local filesystem walk implementing `vscode.workspace.findFiles`. Filters
  * by include/exclude glob patterns using stock VS Code's `glob.parse`
@@ -20,7 +20,7 @@ import {
 	DefaultExcludeSegments,
 	ExtractGlobPattern,
 	FolderToFSPath,
-	ResolveWorkspaceFolders,
+	ResolveWorkSpaceFolders,
 } from "../Helpers.js";
 
 type GlobMatcher = (Path: string) => boolean;
@@ -240,12 +240,12 @@ export const FindFilesLocal = async (
 	};
 
 	// Extensions routinely call `findFiles` during activation, before
-	// `$deltaWorkspaceFolders` has populated the live folder list. An empty
+	// `$deltaWorkSpaceFolders` has populated the live folder list. An empty
 	// list must not degrade to a silent zero-result walk: fall back to the
 	// `ExtensionHostInitData` workspace snapshot, then to the process
 	// working directory as the last-resort root.
 	const EffectiveFolders =
-		Folders.length > 0 ? Folders : ResolveWorkspaceFolders(Context);
+		Folders.length > 0 ? Folders : ResolveWorkSpaceFolders(Context);
 
 	const Roots: string[] = [];
 

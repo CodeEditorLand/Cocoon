@@ -1,5 +1,5 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/FileSystemWatcher
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/FileSystemWatcher
  * @description
  * Implements `vscode.workspace.createFileSystemWatcher`. Tier-gated:
  * - Tier.FileWatcher !== "Layer4" → true no-op stub (safe at activation time).
@@ -11,7 +11,7 @@ import GlobToRegex from "../../../../../../../Utility/Glob/To/Regex.js";
 import Tier from "../../../../../../../Utility/Tier.js";
 import { NextProviderHandle } from "../../../../../../Language/Provider/Registry.js";
 import type { HandlerContext } from "../../../../../Handler/Context.js";
-import { ExtractGlobPattern, ResolveWorkspaceFolders } from "../../Helpers.js";
+import { ExtractGlobPattern, ResolveWorkSpaceFolders } from "../../Helpers.js";
 
 export const CreateFileSystemWatcher = (
 	Context: HandlerContext,
@@ -54,7 +54,7 @@ export const CreateFileSystemWatcher = (
 
 	const Matcher = GlobToRegex(PatternString);
 
-	const Folders = ResolveWorkspaceFolders(Context);
+	const Folders = ResolveWorkSpaceFolders(Context);
 
 	const Root =
 		(Pattern as any)?.baseUri?.fsPath ??

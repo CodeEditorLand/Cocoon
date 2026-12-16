@@ -2,7 +2,7 @@
  * @module Handler/VSCodeAPI/CommandsRoute
  * @description
  * Routing decision for `vscode.commands.executeCommand`. Matches the
- * pattern from `WorkspaceNamespace/FileSystemRoute.ts`: pure function,
+ * pattern from `WorkSpaceNamespace/FileSystemRoute.ts`: pure function,
  * no Mountain RTT to make the decision, dev-log-observable.
  *
  * Commands in VS Code split three ways:

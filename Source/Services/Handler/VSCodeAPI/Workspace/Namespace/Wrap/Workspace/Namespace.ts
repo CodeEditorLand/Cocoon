@@ -1,5 +1,5 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/WrapWorkspaceNamespace
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/WrapWorkSpaceNamespace
  * @description
  * Per-namespace wrapper for `vscode.workspace`. Delegates the Proxy
  * heuristic to the shared `WrapNamespaceWithHeuristics` helper so
@@ -16,7 +16,7 @@
 
 import WrapNamespaceWithHeuristics from "../../../../Wrap/Namespace/With/Heuristics.js";
 
-const WrapWorkspaceNamespace = <T extends object>(Concrete: T): T =>
+const WrapWorkSpaceNamespace = <T extends object>(Concrete: T): T =>
 	WrapNamespaceWithHeuristics("workspace", Concrete);
 
-export default WrapWorkspaceNamespace;
+export default WrapWorkSpaceNamespace;

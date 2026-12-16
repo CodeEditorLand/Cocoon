@@ -1,7 +1,7 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/Helpers
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/Helpers
  * @description
- * Shared utilities for the WorkspaceNamespace shim: event subscription helper,
+ * Shared utilities for the WorkSpaceNamespace shim: event subscription helper,
  * generic gRPC call wrapper, default exclude segments, glob-pattern extraction,
  * folder URI → fs-path conversion, and workspace folder resolution.
  */
@@ -10,16 +10,16 @@ import type { HandlerContext } from "../../../Handler/Context.js";
 
 /**
  * Curried helper that subscribes a listener to a named event on
- * `Context.WorkspaceEventEmitter` and returns a disposable.
+ * `Context.WorkSpaceEventEmitter` and returns a disposable.
  */
 export const EventSubscriber =
 	(Context: HandlerContext, EventName: string) =>
 	(Listener: (...Arguments: any[]) => any) => {
-		Context.WorkspaceEventEmitter.on(EventName, Listener);
+		Context.WorkSpaceEventEmitter.on(EventName, Listener);
 
 		return {
 			dispose: () => {
-				Context.WorkspaceEventEmitter.removeListener(
+				Context.WorkSpaceEventEmitter.removeListener(
 					EventName,
 
 					Listener,
@@ -155,7 +155,7 @@ export const FolderToFSPath = (FolderURI: unknown): string | undefined => {
 	return Raw;
 };
 
-export type WorkspaceFolderRecord = {
+export type WorkSpaceFolderRecord = {
 	uri: unknown;
 
 	name: string;
@@ -165,20 +165,20 @@ export type WorkspaceFolderRecord = {
 	FSPath?: string;
 };
 
-export const ResolveWorkspaceFolders = (
+export const ResolveWorkSpaceFolders = (
 	Context: HandlerContext,
-): WorkspaceFolderRecord[] => {
-	const InitWorkspace = (Context.ExtensionHostInitData?.workspace ??
+): WorkSpaceFolderRecord[] => {
+	const InitWorkSpace = (Context.ExtensionHostInitData?.workspace ??
 		Context.ExtensionHostInitData?.workspaceData ??
 		{}) as {
 		folders?: Array<{ uri: unknown; name: string; index: number }>;
 	};
 
-	return (InitWorkspace.folders ?? []).map(
-		(Folder): WorkspaceFolderRecord => {
+	return (InitWorkSpace.folders ?? []).map(
+		(Folder): WorkSpaceFolderRecord => {
 			const FSPath = FolderToFSPath(Folder?.uri);
 
-			const Record: WorkspaceFolderRecord = { ...Folder };
+			const Record: WorkSpaceFolderRecord = { ...Folder };
 
 			if (typeof FSPath === "string") Record.FSPath = FSPath;
 

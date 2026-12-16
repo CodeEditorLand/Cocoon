@@ -386,7 +386,7 @@ const ToExtensionObject = (_Context: HandlerContext, Id: string, Raw: any) => {
 };
 
 // Registry entries whose key starts with `__` are provider/handler stashes
-// registered from WindowNamespace / WorkspaceNamespace (uriHandler,
+// registered from WindowNamespace / WorkSpaceNamespace (uriHandler,
 // fileDecorationProvider, terminalLinkProvider, terminalProfileProvider),
 // not real extension descriptions. Exclude them from the extensions.*
 // getters so ToExtensionObject isn't fed Raw = undefined on

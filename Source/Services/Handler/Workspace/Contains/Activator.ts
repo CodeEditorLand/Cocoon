@@ -1,9 +1,9 @@
 /**
- * @module Handler/WorkspaceContainsActivator
+ * @module Handler/WorkSpaceContainsActivator
  * @description
  * Re-activation pass for extensions that declared `workspaceContains:<glob>`
  * in their `activationEvents`. Fires whenever Mountain dispatches
- * `$deltaWorkspaceFolders`: for every newly-added folder, scan each
+ * `$deltaWorkSpaceFolders`: for every newly-added folder, scan each
  * registered extension's activation events and match the folder contents
  * against the declared globs. A match triggers `$activateByEvent` with the
  * specific `workspaceContains:<glob>` event so the extension activates
@@ -24,7 +24,7 @@
 import GlobToRegex from "../../../../Utility/Glob/To/Regex.js";
 import type { HandlerContext } from "../../Handler/Context.js";
 
-type WorkspaceFolderWire = {
+type WorkSpaceFolderWire = {
 	uri?: string;
 
 	name?: string;
@@ -36,7 +36,7 @@ const WORKSPACE_CONTAINS_PREFIX = "workspaceContains:";
 
 /**
  * Strip `file://` from a workspace folder URI to get a filesystem path. Mirrors
- * the helper in WorkspaceNamespace - kept local to avoid circular imports.
+ * the helper in WorkSpaceNamespace - kept local to avoid circular imports.
  */
 const URIToFSPath = (Uri: unknown): string | undefined => {
 	const Raw =
@@ -230,7 +230,7 @@ const GetActivationEvents = (Extension: unknown): string[] => {
 		: [];
 };
 
-const GetWorkspaceContainsGlobs = (Extension: unknown): string[] =>
+const GetWorkSpaceContainsGlobs = (Extension: unknown): string[] =>
 	GetActivationEvents(Extension)
 		.filter((Event) => Event.startsWith(WORKSPACE_CONTAINS_PREFIX))
 		.map((Event) => Event.slice(WORKSPACE_CONTAINS_PREFIX.length))
@@ -245,10 +245,10 @@ const GetWorkspaceContainsGlobs = (Extension: unknown): string[] =>
  * extensions are a no-op in that handler, so we don't need to dedupe here -
  * the single-activation guard inside `ActivateExtension` covers it.
  */
-export const ActivateWorkspaceContainsExtensions = async (
+export const ActivateWorkSpaceContainsExtensions = async (
 	Context: HandlerContext,
 
-	AddedFolders: WorkspaceFolderWire[],
+	AddedFolders: WorkSpaceFolderWire[],
 ): Promise<void> => {
 	if (AddedFolders.length === 0) return;
 
@@ -266,7 +266,7 @@ export const ActivateWorkspaceContainsExtensions = async (
 	const Extensions: Array<{ Identifier: string; Globs: string[] }> = [];
 
 	for (const [Identifier, Extension] of Context.ExtensionRegistry.entries()) {
-		const Globs = GetWorkspaceContainsGlobs(Extension);
+		const Globs = GetWorkSpaceContainsGlobs(Extension);
 
 		if (Globs.length === 0) continue;
 
@@ -385,4 +385,4 @@ export const ActivateWorkspaceContainsExtensions = async (
 	} catch {}
 };
 
-export default ActivateWorkspaceContainsExtensions;
+export default ActivateWorkSpaceContainsExtensions;

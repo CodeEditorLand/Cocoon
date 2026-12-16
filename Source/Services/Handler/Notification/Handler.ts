@@ -4,7 +4,7 @@
  * Fan-out for Mountain → Cocoon notifications. Every incoming method is
  * translated into a domain event on either the shared `Emitter` (reached
  * by `createFileSystemWatcher`, `createWebviewPanel`, etc.) or the
- * `WorkspaceEventEmitter` (reached by `onDidChange*TextDocument*` and the
+ * `WorkSpaceEventEmitter` (reached by `onDidChange*TextDocument*` and the
  * workspace-folder subscriber chain).
  *
  * ## Channels
@@ -12,7 +12,7 @@
  * | Emitter                  | Events                                                         |
  * | ------------------------ | -------------------------------------------------------------- |
  * | `Emitter`                | `extensionChanged`, `configurationChanged`, `windowFocused`, `windowBlurred`, `systemShutdown`, `webview.message:<handle>`, `webview.dispose:<handle>`, `webview.viewState:<handle>`, `fileWatcher:<handle>`, `debug.didStartSession`, `debug.didTerminateSession`, `debug.didChangeActiveSession`, `debug.didReceiveCustomEvent`, `debug.didChangeBreakpoints`, `debug.didChangeActiveStackItem`, `customEditor.saveDocument`, `customEditor.saveDocumentAs`, `customEditor.revertCustomDocument`, `customEditor.backupCustomDocument`, `customEditor.willSaveCustomDocument`, `customEditor.didChangeCustomDocument`, `unknownNotification` |
- * | `WorkspaceEventEmitter`  | `didOpenTextDocument`, `didChangeTextDocument`, `didCloseTextDocument`, `didSaveTextDocument` |
+ * | `WorkSpaceEventEmitter`  | `didOpenTextDocument`, `didChangeTextDocument`, `didCloseTextDocument`, `didSaveTextDocument` |
  *
  * ## Why two emitters
  *
@@ -45,7 +45,7 @@ import { CocoonDevLog } from "../../Dev/Log.js";
 import type { HandlerContext } from "../Handler/Context.js";
 import * as WindowNamespaceModule from "../VSCodeAPI/Window/Namespace.js";
 
-type WorkspaceFolderWire = {
+type WorkSpaceFolderWire = {
 	uri?: string;
 
 	name?: string;
@@ -53,10 +53,10 @@ type WorkspaceFolderWire = {
 	index?: number;
 };
 
-type WorkspaceDeltaPayload = {
-	added?: WorkspaceFolderWire[];
+type WorkSpaceDeltaPayload = {
+	added?: WorkSpaceFolderWire[];
 
-	removed?: WorkspaceFolderWire[];
+	removed?: WorkSpaceFolderWire[];
 };
 
 /**
@@ -344,21 +344,21 @@ if (
 }
 
 /**
- * Apply a `$deltaWorkspaceFolders` payload to the cached InitWorkspace snapshot
+ * Apply a `$deltaWorkSpaceFolders` payload to the cached InitWorkSpace snapshot
  * so subsequent synchronous reads of `vscode.workspace.workspaceFolders`
  * reflect the mutation. `Context.ExtensionHostInitData.workspace.folders` is
- * the list the WorkspaceNamespace shim captures at construction time; mutating
+ * the list the WorkSpaceNamespace shim captures at construction time; mutating
  * it in place preserves the reference so extensions that cached the array at
  * activation still observe the new folders.
  *
  * Returns the final merged folder list for downstream consumers (e.g. the
  * workspaceContains re-activation scan in BATCH-15).
  */
-const ApplyWorkspaceDelta = (
+const ApplyWorkSpaceDelta = (
 	Context: HandlerContext,
 
-	Payload: WorkspaceDeltaPayload,
-): WorkspaceFolderWire[] => {
+	Payload: WorkSpaceDeltaPayload,
+): WorkSpaceFolderWire[] => {
 	const Added = Payload?.added ?? [];
 	const Removed = Payload?.removed ?? [];
 	const RemovedUris = new Set<string>(
@@ -370,8 +370,8 @@ const ApplyWorkspaceDelta = (
 	const InitialData = (Context.ExtensionHostInitData ??= {});
 	const Workspace = (InitialData.workspace ??=
 		InitialData.workspaceData ?? {});
-	const Existing: WorkspaceFolderWire[] = Array.isArray(Workspace.folders)
-		? (Workspace.folders as WorkspaceFolderWire[])
+	const Existing: WorkSpaceFolderWire[] = Array.isArray(Workspace.folders)
+		? (Workspace.folders as WorkSpaceFolderWire[])
 		: [];
 
 	const Kept = Existing.filter(
@@ -397,7 +397,7 @@ const ApplyWorkspaceDelta = (
 	// Workspace.workspaceData mirror for consumers that read the alternate
 	// shape - keep them in sync so no extension reads stale state.
 	InitialData.workspaceData = Workspace;
-	// Null the hydrated-folder memo the WorkspaceNamespace getter caches on
+	// Null the hydrated-folder memo the WorkSpaceNamespace getter caches on
 	// Context so the next `workspace.workspaceFolders` read re-hydrates from
 	// the mutated list.
 	(Context as { __workspaceFoldersMemo?: unknown }).__workspaceFoldersMemo =
@@ -642,7 +642,7 @@ export const CollectWillSaveDocumentEdits = async (
 
 	Parameters: any,
 
-	WorkspaceEventEmitter?: EventEmitter,
+	WorkSpaceEventEmitter?: EventEmitter,
 ): Promise<{ Uri: string; Edits: unknown[] }> => {
 	const Payload = Array.isArray(Parameters) ? Parameters[0] : Parameters;
 
@@ -709,8 +709,8 @@ export const CollectWillSaveDocumentEdits = async (
 		// the event at the same point in the save cycle as before this
 		// path could be awaited (the notification case used to emit
 		// synchronously right after invoking the listeners).
-		if (WorkspaceEventEmitter) {
-			SafeEmit(WorkspaceEventEmitter, "willSaveTextDocument", {
+		if (WorkSpaceEventEmitter) {
+			SafeEmit(WorkSpaceEventEmitter, "willSaveTextDocument", {
 				uri: Uri,
 				reason: Reason,
 			});
@@ -747,8 +747,8 @@ export const CollectWillSaveDocumentEdits = async (
 		}
 	}
 
-	if (WorkspaceEventEmitter && (Listeners.length === 0 || !Uri)) {
-		SafeEmit(WorkspaceEventEmitter, "willSaveTextDocument", {
+	if (WorkSpaceEventEmitter && (Listeners.length === 0 || !Uri)) {
+		SafeEmit(WorkSpaceEventEmitter, "willSaveTextDocument", {
 			uri: Uri,
 			reason: Reason,
 		});
@@ -760,7 +760,7 @@ export const CollectWillSaveDocumentEdits = async (
 /**
  * Handle specific notification types by routing to domain handlers.
  * DocumentContentHandler methods are passed directly to avoid circular imports.
- * WorkspaceEventEmitter is forwarded to document handlers for event emission.
+ * WorkSpaceEventEmitter is forwarded to document handlers for event emission.
  */
 const HandleSpecificNotification = (
 	Emitter: EventEmitter,
@@ -772,7 +772,7 @@ const HandleSpecificNotification = (
 
 		Parameters: any,
 
-		WorkspaceEventEmitter?: EventEmitter,
+		WorkSpaceEventEmitter?: EventEmitter,
 	) => void,
 
 	HandleDocumentOpen: (
@@ -780,7 +780,7 @@ const HandleSpecificNotification = (
 
 		Parameters: any,
 
-		WorkspaceEventEmitter?: EventEmitter,
+		WorkSpaceEventEmitter?: EventEmitter,
 	) => void,
 
 	HandleDocumentClose: (
@@ -788,7 +788,7 @@ const HandleSpecificNotification = (
 
 		Parameters: any,
 
-		WorkspaceEventEmitter?: EventEmitter,
+		WorkSpaceEventEmitter?: EventEmitter,
 	) => void,
 
 	HandleDocumentSave: (
@@ -796,14 +796,14 @@ const HandleSpecificNotification = (
 
 		Parameters: any,
 
-		WorkspaceEventEmitter?: EventEmitter,
+		WorkSpaceEventEmitter?: EventEmitter,
 	) => void,
 
 	Method: string,
 
 	Parameters: any,
 
-	WorkspaceEventEmitter?: EventEmitter,
+	WorkSpaceEventEmitter?: EventEmitter,
 
 	Context?: HandlerContext,
 ): void => {
@@ -930,7 +930,7 @@ const HandleSpecificNotification = (
 
 				Parameters,
 
-				WorkspaceEventEmitter,
+				WorkSpaceEventEmitter,
 			);
 
 			// Update the `version` in `__textDocuments` so extensions that
@@ -984,7 +984,7 @@ const HandleSpecificNotification = (
 
 				Parameters,
 
-				WorkspaceEventEmitter,
+				WorkSpaceEventEmitter,
 			);
 
 			// Populate `workspace.textDocuments` - the global flat list of all
@@ -1255,7 +1255,7 @@ const HandleSpecificNotification = (
 
 				Parameters,
 
-				WorkspaceEventEmitter,
+				WorkSpaceEventEmitter,
 			);
 			// Remove from workspace.textDocuments
 			if (Context) {
@@ -1308,7 +1308,7 @@ const HandleSpecificNotification = (
 
 				Parameters,
 
-				WorkspaceEventEmitter,
+				WorkSpaceEventEmitter,
 			).then(({ Uri, Edits }) => {
 				if (Edits.length > 0 && Uri) {
 					Context?.SendToMountain("window.applyTextEdits", {
@@ -1327,7 +1327,7 @@ const HandleSpecificNotification = (
 
 				Parameters,
 
-				WorkspaceEventEmitter,
+				WorkSpaceEventEmitter,
 			);
 			// Update isDirty → false in __textDocuments so extensions that
 			// check `document.isDirty` after saving see the correct state.
@@ -1418,26 +1418,26 @@ const HandleSpecificNotification = (
 			}
 			break;
 		}
-		case "$deltaWorkspaceFolders": {
+		case "$deltaWorkSpaceFolders": {
 			// Mountain fires this whenever the workspace folder set mutates
 			// (boot seed, user-pick, Tauri command, Cocoon-driven update).
-			// Refresh the cached InitWorkspace snapshot first so synchronous
-			// reads see fresh data, then emit didChangeWorkspaceFolders so
+			// Refresh the cached InitWorkSpace snapshot first so synchronous
+			// reads see fresh data, then emit didChangeWorkSpaceFolders so
 			// extensions that subscribed via vscode.workspace fire their
 			// listeners. BATCH-15 hooks the activation scan off the same
-			// event on WorkspaceEventEmitter.
+			// event on WorkSpaceEventEmitter.
 			const Payload = (
 				Array.isArray(Parameters) ? Parameters[0] : Parameters
-			) as WorkspaceDeltaPayload | undefined;
+			) as WorkSpaceDeltaPayload | undefined;
 			const Added = Payload?.added ?? [];
 			const Removed = Payload?.removed ?? [];
-			let Merged: WorkspaceFolderWire[] = [];
+			let Merged: WorkSpaceFolderWire[] = [];
 			if (Context) {
-				Merged = ApplyWorkspaceDelta(Context, Payload ?? {});
+				Merged = ApplyWorkSpaceDelta(Context, Payload ?? {});
 			}
 			try {
 				process.stdout.write(
-					`[LandFix:WsDelta] $deltaWorkspaceFolders +${Added.length} -${Removed.length} → folders=${Merged.length}\n`,
+					`[LandFix:WsDelta] $deltaWorkSpaceFolders +${Added.length} -${Removed.length} → folders=${Merged.length}\n`,
 				);
 			} catch {}
 			// Atom I3 (root-cause fix): hydrate wire URIs into real
@@ -1451,7 +1451,7 @@ const HandleSpecificNotification = (
 			// Each hydrated entry matches vscode.WorkspaceFolder shape:
 			//   { uri: Uri, name: string, index: number }
 			const HydrateFolder = (
-				Wire: WorkspaceFolderWire,
+				Wire: WorkSpaceFolderWire,
 
 				Index: number,
 			): {
@@ -1493,7 +1493,7 @@ const HandleSpecificNotification = (
 
 				folders: MergedHydrated,
 			};
-			SafeEmit(WorkspaceEventEmitter, "didChangeWorkspaceFolders", Event);
+			SafeEmit(WorkSpaceEventEmitter, "didChangeWorkSpaceFolders", Event);
 			// Also emit on the generic Emitter so non-workspace listeners
 			// (e.g. BATCH-15's activator) can subscribe in one place.
 			SafeEmit(Emitter, "workspaceFoldersChanged", Event);
@@ -3132,7 +3132,7 @@ const HandleSpecificNotification = (
 				: Parameters;
 			const Files = Array.isArray(Payload?.files) ? Payload.files : [];
 			if (Files.length > 0) {
-				WorkspaceEventEmitter?.emit("didCreateFiles", { files: Files });
+				WorkSpaceEventEmitter?.emit("didCreateFiles", { files: Files });
 			}
 			break;
 		}
@@ -3142,7 +3142,7 @@ const HandleSpecificNotification = (
 				: Parameters;
 			const Files = Array.isArray(Payload?.files) ? Payload.files : [];
 			if (Files.length > 0) {
-				WorkspaceEventEmitter?.emit("didDeleteFiles", { files: Files });
+				WorkSpaceEventEmitter?.emit("didDeleteFiles", { files: Files });
 			}
 			break;
 		}
@@ -3152,7 +3152,7 @@ const HandleSpecificNotification = (
 				: Parameters;
 			const Files = Array.isArray(Payload?.files) ? Payload.files : [];
 			if (Files.length > 0) {
-				WorkspaceEventEmitter?.emit("didRenameFiles", { files: Files });
+				WorkSpaceEventEmitter?.emit("didRenameFiles", { files: Files });
 			}
 			break;
 		}

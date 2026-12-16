@@ -648,8 +648,8 @@ const InvokeLanguageProvider = async (
 				return Result ?? null;
 			}
 
-			// Mountain sends "$provideWorkspaceSymbol" (ProviderType::WorkspaceSymbol)
-			case "$provideWorkspaceSymbol":
+			// Mountain sends "$provideWorkSpaceSymbol" (ProviderType::WorkspaceSymbol)
+			case "$provideWorkSpaceSymbol":
 			case "$provideWorkspaceSymbols": {
 				const Query = Args[1] as string;
 

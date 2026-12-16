@@ -1,5 +1,5 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/TextDocument
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/TextDocument
  * @description
  * Document lifecycle operations for the workspace shim:
  * openTextDocument, saveAll, applyEdit, updateWorkspaceFolders, and all
@@ -148,7 +148,7 @@ export const BuildOpenTextDocument =
 			// Fire didOpenTextDocument so extensions subscribed to onDidOpenTextDocument see it.
 			setImmediate(() => {
 				try {
-					Context.WorkspaceEventEmitter?.emit(
+					Context.WorkSpaceEventEmitter?.emit(
 						"didOpenTextDocument",
 
 						Doc,
@@ -688,7 +688,7 @@ export const BuildApplyEdit =
 		}
 	};
 
-export const BuildUpdateWorkspaceFolders =
+export const BuildUpdateWorkSpaceFolders =
 	(
 		Context: HandlerContext,
 
@@ -762,7 +762,7 @@ export const BuildDocumentEventMembers = (Context: HandlerContext) => ({
 	onDidSaveTextDocument: EventSubscriber(Context, "didSaveTextDocument"),
 	// `onWillSaveTextDocument` must add the listener to `__willSaveListeners`
 	// (the array the notification handler iterates for `waitUntil` support)
-	// AND also emit the event on WorkspaceEventEmitter so plain subscribers
+	// AND also emit the event on WorkSpaceEventEmitter so plain subscribers
 	// still fire. Without the `__willSaveListeners` path, format-on-save
 	// extensions that call `event.waitUntil(Promise<TextEdit[]>)` inside
 	// their listener never deliver their edits before the disk write.
@@ -794,7 +794,7 @@ export const BuildDocumentEventMembers = (Context: HandlerContext) => ({
 					if (Index !== -1) All.splice(Index, 1);
 				}
 
-				Context.WorkspaceEventEmitter.removeListener(
+				Context.WorkSpaceEventEmitter.removeListener(
 					"willSaveTextDocument",
 
 					Bound,

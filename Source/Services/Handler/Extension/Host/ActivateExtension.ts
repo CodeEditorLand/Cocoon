@@ -761,7 +761,7 @@ const ActivateExtension = async (
 	// get `undefined` and throw `TypeError: Cannot read properties of undefined
 	// (reading 'format')`. Priming from the manifest ensures the declared
 	// defaults are already in the cache, so nested access succeeds from the
-	// first call. `WorkspaceNamespace/Index.ts` stashes the ConfigurationState
+	// first call. `WorkSpaceNamespace/Index.ts` stashes the ConfigurationState
 	// on `globalThis.__cocoonConfigState` for exactly this hook.
 	try {
 		const Manifest = await (async () => {
@@ -896,11 +896,11 @@ const ActivateExtension = async (
 
 				const AllArray = Array.isArray(AllRaw) ? AllRaw : [];
 
-				const WorkspacePrefix = `${ExtensionId}:workspace:`;
+				const WorkSpacePrefix = `${ExtensionId}:workspace:`;
 
 				const GlobalPrefix = `${ExtensionId}:global:`;
 
-				const WorkspaceEntries: Array<[string, unknown]> = [];
+				const WorkSpaceEntries: Array<[string, unknown]> = [];
 
 				const GlobalEntries: Array<[string, unknown]> = [];
 
@@ -923,9 +923,9 @@ const ActivateExtension = async (
 						}
 					}
 
-					if (RawKey.startsWith(WorkspacePrefix)) {
-						WorkspaceEntries.push([
-							RawKey.slice(WorkspacePrefix.length),
+					if (RawKey.startsWith(WorkSpacePrefix)) {
+						WorkSpaceEntries.push([
+							RawKey.slice(WorkSpacePrefix.length),
 
 							Value,
 						]);
@@ -954,13 +954,13 @@ const ActivateExtension = async (
 					  }
 					| undefined;
 
-				WorkspaceState?.__primeCache?.(WorkspaceEntries);
+				WorkspaceState?.__primeCache?.(WorkSpaceEntries);
 
 				GlobalState?.__primeCache?.(GlobalEntries);
 
 				if (process.env["Trace"]?.includes("ext-prime")) {
 					process.stdout.write(
-						`[LandFix:StoragePrime] ${ExtensionId} workspace=${WorkspaceEntries.length} global=${GlobalEntries.length} elapsed=${Date.now() - PrimeStart}ms\n`,
+						`[LandFix:StoragePrime] ${ExtensionId} workspace=${WorkSpaceEntries.length} global=${GlobalEntries.length} elapsed=${Date.now() - PrimeStart}ms\n`,
 					);
 				}
 			} catch (PrimeErr) {
@@ -996,13 +996,13 @@ const ActivateExtension = async (
 
 			const SnapshotInitState = (Phase: string): void => {
 				try {
-					const InitWorkspace =
+					const InitWorkSpace =
 						(Context.ExtensionHostInitData as any)?.workspace ??
 						(Context.ExtensionHostInitData as any)?.workspaceData ??
 						{};
 
-					const InitFolders = Array.isArray(InitWorkspace.folders)
-						? InitWorkspace.folders
+					const InitFolders = Array.isArray(InitWorkSpace.folders)
+						? InitWorkSpace.folders
 						: [];
 
 					const FolderShape = InitFolders.map((F: any, I: number) => {
@@ -1112,7 +1112,7 @@ const ActivateExtension = async (
 				SnapshotInitState("POST-ACTIVATE");
 
 				// Schedule one more snapshot 1s later to catch any state that
-				// landed via $deltaWorkspaceFolders during activation.
+				// landed via $deltaWorkSpaceFolders during activation.
 				setTimeout(() => SnapshotInitState("DEFERRED-1S"), 1000);
 			}
 

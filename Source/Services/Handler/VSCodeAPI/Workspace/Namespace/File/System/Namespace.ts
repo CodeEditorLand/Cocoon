@@ -1,5 +1,5 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/FileSystemNamespace
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/FileSystemNamespace
  * @description
  * Builds the `workspace.fs` sub-namespace. Operations route via two tiers
  * per `FileSystemRoute::Route(uri)`:

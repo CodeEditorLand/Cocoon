@@ -22,7 +22,7 @@ export interface HandlerContext {
 	 * Fires: "didOpenTextDocument", "didChangeTextDocument",
 	 * "didCloseTextDocument", "didSaveTextDocument".
 	 * Listeners receive a TextDocument-shaped object. */
-	readonly WorkspaceEventEmitter: EventEmitter;
+	readonly WorkSpaceEventEmitter: EventEmitter;
 
 	/** Extension registry keyed by identifier string */
 	readonly ExtensionRegistry: Map<string, any>;

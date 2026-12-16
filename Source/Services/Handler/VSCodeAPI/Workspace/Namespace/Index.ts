@@ -1,10 +1,10 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace
  * @description
  * Factory for the vscode.workspace namespace shim. Filesystem and
  * configuration operations proxy to Mountain over the reverse gRPC channel
  * via `Context.MountainClient.sendRequest`. Document lifecycle events fire
- * off `Context.WorkspaceEventEmitter`, which Mountain populates via
+ * off `Context.WorkSpaceEventEmitter`, which Mountain populates via
  * document-change notifications.
  */
 
@@ -39,9 +39,9 @@ import {
 	BuildDocumentEventMembers,
 	BuildOpenTextDocument,
 	BuildSaveAll,
-	BuildUpdateWorkspaceFolders,
+	BuildUpdateWorkSpaceFolders,
 } from "./Text/Document.js";
-import WrapWorkspaceNamespace from "./Wrap/Workspace/Namespace.js";
+import WrapWorkSpaceNamespace from "./Wrap/Workspace/Namespace.js";
 
 /**
  * Hydrate URI results coming back from Mountain (string URLs) or the
@@ -92,8 +92,8 @@ const HydrateURIResults = (Raw: unknown[]): unknown[] => {
 	});
 };
 
-const CreateWorkspaceNamespace = (Context: HandlerContext) => {
-	const InitWorkspace = (Context.ExtensionHostInitData?.workspace ??
+const CreateWorkSpaceNamespace = (Context: HandlerContext) => {
+	const InitWorkSpace = (Context.ExtensionHostInitData?.workspace ??
 		Context.ExtensionHostInitData?.workspaceData ??
 		{}) as {
 		folders?: Array<{ uri: unknown; name: string; index: number }>;
@@ -102,7 +102,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 	};
 
 	// `workspace.workspaceFolders` must reflect Mountain's current state
-	// across `$deltaWorkspaceFolders` mutations without extensions needing to
+	// across `$deltaWorkSpaceFolders` mutations without extensions needing to
 	// re-read the namespace. `Context.ExtensionHostInitData.workspace.folders`
 	// is updated in place by NotificationHandler when a delta arrives, so a
 	// live getter on the returned shim always returns the latest array.
@@ -128,7 +128,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 	// Hydrate per read via `StockLift.ToURI` (which handles both
 	// UriComponents objects and pre-hydrated Uri instances, returning the
 	// same instance in the latter case). The same hydration runs inside
-	// `NotificationHandler.$deltaWorkspaceFolders`; doing it here too
+	// `NotificationHandler.$deltaWorkSpaceFolders`; doing it here too
 	// covers the initial-boot read that fires before any delta arrives.
 	const HydrateFolder = (
 		Raw: { uri: unknown; name?: string; index?: number },
@@ -152,7 +152,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 
 	// `workspace.workspaceFolders` is a hot getter (vscode.git reads it in
 	// tight loops), so the hydrated array is memoized on Context.
-	// NotificationHandler's `$deltaWorkspaceFolders` path nulls the memo when
+	// NotificationHandler's `$deltaWorkSpaceFolders` path nulls the memo when
 	// folders mutate; an empty result is never cached so a pre-init read
 	// cannot pin the list to `[]`.
 	const ReadFolders = (): Array<{
@@ -214,7 +214,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 			Context.ExtensionHostInitData?.workspaceData ??
 			{}) as { name?: string };
 
-		return Live.name ?? InitWorkspace.name;
+		return Live.name ?? InitWorkSpace.name;
 	};
 
 	const ConfigState = CreateConfigurationState(Context);
@@ -257,7 +257,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 		// dual-track as `findTextInFiles`, AND additionally fall back to
 		// the Node walker when Mountain succeeds with an empty result.
 		// The empty-result fallback covers the case where Mountain's
-		// `WorkspaceFolders` state diverges from the renderer's URL
+		// `WorkSpaceFolders` state diverges from the renderer's URL
 		// (e.g. binary launched from `Target/debug/` so Mountain walks
 		// build artifacts) - users were seeing search return zero
 		// without any error to diagnose. Node always walks the same
@@ -544,7 +544,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 		asRelativePath: (
 			PathOrURI: unknown,
 
-			IncludeWorkspaceFolder?: boolean,
+			IncludeWorkSpaceFolder?: boolean,
 		) => {
 			const Raw =
 				typeof PathOrURI === "string"
@@ -561,7 +561,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 				const Relative = StockRelativePath(Folder.uri, PathOrURI);
 
 				if (Relative !== undefined) {
-					if (IncludeWorkspaceFolder && Folders.length > 1) {
+					if (IncludeWorkSpaceFolder && Folders.length > 1) {
 						return `${Folder.name}/${Relative}`;
 					}
 
@@ -611,9 +611,9 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 			new TextDecoder(Encoding ?? "utf-8").decode(Buffer),
 
 		// BATCH-14 follow-up: forwards through Mountain's `$updateWorkspaceFolders`
-		// which mutates ApplicationState.Workspace and fires `$deltaWorkspaceFolders`
+		// which mutates ApplicationState.Workspace and fires `$deltaWorkSpaceFolders`
 		// back - the listener wiring from BATCH-14 does the rest.
-		updateWorkspaceFolders: BuildUpdateWorkspaceFolders(
+		updateWorkspaceFolders: BuildUpdateWorkSpaceFolders(
 			Context,
 
 			ReadFolders,
@@ -644,9 +644,9 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 
 			List.push(Listener);
 
-			// Also subscribe to the WorkspaceEventEmitter so the event emitter
+			// Also subscribe to the WorkSpaceEventEmitter so the event emitter
 			// pattern used by extensions like TypeScript's `onWillSave` works.
-			Context.WorkspaceEventEmitter.on("willSaveTextDocument", Listener);
+			Context.WorkSpaceEventEmitter.on("willSaveTextDocument", Listener);
 
 			return {
 				dispose: () => {
@@ -654,7 +654,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 
 					if (Index !== -1) List.splice(Index, 1);
 
-					Context.WorkspaceEventEmitter.removeListener(
+					Context.WorkSpaceEventEmitter.removeListener(
 						"willSaveTextDocument",
 
 						Listener,
@@ -676,18 +676,18 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 				removed: readonly unknown[];
 			}) => any,
 		) => {
-			// NotificationHandler emits this on the WorkspaceEventEmitter
-			// whenever Mountain dispatches `$deltaWorkspaceFolders`.
-			Context.WorkspaceEventEmitter.on(
-				"didChangeWorkspaceFolders",
+			// NotificationHandler emits this on the WorkSpaceEventEmitter
+			// whenever Mountain dispatches `$deltaWorkSpaceFolders`.
+			Context.WorkSpaceEventEmitter.on(
+				"didChangeWorkSpaceFolders",
 
 				Listener,
 			);
 
 			return {
 				dispose: () => {
-					Context.WorkspaceEventEmitter.removeListener(
-						"didChangeWorkspaceFolders",
+					Context.WorkSpaceEventEmitter.removeListener(
+						"didChangeWorkSpaceFolders",
 
 						Listener,
 					);
@@ -856,7 +856,7 @@ const CreateWorkspaceNamespace = (Context: HandlerContext) => {
 		fs: BuildFileSystemNamespace(Context),
 	};
 
-	return WrapWorkspaceNamespace(Concrete);
+	return WrapWorkSpaceNamespace(Concrete);
 };
 
-export default CreateWorkspaceNamespace;
+export default CreateWorkSpaceNamespace;

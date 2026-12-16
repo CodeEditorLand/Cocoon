@@ -1,5 +1,5 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/LanguageActivation
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/LanguageActivation
  * @description
  * Maps file URIs to VS Code language identifiers and fires the matching
  * `onLanguage:<id>` activation event so language-gated extensions

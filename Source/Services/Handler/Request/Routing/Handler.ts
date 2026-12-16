@@ -788,7 +788,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 
 			Params,
 
-			Context.WorkspaceEventEmitter,
+			Context.WorkSpaceEventEmitter,
 		);
 
 		return Edits;

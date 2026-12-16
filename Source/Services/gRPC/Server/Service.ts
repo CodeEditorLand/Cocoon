@@ -206,7 +206,7 @@ export class GRPCServerService
 		return Object.defineProperties(
 			{
 				Emitter: this,
-				WorkspaceEventEmitter: this.workspaceEventEmitter,
+				WorkSpaceEventEmitter: this.workspaceEventEmitter,
 				ExtensionRegistry: this.extensionRegistry,
 				ActivationEventIndex: this.activationEventIndex,
 				ActivatedExtensions: this.activatedExtensions,

@@ -1,5 +1,5 @@
 /**
- * @module Handler/VSCodeAPI/WorkspaceNamespace/Providers
+ * @module Handler/VSCodeAPI/WorkSpaceNamespace/Providers
  * @description
  * Provider registration builders for the workspace shim:
  * registerTextDocumentContentProvider, registerFileSystemProvider,
@@ -106,7 +106,7 @@ export const BuildRegisterTextDocumentContentProvider = (
 
 									// Emit didChangeTextDocument so extensions listening
 									// to onDidChangeTextDocument for virtual docs get the update.
-									Context.WorkspaceEventEmitter?.emit(
+									Context.WorkSpaceEventEmitter?.emit(
 										"didChangeTextDocument",
 
 										{

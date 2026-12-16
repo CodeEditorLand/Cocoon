@@ -31,7 +31,7 @@
  * workspace/window/scm/debug/commands family of method-name shapes.
  *
  * Single export default keeps the file aligned with the Cocoon
- * convention; each per-namespace file (`WrapWorkspaceNamespace`,
+ * convention; each per-namespace file (`WrapWorkSpaceNamespace`,
  * `WrapWindowNamespace`, etc.) imports this and supplies its name +
  * any namespace-specific overrides.
  */

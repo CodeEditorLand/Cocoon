@@ -11,7 +11,7 @@
  * VsDocument.getText() - it always reflects the latest unsaved editor state.
  *
  * Each handler also emits workspace lifecycle events on the provided
- * WorkspaceEventEmitter so extensions registered via
+ * WorkSpaceEventEmitter so extensions registered via
  * workspace.onDidOpenTextDocument etc. receive real TextDocument objects.
  */
 
@@ -326,14 +326,14 @@ const DocumentVersionMap: Map<string, number> = new Map();
 /**
  * Handle document content change from Mountain.
  * Updates the document content cache so InvokeLanguageProvider returns fresh text.
- * Emits "didChangeTextDocument" on the WorkspaceEventEmitter.
+ * Emits "didChangeTextDocument" on the WorkSpaceEventEmitter.
  */
 const HandleDocumentChange = (
 	DocumentContentCache: Map<string, string>,
 
 	Parameters: any,
 
-	WorkspaceEventEmitter?: EventEmitter,
+	WorkSpaceEventEmitter?: EventEmitter,
 ): void => {
 	// Mountain sends $acceptModelChanged as [uriComponents, eventData]
 	let Uri: string;
@@ -398,7 +398,7 @@ const HandleDocumentChange = (
 	}
 
 	// Emit workspace event with updated content
-	if (Uri && WorkspaceEventEmitter) {
+	if (Uri && WorkSpaceEventEmitter) {
 		const CurrentVersion = (DocumentVersionMap.get(Uri) ?? 1) + 1;
 
 		DocumentVersionMap.set(Uri, CurrentVersion);
@@ -407,7 +407,7 @@ const HandleDocumentChange = (
 
 		const Document = BuildTextDocument(Uri, CachedContent, CurrentVersion);
 
-		WorkspaceEventEmitter.emit("didChangeTextDocument", {
+		WorkSpaceEventEmitter.emit("didChangeTextDocument", {
 			document: Document,
 			contentChanges: EventData?.changes ?? Parameters?.changes ?? [],
 			reason: undefined,
@@ -417,14 +417,14 @@ const HandleDocumentChange = (
 
 /**
  * Handle document open from Mountain - cache initial content.
- * Emits "didOpenTextDocument" on the WorkspaceEventEmitter.
+ * Emits "didOpenTextDocument" on the WorkSpaceEventEmitter.
  */
 const HandleDocumentOpen = (
 	DocumentContentCache: Map<string, string>,
 
 	Parameters: any,
 
-	WorkspaceEventEmitter?: EventEmitter,
+	WorkSpaceEventEmitter?: EventEmitter,
 ): void => {
 	// $acceptModelAdded sends an array of DocumentStateDTOs
 	const Models = Array.isArray(Parameters) ? Parameters : [Parameters];
@@ -466,7 +466,7 @@ const HandleDocumentOpen = (
 				`[DocumentContentHandler] Document opened: ${Uri.slice(-60)} (${Content.length} chars)`,
 			);
 
-			if (WorkspaceEventEmitter) {
+			if (WorkSpaceEventEmitter) {
 				const Document = BuildTextDocument(
 					Uri,
 
@@ -477,7 +477,7 @@ const HandleDocumentOpen = (
 					LanguageIdentifier,
 				);
 
-				WorkspaceEventEmitter.emit("didOpenTextDocument", Document);
+				WorkSpaceEventEmitter.emit("didOpenTextDocument", Document);
 			}
 		}
 	}
@@ -485,14 +485,14 @@ const HandleDocumentOpen = (
 
 /**
  * Handle document close from Mountain - remove from cache.
- * Emits "didCloseTextDocument" on the WorkspaceEventEmitter.
+ * Emits "didCloseTextDocument" on the WorkSpaceEventEmitter.
  */
 const HandleDocumentClose = (
 	DocumentContentCache: Map<string, string>,
 
 	Parameters: any,
 
-	WorkspaceEventEmitter?: EventEmitter,
+	WorkSpaceEventEmitter?: EventEmitter,
 ): void => {
 	// $acceptModelRemoved sends [uriComponents]
 	const Items = Array.isArray(Parameters) ? Parameters : [Parameters];
@@ -507,14 +507,14 @@ const HandleDocumentClose = (
 
 		if (Uri) {
 			// Build document from cache before removing
-			if (WorkspaceEventEmitter) {
+			if (WorkSpaceEventEmitter) {
 				const CachedContent = DocumentContentCache.get(Uri) ?? "";
 
 				const Version = DocumentVersionMap.get(Uri) ?? 1;
 
 				const Document = BuildTextDocument(Uri, CachedContent, Version);
 
-				WorkspaceEventEmitter.emit("didCloseTextDocument", Document);
+				WorkSpaceEventEmitter.emit("didCloseTextDocument", Document);
 			}
 
 			DocumentContentCache.delete(Uri);
@@ -526,7 +526,7 @@ const HandleDocumentClose = (
 
 /**
  * Handle document save from Mountain.
- * Emits "didSaveTextDocument" on the WorkspaceEventEmitter.
+ * Emits "didSaveTextDocument" on the WorkSpaceEventEmitter.
  * Content on disk matches cache so no cache update is needed.
  */
 const HandleDocumentSave = (
@@ -534,9 +534,9 @@ const HandleDocumentSave = (
 
 	Parameters: any,
 
-	WorkspaceEventEmitter?: EventEmitter,
+	WorkSpaceEventEmitter?: EventEmitter,
 ): void => {
-	if (!WorkspaceEventEmitter) return;
+	if (!WorkSpaceEventEmitter) return;
 
 	// Parameters can be a URI string, an object with uri, or an array
 	const Items = Array.isArray(Parameters) ? Parameters : [Parameters];
@@ -558,7 +558,7 @@ const HandleDocumentSave = (
 
 			const Document = BuildTextDocument(Uri, CachedContent, Version);
 
-			WorkspaceEventEmitter.emit("didSaveTextDocument", Document);
+			WorkSpaceEventEmitter.emit("didSaveTextDocument", Document);
 		}
 	}
 };
