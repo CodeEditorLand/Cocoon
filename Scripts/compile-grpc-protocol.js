@@ -425,23 +425,23 @@ function mapProtoTypeToTypeScript(protoType) {
 
 		"int32": "number",
 
-		"int64": "number",
+		"int64": "bigint",
 
 		"uint32": "number",
 
-		"uint64": "number",
+		"uint64": "bigint",
 
 		"sint32": "number",
 
-		"sint64": "number",
+		"sint64": "bigint",
 
 		"fixed32": "number",
 
-		"fixed64": "number",
+		"fixed64": "bigint",
 
 		"sfixed32": "number",
 
-		"sfixed64": "number",
+		"sfixed64": "bigint",
 
 		"float": "number",
 
@@ -464,7 +464,7 @@ function parseServiceMethodsEnhanced(serviceBody) {
 	const methods = [];
 
 	const methodPattern =
-		/rpc\s+(\w+)\s*\(\s*(\w+)\s*\)\s*returns\s*\(\s*(\w+)\s*\)/g;
+		/rpc\s+(\w+)\s*\(\s*(?:stream\s+)?(\w+)\s*\)\s*returns\s*\(\s*(?:stream\s+)?(\w+)\s*\)/g;
 
 	let methodMatch;
 
@@ -516,7 +516,7 @@ function generateEnhancedTypeScriptInterfaces(services) {
 `;
 
 		service.methods.forEach((method) => {
-			tsCode += `    ${method.name}(request: ${method.requestType}): Promise<${method.responseType}>;
+			tsCode += `    ${method.name}(request: ${method.requestType}, ...Args: any[]): any;
 `;
 		});
 
@@ -600,7 +600,7 @@ function generateEnhancedClientInterfaces(services) {
 `;
 
 		service.methods.forEach((method) => {
-			tsCode += `    ${method.name}(request: ${method.requestType}): Promise<${method.responseType}>;
+			tsCode += `    ${method.name}(request: ${method.requestType}, ...Args: any[]): any;
 `;
 		});
 
@@ -612,7 +612,7 @@ function generateEnhancedClientInterfaces(services) {
 `;
 
 		service.methods.forEach((method) => {
-			tsCode += `    ${method.name}(request: ${method.requestType}): Promise<${method.responseType}>;
+			tsCode += `    ${method.name}?(...Args: any[]): any;
 `;
 		});
 

@@ -425,7 +425,7 @@ const InvokeLanguageProvider = async (
 	// The token handed to the provider flips isCancellationRequested when
 	// Mountain's CancelOperation aborts the per-request signal, so
 	// well-behaved providers stop work after the cursor moves on.
-	const VsTokenSource = new CancellationTokenSource();
+	const VsTokenSource = new CancellationTokenSource(undefined);
 
 	const VsToken = VsTokenSource.token;
 
@@ -1044,8 +1044,7 @@ const InvokeLanguageProvider = async (
 									((URIArg as any)?.scheme &&
 									(URIArg as any)?.path
 										? `${(URIArg as any).scheme}://${(URIArg as any).authority ?? ""}${(URIArg as any).path}`
-										: "") ??
-									"");
+										: ""));
 
 						if (URIStr) URIValue = API.Uri.parse(URIStr);
 					}

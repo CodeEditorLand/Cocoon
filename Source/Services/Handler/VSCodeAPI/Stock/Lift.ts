@@ -2,7 +2,7 @@
  * @module Handler/VSCodeAPI/StockLift
  * @description
  * Thin adapters that lift **stock VS Code source** (as bundled by
- * Output's `@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/…` export map) and expose it with
+ * Output's `@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/...` export map) and expose it with
  * a signature convenient for Cocoon's shim namespaces.
  *
  * This is the third tier in the fallback hierarchy:
@@ -13,7 +13,7 @@
  *
  * The goal is to write as little tier-3 code as possible. For every
  * `workspace.*`, `window.*`, `debug.*` method, if stock VS Code already
- * implements the logic as a pure function (no `MainContext.$x(…)` proxy
+ * implements the logic as a pure function (no `MainContext.$x(...)` proxy
  * calls), import it here and expose it with a Cocoon-friendly wrapper.
  *
  * What's safe to lift today:
@@ -29,7 +29,7 @@
  * What NOT to lift into this module:
  *
  *   - `vs/workbench/api/common/extHost<Namespace>.ts` (e.g.
- *     extHostWorkspace.ts) - those files call `this._proxy.$x(…)` into
+ *     extHostWorkspace.ts) - those files call `this._proxy.$x(...)` into
  *     `MainContext.MainThread<Namespace>Shape`. Running them standalone
  *     requires an RPCProtocol bootstrap (the full-lift project). When
  *     that lands, this StockLift module becomes redundant for those
@@ -83,10 +83,10 @@ export function ToURI(Input: unknown): URI | undefined {
 
 		try {
 			if (Input.startsWith("file:") || Input.includes("://")) {
-				return URI.parse(Input);
+				return URI.parse(Input) as unknown as URI;
 			}
 
-			return URI.file(Input);
+			return URI.file(Input) as unknown as URI;
 		} catch {
 			return undefined;
 		}
@@ -106,7 +106,8 @@ export function ToURI(Input: unknown): URI | undefined {
 
 	if (typeof WithScheme.scheme === "string") {
 		try {
-			return URI.from({
+			return URI.from(
+				{
 				scheme: WithScheme.scheme,
 				authority:
 					typeof WithScheme.authority === "string"
@@ -118,11 +119,13 @@ export function ToURI(Input: unknown): URI | undefined {
 					typeof WithScheme.query === "string"
 						? WithScheme.query
 						: "",
-				fragment:
-					typeof WithScheme.fragment === "string"
-						? WithScheme.fragment
-						: "",
-			});
+					fragment:
+						typeof WithScheme.fragment === "string"
+							? WithScheme.fragment
+							: "",
+				},
+				false,
+			) as unknown as URI;
 		} catch {
 			return undefined;
 		}

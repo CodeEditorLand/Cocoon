@@ -345,8 +345,7 @@ const HandleDocumentChange = (
 			Parameters[0]?.external ??
 			(Parameters[0]?.scheme && Parameters[0]?.path
 				? `${Parameters[0].scheme}://${Parameters[0].authority ?? ""}${Parameters[0].path}`
-				: "") ??
-			"";
+				: "");
 
 		EventData = Parameters[1];
 	} else {
