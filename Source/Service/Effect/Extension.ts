@@ -131,7 +131,7 @@ export interface ExtensionService {
 	readonly getAll: () => Promise<ReadonlyArray<ExtensionHost>>;
 
 	/** Get extension by ID */
-	readonly getById: (id: string) => Promise<ExtensionHost>;
+	readonly getByID: (id: string) => Promise<ExtensionHost>;
 
 	/** Activate an extension */
 	readonly activate: (id: string) => Promise<ActivateResult>;
@@ -173,7 +173,7 @@ function makeExtensionService(telemetry: TelemetryService): ExtensionService {
 	};
 
 	// Atom: Get extension by ID
-	const getById = async (id: string): Promise<ExtensionHost> => {
+	const getByID = async (id: string): Promise<ExtensionHost> => {
 		const extension = extensions.get(id);
 
 		if (extension === undefined) {
@@ -488,7 +488,7 @@ function makeExtensionService(telemetry: TelemetryService): ExtensionService {
 	return {
 		getAll,
 
-		getById,
+		getByID,
 
 		activate,
 
@@ -540,7 +540,7 @@ export const makeMockExtension = (
 	return {
 		getAll: async () => mockExtensions,
 
-		getById: async (id: string) => {
+		getByID: async (id: string) => {
 			const ext = mockExtensions.find((e) => e.id === id);
 
 			if (!ext) {

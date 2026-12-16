@@ -1215,28 +1215,28 @@ const HandleSpecificNotification = (
 					: [Parameters];
 				const LanguageIdentifiers = new Set<string>();
 				for (const Model of Models) {
-					const Id: string | undefined =
+					const ID: string | undefined =
 						Model?.LanguageIdentifier ??
 						Model?.languageId ??
 						Model?.language;
 
-					if (typeof Id === "string" && Id.length > 0) {
-						LanguageIdentifiers.add(Id);
+					if (typeof ID === "string" && ID.length > 0) {
+						LanguageIdentifiers.add(ID);
 					}
 				}
 				if (LanguageIdentifiers.size > 0) {
 					setImmediate(() => {
 						import("../Extension/Host/Handler.js")
 							.then(({ default: ExtensionHostHandler }) => {
-								for (const Id of LanguageIdentifiers) {
+								for (const ID of LanguageIdentifiers) {
 									void ExtensionHostHandler.HandleActivateByEvent(
 										CapturedContext,
 
-										{ activationEvent: `onLanguage:${Id}` },
+										{ activationEvent: `onLanguage:${ID}` },
 									).catch((Error) => {
 										try {
 											process.stdout.write(
-												`[LandFix:Activator] onLanguage:${Id} activation failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}\n`,
+												`[LandFix:Activator] onLanguage:${ID} activation failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}\n`,
 											);
 										} catch {}
 									});
@@ -1270,9 +1270,9 @@ const HandleSpecificNotification = (
 				);
 				const Docs = (Context as any).__textDocuments ?? [];
 				(Context as any).__textDocuments = Docs.filter((D: any) => {
-					const DUri = D?.uri?.toString?.() ?? D?.fileName ?? "";
+					const DURI = D?.uri?.toString?.() ?? D?.fileName ?? "";
 
-					return !ClosedUris.has(DUri);
+					return !ClosedUris.has(DURI);
 				});
 				// Also remove from visibleTextEditors so the array stays
 				// in sync with what's actually open in the workbench.
@@ -1280,10 +1280,10 @@ const HandleSpecificNotification = (
 					(Context as any).__visibleTextEditors ?? [];
 				(Context as any).__visibleTextEditors = Visible.filter(
 					(E: unknown) => {
-						const EUri =
+						const EURI =
 							(E as any)?.document?.uri?.toString?.() ?? "";
 
-						return !ClosedUris.has(EUri);
+						return !ClosedUris.has(EURI);
 					},
 				);
 			}
@@ -2906,7 +2906,7 @@ const HandleSpecificNotification = (
 		// never crashes the host.
 		case "$resolveCustomEditor": {
 			const Args = Array.isArray(Parameters) ? Parameters : [];
-			const UriComponents = Args[0] as unknown;
+			const URIComponents = Args[0] as unknown;
 			const ViewType = (Args[1] as string | undefined) ?? "";
 			const WebviewPanelHandle = Args[2] as unknown;
 			const ProviderEntry =
@@ -2948,8 +2948,8 @@ const HandleSpecificNotification = (
 				// cast states the contract rather than asserting a shape.
 				uri:
 					HydrateURI(
-						UriComponents as string | URIObject | undefined,
-					) ?? UriComponents,
+						URIComponents as string | URIObject | undefined,
+					) ?? URIComponents,
 				dispose: () => {},
 			};
 			const WebviewPanel = {

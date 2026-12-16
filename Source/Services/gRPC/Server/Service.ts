@@ -1705,17 +1705,17 @@ export class GRPCServerService
 	 * Handle cancel operation with request tracking
 	 */
 	private handleCancelOperation(cancelRequest: CancelOperationRequest): void {
-		const requestId = cancelRequest.RequestIdentifierToCancel;
+		const requestID = cancelRequest.RequestIdentifierToCancel;
 
 		CocoonDevLog(
 			"grpc",
 
-			`[GRPCServerService] Canceling operation: ${requestId}`,
+			`[GRPCServerService] Canceling operation: ${requestID}`,
 		);
 
 		try {
 			// Look up the active request
-			const requestEntry = this.activeRequests.get(requestId);
+			const requestEntry = this.activeRequests.get(requestID);
 
 			if (requestEntry) {
 				// Execute cancel handler if registered
@@ -1726,7 +1726,7 @@ export class GRPCServerService
 						CocoonDevLog(
 							"grpc",
 
-							`[GRPCServerService] Cancel handler executed for request ${requestId}`,
+							`[GRPCServerService] Cancel handler executed for request ${requestID}`,
 						);
 					} catch (error) {
 						this.errorCount++;
@@ -1734,7 +1734,7 @@ export class GRPCServerService
 						CocoonDevLog(
 							"grpc",
 
-							`[GRPCServerService] Cancel handler failed for request ${requestId}:`,
+							`[GRPCServerService] Cancel handler failed for request ${requestID}:`,
 
 							error,
 						);
@@ -1742,18 +1742,18 @@ export class GRPCServerService
 				}
 
 				// Remove from active requests
-				this.activeRequests.delete(requestId);
+				this.activeRequests.delete(requestID);
 
 				CocoonDevLog(
 					"grpc",
 
-					`[GRPCServerService] Request ${requestId} canceled successfully`,
+					`[GRPCServerService] Request ${requestID} canceled successfully`,
 				);
 			} else {
 				CocoonDevLog(
 					"grpc",
 
-					`[GRPCServerService] Request ${requestId} not found in active requests (may have already completed)`,
+					`[GRPCServerService] Request ${requestID} not found in active requests (may have already completed)`,
 				);
 			}
 		} catch (error) {
@@ -1762,7 +1762,7 @@ export class GRPCServerService
 			CocoonDevLog(
 				"grpc",
 
-				`[GRPCServerService] Error canceling operation ${requestId}:`,
+				`[GRPCServerService] Error canceling operation ${requestID}:`,
 
 				error,
 			);
@@ -1786,8 +1786,8 @@ export class GRPCServerService
 	 * Dependencies: CancellationService, operation context
 	 * Validation: Test with nested and parallel operations
 	 */
-	public registerCancelHandler(requestId: bigint, handler: () => void): void {
-		const entry = this.activeRequests.get(requestId);
+	public registerCancelHandler(requestID: bigint, handler: () => void): void {
+		const entry = this.activeRequests.get(requestID);
 
 		if (entry) {
 			entry.cancelHandler = handler;

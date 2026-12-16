@@ -34,17 +34,17 @@ const PairedStatusBarForeground: Record<string, string> = {
 };
 
 const ThemeColorID = (Value: unknown): string | undefined => {
-	const Id = (Value as { id?: unknown } | null)?.id;
+	const ID = (Value as { id?: unknown } | null)?.id;
 
-	return typeof Id === "string" ? Id : undefined;
+	return typeof ID === "string" ? ID : undefined;
 };
 
 const SerializeColor = (Value: unknown): unknown => {
 	if (typeof Value === "string") return Value;
 
-	const Id = ThemeColorID(Value);
+	const ID = ThemeColorID(Value);
 
-	return Id === undefined ? undefined : { id: Id };
+	return ID === undefined ? undefined : { id: ID };
 };
 
 const ResolveOverload = (
@@ -54,7 +54,7 @@ const ResolveOverload = (
 
 	ThirdArg: unknown,
 ): {
-	Id: string | undefined;
+	ID: string | undefined;
 
 	Alignment: number;
 
@@ -63,7 +63,7 @@ const ResolveOverload = (
 	// Three-arg form: createStatusBarItem(id, alignment, priority)
 	if (typeof FirstArg === "string") {
 		return {
-			Id: FirstArg,
+			ID: FirstArg,
 
 			Alignment:
 				typeof SecondArg === "number"
@@ -76,7 +76,7 @@ const ResolveOverload = (
 
 	// Two-arg form: createStatusBarItem(alignment, priority)
 	return {
-		Id: undefined,
+		ID: undefined,
 
 		Alignment:
 			typeof FirstArg === "number" ? FirstArg : StatusBarAlignment.Left,
@@ -97,7 +97,7 @@ export default (
 	Priority?: number,
 ): Record<string, unknown> => {
 	const {
-		Id,
+		ID,
 
 		Alignment,
 
@@ -150,7 +150,7 @@ export default (
 
 		Context.SendToMountain("statusBar.update", {
 			handle: Handle,
-			id: Id,
+			id: ID,
 			alignment: Alignment,
 			priority: ResolvedPriority,
 			text: CurrentText,
@@ -174,7 +174,7 @@ export default (
 		// `createStatusBarItem(id, ...)` overload, falling back to a
 		// stable generated string. Use the explicit id when present;
 		// otherwise the handle is the stable fallback.
-		id: Id ?? String(Handle),
+		id: ID ?? String(Handle),
 
 		alignment: Alignment,
 
@@ -227,10 +227,10 @@ export default (
 		set backgroundColor(Value: unknown) {
 			if (Disposed) return;
 
-			const Id = ThemeColorID(Value);
+			const ID = ThemeColorID(Value);
 
 			CurrentBackgroundColor =
-				Id !== undefined && Id in PairedStatusBarForeground
+				ID !== undefined && ID in PairedStatusBarForeground
 					? Value
 					: undefined;
 
@@ -292,7 +292,7 @@ export default (
 
 			Context.SendToMountain("statusBar.update", {
 				handle: Handle,
-				id: Id,
+				id: ID,
 				visible: false,
 			}).catch(() => {});
 		},
@@ -310,7 +310,7 @@ export default (
 
 			Context.SendToMountain("statusBar.dispose", {
 				handle: Handle,
-				id: Id,
+				id: ID,
 			}).catch(() => {});
 		},
 	};

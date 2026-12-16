@@ -58,7 +58,7 @@ export const BootstrapTag = { _tag: "Cocoon/Bootstrap" as const };
 // TCP PROBE
 // ============================================================================
 
-const ProbeTcp = (
+const ProbeTCP = (
 	Host: string,
 
 	Port: number,
@@ -284,7 +284,7 @@ const stage3_MountainConnection = async (): Promise<StageResult> => {
 	while (ProbeAttempt < MountainProbeMaxAttempts && !Listening) {
 		ProbeAttempt++;
 
-		Listening = await ProbeTcp(
+		Listening = await ProbeTCP(
 			MountainHost,
 
 			MountainPort,
