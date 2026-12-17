@@ -125,11 +125,11 @@ by Rest. `Services/Handler/VSCodeAPI/StockLift.ts` provides thin adapters over
 otherwise need bespoke logic should first check whether stock VS Code already
 implements the behaviour as a pure function; if so, lift it.
 
-| Tier                 | Source                                                                                                                  | Why pick it                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **1. Mountain**      | Rust `Track/Effect/CreateEffectForRequest/*`                                                                            | Fastest, typed, progressive - one-off engineering cost                                     |
-| **2. Stock VS Code** | `@codeeditorland/rest/vs/base/common/*`, `vs/editor/common/*`, `vs/workbench/api/common/extHostTypes.js` (types only)  | Correct, battle-tested, free - zero maintenance; tracks upstream when Rest bumps VS Code    |
-| **3. Bespoke Node**  | Hand-rolled Cocoon logic                                                                                                | Last resort - only when stock can't run standalone and Mountain doesn't carry it           |
+| Tier                 | Source                                                                                                                | Why pick it                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **1. Mountain**      | Rust `Track/Effect/CreateEffectForRequest/*`                                                                          | Fastest, typed, progressive - one-off engineering cost                                   |
+| **2. Stock VS Code** | `@codeeditorland/rest/vs/base/common/*`, `vs/editor/common/*`, `vs/workbench/api/common/extHostTypes.js` (types only) | Correct, battle-tested, free - zero maintenance; tracks upstream when Rest bumps VS Code |
+| **3. Bespoke Node**  | Hand-rolled Cocoon logic                                                                                              | Last resort - only when stock can't run standalone and Mountain doesn't carry it         |
 
 ### What's safely liftable today (tier 2)
 
