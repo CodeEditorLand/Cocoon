@@ -306,7 +306,7 @@ providing the two execution environments for Land's extension system:
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` via `Effect-TS` | Fiber-level supervision + process hardening |
 | **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`                | Hardware-enforced capabilities              |
 
-- **Depends on:** `Mountain` ⛰️ (gRPC host), `@codeeditorland/output` (VS Code
+- **Depends on:** `Mountain` ⛰️ (gRPC host), `@codeeditorland/rest` (VS Code
   platform code), `Wind` 🍃 (extraction pipeline for codegen)
 - **Consumed by:** VS Code extensions running in Land 🏞️
 - **Protocol:** `gRPC` (`Vine` 🌿 protocol on port `:50052`), `WebSocket`
@@ -354,7 +354,7 @@ triggers the `Rest` ⛱️ element to prepare the necessary VS Code platform c
 | `@effect/platform-node` (v0.107.0) | `Node.js`-specific `Effect-TS` platform               |
 | `@grpc/grpc-js` (v1.14.4)          | `gRPC` communication                                  |
 | `@grpc/proto-loader` (v0.8.1)      | `.proto` file loading for `gRPC`                      |
-| `@codeeditorland/output` (v0.0.1)  | Compiled VS Code platform code from `Land/Dependency` |
+| `@codeeditorland/rest` (v0.0.1)    | Compiled VS Code platform code from `Land/Dependency` |
 | `google-protobuf` & `protobufjs`   | Protocol buffers for `gRPC`                           |
 
 **Debugging Cocoon:** Attach a standard `Node.js` debugger. `Mountain` ⛰️ must
@@ -394,7 +394,7 @@ Cocoon is designed to be compatible with:
 | **VS Code**     | Implements `vscode.d.ts` type definitions; existing extensions run unmodified                         |
 | **Mountain** ⛰️ | Integrates via `gRPC` using the `Vine` 🌿 protocol on port `:50052` with bidirectional streaming      |
 | **Sky** 🌌      | Direct `WebSocket` `JSON-RPC` transport with cryptographic authentication                             |
-| **Output** ⚫   | Consumes compiled VS Code platform code from `@codeeditorland/output`                                 |
+| **Rest** ⛱️     | Consumes compiled VS Code platform code from `@codeeditorland/rest`                                   |
 
 ---
 

@@ -120,15 +120,15 @@ operations are serving as compatibility scaffolding.
 ## Three-tier fallback hierarchy (the "lift" pattern)
 
 Extends DualTrack with a third tier that lifts **stock VS Code source** bundled
-by Output. `Services/Handler/VSCodeAPI/StockLift.ts` provides thin adapters over
-`@codeeditorland/output/vs/...` imports. Every Cocoon shim method that would
+by Rest. `Services/Handler/VSCodeAPI/StockLift.ts` provides thin adapters over
+`@codeeditorland/rest/vs/...` imports. Every Cocoon shim method that would
 otherwise need bespoke logic should first check whether stock VS Code already
 implements the behaviour as a pure function; if so, lift it.
 
 | Tier                 | Source                                                                                                                  | Why pick it                                                                                |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **1. Mountain**      | Rust `Track/Effect/CreateEffectForRequest/*`                                                                            | Fastest, typed, progressive - one-off engineering cost                                     |
-| **2. Stock VS Code** | `@codeeditorland/output/vs/base/common/*`, `vs/editor/common/*`, `vs/workbench/api/common/extHostTypes.js` (types only) | Correct, battle-tested, free - zero maintenance; tracks upstream when Output bumps VS Code |
+| **2. Stock VS Code** | `@codeeditorland/rest/vs/base/common/*`, `vs/editor/common/*`, `vs/workbench/api/common/extHostTypes.js` (types only)  | Correct, battle-tested, free - zero maintenance; tracks upstream when Rest bumps VS Code    |
 | **3. Bespoke Node**  | Hand-rolled Cocoon logic                                                                                                | Last resort - only when stock can't run standalone and Mountain doesn't carry it           |
 
 ### What's safely liftable today (tier 2)
@@ -172,7 +172,7 @@ separately scoped - until it lands, those namespaces stay in tier 3 (bespoke).
    Confirm it doesn't reference `MainContext` / `InstantiationService` /
    `_proxy.$` / any DI-provided service.
 2. Confirm it's exported by the bundled version in
-   `Element/Output/Target/Microsoft/VSCode/vs/base/common/<file>.js`.
+   `Element/Rest/Target/Microsoft/VSCode/out/vs/base/common/<file>.js`.
 3. Add a thin wrapper to `StockLift.ts` that coerces Cocoon's unknown-typed
    inputs (plain strings, URI-like objects, real URIs) into the stock function's
    expected types, delegates, and returns.

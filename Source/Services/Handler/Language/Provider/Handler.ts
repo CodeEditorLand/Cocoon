@@ -397,7 +397,7 @@ const InvokeLanguageProvider = async (
 
 	const PosChar = SubtractOne(RawCol);
 
-	// Real VS Code Position class from @codeeditorland/output.
+	// Real VS Code Position class from @codeeditorland/rest.
 	const { Position } =
 		await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/workbench/api/common/extHostTypes.js");
 

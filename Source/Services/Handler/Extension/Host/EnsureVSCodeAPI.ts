@@ -4,7 +4,7 @@
  * Builds and registers the `vscode` API shim on `globalThis.__cocoonVSCodeAPI`
  * so that extension code can call `require('vscode')` / `import 'vscode'` and
  * receive a complete API surface backed by real VS Code type constructors from
- * `@codeeditorland/output`. Idempotent - a second call returns immediately if
+ * `@codeeditorland/rest`. Idempotent - a second call returns immediately if
  * the shim is already registered.
  *
  * Namespace implementations (window, workspace, commands, etc.) live under

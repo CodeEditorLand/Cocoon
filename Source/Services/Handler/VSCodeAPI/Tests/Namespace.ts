@@ -7,8 +7,8 @@
  * `createRunProfile`, and `createTestRun` mutations persist in-host.
  *
  * Real test execution (Sky-side `ITestService` integration → workbench
- * Testing panel rendering → run-from-gutter) is now wired via
- * `Output/Source/Service/CEL/Expose/Accessor.ts` (exposes `ITestService` as
+ * Testing panel rendering → run-from-gutter) is now wired via the Rest
+ * `Expose` transform (`ExposeAccessor`, exposes `ITestService` as
  * `__CEL_SERVICES__.TestService`) and forwarded through
  * `Context.SendToMountain("tests.*")` → Mountain gRPC → `sky://tests/*`
  * Tauri events → Sky `InstallTests.ts` bridge.
