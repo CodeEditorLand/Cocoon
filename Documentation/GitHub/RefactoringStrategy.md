@@ -289,8 +289,8 @@ refinement.
 
 **Files:** `Effect/*.ts`
 
-| Current File               | Lines | Status | Action               |
-| -------------------------- | ----- | ------ | -------------------- |
+| Current File               | Lines | Status  | Action               |
+| -------------------------- | ----- | ------- | -------------------- |
 | `Effect/Bootstrap.ts`      | 370   | ✅ Good | Refine documentation |
 | `Effect/Extension.ts`      | ~300  | ✅ Good | Refine documentation |
 | `Effect/Health.ts`         | 320   | ✅ Good | Refine documentation |
@@ -326,9 +326,9 @@ the barrel 112, and the two relocated modules 703 and 576.
 | `Services/ExtensionHostService` | 192   | ⚠️ Mixed     | Split/Move | Extension/Activate.ts  |
 | `Services/Window.ts`            | 1498  | ⚠️ Massive   | Split      | 10 separate files      |
 | `Services/Workspace.ts`         | 720   | ⚠️ Large     | Split      | 6 separate files       |
-| `Services/ExtensionContext`     | ~100  | ✅ OK         | Move       | Extension/Context.ts   |
-| `Services/Logger.ts`            | ~200  | ✅ OK         | Move       | Utility/Logger.ts      |
-| `Services/Health.ts`            | ~150  | ✅ Dup        | Remove     | Use Effect/Health.ts   |
+| `Services/ExtensionContext`     | ~100  | ✅ OK        | Move       | Extension/Context.ts   |
+| `Services/Logger.ts`            | ~200  | ✅ OK        | Move       | Utility/Logger.ts      |
+| `Services/Health.ts`            | ~150  | ✅ Dup       | Remove     | Use Effect/Health.ts   |
 
 Measured today: Command 550, Configuration 771, Extension 719, Workspace 1121,
 Logger 331 and Health 908. Two rows are already done - `Services/Extension.ts`
@@ -439,7 +439,7 @@ Configuration/Events.ts - Configuration change events
 | Current File        | Status        | Action              | Notes                      |
 | ------------------- | ------------- | ------------------- | -------------------------- |
 | `Interfaces/I*.ts`  | Keep I prefix | Standardize         | Keep TypeScript convention |
-| All interface files | ✅ OK          | Add `@module` block | Document with TypeDoc tags |
+| All interface files | ✅ OK         | Add `@module` block | Document with TypeDoc tags |
 
 The prefix convention held. Contracts live under `Interfaces/I` one directory
 per service, with `IAPI` and `IGRPC` kept separate because they describe wire

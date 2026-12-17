@@ -19,7 +19,6 @@
 import type { HandlerContext } from "../../Handler/Context.js";
 
 const enum StatusBarAlignment {
-
 	Left = 1,
 
 	Right = 2,
@@ -29,21 +28,18 @@ const enum StatusBarAlignment {
 // each forces the paired foreground so text stays legible on the
 // error/warning fill.
 const PairedStatusBarForeground: Record<string, string> = {
-
 	"statusBarItem.errorBackground": "statusBarItem.errorForeground",
 
 	"statusBarItem.warningBackground": "statusBarItem.warningForeground",
 };
 
 const ThemeColorID = (Value: unknown): string | undefined => {
-
 	const ID = (Value as { id?: unknown } | null)?.id;
 
 	return typeof ID === "string" ? ID : undefined;
 };
 
 const SerializeColor = (Value: unknown): unknown => {
-
 	if (typeof Value === "string") return Value;
 
 	const ID = ThemeColorID(Value);
@@ -58,14 +54,12 @@ const ResolveOverload = (
 
 	ThirdArg: unknown,
 ): {
-
 	ID: string | undefined;
 
 	Alignment: number;
 
 	Priority: number | undefined;
 } => {
-
 	// Three-arg form: createStatusBarItem(id, alignment, priority)
 	if (typeof FirstArg === "string") {
 		return {
@@ -102,7 +96,6 @@ export default (
 
 	Priority?: number,
 ): Record<string, unknown> => {
-
 	const {
 		ID,
 
@@ -151,7 +144,6 @@ export default (
 
 							tooltip: (CurrentCommand as any).tooltip,
 						}
-
 					: undefined;
 
 		const BackgroundID = ThemeColorID(CurrentBackgroundColor);
@@ -169,7 +161,6 @@ export default (
 			color:
 				BackgroundID === undefined
 					? SerializeColor(CurrentColor)
-
 					: { id: PairedStatusBarForeground[BackgroundID] },
 			visible: true,
 			name: CurrentName,

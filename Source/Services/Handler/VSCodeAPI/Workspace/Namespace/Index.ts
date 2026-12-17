@@ -9,30 +9,22 @@
  */
 
 import { TryMountainWithEmptyFallback } from "../../../../Dual/Track.js";
-
 import type { HandlerContext } from "../../../Handler/Context.js";
-
 import {
 	IsEqualOrParent as StockIsEqualOrParent,
 	RelativePath as StockRelativePath,
 	ToURI as StockToURI,
 	Uri as StockURI,
 } from "../../Stock/Lift.js";
-
 import {
 	BuildGetConfiguration,
 	BuildOnDidChangeConfiguration,
 	CreateConfigurationState,
 } from "./Configuration.js";
-
 import { BuildFileSystemNamespace } from "./File/System/Namespace.js";
-
 import { CreateFileSystemWatcher } from "./File/System/Watcher.js";
-
 import { FindFilesLocal } from "./Find/Files.js";
-
 import { FindTextInFilesNodeFallback } from "./Find/Text/In/Files/Fallback.js";
-
 import {
 	BuildRegisterFileSystemProvider,
 	BuildRegisterNotebookContentProvider,
@@ -42,7 +34,6 @@ import {
 	BuildRegisterTaskProvider,
 	BuildRegisterTextDocumentContentProvider,
 } from "./Providers.js";
-
 import {
 	BuildApplyEdit,
 	BuildDocumentEventMembers,
@@ -50,7 +41,6 @@ import {
 	BuildSaveAll,
 	BuildUpdateWorkSpaceFolders,
 } from "./Text/Document.js";
-
 import WrapWorkSpaceNamespace from "./Wrap/Workspace/Namespace.js";
 
 /**
@@ -67,7 +57,6 @@ import WrapWorkSpaceNamespace from "./Wrap/Workspace/Namespace.js";
  * a no-op via `URI.from()`.
  */
 const HydrateURIResults = (Raw: unknown[]): unknown[] => {
-
 	if (!Array.isArray(Raw)) return [];
 
 	return Raw.map((Item) => {
@@ -104,7 +93,6 @@ const HydrateURIResults = (Raw: unknown[]): unknown[] => {
 };
 
 const CreateWorkSpaceNamespace = (Context: HandlerContext) => {
-
 	const InitWorkSpace = (Context.ExtensionHostInitData?.workspace ??
 		Context.ExtensionHostInitData?.workspaceData ??
 		{}) as {
@@ -333,7 +321,6 @@ const CreateWorkSpaceNamespace = (Context: HandlerContext) => {
 			Options?: { exclude?: unknown; maxResults?: number },
 		): Promise<unknown[]> => {
 			const Include = Array.isArray(FilePatterns)
-
 				? FilePatterns[0]
 				: FilePatterns;
 

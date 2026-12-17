@@ -15,9 +15,7 @@
  */
 
 import type { HandlerContext } from "../../Handler/Context.js";
-
 import WrapCommandsNamespace from "../Wrap/Commands/Namespace.js";
-
 import { LogRoute, Route } from "./Route.js";
 
 const CreateCommandsNamespace = (
