@@ -13,6 +13,7 @@
 import { CocoonDevLog } from "../../../Dev/Log.js";
 
 const Register = async (): Promise<void> => {
+
 	// Cocoon runs as an ESM bundle (bundle: true in ESBuild). Bare `require`
 	// is not defined here - we must go through createRequire. This is what
 	// failed Effect-TS Stage 4 in past runs.
@@ -69,7 +70,9 @@ const Register = async (): Promise<void> => {
 						const Live = Resolve();
 
 						return Reflect.has(Live, Property)
+
 							? Reflect.get(Live, Property, Live)
+
 							: undefined;
 					},
 
@@ -87,6 +90,7 @@ const Register = async (): Promise<void> => {
 
 						return Descriptor
 							? { ...Descriptor, configurable: true }
+
 							: undefined;
 					},
 				});
@@ -514,7 +518,9 @@ let Pending: Promise<void> | undefined;
  * the flag is set when installation has finished.
  */
 const InstallVSCodeModuleHooks = (): Promise<void> => {
+
 	if ((globalThis as any).__cocoonModuleHooksInstalled)
+
 		return Promise.resolve();
 
 	return (Pending ??= Register().then(

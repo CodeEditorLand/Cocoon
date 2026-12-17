@@ -22,9 +22,11 @@
  */
 
 import GlobToRegex from "../../../../Utility/Glob/To/Regex.js";
+
 import type { HandlerContext } from "../../Handler/Context.js";
 
 type WorkSpaceFolderWire = {
+
 	uri?: string;
 
 	name?: string;
@@ -39,6 +41,7 @@ const WORKSPACE_CONTAINS_PREFIX = "workspaceContains:";
  * the helper in WorkSpaceNamespace - kept local to avoid circular imports.
  */
 const URIToFSPath = (Uri: unknown): string | undefined => {
+
 	const Raw =
 		typeof Uri === "string"
 			? Uri

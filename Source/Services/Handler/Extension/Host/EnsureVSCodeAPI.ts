@@ -12,11 +12,15 @@
  */
 
 import { CocoonDevLog } from "../../../Dev/Log.js";
+
 import * as LanguageProviderRegistry from "../../../Language/Provider/Registry.js";
+
 import type { HandlerContext } from "../../Handler/Context.js";
+
 import InstallVSCodeModuleHooks from "./VSCodeModuleHooks.js";
 
 const Register = async (Context: HandlerContext): Promise<void> => {
+
 	// Install hooks *before* anything else - idempotent, runs once.
 	await InstallVSCodeModuleHooks();
 
@@ -65,6 +69,7 @@ const Register = async (Context: HandlerContext): Promise<void> => {
 				const ReviveInput =
 					typeof WithURI.uri === "string"
 						? URI.parse(WithURI.uri)
+
 						: URI.revive(WithURI.uri as any);
 
 				return { ...(Base as object), uri: ReviveInput };
@@ -216,6 +221,7 @@ const Register = async (Context: HandlerContext): Promise<void> => {
 		// DEVSENSE.phptools-vscode reads `.Initial` at activation.
 		const DebugConfigurationProviderTriggerKind: Record<
 			string | number,
+
 			string | number
 		> = {
 			Initial: 1,

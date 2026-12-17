@@ -8,6 +8,7 @@
  */
 
 export interface IMountainClientService {
+
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -61,6 +62,7 @@ export interface IMountainClientService {
 // evaluated and discarded, and the object below is what the export actually
 // held. Written plainly, with the same shape and no dead operand.
 export const IMountainClientService = {
+
 	effect: async function () {
 		// Implementation will be provided in MountainClientService.ts
 		return {} as IMountainClientService;

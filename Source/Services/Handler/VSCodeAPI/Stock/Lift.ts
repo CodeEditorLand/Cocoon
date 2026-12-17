@@ -46,6 +46,7 @@ import {
 	match as StockGlobMatch,
 	parse as StockGlobParse,
 } from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/glob.js";
+
 import {
 	basename as StockBasename,
 	dirname as StockDirname,
@@ -54,6 +55,7 @@ import {
 	joinPath as StockJoinPath,
 	relativePath as StockRelativePath,
 } from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/resources.js";
+
 import { URI } from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js";
 
 /**
@@ -65,6 +67,7 @@ import { URI } from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/co
  * during a fallback that already has a safe no-op return).
  */
 export function ToURI(Input: unknown): URI | undefined {
+
 	if (Input == null) return undefined;
 
 	if (Input instanceof URI) return Input;
@@ -144,6 +147,7 @@ export function ToURI(Input: unknown): URI | undefined {
  * descendant of `from`.
  */
 export function RelativePath(From: unknown, To: unknown): string | undefined {
+
 	const FromURI = ToURI(From);
 
 	const ToURIValue = ToURI(To);
@@ -165,6 +169,7 @@ export function IsEqualOrParent(
 
 	Candidate: unknown,
 ): boolean {
+
 	const R = ToURI(Resource);
 
 	const C = ToURI(Candidate);
@@ -180,18 +185,21 @@ export function IsEqualOrParent(
  * implementations.
  */
 export function Basename(Resource: unknown): string {
+
 	const U = ToURI(Resource);
 
 	return U ? StockBasename(U) : "";
 }
 
 export function Dirname(Resource: unknown): URI | undefined {
+
 	const U = ToURI(Resource);
 
 	return U ? StockDirname(U) : undefined;
 }
 
 export function Extname(Resource: unknown): string {
+
 	const U = ToURI(Resource);
 
 	return U ? StockExtname(U) : "";
@@ -201,6 +209,7 @@ export function JoinPath(
 	Resource: unknown,
 	...Parts: string[]
 ): URI | undefined {
+
 	const U = ToURI(Resource);
 
 	return U ? StockJoinPath(U, ...Parts) : undefined;
@@ -235,12 +244,14 @@ export function GlobMatch(
 
 	Path: string,
 ): boolean {
+
 	return StockGlobMatch(Pattern as any, Path);
 }
 
 export function GlobParsePattern(
 	Pattern: string | { base: string; pattern: string },
 ): (Path: string) => boolean {
+
 	return StockGlobParse(Pattern as any) as unknown as (
 		Path: string,
 	) => boolean;
@@ -249,5 +260,6 @@ export function GlobParsePattern(
 export function GlobIsEmpty(
 	Pattern: string | { base: string; pattern: string },
 ): boolean {
+
 	return StockGlobIsEmpty(Pattern as any);
 }
