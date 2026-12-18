@@ -17,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
+
 const ScriptPath = fileURLToPath(import.meta.url);
 
 const ChildMode = process.env["LAND_EXTHOST_CHILD"] === "1";
@@ -30,10 +31,15 @@ function ResolveOut(): string {
 
 	Candidates.push(
 		path.resolve(process.cwd(), "Rest/Target/Microsoft/VSCode/out"),
+
 		path.resolve(process.cwd(), "../Rest/Target/Microsoft/VSCode/out"),
+
 		path.resolve(process.cwd(), "Static/Application"),
+
 		path.resolve(Here, "../../../../../Rest/Target/Microsoft/VSCode/out"),
+
 		path.resolve(Here, "../../../../Rest/Target/Microsoft/VSCode/out"),
+
 		path.resolve(Here, "../../../../../Static/Application"),
 	);
 
@@ -42,6 +48,7 @@ function ResolveOut(): string {
 			fs.existsSync(
 				path.join(
 					Candidate,
+
 					"vs/workbench/api/node/extensionHostProcess.js",
 				),
 			)
@@ -58,9 +65,13 @@ function ResolveOut(): string {
 function Uri(Value: string): Record<string, string> {
 	return {
 		scheme: "file",
+
 		authority: "",
+
 		path: Value,
+
 		query: "",
+
 		fragment: "",
 	};
 }
@@ -76,24 +87,32 @@ function ReadJSON(File: string): any {
 function ResolveProduct(Out: string): any {
 	for (const Candidate of [
 		path.join(Out, "product.json"),
+
 		path.resolve(Out, "../product.json"),
+
 		path.resolve(Out, "../../product.json"),
 	]) {
 		const Parsed = ReadJSON(Candidate);
+
 		if (Parsed) return Parsed;
 	}
+
 	return {};
 }
 
 function ResolveExtensionsRoot(Out: string): string {
 	const Direct = path.join(Out, "extensions");
+
 	if (fs.existsSync(Direct)) return Direct;
+
 	return path.resolve(Out, "../extensions");
 }
 
 function ScanExtensions(Out: string): {
 	all: any[];
+
 	activationEvents: Record<string, string[]>;
+
 	my: any[];
 } {
 	const Root = ResolveExtensionsRoot(Out);
@@ -119,19 +138,15 @@ function ScanExtensions(Out: string): {
 		}
 
 		// A configured root may itself be an extension directory.
-		const SelfManifest = ReadJSON(
-			path.join(ExtensionRoot, "package.json"),
-		);
+		const SelfManifest = ReadJSON(path.join(ExtensionRoot, "package.json"));
 
 		const Directories = SelfManifest
 			? [path.basename(ExtensionRoot)]
-			: Entries
-					.filter((Entry) => Entry.isDirectory())
-					.map((Entry) => Entry.name);
+			: Entries.filter((Entry) => Entry.isDirectory()).map(
+					(Entry) => Entry.name,
+				);
 
-		const Base = SelfManifest
-			? path.dirname(ExtensionRoot)
-			: ExtensionRoot;
+		const Base = SelfManifest ? path.dirname(ExtensionRoot) : ExtensionRoot;
 
 		for (const DirectoryName of Directories) {
 			const Directory = path.join(Base, DirectoryName);
@@ -182,7 +197,9 @@ function ScanExtensions(Out: string): {
 
 	return {
 		all: All,
+
 		activationEvents: ActivationEvents,
+
 		my: All.map((Each) => Each.identifier),
 	};
 }
@@ -215,45 +232,76 @@ function BuildInitData(Out: string): any {
 	fs.mkdirSync(LogsRoot, { recursive: true });
 
 	return {
-		version:
-			Product.version ?? process.env["ProductVersion"] ?? "1.118.0",
-		quality:
-			Product.quality ?? process.env["ProductQuality"] ?? "stable",
+		version: Product.version ?? process.env["ProductVersion"] ?? "1.118.0",
+
+		quality: Product.quality ?? process.env["ProductQuality"] ?? "stable",
+
 		commit: Product.commit ?? process.env["ProductCommit"] ?? "dev",
+
 		parentPid: process.pid,
+
 		environment: {
 			isExtensionDevelopmentDebug: false,
+
 			appName: Product.nameLong ?? Product.nameShort ?? "Land",
+
 			appHost: "desktop",
+
 			appRoot: Uri(path.resolve(Out, "..")),
+
 			appLanguage: "en",
+
 			isExtensionTelemetryLoggingOnly: true,
+
 			appUriScheme: Product.urlProtocol ?? "land",
+
 			globalStorageHome: Uri(path.join(StorageRoot, "globalStorage")),
-			workspaceStorageHome: Uri(path.join(StorageRoot, "workspaceStorage")),
+
+			workspaceStorageHome: Uri(
+				path.join(StorageRoot, "workspaceStorage"),
+			),
+
 			useHostProxy: false,
 		},
+
 		workspace: null,
+
 		extensions: {
 			versionId: 1,
+
 			allExtensions: Extensions.all,
+
 			activationEvents: Extensions.activationEvents,
+
 			myExtensions: Extensions.my,
 		},
+
 		telemetryInfo: {
 			sessionId: crypto.randomUUID(),
+
 			machineId: "land-machine",
+
 			sqmId: "land-sqm",
+
 			devDeviceId: "land-dev-device",
+
 			firstSessionDate: new Date().toISOString(),
+
 			msftInternal: false,
 		},
+
 		logLevel: 3,
+
 		loggers: [],
+
 		logsLocation: Uri(LogsRoot),
+
 		autoStart: false,
+
 		remote: { isRemote: false, authority: undefined, connectionData: null },
+
 		consoleForward: { includeStack: false, logNative: false },
+
 		uiKind: 1,
 	};
 }
@@ -262,6 +310,7 @@ function RegisterMainHandlers(RPC: any, MainContext: any): void {
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		const Handler = new Proxy(
 			{},
+
 			{
 				get(_Target, Property) {
 					if (Property === "then" || typeof Property !== "string") {
@@ -294,6 +343,7 @@ function RegisterMainHandlers(RPC: any, MainContext: any): void {
 
 									console.log(
 										"[exthost:console]",
+
 										typeof Message === "object" &&
 											Message !== null
 											? JSON.stringify(
@@ -320,14 +370,14 @@ function RegisterMainHandlers(RPC: any, MainContext: any): void {
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
-	return import(
-		pathToFileURL(path.join(Out, Relative)).href
-	);
+	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
 
 async function Drive(
 	RPC: any,
+
 	ExtHostContext: any,
+
 	InitData: any,
 ): Promise<void> {
 	await new Promise((Resolve) => setTimeout(Resolve, 300));
@@ -385,6 +435,7 @@ async function RunParent(): Promise<void> {
 			? `\\\\.\\pipe\\land-exthost-${crypto.randomUUID()}`
 			: path.join(
 					os.tmpdir(),
+
 					`land-exthost-${crypto.randomUUID()}.sock`,
 				);
 
@@ -408,7 +459,9 @@ async function RunParent(): Promise<void> {
 		stdio: ["ignore", "pipe", "pipe"],
 	});
 
-	Child.stdout?.on("data", (Data) => process.stdout.write(`[exthost] ${Data}`));
+	Child.stdout?.on("data", (Data) =>
+		process.stdout.write(`[exthost] ${Data}`),
+	);
 
 	Child.stderr?.on("data", (Data) =>
 		process.stderr.write(`[exthost:err] ${Data}`),
@@ -458,11 +511,13 @@ async function RunParent(): Promise<void> {
 
 	process.on("SIGTERM", () => {
 		Cleanup();
+
 		process.exit(0);
 	});
 
 	process.on("SIGINT", () => {
 		Cleanup();
+
 		process.exit(0);
 	});
 
@@ -473,11 +528,13 @@ async function RunParent(): Promise<void> {
 
 		const { PersistentProtocol, BufferedEmitter } = await Load(
 			Out,
+
 			"vs/base/parts/ipc/common/ipc.net.js",
 		);
 
 		const { NodeSocket } = await Load(
 			Out,
+
 			"vs/base/parts/ipc/node/ipc.net.js",
 		);
 
@@ -485,16 +542,19 @@ async function RunParent(): Promise<void> {
 
 		const { RPCProtocol } = await Load(
 			Out,
+
 			"vs/workbench/services/extensions/common/rpcProtocol.js",
 		);
 
 		const { MainContext, ExtHostContext } = await Load(
 			Out,
+
 			"vs/workbench/api/common/extHost.protocol.js",
 		);
 
 		const { MessageType, isMessageOfType } = await Load(
 			Out,
+
 			"vs/workbench/services/extensions/common/extensionHostProtocol.js",
 		);
 
@@ -523,9 +583,7 @@ async function RunParent(): Promise<void> {
 			) {
 				Phase = "wait-initialized";
 
-				Protocol.send(
-					VSBuffer.fromString(JSON.stringify(InitData)),
-				);
+				Protocol.send(VSBuffer.fromString(JSON.stringify(InitData)));
 			} else if (
 				Phase === "wait-initialized" &&
 				isMessageOfType(Message, MessageType.Initialized)
@@ -539,6 +597,7 @@ async function RunParent(): Promise<void> {
 				Drive(RPC, ExtHostContext, InitData).catch((Error) => {
 					console.error(
 						"[cocoon] failed to drive extension host:",
+
 						Error,
 					);
 				});
@@ -551,6 +610,7 @@ async function RunParent(): Promise<void> {
 	if (ExitAfter) {
 		setTimeout(() => {
 			Cleanup();
+
 			process.exitCode = 0;
 		}, Number(ExitAfter));
 	}
@@ -565,6 +625,7 @@ if (ChildMode) {
 		pathToFileURL(
 			path.join(
 				Out,
+
 				"vs/workbench/api/node/extensionHostProcess.js",
 			),
 		).href
