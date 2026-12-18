@@ -44,6 +44,8 @@ import { CocoonDevLog } from "../../../Dev/Log.js";
  * Route request to appropriate service.
  * Service mapping and request routing is fully implemented.
  */
+const CompiledRoutePatterns = new Map<string, RegExp>();
+
 const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 	CocoonDevLog(
 		"request-route",
@@ -912,7 +914,13 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 	// import + Capture call drops from the bundle, the dispatcher
 	// becomes a clean `return await Handler(Method, Parameters)`.
 	for (const [Pattern, Handler] of Object.entries(RoutePatterns)) {
-		const Regex = new RegExp(Pattern);
+		let Regex = CompiledRoutePatterns.get(Pattern);
+
+		if (Regex === undefined) {
+			Regex = new RegExp(Pattern);
+
+			CompiledRoutePatterns.set(Pattern, Regex);
+		}
 
 		if (Regex.test(Method)) {
 			if (process.env["NODE_ENV"] !== "production") {
