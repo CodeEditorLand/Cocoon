@@ -1,6 +1,7 @@
 import type { BuildOptions } from "esbuild";
 
 import * as Environment from "../../Constant/Environment/Constant.js";
+import { ResolveDefines } from "../../../../../Wind/Source/Configuration/Defines";
 
 /**
  * ESBuild config for the self-contained Bootstrap bundle.
@@ -67,8 +68,11 @@ const BootstrapConfig: BuildOptions = {
 		js: "import { createRequire as __cjsRequire } from 'module';\nconst require = __cjsRequire(import.meta.url);\n",
 	},
 
+	// The shared vocabulary comes from `Common/.../Build/Define.rs`; the
+	// Node-side `process.env.NODE_ENV` mirror stays here because it names a
+	// Node global, not a bundler define in the shared table.
 	define: {
-		__DEV__: Environment.On ? "true" : "false",
+		...ResolveDefines(process.env),
 
 		"process.env.NODE_ENV": JSON.stringify(
 			process.env["NODE_ENV"] ||

@@ -3,6 +3,7 @@ import { deepmerge } from "deepmerge-ts";
 import type { BuildOptions } from "esbuild";
 
 import * as Environment from "../../Constant/Environment/Constant.js";
+import { ResolveDefines } from "../../../../../Wind/Source/Configuration/Defines";
 
 import BaseConfig from "../Base/Config.js";
 
@@ -27,9 +28,11 @@ export default async function TargetConfig(
 		outdir: "Target",
 		bundle: Environment.Bundle,
 		drop: Environment.On ? [] : ["debugger", "console"],
+		// The shared vocabulary (`__DEV__`, `__INCREMENT__`, …) is generated
+		// from `Common/.../Build/Define.rs`; `TierDefines` stays local because
+		// its `__LandTier_<Name>__` names are built by Maintain/Debug/Build.sh.
 		define: {
-			__DEV__: Environment.On ? "true" : "false",
-			__INCREMENT__: `"${`${Environment.On ? "DEVELOPMENT" : "PRODUCTION"}-${(await import("ulid")).ulid()}`}"`,
+			...ResolveDefines(process.env),
 			...TierDefines,
 		},
 		treeShaking: !Environment.On,
