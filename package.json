@@ -20,22 +20,11 @@
 	"private": false,
 	"scripts": {
 		"Run": "sh Source/Run.sh",
-		"build-grpc": "node Scripts/compile-grpc-protocol.js",
-		"compile-protocol": "node Scripts/compile-grpc-protocol.js",
 		"prepublishOnly": "sh Source/prepublishOnly.sh",
-		"test": "vitest --run",
-		"test:coverage": "vitest --coverage",
-		"test:watch": "vitest",
 		"type-check": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@codeeditorland/rest": "0.0.1",
-		"@grpc/grpc-js": "1.14.7",
-		"@grpc/proto-loader": "0.8.1",
-		"google-protobuf": "4.0.3",
-		"protobufjs": "8.8.1",
-		"ts-protoc-gen": "0.15.0",
-		"ws": "8.23.2"
+		"@codeeditorland/rest": "0.0.1"
 	},
 	"devDependencies": {
 		"@playform/build": "0.3.6",

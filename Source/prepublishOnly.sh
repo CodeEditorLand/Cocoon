@@ -5,13 +5,6 @@
 # bundle could still produce a successful-looking run.
 set -e
 
-# Generate the DualTrack route manifest before esbuild runs. The
-# manifest is written to Source/Generated/RouteManifest.ts and is a
-# hard import in Source/Services/DualTrack.ts; without it esbuild
-# fails with "Could not resolve ../Generated/RouteManifest.js" and
-# the launch falls into degraded mode (no Cocoon, no extensions).
-../../Element/Maintain/Target/release/Maintain Codegen Route
-
 # Build configuration files
 Build "Source/Configuration/**/*.{ts,json}" \
 	--ESBuild Source/ESBuild.ts
@@ -52,11 +45,3 @@ Rest)
 		--ESBuild Configuration/ESBuild/Target.js
 	;;
 esac
-
-# Bootstrap: self-contained single-file bundle for .app distribution.
-# Inlines all npm deps (effect, @grpc/grpc-js, ...) - no node_modules needed
-# at runtime. Required by Contents/Resources/Cocoon/... in the shipped .app.
-# Fatal for the same reason: a missing Bootstrap artifact must fail the build,
-# not produce a .app that launches into degraded mode.
-Build "Source/Bootstrap/Implementation/Cocoon/Main.ts" \
-	--ESBuild Configuration/ESBuild/Bootstrap.js
