@@ -46,6 +46,13 @@ import { CocoonDevLog } from "../../../Dev/Log.js";
  */
 const CompiledRoutePatterns = new Map<string, RegExp>();
 
+// The route table is built once per module: rebuilding it and its closures on
+// every request was pure allocation.
+let CachedRoutePatterns: Record<
+	string,
+	(method: string, params: any) => Promise<any>
+> | null = null;
+
 const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 	CocoonDevLog(
 		"request-route",
@@ -54,10 +61,10 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 	);
 
 	// Service routing table with pattern matching
-	const RoutePatterns: Record<
-		string,
-		(method: string, params: any) => Promise<any>
-	> = {
+	let RoutePatterns = CachedRoutePatterns;
+
+	if (RoutePatterns === null) {
+		RoutePatterns = {
 		"extension.\\w+": async (Method: string, Params: any) => {
 			// Route to ExtensionHostService via ServiceMapping
 			// NOTE: `ServiceMapping` is not an export of this module - the export is
@@ -906,6 +913,11 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 		},
 	});
 
+		CachedRoutePatterns = RoutePatterns;
+	}
+
+	const Patterns = RoutePatterns;
+
 	// Find matching route pattern. Wrap dispatch in PostHog +
 	// OTLP capture so the Feature Parity dashboard's
 	// `land:cocoon:handler:complete` populates and Jaeger sees
@@ -913,7 +925,7 @@ const RouteRequest = async (Method: string, Parameters: any): Promise<any> => {
 	// `process.env.NODE_ENV` substitute - in prod the entire dynamic
 	// import + Capture call drops from the bundle, the dispatcher
 	// becomes a clean `return await Handler(Method, Parameters)`.
-	for (const [Pattern, Handler] of Object.entries(RoutePatterns)) {
+	for (const [Pattern, Handler] of Object.entries(Patterns)) {
 		let Regex = CompiledRoutePatterns.get(Pattern);
 
 		if (Regex === undefined) {
