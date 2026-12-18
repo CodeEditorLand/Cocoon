@@ -779,6 +779,102 @@ function createLandSpawnProxy(
 		) as ReturnType<typeof realCp.spawnSync>;
 	} as typeof realCp.spawnSync;
 
+	// ── exec / execFile child handle ───────────────────────────────────────
+
+	type Emitter = {
+		on: (Event: string, Listener: (...Args: unknown[]) => void) => Emitter;
+		once: (Event: string, Listener: (...Args: unknown[]) => void) => Emitter;
+		emit: (Event: string, ...Args: unknown[]) => void;
+	};
+
+	/**
+	 * A ChildProcess-compatible handle for one Mountain `process:exec`
+	 * request: `stdout`/`stderr` emit `data` then `end`, the child emits
+	 * `exit` and `close` once the result arrives, and a rejection emits
+	 * `error` instead. Callers that only await the promise still work.
+	 */
+	function mountainChildProcess(
+		Promise_: Promise<{ stdout: string; stderr: string; error?: unknown }>,
+	) {
+		const makeEmitter = (): Emitter => {
+			const Listeners = new Map<string, Set<(...Args: unknown[]) => void>>();
+
+			const Emitter: Emitter = {
+				on(Event, Listener) {
+					let Set_ = Listeners.get(Event);
+
+					if (!Set_) {
+						Set_ = new Set();
+
+						Listeners.set(Event, Set_);
+					}
+
+					Set_.add(Listener);
+
+					return Emitter;
+				},
+
+				once(Event, Listener) {
+					const Wrapped = (...Args: unknown[]) => {
+						Listeners.get(Event)?.delete(Wrapped);
+
+						Listener(...Args);
+					};
+
+					return Emitter.on(Event, Wrapped);
+				},
+
+				emit(Event, ...Args) {
+					for (const Listener of [...(Listeners.get(Event) ?? [])]) {
+						Listener(...Args);
+					}
+				},
+			};
+
+			return Emitter;
+		};
+
+		const Child = makeEmitter() as Emitter & {
+			stdout: Emitter;
+			stderr: Emitter;
+			stdin: null;
+			kill: () => boolean;
+			pid: number;
+		};
+
+		Child.stdout = makeEmitter();
+
+		Child.stderr = makeEmitter();
+
+		Child.stdin = null;
+
+		Child.kill = () => false;
+
+		Child.pid = -1;
+
+		Promise_.then(
+			(Result) => {
+				Child.stdout.emit("data", Result.stdout);
+
+				Child.stdout.emit("end");
+
+				Child.stderr.emit("data", Result.stderr);
+
+				Child.stderr.emit("end");
+
+				Child.emit("exit", 0, null);
+
+				Child.emit("close", 0, null);
+			},
+
+			(Error: unknown) => {
+				Child.emit("error", Error);
+			},
+		);
+
+		return Child;
+	}
+
 	// ── exec ───────────────────────────────────────────────────────────────
 
 	proxiedCp.exec = function landExec(
@@ -832,6 +928,8 @@ function createLandSpawnProxy(
 				params,
 			) as Promise<{ stdout: string; stderr: string; error?: unknown }>;
 
+			const Child = mountainChildProcess(promise);
+
 			if (cb) {
 				promise.then(
 					(result) => cb(null, result.stdout, result.stderr),
@@ -840,48 +938,10 @@ function createLandSpawnProxy(
 						cb(err, "", (err as Error)?.message ?? ""),
 				);
 
-				// Return a minimal ChildProcess stub for API compatibility
-				return {
-					stdout: null,
-
-					stderr: null,
-
-					stdin: null,
-
-					on: () => undefined,
-
-					kill: () => true,
-
-					pid: -1,
-				} as unknown as ReturnType<typeof realCp.exec>;
+				return Child as unknown as ReturnType<typeof realCp.exec>;
 			}
 
-			// Promise style: wrap the gRPC result into a ChildProcess-like shape
-			const cpStub = {
-				stdout: null as unknown,
-
-				stderr: null as unknown,
-
-				stdin: null as unknown,
-
-				on: () => undefined,
-
-				kill: () => true,
-
-				pid: -1,
-
-				// Attach the result promise so callers can await
-				_resultPromise: promise,
-			} as unknown as ReturnType<typeof realCp.exec>;
-
-			// Wire up stdout/stderr once the promise resolves
-			promise.then((result) => {
-				(cpStub as Record<string, unknown>).stdout = result.stdout;
-
-				(cpStub as Record<string, unknown>).stderr = result.stderr;
-			});
-
-			return cpStub;
+			return Child as unknown as ReturnType<typeof realCp.exec>;
 		}
 
 		return (realCp.exec as Function)(
@@ -987,6 +1047,8 @@ function createLandSpawnProxy(
 				params,
 			) as Promise<{ stdout: string; stderr: string; error?: unknown }>;
 
+			const Child = mountainChildProcess(promise);
+
 			if (cb) {
 				promise.then(
 					(result) => cb(null, result.stdout, result.stderr),
@@ -995,42 +1057,10 @@ function createLandSpawnProxy(
 						cb(err, "", (err as Error)?.message ?? ""),
 				);
 
-				return {
-					stdout: null,
-
-					stderr: null,
-
-					stdin: null,
-
-					on: () => undefined,
-
-					kill: () => true,
-
-					pid: -1,
-				} as unknown as ReturnType<typeof realCp.execFile>;
+				return Child as unknown as ReturnType<typeof realCp.execFile>;
 			}
 
-			const cpStub = {
-				stdout: null as unknown,
-
-				stderr: null as unknown,
-
-				stdin: null as unknown,
-
-				on: () => undefined,
-
-				kill: () => true,
-
-				pid: -1,
-			} as unknown as ReturnType<typeof realCp.execFile>;
-
-			promise.then((result) => {
-				(cpStub as Record<string, unknown>).stdout = result.stdout;
-
-				(cpStub as Record<string, unknown>).stderr = result.stderr;
-			});
-
-			return cpStub;
+			return Child as unknown as ReturnType<typeof realCp.execFile>;
 		}
 
 		return (realCp.execFile as Function)(
