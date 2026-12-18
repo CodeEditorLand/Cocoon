@@ -24,7 +24,6 @@
  */
 
 import type { ShimLevel } from "../../Wind/Source/Shim/Type.js";
-
 import { FS_TO_MOUNTAIN, SyncFsMethods } from "../Generated/NodeFsChannels.js";
 
 /**
@@ -668,7 +667,13 @@ function createLandSpawnProxy(
 
 	type Emitter = {
 		on: (Event: string, Listener: (...Args: unknown[]) => void) => Emitter;
-		once: (Event: string, Listener: (...Args: unknown[]) => void) => Emitter;
+
+		once: (
+			Event: string,
+
+			Listener: (...Args: unknown[]) => void,
+		) => Emitter;
+
 		emit: (Event: string, ...Args: unknown[]) => void;
 	};
 
@@ -682,7 +687,10 @@ function createLandSpawnProxy(
 		Promise_: Promise<{ stdout: string; stderr: string; error?: unknown }>,
 	) {
 		const makeEmitter = (): Emitter => {
-			const Listeners = new Map<string, Set<(...Args: unknown[]) => void>>();
+			const Listeners = new Map<
+				string,
+				Set<(...Args: unknown[]) => void>
+			>();
 
 			const Emitter: Emitter = {
 				on(Event, Listener) {
@@ -721,9 +729,13 @@ function createLandSpawnProxy(
 
 		const Child = makeEmitter() as Emitter & {
 			stdout: Emitter;
+
 			stderr: Emitter;
+
 			stdin: null;
+
 			kill: () => boolean;
+
 			pid: number;
 		};
 

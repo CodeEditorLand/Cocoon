@@ -509,38 +509,19 @@ export class MountainClientService implements IMountainClientService {
 
 			const path = require("path");
 
-			// Search multiple paths for Mountain's Proto directory.
-			// Cocoon source/bundle lives at Land/Element/Cocoon/{Source,Target}/Services/.
-			// From __dirname, ../../../../Mountain/... lands in Land/Element/Mountain/.
-			// From cwd=Land/, Element/Mountain/... is correct.
-			// From cwd=Land/Element/Cocoon/, ../Mountain/... is correct.
-			// Never re-add an "Element/" prefix after going up past Land/Element/ -
-			// that produces a bogus Land/Element/Element/Mountain/... path.
-			const SearchPaths = [
-				path.resolve(
-					__dirname,
+			// One resolved location: this module sits at
+			// Element/Cocoon/{Source,Target}/Services/Mountain/Client (five
+			// levels below the Element directory); Mountain's protocol is
+			// Element/Mountain/Proto/Vine.proto. No cwd guessing.
+			const Candidate = path.resolve(
+				__dirname,
 
-					"../../../../Mountain/Proto/Vine.proto",
-				),
+				"../../../../../Mountain/Proto/Vine.proto",
+			);
 
-				path.resolve(
-					process.cwd(),
-
-					"Element/Mountain/Proto/Vine.proto",
-				),
-
-				path.resolve(process.cwd(), "../Mountain/Proto/Vine.proto"),
-			];
-
-			let vineProtoPath: string | null = null;
-
-			for (const P of SearchPaths) {
-				if (fs.existsSync(P)) {
-					vineProtoPath = P;
-
-					break;
-				}
-			}
+			const vineProtoPath: string | null = fs.existsSync(Candidate)
+				? Candidate
+				: null;
 
 			if (vineProtoPath) {
 				CocoonDevLog(
@@ -567,101 +548,10 @@ export class MountainClientService implements IMountainClientService {
 
 					"[MountainClientService] Vine.proto not found at:",
 
-					vineProtoPath,
+					Candidate,
 				);
 
-				// Fallback to inline protocol definition exactly matching the actual Vine.proto
-				const fallbackProtoContent = `syntax = "proto3";
-
-package Vine;
-
-service MountainService {
-
-    rpc ProcessCocoonRequest(GenericRequest) returns (GenericResponse);
-
-    rpc SendCocoonNotification(GenericNotification) returns (Empty);
-
-    rpc CancelOperation(CancelOperationRequest) returns (Empty);
-}
-
-service CocoonService {
-
-    rpc ProcessMountainRequest(GenericRequest) returns (GenericResponse);
-
-    rpc SendMountainNotification(GenericNotification) returns (Empty);
-
-    rpc CancelOperation(CancelOperationRequest) returns (Empty);
-}
-
-message GenericRequest {
-
-    uint64 RequestIdentifier = 1;
-
-    string Method = 2;
-
-    bytes Parameter = 3;
-}
-
-message GenericResponse {
-
-    uint64 RequestIdentifier = 1;
-
-    bytes Result = 2;
-
-    optional RPCError error = 3;
-}
-
-message GenericNotification {
-
-    string Method = 1;
-
-    bytes Parameter = 2;
-}
-
-message RPCError {
-
-    int32 Code = 1;
-
-    string Message = 2;
-
-    bytes Data = 3;
-}
-
-message CancelOperationRequest {
-
-    uint64 RequestIdentifierToCancel = 1;
-}
-
-message Empty {}
-
-message RPCDataPayload {
-
-    bytes Data = 1;
-}`;
-
-				// Create temporary file with proper permissions
-				const tempDir = require("os").tmpdir();
-
-				const tempProtoPath = path.join(tempDir, "vine_fallback.proto");
-
-				fs.writeFileSync(tempProtoPath, fallbackProtoContent);
-
-				CocoonDevLog(
-					"mountain-client",
-
-					`[MountainClientService] Using fallback protocol at: ${tempProtoPath}`,
-				);
-
-				return protoLoader.loadSync(tempProtoPath, {
-					keepCase: true,
-					longs: String,
-					enums: String,
-					defaults: true,
-					oneofs: true,
-					arrays: true,
-					objects: true,
-					bytes: Buffer,
-				});
+				throw new Error(`Vine.proto not found at ${Candidate}`);
 			}
 		} catch (error) {
 			CocoonDevLog(
