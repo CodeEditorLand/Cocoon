@@ -3,7 +3,7 @@ import { deepmerge } from "deepmerge-ts";
 import type { BuildOptions } from "esbuild";
 
 import * as Environment from "../../Constant/Environment/Constant.js";
-import { ResolveDefines } from "../../../../../Wind/Source/Configuration/Defines";
+import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
 import BaseConfig from "../Base/Config.js";
 

@@ -24,7 +24,8 @@
 		"type-check": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@codeeditorland/rest": "0.0.1"
+		"@codeeditorland/rest": "0.0.1",
+		"@codeeditorland/wind": "0.0.1"
 	},
 	"devDependencies": {
 		"@playform/build": "0.3.6",

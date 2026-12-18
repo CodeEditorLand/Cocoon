@@ -11,6 +11,7 @@
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -28,6 +29,18 @@ function ResolveOut(): string {
 	if (process.env["LAND_VSCODE_OUT"]) {
 		Candidates.push(process.env["LAND_VSCODE_OUT"]);
 	}
+
+	// The workspace package is the normal resolution: `@codeeditorland/rest`
+	// is a Cocoon dependency and its compiled tree lives under `Target/`.
+	try {
+		const Require = createRequire(import.meta.url);
+
+		const RestRoot = path.dirname(
+			Require.resolve("@codeeditorland/rest/package.json"),
+		);
+
+		Candidates.push(path.join(RestRoot, "Target/Microsoft/VSCode/out"));
+	} catch {}
 
 	Candidates.push(
 		path.resolve(process.cwd(), "Rest/Target/Microsoft/VSCode/out"),
@@ -611,7 +624,7 @@ async function RunParent(): Promise<void> {
 		setTimeout(() => {
 			Cleanup();
 
-			process.exitCode = 0;
+			process.stdout.write("", () => process.exit(0));
 		}, Number(ExitAfter));
 	}
 }
