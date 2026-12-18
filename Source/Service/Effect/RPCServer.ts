@@ -132,9 +132,6 @@ export interface RPCServerService {
 	/** Stop the gRPC server */
 	stop(): Promise<void>;
 
-	/** Handle an RPC request */
-	handleRequest(request: RPCRequest): Promise<RPCResponse>;
-
 	/** Get server metrics */
 	getMetrics(): ServerMetrics;
 }
@@ -176,8 +173,6 @@ function makeRPCServer(): RPCServerService {
 	};
 
 	let serverStartTime = 0;
-
-	const latencies: number[] = [];
 
 	function setState(next: ServerState): void {
 		state = next;
@@ -297,86 +292,6 @@ function makeRPCServer(): RPCServerService {
 		telemetry.log("info", "[RPCServer] Server stopped successfully");
 	};
 
-	const handleRequest = async (request: RPCRequest): Promise<RPCResponse> => {
-		const requestStartTime = Date.now();
-
-		if (state._tag !== "Running") {
-			return {
-				requestId: request.requestId,
-
-				success: false,
-
-				data: null,
-
-				error: "Server not running",
-
-				timestamp: Date.now(),
-			};
-		}
-
-		telemetry.log(
-			"debug",
-
-			`[RPCServer] Handling request: ${request.method} (${request.requestId})`,
-		);
-
-		try {
-			// Simulate request handling (in production, this routes to actual RPC handlers)
-			metrics.requestsHandled = metrics.requestsHandled + 1;
-
-			// Simulate processing time
-			await new Promise<void>((r) => setTimeout(r, 5));
-
-			const processingTime = Date.now() - requestStartTime;
-
-			latencies.push(processingTime);
-
-			if (latencies.length > 100) {
-				latencies.shift();
-			}
-
-			metrics.averageLatency =
-				latencies.reduce((sum, lat) => sum + lat, 0) / latencies.length;
-
-			telemetry.log(
-				"debug",
-
-				`[RPCServer] Request completed: ${request.method} (${processingTime}ms)`,
-			);
-
-			// Return mock response (in production, this calls actual handler)
-			return {
-				requestId: request.requestId,
-
-				success: true,
-
-				data: { method: request.method, result: "ok" },
-
-				timestamp: Date.now(),
-			};
-		} catch (error) {
-			metrics.errors = metrics.errors + 1;
-
-			telemetry.log(
-				"error",
-
-				`[RPCServer] Request failed: ${request.method} (${error})`,
-			);
-
-			return {
-				requestId: request.requestId,
-
-				success: false,
-
-				data: null,
-
-				error: String(error),
-
-				timestamp: Date.now(),
-			};
-		}
-	};
-
 	const getMetrics = (): ServerMetrics => {
 		if (state._tag !== "Running") {
 			throw new ServerNotRunningError();
@@ -395,8 +310,6 @@ function makeRPCServer(): RPCServerService {
 		start,
 
 		stop,
-
-		handleRequest,
 
 		getMetrics,
 	};
@@ -438,13 +351,6 @@ export const makeMockRPCServer = (): RPCServerService => {
 
 			mockHistory.push(mockState);
 		},
-
-		handleRequest: async (request: RPCRequest): Promise<RPCResponse> => ({
-			requestId: request.requestId,
-			success: true,
-			data: { method: request.method, result: "mock" },
-			timestamp: Date.now(),
-		}),
 
 		getMetrics: (): ServerMetrics => ({
 			uptime: 0,
