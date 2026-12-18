@@ -253,17 +253,5 @@ export const TelemetryLive: TelemetryService = makeTelemetry();
 // withSpan: pass-through (no Effect tracing overhead)
 export const withSpan = (_name: string, fn: any) => fn;
 
-export const makeMockTelemetry = (): TelemetryService => ({
-	recordMetric: () => {},
-	startSpan: () => ({ end: () => {} }),
-	log: () => {},
-	events: [],
-	getMetrics: () => [],
-	getAverageDuration: () => 0,
-	getSuccessRate: () => 1.0,
-	flush: () => {},
-});
-
-export const TelemetryMock: TelemetryService = makeMockTelemetry();
 
 export const getTelemetry = (): TelemetryService => TelemetryLive;
