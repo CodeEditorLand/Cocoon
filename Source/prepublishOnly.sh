@@ -45,3 +45,9 @@ Rest)
 		--ESBuild Configuration/ESBuild/Target.js
 	;;
 esac
+
+# Bootstrap: self-contained single-file bundle for .app distribution.
+# Inlines all npm deps; required by Contents/Resources/Cocoon/Target/
+# Bootstrap/Implementation/Cocoon/Main.js in the shipped .app.
+Build "Source/Bootstrap/Implementation/Cocoon/Main.ts" \
+	--ESBuild Configuration/ESBuild/Bootstrap.js
