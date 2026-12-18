@@ -32,6 +32,10 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 	const Anchor = Context as unknown as {
 		__dapAdapters?: Map<string, any>;
 
+		__dapTrackers?: Map<string, any[]>;
+
+		__debugTrackerFactories?: Map<string, Array<{ factory: any }>>;
+
 		__dapTrackerInstalled?: boolean;
 	};
 
@@ -42,6 +46,8 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 	Anchor.__dapTrackerInstalled = true;
 
 	Anchor.__dapAdapters ??= new Map();
+
+	Anchor.__dapTrackers ??= new Map();
 
 	const ResolveFactory = (DebugType: string): unknown => {
 		const FactoryKey = `__debugAdapterFactory:${DebugType}`;
@@ -55,6 +61,25 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 		const DebugType = Session?.type ?? Session?.configuration?.type;
 
 		if (!SessionID || !DebugType) return;
+
+		// Tracker factories registered for this debug type observe every
+		// message the session exchanges, whatever the adapter transport.
+		const TrackerFactories =
+			Anchor.__debugTrackerFactories?.get(String(DebugType)) ?? [];
+
+		const Trackers: any[] = [];
+
+		for (const Entry of TrackerFactories) {
+			try {
+				const Tracker = Entry.factory?.createDebugAdapterTracker?.(Session);
+
+				if (Tracker) Trackers.push(Tracker);
+			} catch {
+				/* tracker factory threw - keep the session running */
+			}
+		}
+
+		Anchor.__dapTrackers!.set(String(SessionID), Trackers);
 
 		const Factory = ResolveFactory(String(DebugType));
 
@@ -78,6 +103,18 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 
 				try {
 					Implementation.onDidSendMessage?.((Message: unknown) => {
+						for (
+							const Tracker of Anchor.__dapTrackers?.get(
+								String(SessionID),
+							) ?? []
+						) {
+							try {
+								Tracker?.onDidSendMessage?.(Message);
+							} catch {
+								/* tracker threw - keep the session running */
+							}
+						}
+
 						Context.SendToMountain("debug.dap-response", {
 							sessionId: SessionID,
 							message: Message,
@@ -115,6 +152,16 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 		}
 
 		Anchor.__dapAdapters!.delete(String(SessionID));
+
+		for (const Tracker of Anchor.__dapTrackers!.get(String(SessionID)) ?? []) {
+			try {
+				Tracker?.dispose?.();
+			} catch {
+				/* ignore */
+			}
+		}
+
+		Anchor.__dapTrackers!.delete(String(SessionID));
 	});
 };
 
@@ -189,7 +236,37 @@ const CreateDebugNamespace = (Context: HandlerContext) => {
 			};
 		},
 
-		registerDebugAdapterTrackerFactory: () => ({ dispose: () => {} }),
+		registerDebugAdapterTrackerFactory: (
+			DebugType: string,
+
+			Factory: unknown,
+		) => {
+			const Anchor = Context as unknown as {
+				__debugTrackerFactories?: Map<string, Array<{ factory: any }>>;
+			};
+
+			Anchor.__debugTrackerFactories ??= new Map();
+
+			const List = Anchor.__debugTrackerFactories.get(DebugType) ?? [];
+
+			const Entry = { factory: Factory as any };
+
+			List.push(Entry);
+
+			Anchor.__debugTrackerFactories.set(DebugType, List);
+
+			return {
+				dispose: () => {
+					const Current = Anchor.__debugTrackerFactories?.get(DebugType);
+
+					if (!Current) return;
+
+					const Index = Current.indexOf(Entry);
+
+					if (Index >= 0) Current.splice(Index, 1);
+				},
+			};
+		},
 
 		// Proposed API (`vscode.proposed.debugVisualization.d.ts`). Custom
 		// debug-variable renderers (e.g. Microsoft's JS debugger providing

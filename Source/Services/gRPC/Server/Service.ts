@@ -1396,6 +1396,19 @@ export class GRPCServerService
 				}
 
 				try {
+					const Trackers =
+						((Context as any).__dapTrackers as
+							| Map<string, any[]>
+							| undefined)?.get(SessionID) ?? [];
+
+					for (const Tracker of Trackers) {
+						try {
+							Tracker?.onWillReceiveMessage?.(Request);
+						} catch {
+							/* tracker threw - keep the session running */
+						}
+					}
+
 					Adapter.handleMessage(Request);
 
 					return {
