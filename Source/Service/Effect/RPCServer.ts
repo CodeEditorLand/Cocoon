@@ -317,4 +317,3 @@ function makeRPCServer(): RPCServerService {
 
 // Singleton instance
 export const RPCServerLive: RPCServerService = makeRPCServer();
-

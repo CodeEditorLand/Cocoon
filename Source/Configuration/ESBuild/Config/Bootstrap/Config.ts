@@ -1,7 +1,7 @@
 import type { BuildOptions } from "esbuild";
 
-import * as Environment from "../../Constant/Environment/Constant.js";
 import { ResolveDefines } from "../../../../../Wind/Source/Configuration/Defines";
+import * as Environment from "../../Constant/Environment/Constant.js";
 
 /**
  * ESBuild config for the self-contained Bootstrap bundle.

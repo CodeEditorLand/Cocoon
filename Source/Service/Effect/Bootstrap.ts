@@ -565,4 +565,3 @@ export const BootstrapLive = makeBootstrap();
 export const runBootstrap = async (
 	options?: BootstrapOptions,
 ): Promise<BootstrapResult> => BootstrapLive.run(options);
-

@@ -253,5 +253,4 @@ export const TelemetryLive: TelemetryService = makeTelemetry();
 // withSpan: pass-through (no Effect tracing overhead)
 export const withSpan = (_name: string, fn: any) => fn;
 
-
 export const getTelemetry = (): TelemetryService => TelemetryLive;
