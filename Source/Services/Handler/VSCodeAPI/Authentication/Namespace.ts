@@ -232,7 +232,8 @@ const CreateAuthenticationNamespace = (Context: HandlerContext) =>
 
 		getAccounts: async (ProviderId: string): Promise<unknown[]> => {
 			try {
-				// Authentication.GetAccounts - not yet routed; catch returns [].
+				// Routed to Mountain, which proxies to the extension host's
+				// authentication provider and answers [] when none replies.
 				const Result = await Context.MountainClient?.sendRequest(
 					"Authentication.GetAccounts",
 
