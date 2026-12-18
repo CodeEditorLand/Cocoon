@@ -1397,9 +1397,10 @@ export class GRPCServerService
 
 				try {
 					const Trackers =
-						((Context as any).__dapTrackers as
-							| Map<string, any[]>
-							| undefined)?.get(SessionID) ?? [];
+						(
+							(Context as any).__dapTrackers as
+								Map<string, any[]> | undefined
+						)?.get(SessionID) ?? [];
 
 					for (const Tracker of Trackers) {
 						try {

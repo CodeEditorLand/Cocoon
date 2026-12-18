@@ -71,7 +71,8 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 
 		for (const Entry of TrackerFactories) {
 			try {
-				const Tracker = Entry.factory?.createDebugAdapterTracker?.(Session);
+				const Tracker =
+					Entry.factory?.createDebugAdapterTracker?.(Session);
 
 				if (Tracker) Trackers.push(Tracker);
 			} catch {
@@ -103,11 +104,9 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 
 				try {
 					Implementation.onDidSendMessage?.((Message: unknown) => {
-						for (
-							const Tracker of Anchor.__dapTrackers?.get(
-								String(SessionID),
-							) ?? []
-						) {
+						for (const Tracker of Anchor.__dapTrackers?.get(
+							String(SessionID),
+						) ?? []) {
 							try {
 								Tracker?.onDidSendMessage?.(Message);
 							} catch {
@@ -153,7 +152,8 @@ const InitialiseDAPSessionTracker = (Context: HandlerContext): void => {
 
 		Anchor.__dapAdapters!.delete(String(SessionID));
 
-		for (const Tracker of Anchor.__dapTrackers!.get(String(SessionID)) ?? []) {
+		for (const Tracker of Anchor.__dapTrackers!.get(String(SessionID)) ??
+			[]) {
 			try {
 				Tracker?.dispose?.();
 			} catch {
@@ -257,7 +257,8 @@ const CreateDebugNamespace = (Context: HandlerContext) => {
 
 			return {
 				dispose: () => {
-					const Current = Anchor.__debugTrackerFactories?.get(DebugType);
+					const Current =
+						Anchor.__debugTrackerFactories?.get(DebugType);
 
 					if (!Current) return;
 
