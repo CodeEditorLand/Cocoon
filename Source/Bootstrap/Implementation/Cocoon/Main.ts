@@ -6,16 +6,16 @@
  * ## Contract
  *
  * - `ResolveOut() -> string`: picks the first candidate containing `vs/workbench/api/node/extensionHostProcess.js` from `LAND_VSCODE_OUT`, `@codeeditorland/rest`, and relative paths; throws otherwise.
- * - `BuildInitData(Out) -> object`: reads `LAND_INIT_DATA_FILE` when present, else scans extensions (`LAND_EXTENSION_DIRS`), creates storage/log dirs, and returns the init-data payload.
+ * - `BuildInitData(Out) -> object`: reads `LAND_INIT_DATA_FILE` when that file exists, else scans extensions (`LAND_EXTENSION_DIRS`), creates storage/log dirs, and returns the init-data payload.
  * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, spawns this script with `--child`, relays child output, performs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
  * - Child mode (`LAND_EXTHOST_CHILD=1`) MUST set `_VSCODE_FILE_ROOT` and import `extensionHostProcess.js` instead of running the parent.
- * - `MUST` forward `SIGINT`/`SIGTERM` into `Cleanup()` (kill child, close server, remove socket file) and `MUST` exit with the child's code unless `LAND_SHIM_EXIT_AFTER_MS` is set.
+ * - `MUST` forward `SIGINT`/`SIGTERM` into `Cleanup()` (destroy sockets, kill child, close server, remove socket file) and exit 0; when the child exits, the parent MUST set `process.exitCode` to the child's code unless `LAND_SHIM_EXIT_AFTER_MS` is set.
  * - Refuses a missing Rest output when no candidate holds the extension-host entry (mechanism: `throw new Error` in `ResolveOut`).
  *
  * ## Limits
  *
  * - Does not restart the child if it exits; the parent only cleans up and reports the code.
- * - `MainContext` handlers are stubs: `$getTools`/`$getCommands` return `[]`, `$getExtension` returns `null`, other methods `undefined`; only `$getInitialState` reports active and focused.
+ * - `MainContext` handlers are stubs: `$getInitialState` reports active and focused, `$getTools`/`$getCommands` return `[]`, `$getExtension` returns `null`, `$asBrowserUri` echoes its argument, `$logExtensionHostMessage` prints to the console, and other methods resolve `undefined`.
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
  * - Does not sandbox the child: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
  */

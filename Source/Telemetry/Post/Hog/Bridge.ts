@@ -135,12 +135,10 @@ export const Initialize = (): void => {
 };
 
 /**
- * Capture `land:cocoon:handler:complete`. Pair with Mountain's
- * `land:mountain:handler:complete` to populate the Feature Parity
- * dashboard's Node-vs-Rust handler-latency comparison. `Feature` is
- * the wire route key (e.g. `extensions:scanSystem`); `DurationMs` is
- * the handler body, excluding gRPC frame overhead; `Ok` reports
- * whether the handler resolved successfully.
+ * Emits `land:cocoon:handler:complete` with `feature`, `duration_ms`, and
+ * `ok` for one handler call. `Feature` is the wire route key (e.g.
+ * `extensions:scanSystem`); `DurationMs` is the handler body excluding gRPC
+ * frame overhead; `Ok` reports whether the handler resolved successfully.
  */
 export const CaptureHandler = (
 	Feature: string,
@@ -157,10 +155,9 @@ export const CaptureHandler = (
 };
 
 /**
- * Stub-active marker for Mountain-migration tracking. `Feature` is the
- * wire route key with no Rust implementation yet; `Reason` is a short
- * tag (e.g. `not-implemented`, `forwarded-to-cocoon`). Powers the
- * Mountain Migration Progress chart.
+ * Emits `land:cocoon:stub:active` for a wire route with no Rust
+ * implementation yet. `Reason` is a short tag such as `not-implemented` or
+ * `forwarded-to-cocoon`.
  */
 export const CaptureStub = (Feature: string, Reason: string): void => {
 	CaptureEvent("land:cocoon:stub:active", {
@@ -170,14 +167,15 @@ export const CaptureStub = (Feature: string, Reason: string): void => {
 };
 
 /**
- * Entry-load lifecycle hooks. `EntryLoad` fires before the workbench
- * entry module is required; `EntryLoaded` fires after. The Cocoon
- * Lifecycle dashboard funnels these to detect entry-point regressions.
+ * Emits `land:cocoon:entry:load` before the workbench entry module is
+ * required; `CaptureEntryLoaded` emits `land:cocoon:entry:loaded` after it
+ * with the elapsed duration.
  */
 export const CaptureEntryLoad = (Entry: string): void => {
 	CaptureEvent("land:cocoon:entry:load", { entry: Entry });
 };
 
+/** Emits `land:cocoon:entry:loaded` with the entry path and load duration. */
 export const CaptureEntryLoaded = (Entry: string, DurationMs: number): void => {
 	CaptureEvent("land:cocoon:entry:loaded", {
 		duration_ms: DurationMs,

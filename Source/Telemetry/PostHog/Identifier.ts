@@ -15,6 +15,7 @@
  * - Reads only `USER` and `USERNAME`; other account sources are ignored.
  */
 
+/** Returns `Seed` when non-empty, else `land-dev-<USER|USERNAME|unknown>`. */
 export default (Seed: string): string => {
 	if (Seed.length > 0) return Seed;
 

@@ -23,6 +23,7 @@ import Event, { type Event as QueuedEvent } from "./Event.js";
 
 const RequestTimeoutMilliseconds = 5000;
 
+/** POSTs one batch of events to `<Host>/batch/` and drops it on any failure. */
 export default (
 	Host: string,
 

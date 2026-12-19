@@ -22,12 +22,14 @@ import type { Configuration } from "./Configuration.js";
 import Event, { type Properties, type Event as QueuedEvent } from "./Event.js";
 import Transport from "./Transport.js";
 
+/** In-memory event queue; `Enqueue` appends and `Drain` flushes through `Transport`. */
 export type Buffer = {
 	readonly Enqueue: (Name: string, Properties: Properties) => void;
 
 	readonly Drain: () => void;
 };
 
+/** Creates a buffer bound to `Config` and `DistinctIdentifier`. */
 export default (Config: Configuration, DistinctIdentifier: string): Buffer => {
 	let Queue: QueuedEvent[] = [];
 

@@ -53,10 +53,9 @@ export const CocoonDevLog = (
 
 	const TagUpper = Tag.toUpperCase();
 
-	// Sixteen call sites pass the caught error as a third argument. The
-	// signature only had two, so every one of those lines read
-	// "Failed to connect to Mountain:" with no reason attached - a transport
-	// failure was indistinguishable from a routine diagnostic.
+	// Call sites pass the caught error as a third argument so a transport
+	// failure prints its reason instead of a bare message that is
+	// indistinguishable from a routine diagnostic.
 	const Rendered =
 		Detail === undefined
 			? ""

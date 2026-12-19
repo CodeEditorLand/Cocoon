@@ -27,10 +27,8 @@ import ReadConfiguration from "./PostHog/Configuration.js";
 
 const Configuration = ReadConfiguration();
 
-// `Configuration` has no `OTLPEnabled` field: the bridge was reading a name the
-// config reader never produced, so `OTLPAvailable` was always `undefined` and
-// OTLP export never ran. `Emit` is the real emission switch; `Pipe` is the real
-// OTLP endpoint (default http://127.0.0.1:4318).
+// `Emit` is the real emission switch; `Pipe` is the real OTLP endpoint
+// (default http://127.0.0.1:4318). `Configuration` has no OTLP-specific field.
 let OTLPAvailable = Configuration.Emit;
 
 const RandomHex = (Bytes: number): string => {
@@ -49,6 +47,7 @@ const RandomHex = (Bytes: number): string => {
 
 let TraceIdentifierCached: string | undefined;
 
+/** Returns the process-wide 32-hex-character trace ID, generating it on first call. */
 export const TraceIdentifier = (): string => {
 	if (!TraceIdentifierCached) TraceIdentifierCached = RandomHex(16);
 
@@ -61,8 +60,10 @@ const NowNano = (): bigint => {
 	return BigInt(Hr[0]) * 1_000_000_000n + BigInt(Hr[1]);
 };
 
+/** String key-value pairs attached to a captured span. */
 export type SpanAttributes = ReadonlyArray<readonly [string, string]>;
 
+/** POSTs one OTLP span to `<Pipe>/v1/traces` unless production or export was disabled. */
 export const CaptureSpan = (
 	Name: string,
 
@@ -179,10 +180,8 @@ export const CaptureSpan = (
 };
 
 /**
- * Convenience wrapper that times an async function and emits a span
- * named `Name` with the elapsed window. Same span ID is the parent of
- * any spans emitted by the body. Errors are swallowed - returns
- * `undefined` and stamps `error=true` on the span.
+ * Times `Body` and emits a span named `Name` on success, or `<Name>:error`
+ * with an `error` attribute when it throws. Rethrows the error unchanged.
  */
 export const WithSpan = async <Result>(
 	Name: string,

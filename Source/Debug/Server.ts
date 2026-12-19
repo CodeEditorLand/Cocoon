@@ -83,7 +83,7 @@ let ServerInstance: HTTP.Server | null = null;
 /**
  * Hook supplied by the Cocoon command-router so `/command` and `/commands`
  * can introspect the extension-host command registry without import cycles.
- * Set this from the bootstrap path *after* the command service is ready.
+ * Register it through `RegisterHooks` after the command service is ready.
  */
 export interface CommandHooks {
 	/** Returns an array of registered command IDs. */
@@ -376,8 +376,9 @@ async function HandleRequest(
 }
 
 /**
- * Best-effort JSON serialization. Falls back to String() for values that
- * cannot survive `JSON.stringify` (cycles, BigInt, functions, undefined).
+ * Best-effort JSON serialization. Returns `null` for `undefined`, `V` itself
+ * when `JSON.stringify` succeeds, and `String(V)` when it throws (cycles,
+ * BigInt).
  */
 function SafeSerialize(V: unknown): unknown {
 	if (V === undefined) return null;

@@ -18,6 +18,7 @@
  * - Does not treat `no` as false; it reads as true.
  */
 
+/** PostHog and OTLP settings read from the environment. */
 export type Configuration = {
 	readonly Key: string;
 
@@ -73,6 +74,7 @@ const ReadNumber = (Key: string, Fallback: number): number => {
 // which kills polyfills/shims (not telemetry).
 const TelemetryCaptureEnabled = ReadBoolean("Capture", true);
 
+/** Reads the PostHog and OTLP configuration from the current `process.env`. */
 export default (): Configuration => ({
 	BatchMaximum: ReadNumber("Batch", DefaultBatchMaximum),
 	BatchWindowMilliseconds: ReadNumber(

@@ -5,7 +5,8 @@
  *
  * ## Contract
  *
- * - `LandFixLog.{Debug,Info,Warn,Error,DebugOnce,InfoOnce}(Tag, Message, Context?) -> void`: writes one line; `Error` goes to stderr, the rest to stdout.
+ * - `LandFixLog.{Debug,Info,Warn,Error}(Tag, Message, Context?) -> void`: writes one line; `Error` goes to stderr, the rest to stdout.
+ * - `LandFixLog.{DebugOnce,InfoOnce}(Tag, Key, Message, Context?) -> void`: same output, at most once per `<Tag>:<Key>` per process.
  * - `IsEnabled()`, `IsDebugEnabled()`, `Mode() -> "off" | "short" | "long"`.
  * - `Mend` is read once at load: `off` silences all output; `short` (default) formats `HH:MM:SS.mmm`; `long` formats ISO-8601 and enables `Debug`; a comma-separated value acts as an exact tag allowlist while mode stays `short`.
  * - `MUST` write via `process.stdout.write`/`process.stderr.write` and `MUST NOT` throw on a failed write (mechanism: try/catch in `Emit`).
@@ -215,6 +216,7 @@ const InfoOnce = (
 	Emit(process.stdout, "info", Tag, Message, Context);
 };
 
+/** Synchronous `[LandFix:<Tag>]` logger bound to the `Mend` environment setting. */
 const LandFixLog = {
 	Debug,
 
