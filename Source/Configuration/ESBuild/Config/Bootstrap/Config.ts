@@ -1,6 +1,6 @@
+import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 import type { BuildOptions } from "esbuild";
 
-import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 import * as Environment from "../../Constant/Environment/Constant.js";
 
 /**
