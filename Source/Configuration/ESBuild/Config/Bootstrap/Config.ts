@@ -1,23 +1,37 @@
+/**
+ * # Cocoon/Source/Configuration/ESBuild/Config/Bootstrap/Config.ts: ESBuild options for the self-contained Bootstrap bundle.
+ *
+ * @module Bootstrap/Config
+ *
+ * ## Contract
+ *
+ * - `default` (`BootstrapConfig: BuildOptions`): bundles the single entry `Source/Bootstrap/Implementation/Cocoon/Main.ts` into `Target/Bootstrap/Implementation/Cocoon/Main.js` as ESM for `node`.
+ * - `MUST` inline every npm dependency: `external` lists only `node:*`, `vscode`, and `electron` (mechanism: `bundle: true` plus that `external` array).
+ * - `MUST` keep a real `require` in scope for bundled CJS packages: `banner.js` defines `require` from `createRequire(import.meta.url)` under the private alias `__cjsRequire`.
+ * - `define` spreads `ResolveDefines(process.env)` and sets `process.env.NODE_ENV` to the inherited value or `development`/`production` from `Environment.On`.
+ * - `Environment.On` controls `drop`, `keepNames`, `logLevel`, `minify`, and `sourcemap`; `legalComments` is always `"none"`, `treeShaking` always `true`.
+ *
+ * ## Limits
+ *
+ * - Does not clean `outdir` before building (`Environment.Clean` is not read here).
+ * - Assumes no native `.node` bindings: any native dependency would break the inlined bundle.
+ * - Relies on `ResolveDefines` from `@codeeditorland/wind/Configuration/Defines.js` and on `tsconfig.json` in the working directory.
+ *
+ * Because: the bundle is deployed inside the .app at `Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`, where no `node_modules` directory exists.
+ */
+
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 import type { BuildOptions } from "esbuild";
 
 import * as Environment from "../../Constant/Environment/Constant.js";
 
-/**
- * ESBuild config for the self-contained Bootstrap bundle.
- *
- * Unlike the Target build (which uses `packages: "external"` and relies on
- * node_modules being present at runtime), this config inlines every npm
- * dependency into a single file. The result is deployed inside the .app
- * bundle at Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/
- * Main.js, where no node_modules directory exists.
- *
- * All Cocoon runtime deps (effect, @effect/platform-node, @grpc/grpc-js, ...)
- * are pure JavaScript - no native .node bindings - so full inlining is safe.
- * Only Node.js built-ins (node:*) and the vscode/electron stubs that are
- * never reached at runtime are kept external.
- */
+/** `BuildOptions` for the self-contained Bootstrap bundle. */
 const BootstrapConfig: BuildOptions = {
+	// CJS packages bundled into ESM use esbuild's __require2 shim which throws
+	// "Dynamic require of X is not supported" unless a real `require` is in
+	// scope. Banner injects createRequire so all CJS require() calls resolve.
+	// Use a private alias to avoid clashing with bundled CJS modules that
+	// also `import { createRequire } from "module"` at the top level.
 	banner: {
 		js: "import { createRequire as __cjsRequire } from 'module';\nconst require = __cjsRequire(import.meta.url);\n",
 	},
@@ -39,6 +53,7 @@ const BootstrapConfig: BuildOptions = {
 
 	entryPoints: ["Source/Bootstrap/Implementation/Cocoon/Main.ts"],
 
+	// Only Node.js built-ins and host stubs - everything else is inlined.
 	external: ["node:*", "vscode", "electron"],
 
 	format: "esm",
@@ -55,26 +70,20 @@ const BootstrapConfig: BuildOptions = {
 
 	minify: !Environment.On,
 
-	outbase: "Source/Bootstrap/Implementation/Cocoon",
-
-	outdir: "Target/Bootstrap/Implementation/Cocoon",
-
 	// outdir + outbase instead of outfile to avoid the outfile/outdir conflict
 	// when deepmerged into @playform/build's default config (which has outdir).
 	// With outbase = "Source/Bootstrap/Implementation/Cocoon", the single entry
 	// point Main.ts maps to outdir/Main.js.
+	outbase: "Source/Bootstrap/Implementation/Cocoon",
+
+	outdir: "Target/Bootstrap/Implementation/Cocoon",
+
 	platform: "node",
 
 	sourcemap: Environment.On,
 
-	// Only Node.js built-ins and host stubs - everything else is inlined.
 	target: "esnext",
 
-	// CJS packages bundled into ESM use esbuild's __require2 shim which throws
-	// "Dynamic require of X is not supported" unless a real `require` is in
-	// scope. Banner injects createRequire so all CJS require() calls resolve.
-	// Use a private alias to avoid clashing with bundled CJS modules that
-	// also `import { createRequire } from "module"` at the top level.
 	treeShaking: true,
 
 	// The shared vocabulary comes from `Common/.../Build/Define.rs`; the
