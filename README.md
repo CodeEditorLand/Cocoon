@@ -39,19 +39,19 @@
 	</tr>
 </table>
 
-The `Effect-TS` native `Node.js` Extension Host for Land 🏞️
+The `Node.js` Extension-Host Sidecar Shim for Land 🏞️
 
-> **VS Code's extension host is a single `Node.js` event loop. One hung
-> `Promise` blocks every other extension. There is no way to cancel an in-flight
-> operation, no back-pressure, no preemption.**
+> **Mountain needs to run `VS Code`'s real extension host, but the host expects
+> `VS Code`'s own IPC bootstrap, initialization data and main-thread RPC
+> handlers. Without a shim it cannot start on its own.**
 
-_"Every extension runs in its own supervised fiber. One crash doesn't take down
-the rest."_
+_"Host the real extension host as a child process, speak its `RPCProtocol`
+handshake, and let the workbench do the rest."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Cocoon/tree/Current/LICENSE)
-[![NPM Version](https://img.shields.io/npm/v/@codeeditorland/cocoon.svg)](https://www.npmjs.com/package/@codeeditorland/cocoon)
-[![Node.js Version](https://img.shields.io/badge/Node.js-v18+-blue.svg)](https://nodejs.org/)
-[![Effect Version](https://img.shields.io/badge/Effect-v3-blueviolet.svg)](https://www.npmjs.com/package/effect)
+[![Node.js Version](https://img.shields.io/badge/Node.js-24.22.3+-blue.svg)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-ESM-blue.svg)](https://www.typescriptlang.org/)
+[![ESBuild](https://img.shields.io/badge/ESBuild-0.28.2-yellow.svg)](https://esbuild.github.io/)
 
 **[@codeeditorland/cocoon](https://www.npmjs.com/package/@codeeditorland/cocoon)** 📦
 
@@ -59,184 +59,181 @@ the rest."_
 
 ## Overview 📋
 
-**Cocoon** is the `Node.js`/`Effect-TS` extension host for the **Land** 🏞️ Code
-Editor. It hosts existing VS Code extensions in a supervised `Effect-TS` fiber
-environment, faithfully replicating the VS Code Extension Host API. It
-complements `Grove` 🌳 (`Rust`/`WASM`) by providing the `Node.js` hosting
-environment, allowing Land 🏞️ to leverage the vast VS Code extension ecosystem
-while adding fiber-level supervision, structured concurrency, and resource
-safety.
+**Cocoon** is the `Node.js` extension-host sidecar shim for the **Land** 🏞️ Code
+Editor. It does not reimplement the `VS Code` extension API; it hosts the
+vanilla extension host compiled by **Rest** 🌊
+(`out/vs/workbench/api/node/extensionHostProcess.js`) as a managed `Node.js`
+child process and speaks the vanilla `RPCProtocol` / `MainContext` protocol with
+it. In child mode (`LAND_EXTHOST_CHILD=1`) the same entry sets
+`_VSCODE_FILE_ROOT` and imports the compiled extension host.
 
-VS Code's extension host is a single `Node.js` event loop - one hung `Promise`
-blocks every other extension. Cocoon solves this by giving each extension its
-own `Effect-TS` fiber with cancellation, back-pressure, and preemption. A crash
-in one extension doesn't bring down the rest.
+Parent mode resolves the Rest output (`LAND_VSCODE_OUT`,
+`@codeeditorland/rest/Target/Microsoft/VSCode/out`, or sibling `Rest/` /
+`Static/Application` paths), builds initialization data from `product.json` and
+installed extension manifests, opens a loopback Unix socket (or `Windows` named
+pipe), spawns itself in child mode with `VSCODE_EXTHOST_IPC_HOOK` and
+`VSCODE_PARENT_PID`, and drives the handshake: `Ready` → `InitData` →
+`Initialized` → `RPCProtocol`, then `$initializeWorkspace`,
+`$initializeConfiguration`, `$startExtensionHost` and `$activateByEvent`.
 
 **Cocoon is engineered to:**
 
-1. **Host VS Code Extensions** - Run existing VS Code extensions unmodified
-   through a comprehensive API shim layer that mirrors `vscode.d.ts`.
-2. **Provide Fiber-Level Isolation** - Each extension runs in its own supervised
-   `Effect-TS` fiber with independent lifecycle, cancellation tokens, and error
-   boundaries.
-3. **Enforce Process Hardening** - Patch `process.exit`, block native modules,
-   intercept uncaught exceptions, and terminate if the parent `Mountain` ⛰️
-   process exits.
-4. **Bridge via gRPC & WebSocket** - Communicate with `Mountain` ⛰️ through
-   `gRPC` (`Vine` 🌿 protocol on port `:50052`) and with `Sky` 🌌 through a
-   `WebSocket` JSON-RPC transport with cryptographic authentication.
+1. **Host the Real Extension Host** - Launch Rest's compiled
+   `extensionHostProcess.js` as a supervised child process instead of
+   reimplementing the API surface.
+2. **Speak the Vanilla Protocol** - Load `PersistentProtocol`, `NodeSocket`,
+   `RPCProtocol`, `MainContext` and `ExtHostContext` from the Rest output and
+   complete the stock handshake.
+3. **Synthesize Initialization Data** - Scan `product.json` and extension
+   directories (`LAND_EXTENSION_DIRS`) to build the `InitData` the host expects.
+4. **Expose Runtime Introspection** - Optional loopback `DebugServer` (`:9934`)
+   and tagged/dev logging for diagnosing the sidecar.
+5. **Keep Telemetry and Builds Lean** - `PostHog` and `OTLP` telemetry disabled
+   in production, with an `esbuild` pipeline and a self-contained bootstrap
+   bundle.
 
 ---
 
-## Key Features 🔐
+## Key Features 🦋
 
-**`Effect-TS` Fiber Supervision** - Every extension activation runs in its own
-`Effect` fiber with structured concurrency. Cancellation propagates cleanly
-through the fiber tree, hung operations are preemptible, and fiber crashes are
-trapped at the supervision boundary rather than taking down the host process.
+**Parent / Child Sidecar** - `Source/Bootstrap/Implementation/Cocoon/Main.ts`
+runs in two modes. The parent resolves the Rest output, builds `InitData`, opens
+a private socket and spawns itself with `LAND_EXTHOST_CHILD=1`. The child sets
+`_VSCODE_FILE_ROOT` and imports `vs/workbench/api/node/extensionHostProcess.js`.
 
-**Full `vscode` API Shimming** - The `APIFactory` service constructs a complete
-`vscode` API object with namespaces for `window`, `workspace`, `commands`,
-`languages`, `debug`, `scm`, `tasks`, `env`, `extensions`, `authentication`,
-`tests`, and `comments`. Extension code runs against this shim without
-modification.
+**Vanilla Protocol Bridge** - The parent loads `PersistentProtocol`,
+`NodeSocket`, `VSBuffer`, `RPCProtocol`, `MainContext` and `ExtHostContext` from
+the Rest output. `RegisterMainHandlers` registers a proxy for every
+`MainContext` identifier (answering `$getInitialState`, `$getTools`,
+`$getCommands`, `$getExtension`, `$asBrowserUri` and `$logExtensionHostMessage`,
+with safe defaults for the rest). `Drive` calls `$initializeWorkspace`,
+`$initializeConfiguration`, `$startExtensionHost` and `$activateByEvent` using
+`LAND_ACTIVATE_EVENT` (default `*`).
 
-**Process Security Hardening** - The `PatchProcess` module runs before any
-extension activates, intercepting `process.exit`, `process.crash`, native module
-loads, uncaught exceptions, and unhandled rejections. A configurable
-`SecurityPolicy` controls exit permissions, memory limits, network access, file
-system access, and child process spawning.
+**Initialization Data Synthesis** - `BuildInitData` honors
+`LAND_INIT_DATA_FILE`; otherwise it reads `product.json`, scans extension roots
+from `LAND_EXTENSION_DIRS` (or the Rest `extensions/` directory), creates
+storage and log directories (`LAND_STORAGE_HOME`, `LAND_LOGS_DIR`), seeds
+telemetry identifiers and falls back to `ProductVersion` or `1.118.0`.
 
-**Code Generation Pipeline** - The `Codegen` module scans the VS Code
-extension-host source tree (`Wind` 🍃) to discover the actual API methods and
-types being used. It then generates matching TypeScript schema files that
-`Cocoon` uses to talk to `Mountain` ⛰️ - no hand-written stubs, everything is
-derived from the real upstream sources.
+**Process Lifecycle** - Child `stdout` / `stderr` are forwarded with `[exthost]`
+/ `[exthost:err]` prefixes. `SIGINT`, `SIGTERM` and child exit run `Cleanup`,
+which destroys sockets, sends `SIGTERM` to the child, closes the listener and
+removes the socket file. `LAND_SHIM_EXIT_AFTER_MS` adds a timed smoke-test exit.
 
-**Multi-Transport Communications** - `gRPC` (`Vine` 🌿 protocol to
-`Mountain` ⛰️), `WebSocket` JSON-RPC (to `Sky` 🌌 with hex-secret auth via URL
-param, `Sec-WebSocket-Protocol`, or `X-Land-Secret` header), and `IPC` (buffered
-multi-channel RPC for local communication).
+**Loopback Debug Server** - `Source/Debug/Server.ts` starts only when
+`DebugServer=cocoon` or `both` (default port `9934`, `DebugServerPortCocoon`).
+It exposes `/health`, `/layers`, `/execute`, `/extensions`, `/commands`,
+`/command` and `/processes` over `127.0.0.1` only. `RegisterHooks` late-binds
+extension and command introspection.
 
-**Bidirectional Streaming** - The `gRPC` server implements the `Vine` 🌿
-protocol with bidirectional streaming, allowing `Mountain` ⛰️ to push
-notifications and events into Cocoon asynchronously without polling.
+**`PostHog` and `OTLP` Telemetry** - The `PostHog` bridge buffers events
+(default 3 s / 50 events) and POSTs directly to `/batch/` with `node:https`; the
+`OTLP` bridge POSTs `resourceSpans` to `Pipe` (default `http://127.0.0.1:4318`)
+and shares its trace identifier with `PostHog` as `$trace_id`. Both return early
+when `NODE_ENV=production`, and `Capture`, `Report` and `Emit` gate each pipe.
 
-**Telemetry & Observability** - `PostHog` event buffering and batching with
-identity management, plus `OTLP` fire-and-forget span export for distributed
-tracing. Tree-shaken from production builds via `esbuild` `define` substitution.
+**Structured Logging** - `CocoonDevLog` filters `[DEV:<TAG>]` lines through the
+`Trace` environment variable (`all`, `short`, or a comma-separated tag list).
+`LandFixLog` writes `[LandFix:<Tag>]` lines controlled by `Mend` (`off`,
+`short`, `long`, or a tag allowlist) and survives esbuild's `drop: ["console"]`.
 
-**Dual-Layer Debug Server** - An HTTP inspection surface (`:9934`) matching
-`Mountain` ⛰️'s `DebugServer` wire protocol, supporting `/health`, `/layers`,
-`/execute` (eval in extension host scope), and `/extensions` endpoints for
-runtime introspection.
+**ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
+Bootstrap, Compile and Target configs plus environment constants. They import
+the shared `ResolveDefines` from `@codeeditorland/wind`. `prepublishOnly.sh`
+builds config files, then either runs the optional `Compiler=Rest` per-file pass
+or the esbuild pass, and finally produces the self-contained
+`Target/Bootstrap/Implementation/Cocoon/Main.js` bundle.
 
 ---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                 | Description                                                                                                                                    | Key Components                                                                                                 |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Fiber Isolation**       | Each extension is a separate `Effect` fiber with its own supervision tree, cancellation scope, and error channel. Failures don't cascade.      | `Service/Effect/Extension.ts`, `Service/Effect/Bootstrap.ts`, `Service/Effect/Module/Interceptor.ts`           |
-| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` and `Grove` 🌳.                        | `Services/API/Factory/`, `Services/Handler/VSCodeAPI/*`, `Services/Extension/Host/`                            |
-| **Defense in Depth**      | Process-level hardening (`PatchProcess`) + `Effect-TS` error boundaries + configurable `SecurityPolicy` + platform-native sandboxing (future). | `PatchProcess/Patcher.ts`, `PatchProcess/Security.ts`, `PatchProcess/Validator.ts`                             |
-| **Transport Flexibility** | Multiple communication channels (`gRPC`, `WebSocket`, `IPC`) for different deployment topologies, each behind a typed interface.               | `Services/gRPC/Server/`, `Services/Mountain/gRPC/Client.ts`, `Bootstrap/WebSocket/Server.ts`, `IPC/Channel.ts` |
+| Principle                   | Description                                                                                                                                             | Key Components                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Host, Don't Reimplement** | The vanilla `VS Code` extension host is the runtime. Cocoon owns process supervision, initialization data and protocol plumbing, not a second API shim. | `Bootstrap/Implementation/Cocoon/Main.ts`                            |
+| **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the Rest output so the child sees the same wire protocol as `VS Code`.               | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive` |
+| **Data In, Not Code**       | Initialization data is synthesized JSON from `product.json` and manifests with environment overrides; no extension API is hand-written.                 | `BuildInitData`, `ScanExtensions`, `LAND_*`                          |
+| **Loopback Only**           | Child IPC uses a private temp socket or named pipe; the optional `DebugServer` binds `127.0.0.1` only.                                                  | `RunParent`, `Debug/Server.ts`                                       |
+| **Production Silence**      | Telemetry and debug surfaces are gated by `NODE_ENV`, `Capture`, `Report`, `Emit` and `DebugServer`; esbuild removes dead code.                         | `Telemetry/*`, `Debug/Server.ts`, `Configuration/ESBuild/*`          |
 
 ---
 
 ## System Architecture 🏗️
 
-`Cocoon` operates as a standalone `Node.js` process orchestrated by and
-communicating with `Mountain` ⛰️.
-
 ```mermaid
 graph LR
-    classDef mountain fill:#f0d0ff,stroke:#9b59b6,stroke-width:2px,color:#2c0050;
+    classDef rest     fill:#e0f0ff,stroke:#2471a3,stroke-width:2px,color:#001030;
     classDef cocoon   fill:#d0d8ff,stroke:#4a6fa5,stroke-width:2px,color:#001050;
-    classDef effectts fill:#d4f5d4,stroke:#27ae60,stroke-width:1px,color:#0a3a0a;
-    classDef vscode   fill:#ebebeb,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#333;
-    classDef ipc      fill:#fff3c0,stroke:#f39c12,stroke-width:1px,stroke-dasharray:5 5,color:#5a3e00;
+    classDef child    fill:#d4f5d4,stroke:#27ae60,stroke-width:2px,color:#0a3a0a;
+    classDef side     fill:#fff3c0,stroke:#f39c12,stroke-width:1px,color:#5a3e00;
+    classDef ext      fill:#ebebeb,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#333;
 
-    subgraph COCOON["Cocoon 🦋 - Node.js Extension Host Sidecar"]
-        direction TB
-        subgraph BOOT["Bootstrap/ - Startup"]
-            PatchProcess["PatchProcess/ - Process Hardening 🔒"]:::cocoon
-            MainEntry["Bootstrap/Implementation/Cocoon/Main.ts 🚀"]:::effectts
-            AppLayer["Service/Mapping.ts - AppLayer 🧩"]:::effectts
-        end
-        subgraph EFFECTS["Service/Effect/ - Lifecycle Orchestration"]
-            BootstrapEff["Service/Effect/Bootstrap.ts ⚡"]:::effectts
-            ExtEff["Service/Effect/Extension.ts"]:::effectts
-            ModInterceptor["Service/Effect/Module/Interceptor.ts\n(require/import patch)"]:::effectts
-        end
-        subgraph SERVICES["Services/ - vscode API Shims"]
-            APIFactory["Services/API/Factory - vscode object 🏭"]:::cocoon
-            ExtHostSvc["Services/Extension/Host"]:::cocoon
-            WindowSvc["Services/Window · Workspace · Command · Terminal"]:::cocoon
-            WebviewSvc["WebviewPanel/ - Panel lifecycle 🌐"]:::cocoon
-        end
-        subgraph TRANSPORT["IPC/ + gRPC Transport"]
-            IPCChannel["IPC/Channel.ts - multi-channel RPC 📡"]:::ipc
-            GRPCClient["Services/Mountain/gRPC/Client.ts 🌿"]:::ipc
-            GRPCServer["Services/gRPC/Server/ - Vine impl 🔌"]:::ipc
-        end
-        subgraph SUPPORT["Support Modules"]
-            TypeConverter["TypeConverter/ - DTO serialization 🔄"]:::cocoon
-            Platform["Platform/ - OS/env abstraction 💻"]:::cocoon
-            Telemetry["Telemetry/ - PostHog + OTLP 📊"]:::cocoon
-        end
-
-        PatchProcess --> MainEntry
-        MainEntry --> AppLayer
-        AppLayer --> BootstrapEff
-        BootstrapEff --> ExtEff
-        BootstrapEff --> ModInterceptor
-        AppLayer --> SERVICES
-        SERVICES --> TypeConverter
-        APIFactory --> ExtHostSvc
-        ExtHostSvc --> GRPCClient
-        GRPCClient --> IPCChannel
-        GRPCServer --> IPCChannel
-        AppLayer -.-> Platform
-        AppLayer -.-> Telemetry
+    subgraph REST["Rest 🌊 - Compiled VS Code Tree"]
+        Out["Target/Microsoft/VSCode/out<br/>vs/workbench/api/node/extensionHostProcess.js"]:::rest
+        Proto["vs/base/parts/ipc + rpcProtocol + extHost.protocol"]:::rest
     end
 
-    subgraph MOUNTAIN["Mountain ⛰️ - Rust/Tauri Backend"]
-        VineGRPC["Vine gRPC Server 🌿"]:::mountain
+    subgraph PARENT["Cocoon 🦋 - Parent Shim"]
+        Resolve["ResolveOut - LAND_VSCODE_OUT / @codeeditorland/rest"]:::cocoon
+        Init["BuildInitData - product.json + manifests"]:::cocoon
+        Socket["net.Server - Unix socket / named pipe"]:::cocoon
+        Debug["Debug/Server.ts - 127.0.0.1:9934 (opt-in)"]:::side
+        Telemetry["Telemetry - PostHog + OTLP (dev only)"]:::side
     end
 
-    subgraph EXT["VS Code Extensions 📦"]
-        ExtCode["Extension Code 📜"]:::vscode
+    subgraph CHILD["Cocoon Child - LAND_EXTHOST_CHILD=1"]
+        EH["Vanilla extension host<br/>extensionHostProcess.js"]:::child
+        RPC["RPCProtocol - MainContext handlers<br/>ExtHostWorkspace / Configuration / ExtensionService"]:::child
     end
 
-    APIFactory -- injects vscode API --> ExtCode
-    ExtCode -- API calls --> SERVICES
-    GRPCClient <-- gRPC :50052 --> VineGRPC
-    GRPCServer <-- notifications --> VineGRPC
+    subgraph WIND["Wind 🍃 - Build Defines"]
+        Defines["ResolveDefines + ESBuild config"]:::ext
+    end
+
+    Out --> Resolve
+    Proto --> RPC
+    Resolve --> Init
+    Init --> Socket
+    Socket -- spawn + VSCODE_EXTHOST_IPC_HOOK --> EH
+    EH <-- PersistentProtocol --> Socket
+    Socket --> RPC
+    RPC -- activateByEvent --> EH
+    Debug -. introspection .-> EH
+    Telemetry -. dev spans/events .-> Debug
+    Defines -. build time .-> Resolve
 ```
+
+**Connection paths:**
+
+| Path                        | Protocol / Mechanism                                      | Use Case                                                                               |
+| --------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Rest 🌊 → Cocoon 🦋         | `Target/Microsoft/VSCode/out` (`vs/**`, `product.json`)   | Vanilla extension host modules and protocol code                                       |
+| Cocoon parent → child       | `LAND_EXTHOST_CHILD=1` + private Unix socket / named pipe | Supervised extension host process                                                      |
+| Child ↔ parent              | `PersistentProtocol` + `RPCProtocol`                      | `Ready` / `Initialized` handshake and extension activation                             |
+| Cocoon → DebugServer client | HTTP on `127.0.0.1:9934` (`DebugServer=cocoon` or `both`) | `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes` |
+| Cocoon → PostHog            | HTTPS `POST /batch/` via `node:https`                     | Development-only event capture                                                         |
+| Cocoon → OTLP collector     | HTTP `POST /v1/traces` to `Pipe`                          | Development-only span export                                                           |
+| Wind 🍃 → Cocoon build      | `ResolveDefines` import at build time                     | Shared bundler define vocabulary                                                       |
 
 ---
 
 ## Key Components 🧩
 
-| Component        | Path                                             | Description                                                                                                                                                              |
-| ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Main Entry       | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Primary entry point composing all `Effect-TS` layers, establishing `gRPC` connection, handshake with `Mountain` ⛰️                                                       |
-| Bootstrap        | `Source/Service/Effect/Bootstrap.ts`             | Lean async bootstrap orchestrating initialization stages: environment detection, configuration, `gRPC` connection, module interceptor, extension registry, health checks |
-| Service Mapping  | `Source/Service/Mapping.ts`                      | Dependency injection container wiring all services into the main `AppLayer`                                                                                              |
-| APIFactory       | `Source/Services/API/Factory/Service.ts`         | Constructs the `vscode` API object that extensions receive                                                                                                               |
-| Extension Host   | `Source/Services/Extension/Host/Service.ts`      | Manages extension activation and lifecycle with module interception and API injection                                                                                    |
-| IPC Channel      | `Source/IPC/Channel.ts`                          | Multi-channel RPC system management with advanced message routing                                                                                                        |
-| gRPC Client      | `Source/Services/Mountain/gRPC/Client.ts`        | `Effect-TS` wrapper for `Mountain` ⛰️ `gRPC` operations                                                                                                                  |
-| gRPC Server      | `Source/Services/gRPC/Server/Service.ts`         | Cocoon's `gRPC` server implementing the `Vine` 🌿 protocol with bidirectional streaming                                                                                  |
-| WebSocket Server | `Source/Bootstrap/WebSocket/Server.ts`           | JSON-RPC `WebSocket` server for `Sky` 🌌↔Cocoon direct transport with cryptographic authentication                                                                       |
-| PatchProcess     | `Source/PatchProcess/`                           | Process hardening: patches `process.exit`, handles exceptions, enforces security policy                                                                                  |
-| TypeConverter    | `Source/TypeConverter/`                          | Pure functions to serialize `TypeScript` types into plain DTOs for `gRPC` transport                                                                                      |
-| Codegen          | `Source/Codegen/`                                | Code generation pipeline walking VS Code extension-host source to emit `IExtHost*Upstream` schemas                                                                       |
-| Platform         | `Source/Platform/`                               | Platform abstraction layer providing OS, environment, and process info as `Effect-TS` service                                                                            |
-| WebviewPanel     | `Source/WebviewPanel/`                           | Webview panel factory, implementation, and serializer managing lifecycle and state                                                                                       |
-| Telemetry        | `Source/Telemetry/`                              | `PostHog` and `OTLP` telemetry bridges with event buffering and identity management                                                                                      |
-| Debug Server     | `Source/Debug/Server.ts`                         | HTTP inspection surface (`:9934`) for `/health`, `/layers`, `/execute`, `/extensions` runtime introspection                                                              |
+| Component         | Path                                             | Description                                                                                                                                              |
+| ----------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main Entry        | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Parent / child sidecar shim: resolves the Rest output, builds `InitData`, spawns the host, speaks `RPCProtocol` and drives activation.                   |
+| Debug Server      | `Source/Debug/Server.ts`                         | Opt-in loopback HTTP inspection surface on `127.0.0.1:9934` with `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes`. |
+| Dev Log           | `Source/Services/Dev/Log.ts`                     | `Trace`-filtered `[DEV:<TAG>]` logger mirrored from Mountain's `dev_log!`.                                                                               |
+| LandFix Log       | `Source/Utility/Land/Fix/Log.ts`                 | `Mend`-controlled structured `[LandFix:<Tag>]` logger that survives console dropping.                                                                    |
+| PostHog Bridge    | `Source/Telemetry/Post/Hog/Bridge.ts`            | Composes the `PostHog` atoms and exposes `CaptureEvent`, `CaptureError`, `CaptureHandler`, `CaptureStub`, `CaptureEntryLoad`, `Initialize`.              |
+| PostHog Atoms     | `Source/Telemetry/PostHog/`                      | `Buffer`, `Configuration`, `Event`, `Identifier` and `Transport` for direct `/batch/` delivery.                                                          |
+| OTLP Bridge       | `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget `resourceSpans` export with `CaptureSpan`, `WithSpan` and `TraceIdentifier`.                                                             |
+| ESBuild Base      | `Source/ESBuild.ts`, `Source/ESBuild.js`         | Base build options for compiling configuration files into `Configuration/`.                                                                              |
+| ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
+| Run Script        | `Source/Run.sh`                                  | Development watch build of configuration and source TypeScript files.                                                                                    |
+| Prepublish Script | `Source/prepublishOnly.sh`                       | Fatal build: config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                                |
+| Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
 ---
 
@@ -244,91 +241,71 @@ graph LR
 
 ```text
 Element/Cocoon/
+├── Configuration/                  # Compiled ESBuild config output (JS + maps)
+│   └── ESBuild/
+│       ├── Bootstrap.js
+│       ├── Target.js
+│       ├── Config/{Base,Bootstrap,Compile,Target}/Config.js
+│       └── Constant/Environment/Constant.js
+├── Documentation/                  # Internal GitHub docs (Architecture, DeepDive, plans)
+├── Model/
+│   └── Changes.md                  # Generated change projection (do not edit)
 ├── Source/
-│   ├── Bootstrap/                 # Startup and initialization
-│   │   ├── Implementation/Cocoon/ # Main entry point (Main.ts)
-│   │   └── WebSocket/             # WebSocket server for Sky transport
-│   ├── Codegen/                   # VS Code extension-host codegen pipeline
-│   │   ├── Emit/Emit/Ext/Host/    # Schema emission
-│   │   ├── Extract/               # Decorator extraction and file filtering
-│   │   ├── Run/Ext/Host/          # Codegen runner
-│   │   └── Type/Ext/Host/         # Decorator record types
-│   ├── Configuration/             # ESBuild and Mountain configuration
-│   │   ├── ESBuild/               # ESBuild configs (Bootstrap, Cocoon, Target)
-│   │   └── Mountain/              # Mountain integration config
-│   ├── Debug/                     # Dual-layer HTTP inspection server
-│   ├── Integration/               # Mountain client integration
-│   ├── Interfaces/                # Service interfaces (I* pattern)
-│   │   └── I/                     # Configuration, Error, Extension, FileSystem,
-│   │       IAPI/Factory/          #   ModuleInterceptor, MountainClient,
-│   │       IGRPC/Server/          #   Performance, Security, Terminal
-│   ├── IPC/                       # Multi-channel RPC system
-│   │   └── Message/               # Message serialization, deserialization,
-│   │                              #   batching, validation, types, VSBuffer
-│   ├── PatchProcess/              # Process hardening and security enforcement
-│   ├── Platform/                  # OS, environment, logging abstraction
-│   ├── Service/                   # Service wiring (AppLayer mapping)
-│   │   └── Effect/                # Effect-TS lifecycle orchestration
-│   │       └── Module/            # Module interceptor (require/import patches)
-│   ├── Services/                  # VS Code API shim services
-│   │   ├── API/Factory/           # vscode API object construction
-│   │   ├── Extension/Host/        # Extension activation and lifecycle
-│   │   ├── Extensions/            # Extension scanner
-│   │   ├── gRPC/Server/           # Vine gRPC protocol implementation
-│   │   ├── Handler/               # API request routing and dispatch
-│   │   │   └── VSCodeAPI/         # Individual vscode namespace handlers:
-│   │   │       Authentication/, Commands/, Comments/, Debug/, Env/,
-│   │   │       Extensions/, Languages/, SCM/, Tasks/, Tests/,
-│   │   │       Window/, Workspace/
-│   │   ├── Mountain/gRPC/         # gRPC client for Mountain communication
-│   │   └── Window/                # Window service (dialogs, output, status bar,
-│   │                              #   webview panels, terminals, text documents)
-│   ├── Telemetry/                 # PostHog + OTLP telemetry bridges
-│   ├── TypeConverter/             # DTO serialization for gRPC transport
-│   ├── Utility/                   # Shared utilities (events, globs, logging)
-│   └── WebviewPanel/              # Webview panel lifecycle management
-└── Scripts/                       # Build and codegen scripts
-    └── compile-grpc-protocol.js   # gRPC protocol compilation
+│   ├── Bootstrap/
+│   │   └── Implementation/Cocoon/Main.ts   # Parent / child sidecar shim
+│   ├── Configuration/ESBuild/
+│   │   ├── Bootstrap.ts
+│   │   ├── Target.ts
+│   │   ├── Config/Base/Config.ts
+│   │   ├── Config/Bootstrap/Config.ts
+│   │   ├── Config/Compile/Config.ts
+│   │   ├── Config/Target/Config.ts
+│   │   └── Constant/Environment/Constant.ts
+│   ├── Debug/Server.ts             # Loopback DebugServer
+│   ├── ESBuild.ts                  # Base build options
+│   ├── ESBuild.js                  # Compiled base options
+│   ├── Services/Dev/Log.ts         # Tag-filtered dev logger
+│   ├── Telemetry/
+│   │   ├── OTLPBridge.ts
+│   │   ├── Post/Hog/Bridge.ts
+│   │   └── PostHog/{Buffer,Configuration,Event,Identifier,Transport}.ts
+│   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
+│   ├── Run.sh                      # Development watch build
+│   └── prepublishOnly.sh           # Release build
+├── Test/                           # Reserved test directory (currently empty)
+├── Template.rs                     # Element index card
+├── package.json
+├── tsconfig.json
+├── CHANGELOG.md
+└── README.md
 ```
 
 ---
 
 ## In the Land Project 🔌
 
-`Cocoon` operates as a standalone `Node.js` process orchestrated by
-`Mountain` ⛰️. It provides the `Node.js` extension runtime environment that
-allows existing VS Code extensions to run unmodified within Land 🏞️. It
-complements `Grove` 🌳 (`Rust`/`WASM`) as the second extension host, together
-providing the two execution environments for Land's extension system:
+`Cocoon` is the `Node.js` extension-host sidecar of the **Land** 🏞️ Code Editor.
+**Rest** 🌊 compiles the `VS Code` tree; Cocoon hosts its vanilla extension host
+process and supplies the initialization data and main-thread protocol plumbing
+the process expects. It complements **Grove** 🌳 (`Rust`/`WASM`) as the second
+extension host, together providing the two execution environments for Land's
+extension system:
 
-| Host          | Language                   | Runtime                   | Isolation                                   |
-| ------------- | -------------------------- | ------------------------- | ------------------------------------------- |
-| **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` via `Effect-TS` | Fiber-level supervision + process hardening |
-| **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`                | Hardware-enforced capabilities              |
+| Host          | Language                   | Runtime         | Isolation                                |
+| ------------- | -------------------------- | --------------- | ---------------------------------------- |
+| **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` child | Child-process supervision + loopback IPC |
+| **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`      | Capability-based sandbox                 |
 
-- **Depends on:** `Mountain` ⛰️ (gRPC host), `@codeeditorland/rest` (VS Code
-  platform code), `Wind` 🍃 (extraction pipeline for codegen)
-- **Consumed by:** VS Code extensions running in Land 🏞️
-- **Protocol:** `gRPC` (`Vine` 🌿 protocol on port `:50052`), `WebSocket`
-  (`JSON-RPC` with cryptographic auth to `Sky` 🌌)
+### Integration 🔗
 
-### Interaction Flow: `vscode.window.showInformationMessage` 📊
-
-1. `Mountain` ⛰️ launches Cocoon with initialization data.
-2. Cocoon's `Main.ts` bootstraps: `PatchProcess` hardens the environment,
-   `Effect/Bootstrap.ts` orchestrates initialization (environment detection,
-   configuration, `gRPC` connection, module interceptor, extension registry,
-   health checks), and `Service/Mapping.ts` builds the main `AppLayer`.
-3. `ExtHostExtensionService` activates an extension, which receives a `vscode`
-   API object from `APIFactory`.
-4. The extension calls `vscode.window.showInformationMessage("Hello")`.
-5. The call is routed to the `Window` service, which creates an `Effect` sending
-   a `showMessage` `gRPC` request to `Mountain` ⛰️.
-6. `Mountain` ⛰️'s `Vine` 🌿 layer receives the request and dispatches it to the
-   native UI handler.
-7. `Mountain` ⛰️ displays the native OS notification and awaits interaction.
-8. The result flows back via `gRPC` response, completing the `Effect` and
-   resolving the extension's `Promise`.
+| Consumer        | How Cocoon is Used                                                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rest** 🌊     | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.     |
+| **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by the ESBuild configs.                                                                  |
+| **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension-host sidecar; Cocoon supervises the child host and exposes `DebugServer` / telemetry when enabled. |
+| **Common** 🧩   | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                  |
+| **Grove** 🌳    | Complementary `Rust`/`WASM` extension host sharing the `VS Code` API surface.                                                                               |
+| **Sky** 🌌      | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                      |
 
 ---
 
@@ -336,31 +313,75 @@ providing the two execution environments for Land's extension system:
 
 ### Prerequisites 📦
 
-- **Node.js** v18 or later
+- **Node.js** 24.22.3 or later (required by `@codeeditorland/rest`; the package
+  itself declares no `engines` field)
 - **pnpm** (monorepo package manager)
+- A compiled `VS Code` tree from Rest, or `LAND_VSCODE_OUT` pointing at a
+  directory that contains `vs/workbench/api/node/extensionHostProcess.js`
 
-### Build / Install 📦
+### Build 📦
 
-`Cocoon` is developed as a core component of the **Land** project. It is built
-as part of the monorepo and requires the `Bundle=true` build variable, which
-triggers the `Rest` ⛱️ element to prepare the necessary VS Code platform code.
+```bash
+cd Element/Cocoon
+pnpm install
+pnpm run type-check
+pnpm run prepublishOnly
+```
+
+`pnpm run Run` starts the development watch build (`sh Source/Run.sh`).
+`pnpm run prepublishOnly` runs the fatal build script: configuration files are
+compiled with `Source/ESBuild.ts`, then either the esbuild pass or the optional
+`Compiler=Rest` per-file pass compiles `Source/**/*.ts`, and finally the
+self-contained bootstrap bundle is written to
+`Target/Bootstrap/Implementation/Cocoon/Main.js`. When `Compiler=Rest` is set,
+`RestBinary` defaults to `../../Target/debug/Rest`.
+
+### Test 🧪
+
+```bash
+# Type-check the TypeScript sources
+pnpm run type-check
+
+# Smoke-run the bootstrap bundle against a Rest output
+LAND_VSCODE_OUT=/path/to/Rest/Target/Microsoft/VSCode/out \
+LAND_SHIM_EXIT_AFTER_MS=5000 \
+node Target/Bootstrap/Implementation/Cocoon/Main.js
+```
+
+Cocoon currently ships no unit-test suite; `vitest` is present in
+`devDependencies` but `tests/` is not yet populated.
+
+### Runtime Environment ⚙️
+
+| Variable                                                                             | Purpose                                                                                |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `LAND_VSCODE_OUT`                                                                    | Root of the compiled `VS Code` tree containing `vs/.../extensionHostProcess.js`        |
+| `LAND_INIT_DATA_FILE`                                                                | JSON file used as `InitData` instead of synthesizing it                                |
+| `LAND_EXTENSION_DIRS`                                                                | Comma-separated extension roots to scan (defaults to the Rest `extensions/` directory) |
+| `LAND_STORAGE_HOME`                                                                  | Storage root for `globalStorage` / `workspaceStorage` (default temp directory)         |
+| `LAND_LOGS_DIR`                                                                      | Log directory for the extension host (default temp directory)                          |
+| `LAND_ACTIVATE_EVENT`                                                                | Activation event passed to `$activateByEvent` (default `*`)                            |
+| `LAND_SHIM_EXIT_AFTER_MS`                                                            | Auto-exit timer for smoke runs                                                         |
+| `LAND_EXTHOST_CHILD`                                                                 | Internal child-mode flag set by the parent                                             |
+| `DebugServer`                                                                        | `off`, `mountain`, `cocoon` or `both`; `DebugServerPortCocoon` defaults to `9934`      |
+| `Trace`                                                                              | Tag filter for `CocoonDevLog` (`all`, `short`, or comma-separated tags)                |
+| `Mend`                                                                               | `LandFixLog` mode (`off`, `short`, `long`) or tag allowlist                            |
+| `Capture`, `Report`, `Emit`, `Authorize`, `Beam`, `Pipe`, `Buffer`, `Batch`, `Brand` | Telemetry gates, keys, endpoint, batching and identity                                 |
 
 ### Key Dependencies 🧩
 
-| Package                            | Purpose                                               |
-| ---------------------------------- | ----------------------------------------------------- |
-| `effect` (v3.21.3)                 | Core library for the entire application structure     |
-| `@effect/platform` (v0.96.1)       | `Effect-TS` platform abstractions                     |
-| `@effect/platform-node` (v0.107.0) | `Node.js`-specific `Effect-TS` platform               |
-| `@grpc/grpc-js` (v1.14.4)          | `gRPC` communication                                  |
-| `@grpc/proto-loader` (v0.8.1)      | `.proto` file loading for `gRPC`                      |
-| `@codeeditorland/rest` (v0.0.1)    | Compiled VS Code platform code from `Land/Dependency` |
-| `google-protobuf` & `protobufjs`   | Protocol buffers for `gRPC`                           |
+| Package                                                                               | Purpose                                                                                 |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `@codeeditorland/rest` (0.0.1)                                                        | Compiled `VS Code` tree: `extensionHostProcess.js`, `product.json` and protocol modules |
+| `@codeeditorland/wind` (0.0.1)                                                        | `ResolveDefines` and shared build configuration helpers                                 |
+| `esbuild` (0.28.2)                                                                    | Bundling and configuration compilation                                                  |
+| `@playform/build` (0.3.6)                                                             | Build wrapper used by the `Build` scripts                                               |
+| `deepmerge-ts` (8.0.2)                                                                | Merging ESBuild configurations                                                          |
+| `@types/node` (26.6.12)                                                               | Node.js type definitions                                                                |
+| `cross-env` (10.1.0), `ulid` (3.0.2), `vitest` (5.1.2), `@vitest/coverage-v8` (5.1.2) | Development tooling                                                                     |
 
-**Debugging Cocoon:** Attach a standard `Node.js` debugger. `Mountain` ⛰️ must
-launch Cocoon with debug flags (e.g., `--inspect-brk=PORT_NUMBER`). Logs from
-Cocoon are automatically piped to `Mountain` ⛰️'s console via the `PatchProcess`
-module.
+Runtime code uses Node built-ins only; `@codeeditorland/rest` and
+`@codeeditorland/wind` are the two package dependencies.
 
 ---
 
@@ -368,19 +389,15 @@ module.
 
 Cocoon enforces security at multiple layers:
 
-| Layer                    | Mechanism                                                                                                                                                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Process Hardening**    | `PatchProcess/Patcher.ts` runs before any extension: blocks `process.crash()`, intercepts `process.exit()` (unless `SecurityPolicy.AllowExit`), blocks native module loads (`Module._load("natives")`), sets `Error.stackTraceLimit=100` |
-| **Exception Boundaries** | `uncaughtException` and `unhandledRejection` handlers trap orphaned errors to stderr; gRPC RPC takes over error forwarding once connected                                                                                                |
-| **Parent Liveness**      | `TerminateOnParentExit` monitors `VSCODE_PID` and exits cleanly if the parent `Mountain` ⛰️ process dies                                                                                                                                 |
-| **SecurityPolicy**       | Configurable policy controlling exit permissions, memory limits (`MaxMemoryMB`), network access (`AllowNetwork`), child process spawning (`AllowChildProcesses`), file system access validation, and environment variable restrictions   |
-| **Runtime Validation**   | `Validator` service runs continuous security validation: file system access checks, network access checks, memory usage monitoring, suspicious behavior detection, and audit trail generation                                            |
-| **Module Interception**  | `Module/Interceptor` patches `require`/`import` to control which modules extensions can load; the `vscode` API object is injected through this interceptor                                                                               |
-| **WebSocket Auth**       | Cryptographic authentication via `timingSafeEqual` hex secret comparison: accepted through URL `?secret=`, `Sec-WebSocket-Protocol` header, or `X-Land-Secret` header                                                                    |
-| **Memory Enforcement**   | Soft memory limit using `v8.setFlagsFromString("--max-old-space-size=...")`; configurable per-extension via `SecurityPolicy.MaxMemoryMB`                                                                                                 |
-
-Future platform-native layers: `Windows` Job Objects / AppContainer, `Linux`
-`seccomp` via `libseccomp`, and `macOS` sandbox via `sandbox-exec`.
+| Layer                     | Mechanism                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Child Isolation**       | The extension host runs in its own child process; the parent forwards `stdout` / `stderr` and cleans up on exit or signal.                           |
+| **Private IPC**           | Child IPC uses a random Unix socket in `os.tmpdir()` or a `Windows` named pipe `\\.\pipe\land-exthost-<uuid>`; the socket is removed during cleanup. |
+| **Loopback Debug Server** | Binds `127.0.0.1` only and starts only when `DebugServer=cocoon` or `both`; it is never enabled by default.                                          |
+| **Telemetry Gates**       | `PostHog` and `OTLP` return early when `NODE_ENV=production`; `Capture=false` is the master kill switch and `Report` / `Emit` gate each pipe.        |
+| **Process Cleanup**       | `Cleanup` destroys active sockets, sends `SIGTERM` to the child, closes the server and removes the socket file on child exit, `SIGINT` or `SIGTERM`. |
+| **Local Eval Surface**    | `/execute` evaluates JavaScript in the extension-host process; it is loopback-only and opt-in, and should be treated as a developer tool.            |
+| **No Embedded Secrets**   | Telemetry keys and endpoints come from the environment (`Authorize`, `Beam`, `Pipe`); no credentials are hardcoded.                                  |
 
 ---
 
@@ -388,57 +405,57 @@ Future platform-native layers: `Windows` Job Objects / AppContainer, `Linux`
 
 Cocoon is designed to be compatible with:
 
-| Target          | Integration                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| **Grove** 🌳    | Shares VS Code API surface, activation semantics, and manifest parsing for seamless extension porting |
-| **VS Code**     | Implements `vscode.d.ts` type definitions; existing extensions run unmodified                         |
-| **Mountain** ⛰️ | Integrates via `gRPC` using the `Vine` 🌿 protocol on port `:50052` with bidirectional streaming      |
-| **Sky** 🌌      | Direct `WebSocket` `JSON-RPC` transport with cryptographic authentication                             |
-| **Rest** ⛱️     | Consumes compiled VS Code platform code from `@codeeditorland/rest`                                   |
+| Target          | Integration                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| **Node.js**     | 24.22.3 or later (as required by `@codeeditorland/rest`)                                       |
+| **Rest** 🌊     | Consumes the compiled `VS Code` tree under `Target/Microsoft/VSCode/out`                       |
+| **Wind** 🍃     | Imports `ResolveDefines` and build configuration helpers at build time                         |
+| **Mountain** ⛰️ | Runs as the `Node.js` extension-host sidecar; exposes `DebugServer` and telemetry when enabled |
+| **Common** 🧩   | Shares the build define vocabulary through Wind's `Defines.ts`                                 |
+| **Grove** 🌳    | Complementary `Rust`/`WASM` host sharing the `VS Code` API surface and activation semantics    |
+| **Sky** 🌌      | Workbench whose extensions are served by the hosted vanilla extension host                     |
 
 ---
 
 ## API Reference 📖
 
+- [Documentation Index](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/README.md) 📖
 - [Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
   internal module structure, startup and data flow
 
-- [Main Entry Point](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/Implementation/Cocoon/Main.ts)
-    - Application bootstrap and layer composition
-- [Effect Services](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/)
-    - Lifecycle orchestration (`Bootstrap.ts`, `Extension.ts`,
-      `Module/Interceptor.ts`)
-- [Service Mapping](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Mapping.ts)
-    - Dependency injection container and `AppLayer`
-- [gRPC Client](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/gRPC/Client.ts)
-    - `Mountain` ⛰️ `gRPC` client operations
-- [gRPC Server](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)
-    - `Vine` 🌿 protocol server with bidirectional streaming
-- [WebSocket Server](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/WebSocket/Server.ts)
-    - `JSON-RPC` `WebSocket` server for `Sky` 🌌 transport
-- [TypeConverter](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/)
-    - DTO serialization for `gRPC` transport
+- [Main Entry Point](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/Implementation/Cocoon/Main.ts) -
+  parent / child shim, `InitData`, protocol handshake and activation
+- [Debug Server](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug/Server.ts) -
+  loopback HTTP inspection endpoints
+- [Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/) -
+  `PostHog` and `OTLP` bridges
+- [ESBuild Configuration](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/) -
+  Base, Bootstrap, Compile and Target configs
+- [Build Script](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/prepublishOnly.sh) -
+  release build pipeline and bootstrap bundle
+- [Element Card](https://github.com/CodeEditorLand/Cocoon/tree/Current/Template.rs) -
+  index-card renderer
 
 ---
 
 ## Related Documentation 📖
 
-- [Architecture Overview](https://Editor.Land/Doc/architecture) - Internal
-  module structure
-- [Why Effect-TS](https://Editor.Land/Doc/why-effect-ts) - Design rationale for
-  `Effect-TS`
-- [Why gRPC](https://Editor.Land/Doc/why-grpc) - Design rationale for `gRPC`
 - [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
-  Complete documentation index
-- [Wind 🍃](https://github.com/CodeEditorLand/Wind) - Service layer (correlated
-  frontend element)
-- [Worker 🍩](https://github.com/CodeEditorLand/Worker) - Service worker for
-  caching and offline support
-- [Vine 🌿](https://github.com/CodeEditorLand/Vine) - `gRPC` protocol definition
-- [Grove 🌳](https://github.com/CodeEditorLand/Grove) - `Rust`/`WASM` extension
-  host
-- [Mountain ⛰️](https://github.com/CodeEditorLand/Mountain) - Native desktop
-  shell and `gRPC` backend
+  complete documentation index
+- [CHANGELOG](https://github.com/CodeEditorLand/Cocoon/tree/Current/CHANGELOG.md) -
+  version history
+- **Rest** 🌊 - compiled `VS Code` tree and server build pipeline -
+  [GitHub](https://github.com/CodeEditorLand/Rest)
+- **Wind** 🍃 - service layer and shared build defines -
+  [GitHub](https://github.com/CodeEditorLand/Wind)
+- **Common** 🧩 - shared abstract foundation and build define vocabulary -
+  [GitHub](https://github.com/CodeEditorLand/Common)
+- **Grove** 🌳 - `Rust`/`WASM` extension host -
+  [GitHub](https://github.com/CodeEditorLand/Grove)
+- **Mountain** ⛰️ - native desktop shell and backend -
+  [GitHub](https://github.com/CodeEditorLand/Mountain)
+- **Sky** 🌌 - workbench UI layer -
+  [GitHub](https://github.com/CodeEditorLand/Sky)
 
 ---
 
