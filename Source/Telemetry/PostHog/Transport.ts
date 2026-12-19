@@ -27,10 +27,10 @@ export default (
 	const Payload = JSON.stringify({
 		api_key: Key,
 		batch: Batch.map((Entry) => ({
-			event: Entry.Name,
-			timestamp: Entry.Timestamp,
 			distinct_id: DistinctIdentifier,
+			event: Entry.Name,
 			properties: Event.Enrich(Entry.Properties),
+			timestamp: Entry.Timestamp,
 		})),
 	});
 
@@ -39,14 +39,14 @@ export default (
 
 		const Request = NodeHTTPS.request(
 			{
-				method: "POST",
-				hostname: Address.hostname,
-				port: Address.port || 443,
-				path: Address.pathname,
 				headers: {
-					"Content-Type": "application/json",
 					"Content-Length": Buffer.byteLength(Payload),
+					"Content-Type": "application/json",
 				},
+				hostname: Address.hostname,
+				method: "POST",
+				path: Address.pathname,
+				port: Address.port || 443,
 				timeout: RequestTimeoutMilliseconds,
 			},
 

@@ -3,9 +3,27 @@ import type { BuildOptions } from "esbuild";
 import * as Environment from "../../Constant/Environment/Constant.js";
 
 export default {
+	assetNames: "Asset/[name]-[hash]",
+
+	bundle: Environment.Bundle,
+
 	color: true,
 
+	drop: Environment.On ? [] : ["debugger"],
+
 	format: "esm",
+
+	ignoreAnnotations: !Environment.On,
+
+	keepNames: Environment.On,
+
+	legalComments: Environment.On ? "inline" : "none",
+
+	loader: {
+		".json": "copy",
+
+		".sh": "copy",
+	},
 
 	logLevel: Environment.On ? "debug" : "info",
 
@@ -13,29 +31,11 @@ export default {
 
 	minify: !Environment.On,
 
+	outbase: "Source/Configuration",
+
 	outdir: "Configuration",
 
 	platform: "node",
-
-	target: "esnext",
-
-	tsconfig: "tsconfig.json",
-
-	write: true,
-
-	legalComments: Environment.On ? "inline" : "none",
-
-	bundle: Environment.Bundle,
-
-	assetNames: "Asset/[name]-[hash]",
-
-	sourcemap: Environment.On,
-
-	drop: Environment.On ? [] : ["debugger"],
-
-	ignoreAnnotations: !Environment.On,
-
-	keepNames: Environment.On,
 
 	plugins: [
 		{
@@ -68,11 +68,11 @@ export default {
 		},
 	],
 
-	outbase: "Source/Configuration",
+	sourcemap: Environment.On,
 
-	loader: {
-		".json": "copy",
+	target: "esnext",
 
-		".sh": "copy",
-	},
+	tsconfig: "tsconfig.json",
+
+	write: true,
 } as unknown as BuildOptions;

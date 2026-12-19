@@ -8,11 +8,8 @@ const Merge = (await import("deepmerge-ts")).deepmergeCustom({
 
 export default async (Current: BuildOptions): Promise<BuildOptions> =>
 	Merge(await TargetConfig(Current), {
-		bundle: true,
-		outbase: "Target",
-		tsconfig: "Configuration/tsconfig/Target/Compile.json",
-		plugins: [],
 		allowOverwrite: true,
+		bundle: true,
 		external: [
 			"@playform/build",
 			"vscode",
@@ -24,4 +21,7 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 			"protobufjs",
 			"node:*",
 		],
+		outbase: "Target",
+		plugins: [],
+		tsconfig: "Configuration/tsconfig/Target/Compile.json",
 	}) as unknown as BuildOptions;

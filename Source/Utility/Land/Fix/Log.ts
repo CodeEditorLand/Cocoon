@@ -76,7 +76,7 @@ const SerializeContext = (
 	try {
 		return JSON.stringify(Context, (_Key, Value: unknown) => {
 			if (Value instanceof Error) {
-				return { name: Value.name, message: Value.message };
+				return { message: Value.message, name: Value.name };
 			}
 
 			if (typeof Value === "bigint") return String(Value);
@@ -224,24 +224,24 @@ const InfoOnce = (
 };
 
 const LandFixLog = {
-	Info,
-
-	InfoOnce,
-
-	Warn,
-
-	Error: ErrorLog,
-
 	Debug,
 
 	DebugOnce,
 
-	IsEnabled: (): boolean => Enabled,
+	Error: ErrorLog,
+
+	Info,
+
+	InfoOnce,
 
 	IsDebugEnabled: (): boolean => DebugEnabled,
 
+	IsEnabled: (): boolean => Enabled,
+
 	Mode: (): "off" | "short" | "long" =>
 		Mode === "off" ? "off" : Long ? "long" : "short",
+
+	Warn,
 } as const;
 
 export default LandFixLog;

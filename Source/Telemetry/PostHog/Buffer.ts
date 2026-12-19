@@ -45,6 +45,16 @@ export default (Config: Configuration, DistinctIdentifier: string): Buffer => {
 	};
 
 	return {
+		Drain: (): void => {
+			if (FlushTimer) {
+				clearTimeout(FlushTimer);
+
+				FlushTimer = undefined;
+			}
+
+			Send();
+		},
+
 		Enqueue: (Name: string, Properties: Properties): void => {
 			Queue.push(Event.Create(Name, Properties));
 
@@ -55,16 +65,6 @@ export default (Config: Configuration, DistinctIdentifier: string): Buffer => {
 			}
 
 			ScheduleFlush();
-		},
-
-		Drain: (): void => {
-			if (FlushTimer) {
-				clearTimeout(FlushTimer);
-
-				FlushTimer = undefined;
-			}
-
-			Send();
 		},
 	};
 };

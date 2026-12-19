@@ -112,14 +112,14 @@ export const CaptureSpan = (
 						scope: { name: "land.cocoon", version: "1.0.0" },
 						spans: [
 							{
-								traceId: TraceIdentifierResolved,
-								spanId: SpanIdentifier,
-								name: Name,
-								kind: 1,
-								startTimeUnixNano: StartNano.toString(),
-								endTimeUnixNano: EndNano.toString(),
 								attributes: AttributesPayload,
+								endTimeUnixNano: EndNano.toString(),
+								kind: 1,
+								name: Name,
+								spanId: SpanIdentifier,
+								startTimeUnixNano: StartNano.toString(),
 								status: { code: StatusCode },
+								traceId: TraceIdentifierResolved,
 							},
 						],
 					},
@@ -135,15 +135,15 @@ export const CaptureSpan = (
 
 		const Request = HTTPModule.request(
 			{
-				method: "POST",
+				headers: {
+					"Content-Length": Buffer.byteLength(Payload),
+					"Content-Type": "application/json",
+				},
 				hostname: Address.hostname,
+				method: "POST",
+				path: Address.pathname,
 				port:
 					Address.port || (Address.protocol === "https:" ? 443 : 80),
-				path: Address.pathname,
-				headers: {
-					"Content-Type": "application/json",
-					"Content-Length": Buffer.byteLength(Payload),
-				},
 				timeout: 200,
 			},
 

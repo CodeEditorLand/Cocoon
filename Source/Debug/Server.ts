@@ -241,11 +241,6 @@ async function HandleRequest(
 	// ---------- discovery -------------------------------------------------
 	if (Method === "GET" && Path === "/health") {
 		return SendJSON(OutgoingResponse, 200, {
-			layer: "cocoon",
-			pid: process.pid,
-			node: process.version,
-			uptimeSeconds: Math.round(process.uptime()),
-			mode: ParseMode(),
 			capabilities: [
 				"health",
 				"layers",
@@ -255,17 +250,22 @@ async function HandleRequest(
 				"command",
 				"processes",
 			],
+			layer: "cocoon",
+			mode: ParseMode(),
+			node: process.version,
+			pid: process.pid,
+			uptimeSeconds: Math.round(process.uptime()),
 		});
 	}
 
 	if (Method === "GET" && Path === "/layers") {
 		return SendJSON(OutgoingResponse, 200, {
+			cocoon: { enabled: CocoonEnabled(ParseMode()), port: CocoonPort() },
+			mode: ParseMode(),
 			mountain: {
 				enabled: ParseMode() !== "cocoon" && ParseMode() !== "off",
 				port: MountainPort(),
 			},
-			cocoon: { enabled: CocoonEnabled(ParseMode()), port: CocoonPort() },
-			mode: ParseMode(),
 		});
 	}
 
@@ -303,8 +303,8 @@ async function HandleRequest(
 			});
 		} catch (Err) {
 			return SendJSON(OutgoingResponse, 500, {
-				ok: false,
 				error: String((Err as Error)?.stack ?? Err),
+				ok: false,
 			});
 		}
 	}
@@ -368,8 +368,8 @@ async function HandleRequest(
 			});
 		} catch (Err) {
 			return SendJSON(OutgoingResponse, 500, {
-				ok: false,
 				error: String((Err as Error)?.stack ?? Err),
+				ok: false,
 			});
 		}
 	}
@@ -378,14 +378,14 @@ async function HandleRequest(
 		const Mem = process.memoryUsage();
 
 		return SendJSON(OutgoingResponse, 200, {
-			pid: process.pid,
-			ppid: process.ppid,
-			uptimeSeconds: Math.round(process.uptime()),
-			rssMb: Math.round(Mem.rss / 1024 / 1024),
-			heapUsedMb: Math.round(Mem.heapUsed / 1024 / 1024),
-			heapTotalMb: Math.round(Mem.heapTotal / 1024 / 1024),
 			arch: process.arch,
+			heapTotalMb: Math.round(Mem.heapTotal / 1024 / 1024),
+			heapUsedMb: Math.round(Mem.heapUsed / 1024 / 1024),
+			pid: process.pid,
 			platform: process.platform,
+			ppid: process.ppid,
+			rssMb: Math.round(Mem.rss / 1024 / 1024),
+			uptimeSeconds: Math.round(process.uptime()),
 		});
 	}
 

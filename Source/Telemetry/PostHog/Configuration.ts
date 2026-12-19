@@ -62,22 +62,22 @@ const ReadNumber = (Key: string, Fallback: number): number => {
 const TelemetryCaptureEnabled = ReadBoolean("Capture", true);
 
 export default (): Configuration => ({
-	Key: ReadString("Authorize", DefaultKey),
-	Host: ReadString("Beam", DefaultHost),
-	Enabled:
-		ReadBoolean("Report", true) &&
-		TelemetryCaptureEnabled &&
-		process.env["NODE_ENV"] !== "production",
+	BatchMaximum: ReadNumber("Batch", DefaultBatchMaximum),
 	BatchWindowMilliseconds: ReadNumber(
 		"Buffer",
 
 		DefaultBatchWindowMilliseconds,
 	),
-	BatchMaximum: ReadNumber("Batch", DefaultBatchMaximum),
 	DistinctIdentifierSeed: process.env["Brand"] ?? "",
-	Pipe: ReadString("Pipe", "http://127.0.0.1:4318"),
 	Emit:
 		ReadBoolean("Emit", true) &&
 		TelemetryCaptureEnabled &&
 		process.env["NODE_ENV"] !== "production",
+	Enabled:
+		ReadBoolean("Report", true) &&
+		TelemetryCaptureEnabled &&
+		process.env["NODE_ENV"] !== "production",
+	Host: ReadString("Beam", DefaultHost),
+	Key: ReadString("Authorize", DefaultKey),
+	Pipe: ReadString("Pipe", "http://127.0.0.1:4318"),
 });

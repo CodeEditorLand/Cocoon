@@ -120,10 +120,10 @@ export const Initialize = (): void => {
 	process.once("SIGTERM", OnExit);
 
 	CaptureEvent("land:cocoon:session:start", {
-		pid: process.pid,
-		platform: process.platform,
 		arch: process.arch,
 		node_version: process.version,
+		pid: process.pid,
+		platform: process.platform,
 	});
 };
 
@@ -143,8 +143,8 @@ export const CaptureHandler = (
 	Ok: boolean,
 ): void => {
 	CaptureEvent("land:cocoon:handler:complete", {
-		feature: Feature,
 		duration_ms: DurationMs,
+		feature: Feature,
 		ok: Ok,
 	});
 };
@@ -173,23 +173,23 @@ export const CaptureEntryLoad = (Entry: string): void => {
 
 export const CaptureEntryLoaded = (Entry: string, DurationMs: number): void => {
 	CaptureEvent("land:cocoon:entry:loaded", {
-		entry: Entry,
 		duration_ms: DurationMs,
+		entry: Entry,
 	});
 };
 
 export default {
-	CaptureEvent,
+	CaptureEntryLoad,
+
+	CaptureEntryLoaded,
 
 	CaptureError,
+
+	CaptureEvent,
 
 	CaptureHandler,
 
 	CaptureStub,
-
-	CaptureEntryLoad,
-
-	CaptureEntryLoaded,
 
 	Initialize,
 };

@@ -26,15 +26,15 @@ const BaseProperties: Properties = {
 
 	$component: "cocoon",
 
-	$tier: "cocoon",
-
 	$lib: "cocoon-posthog-bridge",
+
+	$tier: "cocoon",
 };
 
 export const Create = (Name: string, Properties: Properties = {}): Event => ({
 	Name,
-	Timestamp: new Date().toISOString(),
 	Properties,
+	Timestamp: new Date().toISOString(),
 });
 
 // Stamp `$trace_id` on every PostHog event so the matching Jaeger span

@@ -9,9 +9,27 @@ export const On =
 	process.env["TAURI_ENV_DEBUG"] === "true";
 
 export default {
+	assetNames: "Asset/[name]-[hash]",
+
+	bundle: false,
+
 	color: true,
 
+	drop: On ? [] : ["debugger"],
+
 	format: "esm",
+
+	ignoreAnnotations: !On,
+
+	keepNames: On,
+
+	legalComments: On ? "inline" : "none",
+
+	loader: {
+		".json": "copy",
+
+		".sh": "copy",
+	},
 
 	logLevel: On ? "debug" : "silent",
 
@@ -24,26 +42,6 @@ export default {
 	outdir: "Configuration",
 
 	platform: "node",
-
-	target: "esnext",
-
-	tsconfig: "tsconfig.json",
-
-	write: true,
-
-	legalComments: On ? "inline" : "none",
-
-	bundle: false,
-
-	assetNames: "Asset/[name]-[hash]",
-
-	sourcemap: On,
-
-	drop: On ? [] : ["debugger"],
-
-	ignoreAnnotations: !On,
-
-	keepNames: On,
 
 	plugins: [
 		{
@@ -76,11 +74,13 @@ export default {
 		},
 	],
 
-	loader: {
-		".json": "copy",
+	sourcemap: On,
 
-		".sh": "copy",
-	},
+	target: "esnext",
+
+	tsconfig: "tsconfig.json",
+
+	write: true,
 } satisfies BuildOptions as BuildOptions;
 
 export const { sep, posix } = await import("node:path");

@@ -77,15 +77,15 @@ function ResolveOut(): string {
 
 function Uri(Value: string): Record<string, string> {
 	return {
-		scheme: "file",
-
 		authority: "",
+
+		fragment: "",
 
 		path: Value,
 
 		query: "",
 
-		fragment: "",
+		scheme: "file",
 	};
 }
 
@@ -177,31 +177,31 @@ function ScanExtensions(Out: string): {
 
 			const ID = `${Manifest.publisher}.${Manifest.name}`;
 
-			const Identifier = { value: ID, _lower: ID.toLowerCase() };
+			const Identifier = { _lower: ID.toLowerCase(), value: ID };
 
 			const Events: string[] = Array.isArray(Manifest.activationEvents)
 				? Manifest.activationEvents
 				: [];
 
 			All.push({
-				identifier: Identifier,
-				name: Manifest.name,
-				publisher: Manifest.publisher,
-				version: Manifest.version,
-				engines: Manifest.engines ?? { vscode: "*" },
-				extensionLocation: Uri(Directory),
 				activationEvents: Events,
-				main: Manifest.main,
 				browser: Manifest.browser,
 				contributes: Manifest.contributes ?? {},
+				description: Manifest.description ?? "",
+				displayName: Manifest.displayName ?? Manifest.name,
+				enabledApiProposals: Manifest.enabledApiProposals,
+				engines: Manifest.engines ?? { vscode: "*" },
+				extensionDependencies: Manifest.extensionDependencies,
+				extensionLocation: Uri(Directory),
+				extensionPack: Manifest.extensionPack,
+				identifier: Identifier,
 				isBuiltin: true,
 				isUserBuiltin: false,
-				displayName: Manifest.displayName ?? Manifest.name,
-				description: Manifest.description ?? "",
+				main: Manifest.main,
+				name: Manifest.name,
 				preview: Manifest.preview ?? false,
-				enabledApiProposals: Manifest.enabledApiProposals,
-				extensionDependencies: Manifest.extensionDependencies,
-				extensionPack: Manifest.extensionPack,
+				publisher: Manifest.publisher,
+				version: Manifest.version,
 			});
 
 			ActivationEvents[ID.toLowerCase()] = Events;
@@ -209,9 +209,9 @@ function ScanExtensions(Out: string): {
 	}
 
 	return {
-		all: All,
-
 		activationEvents: ActivationEvents,
+
+		all: All,
 
 		my: All.map((Each) => Each.identifier),
 	};
@@ -245,62 +245,44 @@ function BuildInitData(Out: string): any {
 	fs.mkdirSync(LogsRoot, { recursive: true });
 
 	return {
-		version: Product.version ?? process.env["ProductVersion"] ?? "1.118.0",
-
-		quality: Product.quality ?? process.env["ProductQuality"] ?? "stable",
+		autoStart: false,
 
 		commit: Product.commit ?? process.env["ProductCommit"] ?? "dev",
 
-		parentPid: process.pid,
+		consoleForward: { includeStack: false, logNative: false },
 
 		environment: {
-			isExtensionDevelopmentDebug: false,
-
-			appName: Product.nameLong ?? Product.nameShort ?? "Land",
-
 			appHost: "desktop",
-
-			appRoot: Uri(path.resolve(Out, "..")),
 
 			appLanguage: "en",
 
-			isExtensionTelemetryLoggingOnly: true,
+			appName: Product.nameLong ?? Product.nameShort ?? "Land",
+
+			appRoot: Uri(path.resolve(Out, "..")),
 
 			appUriScheme: Product.urlProtocol ?? "land",
 
 			globalStorageHome: Uri(path.join(StorageRoot, "globalStorage")),
 
+			isExtensionDevelopmentDebug: false,
+
+			isExtensionTelemetryLoggingOnly: true,
+
+			useHostProxy: false,
+
 			workspaceStorageHome: Uri(
 				path.join(StorageRoot, "workspaceStorage"),
 			),
-
-			useHostProxy: false,
 		},
 
-		workspace: null,
-
 		extensions: {
-			versionId: 1,
+			activationEvents: Extensions.activationEvents,
 
 			allExtensions: Extensions.all,
 
-			activationEvents: Extensions.activationEvents,
-
 			myExtensions: Extensions.my,
-		},
 
-		telemetryInfo: {
-			sessionId: crypto.randomUUID(),
-
-			machineId: "land-machine",
-
-			sqmId: "land-sqm",
-
-			devDeviceId: "land-dev-device",
-
-			firstSessionDate: new Date().toISOString(),
-
-			msftInternal: false,
+			versionId: 1,
 		},
 
 		logLevel: 3,
@@ -309,13 +291,31 @@ function BuildInitData(Out: string): any {
 
 		logsLocation: Uri(LogsRoot),
 
-		autoStart: false,
+		parentPid: process.pid,
 
-		remote: { isRemote: false, authority: undefined, connectionData: null },
+		quality: Product.quality ?? process.env["ProductQuality"] ?? "stable",
 
-		consoleForward: { includeStack: false, logNative: false },
+		remote: { authority: undefined, connectionData: null, isRemote: false },
+
+		telemetryInfo: {
+			devDeviceId: "land-dev-device",
+
+			firstSessionDate: new Date().toISOString(),
+
+			machineId: "land-machine",
+
+			msftInternal: false,
+
+			sessionId: crypto.randomUUID(),
+
+			sqmId: "land-sqm",
+		},
 
 		uiKind: 1,
+
+		version: Product.version ?? process.env["ProductVersion"] ?? "1.118.0",
+
+		workspace: null,
 	};
 }
 
@@ -334,8 +334,8 @@ function RegisterMainHandlers(RPC: any, MainContext: any): void {
 						switch (Property) {
 							case "$getInitialState":
 								return Promise.resolve({
-									isFocused: true,
 									isActive: true,
+									isFocused: true,
 								});
 
 							case "$getTools":
@@ -408,23 +408,23 @@ async function Drive(
 	Workspace.$initializeWorkspace(null, 1, true);
 
 	Configuration.$initializeConfiguration({
-		defaults: Empty,
-		policy: Empty,
 		application: Empty,
+		configurationScopes: [],
+		defaults: Empty,
+		folders: [],
+		policy: Empty,
 		userLocal: Empty,
 		userRemote: Empty,
 		workspace: Empty,
-		folders: [],
-		configurationScopes: [],
 	});
 
 	await ExtensionService.$startExtensionHost({
-		versionId: InitData.extensions.versionId ?? 1,
-		toRemove: [],
-		toAdd: InitData.extensions.allExtensions ?? [],
 		addActivationEvents: InitData.extensions.activationEvents ?? {},
-		myToRemove: [],
 		myToAdd: InitData.extensions.myExtensions ?? [],
+		myToRemove: [],
+		toAdd: InitData.extensions.allExtensions ?? [],
+		toRemove: [],
+		versionId: InitData.extensions.versionId ?? 1,
 	});
 
 	const Event = process.env["LAND_ACTIVATE_EVENT"] ?? "*";
@@ -582,9 +582,9 @@ async function RunParent(): Promise<void> {
 		Protocol.onMessage((Message: any) => OnMessage.fire(Message));
 
 		const MessagePassing = {
+			drain: () => Protocol.drain?.(),
 			onMessage: OnMessage.event,
 			send: (Message: any) => Protocol.send(Message),
-			drain: () => Protocol.drain?.(),
 		};
 
 		let Phase = "wait-ready";
