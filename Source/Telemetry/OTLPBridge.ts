@@ -1,20 +1,23 @@
 /**
+ * # Cocoon/Source/Telemetry/OTLPBridge.ts: fire-and-forget OTLP span exporter.
+ *
  * @module Telemetry/OTLPBridge
- * @description
- * Cocoon-side OTLP fire-and-forget span exporter. Mirrors Mountain's
- * `IPC/DevLog/EmitOTLPSpan.rs` shape: a single `resourceSpans` payload
- * POST'd to `OTLPEndpoint/v1/traces` via `node:http`/`node:https`. No
- * SDK, no batching, no retry - intentionally minimal so the extension
- * host's module graph stays small.
  *
- * Tree-shaking: the entire module is imported lazily through a dynamic
- * import gated by `process.env.NODE_ENV !== "production"`, so esbuild's
- * `define` substitution drops it from production bundles.
+ * ## Contract
  *
- * Joining with PostHog: every span ID generated here is stamped onto
- * the matching PostHog event via the `$trace_id` / `$span_id`
- * properties in `PostHogBridge`. Same `_TraceIdentifier` is reused for
- * one Cocoon process so all its spans roll into one Jaeger trace.
+ * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: POSTs one `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`.
+ * - `WithSpan(Name, Body, Attributes?) -> Promise<Result>`: times `Body`, emits `<Name>` on success and `<Name>:error` with an `error` attribute on throw, then rethrows.
+ * - `TraceIdentifier() -> string`: lazily generates and caches one 32-hex-character trace ID per process.
+ * - `MUST NOT` emit when `NODE_ENV === "production"` or the `Emit` configuration flag is false (mechanism: early return folded by esbuild `define`).
+ * - Disables export for the rest of the process on a non-2xx/undefined status, a request error, or a synchronous throw (mechanism: `OTLPAvailable = false`); `MUST NOT` retry.
+ * - Status code MUST be `2` when `Name` contains `error`, else `1`.
+ *
+ * ## Limits
+ *
+ * - Does not batch, queue, retry, or flush pending spans on exit; request timeout is 200 ms and failures are swallowed.
+ * - Does not re-enable export once disabled, and does not validate span IDs or timestamps.
+ * - Does not guarantee delivery: the HTTP request is started and not awaited.
+ * - `OTLPAvailable` starts from `Configuration.Emit`; there is no OTLP-specific enable flag.
  */
 
 import * as NodeHTTP from "node:http";

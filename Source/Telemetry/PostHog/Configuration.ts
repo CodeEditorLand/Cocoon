@@ -1,9 +1,21 @@
 /**
+ * # Cocoon/Source/Telemetry/PostHog/Configuration.ts: PostHog configuration read from the environment.
+ *
  * @module Telemetry/PostHog/Configuration
- * @description
- * Resolves PostHog configuration from the process environment. Single
- * source of truth for every capture path in Cocoon so a single `.env.Land.PostHog`
- * edit propagates to every call site.
+ *
+ * ## Contract
+ *
+ * - `ReadConfiguration() -> Configuration` (default export): reads env into `{ Key, Host, Enabled, BatchWindowMilliseconds, BatchMaximum, DistinctIdentifierSeed, Pipe, Emit }`.
+ * - `Authorize` -> `Key` (default `""`), `Beam` -> `Host` (default `https://eu.i.posthog.com`), `Pipe` (default `http://127.0.0.1:4318`), `Brand` -> `DistinctIdentifierSeed` (default `""`), `Batch` -> `BatchMaximum` (default `50`), `Buffer` -> `BatchWindowMilliseconds` (default `3000`).
+ * - `Enabled` = `Report` AND `Capture` AND `NODE_ENV !== "production"`; `Emit` = `Emit` AND `Capture` AND `NODE_ENV !== "production"`.
+ * - Booleans MUST treat only `false`, `0`, `off`, `""` (case-insensitive) as false; numbers MUST be finite and `> 0` or fall back to the default.
+ * - `Capture=false` MUST disable both `Enabled` and `Emit`.
+ *
+ * ## Limits
+ *
+ * - Does not cache: each call re-reads `process.env`.
+ * - Does not validate `Host` or `Pipe` URLs and does not require `Key`; an empty key is returned as-is.
+ * - Does not treat `no` as false; it reads as true.
  */
 
 export type Configuration = {

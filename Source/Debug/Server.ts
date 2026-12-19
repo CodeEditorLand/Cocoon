@@ -1,45 +1,24 @@
 /**
+ * # Cocoon/Source/Debug/Server.ts: Cocoon-layer inspection HTTP server.
+ *
  * @module Cocoon/Debug/Server
- * @description
- * Cocoon-layer DebugServer - the Node/extension-host half of the dual-layer
- * inspection HTTP surface. Provides the same wire protocol as the Mountain
- * Rust DebugServer (`Element/Mountain/Source/Binary/Debug/WebkitServer.rs`)
- * so an external tool can speak one protocol and hit either layer.
  *
- * # Activation
+ * ## Contract
  *
- * Reads the same unified env var as Mountain:
+ * - `Start() -> number | null`: binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`) when `DebugServer` parses to `cocoon` or `both`; returns the port or `null`; idempotent while an instance exists.
+ * - `Stop() -> void`: closes the listener and clears the instance.
+ * - `RegisterHooks(Next: CommandHooks) -> void`: merges `ListCommands`/`ExecuteCommand`/`ListExtensions` hooks.
+ * - `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes` and `POST /execute`, `/command` respond with JSON; unknown routes answer `404`.
+ * - Refuses `/execute` with no `js` or an unsupported `target`, `/command` with no `id`, and `/command` without an `ExecuteCommand` hook (mechanism: 400/503 JSON responses).
+ * - Refuses to listen when `DebugServer` is unset, `0`, `false`, `off`, `no`, `1`, `true`, `on`, `yes`, `mountain`, `m`, `native`, or `rust` (mechanism: `ParseMode`/`CocoonEnabled`).
+ * - `MUST` bind loopback only and answer every request as `application/json`.
  *
- * | DebugServer value             | Cocoon listener starts? |
- * |-------------------------------|-------------------------|
- * | unset, `0`, `false`, `off`    | no                      |
- * | `1`, `true`, `on`             | no (legacy = mountain)  |
- * | `mountain`, `m`               | no                      |
- * | `cocoon`, `c`, `eh`           | yes                     |
- * | `both`, `all`, `dual`         | yes                     |
+ * ## Limits
  *
- * Port: `DebugServerPortCocoon` (default `9934`).
- *
- * # Endpoints
- *
- * | Method | Path             | Purpose                                            |
- * |--------|------------------|----------------------------------------------------|
- * | GET    | `/health`        | Layer identity + capability advertisement          |
- * | GET    | `/layers`        | Discoverability                                    |
- * | POST   | `/execute`       | `{js,target?}` - eval in EH (`global` scope)       |
- * | GET    | `/extensions`    | List activated extension IDs (best-effort)         |
- * | GET    | `/commands`      | List EH-registered commands                        |
- * | POST   | `/command`       | `{id,args?}` - invoke an EH command                |
- * | GET    | `/processes`     | PID/uptime/memory of the EH process                |
- *
- * All requests are loopback-only (`127.0.0.1`) and respond with JSON.
- *
- * # Safety
- *
- * - Bound to `127.0.0.1` only.
- * - Never started unless the env explicitly opts the Cocoon layer in.
- * - Compiled out by esbuild when `NODE_ENV === "production"` via the
- *   guard at the top of `Start()`.
+ * - Does not gate on `NODE_ENV`: `Start()` has no production guard, so only the `DebugServer` value decides whether the listener starts.
+ * - Does not report listen failures to the caller: `EADDRINUSE` is written to stderr and `Start()` still returns the port; `Stop()` does not await `close()`.
+ * - `/execute` runs indirect `eval` in the Cocoon process with no timeout or isolation; the accepted `target` values (`extension-host`, `eh`, `cocoon`) all evaluate in the same process.
+ * - `/extensions` and `/commands` return empty lists with `source: "unavailable"` until hooks are registered; malformed JSON bodies are treated as `{}`.
  */
 
 import * as HTTP from "node:http";

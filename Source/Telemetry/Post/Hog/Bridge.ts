@@ -1,15 +1,22 @@
 /**
- * @module Telemetry/PostHogBridge
- * @description
- * Cocoon PostHog bridge. Direct `/batch` POST via `node:https` (no
- * `posthog-node` dep - keeps the bundle out of the extension host's
- * module graph). Batches every `Buffer`
- * (default 3s) and drains on SIGINT/SIGTERM/exit so crash events land.
- * No-op when `Report=false` or `NODE_ENV=production`.
+ * # Cocoon/Source/Telemetry/Post/Hog/Bridge.ts: Cocoon PostHog capture surface.
  *
- * Implementation is split across `PostHog/*.ts` - this file composes
- * those atoms and exposes the three call sites the rest of Cocoon uses:
- * `CaptureEvent`, `CaptureError`, `Initialize`.
+ * @module Telemetry/PostHogBridge
+ *
+ * ## Contract
+ *
+ * - `CaptureEvent(Name, Properties?) -> void`: queues an event on the lazily created buffer and never throws.
+ * - `CaptureError(Tag, Message, Extra?) -> void`: enqueues `land:cocoon:error` with `error_tag`/`error_message` and drains immediately.
+ * - `Initialize() -> void`: idempotent; registers `exit`/`SIGINT`/`SIGTERM` drains, lazily imports OTLP to stamp `$trace_id`, and emits `land:cocoon:session:start`.
+ * - `CaptureHandler`, `CaptureStub`, `CaptureEntryLoad`, `CaptureEntryLoaded`: emit the `land:cocoon:*` lifecycle events.
+ * - `MUST NOT` emit when `NODE_ENV === "production"` or `Configuration.Enabled` is false (`Report=false` or `Capture=false`); no buffer is created in that case.
+ *
+ * ## Limits
+ *
+ * - Does not retry, persist, or report delivery; failed POSTs are dropped by `Transport`.
+ * - Does not guarantee `$trace_id` on events emitted before the lazy OTLP import resolves.
+ * - `Initialize` is a no-op after its first call even if telemetry was disabled at that time.
+ * - `CaptureError` has no try/catch around enqueue/drain; it relies on `Buffer` and `Transport` not throwing, unlike `CaptureEvent`.
  */
 
 import CreateBuffer, { type Buffer } from "../../PostHog/Buffer.js";

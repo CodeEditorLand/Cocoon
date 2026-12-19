@@ -1,26 +1,20 @@
 /**
+ * # Cocoon/Source/Services/Dev/Log.ts: tag-filtered diagnostic logger gated by `Trace`.
+ *
  * @module Services/DevLog
- * @description
- * Cocoon-side tag-filtered logger. Mirrors Mountain's `dev_log!` macro:
- * reads `Trace=tag1,tag2,...` at startup and only emits lines
- * whose tag is in that set (or `all` / `short`).
  *
- * Output goes to `process.stdout`. Mountain captures Cocoon's stdout
- * into its own dev-log file under `[Cocoon stdout] ...` so
- * `Trace=config-prime tail -f Mountain.dev.log` shows Cocoon's
- * tagged lines alongside Mountain's own `dev_log!` output.
+ * ## Contract
  *
- * ## Usage
+ * - `CocoonDevLog(Tag: string, Message: string, Detail?: unknown) -> void`: writes `[DEV:<TAG>] <Message>[ <Detail>]` to `process.stdout` when the tag is enabled.
+ * - `Trace` is read once at module load as a comma-separated, lowercased tag set; `all` or `short` enable every tag.
+ * - `Detail` MUST render as `Error.message` for errors and `String(Detail)` otherwise; omitted when `undefined`.
+ * - Refuses to emit when `Trace` is empty or the tag is not in the set (mechanism: `IsEnabled` early return).
  *
- *     import { CocoonDevLog } from "./Log.js";
- *     CocoonDevLog("config-prime", `prepopulate ext=${Id} seeded=${N}`);
+ * ## Limits
  *
- * ## When NOT to use
- *
- * For unconditional stdout that should always appear (e.g.
- * `[LandFix:Bootstrap] Stage X OK`), keep using bare `process.stdout`.
- * The tag gate is for diagnostic streams that would otherwise flood
- * the log.
+ * - Does not write to stderr, buffer, add timestamps, or re-read `Trace` after module load.
+ * - Does not guarantee output for unconditional breadcrumbs; callers that must always print use `process.stdout` directly.
+ * - Accepts one `Detail` value only; no structured context or level.
  */
 
 const Raw = process.env["Trace"] ?? "";

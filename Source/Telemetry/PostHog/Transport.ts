@@ -1,10 +1,20 @@
 /**
+ * # Cocoon/Source/Telemetry/PostHog/Transport.ts: single-batch PostHog `/batch/` POST.
+ *
  * @module Telemetry/PostHog/Transport
- * @description
- * POST a batch of events to PostHog's `/batch/` endpoint via `node:https`.
- * Silent on failure - telemetry must never raise into the extension host.
- * Response body is drained without inspection; only status signals matter
- * and those are sampled separately via PostHog's own project dashboards.
+ *
+ * ## Contract
+ *
+ * - `Transport(Host, Key, DistinctIdentifier, Batch) -> void` (default export): POSTs `{ api_key, batch }` to `<Host>/batch/` via `node:https` with a 5 s timeout.
+ * - Each entry MUST carry `distinct_id`, `event`, `properties: Event.Enrich(...)`, and `timestamp`.
+ * - `MUST NOT` throw: URL parse errors, request errors, timeouts, and non-2xx responses are dropped silently and the response body is resumed without inspection.
+ * - An empty batch MUST return without starting a request.
+ *
+ * ## Limits
+ *
+ * - Does not retry, queue, or report status; supports only `https`, so an `http://` host fails silently.
+ * - Does not await the request; no guarantee of delivery before process exit.
+ * - Does not inspect response status or body.
  */
 
 import * as NodeHTTPS from "node:https";

@@ -1,10 +1,21 @@
 /**
+ * # Cocoon/Source/Telemetry/PostHog/Buffer.ts: in-memory event queue and flush scheduler.
+ *
  * @module Telemetry/PostHog/Buffer
- * @description
- * In-memory event buffer + flush scheduler. Events push onto an array;
- * a debounced timer triggers `Transport` after `BatchWindowMilliseconds`
- * or immediately when `BatchMaximum` is reached. `Drain` runs the same
- * flush path synchronously - used by the process-exit hook.
+ *
+ * ## Contract
+ *
+ * - `CreateBuffer(Config, DistinctIdentifier) -> Buffer` (default export): returns `{ Enqueue, Drain }`.
+ * - `Enqueue(Name, Properties) -> void`: appends an event; flushes immediately when the queue reaches `Config.BatchMaximum`, otherwise arms one timer for `Config.BatchWindowMilliseconds`.
+ * - `Drain() -> void`: clears the pending timer and sends the queue synchronously through `Transport`.
+ * - A flush MUST swap the queue before sending, so an empty queue sends nothing and new events cannot join the batch in flight.
+ * - The timer MUST be `unref()`ed so a pending batch does not keep the event loop alive.
+ *
+ * ## Limits
+ *
+ * - Does not reset the timer on each enqueue: the window starts at the first event of a batch, not the last.
+ * - Does not retry or await delivery; `Drain` starts the request and returns.
+ * - Does not bound memory if sends fail; events are dropped, not requeued.
  */
 
 import type { Configuration } from "./Configuration.js";

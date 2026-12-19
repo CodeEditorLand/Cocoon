@@ -1,33 +1,25 @@
 /**
+ * # Cocoon/Source/Utility/Land/Fix/Log.ts: synchronous `[LandFix:<Tag>]` structured logger.
+ *
  * @module Utility/LandFixLog
- * @description
- * Production-survivable structured logger for Cocoon's `[LandFix:...]`
- * diagnostic breadcrumbs. Uses `process.stdout.write` / `process.stderr.write`
- * directly so esbuild's `drop: ["console"]` (active in every non-dev build)
- * cannot strip the call sites away. Lines are ISO-timestamped and tag-prefixed
- * so a pasted terminal log stays grep-friendly and machine-parseable.
  *
- * Controlled by two environment variables, both read once at module load:
+ * ## Contract
  *
- * | `Mend` | Behaviour                                           |
- * | ------------------ | --------------------------------------------------- |
- * | `off`              | All LandFix output is silenced                      |
- * | `short` (default)  | `HH:MM:SS.mmm` timestamp + tag + message            |
- * | `long`             | Full ISO-8601 timestamp + tag + message + Debug on  |
+ * - `LandFixLog.{Debug,Info,Warn,Error,DebugOnce,InfoOnce}(Tag, Message, Context?) -> void`: writes one line; `Error` goes to stderr, the rest to stdout.
+ * - `IsEnabled()`, `IsDebugEnabled()`, `Mode() -> "off" | "short" | "long"`.
+ * - `Mend` is read once at load: `off` silences all output; `short` (default) formats `HH:MM:SS.mmm`; `long` formats ISO-8601 and enables `Debug`; a comma-separated value acts as an exact tag allowlist while mode stays `short`.
+ * - `MUST` write via `process.stdout.write`/`process.stderr.write` and `MUST NOT` throw on a failed write (mechanism: try/catch in `Emit`).
+ * - `DebugOnce`/`InfoOnce` MUST emit at most once per `<Tag>:<Key>` per process (mechanism: `SeenOnce` set).
+ * - Context MUST serialize as JSON with `Error` -> `{ name, message }`, `bigint` -> string, function -> `"[Function]"`, cycles -> `"[Circular]"`, and failures -> `"[Unserializable]"`.
+ * - Refuses a line whose tag is outside a configured allowlist (mechanism: `AllowList.has` early return).
  *
- * | `Mend` | Comma-separated allowlist (e.g. `Bootstrap,WsNs`)  |
- * | ------------------- | -------------------------------------------------- |
- * | unset (default)     | All tags emit                                      |
- * | `Tag1,Tag2`         | Only those tags emit; all others silenced          |
+ * ## Limits
  *
- * Errors always go to `process.stderr` so they interleave with Node's own
- * error stream; other levels go to `process.stdout`. Context objects are
- * serialised as JSON at the tail of the line, with circular references
- * collapsed to `"[Circular]"` for safety.
- *
- * The logger is intentionally synchronous and dependency-free - it must work
- * before Effect-TS, before Mountain's gRPC connection, and inside catch
- * handlers that fire during shutdown.
+ * - Does not re-read `Mend` after module load; mode or allowlist changes need a restart.
+ * - Does not add levels to `Info`; only `Debug`, `Warn`, and `Error` append ` DEBUG`, ` WARN`, ` ERROR`.
+ * - Does not deduplicate `Debug` or `Info` (only the `*Once` variants) and does not truncate context.
+ * - `Mode()` collapses any `Mend` value other than `off` or `long` (including a tag list) to `"short"`.
+ * - When `Mend` is set to `off`, `short`, or `long`, that word is also parsed as a tag allowlist, so only a tag with that exact name emits.
  */
 
 type LogLevel = "debug" | "info" | "warn" | "error";
