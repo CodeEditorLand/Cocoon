@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Historical document.** This plan records an earlier hand-written extension-host design and its Effect-TS/vscode-shim, PostHog, child-spawn, and `Run.sh` assumptions. Current Cocoon is a single-process Node host of vanilla VS Code `extensionHostProcess.js` from Rest, using `RPCProtocol`/`MainContext`/`ExtHostContext`, OTLP-only dev-opt-in telemetry (PostHog decommissioned), and only `prepublishOnly.sh`. See [README](./README.md), [Architecture](./Architecture.md), and the workspace reports `.notes/architecture/Hand-Authored-and-Duplication-Report.md` and `.notes/architecture/Stubs-TODOs-Unimplemented-Report.md`.
+
 # Cocoon Implementation Summary
 
 ## Executive Summary
