@@ -7,20 +7,19 @@
  *
  * - `ResolveOut() -> string`: picks the first candidate containing `vs/workbench/api/node/extensionHostProcess.js` from `LAND_VSCODE_OUT`, `@codeeditorland/rest`, and relative paths; throws otherwise.
  * - `BuildInitData(Out) -> object`: reads `LAND_INIT_DATA_FILE` when that file exists, else scans extensions (`LAND_EXTENSION_DIRS`), creates storage/log dirs, and returns the init-data payload.
- * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, spawns this script with `--child`, relays child output, performs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
- * - Child mode (`LAND_EXTHOST_CHILD=1`) MUST set `_VSCODE_FILE_ROOT` and import `extensionHostProcess.js` instead of running the parent.
- * - `MUST` forward `SIGINT`/`SIGTERM` into `Cleanup()` (destroy sockets, kill child, close server, remove socket file) and exit 0; when the child exits, the parent MUST set `process.exitCode` to the child's code unless `LAND_SHIM_EXIT_AFTER_MS` is set.
+ * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, imports the vanilla extension host in-process (no child spawn), performs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
+ * - Single process: the same process that owns the IPC listener sets `_VSCODE_FILE_ROOT` and imports `extensionHostProcess.js`; there is no `--child` respawn.
+ * - `MUST` forward `SIGINT`/`SIGTERM` into `Cleanup()` (destroy sockets, close server, remove socket file) and exit 0.
  * - Refuses a missing Rest output when no candidate holds the extension-host entry (mechanism: `throw new Error` in `ResolveOut`).
  *
  * ## Limits
  *
- * - Does not restart the child if it exits; the parent only cleans up and reports the code.
+ * - In-process hosting means an extension-host crash exits the Cocoon process; Mountain's health monitor owns restart.
  * - `MainContext` handlers are stubs: `$getInitialState` reports active and focused, `$getTools`/`$getCommands` return `[]`, `$getExtension` returns `null`, `$asBrowserUri` echoes its argument, `$logExtensionHostMessage` prints to the console, and other methods resolve `undefined`.
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
- * - Does not sandbox the child: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
+ * - Does not sandbox the extension host: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
  */
 
-import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -30,10 +29,6 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
-
-const ScriptPath = fileURLToPath(import.meta.url);
-
-const ChildMode = process.env["LAND_EXTHOST_CHILD"] === "1";
 
 function ResolveOut(): string {
 	const Candidates: string[] = [];
@@ -451,8 +446,6 @@ async function Drive(
 async function RunParent(): Promise<void> {
 	const Out = ResolveOut();
 
-	const Tree = path.resolve(Out, "..");
-
 	const InitData = BuildInitData(Out);
 
 	const Pipe =
@@ -472,26 +465,6 @@ async function RunParent(): Promise<void> {
 		Server.listen(Pipe, Resolve);
 	});
 
-	const Child = spawn(process.execPath, [ScriptPath, "--child"], {
-		cwd: Tree,
-		env: {
-			...process.env,
-			LAND_EXTHOST_CHILD: "1",
-			LAND_VSCODE_OUT: Out,
-			VSCODE_EXTHOST_IPC_HOOK: Pipe,
-			VSCODE_PARENT_PID: String(process.pid),
-		},
-		stdio: ["ignore", "pipe", "pipe"],
-	});
-
-	Child.stdout?.on("data", (Data) =>
-		process.stdout.write(`[exthost] ${Data}`),
-	);
-
-	Child.stderr?.on("data", (Data) =>
-		process.stderr.write(`[exthost:err] ${Data}`),
-	);
-
 	let Closing = false;
 
 	const Sockets = new Set<net.Socket>();
@@ -510,10 +483,6 @@ async function RunParent(): Promise<void> {
 		Sockets.clear();
 
 		try {
-			Child.kill("SIGTERM");
-		} catch {}
-
-		try {
 			Server.close();
 		} catch {}
 
@@ -521,18 +490,6 @@ async function RunParent(): Promise<void> {
 			fs.rmSync(Pipe, { force: true });
 		} catch {}
 	};
-
-	Child.on("exit", (Code, Signal) => {
-		console.error(
-			`[cocoon] extension host exited code=${Code} signal=${Signal}`,
-		);
-
-		Cleanup();
-
-		if (!process.env["LAND_SHIM_EXIT_AFTER_MS"]) {
-			process.exitCode = Code ?? 1;
-		}
-	});
 
 	process.on("SIGTERM", () => {
 		Cleanup();
@@ -639,10 +596,15 @@ async function RunParent(): Promise<void> {
 			process.stdout.write("", () => process.exit(0));
 		}, Number(ExitAfter));
 	}
-}
 
-if (ChildMode) {
-	const Out = ResolveOut();
+	// Single-process host: the same process that owns the IPC listener imports
+	// the vanilla extension host, which connects back to `Pipe`. No child spawn
+	// and no parent/child relay.
+	process.env["LAND_VSCODE_OUT"] = Out;
+
+	process.env["VSCODE_EXTHOST_IPC_HOOK"] = Pipe;
+
+	process.env["VSCODE_PARENT_PID"] = String(process.pid);
 
 	(globalThis as any)._VSCODE_FILE_ROOT = Out;
 
@@ -655,6 +617,6 @@ if (ChildMode) {
 			),
 		).href
 	);
-} else {
-	await RunParent();
 }
+
+await RunParent();

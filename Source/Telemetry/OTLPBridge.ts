@@ -23,12 +23,12 @@
 import * as NodeHTTP from "node:http";
 import * as NodeHTTPS from "node:https";
 
-import ReadConfiguration from "./PostHog/Configuration.js";
+import ReadConfiguration from "./Configuration.js";
 
 const Configuration = ReadConfiguration();
 
-// `Emit` is the real emission switch; `Pipe` is the real OTLP endpoint
-// (default http://127.0.0.1:4318). `Configuration` has no OTLP-specific field.
+// `Emit` is the real emission switch; `Pipe` is the OTLP endpoint
+// (default http://127.0.0.1:4318).
 let OTLPAvailable = Configuration.Emit;
 
 const RandomHex = (Bytes: number): string => {

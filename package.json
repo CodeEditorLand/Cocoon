@@ -19,7 +19,7 @@
 	"license": "SEE LICENSE IN LICENSE",
 	"private": false,
 	"scripts": {
-		"Run": "sh Source/Run.sh",
+		"Run": "cargo run -q -p Maintain -- Build --Variant Browser --Profile debug",
 		"prepublishOnly": "sh Source/prepublishOnly.sh",
 		"test": "vitest --run",
 		"type-check": "tsc --noEmit -p tsconfig.check.json"
