@@ -39,13 +39,13 @@
 	</tr>
 </table>
 
-The `Node.js` Extension-Host Sidecar Shim for Land 🏞️
+The `Node.js` Vanilla Extension Host for Land 🏞️
 
 > **Mountain needs to run `VS Code`'s real extension host, but the host expects
 > `VS Code`'s own IPC bootstrap, initialization data and main-thread RPC
-> handlers. Without a shim it cannot start on its own.**
+> handlers. Without that plumbing it cannot start on its own.**
 
-_"Host the real extension host as a child process, speak its `RPCProtocol`
+_"Import the real extension host in-process, speak its `RPCProtocol`
 handshake, and let the workbench do the rest."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Cocoon/tree/Current/LICENSE)
@@ -59,14 +59,14 @@ handshake, and let the workbench do the rest."_
 
 ## Overview 📋
 
-**Cocoon** is the `Node.js` extension-host sidecar shim for the **Land** 🏞️ Code
+**Cocoon** is the `Node.js` extension host for the **Land** 🏞️ Code
 Editor. It does not reimplement the `VS Code` extension API; it hosts the
 vanilla extension host compiled by **Rest** 🌊
 (`out/vs/workbench/api/node/extensionHostProcess.js`) in the same process and
 speaks the vanilla `RPCProtocol` / `MainContext` protocol with it. The entry
 sets `_VSCODE_FILE_ROOT` and imports the compiled extension host directly.
 
-The sidecar resolves the Rest output (`LAND_VSCODE_OUT`,
+Cocoon resolves the Rest output (`LAND_VSCODE_OUT`,
 `@codeeditorland/rest/Target/Microsoft/VSCode/out`, or sibling `Rest/` /
 `Static/Application` paths), builds initialization data from `product.json` and
 installed extension manifests, opens a loopback Unix socket (or `Windows` named
@@ -132,7 +132,7 @@ extension and command introspection.
 **Dev-Only Telemetry** - `PostHog` is decommissioned and no longer an active
 pipe. `OTLP` remains for research and opt-in local development: it POSTs
 `resourceSpans` to `Pipe` (default `http://127.0.0.1:4318`) and returns early
-when `NODE_ENV=production`; `Capture`, `Report` and `Emit` gate it.
+when `NODE_ENV=production`; `Capture` (master kill switch) and `Emit` gate it.
 
 **Structured Logging** - `CocoonDevLog` filters `[DEV:<TAG>]` lines through the
 `Trace` environment variable (`all`, `short`, or a comma-separated tag list).
@@ -153,10 +153,10 @@ self-contained `Target/Bootstrap/Implementation/Cocoon/Main.js` bundle.
 | Principle                   | Description                                                                                                                                             | Key Components                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | **Host, Don't Reimplement** | The vanilla `VS Code` extension host is the runtime. Cocoon owns process supervision, initialization data and protocol plumbing, not a second API shim. | `Bootstrap/Implementation/Cocoon/Main.ts`                            |
-| **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the Rest output so the child sees the same wire protocol as `VS Code`.               | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive` |
+| **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the Rest output so the hosted host sees the same wire protocol as `VS Code`.          | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive` |
 | **Data In, Not Code**       | Initialization data is synthesized JSON from `product.json` and manifests with environment overrides; no extension API is hand-written.                 | `BuildInitData`, `ScanExtensions`, `LAND_*`                          |
-| **Loopback Only**           | Child IPC uses a private temp socket or named pipe; the optional `DebugServer` binds `127.0.0.1` only.                                                  | `RunParent`, `Debug/Server.ts`                                       |
-| **Production Silence**      | PostHog is decommissioned; only dev-only opt-in OTLP telemetry and the opt-in `DebugServer` remain, gated by `NODE_ENV`, `Capture`, `Report`, `Emit`; esbuild removes dead code. | `Telemetry/*`, `Debug/Server.ts`, `Configuration/ESBuild/*` |
+| **Loopback Only**           | Extension-host IPC uses a private temp socket or named pipe; the optional `DebugServer` binds `127.0.0.1` only.                                          | `RunParent`, `Debug/Server.ts`                                       |
+| **Production Silence**      | PostHog is decommissioned; only dev-only opt-in OTLP telemetry and the opt-in `DebugServer` remain, gated by `NODE_ENV`, `Capture` and `Emit`; esbuild removes dead code. | `Telemetry/*`, `Debug/Server.ts`, `Configuration/ESBuild/*` |
 
 ---
 
@@ -175,17 +175,14 @@ graph LR
         Proto["vs/base/parts/ipc + rpcProtocol + extHost.protocol"]:::rest
     end
 
-    subgraph PARENT["Cocoon 🦋 - Parent Shim"]
+    subgraph COCOON["Cocoon 🦋 - Single Process"]
         Resolve["ResolveOut - LAND_VSCODE_OUT / @codeeditorland/rest"]:::cocoon
         Init["BuildInitData - product.json + manifests"]:::cocoon
         Socket["net.Server - Unix socket / named pipe"]:::cocoon
+        EH["Vanilla extension host<br/>extensionHostProcess.js (imported in-process)"]:::child
+        RPC["RPCProtocol - MainContext handlers<br/>ExtHostWorkspace / Configuration / ExtensionService"]:::child
         Debug["Debug/Server.ts - 127.0.0.1:9934 (opt-in)"]:::side
         Telemetry["Telemetry - OTLP only (dev opt-in)"]:::side
-    end
-
-    subgraph CHILD["Cocoon Child - LAND_EXTHOST_CHILD=1"]
-        EH["Vanilla extension host<br/>extensionHostProcess.js"]:::child
-        RPC["RPCProtocol - MainContext handlers<br/>ExtHostWorkspace / Configuration / ExtensionService"]:::child
     end
 
     subgraph WIND["Wind 🍃 - Build Defines"]
@@ -196,7 +193,7 @@ graph LR
     Proto --> RPC
     Resolve --> Init
     Init --> Socket
-    Socket -- spawn + VSCODE_EXTHOST_IPC_HOOK --> EH
+    Socket -- VSCODE_EXTHOST_IPC_HOOK --> EH
     EH <-- PersistentProtocol --> Socket
     Socket --> RPC
     RPC -- activateByEvent --> EH
@@ -210,8 +207,8 @@ graph LR
 | Path                        | Protocol / Mechanism                                      | Use Case                                                                               |
 | --------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Rest 🌊 → Cocoon 🦋         | `Target/Microsoft/VSCode/out` (`vs/**`, `product.json`)   | Vanilla extension host modules and protocol code                                       |
-| Cocoon parent → child       | `LAND_EXTHOST_CHILD=1` + private Unix socket / named pipe | Supervised extension host process                                                      |
-| Child ↔ parent              | `PersistentProtocol` + `RPCProtocol`                      | `Ready` / `Initialized` handshake and extension activation                             |
+| Cocoon → extension host     | Private Unix socket / named pipe, in-process import       | Same-process vanilla extension host                                                   |
+| Extension host ↔ Cocoon     | `PersistentProtocol` + `RPCProtocol`                      | `Ready` / `Initialized` handshake and extension activation                             |
 | Cocoon → DebugServer client | HTTP on `127.0.0.1:9934` (`DebugServer=cocoon` or `both`) | `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes` |
 | Cocoon → OTLP collector     | HTTP `POST /v1/traces` to `Pipe`                          | Dev-only opt-in span export (PostHog decommissioned)                                   |
 | Wind 🍃 → Cocoon build      | `ResolveDefines` import at build time                     | Shared bundler define vocabulary                                                       |
@@ -222,7 +219,7 @@ graph LR
 
 | Component         | Path                                             | Description                                                                                                                                              |
 | ----------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main Entry        | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Parent / child sidecar shim: resolves the Rest output, builds `InitData`, spawns the host, speaks `RPCProtocol` and drives activation.                   |
+| Main Entry        | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Single-process host: resolves the Rest output, builds `InitData`, imports the vanilla extension host, speaks `RPCProtocol` and drives activation.         |
 | Debug Server      | `Source/Debug/Server.ts`                         | Opt-in loopback HTTP inspection surface on `127.0.0.1:9934` with `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes`. |
 | Dev Log           | `Source/Services/Dev/Log.ts`                     | `Trace`-filtered `[DEV:<TAG>]` logger mirrored from Mountain's `dev_log!`.                                                                               |
 | LandFix Log       | `Source/Utility/Land/Fix/Log.ts`                 | `Mend`-controlled structured `[LandFix:<Tag>]` logger that survives console dropping.                                                                    |
@@ -249,7 +246,7 @@ Element/Cocoon/
 │   └── Changes.md                  # Generated change projection (do not edit)
 ├── Source/
 │   ├── Bootstrap/
-│   │   └── Implementation/Cocoon/Main.ts   # Parent / child sidecar shim
+│   │   └── Implementation/Cocoon/Main.ts   # Single-process extension host
 │   ├── Configuration/ESBuild/
 │   │   ├── Bootstrap.ts
 │   │   ├── Target.ts
@@ -277,16 +274,16 @@ Element/Cocoon/
 
 ## In the Land Project 🔌
 
-`Cocoon` is the `Node.js` extension-host sidecar of the **Land** 🏞️ Code Editor.
+`Cocoon` is the `Node.js` extension host of the **Land** 🏞️ Code Editor.
 **Rest** 🌊 compiles the `VS Code` tree; Cocoon hosts its vanilla extension host
-process and supplies the initialization data and main-thread protocol plumbing
-Cocoon hosts the VS Code (JavaScript/TypeScript) extension host; **Grove**🌳 is the Rust/WebAssembly
-extension host for native extensions:
+in a single process and supplies the initialization data and main-thread protocol
+plumbing. Cocoon hosts the VS Code (JavaScript/TypeScript) extension host;
+**Grove** 🌳 is the Rust/WebAssembly extension host for native extensions:
 
-| Role          | Language                   | Runtime         | Isolation                                |
-| ------------- | -------------------------- | --------------- | ---------------------------------------- |
-| **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` child | Child-process supervision + loopback IPC |
-| **Grove** 🌳  | `Rust`                     | Extension store | Store only (Cocoon hosts extensions)     |
+| Role          | Language                   | Runtime                    | Isolation                                     |
+| ------------- | -------------------------- | -------------------------- | --------------------------------------------- |
+| **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js`, single process  | In-process host + loopback IPC                |
+| **Grove** 🌳  | `Rust`                     | `Wasmtime` sandbox         | Extension host for native extensions          |
 
 ### Integration 🔗
 
@@ -294,7 +291,7 @@ extension host for native extensions:
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Rest** 🌊     | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.     |
 | **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by the ESBuild configs.                                                                  |
-| **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension-host sidecar; Cocoon supervises the child host and exposes `DebugServer` / telemetry when enabled. |
+| **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension host; Cocoon hosts the vanilla extension host in-process and exposes `DebugServer` / telemetry when enabled. |
 | **Common** 🧩   | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                  |
 | **Grove** 🌳    | Rust/WASM extension host (native extensions).                                                                                                    |
 | **Sky** 🌌      | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                      |
@@ -354,11 +351,10 @@ Cocoon currently ships no unit-test suite; `vitest` is present in
 | `LAND_LOGS_DIR`                                                                      | Log directory for the extension host (default temp directory)                          |
 | `LAND_ACTIVATE_EVENT`                                                                | Activation event passed to `$activateByEvent` (default `*`)                            |
 | `LAND_SHIM_EXIT_AFTER_MS`                                                            | Auto-exit timer for smoke runs                                                         |
-| `LAND_EXTHOST_CHILD`                                                                 | Internal child-mode flag set by the parent                                             |
 | `DebugServer`                                                                        | `off`, `mountain`, `cocoon` or `both`; `DebugServerPortCocoon` defaults to `9934`      |
 | `Trace`                                                                              | Tag filter for `CocoonDevLog` (`all`, `short`, or comma-separated tags)                |
 | `Mend`                                                                               | `LandFixLog` mode (`off`, `short`, `long`) or tag allowlist                            |
-| `Capture`, `Report`, `Emit`, `Authorize`, `Beam`, `Pipe`, `Buffer`, `Batch`, `Brand` | Telemetry gates, keys, endpoint, batching and identity                                 |
+| `Capture`, `Emit`, `Pipe`                                                            | OTLP telemetry gates and endpoint (`.env.Land.Telemetry`)                              |
 
 ### Key Dependencies 🧩
 
@@ -383,13 +379,13 @@ Cocoon enforces security at multiple layers:
 
 | Layer                     | Mechanism                                                                                                                                            |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Child Isolation**       | The extension host runs in its own child process; the parent forwards `stdout` / `stderr` and cleans up on exit or signal.                           |
-| **Private IPC**           | Child IPC uses a random Unix socket in `os.tmpdir()` or a `Windows` named pipe `\\.\pipe\land-exthost-<uuid>`; the socket is removed during cleanup. |
+| **In-Process Host**       | The vanilla extension host is imported into Cocoon's single process; `stdout` / `stderr` are forwarded and cleanup runs on exit or signal.             |
+| **Private IPC**           | Extension-host IPC uses a random Unix socket in `os.tmpdir()` or a `Windows` named pipe `\\.\pipe\land-exthost-<uuid>`; the socket is removed during cleanup. |
 | **Loopback Debug Server** | Binds `127.0.0.1` only and starts only when `DebugServer=cocoon` or `both`; it is never enabled by default.                                          |
 | **Telemetry Gates**       | PostHog is decommissioned; OTLP is dev-only and opt-in, returning early when `NODE_ENV=production`; `Capture=false` is the master kill switch.          |
-| **Process Cleanup**       | `Cleanup` destroys active sockets, sends `SIGTERM` to the child, closes the server and removes the socket file on child exit, `SIGINT` or `SIGTERM`. |
+| **Process Cleanup**       | `Cleanup` destroys active sockets, closes the listener and removes the socket file on exit, `SIGINT` or `SIGTERM`.                                  |
 | **Local Eval Surface**    | `/execute` evaluates JavaScript in the extension-host process; it is loopback-only and opt-in, and should be treated as a developer tool.            |
-| **No Embedded Secrets**   | Telemetry keys and endpoints come from the environment (`Authorize`, `Beam`, `Pipe`); no credentials are hardcoded.                                  |
+| **No Embedded Secrets**   | Telemetry endpoints come from the environment (`Pipe`, `Emit`, `Capture`); no credentials are hardcoded.                                             |
 
 ---
 
@@ -402,7 +398,7 @@ Cocoon is designed to be compatible with:
 | **Node.js**     | 24.22.3 or later (as required by `@codeeditorland/rest`)                                       |
 | **Rest** 🌊     | Consumes the compiled `VS Code` tree under `Target/Microsoft/VSCode/out`                       |
 | **Wind** 🍃     | Imports `ResolveDefines` and build configuration helpers at build time                         |
-| **Mountain** ⛰️ | Runs as the `Node.js` extension-host sidecar; exposes `DebugServer` and telemetry when enabled |
+| **Mountain** ⛰️ | Runs as the `Node.js` extension host; exposes `DebugServer` and telemetry when enabled        |
 | **Common** 🧩   | Shares the build define vocabulary through Wind's `Defines.ts`                                 |
 | **Grove** 🌳    | Rust/WASM extension host (native extensions)                                       |
 | **Sky** 🌌      | Workbench whose extensions are served by the hosted vanilla extension host                     |
@@ -416,7 +412,7 @@ Cocoon is designed to be compatible with:
   internal module structure, startup and data flow
 
 - [Main Entry Point](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/Implementation/Cocoon/Main.ts) -
-  parent / child shim, `InitData`, protocol handshake and activation
+  single-process host, `InitData`, protocol handshake and activation
 - [Debug Server](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug/Server.ts) -
   loopback HTTP inspection endpoints
 - [Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/) -
