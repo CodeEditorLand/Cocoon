@@ -949,6 +949,16 @@ describe("Cocoon build variants", () => {
 		}
 
 		expect(Script).not.toContain("../Rest/Target");
+
+		const Package = JSON.parse(
+			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
+		);
+
+		expect(Package.scripts.smoke).toBe("bash Source/Smoke.sh");
+
+		expect(Package.scripts.gate).toBe(
+			"pnpm run test && pnpm run type-check && pnpm run smoke",
+		);
 	});
 
 	it("RegisterBridge forwards Relay calls and ChildEnvironment is explicit", async () => {

@@ -23,7 +23,8 @@
 		"prepublishOnly": "bash Source/prepublishOnly.sh",
 		"test": "vitest --run",
 		"type-check": "tsc --noEmit -p tsconfig.check.json",
-		"smoke": "bash Source/Smoke.sh"
+		"smoke": "bash Source/Smoke.sh",
+		"gate": "pnpm run test && pnpm run type-check && pnpm run smoke"
 	},
 	"dependencies": {
 		"@codeeditorland/rest": "0.0.1",

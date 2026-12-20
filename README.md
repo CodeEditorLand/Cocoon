@@ -465,10 +465,14 @@ cd Element/Cocoon
 pnpm install
 pnpm run type-check
 pnpm run prepublishOnly
+pnpm run smoke   # variants + R1/R2/R3/R4/R5/R33 route smokes + Build.json
+pnpm run gate    # test + type-check + smoke
 ```
 
-`pnpm run prepublishOnly` is the only shell entry point in the current build
-direction: configuration files are compiled with `Source/ESBuild.ts`, then
+`pnpm run gate` is the single local gate (tests, type-check, self-contained
+smoke + `Target/receipts/Build.json`). The shell scripts are
+`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.sh` (smoke):
+configuration files are compiled with `Source/ESBuild.ts`, then
 either the esbuild pass or the optional `Compiler=Rest` per-file pass compiles
 `Source/**/*.ts`, and finally the self-contained bootstrap bundle is written to
 `Target/Bootstrap/Implementation/Cocoon/Main.js`. When `Compiler=Rest` is set,
