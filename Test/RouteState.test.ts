@@ -9,9 +9,16 @@
  *   `Target/RouteState.json`; `schema` is `RouteState/0.1.0`; `states` lists
  *   match `surfaces[]` rows; `counts.total` and `counts.ProductTile` match the
  *   rows; a `ProductTile` row has `Product: true`, `Corroborated: true`,
- *   `Gate: true` and `From != "DriverCandidate"`; every other row has
- *   `Product: false`; every `ProductTile` surface is also listed in
- *   `states.Corroborated` (borrowed from the Mountain boundary gate).
+ *   `Gate: true`, `From != "DriverCandidate"` and a `Corroboration` object with
+ *   `Independent: true` and `Agree: true`; every other row has
+ *   `Product: false`; `promotions` has one exact-key entry per `ProductTile`
+ *   (`{Corroborated, From, Gate, Surface, To}`, `To: "ProductTile"`,
+ *   `Corroborated`/`Gate` true, `From != "DriverCandidate"`).
+ * - `all MainContext and Drive surfaces are ProductTile`: every `proxyOrder`
+ *   `ExtHostRPC/<Shape>` surface (89) and every `DriveCalls` `ExtHostRPC/<Shape>`
+ *   surface (3) has a `ProductTile` row (`Product: true`, `Gate: true`,
+ *   `Corroborated: true`, `From != "DriverCandidate"`), so the surfaces are
+ *   eligible for a Water Emit generated table.
  * - `all MainContext and Drive surfaces are classified in RouteState`: every
  *   `proxyOrder` `ExtHostRPC/<Shape>` surface (89) and every `DriveCalls`
  *   `ExtHostRPC/<Shape>` surface has a row whose `State` is one of `Observed`,
@@ -21,7 +28,10 @@
  * - `writes a deterministic MainContext receipt from gate output`: writes
  *   `Target/receipts/MainContext.json` (schema
  *   `CocoonMainContext/0.1.0`) with identifier/method/native/discard counts
- *   computed through `Classify`, the RouteState state counts (including
+ *   computed through `Classify`, MainContext row counts (`observed` = rows in
+ *   `Observed`/`Corroborated`/`ProductTile`, `corroborated` = rows with
+ *   `Corroborated: true`, `productTile` = rows in `ProductTile`, `policyRows`),
+ *   the RouteState state counts (including
  *   `corroborationRows`/`corroborationCorroborated` when Water provides them),
  *   the observed
  *   MainThread call counts (`Harness/Events.json`: events, distinct pairs,
@@ -32,6 +42,11 @@
  *   observed MainThread shape (probe event + Protocol declaration evidence) as
  *   a Cocoon-plane artifact for a later Water `RouteState` promotion; it is
  *   never written into Water's `Target/`.
+ * - `Water Target/Corroboration.json validates when present`: if Water's
+ *   generated corroboration ledger exists in `Target/`, it is an array of rows
+ *   with exact keys `{Surface, Sources, Independent, Agree, Witness}`, non-empty
+ *   `Surface`/`Sources`/`Witness`, boolean `Independent`/`Agree`, unique
+ *   surfaces, and its row count equals `RouteState.counts.corroborationRows`.
  * - `MUST` fail with a clear message when Water's `RouteState.json` or
  *   `Protocol.json` is absent; no silent skip.
  *
@@ -162,15 +177,119 @@ describe("RouteState boundary", () => {
 			RouteState.counts.ProductTile,
 		);
 
-		const Corroborated = new Set<string>(
-			RouteState.states.Corroborated ?? [],
+		const Promoted = Rows.filter((Row) => Row.State === "ProductTile");
+
+		for (const Row of Promoted) {
+			expect(Row.Corroboration, Row.Surface).not.toBeNull();
+
+			expect(Row.Corroboration?.Independent, Row.Surface).toBe(true);
+
+			expect(Row.Corroboration?.Agree, Row.Surface).toBe(true);
+		}
+
+		const Promotions = (RouteState.promotions ?? []) as any[];
+
+		expect(Promotions.length).toBe(Promoted.length);
+
+		expect(
+			Promotions.map((Entry) => Entry.Surface).sort(),
+		).toEqual(Promoted.map((Row) => Row.Surface).sort());
+
+		for (const Entry of Promotions) {
+			expect(Object.keys(Entry).sort()).toEqual([
+				"Corroborated",
+
+				"From",
+
+				"Gate",
+
+				"Surface",
+
+				"To",
+			]);
+
+			expect(Entry.To).toBe("ProductTile");
+
+			expect(Entry.Corroborated).toBe(true);
+
+			expect(Entry.Gate).toBe(true);
+
+			expect(Entry.From).not.toBe("DriverCandidate");
+		}
+	});
+
+	it("Water Target/Corroboration.json validates when present", () => {
+		const File = path.join(Target, "Corroboration.json");
+
+		if (!fs.existsSync(File)) {
+			expect(RouteState.counts.corroborationRows ?? 0).toBe(0);
+
+			return;
+		}
+
+		const Rows = JSON.parse(fs.readFileSync(File, "utf8"));
+
+		expect(Array.isArray(Rows)).toBe(true);
+
+		expect(Rows.length).toBe(RouteState.counts.corroborationRows);
+
+		expect(new Set(Rows.map((Row: any) => Row.Surface)).size).toBe(
+			Rows.length,
 		);
 
-		const ProductTile = RouteState.states.ProductTile as string[];
+		for (const Row of Rows as any[]) {
+			expect(Object.keys(Row).sort()).toEqual([
+				"Agree",
 
-		expect(ProductTile.filter((Each) => !Corroborated.has(Each))).toEqual(
-			[],
-		);
+				"Independent",
+
+				"Sources",
+
+				"Surface",
+
+				"Witness",
+			]);
+
+			expect(String(Row.Surface ?? "").trim().length).toBeGreaterThan(0);
+
+			expect(Array.isArray(Row.Sources)).toBe(true);
+
+			expect(Row.Sources.length).toBeGreaterThan(0);
+
+			expect(typeof Row.Independent).toBe("boolean");
+
+			expect(typeof Row.Agree).toBe("boolean");
+
+			expect(String(Row.Witness ?? "").trim().length).toBeGreaterThan(0);
+		}
+	});
+
+	it("all MainContext and Drive surfaces are ProductTile", () => {
+		const Surfaces = [
+			...Identifiers.map(SurfaceOf),
+
+			...Array.from(
+				new Set(DriveCalls.map(({ Shape }) => SurfaceOf(Shape))),
+			),
+		];
+
+		expect(Surfaces).toHaveLength(92);
+
+		for (const Surface of Surfaces) {
+			const Row = Rows.get(Surface);
+
+			expect(Row, Surface).toBeDefined();
+
+			expect(Row.State, Surface).toBe("ProductTile");
+
+			expect(Row.Product, Surface).toBe(true);
+
+			expect(Row.Gate, Surface).toBe(true);
+
+			expect(Row.Corroborated, Surface).toBe(true);
+
+			expect(Row.From, Surface).not.toBe("DriverCandidate");
+		}
 	});
 
 	it("all MainContext and Drive surfaces are classified in RouteState", () => {
@@ -238,6 +357,10 @@ describe("RouteState boundary", () => {
 
 		const Payload = {
 			counts: {
+				corroborated: MainContextRows.filter(
+					(Row) => Row?.Corroborated === true,
+				).length,
+
 				discard: Total - Native,
 
 				identifiers: Identifiers.length,
@@ -246,11 +369,17 @@ describe("RouteState boundary", () => {
 
 				native: Native,
 
-				observed: MainContextRows.filter(
-					(Row) => Row?.State === "Observed",
+				observed: MainContextRows.filter((Row) =>
+					["Observed", "Corroborated", "ProductTile"].includes(
+						Row?.State,
+					),
 				).length,
 
 				policyRows: MainContextRows.filter((Row) => Row?.Policy).length,
+
+				productTile: MainContextRows.filter(
+					(Row) => Row?.State === "ProductTile",
+				).length,
 			},
 
 			observedCalls: {
@@ -323,6 +452,13 @@ describe("RouteState boundary", () => {
 		expect(Receipt.counts.discard).toBe(559);
 
 		expect(Receipt.counts.observed).toBe(89);
+
+		expect(Receipt.counts.corroborated).toBe(89);
+
+		expect(Receipt.counts.productTile).toBe(
+			MainContextRows.filter((Row) => Row?.State === "ProductTile")
+				.length,
+		);
 
 		expect(Receipt.counts.policyRows).toBe(89);
 

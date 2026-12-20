@@ -107,7 +107,7 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (10 files / 48 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (10 files / 50 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
   `Test/Tiles.test.ts`, `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`;
@@ -141,22 +141,22 @@ reason for the rest (no silent default; calls are counted in the `Ledger`).
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
 `Test/Socket.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
 `Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts` and
-`Test/ESBuildConfig.test.ts` are the gates (10 files / 48 tests): 89 identifiers
+`Test/ESBuildConfig.test.ts` are the gates (10 files / 50 tests): 89 identifiers
 / 565 `$` methods against Water `Target/Protocol.json`, 89/89 partitioned in
-Water `Coverage.json` (`route`: 88 observed + 1 gap
-`ExtHostRPC/MainThreadChatAgentsShape2` in the latest run; 89/89 Policy rows
+Water `Coverage.json` (`route`: all 89/89 observed, gap 0; 89/89 Policy rows
 with evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.1.0`,
-product boundary enforced), observed MainThread shapes in
-`Target/Harness/Events.json` (88 surface-level shape events plus method-level
-events such as `MainThreadChatSkills/$getTools`, normalized through the
-`MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; 545
-methods over the observed shapes: 6 `Native`, 539 `Discard`) all classified, 10
-Cocoon tile rows (4 `Relay` Drive calls + 6 `Native` bootstrap replies; registry
-API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) plus 12
-`InitDataDefaults`, `Target/receipts/MainContext.json` and
-`Target/receipts/Corroboration.json` (Water corroboration row schema for a later
-driver/Water promotion) written from gate output, 0 silent; standard
-`Cocoon-Bridge`.
+product boundary enforced; after `Water Route --Promote` all 89 `MainContext`
+rows and the 3 `Drive` shapes are `ProductTile`, 402 promoted total), observed
+MainThread shapes in `Target/Harness/Events.json` (88 shape events + 243 method
+events / 106 pairs / 89 shapes; `MainThreadChatSkills/$getTools` normalized
+through the `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy
+alias; 565 methods over the observed shapes: 6 `Native`, 559 `Discard`) all
+classified, 10 Cocoon tile rows (4 `Relay` Drive calls + 6 `Native` bootstrap
+replies; registry API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`)
+plus 12 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed /
+89 corroborated / 89 productTile / 89 policyRows) and
+`Target/receipts/Corroboration.json` (Water corroboration row schema) written
+from gate output, 0 silent; standard `Cocoon-Bridge`.
 
 **Initialization Data Synthesis** - `Source/Protocol/InitData.ts`
 `BuildInitData` honors `LAND_INIT_DATA_FILE`; otherwise it reads `product.json`,

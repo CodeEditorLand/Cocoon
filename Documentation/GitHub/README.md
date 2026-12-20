@@ -17,25 +17,38 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   parent/child relay.
 - **Vanilla extension host.** The host is Microsoft's own compiled code, found
   through `LAND_VSCODE_OUT`, the `@codeeditorland/rest` package, or relative
-  `Rest/Target/Microsoft/VSCode/out` paths. Cocoon supplies `MainContext`
-  handlers and calls `ExtHostContext` proxies (`ExtHostWorkspace`,
-  `ExtHostConfiguration`, `ExtHostExtensionService`).
+  `Rest/Target/Microsoft/VSCode/out` paths. Cocoon classifies every `MainContext`
+  method (`Source/Protocol/MainContext.ts`: 6 `Native` bootstrap replies, the
+  rest explicit `Discard` with a recorded reason) and calls `ExtHostContext`
+  proxies (`ExtHostWorkspace`, `ExtHostConfiguration`, `ExtHostExtensionService`)
+  through `Source/Protocol/Drive.ts`.
 - **Telemetry.** OTLP only, dev-opt-in. `Source/Telemetry/OTLPBridge.ts` POSTs
   one `resourceSpans` payload to `<Pipe>/v1/traces` (default
   `http://127.0.0.1:4318`) and is gated by `Emit`, `Capture`, and
   `NODE_ENV !== "production"`. PostHog is decommissioned.
 - **Debug server.** `Source/Debug/Server.ts` binds loopback on
   `DebugServerPortCocoon` (default `9934`) only when `DebugServer` selects the
-  Cocoon layer; ports are configurable.
+  Cocoon layer; ports are configurable, and `/health` exposes the `MainContext`
+  ledger at `bridge.MainContext` when wired by `Main.ts`.
 - **Build.** ESBuild configs live under `Source/Configuration/ESBuild`. The only
   shell script in the Element is `Source/prepublishOnly.sh`; `pnpm Run` maps to
   Maintain's build command, not a shell script.
+- **Gates.** `pnpm test` (`vitest --run`, 10 files / 49 tests, sequential
+  `vitest.config.ts`) and `tsc --noEmit -p tsconfig.check.json`; standards
+  `Cocoon-Bridge` and `Cocoon-Tile-Convention`.
 
 ## Source map
 
 | Path                                             | Role                                                                                                          |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Process entry, Rest output resolution, init data, pipe/socket listener, RPC handshake, `MainContext` handlers |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`         |
+| `Source/Protocol/MainContext.ts`                 | `MainContext` classification (`Native`/`Discard` + `Ledger`) and handler registration                         |
+| `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                         |
+| `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                             |
+| `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - IPC listener lifecycle                                                        |
+| `Source/Protocol/Handshake.ts`                   | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                             |
+| `Source/Protocol/Drive.ts`                       | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                         |
+| `Source/Protocol/Tiles.ts`                       | `CocoonTiles` registry (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) + `InitDataDefaults`  |
 | `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span exporter                                                                            |
 | `Source/Telemetry/Configuration.ts`              | `Emit`/`Capture`/`Pipe` environment configuration                                                             |
 | `Source/Debug/Server.ts`                         | Loopback inspection HTTP server for the Cocoon layer                                                          |
