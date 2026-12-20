@@ -254,7 +254,7 @@ describe("Route policy parity", () => {
 
 		const Rows = PresetRows(Block(Source, "PRESETS"));
 
-		expect(Rows).toHaveLength(15);
+		expect(Rows).toHaveLength(17);
 
 		expect(
 			Route.MountainPresets.map((Row: any) => [
@@ -338,6 +338,62 @@ describe("Route policy parity", () => {
 		expect(Route.OpensWindow(R33)).toBe(false);
 
 		expect(Route.PolicyByName("R33")?.Transport).toBe("Loopback");
+
+		const Grove = Route.PresetRecord("Grove")!;
+
+		expect(Grove).toEqual({
+			Compile: ["Static", "ExtensionHost"],
+
+			ExtensionHost: "GroveWasm",
+
+			Route: "Grove",
+
+			Shell: "Tauri",
+
+			Transport: "TauriIPC",
+
+			Workbench: "Static",
+		});
+
+		expect(Route.PolicyByName("Grove")?.Transport).toBe("Disabled");
+
+		expect(Route.SpawnsCocoon(Grove)).toBe(false);
+
+		expect(Route.UsesLocalhost(Grove)).toBe(true);
+
+		expect(Route.OpensWindow(Grove)).toBe(true);
+
+		const GroveWeb = Route.PresetRecord("GroveWeb")!;
+
+		expect(GroveWeb).toEqual({
+			Compile: ["Static", "ExtensionHost"],
+
+			ExtensionHost: "GroveWasm",
+
+			Route: "GroveWeb",
+
+			Shell: "Browser",
+
+			Transport: "WebSocketDirect",
+
+			Workbench: "Bundled",
+		});
+
+		expect(Route.PolicyByName("GroveWeb")?.Transport).toBe("Disabled");
+
+		expect(Route.SpawnsCocoon(GroveWeb)).toBe(false);
+
+		expect(Route.UsesLocalhost(GroveWeb)).toBe(false);
+
+		expect(Route.OpensWindow(GroveWeb)).toBe(false);
+
+		expect(Route.OpensWindow(Route.PresetRecord("ServerBrowser")!)).toBe(
+			false,
+		);
+
+		expect(Route.UsesLocalhost(Route.PresetRecord("ServerBrowser")!)).toBe(
+			false,
+		);
 
 		const Variants = await import("../Source/Configuration/Variants.js");
 

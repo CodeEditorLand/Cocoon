@@ -20,11 +20,11 @@
 	"private": false,
 	"scripts": {
 		"Run": "bash Source/Run.sh",
+		"gate": "pnpm run test && pnpm run type-check && pnpm run smoke",
 		"prepublishOnly": "bash Source/prepublishOnly.sh",
-		"test": "vitest --run",
-		"type-check": "tsc --noEmit -p tsconfig.check.json",
 		"smoke": "bash Source/Smoke.sh",
-		"gate": "pnpm run test && pnpm run type-check && pnpm run smoke"
+		"test": "vitest --run",
+		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},
 	"dependencies": {
 		"@codeeditorland/rest": "0.0.1",

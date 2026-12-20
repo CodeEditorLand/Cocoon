@@ -90,9 +90,7 @@ let RejectReady: ((Error: Error) => void) | null = null;
 function BoundPort(): number {
 	const Address = ServerInstance?.address();
 
-	return Address && typeof Address !== "string"
-		? Address.port
-		: CocoonPort();
+	return Address && typeof Address !== "string" ? Address.port : CocoonPort();
 }
 
 /**
@@ -127,7 +125,8 @@ export function RegisterHooks(Next: CommandHooks): void {
  * resolved port (or `null` if the server did not start).
  */
 export function Start(): number | null {
-	if (ServerInstance) return ServerInstance.listening ? BoundPort() : CocoonPort();
+	if (ServerInstance)
+		return ServerInstance.listening ? BoundPort() : CocoonPort();
 
 	const Mode = ParseMode();
 

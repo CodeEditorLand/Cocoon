@@ -262,6 +262,10 @@ export const RoutePolicies: ReadonlyArray<readonly [string, RelayPolicy]> = [
 
 	["Electron", LoopbackPolicy],
 
+	["Grove", DisabledPolicy],
+
+	["GroveWeb", DisabledPolicy],
+
 	["Ipc", LoopbackPolicy],
 
 	["Minimal", DisabledPolicy],
@@ -461,6 +465,34 @@ export const MountainPresets: ReadonlyArray<{
 		Transport: "TauriIPC",
 
 		Workbench: "Embedded",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+
+		ExtensionHost: "GroveWasm",
+
+		Name: "Grove",
+
+		Shell: "Tauri",
+
+		Transport: "TauriIPC",
+
+		Workbench: "Static",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+
+		ExtensionHost: "GroveWasm",
+
+		Name: "GroveWeb",
+
+		Shell: "Browser",
+
+		Transport: "WebSocketDirect",
+
+		Workbench: "Bundled",
 	},
 
 	{
@@ -797,16 +829,17 @@ export function UsesShims(Record: RouteRecord): boolean {
 	return ["Static", "Sky", "Bundled", "Embedded"].includes(Record.Workbench);
 }
 
-/** Whether the route needs Mountain's localhost HTTP plugin. */
+/** Whether the route needs Mountain's localhost HTTP plugin (`Shell=Tauri` with Static/Sky/Bundled workbench). */
 export function UsesLocalhost(Record: RouteRecord): boolean {
-	return !["Embedded", "Server", "RemoteWeb", "None"].includes(
-		Record.Workbench,
+	return (
+		Record.Shell === "Tauri" &&
+		["Static", "Sky", "Bundled"].includes(Record.Workbench)
 	);
 }
 
-/** Whether the route opens a workbench window. */
+/** Whether the route opens a Tauri workbench window (`Shell=Tauri`, workbench not None). */
 export function OpensWindow(Record: RouteRecord): boolean {
-	return Record.Workbench !== "None" && Record.Shell !== "Node";
+	return Record.Shell === "Tauri" && Record.Workbench !== "None";
 }
 
 /** Whether the route serves the vanilla ChannelServer over Tauri IPC (R5). */
