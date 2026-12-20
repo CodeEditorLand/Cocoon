@@ -278,18 +278,23 @@ Target configs emit the
 `LAND_COCOON_VARIANT` (`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and
 `LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
 into its own outdir (so `All` keeps every output) and refuses hosting/transport
-names passed as content variants (they are runtime-selected) with exit 1. Smoke:
-`Source/Smoke.sh` builds every content variant (`Main`/`Child`/`Bridge`/ `Hooks`
-Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
-the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
-`Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
-41,081 B, 6 route rows all exit 0). Latest receipt:
+names passed as content variants (they are runtime-selected) with exit 1.
+Smoke: `Source/Smoke.sh` builds every content variant (`Main`/`Child`/`Bridge`/
+`Hooks` Bundle + All Bundle + All Source), `node --check`s and loads each
+output, runs the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and
+writes `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28
+files / 42,307 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
+`Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`
+and a fixture `extensionHostProcess.js`) to run the full
+`Ready` -> `InitData` -> `Initialized` -> RPC handshake, assert the
+`$activateByEvent` activation marker and `vanilla extension host started`.
+Latest receipt:
 `Target/Bootstrap/Implementation/Cocoon/Main.js` 193,295 B, `Child/Child.js` 635
-B, `Target/Bridge/MainContext.js` 168,328 B, `Target/Hooks/Telemetry.js` 924 B;
-`LAND_COCOON_BUILD=Source` 28 JS files / 41,081 B (`Main.js` 3,416 B unminified,
-`Child/Child.js` 635 B, `Target/Bridge/MainContext.js` 206 B,
-`Target/Hooks/Telemetry.js` 326 B), all `node --check` clean and
-`Configuration/Variants.js`/`Target/Hooks/Telemetry.js` load clean; bundled
+B, `Target/Bridge/MainContext.js` 168,328 B, `Target/Hooks/Telemetry.js` 1,120 B;
+`LAND_COCOON_BUILD=Source` 28 JS files / 42,307 B (`Child/Child.js` 635 B,
+`Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 524 B), all
+`node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
+load clean; bundled
 Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0 with explicit hosting
 line), throws `Cocoon:Hosting:Wasm:Unsupported` /
 `Cocoon:Hosting:WebWorker:RequiresMessagePort:Stdio` /
@@ -302,9 +307,9 @@ output with cleanup (exit 0), and listens/cleans up on a custom
 
 **ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
 Bootstrap, Compile and Target configs plus environment constants. They import
-the shared `ResolveDefines` from `@codeeditorland/wind`. `prepublishOnly.sh` is
-`prepublishOnly.sh` (variant build) and `Source/Smoke.sh` (variant/route smoke +
-Build receipt) are the shell scripts: `prepublishOnly.sh` builds config files,
+the shared `ResolveDefines` from `@codeeditorland/wind`. The shell scripts are
+`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.sh` (variant/route
+smoke + Build receipt): `prepublishOnly.sh` builds config files,
 then either runs the optional `Compiler=Rest` per-file pass or the esbuild pass,
 and finally produces the self-contained
 `Target/Bootstrap/Implementation/Cocoon/Main.js` bundle.

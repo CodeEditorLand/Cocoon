@@ -9,31 +9,13 @@ cd "$(dirname "$0")/.."
 Tmp="$(mktemp -d)"
 trap 'rm -rf "$Tmp"' EXIT
 
-mkdir -p "$Tmp/vs/base/common" "$Tmp/vs/workbench/services/extensions/common" \
-	"$Tmp/vs/workbench/api/common" "$Tmp/vs/workbench/api/node" "$Tmp/out" Target/receipts
-: >"$Tmp/vs/workbench/api/node/extensionHostProcess.js"
+mkdir -p "$Tmp" "$Tmp/out" Target/receipts
+cp -R Test/Fixtures/Rest/. "$Tmp/"
 
-# Self-contained stub Rest modules so Smoke.sh needs no sibling Rest build
-# (R33 RunStdio loads VSBuffer/RPCProtocol/MainContext/ExtHostContext/
-# extensionHostProtocol from LAND_VSCODE_OUT before the handshake).
-printf '%s\n' \
-	'export class VSBuffer {' \
-	'  constructor(buffer) { this.buffer = buffer; }' \
-	'  static wrap(value) { return new VSBuffer(Buffer.from(value)); }' \
-	'  static fromString(value) { return new VSBuffer(Buffer.from(value, "utf8")); }' \
-	'}' >"$Tmp/vs/base/common/buffer.js"
-printf '%s\n' \
-	'export class RPCProtocol {' \
-	'  constructor(Passing) { this.Passing = Passing; }' \
-	'}' >"$Tmp/vs/workbench/services/extensions/common/rpcProtocol.js"
-printf '%s\n' \
-	'export const MainContext = { MainThreadCommandsShape: "MainThreadCommandsShape" };' \
-	'export const ExtHostContext = { ExtHostWorkspace: "ExtHostWorkspace" };' \
-	>"$Tmp/vs/workbench/api/common/extHost.protocol.js"
-printf '%s\n' \
-	'export const MessageType = { Initialized: 0, Ready: 1, Terminate: 2 };' \
-	'export const isMessageOfType = () => false;' \
-	>"$Tmp/vs/workbench/services/extensions/common/extensionHostProtocol.js"
+# Fixture Rest tree (Test/Fixtures/Rest): minimal VSBuffer, PersistentProtocol,
+# RPCProtocol and a fixture extensionHostProcess that performs the full
+# Ready -> InitData -> Initialized -> RPC handshake and writes the activation
+# marker, so Smoke.sh needs no sibling Rest build.
 
 Main="Target/Bootstrap/Implementation/Cocoon/Main.js"
 Child="Target/Bootstrap/Implementation/Cocoon/Child/Child.js"
@@ -94,6 +76,9 @@ route_smoke() {
 	hosting)
 		printf '%s' "$Output" | grep -q "hosting $Hosting" || Code=1
 		;;
+	full)
+		printf '%s' "$Output" | grep -q "vanilla extension host started" || Code=1
+		;;
 	esac
 	test "$Code" -eq 0
 	printf '%s\t%s\t%s\n' "$Route" "$Hosting" "$Code" >>"$RouteRows"
@@ -103,16 +88,22 @@ route_smoke R1 ServerChild hosting \
 	LandRoute=R1 LandShell=Browser LandWorkbench=Server LandExtensionHost=ServerNode LandTransport=ServerWS LandCompile=Server
 route_smoke R2 ServerChild hosting \
 	LandRoute=R2 LandShell=Tauri LandWorkbench=Server LandExtensionHost=ServerNode LandTransport=ServerWS LandCompile=Server
-route_smoke R3 CocoonInProcess run \
-	LandRoute=R3 LandShell=Tauri LandWorkbench=Static LandExtensionHost=CocoonNode LandTransport=TauriIPC LandCompile=Static,ExtensionHost LAND_EXTHOST_SOCKET="$Tmp/r3.sock"
+route_smoke R3 CocoonInProcess full \
+	LandRoute=R3 LandShell=Tauri LandWorkbench=Static LandExtensionHost=CocoonNode LandTransport=TauriIPC LandCompile=Static,ExtensionHost LAND_EXTHOST_SOCKET="$Tmp/r3.sock" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r3-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r3-handshake.txt"
+test "$(cat "$Tmp/r3-activated.txt")" = "*"
+test "$(cat "$Tmp/r3-handshake.txt")" = "initialized"
 test ! -e "$Tmp/r3.sock"
 route_smoke R4 None hosting \
 	LandRoute=R4 LandShell=Tauri LandWorkbench=Static LandExtensionHost=None LandTransport=TauriIPC LandCompile=Static
-route_smoke R5 CocoonInProcess run \
-	LandRoute=R5 LandShell=Tauri LandWorkbench=Bundled LandExtensionHost=CocoonNode LandTransport=TauriChannel LandCompile=IPC LAND_EXTHOST_SOCKET="$Tmp/r5.sock"
+route_smoke R5 CocoonInProcess full \
+	LandRoute=R5 LandShell=Tauri LandWorkbench=Bundled LandExtensionHost=CocoonNode LandTransport=TauriChannel LandCompile=IPC LAND_EXTHOST_SOCKET="$Tmp/r5.sock" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r5-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r5-handshake.txt"
+test "$(cat "$Tmp/r5-activated.txt")" = "*"
+test "$(cat "$Tmp/r5-handshake.txt")" = "initialized"
 test ! -e "$Tmp/r5.sock"
-route_smoke R33 CocoonInProcess run \
-	LandRoute=R33 LandShell=Node LandWorkbench=None LandExtensionHost=CocoonNode LandTransport=WebSocketDirect LandCompile=ExtensionHost LAND_VSCODE_OUT="$Tmp"
+route_smoke R33 CocoonInProcess full \
+	LandRoute=R33 LandShell=Node LandWorkbench=None LandExtensionHost=CocoonNode LandTransport=WebSocketDirect LandCompile=ExtensionHost LAND_VSCODE_OUT="$Tmp" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r33-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r33-handshake.txt"
+test "$(cat "$Tmp/r33-activated.txt")" = "*"
+test "$(cat "$Tmp/r33-handshake.txt")" = "initialized"
 
 LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Source bash Source/prepublishOnly.sh >/dev/null
 

@@ -919,11 +919,13 @@ describe("Cocoon build variants", () => {
 
 			"LAND_SHIM_EXIT_AFTER_MS",
 
-			"vs/base/common/buffer.js",
+			"Test/Fixtures/Rest",
 
-			"VSBuffer",
+			"vanilla extension host started",
 
-			"isMessageOfType",
+			"LAND_ACTIVATION_MARKER",
+
+			"LAND_HANDSHAKE_MARKER",
 
 			"route_smoke R1",
 
