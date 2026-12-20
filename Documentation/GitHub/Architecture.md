@@ -120,30 +120,30 @@ Source/
 |   +-- Base, Bootstrap, Compile, Target
 +-- ESBuild.ts, ESBuild.js              shared build options
 +-- prepublishOnly.sh                   build entry
-Test/                                   vitest gates (10 files / 47 tests)
+Test/                                   vitest gates (10 files / 48 tests)
 vitest.config.ts                        sequential runner, 15 s timeouts
 ```
 
 ### Module Map 🗺️
 
-| Path                                             | Purpose                                                                                                                                                          |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext`             |
-| `Source/Protocol/MainContext.ts`                 | Classifies every `MainContext` method (`Native` 6 bootstrap replies, `Discard` with reason otherwise), keeps the `Ledger`, registers handlers                    |
-| `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                                                                             |
-| `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                                                                                 |
-| `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - extension-host IPC listener lifecycle                                                                                             |
-| `Source/Protocol/Handshake.ts`                   | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                                                                                 |
-| `Source/Protocol/Drive.ts`                       | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                                                                             |
-| `Source/Protocol/Tiles.ts`                       | `CocoonTiles` (4 `Relay` + 6 `Native`), registry API (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`), `InitDataDefaults`                        |
-| `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span export; disables itself on the first failure and never retries                                                                         |
-| `Source/Telemetry/Configuration.ts`              | Reads `Pipe`, `Emit`, `Capture`, and `NODE_ENV`                                                                                                                  |
-| `Source/Debug/Server.ts`                         | `DebugServer`-gated HTTP server bound to loopback                                                                                                                |
-| `Source/Services/Dev/Log.ts`                     | Tag-filtered diagnostic logger                                                                                                                                   |
-| `Source/Utility/Land/Fix/Log.ts`                 | Structured synchronous logger with once-only variants                                                                                                            |
-| `Source/Configuration/ESBuild/**`                | Per-target ESBuild configuration                                                                                                                                 |
-| `Source/ESBuild.ts`                              | Standalone ESBuild options for the Configuration build                                                                                                           |
-| `Source/prepublishOnly.sh`                       | Builds configuration, source, and the single-file Bootstrap bundle                                                                                               |
+| Path                                             | Purpose                                                                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext` |
+| `Source/Protocol/MainContext.ts`                 | Classifies every `MainContext` method (`Native` 6 bootstrap replies, `Discard` with reason otherwise), keeps the `Ledger`, registers handlers        |
+| `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                                                                |
+| `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                                                                    |
+| `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - extension-host IPC listener lifecycle                                                                                |
+| `Source/Protocol/Handshake.ts`                   | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                                                                    |
+| `Source/Protocol/Drive.ts`                       | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                                                                |
+| `Source/Protocol/Tiles.ts`                       | `CocoonTiles` (4 `Relay` + 6 `Native`), registry API (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`), `InitDataDefaults`            |
+| `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span export; disables itself on the first failure and never retries                                                             |
+| `Source/Telemetry/Configuration.ts`              | Reads `Pipe`, `Emit`, `Capture`, and `NODE_ENV`                                                                                                      |
+| `Source/Debug/Server.ts`                         | `DebugServer`-gated HTTP server bound to loopback                                                                                                    |
+| `Source/Services/Dev/Log.ts`                     | Tag-filtered diagnostic logger                                                                                                                       |
+| `Source/Utility/Land/Fix/Log.ts`                 | Structured synchronous logger with once-only variants                                                                                                |
+| `Source/Configuration/ESBuild/**`                | Per-target ESBuild configuration                                                                                                                     |
+| `Source/ESBuild.ts`                              | Standalone ESBuild options for the Configuration build                                                                                               |
+| `Source/prepublishOnly.sh`                       | Builds configuration, source, and the single-file Bootstrap bundle                                                                                   |
 
 ---
 
@@ -197,13 +197,13 @@ sequenceDiagram
 
 `MainContext` handlers are classified by `Source/Protocol/MainContext.ts`:
 
-| Handler                      | Behaviour                  |
-| ---------------------------- | -------------------------- |
-| `$getInitialState`           | Reports active and focused (`Native`) |
-| `$getTools` / `$getCommands` | Return `[]` (`Native`)     |
-| `$getExtension`              | Returns `null` (`Native`)  |
-| `$asBrowserUri`              | Echoes its argument (`Native`) |
-| `$logExtensionHostMessage`   | Prints to the console (`Native`) |
+| Handler                      | Behaviour                                                                                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `$getInitialState`           | Reports active and focused (`Native`)                                                                                             |
+| `$getTools` / `$getCommands` | Return `[]` (`Native`)                                                                                                            |
+| `$getExtension`              | Returns `null` (`Native`)                                                                                                         |
+| `$asBrowserUri`              | Echoes its argument (`Native`)                                                                                                    |
+| `$logExtensionHostMessage`   | Prints to the console (`Native`)                                                                                                  |
 | Others                       | Explicit `Discard` with `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` recorded in `Ledger`, answers `undefined` |
 
 Cocoon drives `ExtHostWorkspace`, `ExtHostConfiguration`, and

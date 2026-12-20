@@ -161,6 +161,16 @@ describe("RouteState boundary", () => {
 		expect(Rows.filter((Row) => Row.State === "ProductTile").length).toBe(
 			RouteState.counts.ProductTile,
 		);
+
+		const Corroborated = new Set<string>(
+			RouteState.states.Corroborated ?? [],
+		);
+
+		const ProductTile = RouteState.states.ProductTile as string[];
+
+		expect(ProductTile.filter((Each) => !Corroborated.has(Each))).toEqual(
+			[],
+		);
 	});
 
 	it("all MainContext and Drive surfaces are classified in RouteState", () => {
@@ -356,9 +366,9 @@ describe("RouteState boundary", () => {
 
 		expect(Corroboration).toHaveLength(Observed.Shapes.length);
 
-		expect(
-			new Set(Corroboration.map((Row) => Row.Surface)).size,
-		).toBe(Corroboration.length);
+		expect(new Set(Corroboration.map((Row) => Row.Surface)).size).toBe(
+			Corroboration.length,
+		);
 
 		for (const Row of Corroboration) {
 			expect(Object.keys(Row).sort()).toEqual([

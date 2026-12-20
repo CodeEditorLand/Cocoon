@@ -107,7 +107,7 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (10 files / 47 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (10 files / 48 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
   `Test/Tiles.test.ts`, `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`;
@@ -141,10 +141,9 @@ reason for the rest (no silent default; calls are counted in the `Ledger`).
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
 `Test/Socket.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
 `Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts` and
-`Test/ESBuildConfig.test.ts` are the gates (10 files / 47 tests): 89 identifiers
-/ 565 `$` methods against Water
-`Target/Protocol.json`,
-89/89 partitioned in Water `Coverage.json` (`route`: 88 observed + 1 gap
+`Test/ESBuildConfig.test.ts` are the gates (10 files / 48 tests): 89 identifiers
+/ 565 `$` methods against Water `Target/Protocol.json`, 89/89 partitioned in
+Water `Coverage.json` (`route`: 88 observed + 1 gap
 `ExtHostRPC/MainThreadChatAgentsShape2` in the latest run; 89/89 Policy rows
 with evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.1.0`,
 product boundary enforced), observed MainThread shapes in
@@ -155,8 +154,8 @@ methods over the observed shapes: 6 `Native`, 539 `Discard`) all classified, 10
 Cocoon tile rows (4 `Relay` Drive calls + 6 `Native` bootstrap replies; registry
 API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) plus 12
 `InitDataDefaults`, `Target/receipts/MainContext.json` and
-`Target/receipts/Corroboration.json` (Water corroboration row schema for a
-later driver/Water promotion) written from gate output, 0 silent; standard
+`Target/receipts/Corroboration.json` (Water corroboration row schema for a later
+driver/Water promotion) written from gate output, 0 silent; standard
 `Cocoon-Bridge`.
 
 **Initialization Data Synthesis** - `Source/Protocol/InitData.ts`

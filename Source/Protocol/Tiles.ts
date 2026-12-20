@@ -114,6 +114,7 @@ export function Known(Surface: string, Method: string): boolean {
 /** Returns the tile row for a `Surface` + `Method` pair, or `undefined`. */
 export function Handle(
 	Surface: string,
+
 	Method: string,
 ): Tile | undefined {
 	return ByKey.get(`${Surface}/${Method}`);

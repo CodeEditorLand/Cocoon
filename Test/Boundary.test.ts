@@ -289,9 +289,7 @@ describe("Cocoon product-plane boundary", () => {
 			"generated tree requires Water RouteState.json",
 		).toBeDefined();
 
-		const RouteState = JSON.parse(
-			fs.readFileSync(RouteStatePath!, "utf8"),
-		);
+		const RouteState = JSON.parse(fs.readFileSync(RouteStatePath!, "utf8"));
 
 		const ProductTile = new Set<string>(
 			RouteState.states?.ProductTile ?? [],

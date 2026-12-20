@@ -44,32 +44,32 @@ await import(
 
 ## 2. Handshake&#x2001;🤝
 
-| Check                  | Cocoon implementation                                           | Status |
-| ---------------------- | --------------------------------------------------------------- | ------ |
-| Listen before import   | `Protocol/Socket.ts` `PipePath`/`Listen` (named pipe or Unix socket) | ✅     |
-| Wait for `Ready`       | `Protocol/Handshake.ts` `CreateHandshake` (`IsReady`)           | ✅     |
-| Send init data         | `SendInitData` hook (`Protocol.send(VSBuffer.fromString(...))`) | ✅     |
-| Wait for `Initialized` | `CreateHandshake` (`IsInitialized`)                             | ✅     |
-| Create RPC             | `StartRpc` hook (`new RPCProtocol(MessagePassing, null)`)       | ✅     |
+| Check                  | Cocoon implementation                                                                                | Status |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- | ------ |
+| Listen before import   | `Protocol/Socket.ts` `PipePath`/`Listen` (named pipe or Unix socket)                                 | ✅     |
+| Wait for `Ready`       | `Protocol/Handshake.ts` `CreateHandshake` (`IsReady`)                                                | ✅     |
+| Send init data         | `SendInitData` hook (`Protocol.send(VSBuffer.fromString(...))`)                                      | ✅     |
+| Wait for `Initialized` | `CreateHandshake` (`IsInitialized`)                                                                  | ✅     |
+| Create RPC             | `StartRpc` hook (`new RPCProtocol(MessagePassing, null)`)                                            | ✅     |
 | Cleanup on signals     | `SIGINT`/`SIGTERM` run `Protocol/Socket.ts` `Cleanup` (destroy sockets, close server, remove socket) | ✅     |
 
 ---
 
 ## 3. MainContext and ExtHostContext&#x2001;🔌
 
-| Check                              | Cocoon implementation                                  | Status |
-| ---------------------------------- | ------------------------------------------------------ | ------ |
-| Register every `MainContext` entry | `RegisterMainContext(RPC, MainContext, Ledger)` (`Protocol/MainContext.ts`) | ✅     |
-| `$getInitialState`                 | Returns active and focused                             | ✅     |
-| `$getTools` / `$getCommands`       | Return `[]`                                            | ✅     |
-| `$getExtension`                    | Returns `null`                                         | ✅     |
-| `$asBrowserUri`                    | Echoes its argument                                    | ✅     |
-| `$logExtensionHostMessage`         | Prints `[exthost:console]`                             | ✅     |
-| Other handlers                     | Explicit `Discard` with `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` recorded in `Ledger`, answers `undefined` (no silent default) | ✅     |
-| Drive workspace                    | `Protocol/Drive.ts` `DriveCalls` -> `ExtHostWorkspace.$initializeWorkspace(null, 1, true)` | ✅     |
-| Drive configuration                | `ExtHostConfiguration.$initializeConfiguration(...)`   | ✅     |
-| Start extension host               | `ExtHostExtensionService.$startExtensionHost(...)`     | ✅     |
-| Activate event                     | `$activateByEvent(LAND_ACTIVATE_EVENT ?? "*", 0)`      | ✅     |
+| Check                              | Cocoon implementation                                                                                                                                          | Status |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Register every `MainContext` entry | `RegisterMainContext(RPC, MainContext, Ledger)` (`Protocol/MainContext.ts`)                                                                                    | ✅     |
+| `$getInitialState`                 | Returns active and focused                                                                                                                                     | ✅     |
+| `$getTools` / `$getCommands`       | Return `[]`                                                                                                                                                    | ✅     |
+| `$getExtension`                    | Returns `null`                                                                                                                                                 | ✅     |
+| `$asBrowserUri`                    | Echoes its argument                                                                                                                                            | ✅     |
+| `$logExtensionHostMessage`         | Prints `[exthost:console]`                                                                                                                                     | ✅     |
+| Other handlers                     | Explicit `Discard` with `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` recorded in `Ledger`, answers `undefined` (no silent default)          | ✅     |
+| Drive workspace                    | `Protocol/Drive.ts` `DriveCalls` -> `ExtHostWorkspace.$initializeWorkspace(null, 1, true)`                                                                     | ✅     |
+| Drive configuration                | `ExtHostConfiguration.$initializeConfiguration(...)`                                                                                                           | ✅     |
+| Start extension host               | `ExtHostExtensionService.$startExtensionHost(...)`                                                                                                             | ✅     |
+| Activate event                     | `$activateByEvent(LAND_ACTIVATE_EVENT ?? "*", 0)`                                                                                                              | ✅     |
 | Gate                               | `Test/MainContext.test.ts` (89 identifiers / 565 methods, route partition, Policy rows, `DriveCalls`) and `Test/Observed.test.ts` (observed MainThread shapes) | ✅     |
 
 > [!NOTE]
@@ -77,7 +77,8 @@ await import(
 > `MainContext` methods are classified (`Native` for the 6 bootstrap replies,
 > `Discard` with a recorded reason for the rest); they are intentionally
 > minimal. Workspace and configuration start empty and `autoStart` is `false`.
-> When `DebugServer` is set, `/health` exposes the ledger at `bridge.MainContext`.
+> When `DebugServer` is set, `/health` exposes the ledger at
+> `bridge.MainContext`.
 
 ---
 

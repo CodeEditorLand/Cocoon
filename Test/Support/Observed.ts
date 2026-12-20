@@ -48,6 +48,7 @@ const Aliases: Readonly<Record<string, string>> = {
 
 function ShapeOf(
 	Name: string,
+
 	Known: Set<string>,
 ): string | null {
 	const Alias = Aliases[Name];

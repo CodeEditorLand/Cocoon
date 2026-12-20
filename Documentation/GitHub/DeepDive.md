@@ -30,14 +30,14 @@ of telemetry, logging, diagnostic, and build modules around that host.
 
 ## Core Architecture Principles
 
-| Principle                   | Description                                                                                                    | Key Components                                               |
-| :-------------------------- | :------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------- |
-| **Single process**          | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay | `Bootstrap/Implementation/Cocoon/Main.ts`                    |
-| **Vanilla host**            | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation         | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
-| **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it                               | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                    |
-| **Minimal bridge**          | Cocoon classifies every `MainContext` method (`Native` 6 bootstrap replies, explicit `Discard` with reason otherwise) and drives `ExtHostContext` proxies | `Protocol/MainContext.ts`, `Protocol/Drive.ts`        |
-| **Dev-opt-in telemetry**    | OTLP spans only; disabled in production and by `Emit`/`Capture`                                                | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts`      |
-| **Small shell surface**     | One build script: `prepublishOnly.sh`                                                                          | `Source/prepublishOnly.sh`                                   |
+| Principle                   | Description                                                                                                                                               | Key Components                                               |
+| :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------- |
+| **Single process**          | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay                                            | `Bootstrap/Implementation/Cocoon/Main.ts`                    |
+| **Vanilla host**            | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation                                                    | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
+| **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it                                                                          | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                    |
+| **Minimal bridge**          | Cocoon classifies every `MainContext` method (`Native` 6 bootstrap replies, explicit `Discard` with reason otherwise) and drives `ExtHostContext` proxies | `Protocol/MainContext.ts`, `Protocol/Drive.ts`               |
+| **Dev-opt-in telemetry**    | OTLP spans only; disabled in production and by `Emit`/`Capture`                                                                                           | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts`      |
+| **Small shell surface**     | One build script: `prepublishOnly.sh`                                                                                                                     | `Source/prepublishOnly.sh`                                   |
 
 ---
 
@@ -56,7 +56,7 @@ Source/
 +-- Utility/Land/Fix/Log.ts
 +-- ESBuild.ts + ESBuild.js
 +-- prepublishOnly.sh
-Test/                                            (vitest gates, 10 files / 47 tests)
+Test/                                            (vitest gates, 10 files / 48 tests)
 vitest.config.ts                                 (sequential runner, 15 s timeouts)
 ```
 
@@ -105,9 +105,9 @@ classifies each call through `Classify(Name, Method)`:
   `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` in the
   `Ledger` and resolves `undefined` (no silent default).
 - Gate: `Test/MainContext.test.ts` proves 89 `MainContext` identifiers / 565 `$`
-  methods against Water `Target/Protocol.json`, 89/89 route partition and
-  Policy rows, and `Test/Observed.test.ts` classifies the observed MainThread
-  shapes from Water `Target/Harness/Events.json`.
+  methods against Water `Target/Protocol.json`, 89/89 route partition and Policy
+  rows, and `Test/Observed.test.ts` classifies the observed MainThread shapes
+  from Water `Target/Harness/Events.json`.
 
 ### `Telemetry/OTLPBridge.ts` and `Telemetry/Configuration.ts`
 

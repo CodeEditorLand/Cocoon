@@ -49,6 +49,7 @@
  */
 
 import net from "node:net";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 async function FreePort(): Promise<number> {
@@ -325,7 +326,10 @@ describe("Cocoon runtime boundaries", () => {
 	it("OTLPBridge posts spans and disables in production", async () => {
 		const Requests: Array<{ Body: string; Options: any }> = [];
 
-		const FakeRequest = (Options: any, Callback?: (Response: any) => void) => {
+		const FakeRequest = (
+			Options: any,
+			Callback?: (Response: any) => void,
+		) => {
 			const Request: any = {
 				destroy: () => {},
 
@@ -416,9 +420,8 @@ describe("Cocoon runtime boundaries", () => {
 
 			vi.resetModules();
 
-			const Production = await import(
-				"../Source/Telemetry/OTLPBridge.js"
-			);
+			const Production =
+				await import("../Source/Telemetry/OTLPBridge.js");
 
 			Production.CaptureSpan("prod", 1n, 2n);
 
