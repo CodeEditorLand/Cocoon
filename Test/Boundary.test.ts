@@ -23,6 +23,10 @@
  * - `README declares the product plane and the boundary gates`: README carries
  *   `Plane: Product`, the `Cocoon-Bridge` standard name, and every gate
  *   file name.
+ * - `no unpromoted generated tree exists`: `Configuration/Generated/**` is
+ *   empty, or every `ExtHostRPC/<Shape>` surface mentioned in it is listed in
+ *   Water `RouteState.json` `states.ProductTile` with a non-empty `ProductTile`
+ *   list (borrowed from the Mountain boundary gate).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -251,6 +255,63 @@ describe("Cocoon product-plane boundary", () => {
 		}
 
 		expect(MainHits).toEqual([]);
+	});
+
+	it("no unpromoted generated tree exists", () => {
+		const Generated = path.join(Root, "Configuration", "Generated");
+
+		const Files = Walk(Generated, [""]);
+
+		if (Files.length === 0) return;
+
+		const RouteStatePath = [
+			path.join(Root, "Target", "RouteState.json"),
+
+			path.resolve(Root, "..", "Water", "Target", "RouteState.json"),
+
+			path.resolve(
+				Root,
+				"..",
+				"..",
+				"Element",
+				"Water",
+				"Target",
+				"RouteState.json",
+			),
+		].find((Each) => fs.existsSync(Each));
+
+		expect(
+			RouteStatePath,
+			"generated tree requires Water RouteState.json",
+		).toBeDefined();
+
+		const RouteState = JSON.parse(
+			fs.readFileSync(RouteStatePath!, "utf8"),
+		);
+
+		const ProductTile = new Set<string>(
+			RouteState.states?.ProductTile ?? [],
+		);
+
+		expect(ProductTile.size).toBeGreaterThan(0);
+
+		const Surfaces = new Set<string>();
+
+		for (const File of Files) {
+			const Text = fs.readFileSync(File, "utf8");
+
+			for (const Match of Text.matchAll(
+				/ExtHostRPC\/[A-Za-z0-9]+Shape/g,
+			)) {
+				Surfaces.add(Match[0]);
+			}
+		}
+
+		const Unpromoted = Array.from(Surfaces).filter(
+			(Each) => !ProductTile.has(Each),
+		);
+
+		expect(Unpromoted).toEqual([]);
 	});
 
 	it("README declares the product plane and the boundary gates", () => {

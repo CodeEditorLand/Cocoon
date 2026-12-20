@@ -43,7 +43,12 @@ import { NativeHandlers } from "../Source/Protocol/MainContext.js";
 import {
 	CocoonTiles,
 	DiscardRule,
+	Evidence_Errors,
+	Evidence_Of,
+	Handle,
 	InitDataDefaults,
+	Known,
+	Path_Errors,
 } from "../Source/Protocol/Tiles.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -150,6 +155,28 @@ describe("Cocoon tile rows", () => {
 		).toEqual(Object.keys(NativeHandlers).sort());
 
 		expect(DiscardRule).toBe("Cocoon:MainContext:UnimplementedBootstrap:");
+	});
+
+	it("registry lookup and evidence/path checks", () => {
+		expect(Evidence_Errors()).toEqual([]);
+
+		expect(Path_Errors()).toEqual([]);
+
+		for (const Tile of CocoonTiles) {
+			expect(Known(Tile.Surface, Tile.Method), Tile.ID).toBe(true);
+
+			expect(Handle(Tile.Surface, Tile.Method), Tile.ID).toEqual(Tile);
+
+			expect(Evidence_Of(Tile), Tile.ID).toBe(Tile.Evidence);
+		}
+
+		expect(Known("ExtHostRPC/MainThreadWindowShape", "$missing")).toBe(
+			false,
+		);
+
+		expect(Handle("ExtHostRPC/MainThreadWindowShape", "$missing")).toBe(
+			undefined,
+		);
 	});
 
 	it("tile surfaces are observed with Policy in RouteState", () => {

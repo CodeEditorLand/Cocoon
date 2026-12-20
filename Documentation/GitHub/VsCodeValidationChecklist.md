@@ -46,12 +46,12 @@ await import(
 
 | Check                  | Cocoon implementation                                           | Status |
 | ---------------------- | --------------------------------------------------------------- | ------ |
-| Listen before import   | Named pipe (Windows) or Unix socket (other platforms)           | ✅     |
-| Wait for `Ready`       | `isMessageOfType(Message, MessageType.Ready)`                   | ✅     |
-| Send init data         | `Protocol.send(VSBuffer.fromString(JSON.stringify(InitData)))`  | ✅     |
-| Wait for `Initialized` | `isMessageOfType(Message, MessageType.Initialized)`             | ✅     |
-| Create RPC             | `new RPCProtocol(MessagePassing, null)`                         | ✅     |
-| Cleanup on signals     | `SIGINT`/`SIGTERM` destroy sockets, close server, remove socket | ✅     |
+| Listen before import   | `Protocol/Socket.ts` `PipePath`/`Listen` (named pipe or Unix socket) | ✅     |
+| Wait for `Ready`       | `Protocol/Handshake.ts` `CreateHandshake` (`IsReady`)           | ✅     |
+| Send init data         | `SendInitData` hook (`Protocol.send(VSBuffer.fromString(...))`) | ✅     |
+| Wait for `Initialized` | `CreateHandshake` (`IsInitialized`)                             | ✅     |
+| Create RPC             | `StartRpc` hook (`new RPCProtocol(MessagePassing, null)`)       | ✅     |
+| Cleanup on signals     | `SIGINT`/`SIGTERM` run `Protocol/Socket.ts` `Cleanup` (destroy sockets, close server, remove socket) | ✅     |
 
 ---
 
@@ -59,22 +59,25 @@ await import(
 
 | Check                              | Cocoon implementation                                  | Status |
 | ---------------------------------- | ------------------------------------------------------ | ------ |
-| Register every `MainContext` entry | `RegisterMainHandlers(RPC, MainContext)`               | ✅     |
+| Register every `MainContext` entry | `RegisterMainContext(RPC, MainContext, Ledger)` (`Protocol/MainContext.ts`) | ✅     |
 | `$getInitialState`                 | Returns active and focused                             | ✅     |
 | `$getTools` / `$getCommands`       | Return `[]`                                            | ✅     |
 | `$getExtension`                    | Returns `null`                                         | ✅     |
 | `$asBrowserUri`                    | Echoes its argument                                    | ✅     |
 | `$logExtensionHostMessage`         | Prints `[exthost:console]`                             | ✅     |
-| Other handlers                     | Resolve `undefined`                                    | ✅     |
-| Drive workspace                    | `ExtHostWorkspace.$initializeWorkspace(null, 1, true)` | ✅     |
+| Other handlers                     | Explicit `Discard` with `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` recorded in `Ledger`, answers `undefined` (no silent default) | ✅     |
+| Drive workspace                    | `Protocol/Drive.ts` `DriveCalls` -> `ExtHostWorkspace.$initializeWorkspace(null, 1, true)` | ✅     |
 | Drive configuration                | `ExtHostConfiguration.$initializeConfiguration(...)`   | ✅     |
 | Start extension host               | `ExtHostExtensionService.$startExtensionHost(...)`     | ✅     |
 | Activate event                     | `$activateByEvent(LAND_ACTIVATE_EVENT ?? "*", 0)`      | ✅     |
+| Gate                               | `Test/MainContext.test.ts` (89 identifiers / 565 methods, route partition, Policy rows, `DriveCalls`) and `Test/Observed.test.ts` (observed MainThread shapes) | ✅     |
 
 > [!NOTE]
 >
-> `MainContext` handlers are stubs; they are intentionally minimal. Workspace
-> and configuration start empty and `autoStart` is `false`.
+> `MainContext` methods are classified (`Native` for the 6 bootstrap replies,
+> `Discard` with a recorded reason for the rest); they are intentionally
+> minimal. Workspace and configuration start empty and `autoStart` is `false`.
+> When `DebugServer` is set, `/health` exposes the ledger at `bridge.MainContext`.
 
 ---
 

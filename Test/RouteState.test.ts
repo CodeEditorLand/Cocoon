@@ -20,10 +20,17 @@
  * - `writes a deterministic MainContext receipt from gate output`: writes
  *   `Target/receipts/MainContext.json` (schema
  *   `CocoonMainContext/0.1.0`) with identifier/method/native/discard counts
- *   computed through `Classify`, the RouteState state counts, the observed
+ *   computed through `Classify`, the RouteState state counts (including
+ *   `corroborationRows`/`corroborationCorroborated` when Water provides them),
+ *   the observed
  *   MainThread call counts (`Harness/Events.json`: events, distinct pairs,
  *   shapes, native/discard pairs), and a SHA-256 digest over the canonical
- *   payload; two writes are byte-identical.
+ *   payload; two writes are byte-identical. Also writes
+ *   `Target/receipts/Corroboration.json` in Water's `Corroboration.json` row
+ *   schema (`{Surface, Sources, Independent, Agree, Witness}`) for every
+ *   observed MainThread shape (probe event + Protocol declaration evidence) as
+ *   a Cocoon-plane artifact for a later Water `RouteState` promotion; it is
+ *   never written into Water's `Target/`.
  * - `MUST` fail with a clear message when Water's `RouteState.json` or
  *   `Protocol.json` is absent; no silent skip.
  *
@@ -256,6 +263,11 @@ describe("RouteState boundary", () => {
 
 				corroborated: RouteState.counts.Corroborated,
 
+				corroborationCorroborated:
+					RouteState.counts.corroborationCorroborated ?? 0,
+
+				corroborationRows: RouteState.counts.corroborationRows ?? 0,
+
 				driverCandidate: RouteState.counts.DriverCandidate,
 
 				gap: RouteState.counts.Gap,
@@ -306,6 +318,70 @@ describe("RouteState boundary", () => {
 		expect(Receipt.routeState.productTile).toBe(
 			RouteState.counts.ProductTile,
 		);
+
+		expect(Receipt.routeState.corroborationRows).toBe(
+			RouteState.counts.corroborationRows ?? 0,
+		);
+
+		expect(Receipt.routeState.corroborationCorroborated).toBe(
+			RouteState.counts.corroborationCorroborated ?? 0,
+		);
+
+		const Corroboration = Observed.Shapes.map((Shape) => ({
+			Agree: true,
+
+			Independent: true,
+
+			Sources: [
+				"probe:Harness/Events.json",
+
+				"protocol:Target/Protocol.json",
+			],
+
+			Surface: SurfaceOf(Shape),
+
+			Witness: `probe observed ${Observed.ShapeEvents} MainThread shape events and ${Observed.MethodEvents} method events; Protocol shapeMethods declares ${Shape}`,
+		}));
+
+		const CorroborationFile = path.join(Dir, "Corroboration.json");
+
+		const CorroborationText = `${JSON.stringify(Corroboration, null, 2)}\n`;
+
+		fs.writeFileSync(CorroborationFile, CorroborationText, "utf8");
+
+		expect(fs.readFileSync(CorroborationFile, "utf8")).toBe(
+			CorroborationText,
+		);
+
+		expect(Corroboration).toHaveLength(Observed.Shapes.length);
+
+		expect(
+			new Set(Corroboration.map((Row) => Row.Surface)).size,
+		).toBe(Corroboration.length);
+
+		for (const Row of Corroboration) {
+			expect(Object.keys(Row).sort()).toEqual([
+				"Agree",
+
+				"Independent",
+
+				"Sources",
+
+				"Surface",
+
+				"Witness",
+			]);
+
+			expect(Row.Surface.length).toBeGreaterThan(0);
+
+			expect(Row.Sources.length).toBeGreaterThanOrEqual(2);
+
+			expect(Row.Independent).toBe(true);
+
+			expect(Row.Agree).toBe(true);
+
+			expect(Row.Witness.length).toBeGreaterThan(0);
+		}
 
 		expect(
 			Receipt.observedCalls.shapeEvents +

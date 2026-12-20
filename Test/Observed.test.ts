@@ -139,6 +139,46 @@ describe("Observed MainThread gate", () => {
 		expect(Native + Discard).toBeGreaterThan(0);
 	});
 
+	it("proxy identifier aliases resolve to declared shapes", () => {
+		const Result = ObservedCalls(
+			{
+				events: [
+					{
+						Port: "ExtHostRPC/MainThreadChatSkills/$getTools",
+					},
+
+					{
+						Port: "ExtHostRPC/MainThreadChatAgents2/$registerAgent",
+					},
+
+					{
+						Port: "ExtHostRPC/MainThreadNotebookDocumentsShape/$tryOpenNotebook",
+					},
+				],
+			},
+
+			Protocol,
+		);
+
+		expect(Result.Pairs).toEqual([
+			["MainThreadChatAgentsShape2", "$registerAgent"],
+
+			["MainThreadLanguageModelToolsShape", "$getTools"],
+
+			["MainThreadNotebookDocumentsShape", "$tryOpenNotebook"],
+		]);
+
+		expect(Result.MethodEvents).toBe(3);
+
+		expect(Result.Shapes).toEqual([
+			"MainThreadChatAgentsShape2",
+
+			"MainThreadLanguageModelToolsShape",
+
+			"MainThreadNotebookDocumentsShape",
+		]);
+	});
+
 	it("observed shapes are Observed in RouteState with Policy", () => {
 		for (const Shape of Observed.Shapes) {
 			const Surface = SurfaceOf(Shape);

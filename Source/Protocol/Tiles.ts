@@ -14,6 +14,11 @@
  * - `CocoonTiles`: the 4 `DriveCalls` rows (`Relay` into the hosted extension
  *   host) plus the 6 `NativeHandlers` rows (`Native` bootstrap replies); no
  *   duplicates.
+ * - Registry API (borrowed from the Mountain tile convention): `Known(Surface,
+ *   Method) -> boolean`, `Handle(Surface, Method) -> Tile | undefined`,
+ *   `Evidence_Of(Tile) -> string`, `Evidence_Errors() -> string[]` (rows with
+ *   empty evidence) and `Path_Errors() -> string[]` (malformed/duplicate IDs);
+ *   both error lists are empty for a valid table.
  * - `DiscardRule`: the shared `Discard` reason prefix
  *   `Cocoon:MainContext:UnimplementedBootstrap:` for every other `MainContext`
  *   method (covered by `Test/MainContext.test.ts`, not enumerated here).
@@ -96,6 +101,58 @@ const DriveTiles: Tile[] = DriveCalls.map(({ Shape, Method }) => {
 
 /** All Cocoon tile rows: native bootstrap replies and drive calls. */
 export const CocoonTiles: readonly Tile[] = [...DriveTiles, ...NativeTiles];
+
+const ByKey: ReadonlyMap<string, Tile> = new Map(
+	CocoonTiles.map((Tile) => [`${Tile.Surface}/${Tile.Method}`, Tile]),
+);
+
+/** Whether a `Surface` + `Method` pair has a Cocoon tile row. */
+export function Known(Surface: string, Method: string): boolean {
+	return ByKey.has(`${Surface}/${Method}`);
+}
+
+/** Returns the tile row for a `Surface` + `Method` pair, or `undefined`. */
+export function Handle(
+	Surface: string,
+	Method: string,
+): Tile | undefined {
+	return ByKey.get(`${Surface}/${Method}`);
+}
+
+/** Returns the evidence witness of one tile row. */
+export function Evidence_Of(Tile: Tile): string {
+	return Tile.Evidence;
+}
+
+/** Returns every tile ID whose evidence is empty (must be empty). */
+export function Evidence_Errors(): string[] {
+	return CocoonTiles.filter((Tile) => Tile.Evidence.trim().length === 0).map(
+		(Tile) => Tile.ID,
+	);
+}
+
+/** Returns every malformed or duplicate tile ID (must be empty). */
+export function Path_Errors(): string[] {
+	const Errors: string[] = [];
+
+	const Seen = new Set<string>();
+
+	for (const Tile of CocoonTiles) {
+		const Expected = `Cocoon/${Tile.Surface}/${Tile.Method}`;
+
+		if (Tile.ID !== Expected) {
+			Errors.push(`${Tile.ID}!=${Expected}`);
+		}
+
+		if (Seen.has(Tile.ID)) {
+			Errors.push(`duplicate:${Tile.ID}`);
+		}
+
+		Seen.add(Tile.ID);
+	}
+
+	return Errors;
+}
 
 /** Explicit `InitData` defaults with the reason each default is chosen. */
 export const InitDataDefaults: ReadonlyArray<{

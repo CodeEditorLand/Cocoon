@@ -19,9 +19,11 @@
  * - `Telemetry Configuration reads Pipe and Emit gates`: defaults
  *   `Pipe=http://127.0.0.1:4318`, `Emit` true; `Capture=false`, `Emit=off`,
  *   `NODE_ENV=production` disable `Emit`; `Emit=no` stays true; custom `Pipe`.
- * - `OTLPBridge posts spans and disables in production`: posts a
- *   `resourceSpans` payload to `<Pipe>/v1/traces` with `status.code` 1 and 2
- *   for `:error` names, and posts nothing when `NODE_ENV=production`.
+ * - `OTLPBridge posts spans and disables in production`: with `node:http` /
+ *   `node:https` mocked (`vi.doMock`), `CaptureSpan` posts a `resourceSpans`
+ *   payload to `<Pipe>/v1/traces` (`127.0.0.1:4318`) with `status.code` 1 and 2
+ *   for `:error` names, keeps one `TraceIdentifier` per module instance, and
+ *   posts nothing when `NODE_ENV=production`.
  * - `DebugServer health, extensions, execute refusal and unknown route`:
  *   `Start()` returns `null` when `DebugServer` is unset; with
  *   `DebugServer=cocoon` and a free port `/health` answers `layer: cocoon` and
@@ -42,13 +44,11 @@
  * - Modules that read `process.env` at load are re-imported with
  *   `vi.resetModules()`; output assertions spy on `process.stdout.write` /
  *   `process.stderr.write`.
- * - OTLP delivery is fire-and-forget; the test awaits the local request event
- *   rather than the response.
+ * - OTLP delivery is tested with `node:http`/`node:https` mocked
+ *   (`vi.doMock`); the real socket path is not exercised.
  */
 
-import HTTP from "node:http";
 import net from "node:net";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 async function FreePort(): Promise<number> {
@@ -93,6 +93,10 @@ afterEach(() => {
 	SavedEnv.clear();
 
 	vi.unstubAllEnvs();
+
+	vi.doUnmock("node:http");
+
+	vi.doUnmock("node:https");
 
 	vi.restoreAllMocks();
 
@@ -319,43 +323,29 @@ describe("Cocoon runtime boundaries", () => {
 	});
 
 	it("OTLPBridge posts spans and disables in production", async () => {
-		const Bodies: any[] = [];
+		const Requests: Array<{ Body: string; Options: any }> = [];
 
-		const Connections: number[] = [];
+		const FakeRequest = (Options: any, Callback?: (Response: any) => void) => {
+			const Request: any = {
+				destroy: () => {},
 
-		const Server = HTTP.createServer((Request, Response) => {
-			const Chunks: Buffer[] = [];
+				end: () => {},
 
-			Request.on("data", (Chunk) => Chunks.push(Chunk as Buffer));
+				on: () => Request,
 
-			Request.on("end", () => {
-				if (Request.url !== "/v1/traces") {
-					Response.statusCode = 200;
+				write: (Body: string) => {
+					Requests.push({ Body, Options });
 
-					Response.end("{}");
+					Callback?.({ resume: () => {}, statusCode: 200 });
+				},
+			};
 
-					return;
-				}
+			return Request;
+		};
 
-				Bodies.push(JSON.parse(Buffer.concat(Chunks).toString("utf8")));
+		vi.doMock("node:http", () => ({ request: FakeRequest }));
 
-				Response.statusCode = 200;
-
-				Response.end("{}");
-			});
-		});
-
-		Server.on("connection", () => Connections.push(Date.now()));
-
-		await new Promise<void>((Resolve) =>
-			Server.listen(0, "127.0.0.1", Resolve),
-		);
-
-		const Address = Server.address();
-
-		if (Address === null || typeof Address === "string") {
-			throw new Error("no port");
-		}
+		vi.doMock("node:https", () => ({ request: FakeRequest }));
 
 		try {
 			SetEnv("NODE_ENV", "test");
@@ -364,7 +354,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			SetEnv("Capture", "true");
 
-			SetEnv("Pipe", `http://127.0.0.1:${Address.port}`);
+			SetEnv("Pipe", "http://127.0.0.1:4318");
 
 			vi.resetModules();
 
@@ -376,7 +366,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Config.Emit).toBe(true);
 
-			expect(Config.Pipe).toBe(`http://127.0.0.1:${Address.port}`);
+			expect(Config.Pipe).toBe("http://127.0.0.1:4318");
 
 			const Id = Bridge.TraceIdentifier();
 
@@ -384,27 +374,23 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Bridge.TraceIdentifier()).toBe(Id);
 
-			const Ping = await Fetch(`http://127.0.0.1:${Address.port}/ping`);
-
-			expect(Ping.status).toBe(200);
-
 			Bridge.CaptureSpan("span", 1n, 2n, [["k", "v"]]);
 
 			Bridge.CaptureSpan("span:error", 3n, 4n);
 
-			for (
-				let Attempt = 0;
-				Attempt < 50 && Bodies.length < 2;
-				Attempt++
-			) {
-				await new Promise((Resolve) => setTimeout(Resolve, 10));
-			}
+			expect(Requests).toHaveLength(2);
 
-			expect(Connections.length).toBeGreaterThan(0);
+			expect(Requests[0]!.Options.hostname).toBe("127.0.0.1");
 
-			expect(Bodies).toHaveLength(2);
+			expect(Requests[0]!.Options.port).toBe("4318");
 
-			const First = Bodies[0].resourceSpans[0].scopeSpans[0].spans[0];
+			expect(Requests[0]!.Options.path).toBe("/v1/traces");
+
+			expect(Requests[0]!.Options.method).toBe("POST");
+
+			const FirstBody = JSON.parse(Requests[0]!.Body);
+
+			const First = FirstBody.resourceSpans[0].scopeSpans[0].spans[0];
 
 			expect(First.name).toBe("span");
 
@@ -416,28 +402,31 @@ describe("Cocoon runtime boundaries", () => {
 				{ key: "k", value: { stringValue: "v" } },
 			]);
 
-			const Second = Bodies[1].resourceSpans[0].scopeSpans[0].spans[0];
+			const SecondBody = JSON.parse(Requests[1]!.Body);
+
+			const Second = SecondBody.resourceSpans[0].scopeSpans[0].spans[0];
+
+			expect(Second.name).toBe("span:error");
 
 			expect(Second.status.code).toBe(2);
 
-			Bodies.length = 0;
+			Requests.length = 0;
 
 			SetEnv("NODE_ENV", "production");
 
 			vi.resetModules();
 
-			const Production =
-				await import("../Source/Telemetry/OTLPBridge.js");
+			const Production = await import(
+				"../Source/Telemetry/OTLPBridge.js"
+			);
 
 			Production.CaptureSpan("prod", 1n, 2n);
 
-			await new Promise((Resolve) => setTimeout(Resolve, 100));
-
-			expect(Bodies).toHaveLength(0);
+			expect(Requests).toHaveLength(0);
 		} finally {
-			Server.closeAllConnections?.();
+			vi.doUnmock("node:http");
 
-			await new Promise<void>((Resolve) => Server.close(() => Resolve()));
+			vi.doUnmock("node:https");
 		}
 	});
 

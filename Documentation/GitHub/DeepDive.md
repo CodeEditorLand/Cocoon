@@ -35,7 +35,7 @@ of telemetry, logging, diagnostic, and build modules around that host.
 | **Single process**          | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay | `Bootstrap/Implementation/Cocoon/Main.ts`                    |
 | **Vanilla host**            | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation         | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
 | **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it                               | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                    |
-| **Minimal bridge**          | Cocoon supplies stub `MainContext` handlers and drives `ExtHostContext` proxies                                | `RegisterMainHandlers`, `Drive`                              |
+| **Minimal bridge**          | Cocoon classifies every `MainContext` method (`Native` 6 bootstrap replies, explicit `Discard` with reason otherwise) and drives `ExtHostContext` proxies | `Protocol/MainContext.ts`, `Protocol/Drive.ts`        |
 | **Dev-opt-in telemetry**    | OTLP spans only; disabled in production and by `Emit`/`Capture`                                                | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts`      |
 | **Small shell surface**     | One build script: `prepublishOnly.sh`                                                                          | `Source/prepublishOnly.sh`                                   |
 
@@ -43,11 +43,12 @@ of telemetry, logging, diagnostic, and build modules around that host.
 
 ## Source Tree
 
-The Element currently has eight top-level source entries:
+The Element currently has these top-level source entries:
 
 ```text
 Source/
-+-- Bootstrap/Implementation/Cocoon/Main.ts
++-- Bootstrap/Implementation/Cocoon/Main.ts      (composition root)
++-- Protocol/{MainContext,Rest,InitData,Socket,Handshake,Drive,Tiles}.ts
 +-- Configuration/ESBuild/{Bootstrap.ts,Target.ts,Config/**,Constant/**}
 +-- Debug/Server.ts
 +-- Services/Dev/Log.ts
@@ -55,26 +56,36 @@ Source/
 +-- Utility/Land/Fix/Log.ts
 +-- ESBuild.ts + ESBuild.js
 +-- prepublishOnly.sh
+Test/                                            (vitest gates, 10 files / 47 tests)
+vitest.config.ts                                 (sequential runner, 15 s timeouts)
 ```
 
 ### `Bootstrap/Implementation/Cocoon/Main.ts`
 
-- `ResolveOut()` walks `LAND_VSCODE_OUT`, `@codeeditorland/rest`'s
-  `Target/Microsoft/VSCode/out`, and relative `Rest/Target/Microsoft/VSCode/out`
-  / `Static/Application` candidates until it finds
-  `vs/workbench/api/node/extensionHostProcess.js`.
-- `BuildInitData()` reads `LAND_INIT_DATA_FILE` when it exists; otherwise it
-  scans `LAND_EXTENSION_DIRS` (or the resolved extensions root), creates
-  `globalStorage`, `workspaceStorage`, and log directories under
+`Main.ts` is a composition root over the protocol boundaries:
+
+- `Protocol/Rest.ts` `ResolveOut()` walks `LAND_VSCODE_OUT`,
+  `@codeeditorland/rest`'s `Target/Microsoft/VSCode/out`, and relative
+  `Rest/Target/Microsoft/VSCode/out` / `Static/Application` candidates until it
+  finds `vs/workbench/api/node/extensionHostProcess.js`.
+- `Protocol/InitData.ts` `BuildInitData()` reads `LAND_INIT_DATA_FILE` when it
+  exists; otherwise it scans `LAND_EXTENSION_DIRS` (or the resolved extensions
+  root), creates `globalStorage`, `workspaceStorage`, and log directories under
   `LAND_STORAGE_HOME` / `LAND_LOGS_DIR` (or temp defaults), and returns the init
   payload. `parentPid` is the Cocoon process itself.
-- `RunParent()` creates a Windows named pipe or Unix socket, handles
-  `SIGINT`/`SIGTERM` cleanup, sets `VSCODE_EXTHOST_IPC_HOOK`,
-  `VSCODE_PARENT_PID`, and `_VSCODE_FILE_ROOT`, then imports the extension host
-  in-process.
-- On connection, `PersistentProtocol` wraps the socket; `RPCProtocol` is created
-  after `Initialized`; `RegisterMainHandlers` installs `MainContext` handlers;
-  `Drive` initializes workspace/configuration and starts the extension host.
+- `Protocol/Socket.ts` `Listen()`/`PipePath()` creates the Windows named pipe or
+  Unix socket, handles `SIGINT`/`SIGTERM` cleanup (`Cleanup()` destroys sockets,
+  closes the server, removes the socket file); `Main.ts` sets
+  `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID`, and `_VSCODE_FILE_ROOT`, then
+  imports the extension host in-process.
+- On connection, `PersistentProtocol` wraps the socket; `Protocol/Handshake.ts`
+  `CreateHandshake()` drives `Ready` -> `Initialized` -> RPC (each hook at most
+  once); `RegisterMainContext` installs `MainContext` handlers with a `Ledger`;
+  `Protocol/Drive.ts` `Drive()` initializes workspace/configuration and starts
+  the extension host.
+- `Main.ts` registers `Debug/Server` `RegisterHooks({ Health })` and calls
+  `Start()` (no-op unless `DebugServer` is set) so `/health` carries
+  `bridge.MainContext` (`Native`/`Discard`/`Surfaces`/`Reasons`).
 
 > [!NOTE]
 >
@@ -83,15 +94,20 @@ Source/
 
 ### `MainContext` handlers
 
-`RegisterMainHandlers` installs a proxy for every `MainContext` entry. The
-implemented cases are:
+`Protocol/MainContext.ts` registers a proxy for every `MainContext` entry and
+classifies each call through `Classify(Name, Method)`:
 
-- `$getInitialState` returns `{ isActive: true, isFocused: true }`.
-- `$getTools` and `$getCommands` return `[]`.
-- `$getExtension` returns `null`.
-- `$asBrowserUri` echoes its first argument.
-- `$logExtensionHostMessage` prints `[exthost:console]` to the console.
-- Every other method resolves `undefined`.
+- `Native` (6 bootstrap replies): `$getInitialState` returns
+  `{ isActive: true, isFocused: true }`; `$getTools`/`$getCommands` return `[]`;
+  `$getExtension` returns `null`; `$asBrowserUri` echoes its first argument;
+  `$logExtensionHostMessage` prints `[exthost:console]`.
+- `Discard` (every other method): records
+  `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` in the
+  `Ledger` and resolves `undefined` (no silent default).
+- Gate: `Test/MainContext.test.ts` proves 89 `MainContext` identifiers / 565 `$`
+  methods against Water `Target/Protocol.json`, 89/89 route partition and
+  Policy rows, and `Test/Observed.test.ts` classifies the observed MainThread
+  shapes from Water `Target/Harness/Events.json`.
 
 ### `Telemetry/OTLPBridge.ts` and `Telemetry/Configuration.ts`
 

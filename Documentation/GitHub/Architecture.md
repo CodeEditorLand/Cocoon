@@ -97,14 +97,21 @@ Rest.
 ```text
 Source/
 +-- Bootstrap/
-|   +-- Implementation/Cocoon/Main.ts   process entry, Rest resolution, init data,
-|                                       pipe listener, Ready/Initialized handshake,
-|                                       MainContext handlers, ExtHostContext drive
+|   +-- Implementation/Cocoon/Main.ts   composition root: wires Protocol boundaries
+|                                       and Debug/Server; imports extensionHostProcess.js
++-- Protocol/
+|   +-- MainContext.ts                  MainContext classification (Native/Discard) + Ledger
+|   +-- Rest.ts                         ResolveOut (Rest output resolution)
+|   +-- InitData.ts                     BuildInitData / ScanExtensions / defaults
+|   +-- Socket.ts                       PipePath / Listen / Cleanup
+|   +-- Handshake.ts                    Ready -> Initialized -> RPC state machine
+|   +-- Drive.ts                        ExtHostContext drive calls
+|   +-- Tiles.ts                        CocoonTiles registry + InitDataDefaults
 +-- Telemetry/
 |   +-- Configuration.ts                Emit / Capture / Pipe from env
 |   +-- OTLPBridge.ts                   resourceSpans POST to <Pipe>/v1/traces
 +-- Debug/
-|   +-- Server.ts                       loopback HTTP inspection server
+|   +-- Server.ts                       loopback HTTP inspection server (+ /health bridge)
 +-- Services/
 |   +-- Dev/Log.ts                      [DEV:<TAG>] logger gated by Trace
 +-- Utility/
@@ -113,13 +120,22 @@ Source/
 |   +-- Base, Bootstrap, Compile, Target
 +-- ESBuild.ts, ESBuild.js              shared build options
 +-- prepublishOnly.sh                   build entry
+Test/                                   vitest gates (10 files / 47 tests)
+vitest.config.ts                        sequential runner, 15 s timeouts
 ```
 
 ### Module Map 🗺️
 
 | Path                                             | Purpose                                                                                                                                                          |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Resolves Rest output, builds init data, listens on a pipe/socket, imports the vanilla host, runs the handshake, registers `MainContext`, drives `ExtHostContext` |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext`             |
+| `Source/Protocol/MainContext.ts`                 | Classifies every `MainContext` method (`Native` 6 bootstrap replies, `Discard` with reason otherwise), keeps the `Ledger`, registers handlers                    |
+| `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                                                                             |
+| `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                                                                                 |
+| `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - extension-host IPC listener lifecycle                                                                                             |
+| `Source/Protocol/Handshake.ts`                   | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                                                                                 |
+| `Source/Protocol/Drive.ts`                       | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                                                                             |
+| `Source/Protocol/Tiles.ts`                       | `CocoonTiles` (4 `Relay` + 6 `Native`), registry API (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`), `InitDataDefaults`                        |
 | `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span export; disables itself on the first failure and never retries                                                                         |
 | `Source/Telemetry/Configuration.ts`              | Reads `Pipe`, `Emit`, `Capture`, and `NODE_ENV`                                                                                                                  |
 | `Source/Debug/Server.ts`                         | `DebugServer`-gated HTTP server bound to loopback                                                                                                                |
@@ -133,23 +149,25 @@ Source/
 
 ## Startup Sequence 🚀
 
-1. `ResolveOut()` picks the first candidate containing
+1. `Protocol/Rest.ts` `ResolveOut()` picks the first candidate containing
    `vs/workbench/api/node/extensionHostProcess.js`: `LAND_VSCODE_OUT`, the
    `@codeeditorland/rest` package's `Target/Microsoft/VSCode/out`, or relative
    `Rest/Target/Microsoft/VSCode/out` / `Static/Application` paths. A missing
    Rest output throws.
-2. `BuildInitData()` reads `LAND_INIT_DATA_FILE` when present, otherwise scans
-   `LAND_EXTENSION_DIRS` (or the resolved extensions root), creates storage and
-   log directories, and assembles the init payload.
-3. `RunParent()` creates a named pipe (Windows) or Unix socket (other
-   platforms), registers `SIGINT`/`SIGTERM` cleanup, and starts listening.
+2. `Protocol/InitData.ts` `BuildInitData()` reads `LAND_INIT_DATA_FILE` when
+   present, otherwise scans `LAND_EXTENSION_DIRS` (or the resolved extensions
+   root), creates storage and log directories, and assembles the init payload.
+3. `Protocol/Socket.ts` `Listen()` creates a named pipe (Windows) or Unix socket
+   (other platforms); `Main.ts` registers `SIGINT`/`SIGTERM` cleanup.
 4. The same process sets `LAND_VSCODE_OUT`, `VSCODE_EXTHOST_IPC_HOOK`,
    `VSCODE_PARENT_PID`, and `_VSCODE_FILE_ROOT`, then imports
    `extensionHostProcess.js` in-process. There is no child spawn and no
    parent/child relay.
-5. On the connection, the host sends `Ready`; Cocoon replies with init data.
-   When the host sends `Initialized`, Cocoon creates `RPCProtocol`, registers
-   `MainContext` handlers, and calls `ExtHostWorkspace.$initializeWorkspace`,
+5. On the connection, the host sends `Ready`; `Protocol/Handshake.ts`
+   `CreateHandshake` sends init data. When the host sends `Initialized`, it
+   creates `RPCProtocol`, registers `MainContext` handlers
+   (`RegisterMainContext` + `Ledger`), and calls
+   `ExtHostWorkspace.$initializeWorkspace`,
    `ExtHostConfiguration.$initializeConfiguration`, and
    `ExtHostExtensionService.$startExtensionHost` before activating
    `LAND_ACTIVATE_EVENT` (default `*`).
@@ -177,20 +195,23 @@ sequenceDiagram
 
 ## MainContext and ExtHostContext 🔌
 
-`MainContext` handlers are deliberately minimal stubs:
+`MainContext` handlers are classified by `Source/Protocol/MainContext.ts`:
 
 | Handler                      | Behaviour                  |
 | ---------------------------- | -------------------------- |
-| `$getInitialState`           | Reports active and focused |
-| `$getTools` / `$getCommands` | Return `[]`                |
-| `$getExtension`              | Returns `null`             |
-| `$asBrowserUri`              | Echoes its argument        |
-| `$logExtensionHostMessage`   | Prints to the console      |
-| Others                       | Resolve `undefined`        |
+| `$getInitialState`           | Reports active and focused (`Native`) |
+| `$getTools` / `$getCommands` | Return `[]` (`Native`)     |
+| `$getExtension`              | Returns `null` (`Native`)  |
+| `$asBrowserUri`              | Echoes its argument (`Native`) |
+| `$logExtensionHostMessage`   | Prints to the console (`Native`) |
+| Others                       | Explicit `Discard` with `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` recorded in `Ledger`, answers `undefined` |
 
 Cocoon drives `ExtHostWorkspace`, `ExtHostConfiguration`, and
-`ExtHostExtensionService` through `RPCProtocol` proxies. The workspace starts
-empty (`null`), configuration scopes are empty, and `autoStart` is `false`.
+`ExtHostExtensionService` through `RPCProtocol` proxies (`Protocol/Drive.ts`
+`DriveCalls`). The workspace starts empty (`null`), configuration scopes are
+empty, and `autoStart` is `false`. Gates: `Test/MainContext.test.ts` (89
+identifiers / 565 methods, route partition, Policy rows, `DriveCalls`),
+`Test/Observed.test.ts` (observed MainThread shapes), `Test/Tiles.test.ts`.
 
 > [!NOTE]
 >

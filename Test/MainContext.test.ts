@@ -15,9 +15,10 @@
  *   the method is in `shapeMethods[Shape]` (no invented names).
  * - `every MainContext surface is partitioned in the Water route ledger`: reads
  *   Water `Target/Coverage.json`; all 89 `ExtHostRPC/<Shape>` surfaces are
- *   `route.declared` and appear in exactly one of `observed`, `policySkipped`,
- *   `unobservable`, `control`, `gap`; `route.policyMissing` contains none of
- *   them (`gap` closure is Water's route gate).
+ *   `route.declared`, appear in exactly one of `observed`, `policySkipped`,
+ *   `unobservable`, `control`, `gap`, none is in `route.gap`, and
+ *   `route.policyMissing` contains none of them (`gap` closure is Water's route
+ *   gate).
  * - `every MainContext surface has a Water Policy row with evidence`: reads
  *   Water `Target/Policy.json`; all 89 `ExtHostRPC/MainThread*Shape` surfaces
  *   have a row with non-empty `Reason`, `Witness` and `Evidence`.
@@ -202,6 +203,12 @@ describe("MainContext boundary", () => {
 		expect(Missing).toEqual([]);
 
 		expect(Multiple).toEqual([]);
+
+		const Gaps = (Coverage.route.gap as string[]).filter((Each) =>
+			Surfaces.includes(Each),
+		);
+
+		expect(Gaps).toEqual([]);
 
 		const Unpolicied = (Coverage.route.policyMissing as string[]).filter(
 			(Each) => Surfaces.includes(Each),
