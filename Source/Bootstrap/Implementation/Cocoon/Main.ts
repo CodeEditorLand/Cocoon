@@ -8,7 +8,8 @@
  * - Composition root only: delegates to the protocol boundaries
  *   `Protocol/Rest` (`ResolveOut`), `Protocol/InitData` (`BuildInitData`),
  *   `Protocol/Socket` (`TransportPlan`/`SocketSource`/`Listen`/`Inherited`),
- *   `Protocol/Handshake` (`CreateHandshake`), `Protocol/MainContext`
+ *   `Bootstrap/Cocoon/Port` (`RunPort` for the shared Ready/InitData/Initialized
+ *   handshake), `Protocol/MainContext`
  *   (`NewLedger`, `Snapshot`), `Bridge/MainContext` (`RegisterBridge`),
  *   `Protocol/Drive` (`Drive`), `Hooks/Debug` (`Register`, `Start`),
  *   `Bootstrap/Cocoon/Hosting` (`HostingPlan`), `Bootstrap/Cocoon/Child`
@@ -60,7 +61,6 @@ import {
 } from "../../../Hooks/Debug.js";
 import { LogEvent as TelemetryLogEvent } from "../../../Hooks/Telemetry.js";
 import { Drive } from "../../../Protocol/Drive.js";
-import { CreateHandshake } from "../../../Protocol/Handshake.js";
 import { BuildInitData, VerifyCommit } from "../../../Protocol/InitData.js";
 import {
 	NewLedger,
@@ -75,6 +75,7 @@ import {
 	TransportPlan,
 } from "../../../Protocol/Socket.js";
 import { RunChild } from "./Child.js";
+import { RunPort } from "./Port.js";
 import { HostingPlan } from "./Hosting.js";
 import { RunStdio } from "./Stdio.js";
 import { RunWorker } from "./Worker.js";
@@ -241,24 +242,6 @@ async function RunParent(): Promise<void> {
 
 		const { VSBuffer } = await Load(Out, "vs/base/common/buffer.js");
 
-		const { RPCProtocol } = await Load(
-			Out,
-
-			"vs/workbench/services/extensions/common/rpcProtocol.js",
-		);
-
-		const { MainContext, ExtHostContext } = await Load(
-			Out,
-
-			"vs/workbench/api/common/extHost.protocol.js",
-		);
-
-		const { MessageType, isMessageOfType } = await Load(
-			Out,
-
-			"vs/workbench/services/extensions/common/extensionHostProtocol.js",
-		);
-
 		const Protocol = new PersistentProtocol({
 			socket: new NodeSocket(Socket, "renderer"),
 		});
@@ -269,26 +252,34 @@ async function RunParent(): Promise<void> {
 
 		Protocol.onMessage((Message: any) => OnMessage.fire(Message));
 
-		const MessagePassing = {
-			drain: () => Protocol.drain?.(),
+		await RunPort({
+			InitData,
 
-			onMessage: OnMessage.event,
+			Load,
 
-			send: (Message: any) => Protocol.send(Message),
-		};
+			Out,
 
-		const Handshake = CreateHandshake({
-			IsInitialized: (Message) =>
-				isMessageOfType(Message, MessageType.Initialized),
+			Port: {
+				Close: () => {
+					try {
+						Protocol.dispose?.();
+					} catch {}
 
-			IsReady: (Message) => isMessageOfType(Message, MessageType.Ready),
+					try {
+						Socket.destroy();
+					} catch {}
+				},
 
-			SendInitData: () =>
-				Protocol.send(VSBuffer.fromString(JSON.stringify(InitData))),
+				Send: (Bytes) => {
+					Protocol.send(VSBuffer.wrap(Bytes));
+				},
 
-			StartRpc: () => {
-				const RPC = new RPCProtocol(MessagePassing, null);
+				onMessage: (Next) => {
+					OnMessage.event((Message: any) => Next(Message.buffer));
+				},
+			},
 
+			Start: (RPC, MainContext, ExtHostContext) => {
 				RegisterMainHandlers(RPC, MainContext, Ledger);
 
 				Drive(RPC, ExtHostContext, InitData).catch((Error) => {
@@ -300,8 +291,6 @@ async function RunParent(): Promise<void> {
 				});
 			},
 		});
-
-		OnMessage.event((Message: any) => Handshake.OnMessage(Message));
 	};
 
 	let Cleanup: () => void;

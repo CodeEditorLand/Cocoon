@@ -24,7 +24,8 @@
  *   `../Configuration/{Route,Variants}.js` (`Relay.ts`, `Socket.ts`); `Main.ts` imports
  *   only `node:*`, `Protocol/*`, `Bridge/MainContext.js`, `Hooks/Debug.js`,
  *   `Configuration/Variants.js`, `Hooks/Telemetry.js`, `./Child.js`,
- *   `./Hosting.js`, `./Worker.js`, `./Stdio.js` or `Debug/Server.js`.
+ *   `./Hosting.js`, `./Port.js`, `./Worker.js`, `./Stdio.js` or
+ *   `Debug/Server.js`.
  * - `README declares the product plane and the boundary gates`: README carries
  *   `Plane: Product`, the `Cocoon-Bridge` standard name, and every gate
  *   file name (incl. `Test/RelayIntegration.test.ts` live HTTP/2 handshakes,
@@ -284,6 +285,7 @@ describe("Cocoon product-plane boundary", () => {
 				Target === "../../../Hooks/Telemetry.js" ||
 				Target === "./Child.js" ||
 				Target === "./Hosting.js" ||
+				Target === "./Port.js" ||
 				Target === "./Worker.js" ||
 				Target === "./Stdio.js" ||
 				Target === "../../../Debug/Server.js"
