@@ -17,8 +17,10 @@
  * - `package.json declares no research, keys or Water dependency`: dependency
  *   and devDependency names exclude research/keys/water packages.
  * - `Protocol modules import only node:* or sibling Protocol modules`: every
- *   `from "..."` in `Source/Protocol/*.ts` is a `node:` builtin or a relative
- *   `./` sibling; `Main.ts` imports only `node:*`, `Protocol/*` or
+ *   `from "..."` in `Source/Protocol/*.ts` is a `node:` builtin, a relative
+ *   `./` sibling, or the generated contract
+ *   `../../Configuration/Generated/MainContext.js` (consumed by
+ *   `MainContext.ts` only); `Main.ts` imports only `node:*`, `Protocol/*` or
  *   `Debug/Server.js`.
  * - `README declares the product plane and the boundary gates`: README carries
  *   `Plane: Product`, the `Cocoon-Bridge` standard name, and every gate
@@ -28,8 +30,9 @@
  *   Water `RouteState.json` `states.ProductTile` with a non-empty `ProductTile`
  *   list (borrowed from the Mountain boundary gate); when
  *   `Configuration/Generated/MainContext.ts` exists it must export
- *   `MAIN_CONTEXT_ROWS`, `MAIN_CONTEXT_COUNT`, `METHOD_COUNT`, `DIGEST` and
- *   `Find_Shape` and mention all 89 `MainThread*Shape` identifiers (the
+ *   `MAIN_CONTEXT_ROWS`, `MAIN_CONTEXT_METHODS`, `MAIN_CONTEXT_COUNT`,
+ *   `METHOD_COUNT`, `RELAY_COUNT`, `UPSTREAM_COUNT`, `DIGEST`, `Find_Shape` and
+ *   `Find_Method` and mention all 89 `MainThread*Shape` identifiers (the
  *   generated-table contract in `COCOON-TILE-CONVENTION.md`).
  * - `no facade re-exports outside documented ESBuild barrels`: no non-comment
  *   `Source/**` file outside `Configuration/ESBuild/Bootstrap.ts` and
@@ -97,6 +100,8 @@ const Gates = [
 	"Test/Handshake.test.ts",
 
 	"Test/Socket.test.ts",
+
+	"Test/Relay.test.ts",
 
 	"Test/Boundary.test.ts",
 
@@ -227,7 +232,11 @@ describe("Cocoon product-plane boundary", () => {
 			for (const Match of Text.matchAll(Import)) {
 				const Target = Match[1]!;
 
-				if (Target.startsWith("node:") || Target.startsWith("./")) {
+				if (
+					Target.startsWith("node:") ||
+					Target.startsWith("./") ||
+					Target === "../../Configuration/Generated/MainContext.js"
+				) {
 					continue;
 				}
 
@@ -307,7 +316,7 @@ describe("Cocoon product-plane boundary", () => {
 			const Text = fs.readFileSync(File, "utf8");
 
 			for (const Match of Text.matchAll(
-				/ExtHostRPC\/[A-Za-z0-9]+Shape/g,
+				/ExtHostRPC\/[A-Za-z0-9]+Shape[0-9]*/g,
 			)) {
 				Surfaces.add(Match[0]);
 			}
@@ -327,20 +336,28 @@ describe("Cocoon product-plane boundary", () => {
 			for (const Marker of [
 				"export const MAIN_CONTEXT_ROWS",
 
+				"export const MAIN_CONTEXT_METHODS",
+
 				"export const MAIN_CONTEXT_COUNT",
 
 				"export const METHOD_COUNT",
 
+				"export const RELAY_COUNT",
+
+				"export const UPSTREAM_COUNT",
+
 				"export const DIGEST",
 
 				"export function Find_Shape",
+
+				"export function Find_Method",
 			]) {
 				expect(Text, Marker).toContain(Marker);
 			}
 
 			const Shapes = new Set(
 				Array.from(
-					Text.matchAll(/ExtHostRPC\/(MainThread[A-Za-z0-9]+Shape)/g),
+					Text.matchAll(/ExtHostRPC\/(MainThread[A-Za-z0-9]+Shape[0-9]*)/g),
 				).map((Match) => Match[1]),
 			);
 

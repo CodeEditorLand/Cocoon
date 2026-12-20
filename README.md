@@ -107,13 +107,13 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (10 files / 50 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (11 files / 57 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
-  `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
-  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`;
-  `vitest.config.ts` runs files sequentially with a 15 s timeout) and
-  `tsc --noEmit -p tsconfig.check.json`; standards `Cocoon-Bridge` and Codebase
-  Boundary.
+  `Test/Relay.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
+  `Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts`,
+  `Test/ESBuildConfig.test.ts`; `vitest.config.ts` runs files sequentially with
+  a 15 s timeout) and `tsc --noEmit -p tsconfig.check.json`; standards
+  `Cocoon-Bridge` and Codebase Boundary.
 
 ## Key Features 🦋
 
@@ -131,33 +131,49 @@ the Rest output. `RegisterMainHandlers` delegates to
 `Source/Protocol/MainContext.ts`: `RegisterMainContext` registers a proxy for
 every `MainContext` identifier and resolves every method through `Classify` -
 six `Native` bootstrap replies (`$getInitialState`, `$getTools`, `$getCommands`,
-`$getExtension`, `$asBrowserUri`, `$logExtensionHostMessage`) and an explicit
-`Discard` with a `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>`
-reason for the rest (no silent default; calls are counted in the `Ledger`).
+`$getExtension`, `$asBrowserUri`, `$logExtensionHostMessage`, an authored
+override on top of the generated table), then the Water Emit generated
+`Configuration/Generated/MainContext.ts` row kind (`Relay` for methods observed
+in `Harness/Events.json` - 102 after the six native overrides; `Upstream` for
+the other 457 declared main-thread methods), and an explicit `Discard` with a
+`Cocoon:MainContext:Unknown:<surface>/$<method>` reason for an undeclared method
+(no silent default; calls and per-kind counts are recorded in the `Ledger`).
+`Relay` calls forward through `Source/Protocol/Relay.ts` `CreateRelay()`
+(wired in `Main.ts`): a loopback HTTP/2 gRPC call to Mountain's
+`Vine.CocoonService/ProcessMountainRequest` with the `x-vine-auth-token`
+metadata from `VINE_AUTH_TOKEN` (address from `MOUNTAIN_GRPC_HOST`/
+`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`); a Mountain `RPCError` frame,
+non-zero `grpc-status`, connect error or timeout rejects with an explicit
+`Relay:<kind>:<detail>` error and records
+`Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the ledger.
 `Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
 `$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
 (default `*`); the `Ready` -> `Initialized` -> RPC switch is
 `Source/Protocol/Handshake.ts` (`CreateHandshake`, each hook at most once).
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
-`Test/Socket.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
-`Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts` and
-`Test/ESBuildConfig.test.ts` are the gates (10 files / 50 tests): 89 identifiers
-/ 565 `$` methods against Water `Target/Protocol.json`, 89/89 partitioned in
-Water `Coverage.json` (`route`: all 89/89 observed, gap 0; 89/89 Policy rows
-with evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.1.0`,
-product boundary enforced; after `Water Route --Promote` all 89 `MainContext`
-rows and the 3 `Drive` shapes are `ProductTile`, 402 promoted total), observed
-MainThread shapes in `Target/Harness/Events.json` (88 shape events + 243 method
-events / 106 pairs / 89 shapes; `MainThreadChatSkills/$getTools` normalized
-through the `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy
-alias; 565 methods over the observed shapes: 6 `Native`, 559 `Discard`) all
-classified, 10 Cocoon tile rows (4 `Relay` Drive calls + 6 `Native` bootstrap
-replies; registry API
+`Test/Socket.test.ts`, `Test/Relay.test.ts`, `Test/Boundary.test.ts`,
+`Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
+`Test/Runtime.test.ts` and `Test/ESBuildConfig.test.ts` are the gates (11 files
+/ 57 tests): 89 identifiers
+/ 565 `$` methods against Water `Target/Protocol.json` and the generated table
+(`MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 106,
+`UPSTREAM_COUNT` 459, `DIGEST` `dae3b63d...`; classification 6 `Native`, 102
+`Relay`, 457 `Upstream`, 0 `Discard`), 89/89 partitioned in Water
+`Coverage.json` (`route`: all 89/89 observed, gap 0; 89/89 Policy rows with
+evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.1.0`, product
+boundary enforced; after `Water Route --Promote` all 89 `MainContext` rows and
+the 3 `Drive` shapes are `ProductTile`, 402 promoted total), observed MainThread
+shapes in `Target/Harness/Events.json` (88 shape events + 243 method events /
+106 pairs / 89 shapes; `MainThreadChatSkills/$getTools` normalized through the
+`MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
+observed pair classifies `Native` or `Relay`), 10 Cocoon tile rows (4 `Relay`
+Drive calls + 6 `Native` bootstrap replies; registry API
 `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) plus 12
 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
-corroborated / 89 productTile / 89 policyRows) and
-`Target/receipts/Corroboration.json` (Water corroboration row schema) written
-from gate output, 0 silent; standard `Cocoon-Bridge`.
+corroborated / 89 productTile / 89 policyRows; native 6 / relay 102 / upstream
+457 / discard 0; generated summary) and `Target/receipts/Corroboration.json`
+(Water corroboration row schema) written from gate output, 0 silent; standard
+`Cocoon-Bridge`.
 
 **Initialization Data Synthesis** - `Source/Protocol/InitData.ts`
 `BuildInitData` honors `LAND_INIT_DATA_FILE`; otherwise it reads `product.json`,
@@ -175,8 +191,8 @@ Cocoon and Mountain's health monitor owns restart.
 **Loopback Debug Server** - `Source/Debug/Server.ts` starts only when
 `DebugServer=cocoon` or `both` (default port `9934`, `DebugServerPortCocoon`),
 and `Main.ts` wires it at startup so `/health` carries `bridge.MainContext` (the
-`MainContext` ledger snapshot: `Native`, `Discard`, per-surface counts and
-recorded discard reasons). It exposes `/health`, `/layers`, `/execute`,
+`MainContext` ledger snapshot: `Native`, `Relay`, `Upstream`, `Discard`,
+`Generated` summary, per-surface counts and recorded non-native reasons). It exposes `/health`, `/layers`, `/execute`,
 `/extensions`, `/commands`, `/command` and `/processes` over `127.0.0.1` only.
 `RegisterHooks` late-binds extension, command and health hooks.
 

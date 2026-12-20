@@ -27,16 +27,17 @@
  *   also carry a non-null `Policy`.
  * - `writes a deterministic MainContext receipt from gate output`: writes
  *   `Target/receipts/MainContext.json` (schema
- *   `CocoonMainContext/0.1.0`) with identifier/method/native/discard counts
- *   computed through `Classify`, MainContext row counts (`observed` = rows in
- *   `Observed`/`Corroborated`/`ProductTile`, `corroborated` = rows with
- *   `Corroborated: true`, `productTile` = rows in `ProductTile`, `policyRows`),
- *   the RouteState state counts (including
+ *   `CocoonMainContext/0.1.0`) with identifier/method counts and per-kind
+ *   classification counts (`native` 6, `relay` 102, `upstream` 457, `discard`
+ *   0) computed through `Classify`, the generated table summary (`digest`,
+ *   `shapes`, `methods`, `relay`, `upstream`), MainContext row counts
+ *   (`observed` = rows in `Observed`/`Corroborated`/`ProductTile`,
+ *   `corroborated` = rows with `Corroborated: true`, `productTile` = rows in
+ *   `ProductTile`, `policyRows`), the RouteState state counts (including
  *   `corroborationRows`/`corroborationCorroborated` when Water provides them),
- *   the observed
- *   MainThread call counts (`Harness/Events.json`: events, distinct pairs,
- *   shapes, native/discard pairs), and a SHA-256 digest over the canonical
- *   payload; two writes are byte-identical. Also writes
+ *   the observed MainThread call counts (`Harness/Events.json`: events,
+ *   distinct pairs, shapes, per-kind methods), and a SHA-256 digest over the
+ *   canonical payload; two writes are byte-identical. Also writes
  *   `Target/receipts/Corroboration.json` in Water's `Corroboration.json` row
  *   schema (`{Surface, Sources, Independent, Agree, Witness}`) for every
  *   observed MainThread shape (probe event + Protocol declaration evidence) as
@@ -64,6 +65,13 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import {
+	DIGEST,
+	MAIN_CONTEXT_COUNT,
+	METHOD_COUNT,
+	RELAY_COUNT,
+	UPSTREAM_COUNT,
+} from "../Configuration/Generated/MainContext.js";
 import { DriveCalls } from "../Source/Protocol/Drive.js";
 import { Classify, SurfaceOf } from "../Source/Protocol/MainContext.js";
 import { ObservedCalls } from "./Support/Observed.js";
@@ -323,7 +331,18 @@ describe("RouteState boundary", () => {
 	it("writes a deterministic MainContext receipt from gate output", () => {
 		let Total = 0;
 
-		let Native = 0;
+		const Kinds: Record<
+			"Discard" | "Native" | "Relay" | "Upstream",
+			number
+		> = {
+			Discard: 0,
+
+			Native: 0,
+
+			Relay: 0,
+
+			Upstream: 0,
+		};
 
 		for (const Shape of Identifiers) {
 			for (const Method of (Protocol.shapeMethods[Shape] ??
@@ -332,7 +351,8 @@ describe("RouteState boundary", () => {
 
 				Total += 1;
 
-				if (Row.Kind === "Native") Native += 1;
+				Kinds[Row.Kind as "Discard" | "Native" | "Relay" | "Upstream"] +=
+					1;
 			}
 		}
 
@@ -340,18 +360,26 @@ describe("RouteState boundary", () => {
 			Rows.get(SurfaceOf(Shape)),
 		);
 
-		const ObservedMethods = { Discard: 0, Native: 0, Total: 0 };
+		const ObservedMethods = {
+			Discard: 0,
+
+			Native: 0,
+
+			Relay: 0,
+
+			Total: 0,
+
+			Upstream: 0,
+		};
 
 		for (const Shape of Observed.Shapes) {
 			for (const Method of (Protocol.shapeMethods[Shape] ??
 				[]) as string[]) {
 				ObservedMethods.Total += 1;
 
-				if (Classify(Shape, Method).Kind === "Native") {
-					ObservedMethods.Native += 1;
-				} else {
-					ObservedMethods.Discard += 1;
-				}
+				const Kind = Classify(Shape, Method).Kind;
+
+				ObservedMethods[Kind as keyof typeof ObservedMethods] += 1;
 			}
 		}
 
@@ -361,13 +389,13 @@ describe("RouteState boundary", () => {
 					(Row) => Row?.Corroborated === true,
 				).length,
 
-				discard: Total - Native,
+				discard: Kinds["Discard"],
 
 				identifiers: Identifiers.length,
 
 				methods: Total,
 
-				native: Native,
+				native: Kinds["Native"],
 
 				observed: MainContextRows.filter((Row) =>
 					["Observed", "Corroborated", "ProductTile"].includes(
@@ -380,6 +408,22 @@ describe("RouteState boundary", () => {
 				productTile: MainContextRows.filter(
 					(Row) => Row?.State === "ProductTile",
 				).length,
+
+				relay: Kinds["Relay"],
+
+				upstream: Kinds["Upstream"],
+			},
+
+			generated: {
+				digest: DIGEST,
+
+				methods: METHOD_COUNT,
+
+				relay: RELAY_COUNT,
+
+				shapes: MAIN_CONTEXT_COUNT,
+
+				upstream: UPSTREAM_COUNT,
 			},
 
 			observedCalls: {
@@ -393,9 +437,13 @@ describe("RouteState boundary", () => {
 
 				pairs: Observed.Pairs.length,
 
+				relayMethods: ObservedMethods.Relay,
+
 				shapeEvents: Observed.ShapeEvents,
 
 				shapes: Observed.Shapes.length,
+
+				upstreamMethods: ObservedMethods.Upstream,
 			},
 
 			routeState: {
@@ -449,7 +497,30 @@ describe("RouteState boundary", () => {
 
 		expect(Receipt.counts.native).toBe(6);
 
-		expect(Receipt.counts.discard).toBe(559);
+		expect(Receipt.counts.relay).toBe(RELAY_COUNT - 4);
+
+		expect(Receipt.counts.upstream).toBe(UPSTREAM_COUNT - 2);
+
+		expect(Receipt.counts.discard).toBe(0);
+
+		expect(
+			Receipt.counts.native +
+				Receipt.counts.relay +
+				Receipt.counts.upstream +
+				Receipt.counts.discard,
+		).toBe(565);
+
+		expect(Receipt.generated).toEqual({
+			digest: DIGEST,
+
+			methods: METHOD_COUNT,
+
+			relay: RELAY_COUNT,
+
+			shapes: MAIN_CONTEXT_COUNT,
+
+			upstream: UPSTREAM_COUNT,
+		});
 
 		expect(Receipt.counts.observed).toBe(89);
 
@@ -539,8 +610,18 @@ describe("RouteState boundary", () => {
 
 		expect(Receipt.observedCalls.methods).toBeGreaterThan(0);
 
+		expect(Receipt.observedCalls.nativeMethods).toBe(6);
+
+		expect(Receipt.observedCalls.relayMethods).toBe(RELAY_COUNT - 4);
+
+		expect(Receipt.observedCalls.upstreamMethods).toBe(UPSTREAM_COUNT - 2);
+
+		expect(Receipt.observedCalls.discardMethods).toBe(0);
+
 		expect(
 			Receipt.observedCalls.nativeMethods +
+				Receipt.observedCalls.relayMethods +
+				Receipt.observedCalls.upstreamMethods +
 				Receipt.observedCalls.discardMethods,
 		).toBe(Receipt.observedCalls.methods);
 	});

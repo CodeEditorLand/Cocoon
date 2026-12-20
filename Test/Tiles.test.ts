@@ -11,8 +11,9 @@
  *   surfaces declared in `shapeMethods`, a `Method` declared for that shape, a
  *   `Kind` in `Native`/`Relay`/`Discard`/`Upstream`, and a non-empty `Evidence`.
  * - `tile rows match the boundary tables`: `Relay` tiles equal `DriveCalls` (4)
- *   and `Native` tiles equal `NativeHandlers` keys (6); `DiscardRule` is the
- *   `Cocoon:MainContext:UnimplementedBootstrap:` prefix.
+ *   and `Native` tiles equal `NativeHandlers` keys (6); every `Native` tile
+ *   classifies as `Native`; `ReasonRules` carries the `Discard`, `Relay`,
+ *   `Unknown` and `Upstream` reason prefixes.
  * - `tile surfaces are observed with Policy in RouteState`: every tile surface
  *   has a `RouteState.json` row in `Observed`/`Classified`/`Corroborated`/
  *   `ProductTile` and a non-null `Policy`.
@@ -26,7 +27,7 @@
  * ## Limits
  *
  * - Reads Water `Target/` at test time; does not promote or demote tiles.
- * - Does not enumerate the 559 `Discard` methods (covered by
+ * - Does not enumerate the generated `Relay`/`Upstream` method rows (covered by
  *   `Test/MainContext.test.ts`).
  */
 
@@ -39,10 +40,13 @@ import { describe, expect, it } from "vitest";
 
 import { DriveCalls } from "../Source/Protocol/Drive.js";
 import { BuildInitData } from "../Source/Protocol/InitData.js";
-import { NativeHandlers } from "../Source/Protocol/MainContext.js";
+import {
+	Classify,
+	NativeHandlers,
+	ReasonRules,
+} from "../Source/Protocol/MainContext.js";
 import {
 	CocoonTiles,
-	DiscardRule,
 	Evidence_Errors,
 	Evidence_Of,
 	Handle,
@@ -154,7 +158,27 @@ describe("Cocoon tile rows", () => {
 			Native.map((Tile) => `${Tile.Surface}/${Tile.Method}`).sort(),
 		).toEqual(Object.keys(NativeHandlers).sort());
 
-		expect(DiscardRule).toBe("Cocoon:MainContext:UnimplementedBootstrap:");
+		for (const Tile of Native) {
+			expect(
+				Classify(
+					Tile.Surface.replace(/^ExtHostRPC\//, ""),
+					Tile.Method,
+				).Kind,
+				Tile.ID,
+			).toBe("Native");
+		}
+
+		expect(ReasonRules).toEqual({
+			Discard: "Cocoon:MainContext:Discard:",
+
+			Relay: "Cocoon:MainContext:Relay:",
+
+			RelayFailed: "Cocoon:MainContext:Relay:Failed:",
+
+			Unknown: "Cocoon:MainContext:Unknown:",
+
+			Upstream: "Cocoon:MainContext:Upstream:",
+		});
 	});
 
 	it("registry lookup and evidence/path checks", () => {

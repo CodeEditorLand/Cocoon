@@ -5,27 +5,45 @@
  *
  * ## Contract
  *
- * - `classifies every MainContext identifier and method`: reads Water
- *   `Target/Protocol.json` (`proxyOrder` 89 identifiers, `shapeMethods` 565 `$`
- *   methods), asserts every method resolves to `Native` or `Discard` through
- *   `Classify`, every `Discard` carries a non-empty reason, and the native count
- *   equals the six `NativeHandlers` entries.
+ * - `generated table matches Water Protocol and is internally consistent`:
+ *   reads the Water Emit generated `Configuration/Generated/MainContext.ts`
+ *   table (`MAIN_CONTEXT_ROWS` 89 shapes sorted by `Shape`, `MAIN_CONTEXT_METHODS`
+ *   565 methods sorted by `Surface` then `Method`); every shape row has
+ *   `Surface = ExtHostRPC/<Shape>`, `Methods` equal to Water
+ *   `Target/Protocol.json` `shapeMethods[Shape]`, `State: "ProductTile"`,
+ *   `Corroborated`/`Product` true and `Relay`/`Upstream` counts matching its
+ *   method rows; every method row has `Kind` in `Relay`/`Upstream` and non-empty
+ *   `Evidence`; `RELAY_COUNT`/`UPSTREAM_COUNT` match the rows; `DIGEST` equals
+ *   SHA-256 over canonical method rows `Surface\tMethod\tKind\tEvidence\n`;
+ *   `Find_Shape`/`Find_Method` resolve declared rows and `undefined` otherwise.
+ * - `classifies every MainContext identifier and method`: 89 identifiers / 565
+ *   `$` methods; `Classify` returns `Native` for the six `NativeHandlers` keys,
+ *   the generated row kind (`Relay`/`Upstream`) with the generated `Evidence`
+ *   and a non-empty `Cocoon:MainContext:<Kind>:` reason otherwise, and
+ *   `Discard` with `Cocoon:MainContext:Unknown:` for an undeclared method;
+ *   counts are Native 6, Relay 102, Upstream 457, Discard 0.
  * - `native handlers are declared protocol methods`: every `NativeHandlers` key
- *   parses as `ExtHostRPC/<Shape>/$method`, the shape is in `proxyOrder`, and
- *   the method is in `shapeMethods[Shape]` (no invented names).
+ *   parses as `ExtHostRPC/<Shape>/$method`, the shape is in `proxyOrder`, the
+ *   method is in `shapeMethods[Shape]` and in the generated method table (no
+ *   invented names).
  * - `every MainContext surface is partitioned in the Water route ledger`: reads
  *   Water `Target/Coverage.json`; all 89 `ExtHostRPC/<Shape>` surfaces are
  *   `route.declared`, appear in exactly one of `observed`, `policySkipped`,
  *   `unobservable`, `control`, `gap`, none is in `route.gap`, and
- *   `route.policyMissing` contains none of them (`gap` closure is Water's route
- *   gate).
+ *   `route.policyMissing` contains none of them.
  * - `every MainContext surface has a Water Policy row with evidence`: reads
  *   Water `Target/Policy.json`; all 89 `ExtHostRPC/MainThread*Shape` surfaces
  *   have a row with non-empty `Reason`, `Witness` and `Evidence`.
- * - `RegisterMainContext records native and discard calls`: registers all 89
- *   identifiers against a fake RPC and invokes all 565 methods; every call is
- *   counted in the ledger, native replies match, and an unimplemented method
- *   answers `undefined` with its `Discard` reason recorded.
+ * - `RegisterMainContext records native, relay and upstream calls`: registers
+ *   all 89 identifiers against a fake RPC and invokes all 565 methods; every
+ *   call is counted in the ledger (`Native` 6, `Relay` 102, `Upstream` 457,
+ *   `Discard` 0), non-native calls record their reason, native replies match,
+ *   and an undeclared method answers `undefined` with its `Discard` reason.
+ * - `Relay hook receives relay calls`: with a `Relay` hook, a `Relay` method
+ *   forwards `(Surface, Method, Arguments)` to the hook and returns its value.
+ * - `Relay hook failure records a reason and propagates`: a rejected `Relay`
+ *   hook records `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>`
+ *   in the `Ledger` and rethrows the error (no silent success).
  * - `Drive calls only declared ExtHostContext methods`: the four hand-written
  *   `Drive` calls exist in `shapeMethods` of their `ExtHost*Shape`.
  * - `MUST` fail with a clear message when Water's ledger is absent
@@ -37,20 +55,34 @@
  *   `MainContext` object from the Rest output.
  * - Checks `Policy.json` rows for presence and evidence only; Water's route gate
  *   owns `gap`/`unmatched`/`policyMissing` counts and `Emit::Gate` owns
- *   `ProductTile` promotions (`RouteState.json` is not read yet).
+ *   `ProductTile` promotions.
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import {
+	DIGEST,
+	Find_Method,
+	Find_Shape,
+	MAIN_CONTEXT_COUNT,
+	MAIN_CONTEXT_METHODS,
+	MAIN_CONTEXT_ROWS,
+	METHOD_COUNT,
+	RELAY_COUNT,
+	UPSTREAM_COUNT,
+} from "../Configuration/Generated/MainContext.js";
 import { DriveCalls } from "../Source/Protocol/Drive.js";
 import {
 	Classify,
+	Generated,
 	NativeHandlers,
 	NewLedger,
+	ReasonRules,
 	RegisterMainContext,
 	Snapshot,
 	SurfaceOf,
@@ -96,19 +128,157 @@ const Policy: any = JSON.parse(
 
 const Identifiers: string[] = Protocol.proxyOrder;
 
+const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
+
+const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
+
 function Methods(Shape: string): string[] {
 	return (Protocol.shapeMethods[Shape] ?? []) as string[];
 }
 
 describe("MainContext boundary", () => {
+	it("generated table matches Water Protocol and is internally consistent", () => {
+		expect(MAIN_CONTEXT_COUNT).toBe(89);
+
+		expect(ShapeRows).toHaveLength(89);
+
+		expect(METHOD_COUNT).toBe(565);
+
+		expect(MethodRows).toHaveLength(565);
+
+		expect(RELAY_COUNT).toBe(106);
+
+		expect(UPSTREAM_COUNT).toBe(459);
+
+		expect(RELAY_COUNT + UPSTREAM_COUNT).toBe(METHOD_COUNT);
+
+		const Shapes = ShapeRows.map((Row) => Row.Shape);
+
+		expect(Shapes).toEqual([...Shapes].sort());
+
+		expect(new Set(Shapes).size).toBe(Shapes.length);
+
+		expect(Shapes).toEqual([...Identifiers].sort());
+
+		const MethodCounts: Record<string, { Relay: number; Upstream: number }> =
+			{};
+
+		const Keys = new Set<string>();
+
+		let Previous = "";
+
+		for (const Row of MethodRows) {
+			expect(["Relay", "Upstream"]).toContain(Row.Kind);
+
+			expect(Row.Evidence.length).toBeGreaterThan(0);
+
+			expect(Row.Surface).toBe(SurfaceOf(Row.Shape));
+
+			expect(Identifiers).toContain(Row.Shape);
+
+			expect(Methods(Row.Shape)).toContain(Row.Method);
+
+			const Key = `${Row.Surface}/${Row.Method}`;
+
+			expect(Keys.has(Key), Key).toBe(false);
+
+			Keys.add(Key);
+
+			expect(Key >= Previous, Key).toBe(true);
+
+			Previous = Key;
+
+			const Count = (MethodCounts[Row.Surface] ??= {
+				Relay: 0,
+
+				Upstream: 0,
+			});
+
+			Count[Row.Kind as "Relay" | "Upstream"] += 1;
+
+			if (Row.Kind === "Relay") {
+				expect(Row.Evidence).toBe(`observed:Harness/Events.json:${Key}`);
+			} else {
+				expect(Row.Evidence).toBe(`Rest:extHost.protocol:${Key}`);
+			}
+		}
+
+		for (const Row of ShapeRows) {
+			expect(Row.Surface).toBe(SurfaceOf(Row.Shape));
+
+			expect(Row.Methods).toEqual([...Methods(Row.Shape)].sort());
+
+			expect(Row.State).toBe("ProductTile");
+
+			expect(Row.Corroborated).toBe(true);
+
+			expect(Row.Product).toBe(true);
+
+			const Count = MethodCounts[Row.Surface] ?? { Relay: 0, Upstream: 0 };
+
+			expect(Row.Relay).toBe(Count.Relay);
+
+			expect(Row.Upstream).toBe(Count.Upstream);
+
+			expect(Row.Relay + Row.Upstream).toBe(Row.Methods.length);
+
+			expect(Find_Shape(Row.Surface)).toEqual(Row);
+		}
+
+		expect(Find_Shape("ExtHostRPC/MainThreadMissingShape")).toBeUndefined();
+
+		expect(
+			Find_Method("ExtHostRPC/MainThreadMissingShape", "$x"),
+		).toBeUndefined();
+
+		for (const Row of MethodRows.slice(0, 20)) {
+			expect(Find_Method(Row.Surface, Row.Method)).toEqual(Row);
+		}
+
+		const Canonical = MethodRows.map(
+			(Row) =>
+				`${Row.Surface}\t${Row.Method}\t${Row.Kind}\t${Row.Evidence}\n`,
+		).join("");
+
+		const Digest = crypto
+			.createHash("sha256")
+			.update(Canonical)
+			.digest("hex");
+
+		expect(Digest).toBe(DIGEST);
+
+		expect(Generated).toEqual({
+			Digest: DIGEST,
+
+			Methods: METHOD_COUNT,
+
+			Relay: RELAY_COUNT,
+
+			Shapes: MAIN_CONTEXT_COUNT,
+
+			Upstream: UPSTREAM_COUNT,
+		});
+	});
+
 	it("classifies every MainContext identifier and method", () => {
 		expect(Identifiers).toHaveLength(89);
 
 		let Total = 0;
 
-		let Native = 0;
+		const Kinds: Record<
+			"Discard" | "Native" | "Relay" | "Upstream",
+			number
+		> = {
+			Discard: 0,
 
-		const Discards: string[] = [];
+			Native: 0,
+
+			Relay: 0,
+
+			Upstream: 0,
+		};
+
+		const Reasons = new Set<string>();
 
 		for (const Shape of Identifiers) {
 			for (const Method of Methods(Shape)) {
@@ -118,29 +288,69 @@ describe("MainContext boundary", () => {
 
 				expect(Row.Method).toBe(Method);
 
+				expect(Row.Evidence.length).toBeGreaterThan(0);
+
 				Total += 1;
 
+				Kinds[Row.Kind as "Discard" | "Native" | "Relay" | "Upstream"] +=
+					1;
+
+				const Key = `${Row.Surface}/${Method}`;
+
 				if (Row.Kind === "Native") {
-					Native += 1;
+					expect(Row.Reason).toBe("");
+
+					expect(Row.Evidence).toBe(`NativeHandlers:${Key}`);
+
+					expect(Object.hasOwn(NativeHandlers, Key)).toBe(true);
 				} else {
-					expect(Row.Kind).toBe("Discard");
+					const GeneratedRow = Find_Method(Row.Surface, Method);
 
-					expect(Row.Reason.length).toBeGreaterThan(0);
+					expect(GeneratedRow, Key).toBeDefined();
 
-					Discards.push(`${Row.Surface}/${Method}`);
+					expect(Row.Kind).toBe(GeneratedRow!.Kind);
+
+					expect(Row.Evidence).toBe(GeneratedRow!.Evidence);
+
+					expect(Row.Reason).toBe(
+						`${ReasonRules[Row.Kind as "Relay" | "Upstream"]}${Key}`,
+					);
+
+					expect(Reasons.has(Row.Reason), Row.Reason).toBe(false);
+
+					Reasons.add(Row.Reason);
 				}
 			}
 		}
 
 		expect(Total).toBe(565);
 
-		expect(Native).toBe(Object.keys(NativeHandlers).length);
+		expect(Kinds["Native"]).toBe(6);
 
-		expect(Native).toBe(6);
+		expect(Kinds["Native"]).toBe(Object.keys(NativeHandlers).length);
 
-		expect(Discards).toHaveLength(Total - Native);
+		expect(Kinds["Relay"]).toBe(RELAY_COUNT - 4);
 
-		expect(new Set(Discards).size).toBe(Discards.length);
+		expect(Kinds["Upstream"]).toBe(UPSTREAM_COUNT - 2);
+
+		expect(Kinds["Discard"]).toBe(0);
+
+		expect(
+			Kinds["Native"] +
+				Kinds["Relay"] +
+				Kinds["Upstream"] +
+				Kinds["Discard"],
+		).toBe(Total);
+
+		expect(Reasons.size).toBe(Total - 6);
+
+		const Unknown = Classify("MainThreadThemingShape", "$unimplemented");
+
+		expect(Unknown.Kind).toBe("Discard");
+
+		expect(Unknown.Reason).toBe(
+			"Cocoon:MainContext:Unknown:ExtHostRPC/MainThreadThemingShape/$unimplemented",
+		);
 	});
 
 	it("native handlers are declared protocol methods", () => {
@@ -160,6 +370,8 @@ describe("MainContext boundary", () => {
 			expect(Identifiers).toContain(Shape);
 
 			expect(Methods(Shape)).toContain(Method);
+
+			expect(Find_Method(`ExtHostRPC/${Shape}`, Method), Key).toBeDefined();
 
 			expect(Classify(Shape, Method).Kind).toBe("Native");
 		}
@@ -241,7 +453,7 @@ describe("MainContext boundary", () => {
 		}
 	});
 
-	it("RegisterMainContext records native and discard calls", async () => {
+	it("RegisterMainContext records native, relay and upstream calls", async () => {
 		const Registered = new Map<string, any>();
 
 		const RPC = {
@@ -281,18 +493,23 @@ describe("MainContext boundary", () => {
 
 		expect(Calls).toBe(565);
 
-		expect(Ledger.Native + Ledger.Discard).toBe(565);
-
 		expect(Ledger.Native).toBe(6);
 
-		expect(Ledger.Discard).toBe(565 - 6);
+		expect(Ledger.Relay).toBe(RELAY_COUNT - 4);
+
+		expect(Ledger.Upstream).toBe(UPSTREAM_COUNT - 2);
+
+		expect(Ledger.Discard).toBe(0);
+
+		expect(Ledger.Native + Ledger.Relay + Ledger.Upstream).toBe(565);
 
 		expect(Object.keys(Ledger.Reasons)).toHaveLength(565 - 6);
 
 		for (const Reason of Object.values(Ledger.Reasons)) {
-			expect(Reason).toContain(
-				"Cocoon:MainContext:UnimplementedBootstrap:",
-			);
+			expect(
+				Reason.startsWith(ReasonRules.Relay) ||
+					Reason.startsWith(ReasonRules.Upstream),
+			).toBe(true);
 		}
 
 		const Commands = Registered.get("MainThreadCommandsShape");
@@ -303,6 +520,7 @@ describe("MainContext boundary", () => {
 
 		await expect(Window.$getInitialState()).resolves.toEqual({
 			isActive: true,
+
 			isFocused: true,
 		});
 
@@ -310,11 +528,109 @@ describe("MainContext boundary", () => {
 
 		await expect(Theming.$unimplemented()).resolves.toBeUndefined();
 
+		expect(Ledger.Discard).toBe(1);
+
 		expect(
 			Ledger.Reasons["ExtHostRPC/MainThreadThemingShape/$unimplemented"],
-		).toContain("UnimplementedBootstrap");
+		).toContain("Cocoon:MainContext:Unknown:");
 
-		expect(Snapshot(Ledger)["Discard"]).toBe(Ledger.Discard);
+		const SnapshotRow = Snapshot(Ledger);
+
+		expect(SnapshotRow["Native"]).toBe(Ledger.Native);
+
+		expect(SnapshotRow["Relay"]).toBe(Ledger.Relay);
+
+		expect(SnapshotRow["Upstream"]).toBe(Ledger.Upstream);
+
+		expect(SnapshotRow["Discard"]).toBe(Ledger.Discard);
+
+		expect((SnapshotRow["Generated"] as any).Digest).toBe(DIGEST);
+	});
+
+	it("Relay hook receives relay calls", async () => {
+		const RelayRow = MethodRows.find(
+			(Row) =>
+				Row.Kind === "Relay" &&
+				!Object.hasOwn(NativeHandlers, `${Row.Surface}/${Row.Method}`),
+		);
+
+		expect(RelayRow).toBeDefined();
+
+		const Registered = new Map<string, any>();
+
+		const RPC = {
+			set: (Identifier: string, Handler: any) =>
+				Registered.set(Identifier, Handler),
+		};
+
+		const Calls: Array<[string, string, any[]]> = [];
+
+		const Ledger = RegisterMainContext(
+			RPC,
+
+			{ [RelayRow.Shape]: RelayRow.Shape },
+
+			NewLedger(),
+
+			(Surface, Method, Arguments) => {
+				Calls.push([Surface, Method, Arguments]);
+
+				return Promise.resolve("relayed");
+			},
+		);
+
+		const Handler = Registered.get(RelayRow.Shape);
+
+		await expect(Handler[RelayRow.Method](1, "a")).resolves.toBe("relayed");
+
+		expect(Calls).toEqual([[RelayRow.Surface, RelayRow.Method, [1, "a"]]]);
+
+		expect(Ledger.Relay).toBe(1);
+
+		expect(
+			Ledger.Reasons[`${RelayRow.Surface}/${RelayRow.Method}`],
+		).toBeUndefined();
+	});
+
+	it("Relay hook failure records a reason and propagates", async () => {
+		const RelayRow = MethodRows.find(
+			(Row) =>
+				Row.Kind === "Relay" &&
+				!Object.hasOwn(NativeHandlers, `${Row.Surface}/${Row.Method}`),
+		);
+
+		expect(RelayRow).toBeDefined();
+
+		const Registered = new Map<string, any>();
+
+		const RPC = {
+			set: (Identifier: string, Handler: any) =>
+				Registered.set(Identifier, Handler),
+		};
+
+		const Ledger = RegisterMainContext(
+			RPC,
+
+			{ [RelayRow.Shape]: RelayRow.Shape },
+
+			NewLedger(),
+
+			() => Promise.reject(new Error("Relay:Status:14:unavailable")),
+		);
+
+		const Handler = Registered.get(RelayRow.Shape);
+
+		await expect(Handler[RelayRow.Method]()).rejects.toThrow(
+			"Relay:Status:14:unavailable",
+		);
+
+		expect(Ledger.Relay).toBe(1);
+
+		expect(
+			Ledger.Reasons[`${RelayRow.Surface}/${RelayRow.Method}`],
+		).toBe(
+			`${ReasonRules.RelayFailed}${RelayRow.Surface}/${RelayRow.Method}:Relay:Status:14:unavailable`,
+		);
 	});
 
 	it("Drive calls only declared ExtHostContext methods", () => {

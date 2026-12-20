@@ -19,7 +19,12 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   through `LAND_VSCODE_OUT`, the `@codeeditorland/rest` package, or relative
   `Rest/Target/Microsoft/VSCode/out` paths. Cocoon classifies every
   `MainContext` method (`Source/Protocol/MainContext.ts`: 6 `Native` bootstrap
-  replies, the rest explicit `Discard` with a recorded reason) and calls
+  replies as an authored override, then the Water Emit generated
+  `Configuration/Generated/MainContext.ts` row kind - `Relay` for observed
+  workbench calls (forwarded to Mountain through `Source/Protocol/Relay.ts`
+  `CreateRelay()` over loopback gRPC `Vine.CocoonService/ProcessMountainRequest`),
+  `Upstream` for the other declared main-thread methods - and explicit `Discard`
+  with a recorded reason for an undeclared method) and calls
   `ExtHostContext` proxies (`ExtHostWorkspace`, `ExtHostConfiguration`,
   `ExtHostExtensionService`) through `Source/Protocol/Drive.ts`.
 - **Telemetry.** OTLP only, dev-opt-in. `Source/Telemetry/OTLPBridge.ts` POSTs
@@ -33,7 +38,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Build.** ESBuild configs live under `Source/Configuration/ESBuild`. The only
   shell script in the Element is `Source/prepublishOnly.sh`; `pnpm Run` maps to
   Maintain's build command, not a shell script.
-- **Gates.** `pnpm test` (`vitest --run`, 10 files / 49 tests, sequential
+- **Gates.** `pnpm test` (`vitest --run`, 11 files / 57 tests, sequential
   `vitest.config.ts`) and `tsc --noEmit -p tsconfig.check.json`; standards
   `Cocoon-Bridge` and `Cocoon-Tile-Convention`.
 
@@ -42,7 +47,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | Path                                             | Role                                                                                                         |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`        |
-| `Source/Protocol/MainContext.ts`                 | `MainContext` classification (`Native`/`Discard` + `Ledger`) and handler registration                        |
+| `Source/Protocol/MainContext.ts`                 | `MainContext` classification (generated `Relay`/`Upstream` + authored `Native` override + `Ledger`) and handler registration |
+| `Source/Protocol/Relay.ts`                       | `CreateRelay` - loopback gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` |
 | `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                        |
 | `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                            |
 | `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - IPC listener lifecycle                                                       |

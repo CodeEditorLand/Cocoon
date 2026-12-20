@@ -24,9 +24,12 @@
  * - `RegisterMainContext(RPC, MainContext, Ledger?, Relay?) -> Ledger`: registers
  *   one proxy handler per identifier; every method call resolves through
  *   `Classify`; `Native` calls its handler; `Relay` calls the optional `Relay`
- *   hook when supplied (forward to Mountain/Vine) or records its no-transport
- *   reason and answers `undefined`; `Upstream`/`Discard` record their reason and
- *   answer `undefined` (never a silent default without a reason).
+ *   hook when supplied (forward to Mountain/Vine; a rejection records
+ *   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
+ *   propagates) or records its no-transport reason and answers `undefined`;
+ *   `Upstream`/`Discard` record their reason and answer `undefined` (never a
+ *   silent default without a reason). `Main.ts` wires `CreateRelay()` from
+ *   `Protocol/Relay.ts` as the hook.
  * - `Ledger`: per-kind call counts (`Native`, `Relay`, `Upstream`, `Discard`),
  *   per-surface rows and recorded reasons; `Snapshot(Ledger)` returns plain JSON
  *   for the debug server and gates.
@@ -39,10 +42,6 @@
  * - Does not implement real `MainThread*Shape` behaviour: only six bootstrap
  *   replies are native; `Relay` methods forward only when a `Relay` hook is
  *   supplied, and `Upstream` methods bridge no transport yet (explicit reason).
- * - Does not validate names at runtime; the gate test owns name coverage.
- * - `Ledger` lives in memory only; it is exposed through `Debug/Server`
- *   `/health` `bridge.MainContext` and the gate receipt, not persisted by this
- *   module.
  */
 
 import {
@@ -92,6 +91,8 @@ export const ReasonRules = {
 	Discard: "Cocoon:MainContext:Discard:",
 
 	Relay: "Cocoon:MainContext:Relay:",
+
+	RelayFailed: "Cocoon:MainContext:Relay:Failed:",
 
 	Unknown: "Cocoon:MainContext:Unknown:",
 
@@ -309,7 +310,36 @@ export function RegisterMainContext(
 
 							Ledger.Relay += 1;
 
-							return Relay(Row.Surface, Property, Arguments);
+							const Record = (Failure: any) => {
+								const Detail =
+									Failure instanceof Error
+										? Failure.message
+										: String(Failure);
+
+								Ledger.Reasons[Key] =
+									`${ReasonRules.RelayFailed}${Key}:${Detail}`;
+
+								throw Failure;
+							};
+
+							try {
+								const Result = Relay(
+									Row.Surface,
+									Property,
+									Arguments,
+								);
+
+								if (
+									Result &&
+									typeof Result.then === "function"
+								) {
+									return Result.catch(Record);
+								}
+
+								return Result;
+							} catch (Failure: any) {
+								Record(Failure);
+							}
 						}
 
 						if (Row.Kind === "Relay") {

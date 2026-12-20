@@ -9,9 +9,9 @@
  *   `Protocol/Rest` (`ResolveOut`), `Protocol/InitData` (`BuildInitData`),
  *   `Protocol/Socket` (`Listen`/`PipePath`), `Protocol/Handshake`
  *   (`CreateHandshake`), `Protocol/MainContext` (`RegisterMainContext`,
- *   `NewLedger`, `Snapshot`) and `Protocol/Drive` (`Drive`), and wires
- *   `Debug/Server` (`RegisterHooks`, `Start`) to expose the `MainContext`
- *   ledger at `/health` `bridge.MainContext`.
+ *   `NewLedger`, `Snapshot`), `Protocol/Relay` (`CreateRelay`) and
+ *   `Protocol/Drive` (`Drive`), and wires `Debug/Server` (`RegisterHooks`,
+ *   `Start`) to expose the `MainContext` ledger at `/health` `bridge.MainContext`.
  * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, imports the vanilla extension host in-process (no child spawn), runs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
  * - Single process: the same process that owns the IPC listener sets `_VSCODE_FILE_ROOT` and imports `extensionHostProcess.js`; there is no `--child` respawn.
  * - `MUST` forward `SIGINT`/`SIGTERM` into the listener `Cleanup()` (destroy sockets, close server, remove socket file) and exit 0.
@@ -20,7 +20,7 @@
  * ## Limits
  *
  * - In-process hosting means an extension-host crash exits the Cocoon process; Mountain's health monitor owns restart.
- * - `MainContext` handlers are classified by `Protocol/MainContext`: the six bootstrap replies are native and every other method is an explicit `Discard` with a recorded reason that resolves `undefined`.
+ * - `MainContext` handlers are classified by `Protocol/MainContext`: the six bootstrap replies are native, `Relay` methods forward through `Protocol/Relay` (`CreateRelay`, loopback gRPC to Mountain's `Vine.CocoonService/ProcessMountainRequest` with the `VINE_AUTH_TOKEN` header) or record a no-transport reason, and `Upstream` methods record an explicit reason that resolves `undefined`.
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
  * - Does not sandbox the extension host: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
  */
@@ -37,7 +37,9 @@ import {
 	RegisterMainContext,
 	Snapshot,
 	type Ledger,
+	type RelayHook,
 } from "../../../Protocol/MainContext.js";
+import { CreateRelay } from "../../../Protocol/Relay.js";
 import { ResolveOut } from "../../../Protocol/Rest.js";
 import { Listen, PipePath } from "../../../Protocol/Socket.js";
 
@@ -47,8 +49,10 @@ function RegisterMainHandlers(
 	MainContext: any,
 
 	Ledger: Ledger,
+
+	Relay: RelayHook,
 ): void {
-	RegisterMainContext(RPC, MainContext, Ledger);
+	RegisterMainContext(RPC, MainContext, Ledger, Relay);
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
@@ -61,6 +65,8 @@ async function RunParent(): Promise<void> {
 	const InitData = BuildInitData(Out);
 
 	const Ledger = NewLedger();
+
+	const Relay = CreateRelay();
 
 	RegisterHooks({
 		Health: () => ({ MainContext: Snapshot(Ledger) }),
@@ -149,7 +155,7 @@ async function RunParent(): Promise<void> {
 			StartRpc: () => {
 				const RPC = new RPCProtocol(MessagePassing, null);
 
-				RegisterMainHandlers(RPC, MainContext, Ledger);
+				RegisterMainHandlers(RPC, MainContext, Ledger, Relay);
 
 				Drive(RPC, ExtHostContext, InitData).catch((Error) => {
 					console.error(

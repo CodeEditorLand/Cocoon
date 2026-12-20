@@ -35,7 +35,7 @@ of telemetry, logging, diagnostic, and build modules around that host.
 | **Single process**          | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay                                            | `Bootstrap/Implementation/Cocoon/Main.ts`                    |
 | **Vanilla host**            | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation                                                    | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
 | **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it                                                                          | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                    |
-| **Minimal bridge**          | Cocoon classifies every `MainContext` method (`Native` 6 bootstrap replies, explicit `Discard` with reason otherwise) and drives `ExtHostContext` proxies | `Protocol/MainContext.ts`, `Protocol/Drive.ts`               |
+| **Minimal bridge**          | Cocoon classifies every `MainContext` method (authored `Native` 6 bootstrap replies, Water Emit generated `Relay`/`Upstream`, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Protocol/MainContext.ts`, `Protocol/Drive.ts`               |
 | **Dev-opt-in telemetry**    | OTLP spans only; disabled in production and by `Emit`/`Capture`                                                                                           | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts`      |
 | **Small shell surface**     | One build script: `prepublishOnly.sh`                                                                                                                     | `Source/prepublishOnly.sh`                                   |
 
@@ -48,7 +48,7 @@ The Element currently has these top-level source entries:
 ```text
 Source/
 +-- Bootstrap/Implementation/Cocoon/Main.ts      (composition root)
-+-- Protocol/{MainContext,Rest,InitData,Socket,Handshake,Drive,Tiles}.ts
++-- Protocol/{MainContext,Relay,Rest,InitData,Socket,Handshake,Drive,Tiles}.ts
 +-- Configuration/ESBuild/{Bootstrap.ts,Target.ts,Config/**,Constant/**}
 +-- Debug/Server.ts
 +-- Services/Dev/Log.ts
@@ -56,7 +56,7 @@ Source/
 +-- Utility/Land/Fix/Log.ts
 +-- ESBuild.ts + ESBuild.js
 +-- prepublishOnly.sh
-Test/                                            (vitest gates, 10 files / 50 tests)
+Test/                                            (vitest gates, 11 files / 57 tests)
 vitest.config.ts                                 (sequential runner, 15 s timeouts)
 ```
 
@@ -85,7 +85,8 @@ vitest.config.ts                                 (sequential runner, 15 s timeou
   the extension host.
 - `Main.ts` registers `Debug/Server` `RegisterHooks({ Health })` and calls
   `Start()` (no-op unless `DebugServer` is set) so `/health` carries
-  `bridge.MainContext` (`Native`/`Discard`/`Surfaces`/`Reasons`).
+  `bridge.MainContext` (`Native`/`Relay`/`Upstream`/`Discard`/`Generated`/
+  `Surfaces`/`Reasons`).
 
 > [!NOTE]
 >
@@ -97,17 +98,27 @@ vitest.config.ts                                 (sequential runner, 15 s timeou
 `Protocol/MainContext.ts` registers a proxy for every `MainContext` entry and
 classifies each call through `Classify(Name, Method)`:
 
-- `Native` (6 bootstrap replies): `$getInitialState` returns
+- `Native` (6 bootstrap replies, authored override): `$getInitialState` returns
   `{ isActive: true, isFocused: true }`; `$getTools`/`$getCommands` return `[]`;
   `$getExtension` returns `null`; `$asBrowserUri` echoes its first argument;
   `$logExtensionHostMessage` prints `[exthost:console]`.
-- `Discard` (every other method): records
-  `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` in the
-  `Ledger` and resolves `undefined` (no silent default).
-- Gate: `Test/MainContext.test.ts` proves 89 `MainContext` identifiers / 565 `$`
-  methods against Water `Target/Protocol.json`, 89/89 route partition and Policy
-  rows, and `Test/Observed.test.ts` classifies the observed MainThread shapes
-  from Water `Target/Harness/Events.json`.
+- `Relay`/`Upstream` (from the Water Emit generated
+  `Configuration/Generated/MainContext.ts`): `Relay` for methods observed in
+  `Harness/Events.json` (workbench-owned; forwards through `Protocol/Relay.ts`
+  `CreateRelay()` to Mountain's loopback gRPC `Vine.CocoonService/
+  ProcessMountainRequest` with the `VINE_AUTH_TOKEN` header; a rejection records
+  `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
+  propagates), `Upstream` for the other declared main-thread methods (records
+  `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`);
+  counts: 6 `Native`, 102 `Relay`, 457 `Upstream`, 0 `Discard`.
+- `Discard` (undeclared method): records `Cocoon:MainContext:Unknown:<surface>/$<method>`
+  and resolves `undefined`.
+- Gate: `Test/MainContext.test.ts` proves the generated table (89 shapes / 565
+  methods, `RELAY_COUNT` 106, `UPSTREAM_COUNT` 459, `DIGEST`) against Water
+  `Target/Protocol.json`, 89/89 route partition and Policy rows,
+  `Test/Relay.test.ts` proves the gRPC wire codec/headers/error mapping, and
+  `Test/Observed.test.ts` classifies the observed MainThread shapes from Water
+  `Target/Harness/Events.json`.
 
 ### `Telemetry/OTLPBridge.ts` and `Telemetry/Configuration.ts`
 

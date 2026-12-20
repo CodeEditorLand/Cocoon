@@ -100,7 +100,8 @@ Source/
 |   +-- Implementation/Cocoon/Main.ts   composition root: wires Protocol boundaries
 |                                       and Debug/Server; imports extensionHostProcess.js
 +-- Protocol/
-|   +-- MainContext.ts                  MainContext classification (Native/Discard) + Ledger
+|   +-- MainContext.ts                  MainContext classification (generated Relay/Upstream + Native override) + Ledger
+|   +-- Relay.ts                        CreateRelay (loopback gRPC to Mountain Vine.CocoonService/ProcessMountainRequest)
 |   +-- Rest.ts                         ResolveOut (Rest output resolution)
 |   +-- InitData.ts                     BuildInitData / ScanExtensions / defaults
 |   +-- Socket.ts                       PipePath / Listen / Cleanup
@@ -120,7 +121,7 @@ Source/
 |   +-- Base, Bootstrap, Compile, Target
 +-- ESBuild.ts, ESBuild.js              shared build options
 +-- prepublishOnly.sh                   build entry
-Test/                                   vitest gates (10 files / 50 tests)
+Test/                                   vitest gates (11 files / 57 tests)
 vitest.config.ts                        sequential runner, 15 s timeouts
 ```
 
@@ -129,7 +130,8 @@ vitest.config.ts                        sequential runner, 15 s timeouts
 | Path                                             | Purpose                                                                                                                                              |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext` |
-| `Source/Protocol/MainContext.ts`                 | Classifies every `MainContext` method (`Native` 6 bootstrap replies, `Discard` with reason otherwise), keeps the `Ledger`, registers handlers        |
+| `Source/Protocol/MainContext.ts`                 | Classifies every `MainContext` method (generated `Relay`/`Upstream` + authored `Native` 6 bootstrap override, `Discard` for unknown), keeps the `Ledger`, registers handlers |
+| `Source/Protocol/Relay.ts`                       | `CreateRelay` loopback gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` (auth token, explicit error mapping) |
 | `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                                                                |
 | `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                                                                    |
 | `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - extension-host IPC listener lifecycle                                                                                |

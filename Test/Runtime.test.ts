@@ -32,8 +32,8 @@
  *   answers 404, and `Stop()` closes.
  * - `DebugServer health hook exposes MainContext ledger snapshot`: with
  *   `RegisterHooks({ Health: () => ({ MainContext: Snapshot(Ledger) }) })`,
- *   `/health` `bridge.MainContext` reflects `Native`/`Discard` calls and
- *   recorded discard reasons.
+ *   `/health` `bridge.MainContext` reflects `Native`/`Relay`/`Upstream`/
+ *   `Discard` calls, recorded reasons and the generated summary.
  * - `ESBuild default options follow development flag`: `NODE_ENV=development`
  *   sets `On`, `logLevel: "debug"`, `minify: false`; production sets
  *   `logLevel: "silent"`, `minify: true`; `Clean`/`Meta` read from env.
@@ -579,6 +579,14 @@ describe("Cocoon runtime boundaries", () => {
 			expect(Body.bridge.MainContext.Native).toBe(1);
 
 			expect(Body.bridge.MainContext.Discard).toBe(1);
+
+			expect(Body.bridge.MainContext.Relay).toBe(0);
+
+			expect(Body.bridge.MainContext.Upstream).toBe(0);
+
+			expect(typeof Body.bridge.MainContext.Generated.Digest).toBe(
+				"string",
+			);
 
 			expect(Object.keys(Body.bridge.MainContext.Reasons)).toEqual([
 				"ExtHostRPC/MainThreadThemingShape/$unimplemented",

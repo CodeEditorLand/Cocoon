@@ -65,7 +65,7 @@ await import(
 | `$getExtension`                    | Returns `null`                                                                                                                                                 | ✅     |
 | `$asBrowserUri`                    | Echoes its argument                                                                                                                                            | ✅     |
 | `$logExtensionHostMessage`         | Prints `[exthost:console]`                                                                                                                                     | ✅     |
-| Other handlers                     | Explicit `Discard` with `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` recorded in `Ledger`, answers `undefined` (no silent default)          | ✅     |
+| Other handlers                     | Generated `Configuration/Generated/MainContext.ts` kind: `Relay` (observed in `Harness/Events.json`, forwarded through `Protocol/Relay.ts` to Mountain `Vine.CocoonService/ProcessMountainRequest` with `x-vine-auth-token`; failures record `Cocoon:MainContext:Relay:Failed:` and propagate) or `Upstream` (declared main-thread method, recorded reason, answers `undefined`) | ✅     |
 | Drive workspace                    | `Protocol/Drive.ts` `DriveCalls` -> `ExtHostWorkspace.$initializeWorkspace(null, 1, true)`                                                                     | ✅     |
 | Drive configuration                | `ExtHostConfiguration.$initializeConfiguration(...)`                                                                                                           | ✅     |
 | Start extension host               | `ExtHostExtensionService.$startExtensionHost(...)`                                                                                                             | ✅     |
@@ -74,11 +74,11 @@ await import(
 
 > [!NOTE]
 >
-> `MainContext` methods are classified (`Native` for the 6 bootstrap replies,
-> `Discard` with a recorded reason for the rest); they are intentionally
-> minimal. Workspace and configuration start empty and `autoStart` is `false`.
-> When `DebugServer` is set, `/health` exposes the ledger at
-> `bridge.MainContext`.
+> `MainContext` methods are classified (authored `Native` for the 6 bootstrap
+> replies, Water Emit generated `Relay`/`Upstream` for the rest, explicit
+> `Discard` only for an undeclared method); they are intentionally minimal.
+> Workspace and configuration start empty and `autoStart` is `false`. When
+> `DebugServer` is set, `/health` exposes the ledger at `bridge.MainContext`.
 
 ---
 
