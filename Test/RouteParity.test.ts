@@ -1,0 +1,361 @@
+/**
+ * # Cocoon/Test/RouteParity.test.ts: Vine/Mountain route policy parity gate.
+ *
+ * @module Test/RouteParity
+ *
+ * ## Contract
+ *
+ * - `RoutePolicies mirror Vine Route::ROUTES exactly`: reads the sibling
+ *   `Land/Element/Vine/Configuration/Source/Route.rs` `ROUTES` table and asserts
+ *   every `(name, policy)` row exists in Cocoon `RoutePolicies` in the same
+ *   order with the same `Transport`/`RequireToken`/`Tls`/`LoopbackOnly` fields.
+ * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads Vine
+ *   `PROFILES`/`OVERLAYS` and Mountain `PROFILES`/`OVERLAYS` and asserts exact
+ *   equality with Cocoon `ProfilePresets`/`Overlays`; `RouteFromEnv` maps
+ *   `LandProfile` through the table (unknown profile kept raw) and `LandRoute`
+ *   wins over `LandProfile`.
+ * - `MountainPresets and route branches mirror Mountain Route.rs`: reads the
+ *   sibling `Land/Element/Mountain/Configuration/Source/Route.rs` `PRESETS`
+ *   table and asserts exact equality with Cocoon `MountainPresets`; asserts
+ *   R1/R2/R3/R4/R5/R33 branch outcomes (`ServerBranch`, `SpawnsCocoon`,
+ *   `UsesShims`, `UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) and
+ *   policies (`Disabled` for R1/R2/R4, `Loopback` for R3/R5/R33, `Bridge` for
+ *   R24, `Remote` for R12/R20/R28/R38).
+ * - `MUST` read the actual sibling Rust sources, never a copied table.
+ *
+ * ## Limits
+ *
+ * - Reads `Route.rs` text with regexes for the declared tables; it does not
+ *   compile the Rust crates.
+ * - If the sibling files are absent (standalone Cocoon checkout), the tests
+ *   fail rather than skip.
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it } from "vitest";
+
+const Here = path.dirname(fileURLToPath(import.meta.url));
+
+const Root = path.resolve(Here, "..");
+
+const VineRoute = path.resolve(Root, "../Vine/Configuration/Source/Route.rs");
+
+const MountainRoute = path.resolve(
+	Root,
+
+	"../Mountain/Configuration/Source/Route.rs",
+);
+
+const Saved = new Map<string, string | undefined>();
+
+function SetEnv(Key: string, Value: string | undefined): void {
+	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
+
+	if (Value === undefined) delete process.env[Key];
+	else process.env[Key] = Value;
+}
+
+afterEach(() => {
+	for (const [Key, Value] of Saved) {
+		if (Value === undefined) delete process.env[Key];
+		else process.env[Key] = Value;
+	}
+
+	Saved.clear();
+});
+
+/** Extracts one Rust `pub const NAME ... = &[ ... ];` block body. */
+function Block(Source: string, Name: string): string {
+	const Start = Source.indexOf(`pub const ${Name}`);
+
+	if (Start < 0) throw new Error(`missing block: ${Name}`);
+
+	const End = Source.indexOf("];", Start);
+
+	if (End < 0) throw new Error(`unterminated block: ${Name}`);
+
+	return Source.slice(Start, End);
+}
+
+/** Parses `("name", Policy)` rows. */
+function Pairs(Text: string): Array<[string, string]> {
+	const Rows: Array<[string, string]> = [];
+
+	for (const Match of Text.matchAll(
+		/\(\s*"([^"]+)"\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*,?\s*\)/g,
+	)) {
+		Rows.push([Match[1]!, Match[2]!]);
+	}
+
+	return Rows;
+}
+
+/** Parses `("name", "value")` string rows. */
+function StringPairs(Text: string): Array<[string, string]> {
+	const Rows: Array<[string, string]> = [];
+
+	for (const Match of Text.matchAll(
+		/\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,?\s*\)/g,
+	)) {
+		Rows.push([Match[1]!, Match[2]!]);
+	}
+
+	return Rows;
+}
+
+/** Parses `("name", Some("preset")|None)` overlay rows. */
+function OverlayRows(Text: string): Array<[string, string | null]> {
+	const Rows: Array<[string, string | null]> = [];
+
+	for (const Match of Text.matchAll(
+		/\(\s*"([^"]+)"\s*,\s*(None|Some\("([^"]+)"\))\s*,?\s*\)/g,
+	)) {
+		Rows.push([Match[1]!, Match[3] ?? null]);
+	}
+
+	return Rows;
+}
+
+/** Parses Mountain `PRESETS` 6-tuple rows. */
+function PresetRows(Text: string): Array<string[]> {
+	const Rows: string[][] = [];
+
+	for (const Match of Text.matchAll(
+		/\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,?\s*\)/g,
+	)) {
+		Rows.push([
+			Match[1]!,
+			Match[2]!,
+			Match[3]!,
+			Match[4]!,
+			Match[5]!,
+			Match[6]!,
+		]);
+	}
+
+	return Rows;
+}
+
+describe("Route policy parity", () => {
+	it("RoutePolicies mirror Vine Route::ROUTES exactly", async () => {
+		const Route = await import("../Source/Configuration/Route.js");
+
+		const Source = fs.readFileSync(VineRoute, "utf8");
+
+		const RustRows = Pairs(Block(Source, "ROUTES"));
+
+		expect(RustRows.length).toBeGreaterThan(60);
+
+		const PolicyMap: Record<string, any> = {
+			Bridge_Policy: Route.BridgePolicy,
+
+			Disabled_Policy: Route.DisabledPolicy,
+
+			Loopback_Policy: Route.LoopbackPolicy,
+
+			Remote_Policy: Route.RemotePolicy,
+		};
+
+		expect(Route.RoutePolicies.length).toBe(RustRows.length);
+
+		for (let Index = 0; Index < RustRows.length; Index++) {
+			const [Name, PolicyName] = RustRows[Index]!;
+
+			const [ActualName, ActualPolicy] = Route.RoutePolicies[Index]!;
+
+			expect(ActualName, `row ${Index}`).toBe(Name);
+
+			expect(ActualPolicy, `${Name} policy`).toEqual(PolicyMap[PolicyName]);
+		}
+	});
+
+	it("ProfilePresets and Overlays mirror Vine and Mountain tables", async () => {
+		const Route = await import("../Source/Configuration/Route.js");
+
+		const VineSource = fs.readFileSync(VineRoute, "utf8");
+
+		const MountainSource = fs.readFileSync(MountainRoute, "utf8");
+
+		const VineProfiles = StringPairs(Block(VineSource, "PROFILES"));
+
+		const MountainProfiles = StringPairs(Block(MountainSource, "PROFILES"));
+
+		expect(Route.ProfilePresets).toEqual(VineProfiles);
+
+		expect(Route.ProfilePresets).toEqual(MountainProfiles);
+
+		expect(Route.ProfilePresets).toHaveLength(35);
+
+		const VineOverlays = OverlayRows(Block(VineSource, "OVERLAYS"));
+
+		const MountainOverlays = OverlayRows(Block(MountainSource, "OVERLAYS"));
+
+		expect(Route.Overlays).toEqual(VineOverlays);
+
+		expect(Route.Overlays).toEqual(MountainOverlays);
+
+		expect(Route.Overlays).toHaveLength(13);
+
+		expect(Route.PresetOfProfile("debug-ipc")).toBe("Ipc");
+
+		expect(Route.ProfilePolicy("debug-ipc")?.Transport).toBe("Loopback");
+
+		expect(Route.ProfilePolicy("web-browser")?.Transport).toBe("Disabled");
+
+		expect(Route.OverlayPolicy("Bundled")?.Transport).toBe("Loopback");
+
+		expect(Route.OverlayPolicy("Telemetry")).toBeUndefined();
+
+		SetEnv("LandRoute", undefined);
+
+		SetEnv("LandProfile", "debug-ipc");
+
+		expect(Route.RouteFromEnv().Route).toBe("Ipc");
+
+		SetEnv("LandProfile", "custom-profile");
+
+		expect(Route.RouteFromEnv().Route).toBe("custom-profile");
+
+		SetEnv("LandProfile", "debug-ipc");
+
+		SetEnv("LandRoute", "R3");
+
+		expect(Route.RouteFromEnv().Route).toBe("R3");
+
+		SetEnv("LandRoute", undefined);
+
+		SetEnv("LandProfile", undefined);
+	});
+
+	it("MountainPresets and route branches mirror Mountain Route.rs", async () => {
+		const Route = await import("../Source/Configuration/Route.js");
+
+		const Source = fs.readFileSync(MountainRoute, "utf8");
+
+		const Rows = PresetRows(Block(Source, "PRESETS"));
+
+		expect(Rows).toHaveLength(15);
+
+		expect(
+			Route.MountainPresets.map((Row: any) => [
+				Row.Name,
+				Row.Shell,
+				Row.Workbench,
+				Row.ExtensionHost,
+				Row.Transport,
+				Row.Compile.join(","),
+			]),
+		).toEqual(Rows);
+
+		const R1 = Route.PresetRecord("Server")!;
+
+		expect(Route.ServerBranch(R1)).toBe(true);
+
+		expect(Route.SpawnsCocoon(R1)).toBe(false);
+
+		expect(Route.UsesShims(R1)).toBe(false);
+
+		expect(Route.UsesLocalhost(R1)).toBe(false);
+
+		expect(Route.UsesChannelServer(R1)).toBe(false);
+
+		expect(Route.PolicyByName("R1")?.Transport).toBe("Disabled");
+
+		const R2 = Route.PresetRecord("ServerBrowser")!;
+
+		expect(Route.ServerBranch(R2)).toBe(true);
+
+		expect(Route.SpawnsCocoon(R2)).toBe(false);
+
+		expect(Route.UsesChannelServer(R2)).toBe(false);
+
+		expect(Route.PolicyByName("R2")?.Transport).toBe("Disabled");
+
+		const R3 = Route.PresetRecord("Sidecar")!;
+
+		expect(Route.SpawnsCocoon(R3)).toBe(true);
+
+		expect(Route.UsesShims(R3)).toBe(true);
+
+		expect(Route.UsesLocalhost(R3)).toBe(true);
+
+		expect(Route.UsesChannelServer(R3)).toBe(true);
+
+		expect(Route.PolicyByName("R3")?.Transport).toBe("Loopback");
+
+		const R4 = Route.PresetRecord("Static")!;
+
+		expect(Route.SpawnsCocoon(R4)).toBe(false);
+
+		expect(Route.UsesShims(R4)).toBe(true);
+
+		expect(Route.UsesChannelServer(R4)).toBe(true);
+
+		expect(Route.PolicyByName("R4")?.Transport).toBe("Disabled");
+
+		const R5 = Route.PresetRecord("Ipc")!;
+
+		expect(Route.SpawnsCocoon(R5)).toBe(true);
+
+		expect(Route.UsesShims(R5)).toBe(true);
+
+		expect(Route.UsesLocalhost(R5)).toBe(true);
+
+		expect(Route.UsesChannelServer(R5)).toBe(true);
+
+		expect(Route.PolicyByName("R5")?.Transport).toBe("Loopback");
+
+		const R33 = Route.PresetRecord("Headless")!;
+
+		expect(Route.SpawnsCocoon(R33)).toBe(true);
+
+		expect(Route.UsesShims(R33)).toBe(false);
+
+		expect(Route.UsesLocalhost(R33)).toBe(false);
+
+		expect(Route.UsesChannelServer(R33)).toBe(false);
+
+		expect(Route.OpensWindow(R33)).toBe(false);
+
+		expect(Route.PolicyByName("R33")?.Transport).toBe("Loopback");
+
+		const Variants = await import("../Source/Configuration/Variants.js");
+
+		expect(Variants.TransportFor(R5).Name).toBe("MessagePort");
+
+		expect(Variants.TransportFor(R33).Name).toBe("Stdio");
+
+		expect(Variants.HostingFor(R5).Name).toBe("CocoonInProcess");
+
+		expect(Variants.HostingFor(R33).Name).toBe("CocoonInProcess");
+
+		expect(Variants.HostingFor(R4).Name).toBe("None");
+
+		expect(Variants.HostingFor(R1).Name).toBe("ServerChild");
+
+		for (const Name of ["R12", "R20", "R28", "R38"]) {
+			expect(Route.PolicyByName(Name)?.Transport, Name).toBe("Remote");
+
+			expect(Route.PolicyByName(Name)?.Tls, Name).toBe("Required");
+		}
+
+		expect(Route.PolicyByName("R24")?.Transport).toBe("Bridge");
+
+		for (const Policy of [
+			Route.LoopbackPolicy,
+			Route.BridgePolicy,
+			Route.DisabledPolicy,
+		]) {
+			expect(Route.AllowsPeer(Policy, "10.0.0.5")).toBe(false);
+
+			expect(Route.AllowsPeer(Policy, "127.0.0.1")).toBe(true);
+		}
+
+		expect(Route.AllowsPeer(Route.RemotePolicy, "10.0.0.5")).toBe(true);
+
+		expect(Route.AllowsPeer(Route.RemotePolicy, "::1")).toBe(true);
+	});
+});

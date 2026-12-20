@@ -27,7 +27,8 @@
  *   `./Stdio.js` or `Debug/Server.js`.
  * - `README declares the product plane and the boundary gates`: README carries
  *   `Plane: Product`, the `Cocoon-Bridge` standard name, and every gate
- *   file name.
+ *   file name (incl. `Test/RelayIntegration.test.ts` live HTTP/2 handshakes and
+ *   `Test/RouteParity.test.ts` Vine/Mountain route parity).
  * - `no unpromoted generated tree exists`: `Configuration/Generated/**` is
  *   empty, or every `ExtHostRPC/<Shape>` surface mentioned in it is listed in
  *   Water `RouteState.json` `states.ProductTile` with a non-empty `ProductTile`
@@ -105,6 +106,10 @@ const Gates = [
 	"Test/Socket.test.ts",
 
 	"Test/Relay.test.ts",
+
+	"Test/RelayIntegration.test.ts",
+
+	"Test/RouteParity.test.ts",
 
 	"Test/Variants.test.ts",
 

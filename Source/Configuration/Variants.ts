@@ -402,6 +402,7 @@ export function TransportFor(
 			return TransportVariants["MessagePort"]!;
 
 		case "WsDirect":
+		case "WebSocketDirect":
 			return TransportVariants["Stdio"]!;
 
 		case "TauriIPC":
