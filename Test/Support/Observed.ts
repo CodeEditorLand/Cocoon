@@ -37,6 +37,7 @@ export interface ObservedResult {
 
 function ShapeOf(
 	Name: string,
+
 	Known: Set<string>,
 ): string | null {
 	if (Known.has(Name)) return Name;

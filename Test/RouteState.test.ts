@@ -38,7 +38,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
+
 import { DriveCalls } from "../Source/Protocol/Drive.js";
 import { Classify, SurfaceOf } from "../Source/Protocol/MainContext.js";
 import { ObservedCalls } from "./Support/Observed.js";
@@ -55,8 +57,7 @@ function WaterTarget(): string {
 
 		path.resolve(Here, "../../../Element/Water/Target"),
 	].filter(
-		(Each): Each is string =>
-			typeof Each === "string" && Each.length > 0,
+		(Each): Each is string => typeof Each === "string" && Each.length > 0,
 	);
 
 	for (const Candidate of Candidates) {
@@ -149,9 +150,9 @@ describe("RouteState boundary", () => {
 			(RouteState.states.ProductTile as string[]).length,
 		);
 
-		expect(
-			Rows.filter((Row) => Row.State === "ProductTile").length,
-		).toBe(RouteState.counts.ProductTile);
+		expect(Rows.filter((Row) => Row.State === "ProductTile").length).toBe(
+			RouteState.counts.ProductTile,
+		);
 	});
 
 	it("all MainContext and Drive surfaces are classified in RouteState", () => {
@@ -188,7 +189,8 @@ describe("RouteState boundary", () => {
 		let Native = 0;
 
 		for (const Shape of Identifiers) {
-			for (const Method of (Protocol.shapeMethods[Shape] ?? []) as string[]) {
+			for (const Method of (Protocol.shapeMethods[Shape] ??
+				[]) as string[]) {
 				const Row = Classify(Shape, Method);
 
 				Total += 1;
@@ -230,8 +232,7 @@ describe("RouteState boundary", () => {
 					(Row) => Row?.State === "Observed",
 				).length,
 
-				policyRows: MainContextRows.filter((Row) => Row?.Policy)
-					.length,
+				policyRows: MainContextRows.filter((Row) => Row?.Policy).length,
 			},
 
 			observedCalls: {

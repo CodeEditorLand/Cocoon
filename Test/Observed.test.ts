@@ -28,7 +28,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
+
 import { Classify, SurfaceOf } from "../Source/Protocol/MainContext.js";
 import { ObservedCalls } from "./Support/Observed.js";
 
@@ -42,8 +44,7 @@ function WaterTarget(): string {
 
 		path.resolve(Here, "../../../Element/Water/Target"),
 	].filter(
-		(Each): Each is string =>
-			typeof Each === "string" && Each.length > 0,
+		(Each): Each is string => typeof Each === "string" && Each.length > 0,
 	);
 
 	for (const Candidate of Candidates) {
@@ -86,9 +87,7 @@ describe("Observed MainThread gate", () => {
 	it("observed MainThread shapes and methods are classified", () => {
 		expect(Observed.Shapes.length).toBeGreaterThan(0);
 
-		expect(
-			Observed.ShapeEvents + Observed.MethodEvents,
-		).toBeGreaterThan(0);
+		expect(Observed.ShapeEvents + Observed.MethodEvents).toBeGreaterThan(0);
 
 		const UnknownShapes: string[] = [];
 
@@ -113,10 +112,7 @@ describe("Observed MainThread gate", () => {
 
 				if (Row.Kind === "Native") {
 					Native += 1;
-				} else if (
-					Row.Kind === "Discard" &&
-					Row.Reason.length > 0
-				) {
+				} else if (Row.Kind === "Discard" && Row.Reason.length > 0) {
 					Discard += 1;
 				} else {
 					Unclassified.push(`${Shape}/${Method}`);
@@ -153,6 +149,7 @@ describe("Observed MainThread gate", () => {
 
 			expect(
 				["Observed", "Classified", "Corroborated", "ProductTile"],
+
 				Surface,
 			).toContain(Row.State);
 

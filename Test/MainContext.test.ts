@@ -42,7 +42,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
+
+import { DriveCalls } from "../Source/Protocol/Drive.js";
 import {
 	Classify,
 	NativeHandlers,
@@ -51,7 +54,6 @@ import {
 	Snapshot,
 	SurfaceOf,
 } from "../Source/Protocol/MainContext.js";
-import { DriveCalls } from "../Source/Protocol/Drive.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -63,8 +65,7 @@ function WaterTarget(): string {
 
 		path.resolve(Here, "../../../Element/Water/Target"),
 	].filter(
-		(Each): Each is string =>
-			typeof Each === "string" && Each.length > 0,
+		(Each): Each is string => typeof Each === "string" && Each.length > 0,
 	);
 
 	for (const Candidate of Candidates) {
@@ -282,7 +283,9 @@ describe("MainContext boundary", () => {
 		expect(Object.keys(Ledger.Reasons)).toHaveLength(565 - 6);
 
 		for (const Reason of Object.values(Ledger.Reasons)) {
-			expect(Reason).toContain("Cocoon:MainContext:UnimplementedBootstrap:");
+			expect(Reason).toContain(
+				"Cocoon:MainContext:UnimplementedBootstrap:",
+			);
 		}
 
 		const Commands = Registered.get("MainThreadCommandsShape");

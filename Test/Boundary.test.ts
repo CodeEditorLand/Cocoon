@@ -36,6 +36,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -123,6 +124,7 @@ function Walk(Dir: string, Extensions: string[]): string[] {
 function Strip(Text: string): string {
 	return Text.replace(/\/\*[\s\S]*?\*\//g, "").replace(
 		/^\s*\/\/.*$/gm,
+
 		"",
 	);
 }
@@ -175,10 +177,13 @@ describe("Cocoon product-plane boundary", () => {
 			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
 		) as {
 			dependencies?: Record<string, string>;
+
 			devDependencies?: Record<string, string>;
 		};
 
-		expect(Manifest.dependencies?.["@codeeditorland/cocoon"]).toBeUndefined();
+		expect(
+			Manifest.dependencies?.["@codeeditorland/cocoon"],
+		).toBeUndefined();
 
 		expect(Manifest.dependencies?.["@codeeditorland/rest"]).toBeDefined();
 
@@ -210,10 +215,7 @@ describe("Cocoon product-plane boundary", () => {
 			for (const Match of Text.matchAll(Import)) {
 				const Target = Match[1]!;
 
-				if (
-					Target.startsWith("node:") ||
-					Target.startsWith("./")
-				) {
+				if (Target.startsWith("node:") || Target.startsWith("./")) {
 					continue;
 				}
 

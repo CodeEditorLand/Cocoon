@@ -34,7 +34,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
+
 import { DriveCalls } from "../Source/Protocol/Drive.js";
 import { BuildInitData } from "../Source/Protocol/InitData.js";
 import { NativeHandlers } from "../Source/Protocol/MainContext.js";
@@ -54,8 +56,7 @@ function WaterTarget(): string {
 
 		path.resolve(Here, "../../../Element/Water/Target"),
 	].filter(
-		(Each): Each is string =>
-			typeof Each === "string" && Each.length > 0,
+		(Each): Each is string => typeof Each === "string" && Each.length > 0,
 	);
 
 	for (const Candidate of Candidates) {
@@ -112,6 +113,7 @@ describe("Cocoon tile rows", () => {
 
 			expect(
 				Identifiers.has(Shape) || Shapes.has(Shape),
+
 				Tile.ID,
 			).toBe(true);
 
@@ -119,6 +121,7 @@ describe("Cocoon tile rows", () => {
 				((Protocol.shapeMethods[Shape] ?? []) as string[]).includes(
 					Tile.Method,
 				),
+
 				Tile.ID,
 			).toBe(true);
 		}
@@ -134,19 +137,19 @@ describe("Cocoon tile rows", () => {
 		expect(Native).toHaveLength(6);
 
 		expect(
-			Relay.map((Tile) => `${Tile.Surface.replace(/^ExtHostRPC\//, "")}/${Tile.Method}`)
-				.sort(),
+			Relay.map(
+				(Tile) =>
+					`${Tile.Surface.replace(/^ExtHostRPC\//, "")}/${Tile.Method}`,
+			).sort(),
 		).toEqual(
 			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`).sort(),
 		);
 
-		expect(Native.map((Tile) => `${Tile.Surface}/${Tile.Method}`).sort()).toEqual(
-			Object.keys(NativeHandlers).sort(),
-		);
+		expect(
+			Native.map((Tile) => `${Tile.Surface}/${Tile.Method}`).sort(),
+		).toEqual(Object.keys(NativeHandlers).sort());
 
-		expect(DiscardRule).toBe(
-			"Cocoon:MainContext:UnimplementedBootstrap:",
-		);
+		expect(DiscardRule).toBe("Cocoon:MainContext:UnimplementedBootstrap:");
 	});
 
 	it("tile surfaces are observed with Policy in RouteState", () => {
@@ -157,6 +160,7 @@ describe("Cocoon tile rows", () => {
 
 			expect(
 				["Observed", "Classified", "Corroborated", "ProductTile"],
+
 				Tile.ID,
 			).toContain(Row.State);
 
@@ -202,6 +206,7 @@ describe("Cocoon tile rows", () => {
 			const Read = (Field: string): unknown =>
 				Field.split(".").reduce<any>(
 					(Current, Part) => Current?.[Part],
+
 					Data,
 				);
 

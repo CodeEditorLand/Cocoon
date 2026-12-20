@@ -68,10 +68,7 @@ export function CreateHandshake(Hooks: HandshakeHooks): Handshake {
 				return;
 			}
 
-			if (
-				Phase === "wait-initialized" &&
-				Hooks.IsInitialized(Message)
-			) {
+			if (Phase === "wait-initialized" && Hooks.IsInitialized(Message)) {
 				Phase = "rpc";
 
 				Hooks.StartRpc();

@@ -63,19 +63,8 @@ export type Handler = (...Arguments: any[]) => any;
  * activation; anything else is a `Discard`, not a silent default.
  */
 export const NativeHandlers: Readonly<Record<string, Handler>> = {
-	"ExtHostRPC/MainThreadWindowShape/$getInitialState": () =>
-		Promise.resolve({ isActive: true, isFocused: true }),
-
-	"ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools": () =>
+	"ExtHostRPC/MainThreadCommandsShape/$getCommands": () =>
 		Promise.resolve([]),
-
-	"ExtHostRPC/MainThreadCommandsShape/$getCommands": () => Promise.resolve([]),
-
-	"ExtHostRPC/MainThreadExtensionServiceShape/$getExtension": () =>
-		Promise.resolve(null),
-
-	"ExtHostRPC/MainThreadExtensionServiceShape/$asBrowserUri": (Value: any) =>
-		Promise.resolve(Value),
 
 	"ExtHostRPC/MainThreadConsoleShape/$logExtensionHostMessage": (
 		Message: any,
@@ -92,6 +81,18 @@ export const NativeHandlers: Readonly<Record<string, Handler>> = {
 
 		return undefined;
 	},
+
+	"ExtHostRPC/MainThreadExtensionServiceShape/$asBrowserUri": (Value: any) =>
+		Promise.resolve(Value),
+
+	"ExtHostRPC/MainThreadExtensionServiceShape/$getExtension": () =>
+		Promise.resolve(null),
+
+	"ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools": () =>
+		Promise.resolve([]),
+
+	"ExtHostRPC/MainThreadWindowShape/$getInitialState": () =>
+		Promise.resolve({ isActive: true, isFocused: true }),
 };
 
 /** Classifies one `MainContext` method as `Native` or `Discard` with a reason. */
@@ -179,16 +180,17 @@ export function RegisterMainContext(
 
 							Ledger.Native += 1;
 
-							return NativeHandlers[`${Row.Surface}/${Property}`]!(
-								...Arguments,
-							);
+							return NativeHandlers[
+								`${Row.Surface}/${Property}`
+							]!(...Arguments);
 						}
 
 						Count.Discard += 1;
 
 						Ledger.Discard += 1;
 
-						Ledger.Reasons[`${Row.Surface}/${Property}`] = Row.Reason;
+						Ledger.Reasons[`${Row.Surface}/${Property}`] =
+							Row.Reason;
 
 						return Promise.resolve(undefined);
 					};

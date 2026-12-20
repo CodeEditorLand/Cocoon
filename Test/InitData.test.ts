@@ -34,7 +34,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
 import { afterEach, describe, expect, it } from "vitest";
+
 import { Drive, DriveCalls } from "../Source/Protocol/Drive.js";
 import {
 	BuildInitData,
@@ -90,7 +92,10 @@ describe("InitData boundary", () => {
 
 		SetEnv("LAND_INIT_DATA_FILE", File);
 
-		expect(BuildInitData(Dir)).toEqual({ custom: true, version: "override" });
+		expect(BuildInitData(Dir)).toEqual({
+			custom: true,
+			version: "override",
+		});
 	});
 
 	it("BuildInitData synthesizes defaults and scans extensions", () => {
@@ -104,6 +109,7 @@ describe("InitData boundary", () => {
 
 		Write(
 			path.join(Out, "product.json"),
+
 			JSON.stringify({
 				commit: "abc123",
 
@@ -119,6 +125,7 @@ describe("InitData boundary", () => {
 
 		Write(
 			path.join(Out, "extensions", "alpha", "package.json"),
+
 			JSON.stringify({
 				activationEvents: ["onStartup"],
 
@@ -138,6 +145,7 @@ describe("InitData boundary", () => {
 
 		Write(
 			path.join(Out, "extensions", "invalid", "package.json"),
+
 			JSON.stringify({ name: "invalid", version: "1.0.0" }),
 		);
 
@@ -199,7 +207,9 @@ describe("InitData boundary", () => {
 
 		expect(fs.existsSync(path.join(Storage, "globalStorage"))).toBe(true);
 
-		expect(fs.existsSync(path.join(Storage, "workspaceStorage"))).toBe(true);
+		expect(fs.existsSync(path.join(Storage, "workspaceStorage"))).toBe(
+			true,
+		);
 
 		expect(fs.existsSync(Logs)).toBe(true);
 	});
@@ -249,6 +259,7 @@ describe("InitData boundary", () => {
 
 		Write(
 			path.join(Extension, "package.json"),
+
 			JSON.stringify({
 				name: "self",
 
@@ -283,6 +294,7 @@ describe("InitData boundary", () => {
 describe("Drive boundary", () => {
 	function FakeRPC(): {
 		Calls: Array<[string, string, any[]]>;
+
 		RPC: any;
 	} {
 		const Calls: Array<[string, string, any[]]> = [];

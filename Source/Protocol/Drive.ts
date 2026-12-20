@@ -30,6 +30,7 @@
 /** Declared `ExtHost*Shape` methods Cocoon drives. */
 export const DriveCalls: ReadonlyArray<{
 	readonly Shape: string;
+
 	readonly Method: string;
 }> = [
 	{ Method: "$initializeWorkspace", Shape: "ExtHostWorkspaceShape" },

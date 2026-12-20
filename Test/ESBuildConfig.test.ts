@@ -22,9 +22,9 @@
  * - `Target config merges base with target overrides`: `outdir: "Target"`,
  *   `outbase: "Source"`, `platform: "node"`, `entryPoints` array,
  *   `CocoonEsbuildDefine` JSON merged into `define`, production drops
- *   `console` (base + target `drop` arrays concatenate to
- *   `["debugger","debugger","console"]`), `Bundle=true` adds `packages:
- *   "external"` and the external list, `Compile=true` adds the `Compile` plugin.
+ *   `console` (base supplies `debugger`, merged `drop` is
+ *   `["debugger","console"]`), `Bundle=true` adds `packages: "external"` and
+ *   the external list, `Compile=true` adds the `Compile` plugin.
  * - `Compile config merges target with compile overrides`: `allowOverwrite:
  *   true`, `bundle: true`, `outbase: "Target"`, `plugins: []`, compile
  *   `tsconfig`, and `external` is the compile list only (arrays replaced, not
@@ -63,14 +63,20 @@ afterEach(() => {
 
 async function ImportConfig(
 	Loader: () => Promise<any>,
+
 	Env: Record<string, string | undefined>,
 ): Promise<any> {
 	for (const Key of [
 		"NODE_ENV",
+
 		"TAURI_ENV_DEBUG",
+
 		"Clean",
+
 		"Bundle",
+
 		"Compile",
+
 		"CocoonEsbuildDefine",
 	]) {
 		SetEnv(Key, Env[Key]);
@@ -302,7 +308,7 @@ describe("ESBuild config boundaries", () => {
 			})
 		).default({ plugins: [] });
 
-		expect(Prod.drop).toEqual(["debugger", "debugger", "console"]);
+		expect(Prod.drop).toEqual(["debugger", "console"]);
 
 		expect(Prod.treeShaking).toBe(true);
 

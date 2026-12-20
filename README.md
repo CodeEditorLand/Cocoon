@@ -96,7 +96,8 @@ extension host process.
 
 ## Plane and ownership 🧭
 
-- **Plane: Product** (host of the vanilla VS Code extension host; Rest-compiled).
+- **Plane: Product** (host of the vanilla VS Code extension host;
+  Rest-compiled).
 - **Owner:** Cocoon conversion conversation; protocol bridge boundaries under
   `Source/Protocol/`.
 - **May read:** observed/classified `RouteState` rows, generated contracts,
@@ -116,8 +117,9 @@ extension host process.
 ## Key Features 🦋
 
 **Single-Process Sidecar** - `Source/Bootstrap/Implementation/Cocoon/Main.ts` is
-the composition root over `Source/Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}.ts`:
-it resolves the Rest output, builds `InitData`, opens a private socket, runs the
+the composition root over
+`Source/Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}.ts`: it
+resolves the Rest output, builds `InitData`, opens a private socket, runs the
 `Ready` -> `Initialized` -> RPC handshake, sets `VSCODE_EXTHOST_IPC_HOOK` and
 imports `vs/workbench/api/node/extensionHostProcess.js` in the same process.
 There is no child spawn and no parent/child relay.
@@ -139,9 +141,8 @@ reason for the rest (no silent default; calls are counted in the `Ledger`).
 `Test/Socket.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
 `Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts` and
 `Test/ESBuildConfig.test.ts` are the gates (10 files / 44 tests): 89 identifiers
-/ 565 `$` methods against Water
-`Target/Protocol.json`,
-89/89 partitioned in Water `Coverage.json` (`route`: 88 observed + 1 gap
+/ 565 `$` methods against Water `Target/Protocol.json`, 89/89 partitioned in
+Water `Coverage.json` (`route`: 88 observed + 1 gap
 `ExtHostRPC/MainThreadChatAgentsShape2` in the latest run; 89/89 Policy rows
 with evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.1.0`,
 product boundary enforced), observed MainThread shapes in
@@ -153,26 +154,24 @@ from gate output, 0 silent; standard `Cocoon-Bridge`.
 
 **Initialization Data Synthesis** - `Source/Protocol/InitData.ts`
 `BuildInitData` honors `LAND_INIT_DATA_FILE`; otherwise it reads `product.json`,
-scans extension roots
-from `LAND_EXTENSION_DIRS` (or the Rest `extensions/` directory), creates
-storage and log directories (`LAND_STORAGE_HOME`, `LAND_LOGS_DIR`), seeds
-telemetry identifiers and falls back to `ProductVersion` or `1.118.0`.
+scans extension roots from `LAND_EXTENSION_DIRS` (or the Rest `extensions/`
+directory), creates storage and log directories (`LAND_STORAGE_HOME`,
+`LAND_LOGS_DIR`), seeds telemetry identifiers and falls back to `ProductVersion`
+or `1.118.0`.
 
 **Process Lifecycle** - `SIGINT`, `SIGTERM` and timed exit run
 `Source/Protocol/Socket.ts` `Cleanup`, which destroys sockets, closes the
-listener and removes the socket file.
-`LAND_SHIM_EXIT_AFTER_MS` adds a timed smoke-test exit. Because the host runs
-in-process, an extension-host crash exits Cocoon and Mountain's health monitor
-owns restart.
+listener and removes the socket file. `LAND_SHIM_EXIT_AFTER_MS` adds a timed
+smoke-test exit. Because the host runs in-process, an extension-host crash exits
+Cocoon and Mountain's health monitor owns restart.
 
 **Loopback Debug Server** - `Source/Debug/Server.ts` starts only when
 `DebugServer=cocoon` or `both` (default port `9934`, `DebugServerPortCocoon`),
-and `Main.ts` wires it at startup so `/health` carries
-`bridge.MainContext` (the `MainContext` ledger snapshot: `Native`, `Discard`,
-per-surface counts and recorded discard reasons). It exposes `/health`,
-`/layers`, `/execute`, `/extensions`, `/commands`, `/command` and `/processes`
-over `127.0.0.1` only. `RegisterHooks` late-binds extension, command and health
-hooks.
+and `Main.ts` wires it at startup so `/health` carries `bridge.MainContext` (the
+`MainContext` ledger snapshot: `Native`, `Discard`, per-surface counts and
+recorded discard reasons). It exposes `/health`, `/layers`, `/execute`,
+`/extensions`, `/commands`, `/command` and `/processes` over `127.0.0.1` only.
+`RegisterHooks` late-binds extension, command and health hooks.
 
 **Dev-Only Telemetry** - `PostHog` is decommissioned and no longer an active
 pipe. `OTLP` remains for research and opt-in local development: it POSTs

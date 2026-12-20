@@ -47,7 +47,33 @@
  */
 
 import HTTP from "node:http";
+import net from "node:net";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+async function FreePort(): Promise<number> {
+	const Probe = net.createServer();
+
+	await new Promise<void>((Resolve) => Probe.listen(0, "127.0.0.1", Resolve));
+
+	const Address = Probe.address();
+
+	await new Promise<void>((Resolve) => Probe.close(() => Resolve()));
+
+	if (Address === null || typeof Address === "string") {
+		throw new Error("no free port");
+	}
+
+	return Address.port;
+}
+
+function Fetch(Url: string, Init?: RequestInit): Promise<Response> {
+	return fetch(Url, {
+		...Init,
+
+		signal: AbortSignal.timeout(2000),
+	});
+}
 
 const SavedEnv = new Map<string, string | undefined>();
 
@@ -97,9 +123,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		All.CocoonDevLog("Foo", "shown", new Error("boom"));
 
-		expect(Spy).toHaveBeenCalledWith(
-			"[DEV:FOO] shown boom\n",
-		);
+		expect(Spy).toHaveBeenCalledWith("[DEV:FOO] shown boom\n");
 
 		Spy.mockClear();
 
@@ -131,9 +155,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const Log = (
-			await import("../Source/Utility/Land/Fix/Log.js")
-		).default;
+		const Log = (await import("../Source/Utility/Land/Fix/Log.js")).default;
 
 		Log.Info("Tag", "hello");
 
@@ -141,17 +163,17 @@ describe("Cocoon runtime boundaries", () => {
 
 		Log.Error("Tag", "failed");
 
-		expect(Out.mock.calls.map((Call) => String(Call[0])).join("")).toContain(
-			"[LandFix:Tag] hello\n",
-		);
+		expect(
+			Out.mock.calls.map((Call) => String(Call[0])).join(""),
+		).toContain("[LandFix:Tag] hello\n");
 
-		expect(Out.mock.calls.map((Call) => String(Call[0])).join("")).toContain(
-			"[LandFix:Tag] WARN careful\n",
-		);
+		expect(
+			Out.mock.calls.map((Call) => String(Call[0])).join(""),
+		).toContain("[LandFix:Tag] WARN careful\n");
 
-		expect(Err.mock.calls.map((Call) => String(Call[0])).join("")).toContain(
-			"[LandFix:Tag] ERROR failed\n",
-		);
+		expect(
+			Err.mock.calls.map((Call) => String(Call[0])).join(""),
+		).toContain("[LandFix:Tag] ERROR failed\n");
 
 		Out.mockClear();
 
@@ -160,9 +182,7 @@ describe("Cocoon runtime boundaries", () => {
 		Log.InfoOnce("Tag", "Key", "twice");
 
 		expect(
-			Out.mock.calls.filter((Call) =>
-				String(Call[0]).includes("once"),
-			),
+			Out.mock.calls.filter((Call) => String(Call[0]).includes("once")),
 		).toHaveLength(1);
 
 		Out.mockClear();
@@ -201,9 +221,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const Off = (
-			await import("../Source/Utility/Land/Fix/Log.js")
-		).default;
+		const Off = (await import("../Source/Utility/Land/Fix/Log.js")).default;
 
 		Off.Info("long", "silent");
 
@@ -217,9 +235,8 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const Long = (
-			await import("../Source/Utility/Land/Fix/Log.js")
-		).default;
+		const Long = (await import("../Source/Utility/Land/Fix/Log.js"))
+			.default;
 
 		expect(Long.Mode()).toBe("long");
 
@@ -320,9 +337,7 @@ describe("Cocoon runtime boundaries", () => {
 					return;
 				}
 
-				Bodies.push(
-					JSON.parse(Buffer.concat(Chunks).toString("utf8")),
-				);
+				Bodies.push(JSON.parse(Buffer.concat(Chunks).toString("utf8")));
 
 				Response.statusCode = 200;
 
@@ -369,9 +384,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Bridge.TraceIdentifier()).toBe(Id);
 
-			const Ping = await fetch(
-				`http://127.0.0.1:${Address.port}/ping`,
-			);
+			const Ping = await Fetch(`http://127.0.0.1:${Address.port}/ping`);
 
 			expect(Ping.status).toBe(200);
 
@@ -379,7 +392,11 @@ describe("Cocoon runtime boundaries", () => {
 
 			Bridge.CaptureSpan("span:error", 3n, 4n);
 
-			for (let Attempt = 0; Attempt < 50 && Bodies.length < 2; Attempt++) {
+			for (
+				let Attempt = 0;
+				Attempt < 50 && Bodies.length < 2;
+				Attempt++
+			) {
 				await new Promise((Resolve) => setTimeout(Resolve, 10));
 			}
 
@@ -409,9 +426,8 @@ describe("Cocoon runtime boundaries", () => {
 
 			vi.resetModules();
 
-			const Production = await import(
-				"../Source/Telemetry/OTLPBridge.js"
-			);
+			const Production =
+				await import("../Source/Telemetry/OTLPBridge.js");
 
 			Production.CaptureSpan("prod", 1n, 2n);
 
@@ -419,6 +435,8 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Bodies).toHaveLength(0);
 		} finally {
+			Server.closeAllConnections?.();
+
 			await new Promise<void>((Resolve) => Server.close(() => Resolve()));
 		}
 	});
@@ -432,7 +450,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		expect(Disabled.Start()).toBeNull();
 
-		const Port = 21000 + (process.pid % 20000);
+		const Port = await FreePort();
 
 		SetEnv("DebugServer", "cocoon");
 
@@ -445,13 +463,21 @@ describe("Cocoon runtime boundaries", () => {
 		try {
 			expect(Server.Start()).toBe(Port);
 
-			await new Promise((Resolve) => setTimeout(Resolve, 50));
+			let Health: Response | null = null;
 
-			const Health = await fetch(`http://127.0.0.1:${Port}/health`);
+			for (let Attempt = 0; Attempt < 50 && Health === null; Attempt++) {
+				await new Promise((Resolve) => setTimeout(Resolve, 10));
 
-			const HealthBody: any = await Health.json();
+				try {
+					Health = await Fetch(`http://127.0.0.1:${Port}/health`);
+				} catch {}
+			}
 
-			expect(Health.status).toBe(200);
+			expect(Health).not.toBeNull();
+
+			const HealthBody: any = await Health!.json();
+
+			expect(Health!.status).toBe(200);
 
 			expect(HealthBody.layer).toBe("cocoon");
 
@@ -464,12 +490,12 @@ describe("Cocoon runtime boundaries", () => {
 			});
 
 			const Hooked: any = await (
-				await fetch(`http://127.0.0.1:${Port}/health`)
+				await Fetch(`http://127.0.0.1:${Port}/health`)
 			).json();
 
 			expect(Hooked.bridge.MainContext.Native).toBe(2);
 
-			const Extensions = await fetch(
+			const Extensions = await Fetch(
 				`http://127.0.0.1:${Port}/extensions`,
 			);
 
@@ -477,16 +503,15 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(ExtensionsBody.source).toBe("unavailable");
 
-			const Execute = await fetch(
+			const Execute = await Fetch(
 				`http://127.0.0.1:${Port}/execute`,
+
 				{ body: "{}", method: "POST" },
 			);
 
 			expect(Execute.status).toBe(400);
 
-			const Unknown = await fetch(
-				`http://127.0.0.1:${Port}/missing`,
-			);
+			const Unknown = await Fetch(`http://127.0.0.1:${Port}/missing`);
 
 			expect(Unknown.status).toBe(404);
 		} finally {
@@ -495,7 +520,7 @@ describe("Cocoon runtime boundaries", () => {
 	});
 
 	it("DebugServer health hook exposes MainContext ledger snapshot", async () => {
-		const Port = 22000 + (process.pid % 20000);
+		const Port = await FreePort();
 
 		SetEnv("DebugServer", "cocoon");
 
@@ -505,9 +530,8 @@ describe("Cocoon runtime boundaries", () => {
 
 		const Server = await import("../Source/Debug/Server.js");
 
-		const { NewLedger, RegisterMainContext, Snapshot } = await import(
-			"../Source/Protocol/MainContext.js"
-		);
+		const { NewLedger, RegisterMainContext, Snapshot } =
+			await import("../Source/Protocol/MainContext.js");
 
 		const Ledger = NewLedger();
 
@@ -518,7 +542,19 @@ describe("Cocoon runtime boundaries", () => {
 		try {
 			expect(Server.Start()).toBe(Port);
 
-			await new Promise((Resolve) => setTimeout(Resolve, 50));
+			let Ready = false;
+
+			for (let Attempt = 0; Attempt < 50 && !Ready; Attempt++) {
+				await new Promise((Resolve) => setTimeout(Resolve, 10));
+
+				try {
+					await Fetch(`http://127.0.0.1:${Port}/health`);
+
+					Ready = true;
+				} catch {}
+			}
+
+			expect(Ready).toBe(true);
 
 			const Registered = new Map<string, any>();
 
@@ -544,7 +580,7 @@ describe("Cocoon runtime boundaries", () => {
 			await Registered.get("MainThreadThemingShape").$unimplemented();
 
 			const Body: any = await (
-				await fetch(`http://127.0.0.1:${Port}/health`)
+				await Fetch(`http://127.0.0.1:${Port}/health`)
 			).json();
 
 			expect(Body.bridge.MainContext.Native).toBe(1);

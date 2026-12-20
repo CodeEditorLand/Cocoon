@@ -20,14 +20,19 @@
  */
 
 import { describe, expect, it } from "vitest";
+
 import { CreateHandshake } from "../Source/Protocol/Handshake.js";
 
 function Recorder(): {
 	Calls: string[];
+
 	Hooks: {
 		IsReady(Message: unknown): boolean;
+
 		IsInitialized(Message: unknown): boolean;
+
 		SendInitData(): void;
+
 		StartRpc(): void;
 	};
 } {

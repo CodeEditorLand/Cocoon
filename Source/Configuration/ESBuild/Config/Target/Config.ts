@@ -1,3 +1,36 @@
+/**
+ * # Cocoon/Source/Configuration/ESBuild/Config/Target/Config.ts: ESBuild options for the Cocoon Target build.
+ *
+ * @module Target/Config
+ *
+ * ## Contract
+ *
+ * - `default` async `(Current: BuildOptions) -> Promise<BuildOptions>`:
+ *   deep-merges `Config/Base/Config` with target overrides - `outdir: "Target"`,
+ *   `outbase: "Source"`, `platform: "node"`, `bundle: Environment.Bundle`,
+ *   `treeShaking: !Environment.On`, `define` = `ResolveDefines(process.env)`
+ *   plus the `CocoonEsbuildDefine` JSON blob, `entryPoints` from
+ *   `@playform/build/Target/Function/Entry.js` for `Source/Configuration/*`.
+ * - Production adds `"console"` to `drop`; the base config supplies
+ *   `"debugger"`, so the merged production `drop` is `["debugger", "console"]`
+ *   (deepmerge concatenates arrays) and development is `[]`.
+ * - `Environment.Bundle` adds `packages: "external"` and the external list
+ *   (`@playform/build`, `vscode`, `electron`, `@effect/*`, `@grpc/*`,
+ *   `google-protobuf`, `protobufjs`, `node:*`).
+ * - `Environment.Compile` appends the `Compile` plugin, which runs
+ *   `Build '<out>' --ESBuild Configuration/ESBuild/Config/CompileConfig.js
+ *   --TypeScript Configuration/tsconfig/Target/Compile.json` for every emitted
+ *   `.js` file.
+ *
+ * ## Limits
+ *
+ * - Malformed `CocoonEsbuildDefine` JSON silently becomes `{}`.
+ * - `Current.plugins` is merged with `deepmerge` (arrays concatenate), and the
+ *   final object is cast `as unknown as BuildOptions`.
+ * - Resolves `@playform/build` at call time and does not verify `tsconfig` or
+ *   that emitted files exist; a missing workspace package fails the call.
+ */
+
 import { deepmerge } from "deepmerge-ts";
 
 import type { BuildOptions } from "esbuild";
@@ -27,7 +60,9 @@ export default async function TargetConfig(
 	const Merged = deepmerge(BaseConfig, {
 		outdir: "Target",
 		bundle: Environment.Bundle,
-		drop: Environment.On ? [] : ["debugger", "console"],
+		// BaseConfig already drops "debugger" in production; deepmerge
+		// concatenates the arrays, so only "console" is added here.
+		drop: Environment.On ? [] : ["console"],
 		// The shared vocabulary (`__DEV__`, `__INCREMENT__`, …) is generated
 		// from `Common/.../Build/Define.rs`; `TierDefines` stays local because
 		// its `__LandTier_<Name>__` names are built by Maintain/Debug/Build.sh.

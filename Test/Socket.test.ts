@@ -25,7 +25,9 @@ import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+
 import { describe, expect, it } from "vitest";
+
 import { Listen, PipePath } from "../Source/Protocol/Socket.js";
 
 describe("Socket boundary", () => {
@@ -63,7 +65,9 @@ describe("Socket boundary", () => {
 		const ServerSocket = await Received;
 
 		const Echo = new Promise<string>((Resolve) => {
-			ServerSocket.once("data", (Chunk) => Resolve(Chunk.toString("utf8")));
+			ServerSocket.once("data", (Chunk) =>
+				Resolve(Chunk.toString("utf8")),
+			);
 
 			ServerSocket.write("pong");
 		});
