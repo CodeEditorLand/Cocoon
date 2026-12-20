@@ -182,9 +182,9 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 	WebWorker: {
 		ExtensionHost: ["WebWorker"],
 		Name: "WebWorker",
-		Reason: "retained mapping: WebWorker extension host is not wired in Cocoon; runtime refuses explicitly (Cocoon:Hosting:WebWorker:Unsupported)",
+		Reason: "worker_threads Worker hosting node extensionHostProcess.js over MessagePort (browser extensionHostWorker.js DOM variant not wired)",
 
-		Supported: false,
+		Supported: true,
 	},
 };
 
@@ -213,9 +213,9 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 
 	MessagePort: {
 		Name: "MessagePort",
-		Reason: "retained mapping: TauriChannel/worker MessagePort transport is not wired in Cocoon; runtime refuses explicitly (Cocoon:Transport:MessagePort:Unsupported)",
+		Reason: "MessagePort transport over worker_threads MessageChannel (WebWorker hosting; VSCODE_WILL_SEND_MESSAGE_PORT handshake)",
 
-		Supported: false,
+		Supported: true,
 	},
 
 	Pipe: {
@@ -227,9 +227,9 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 
 	Stdio: {
 		Name: "Stdio",
-		Reason: "retained mapping: stdio extension-host transport is not wired in Cocoon; runtime refuses explicitly (Cocoon:Transport:Stdio:Unsupported)",
+		Reason: "length-prefixed (4-byte big-endian) frames over child stdin/stdout with a MessagePort shim (stderr logs)",
 
-		Supported: false,
+		Supported: true,
 	},
 };
 
@@ -385,6 +385,10 @@ export function TransportFor(
 
 	if (Explicit && HostingOrTransport(Explicit)) {
 		return TransportVariants[Explicit]!;
+	}
+
+	if (Record.ExtensionHost === "WebWorker") {
+		return TransportVariants["MessagePort"]!;
 	}
 
 	switch (Record.Transport) {

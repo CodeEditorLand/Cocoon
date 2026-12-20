@@ -26,12 +26,13 @@
  * - `prepublishOnly wires every buildable variant entry`: the build script
  *   selects `LAND_COCOON_VARIANT`/`LAND_COCOON_BUILD`, maps every buildable
  *   content entry (`Main`/`Child`/`Bridge`/`Hooks`), builds all bundles for
- *   `All`, and refuses unsupported retained rows (`WebWorker`, `Wasm`,
- *   `InheritedSocket`, `MessagePort`, `Stdio`) explicitly.
+ *   `All`, and refuses hosting/transport names passed as content variants
+ *   (`Wasm` remains a retained `Supported: false` row).
  * - `HostingFor and TransportFor map the route record`: hosting from
  *   `ExtensionHost`/route (`CocoonNode` -> `CocoonInProcess`, `LAND_EXTHOST_CHILD=1`
  *   -> `CocoonChild`, `R9` -> `CocoonInProcess`, `ServerNode` -> `ServerChild`,
- *   `WebWorker`/`GroveWasm`/`None` -> retained rows); transport from route
+ *   `WebWorker` -> `WebWorker` (supported; transport defaults to `MessagePort`),
+ *   `GroveWasm`/`None` -> retained rows); transport from route
  *   transport (`TauriIPC` -> `Pipe`, `Bridge` -> `Bridge`, `ServerWS` ->
  *   `InheritedSocket`, `TauriChannel` -> `MessagePort`, `WsDirect` -> `Stdio`)
  *   and the `LAND_EXTHOST_TRANSPORT` override.
@@ -44,17 +45,30 @@
  *   `Relay` method to the supplied hook; `ChildEnvironment` carries
  *   `LAND_VSCODE_OUT`, `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID` and
  *   `_VSCODE_FILE_ROOT`.
+ * - `WorkerSource and StdioChildSource carry MessagePort shims`: both sources
+ *   mention `process.parentPort`, `VSCODE_WILL_SEND_MESSAGE_PORT` and
+ *   `extensionHostProcess.js`; stdio framing uses 4-byte length reads/writes
+ *   and reserves stdout for frames.
+ * - `RunWorker hosts a dummy extension host over MessagePort`: a real
+ *   worker_threads worker with a temp `extensionHostProcess.js` handshakes
+ *   Ready -> InitData -> Initialized, creates `RPCProtocol` and round-trips
+ *   `ping`/`pong`; cleanup terminates the worker.
+ * - `RunStdio frames a dummy extension host over stdio`: a real spawned child
+ *   with the same dummy entry handshakes and round-trips `ping`/`pong` over
+ *   4-byte length-prefixed stdin/stdout frames; cleanup kills the child.
  * - `MUST` restore `process.env` and the module registry after every test.
  *
  * ## Limits
  *
- * - Does not spawn a child process or run esbuild; `RunChild` is only checked
- *   for its exported shape and `ChildEnvironment` map.
- * - `WebWorker`, `Wasm`, `InheritedSocket`, `MessagePort` and `Stdio` are
- *   asserted as retained `Supported: false` mappings, not exercised.
+ * - Worker/stdio tests use a stub Rest `Load` and a minimal dummy
+ *   `extensionHostProcess.js` (handshake bytes + ping/pong), not the full
+ *   vanilla extension host.
+ * - `Wasm` remains a retained `Supported: false` mapping pending Grove owner
+ *   coordination.
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -190,7 +204,7 @@ describe("Cocoon build variants", () => {
 
 		expect(Variants.HostingVariants["Wasm"]!.Supported).toBe(false);
 
-		expect(Variants.HostingVariants["WebWorker"]!.Supported).toBe(false);
+		expect(Variants.HostingVariants["WebWorker"]!.Supported).toBe(true);
 
 		expect(Variants.HostingVariants["ServerChild"]!.Supported).toBe(true);
 
@@ -203,10 +217,10 @@ describe("Cocoon build variants", () => {
 		);
 
 		expect(Variants.TransportVariants["MessagePort"]!.Supported).toBe(
-			false,
+			true,
 		);
 
-		expect(Variants.TransportVariants["Stdio"]!.Supported).toBe(false);
+		expect(Variants.TransportVariants["Stdio"]!.Supported).toBe(true);
 	});
 
 	it("SelectVariant resolves content and build from the environment", async () => {
@@ -489,7 +503,23 @@ describe("Cocoon build variants", () => {
 
 				Workbench: "Static",
 			}).Supported,
-		).toBe(false);
+		).toBe(true);
+
+		expect(
+			Variants.TransportFor({
+				Compile: [],
+
+				ExtensionHost: "WebWorker",
+
+				Route: "R10",
+
+				Shell: "Browser",
+
+				Transport: "TauriIPC",
+
+				Workbench: "Static",
+			}).Name,
+		).toBe("MessagePort");
 
 		expect(
 			Variants.HostingFor({
@@ -678,13 +708,13 @@ describe("Cocoon build variants", () => {
 		});
 
 		expect(Hosting.HostingPlan("WebWorker")).toMatchObject({
-			Mode: "Unsupported",
+			Mode: "Worker",
 
-			Supported: false,
+			Supported: true,
 		});
 
 		expect(Hosting.HostingPlan("WebWorker").Reason).toContain(
-			"Cocoon:Hosting:WebWorker:Unsupported",
+			"worker_threads",
 		);
 
 		expect(Hosting.HostingPlan("Wasm")).toMatchObject({
@@ -721,7 +751,7 @@ describe("Cocoon build variants", () => {
 
 		SetEnv("LandExtensionHost", "WebWorker");
 
-		expect(Hosting.HostingPlan().Mode).toBe("Unsupported");
+		expect(Hosting.HostingPlan().Mode).toBe("Worker");
 	});
 
 	it("SocketSource and TransportPlan select transport", async () => {
@@ -748,15 +778,15 @@ describe("Cocoon build variants", () => {
 		});
 
 		expect(Socket.TransportPlan("MessagePort")).toMatchObject({
-			Mode: "Unsupported",
+			Mode: "MessagePort",
 
-			Supported: false,
+			Supported: true,
 		});
 
 		expect(Socket.TransportPlan("Stdio")).toMatchObject({
-			Mode: "Unsupported",
+			Mode: "Stdio",
 
-			Supported: false,
+			Supported: true,
 		});
 
 		expect(Socket.TransportPlan().Name).toBe("Pipe");
@@ -802,13 +832,13 @@ describe("Cocoon build variants", () => {
 		SetEnv("LAND_EXTHOST_TRANSPORT", "MessagePort");
 
 		expect(() => Socket.SocketSource()).toThrow(
-			"Cocoon:Transport:MessagePort:Unsupported",
+			"Cocoon:Transport:MessagePort:NotSocket",
 		);
 
 		SetEnv("LAND_EXTHOST_TRANSPORT", "Stdio");
 
 		expect(() => Socket.SocketSource()).toThrow(
-			"Cocoon:Transport:Stdio:Unsupported",
+			"Cocoon:Transport:Stdio:NotSocket",
 		);
 
 		SetEnv("LAND_EXTHOST_TRANSPORT", "Bridge");
@@ -877,5 +907,318 @@ describe("Cocoon build variants", () => {
 
 			_VSCODE_FILE_ROOT: "/tmp/out",
 		});
+	});
+
+	it("WorkerSource and StdioChildSource carry MessagePort shims", async () => {
+		const Worker = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Worker.js"
+		);
+
+		const Stdio = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Stdio.js"
+		);
+
+		const WorkerText = Worker.WorkerSource();
+
+		for (const Marker of [
+			"process.parentPort",
+			"VSCODE_WILL_SEND_MESSAGE_PORT",
+			"extensionHostProcess.js",
+			"parentPort",
+			"ports: [Wrapped]",
+		]) {
+			expect(WorkerText, Marker).toContain(Marker);
+		}
+
+		const StdioText = Stdio.StdioChildSource();
+
+		for (const Marker of [
+			"process.parentPort",
+			"VSCODE_WILL_SEND_MESSAGE_PORT",
+			"extensionHostProcess.js",
+			"readUInt32BE",
+			"writeUInt32BE",
+			"WriteFrame",
+		]) {
+			expect(StdioText, Marker).toContain(Marker);
+		}
+	});
+
+	it("RunWorker hosts a dummy extension host over MessagePort", async () => {
+		ClearEnv();
+
+		const Dir = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-worker-"));
+
+		const Entry = path.join(
+			Dir,
+
+			"vs/workbench/api/node/extensionHostProcess.js",
+		);
+
+		fs.mkdirSync(path.dirname(Entry), { recursive: true });
+
+		fs.writeFileSync(
+			Entry,
+
+			`const PortPromise = new Promise((Resolve) => {
+	process.parentPort.on("message", (Event) => Resolve(Event.ports[0]));
+});
+PortPromise.then((Port) => {
+	Port.on("message", (Event) => {
+		const Text = Buffer.from(Event.data).toString("utf8");
+		if (Text.startsWith("{")) {
+			Port.postMessage(new Uint8Array([1]));
+		} else if (Text === "ping") {
+			Port.postMessage(Buffer.from("pong"));
+		}
+	});
+	Port.postMessage(new Uint8Array([2]));
+	Port.start();
+});
+`,
+
+			"utf8",
+		);
+
+		const Worker = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Worker.js"
+		);
+
+		const StubLoad = async (_Out: string, Relative: string) => {
+			if (Relative.includes("buffer.js")) {
+				return {
+					VSBuffer: {
+						fromString: (Value: string) => ({
+							buffer: Buffer.from(Value),
+						}),
+
+						wrap: (Value: any) => ({ buffer: Buffer.from(Value) }),
+					},
+				};
+			}
+
+			if (Relative.includes("rpcProtocol.js")) {
+				return {
+					RPCProtocol: class {
+						MP: any;
+
+						Got: string[] = [];
+
+						constructor(MP: any) {
+							this.MP = MP;
+
+							MP.onMessage((Message: any) => {
+								this.Got.push(
+									Buffer.from(Message.buffer).toString(
+										"utf8",
+									),
+								);
+							});
+						}
+					},
+				};
+			}
+
+			if (Relative.includes("extHost.protocol.js")) {
+				return {
+					ExtHostContext: { ExtHostWorkspace: "w" },
+
+					MainContext: { MainThreadCommandsShape: "id" },
+				};
+			}
+
+			if (Relative.includes("extensionHostProtocol.js")) {
+				const MessageType = { Initialized: 0, Ready: 1, Terminate: 2 };
+
+				const Byte = (Type: number) =>
+					Type === MessageType.Ready
+						? 2
+						: Type === MessageType.Initialized
+							? 1
+							: 3;
+
+				return {
+					isMessageOfType: (Message: any, Type: number) =>
+						Message.buffer[0] === Byte(Type),
+
+					MessageType,
+				};
+			}
+
+			throw new Error(`unexpected Load: ${Relative}`);
+		};
+
+		let Started: (RPC: any) => void = () => {};
+
+		const Ready = new Promise<any>((Resolve) => {
+			Started = Resolve;
+		});
+
+		const Running = Worker.RunWorker({
+			InitData: { commit: "test" },
+
+			Load: StubLoad,
+
+			Out: Dir,
+
+			Start: (RPC: any) => {
+				Started(RPC);
+			},
+		});
+
+		const RPC: any = await Ready;
+
+		RPC.MP.send({ buffer: Buffer.from("ping") });
+
+		for (let Attempt = 0; Attempt < 200 && RPC.Got.length === 0; Attempt++) {
+			await new Promise((Resolve) => setTimeout(Resolve, 10));
+		}
+
+		expect(RPC.Got).toContain("pong");
+
+		const Stop = await Running;
+
+		Stop();
+
+		fs.rmSync(Dir, { force: true, recursive: true });
+	});
+
+	it("RunStdio frames a dummy extension host over stdio", async () => {
+		ClearEnv();
+
+		const Dir = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-stdio-"));
+
+		const Entry = path.join(
+			Dir,
+
+			"vs/workbench/api/node/extensionHostProcess.js",
+		);
+
+		fs.mkdirSync(path.dirname(Entry), { recursive: true });
+
+		fs.writeFileSync(
+			Entry,
+
+			`const PortPromise = new Promise((Resolve) => {
+	process.parentPort.on("message", (Event) => Resolve(Event.ports[0]));
+});
+PortPromise.then((Port) => {
+	Port.on("message", (Event) => {
+		const Text = Buffer.from(Event.data).toString("utf8");
+		if (Text.startsWith("{")) {
+			Port.postMessage(new Uint8Array([1]));
+		} else if (Text === "ping") {
+			Port.postMessage(Buffer.from("pong"));
+		}
+	});
+	Port.postMessage(new Uint8Array([2]));
+	Port.start();
+});
+`,
+
+			"utf8",
+		);
+
+		const Stdio = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Stdio.js"
+		);
+
+		const StubLoad = async (_Out: string, Relative: string) => {
+			if (Relative.includes("buffer.js")) {
+				return {
+					VSBuffer: {
+						fromString: (Value: string) => ({
+							buffer: Buffer.from(Value),
+						}),
+
+						wrap: (Value: any) => ({ buffer: Buffer.from(Value) }),
+					},
+				};
+			}
+
+			if (Relative.includes("rpcProtocol.js")) {
+				return {
+					RPCProtocol: class {
+						MP: any;
+
+						Got: string[] = [];
+
+						constructor(MP: any) {
+							this.MP = MP;
+
+							MP.onMessage((Message: any) => {
+								this.Got.push(
+									Buffer.from(Message.buffer).toString(
+										"utf8",
+									),
+								);
+							});
+						}
+					},
+				};
+			}
+
+			if (Relative.includes("extHost.protocol.js")) {
+				return {
+					ExtHostContext: { ExtHostWorkspace: "w" },
+
+					MainContext: { MainThreadCommandsShape: "id" },
+				};
+			}
+
+			if (Relative.includes("extensionHostProtocol.js")) {
+				const MessageType = { Initialized: 0, Ready: 1, Terminate: 2 };
+
+				const Byte = (Type: number) =>
+					Type === MessageType.Ready
+						? 2
+						: Type === MessageType.Initialized
+							? 1
+							: 3;
+
+				return {
+					isMessageOfType: (Message: any, Type: number) =>
+						Message.buffer[0] === Byte(Type),
+
+					MessageType,
+				};
+			}
+
+			throw new Error(`unexpected Load: ${Relative}`);
+		};
+
+		let Started: (RPC: any) => void = () => {};
+
+		const Ready = new Promise<any>((Resolve) => {
+			Started = Resolve;
+		});
+
+		const Running = Stdio.RunStdio({
+			InitData: { commit: "test" },
+
+			Load: StubLoad,
+
+			Out: Dir,
+
+			Start: (RPC: any) => {
+				Started(RPC);
+			},
+		});
+
+		const RPC: any = await Ready;
+
+		RPC.MP.send({ buffer: Buffer.from("ping") });
+
+		for (let Attempt = 0; Attempt < 200 && RPC.Got.length === 0; Attempt++) {
+			await new Promise((Resolve) => setTimeout(Resolve, 10));
+		}
+
+		expect(RPC.Got).toContain("pong");
+
+		const Stop = await Running;
+
+		Stop();
+
+		fs.rmSync(Dir, { force: true, recursive: true });
 	});
 });

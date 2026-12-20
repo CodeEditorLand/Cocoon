@@ -10,16 +10,16 @@
  *   random UUID.
  * - `TransportPlan(Name?, Env?) -> { Name, Mode, Supported, Reason }`: runtime
  *   transport selection from `Source/Configuration/Variants.ts`
- *   `TransportFor`/`TransportVariants`: `Pipe` and `Bridge` -> `Listen`
- *   (supported), `InheritedSocket` -> `InheritedFd` (supported; needs
- *   `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD`), `MessagePort` and `Stdio` ->
- *   `Unsupported` (retained `Supported: false` rows, explicit refusal).
+ *   `TransportFor`/`TransportVariants`: `Pipe` and `Bridge` -> `Listen`,
+ *   `InheritedSocket` -> `InheritedFd`, `MessagePort` -> `MessagePort`
+ *   (worker_threads hosting), `Stdio` -> `Stdio` (stdio-framed child), unknown
+ *   -> `Unsupported` (all supported modes are implemented).
  * - `SocketSource(Env?) -> { Mode: "Listen", Pipe } | { Mode: "InheritedFd", Fd }`:
  *   `Listen` uses `LAND_EXTHOST_SOCKET` when set, else `PipePath()`;
  *   `InheritedFd` parses the inherited fd (missing -> `Cocoon:Transport:
- *   InheritedSocket:MissingFd`, non-integer/negative -> `...:InvalidFd`); an
- *   `Unsupported` plan throws `Cocoon:Transport:<Name>:Unsupported` before any
- *   socket.
+ *   InheritedSocket:MissingFd`, non-integer/negative -> `...:InvalidFd`); a
+ *   non-socket plan (`MessagePort`/`Stdio`/`Unsupported`) throws
+ *   `Cocoon:Transport:<Name>:NotSocket` before any socket.
  * - `Inherited(Fd) -> net.Socket`: wraps an inherited socket fd as a connected
  *   `net.Socket` (no listener).
  * - `Listen(Pipe?) -> Promise<Listener>`: creates a `net.Server`, listens on
@@ -55,7 +55,12 @@ import { RouteFromEnv } from "../Configuration/Route.js";
 /** Runtime transport selection for the extension-host connection. */
 export interface TransportSelection {
 	readonly Name: string;
-	readonly Mode: "Listen" | "InheritedFd" | "Unsupported";
+	readonly Mode:
+		| "Listen"
+		| "InheritedFd"
+		| "MessagePort"
+		| "Stdio"
+		| "Unsupported";
 	readonly Supported: boolean;
 	readonly Reason: string;
 }
@@ -85,6 +90,24 @@ export function TransportPlan(
 		};
 	}
 
+	if (Resolved === "MessagePort") {
+		return {
+			Mode: "MessagePort",
+			Name: Resolved,
+			Reason,
+			Supported: true,
+		};
+	}
+
+	if (Resolved === "Stdio") {
+		return {
+			Mode: "Stdio",
+			Name: Resolved,
+			Reason,
+			Supported: true,
+		};
+	}
+
 	return {
 		Mode: "Unsupported",
 		Name: Resolved,
@@ -104,8 +127,8 @@ export function SocketSource(
 ): SocketSelection {
 	const Plan = TransportPlan(undefined, Env);
 
-	if (Plan.Mode === "Unsupported") {
-		throw new Error(`Cocoon:Transport:${Plan.Name}:Unsupported`);
+	if (Plan.Mode === "Unsupported" || Plan.Mode === "MessagePort" || Plan.Mode === "Stdio") {
+		throw new Error(`Cocoon:Transport:${Plan.Name}:NotSocket`);
 	}
 
 	if (Plan.Mode === "InheritedFd") {

@@ -12,7 +12,9 @@
  *   (`NewLedger`, `Snapshot`), `Bridge/MainContext` (`RegisterBridge`),
  *   `Protocol/Drive` (`Drive`), `Hooks/Debug` (`Register`, `Start`),
  *   `Bootstrap/Cocoon/Hosting` (`HostingPlan`), `Bootstrap/Cocoon/Child`
- *   (`RunChild`) and wires `/health` `bridge.MainContext`.
+ *   (`RunChild`), `Bootstrap/Cocoon/Worker` (`RunWorker`),
+ *   `Bootstrap/Cocoon/Stdio` (`RunStdio`) and wires `/health`
+ *   `bridge.MainContext`.
  * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, imports the vanilla extension host in-process (no child spawn), runs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
  * - Single process: the same process that owns the IPC listener sets `_VSCODE_FILE_ROOT` and imports `extensionHostProcess.js`; there is no `--child` respawn.
  * - `MUST` forward `SIGINT`/`SIGTERM` into the listener `Cleanup()` (destroy sockets, close server, remove socket file) and exit 0.
@@ -30,14 +32,20 @@
  *   reason that resolves `undefined`.
  * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
  *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to
- *   `RunChild`; `ServerChild` logs External and returns (the vanilla server owns
- *   the extension host); `None` logs and returns; `WebWorker`/`Wasm` throw
+ *   `RunChild` (or `RunStdio` when the transport is `Stdio`); `WebWorker` runs
+ *   `RunWorker` (worker_threads Worker + MessagePort, requires
+ *   `Transport.Mode === "MessagePort"`, else throws
+ *   `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`); `ServerChild` logs
+ *   External and returns (the vanilla server owns the extension host); `None`
+ *   logs and returns; `Wasm`/unknown throw
  *   `Cocoon:Hosting:<Name>:Unsupported` before any socket.
- * - Transport is selected by `SocketSource()` (`Protocol/Socket`): `Pipe`/
- *   `Bridge` listen on `LAND_EXTHOST_SOCKET`/`PipePath()`; `InheritedSocket`
- *   wraps the inherited `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected
- *   socket with no listener; `MessagePort`/`Stdio` throw
- *   `Cocoon:Transport:<Name>:Unsupported` before any socket.
+ * - Transport is selected by `TransportPlan()`/`SocketSource()`
+ *   (`Protocol/Socket`): `Pipe`/`Bridge` listen on
+ *   `LAND_EXTHOST_SOCKET`/`PipePath()`; `InheritedSocket` wraps the inherited
+ *   `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected socket with no
+ *   listener; `MessagePort` requires WebWorker hosting (`Cocoon:Transport:
+ *   MessagePort:IncompatibleHosting:CocoonInProcess` otherwise); `Stdio` runs
+ *   the stdio-framed child (`RunStdio`).
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
  * - Does not sandbox the extension host: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
  */
@@ -63,9 +71,12 @@ import {
 	Inherited,
 	Listen,
 	SocketSource,
+	TransportPlan,
 } from "../../../Protocol/Socket.js";
 import { RunChild } from "./Child.js";
 import { HostingPlan } from "./Hosting.js";
+import { RunStdio } from "./Stdio.js";
+import { RunWorker } from "./Worker.js";
 
 function RegisterMainHandlers(
 	RPC: any,
@@ -90,12 +101,6 @@ async function RunParent(): Promise<void> {
 		throw new Error(`Cocoon:Hosting:${Hosting.Name}:Unsupported`);
 	}
 
-	if (Hosting.Mode === "Child") {
-		await RunChild(Out);
-
-		return;
-	}
-
 	if (Hosting.Mode === "External" || Hosting.Mode === "None") {
 		console.log(
 			`[cocoon] hosting ${Hosting.Name}: ${Hosting.Reason}`,
@@ -113,6 +118,100 @@ async function RunParent(): Promise<void> {
 	});
 
 	StartDebug();
+
+	const Transport = TransportPlan();
+
+	const StartRpc = (
+		RPC: any,
+
+		MainContext: any,
+
+		ExtHostContext: any,
+	): void => {
+		RegisterMainHandlers(RPC, MainContext, Ledger);
+
+		Drive(RPC, ExtHostContext, InitData).catch((Error) => {
+			console.error(
+				"[cocoon] failed to drive extension host:",
+
+				Error,
+			);
+		});
+	};
+
+	const WireExit = (Cleanup: () => void): void => {
+		process.on("SIGTERM", () => {
+			Cleanup();
+
+			process.exit(0);
+		});
+
+		process.on("SIGINT", () => {
+			Cleanup();
+
+			process.exit(0);
+		});
+
+		const ExitAfter = process.env["LAND_SHIM_EXIT_AFTER_MS"];
+
+		if (ExitAfter) {
+			setTimeout(() => {
+				Cleanup();
+
+				process.stdout.write("", () => process.exit(0));
+			}, Number(ExitAfter));
+		}
+	};
+
+	if (Hosting.Mode === "Child" && Transport.Mode !== "Stdio") {
+		await RunChild(Out);
+
+		return;
+	}
+
+	if (Hosting.Mode === "Worker") {
+		if (Transport.Mode !== "MessagePort") {
+			throw new Error(
+				`Cocoon:Hosting:WebWorker:RequiresMessagePort:${Transport.Name}`,
+			);
+		}
+
+		const Stop = await RunWorker({
+			InitData,
+
+			Load,
+
+			Out,
+
+			Start: StartRpc,
+		});
+
+		WireExit(Stop);
+
+		return;
+	}
+
+	if (Transport.Mode === "Stdio") {
+		const Stop = await RunStdio({
+			InitData,
+
+			Load,
+
+			Out,
+
+			Start: StartRpc,
+		});
+
+		WireExit(Stop);
+
+		return;
+	}
+
+	if (Transport.Mode === "MessagePort") {
+		throw new Error(
+			`Cocoon:Transport:MessagePort:IncompatibleHosting:${Hosting.Name}`,
+		);
+	}
 
 	const Source = SocketSource();
 
