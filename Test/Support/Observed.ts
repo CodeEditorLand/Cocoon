@@ -23,7 +23,7 @@
  * ## Limits
  *
  * - Reads only `events[].Port`; `Stack` duplicates are ignored.
- * - Does not normalize legacy `ExtHostRPC/<numeric id>/$method` ports (those
+ * - Does not normalize numeric-id `ExtHostRPC/<numeric id>/$method` ports (those
  *   are `ExtHost`-side frames, not `MainThread` calls).
  */
 

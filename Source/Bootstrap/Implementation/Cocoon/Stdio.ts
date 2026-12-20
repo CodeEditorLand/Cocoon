@@ -29,7 +29,11 @@
 
 import { spawn } from "node:child_process";
 
-import { RunPort, type MessagePortLike } from "./Port.js";
+import {
+	ProtocolEnvironment,
+	RunPort,
+	type MessagePortLike,
+} from "./Port.js";
 
 /** Options for the stdio hosting path. */
 export interface StdioRunOptions {
@@ -49,7 +53,7 @@ import { pathToFileURL } from "node:url";
 
 const Out = process.env["LAND_VSCODE_OUT"];
 
-process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
+process.env["${ProtocolEnvironment.WillSendMessagePort}"] = "${ProtocolEnvironment.Enabled}";
 globalThis._VSCODE_FILE_ROOT = Out;
 
 const WriteFrame = process.stdout.write.bind(process.stdout);
@@ -70,7 +74,19 @@ process.stdin.on("data", (Chunk) => {
 		for (const Fn of Pending) Fn({ data: new Uint8Array(Payload) });
 	}
 });
+process.stdin.on("end", () => process.exit(0));
 process.stdin.resume();
+
+const ParentPid = Number(process.env["VSCODE_PARENT_PID"] ?? "0");
+if (ParentPid > 0) {
+	setInterval(() => {
+		try {
+			process.kill(ParentPid, 0);
+		} catch {
+			process.exit(0);
+		}
+	}, 1000).unref();
+}
 
 const Port = {
 	on(Event, Callback) {
@@ -110,7 +126,8 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 
 				VSCODE_PARENT_PID: String(process.pid),
 
-				VSCODE_WILL_SEND_MESSAGE_PORT: "1",
+				[ProtocolEnvironment.WillSendMessagePort]:
+					ProtocolEnvironment.Enabled,
 			},
 
 			stdio: ["pipe", "pipe", "inherit"],

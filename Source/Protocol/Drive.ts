@@ -5,23 +5,37 @@
  *
  * ## Contract
  *
- * - `DriveCalls`: the four declared `ExtHost*Shape` calls Cocoon makes on the
+ * - `DriveCalls`: the five declared `ExtHost*Shape` calls `Drive` makes on the
  *   hosted extension host (`$initializeWorkspace`, `$initializeConfiguration`,
- *   `$startExtensionHost`, `$activateByEvent`), keyed by exact Water surface
- *   name and `$method`; `Test/MainContext.test.ts` proves each exists in Water
- *   `Target/Protocol.json` `shapeMethods`.
+ *   `$acceptConfigurationChanged`, `$startExtensionHost`, `$activateByEvent`),
+ *   keyed by exact Water surface name and `$method`; `Test/MainContext.test.ts`
+ *   proves each exists in Water `Target/Protocol.json` `shapeMethods`.
+ * - `DeltaCalls`: the one declared snapshot-delta call (`$deltaExtensions`) used
+ *   by `ApplyExtensionDelta`; tiled alongside `DriveCalls`.
+ * - `ConfigurationData() -> object`: vanilla configuration data shape
+ *   (`defaults`/`policy`/`application`/`userLocal`/`userRemote`/`workspace`/
+ *   `folders`/`configurationScopes`).
  * - `Drive(RPC, ExtHostContext, InitData, Delay?) -> Promise<void>`: waits
- *   `Delay` ms (default 300), gets the `ExtHostWorkspace`, `ExtHostConfiguration`
- *   and `ExtHostExtensionService` proxies, initializes an empty workspace
- *   (`null`) and empty configuration scopes, starts the extension host with
- *   `InitData.extensions`, and activates `LAND_ACTIVATE_EVENT` (default `*`)
- *   with kind `0` when non-empty.
- * - `MUST` call only methods declared in `DriveCalls`; no other proxy method.
+ *   `Delay` ms (default `LAND_DRIVE_DELAY_MS` or 300), gets the
+ *   `ExtHostWorkspace`, `ExtHostConfiguration` and `ExtHostExtensionService`
+ *   proxies, initializes an empty workspace (`null`) and empty configuration
+ *   scopes, sends the initial `$acceptConfigurationChanged(Data, { keys: [],
+ *   overrides: [] })` so the vanilla configuration contract is exercised, starts
+ *   the extension host with `InitData.extensions`, and activates
+ *   `LAND_ACTIVATE_EVENT` (default `*`) with kind `0` when non-empty.
+ * - `ExtensionDelta(Previous, Next) -> object`: vanilla
+ *   `IExtensionDescriptionDelta` (`toAdd`/`toRemove`/`addActivationEvents`/
+ *   `myToAdd`/`myToRemove`, incrementing `versionId`) keyed by extension id.
+ * - `ApplyExtensionDelta(RPC, ExtHostContext, Previous, Next) -> Promise<void>`:
+ *   calls `$deltaExtensions` with `ExtensionDelta`.
+ * - `MUST` call only methods declared in `DriveCalls`/`DeltaCalls`; no other
+ *   proxy method.
  *
  * ## Limits
  *
  * - Initializes an empty workspace and configuration; it does not forward real
- *   workspace folders or settings yet.
+ *   workspace folders or settings yet (updates use `ApplyExtensionDelta` /
+ *   `$acceptConfigurationChanged` with the same data shape).
  * - Activation kind is fixed at `0`; `autoStart` stays `false` in `InitData`.
  * - `Delay` is a fixed wait for the ext host to attach its RPC proxy; no
  *   readiness handshake beyond the `Initialized` message.
@@ -37,10 +51,124 @@ export const DriveCalls: ReadonlyArray<{
 
 	{ Method: "$initializeConfiguration", Shape: "ExtHostConfigurationShape" },
 
+	{ Method: "$acceptConfigurationChanged", Shape: "ExtHostConfigurationShape" },
+
 	{ Method: "$startExtensionHost", Shape: "ExtHostExtensionServiceShape" },
 
 	{ Method: "$activateByEvent", Shape: "ExtHostExtensionServiceShape" },
 ];
+
+/** Declared snapshot-delta call used by `ApplyExtensionDelta`. */
+export const DeltaCalls: ReadonlyArray<{
+	readonly Shape: string;
+
+	readonly Method: string;
+}> = [{ Method: "$deltaExtensions", Shape: "ExtHostExtensionServiceShape" }];
+
+/** Vanilla configuration data shape sent to the extension host. */
+export function ConfigurationData(): Record<string, unknown> {
+	const Empty = { contents: {}, keys: [], overrides: [] };
+
+	return {
+		application: Empty,
+
+		configurationScopes: [],
+
+		defaults: Empty,
+
+		folders: [],
+
+		policy: Empty,
+
+		userLocal: Empty,
+
+		userRemote: Empty,
+
+		workspace: Empty,
+	};
+}
+
+/** Empty configuration change payload for the initial accept call. */
+export const EmptyConfigurationChange = { keys: [], overrides: [] };
+
+/** Key used to compare extension descriptions across snapshots. */
+function ExtensionKey(Extension: any): string {
+	return String(
+		Extension?.identifier?.id ??
+			Extension?.id ??
+			Extension?.name ??
+			Extension?.value ??
+			JSON.stringify(Extension),
+	);
+}
+
+/** Computes the vanilla `IExtensionDescriptionDelta` between two snapshots. */
+export function ExtensionDelta(
+	Previous: any,
+
+	Next: any,
+): {
+	addActivationEvents: Record<string, string[]>;
+
+	myToAdd: any[];
+
+	myToRemove: any[];
+
+	toAdd: any[];
+
+	toRemove: any[];
+
+	versionId: number;
+} {
+	const PreviousAll: any[] = Previous?.allExtensions ?? [];
+
+	const NextAll: any[] = Next?.allExtensions ?? [];
+
+	const PreviousMy: any[] = Previous?.myExtensions ?? [];
+
+	const NextMy: any[] = Next?.myExtensions ?? [];
+
+	const PreviousIds = new Set(PreviousAll.map(ExtensionKey));
+
+	const NextIds = new Set(NextAll.map(ExtensionKey));
+
+	const PreviousMyIds = new Set(PreviousMy.map(ExtensionKey));
+
+	const NextMyIds = new Set(NextMy.map(ExtensionKey));
+
+	return {
+		addActivationEvents: Next?.activationEvents ?? {},
+
+		myToAdd: NextMy.filter((Each) => !PreviousMyIds.has(ExtensionKey(Each))),
+
+		myToRemove: PreviousMy.filter(
+			(Each) => !NextMyIds.has(ExtensionKey(Each)),
+		),
+
+		toAdd: NextAll.filter((Each) => !PreviousIds.has(ExtensionKey(Each))),
+
+		toRemove: PreviousAll.filter((Each) => !NextIds.has(ExtensionKey(Each))),
+
+		versionId: (Previous?.versionId ?? 0) + 1,
+	};
+}
+
+/** Sends the computed snapshot delta through `$deltaExtensions`. */
+export async function ApplyExtensionDelta(
+	RPC: any,
+
+	ExtHostContext: any,
+
+	Previous: any,
+
+	Next: any,
+): Promise<void> {
+	const ExtensionService = RPC.getProxy(
+		ExtHostContext.ExtHostExtensionService,
+	);
+
+	await ExtensionService.$deltaExtensions(ExtensionDelta(Previous, Next));
+}
 
 /** Drives the hosted extension host after the RPC handshake. */
 export async function Drive(
@@ -50,7 +178,7 @@ export async function Drive(
 
 	InitData: any,
 
-	Delay: number = 300,
+	Delay: number = Number(process.env["LAND_DRIVE_DELAY_MS"] ?? 300),
 ): Promise<void> {
 	await new Promise((Resolve) => setTimeout(Resolve, Delay));
 
@@ -62,20 +190,16 @@ export async function Drive(
 		ExtHostContext.ExtHostExtensionService,
 	);
 
-	const Empty = { contents: {}, keys: [], overrides: [] };
+	const Data = ConfigurationData();
 
 	Workspace.$initializeWorkspace(null, 1, true);
 
-	Configuration.$initializeConfiguration({
-		application: Empty,
-		configurationScopes: [],
-		defaults: Empty,
-		folders: [],
-		policy: Empty,
-		userLocal: Empty,
-		userRemote: Empty,
-		workspace: Empty,
-	});
+	Configuration.$initializeConfiguration(Data);
+
+	await Configuration.$acceptConfigurationChanged(
+		Data,
+		EmptyConfigurationChange,
+	);
 
 	await ExtensionService.$startExtensionHost({
 		addActivationEvents: InitData.extensions.activationEvents ?? {},

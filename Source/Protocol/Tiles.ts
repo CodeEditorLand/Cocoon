@@ -12,9 +12,9 @@
  * - `Tile`: `{ ID, Surface, Method, Kind, Evidence }`; `ID` is
  *   `Cocoon/<Surface>/$<Method>`, `Surface` is a Water `ExtHostRPC/<Shape>`
  *   surface, `Method` is a `$` method, and `Evidence` is a non-empty witness.
- * - `CocoonTiles`: the 4 `DriveCalls` rows (`Relay` into the hosted extension
- *   host) plus the 6 `NativeHandlers` rows (`Native` bootstrap replies); no
- *   duplicates.
+ * - `CocoonTiles`: the 5 `DriveCalls` rows + 1 `DeltaCalls` row (`Relay` into
+ *   the hosted extension host) plus the 6 `NativeHandlers` rows (`Native`
+ *   bootstrap replies) = 12 rows; no duplicates.
  * - Registry API (borrowed from the Mountain tile convention): `Known(Surface,
  *   Method) -> boolean`, `Handle(Surface, Method) -> Tile | undefined`,
  *   `Evidence_Of(Tile) -> string`, `Evidence_Errors() -> string[]` (rows with
@@ -38,7 +38,7 @@
  *   `Protocol/InitData.ts` applies the defaults.
  */
 
-import { DriveCalls } from "./Drive.js";
+import { DeltaCalls, DriveCalls } from "./Drive.js";
 import { NativeHandlers } from "./MainContext.js";
 
 /** Product-intent classification kind. */
@@ -97,8 +97,29 @@ const DriveTiles: Tile[] = DriveCalls.map(({ Shape, Method }) => {
 	};
 });
 
-/** All Cocoon tile rows: native bootstrap replies and drive calls. */
-export const CocoonTiles: readonly Tile[] = [...DriveTiles, ...NativeTiles];
+/** Relay `DeltaCalls` tile rows, keyed by exact Water surface and method. */
+const DeltaTiles: Tile[] = DeltaCalls.map(({ Shape, Method }) => {
+	const Surface = `ExtHostRPC/${Shape}`;
+
+	return {
+		Evidence: `DeltaCalls:${Shape}/${Method}`,
+
+		ID: `Cocoon/${Surface}/${Method}`,
+
+		Kind: "Relay" as const,
+
+		Method,
+
+		Surface,
+	};
+});
+
+/** All Cocoon tile rows: native bootstrap replies, drive calls and deltas. */
+export const CocoonTiles: readonly Tile[] = [
+	...DriveTiles,
+	...DeltaTiles,
+	...NativeTiles,
+];
 
 const ByKey: ReadonlyMap<string, Tile> = new Map(
 	CocoonTiles.map((Tile) => [`${Tile.Surface}/${Tile.Method}`, Tile]),

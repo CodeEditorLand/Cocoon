@@ -53,7 +53,7 @@ function ParseMode(): LayerMode {
 	if (Raw === "both" || Raw === "all" || Raw === "dual") return "both";
 
 	if (Raw === "1" || Raw === "true" || Raw === "on" || Raw === "yes")
-		return "mountain"; // legacy: 1 = mountain-only
+		return "mountain"; // alias: 1 = mountain-only
 
 	return "off";
 }

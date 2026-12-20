@@ -31,7 +31,11 @@
 
 import { MessageChannel, Worker } from "node:worker_threads";
 
-import { RunPort, type MessagePortLike } from "./Port.js";
+import {
+	ProtocolEnvironment,
+	RunPort,
+	type MessagePortLike,
+} from "./Port.js";
 
 /** Options for the worker hosting path. */
 export interface WorkerRunOptions {
@@ -59,7 +63,7 @@ if (Env) {
 }
 
 process.env["LAND_VSCODE_OUT"] = Out;
-process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
+process.env["${ProtocolEnvironment.WillSendMessagePort}"] = "${ProtocolEnvironment.Enabled}";
 globalThis._VSCODE_FILE_ROOT = Out;
 
 if (!process.parentPort) {

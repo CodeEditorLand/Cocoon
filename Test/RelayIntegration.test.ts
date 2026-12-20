@@ -581,6 +581,50 @@ describe("Relay live HTTP/2 handshake", () => {
 		}
 	});
 
+	it("Relay executeCommand/provideHover/provideCompletionItems stay within latency budget", async () => {
+		ClearEnv();
+
+		const Server = await StartServer("session-secret");
+
+		try {
+			SetEnv("LandRoute", "R3");
+
+			SetEnv("LAND_MOUNTAIN_GRPC", `127.0.0.1:${Server.Port}`);
+
+			SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+			const Relay = await import("../Source/Protocol/Relay.js");
+
+			const Hook = Relay.CreateRelay({ Timeout: 3000 });
+
+			const BudgetMs = 750;
+
+			const Methods: Array<[string, string, any[]]> = [
+				["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["latency.command"]],
+
+				["ExtHostRPC/MainThreadLanguageFeaturesShape", "$provideHover", [1, { character: 1, line: 1 }]],
+
+				["ExtHostRPC/MainThreadLanguageFeaturesShape", "$provideCompletionItems", [1, { character: 1, line: 1 }, 0]],
+			];
+
+			for (const [Shape, Method, Args] of Methods) {
+				const Started = performance.now();
+
+				const Result = await Hook(Shape, Method, Args);
+
+				const Elapsed = performance.now() - Started;
+
+				expect(Result.method, Method).toBe(Method.replace(/^\$/, ""));
+
+				expect(Elapsed, `${Method} latency`).toBeLessThan(BudgetMs);
+			}
+
+			expect(Server.Requests).toHaveLength(3);
+		} finally {
+			await Server.Close();
+		}
+	});
+
 	it("Disabled routes R1/R2/R4 refuse before socket", async () => {
 		ClearEnv();
 

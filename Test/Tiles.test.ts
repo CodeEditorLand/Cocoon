@@ -10,7 +10,7 @@
  *   Water `proxyOrder` identifiers (for `MainContext`) or `ExtHost*Shape`
  *   surfaces declared in `shapeMethods`, a `Method` declared for that shape, a
  *   `Kind` in `Native`/`Relay`/`Discard`/`Upstream`, and a non-empty `Evidence`.
- * - `tile rows match the boundary tables`: `Relay` tiles equal `DriveCalls` (4)
+ * - `tile rows match the boundary tables`: `Relay` tiles equal `DriveCalls` (5) + `DeltaCalls` (1)
  *   and `Native` tiles equal `NativeHandlers` keys (6); every `Native` tile
  *   classifies as `Native`; `ReasonRules` carries the `Discard`, `Relay`,
  *   `Unknown` and `Upstream` reason prefixes.
@@ -38,7 +38,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { DriveCalls } from "../Source/Protocol/Drive.js";
+import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
 import { BuildInitData } from "../Source/Protocol/InitData.js";
 import {
 	Classify,
@@ -99,7 +99,7 @@ const Shapes = new Set<string>(Object.keys(Protocol.shapeMethods as object));
 
 describe("Cocoon tile rows", () => {
 	it("tile rows are unique, declared and evidenced", () => {
-		expect(CocoonTiles.length).toBe(10);
+		expect(CocoonTiles.length).toBe(12);
 
 		const IDs = new Set<string>();
 
@@ -141,7 +141,7 @@ describe("Cocoon tile rows", () => {
 
 		const Native = CocoonTiles.filter((Tile) => Tile.Kind === "Native");
 
-		expect(Relay).toHaveLength(4);
+		expect(Relay).toHaveLength(6);
 
 		expect(Native).toHaveLength(6);
 
@@ -151,7 +151,9 @@ describe("Cocoon tile rows", () => {
 					`${Tile.Surface.replace(/^ExtHostRPC\//, "")}/${Tile.Method}`,
 			).sort(),
 		).toEqual(
-			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`).sort(),
+			[...DriveCalls, ...DeltaCalls]
+				.map(({ Shape, Method }) => `${Shape}/${Method}`)
+				.sort(),
 		);
 
 		expect(

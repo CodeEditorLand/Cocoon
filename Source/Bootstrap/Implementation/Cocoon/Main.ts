@@ -58,6 +58,10 @@ import {
 	Register as RegisterDebug,
 	Start as StartDebug,
 } from "../../../Hooks/Debug.js";
+import {
+	Active as TelemetryActive,
+	Span as TelemetrySpan,
+} from "../../../Hooks/Telemetry.js";
 import { Drive } from "../../../Protocol/Drive.js";
 import { CreateHandshake } from "../../../Protocol/Handshake.js";
 import { BuildInitData } from "../../../Protocol/InitData.js";
@@ -85,7 +89,15 @@ function RegisterMainHandlers(
 
 	Ledger: Ledger,
 ): void {
-	RegisterBridge(RPC, MainContext, Ledger);
+	RegisterBridge(RPC, MainContext, Ledger, undefined, (Surface, Method, Args) => {
+		if (!TelemetryActive()) return;
+
+		const Now = BigInt(Date.now());
+
+		TelemetrySpan(`${Surface}/${Method}`, Now, Now, [
+			["args", String(Args.length)],
+		]);
+	});
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {

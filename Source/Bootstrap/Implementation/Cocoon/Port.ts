@@ -18,9 +18,12 @@
  *   3. calls `Start(RPC, MainContext, ExtHostContext)` and forwards subsequent
  *      messages to the RPC listeners.
  *   Returns a cleanup function closing `Port`.
+ * - `ProtocolEnvironment`: the VS Code MessagePort environment keys
+ *   (`VSCODE_WILL_SEND_MESSAGE_PORT=1`) interpolated into the Worker/Stdio
+ *   bootstrap sources so the flag is declared once.
  * - `MUST` use the Rest output modules (`VSBuffer`, `RPCProtocol`,
  *   `MainContext`, `ExtHostContext`, `extensionHostProtocol`) via `Load`; no
- *   hand-written protocol constants.
+ *   protocol constants are authored here.
  *
  * ## Limits
  *
@@ -29,6 +32,13 @@
  * - Does not spawn the host; `Worker.ts` (worker_threads) and `Stdio.ts`
  *   (child_process stdio framing) own process creation.
  */
+
+/** VS Code MessagePort environment keys shared by the Worker/Stdio sources. */
+export const ProtocolEnvironment = {
+	Enabled: "1",
+
+	WillSendMessagePort: "VSCODE_WILL_SEND_MESSAGE_PORT",
+} as const;
 
 /** Message-oriented byte transport used by the worker and stdio hosts. */
 export interface MessagePortLike {

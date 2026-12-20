@@ -18,6 +18,17 @@
 	},
 	"license": "SEE LICENSE IN LICENSE",
 	"private": false,
+	"engines": {
+		"node": ">=24"
+	},
+	"files": [
+		"Source",
+		"Configuration",
+		"Documentation",
+		"README.md",
+		"LICENSE",
+		"Template.rs"
+	],
 	"scripts": {
 		"Run": "bash Source/Run.sh",
 		"gate": "pnpm run test && pnpm run type-check && pnpm run smoke",

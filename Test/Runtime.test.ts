@@ -31,6 +31,10 @@
  *   without a hook, `/extensions` answers `source: unavailable` without a hook,
  *   `/execute` without `js` answers 400, an unknown route answers 404, and
  *   `Stop()` closes.
+ * - `DebugServer Ready rejects NotStarted and listen errors then recovers`:
+ *   `Ready()` rejects before `Start()`/after `Stop()`; an occupied port rejects
+ *   `Debug:Server:Listen:EADDRINUSE` and clears the instance so a following
+ *   port `0` start succeeds.
  * - `DebugServer health hook exposes MainContext ledger snapshot`: with
  *   `RegisterHooks({ Health: () => ({ MainContext: Snapshot(Ledger) }) })`,
  *   `/health` `bridge.MainContext` reflects `Native`/`Relay`/`Upstream`/
@@ -49,13 +53,15 @@
  *   (`vi.doMock`); the real socket path is not exercised.
  */
 
+import net from "node:net";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 function Fetch(Url: string, Init?: RequestInit): Promise<Response> {
 	return fetch(Url, {
 		...Init,
 
-		signal: AbortSignal.timeout(2000),
+		signal: AbortSignal.timeout(5000),
 	});
 }
 
@@ -537,7 +543,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			await Registered.get("MainThreadCommandsShape").$getCommands();
 
-			await Registered.get("MainThreadThemingShape").$unimplemented();
+			await Registered.get("MainThreadThemingShape").$notDeclaredForGate();
 
 			const Body: any = await (
 				await Fetch(`http://127.0.0.1:${Port}/health`)
@@ -556,10 +562,64 @@ describe("Cocoon runtime boundaries", () => {
 			);
 
 			expect(Object.keys(Body.bridge.MainContext.Reasons)).toEqual([
-				"ExtHostRPC/MainThreadThemingShape/$unimplemented",
+				"ExtHostRPC/MainThreadThemingShape/$notDeclaredForGate",
 			]);
 		} finally {
 			await Server.Stop();
+		}
+	});
+
+	it("DebugServer Ready rejects NotStarted and listen errors then recovers", async () => {
+		SetEnv("DebugServer", undefined);
+
+		vi.resetModules();
+
+		const Idle = await import("../Source/Debug/Server.js");
+
+		await expect(Idle.Ready()).rejects.toThrow("Debug:Server:NotStarted");
+
+		const Blocker = net.createServer();
+
+		await new Promise<void>((Resolve) =>
+			Blocker.listen(0, "127.0.0.1", () => Resolve()),
+		);
+
+		const Taken = (Blocker.address() as net.AddressInfo).port;
+
+		SetEnv("DebugServer", "cocoon");
+
+		SetEnv("DebugServerPortCocoon", String(Taken));
+
+		vi.resetModules();
+
+		const Server = await import("../Source/Debug/Server.js");
+
+		try {
+			expect(Server.Start()).toBe(Taken);
+
+			await expect(Server.Ready()).rejects.toThrow(
+				"Debug:Server:Listen:EADDRINUSE",
+			);
+
+			SetEnv("DebugServerPortCocoon", "0");
+
+			expect(Server.Start()).toBe(0);
+
+			const Port = await Server.Ready();
+
+			expect(Port).toBeGreaterThan(0);
+
+			await Server.Stop();
+
+			await expect(Server.Ready()).rejects.toThrow(
+				"Debug:Server:NotStarted",
+			);
+		} finally {
+			await Server.Stop();
+
+			await new Promise<void>((Resolve) =>
+				Blocker.close(() => Resolve()),
+			);
 		}
 	});
 

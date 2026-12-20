@@ -86,6 +86,15 @@ export type RelayHook = (
 	Arguments: any[],
 ) => any;
 
+/** Optional observer for vanilla telemetry calls (`$publicLog`/`$publicLog2`). */
+export type TelemetryHook = (
+	Surface: string,
+
+	Method: string,
+
+	Arguments: any[],
+) => void;
+
 /** Reason prefixes for non-native classifications. */
 export const ReasonRules = {
 	Discard: "Cocoon:MainContext:Discard:",
@@ -271,6 +280,8 @@ export function RegisterMainContext(
 	Ledger: Ledger = NewLedger(),
 
 	Relay?: RelayHook,
+
+	Telemetry?: TelemetryHook,
 ): Ledger {
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		const Handler = new Proxy(
@@ -296,6 +307,18 @@ export function RegisterMainContext(
 						});
 
 						const Key = `${Row.Surface}/${Property}`;
+
+						if (
+							Telemetry &&
+							Row.Surface ===
+								"ExtHostRPC/MainThreadTelemetryShape" &&
+							(Property === "$publicLog" ||
+								Property === "$publicLog2")
+						) {
+							try {
+								Telemetry(Row.Surface, Property, Arguments);
+							} catch {}
+						}
 
 						if (Row.Kind === "Native") {
 							Count.Native += 1;

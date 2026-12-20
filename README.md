@@ -107,7 +107,7 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (14 files / 82 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (14 files / 88 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
   `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
@@ -147,10 +147,10 @@ Mountain's `Vine.CocoonService/ProcessMountainRequest` with the
 `MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`). The route
 record (`LandRoute`/`LandProfile`/`LandShell`/`LandWorkbench`/
 `LandExtensionHost`/`LandTransport`/`LandCompile`) selects the same policy table
-as Vine `Configuration/Source/Route.rs` (all 73 `ROUTES` rows R1-R43 +
+as Vine `Configuration/Source/Route.rs` (all 75 `ROUTES` rows R1-R43 +
 presets/profile names, 37 `PROFILES` = 35 Vine rows + Mountain's
 `oxc-bundle`/`swc-bundle`, 13 `OVERLAYS` mirrored; `LandProfile` maps through
-`PROFILES`, `LandRoute` wins) and the 15 canonical Mountain presets + branches
+`PROFILES`, `LandRoute` wins) and the 17 canonical Mountain presets + branches
 (`ServerBranch`, `SpawnsCocoon`, `UsesShims`, `UsesLocalhost`,
 `UsesChannelServer`, `OpensWindow`) mirror Mountain `Route.rs`: `Disabled`
 rejects `Relay:Policy:Disabled:<route>`; `Loopback`/`Bridge` refuse non-loopback
@@ -161,8 +161,16 @@ before a socket and require the token; `Remote` allows non-loopback but requires
 `Relay:<kind>:<detail>` error and records
 `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the ledger.
 `Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
+`$acceptConfigurationChanged` (initial configuration data + empty change),
 `$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
-(default `*`); the `Ready` -> `Initialized` -> RPC switch is
+(default `*`; delay `LAND_DRIVE_DELAY_MS` or 300 ms); `ExtensionDelta` /
+`ApplyExtensionDelta` compute and send the vanilla `IExtensionDescriptionDelta`
+through `$deltaExtensions`. A `Telemetry` observer on `RegisterMainContext`
+(forwarded from `Main.ts` to `Hooks/Telemetry`) sees `$publicLog`/`$publicLog2`
+without changing their generated classification. `Lifecycle.ts` carries
+`ExitCodeName` (55/81/signal), `TerminationBudgetMs`, `ReconnectionGraceMs` and
+`WatchParent` (also embedded in the stdio child with stdin-end exit); the `Ready`
+-> `Initialized` -> RPC switch is
 `Source/Protocol/Handshake.ts` (`CreateHandshake`, each hook at most once).
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
 `Test/Socket.test.ts`, `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
@@ -181,7 +189,7 @@ observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
 `Target/Harness/Events.json` (88 shape events + 243 method events / 106 pairs /
 89 shapes; `MainThreadChatSkills/$getTools` normalized through the
 `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
-observed pair classifies `Native` or `Relay`), 10 Cocoon tile rows (4 `Relay`
+observed pair classifies `Native` or `Relay`), 12 Cocoon tile rows (6 `Relay`: 5 `DriveCalls` + 1 `DeltaCalls`
 Drive calls + 6 `Native` bootstrap replies; registry API
 `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) plus 12
 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
@@ -267,11 +275,11 @@ names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 `Source/Smoke.sh` builds every content variant (`Main`/`Child`/`Bridge`/ `Hooks`
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
-`Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 26 files /
-38,580 B, 6 route rows all exit 0). Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 190,759 B, `Child/Child.js` 635
-B, `Target/Bridge/MainContext.js` 168,172 B, `Target/Hooks/Telemetry.js` 924 B;
-`LAND_COCOON_BUILD=Source` 26 JS files / 38,580 B (`Main.js` 3,416 B unminified,
+`Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 27 files /
+41,081 B, 6 route rows all exit 0). Latest receipt:
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 192,111 B, `Child/Child.js` 635
+B, `Target/Bridge/MainContext.js` 168,328 B, `Target/Hooks/Telemetry.js` 924 B;
+`LAND_COCOON_BUILD=Source` 27 JS files / 41,081 B (`Main.js` 3,416 B unminified,
 `Child/Child.js` 635 B, `Target/Bridge/MainContext.js` 206 B,
 `Target/Hooks/Telemetry.js` 326 B), all `node --check` clean and
 `Configuration/Variants.js`/`Target/Hooks/Telemetry.js` load clean; bundled
@@ -412,7 +420,7 @@ Element/Cocoon/
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
 │   ├── prepublishOnly.sh           # Variant build script
 │   └── Smoke.sh                    # Variant/route smoke + Build receipt
-├── Test/                           # Gates (14 files / 82 tests)
+├── Test/                           # Gates (14 files / 88 tests)
 ├── Template.rs                     # Element index card
 ├── package.json
 ├── tsconfig.json

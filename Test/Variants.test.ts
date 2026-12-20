@@ -961,6 +961,91 @@ describe("Cocoon build variants", () => {
 		);
 	});
 
+	it("Lifecycle helpers, ProtocolEnvironment and packaging metadata", async () => {
+		const Lifecycle = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Lifecycle.js"
+		);
+
+		expect(Lifecycle.TerminationBudgetMs).toBe(5000);
+
+		expect(Lifecycle.ExitCodeName(55)).toBe("VersionMismatch");
+
+		expect(Lifecycle.ExitCodeName(81)).toBe("UnexpectedError");
+
+		expect(Lifecycle.ExitCodeName(130)).toBe("Signal");
+
+		expect(Lifecycle.ExitCodeName(1)).toBe("Unexpected");
+
+		expect(
+			Lifecycle.ReconnectionGraceMs({
+				VSCODE_RECONNECTION_GRACE_TIME: "250",
+			}),
+		).toBe(250);
+
+		expect(
+			Lifecycle.ReconnectionGraceMs({
+				VSCODE_RECONNECTION_GRACE_TIME: "-1",
+			}),
+		).toBe(0);
+
+		let Gone = 0;
+
+		const Stop = Lifecycle.WatchParent(
+			4242,
+
+			5,
+
+			() => false,
+
+			() => {
+				Gone += 1;
+			},
+		);
+
+		await new Promise((Resolve) => setTimeout(Resolve, 30));
+
+		Stop();
+
+		expect(Gone).toBe(1);
+
+		expect(Lifecycle.WatchParent(0)).toBeTypeOf("function");
+
+		const Port = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Port.js"
+		);
+
+		expect(Port.ProtocolEnvironment.WillSendMessagePort).toBe(
+			"VSCODE_WILL_SEND_MESSAGE_PORT",
+		);
+
+		expect(Port.ProtocolEnvironment.Enabled).toBe("1");
+
+		const Worker = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Worker.js"
+		);
+
+		expect(Worker.WorkerSource()).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
+
+		const Package = JSON.parse(
+			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
+		);
+
+		expect(Package.type).toBe("module");
+
+		expect(Package.engines.node).toBe(">=24");
+
+		for (const Entry of [
+			"Source",
+			"Configuration",
+			"Documentation",
+			"README.md",
+			"LICENSE",
+			"Template.rs",
+		]) {
+			expect(Package.files).toContain(Entry);
+		}
+	});
+
 	it("RegisterBridge forwards Relay calls and ChildEnvironment is explicit", async () => {
 		ClearEnv();
 

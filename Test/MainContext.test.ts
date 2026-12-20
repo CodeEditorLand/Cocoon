@@ -44,7 +44,7 @@
  * - `Relay hook failure records a reason and propagates`: a rejected `Relay`
  *   hook records `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>`
  *   in the `Ledger` and rethrows the error (no silent success).
- * - `Drive calls only declared ExtHostContext methods`: the four hand-written
+ * - `Drive calls only declared ExtHostContext methods`: the five declared
  *   `Drive` calls exist in `shapeMethods` of their `ExtHost*Shape`.
  * - `MUST` fail with a clear message when Water's ledger is absent
  *   (`WATER_TARGET` or sibling `Element/Water/Target`); no silent skip.
@@ -76,7 +76,7 @@ import {
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
 } from "../Configuration/Generated/MainContext.js";
-import { DriveCalls } from "../Source/Protocol/Drive.js";
+import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
 import {
 	Classify,
 	Generated,
@@ -352,12 +352,12 @@ describe("MainContext boundary", () => {
 
 		expect(Reasons.size).toBe(Total - 6);
 
-		const Unknown = Classify("MainThreadThemingShape", "$unimplemented");
+		const Unknown = Classify("MainThreadThemingShape", "$notDeclaredForGate");
 
 		expect(Unknown.Kind).toBe("Discard");
 
 		expect(Unknown.Reason).toBe(
-			"Cocoon:MainContext:Unknown:ExtHostRPC/MainThreadThemingShape/$unimplemented",
+			"Cocoon:MainContext:Unknown:ExtHostRPC/MainThreadThemingShape/$notDeclaredForGate",
 		);
 	});
 
@@ -538,12 +538,12 @@ describe("MainContext boundary", () => {
 
 		const Theming = Registered.get("MainThreadThemingShape");
 
-		await expect(Theming.$unimplemented()).resolves.toBeUndefined();
+		await expect(Theming.$notDeclaredForGate()).resolves.toBeUndefined();
 
 		expect(Ledger.Discard).toBe(1);
 
 		expect(
-			Ledger.Reasons["ExtHostRPC/MainThreadThemingShape/$unimplemented"],
+			Ledger.Reasons["ExtHostRPC/MainThreadThemingShape/$notDeclaredForGate"],
 		).toContain("Cocoon:MainContext:Unknown:");
 
 		const SnapshotRow = Snapshot(Ledger);
@@ -644,10 +644,59 @@ describe("MainContext boundary", () => {
 	});
 
 	it("Drive calls only declared ExtHostContext methods", () => {
-		expect(DriveCalls).toHaveLength(4);
+		expect(DriveCalls).toHaveLength(5);
 
-		for (const { Shape, Method } of DriveCalls) {
+		for (const { Shape, Method } of [...DriveCalls, ...DeltaCalls]) {
 			expect(Methods(Shape), `${Shape}/${Method}`).toContain(Method);
 		}
+	});
+
+	it("telemetry hook observes $publicLog/$publicLog2 without changing classification", async () => {
+		const Registered = new Map<string, any>();
+
+		const RPC = {
+			set: (Identifier: string, Handler: any) =>
+				Registered.set(Identifier, Handler),
+		};
+
+		const Observed: Array<[string, string, any[]]> = [];
+
+		const Ledger = RegisterMainContext(
+			RPC,
+
+			{ MainThreadTelemetryShape: "MainThreadTelemetryShape" },
+
+			NewLedger(),
+
+			undefined,
+
+			(Surface, Method, Args) => {
+				Observed.push([Surface, Method, Args]);
+			},
+		);
+
+		const Handler = Registered.get("MainThreadTelemetryShape");
+
+		await expect(Handler.$publicLog2("event", { a: 1 })).resolves.toBeUndefined();
+
+		await expect(Handler.$publicLog("event", { a: 1 })).resolves.toBeUndefined();
+
+		expect(Observed).toEqual([
+			[
+				"ExtHostRPC/MainThreadTelemetryShape",
+				"$publicLog2",
+				["event", { a: 1 }],
+			],
+
+			[
+				"ExtHostRPC/MainThreadTelemetryShape",
+				"$publicLog",
+				["event", { a: 1 }],
+			],
+		]);
+
+		expect(Ledger.Relay).toBe(1);
+
+		expect(Ledger.Upstream).toBe(1);
 	});
 });

@@ -18,8 +18,13 @@
  * - `ResolveOut prefers LAND_VSCODE_OUT with the extension-host entry`: explicit
  *   environment candidate wins over derived paths.
  * - `Drive calls the declared ExtHostContext methods in order`: fake RPC
- *   records the four `DriveCalls` in order with exact arguments; empty
- *   `LAND_ACTIVATE_EVENT` skips `$activateByEvent`.
+ *   records the five `DriveCalls` in order with exact arguments (including the
+ *   initial `$acceptConfigurationChanged` with `ConfigurationData()` and an
+ *   empty change); empty `LAND_ACTIVATE_EVENT` skips `$activateByEvent`;
+ *   `LAND_DRIVE_DELAY_MS` overrides the default delay.
+ * - `ExtensionDelta computes the vanilla delta and ApplyExtensionDelta sends it`:
+ *   `toAdd`/`toRemove`/`myToAdd`/`myToRemove`/`addActivationEvents` and
+ *   incremented `versionId` through `$deltaExtensions` (`DeltaCalls`).
  * - `MUST` restore every environment variable it changes.
  *
  * ## Limits
@@ -37,7 +42,14 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Drive, DriveCalls } from "../Source/Protocol/Drive.js";
+import {
+	ApplyExtensionDelta,
+	ConfigurationData,
+	DeltaCalls,
+	Drive,
+	DriveCalls,
+	ExtensionDelta,
+} from "../Source/Protocol/Drive.js";
 import {
 	BuildInitData,
 	ResolveProduct,
@@ -389,7 +401,14 @@ describe("Drive boundary", () => {
 			workspace: { contents: {}, keys: [], overrides: [] },
 		});
 
-		expect(Calls[2]![2][0]).toEqual({
+		expect(Calls[2]![1]).toBe("$acceptConfigurationChanged");
+
+		expect(Calls[2]![2]).toEqual([
+			ConfigurationData(),
+			{ keys: [], overrides: [] },
+		]);
+
+		expect(Calls[3]![2][0]).toEqual({
 			addActivationEvents: { "acme.alpha": ["onStartup"] },
 
 			myToAdd: [{ value: "acme.alpha" }],
@@ -403,7 +422,7 @@ describe("Drive boundary", () => {
 			versionId: 1,
 		});
 
-		expect(Calls[3]![2]).toEqual(["*", 0]);
+		expect(Calls[4]![2]).toEqual(["*", 0]);
 	});
 
 	it("empty LAND_ACTIVATE_EVENT skips $activateByEvent", async () => {
@@ -413,10 +432,84 @@ describe("Drive boundary", () => {
 
 		await Drive(RPC, ExtHostContext, InitData, 0);
 
-		expect(Calls).toHaveLength(3);
+		expect(Calls).toHaveLength(4);
 
 		expect(Calls.map(([, Method]) => Method)).not.toContain(
 			"$activateByEvent",
 		);
+	});
+
+	it("Drive uses LAND_DRIVE_DELAY_MS when Delay is omitted", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		SetEnv("LAND_DRIVE_DELAY_MS", "0");
+
+		const Started = Date.now();
+
+		await Drive(RPC, ExtHostContext, InitData);
+
+		expect(Date.now() - Started).toBeLessThan(100);
+
+		expect(Calls.length).toBeGreaterThanOrEqual(3);
+
+		SetEnv("LAND_DRIVE_DELAY_MS", undefined);
+	});
+
+	it("ExtensionDelta computes the vanilla delta and ApplyExtensionDelta sends it", async () => {
+		expect(DeltaCalls).toEqual([
+			{ Method: "$deltaExtensions", Shape: "ExtHostExtensionServiceShape" },
+		]);
+
+		const Previous = {
+			activationEvents: {},
+
+			allExtensions: [
+				{ identifier: { id: "a.one" } },
+
+				{ identifier: { id: "b.two" } },
+			],
+
+			myExtensions: [{ identifier: { id: "a.one" } }],
+
+			versionId: 1,
+		};
+
+		const Next = {
+			activationEvents: { "c.three": ["onStartup"] },
+
+			allExtensions: [
+				{ identifier: { id: "b.two" } },
+
+				{ identifier: { id: "c.three" } },
+			],
+
+			myExtensions: [{ identifier: { id: "c.three" } }],
+
+			versionId: 1,
+		};
+
+		const Delta = ExtensionDelta(Previous, Next);
+
+		expect(Delta).toEqual({
+			addActivationEvents: { "c.three": ["onStartup"] },
+
+			myToAdd: [{ identifier: { id: "c.three" } }],
+
+			myToRemove: [{ identifier: { id: "a.one" } }],
+
+			toAdd: [{ identifier: { id: "c.three" } }],
+
+			toRemove: [{ identifier: { id: "a.one" } }],
+
+			versionId: 2,
+		});
+
+		const { Calls, RPC } = FakeRPC();
+
+		await ApplyExtensionDelta(RPC, ExtHostContext, Previous, Next);
+
+		expect(Calls).toEqual([
+			["ExtHostExtensionServiceShape", "$deltaExtensions", [Delta]],
+		]);
 	});
 });
