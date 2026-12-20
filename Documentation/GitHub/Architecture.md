@@ -273,7 +273,10 @@ Telemetry is OTLP-only and opt-in for development. PostHog is decommissioned.
 `Source/Debug/Server.ts` is an HTTP inspection server for the Cocoon layer.
 
 - It starts only when `DebugServer` selects `cocoon` or `both`.
-- It binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`).
+- It binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`; `0` =
+  ephemeral). `Ready()` resolves the actual bound port (and rejects
+  `Debug:Server:NotStarted` / `Debug:Server:Listen:<code>`, clearing the
+  instance on listen errors); `Stop()` resolves after `close()`.
 - Routes: `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes`;
   `POST /execute`, `/command`.
 - It has no production guard; the `DebugServer` value alone decides whether the
@@ -295,7 +298,9 @@ Telemetry is OTLP-only and opt-in for development. PostHog is decommissioned.
 - `Source/Configuration/ESBuild/` holds Base, Bootstrap, Compile, and Target
   configs.
 - `Source/ESBuild.ts` holds standalone options for the Configuration build.
-- `Source/prepublishOnly.sh` is the only shell script in the Element. It builds
+- `Source/prepublishOnly.sh` (variant build) and `Source/Smoke.sh` (variant/route
+  smoke + `Target/receipts/Build.json`) are the shell scripts in the Element.
+  `prepublishOnly.sh` builds
   configuration, compiles `Source/**/*.ts`, and bundles
   `Source/Bootstrap/Implementation/Cocoon/Main.ts` as a self-contained file for
   `.app` distribution.

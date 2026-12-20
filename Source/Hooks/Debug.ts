@@ -9,7 +9,7 @@
  *   when `HooksEnabled("Debug")` is true; otherwise a no-op.
  * - `Start() -> number | null`: forwards to `Debug/Server` `Start` only when
  *   `HooksEnabled("Debug")` is true; otherwise returns `null`.
- * - `Stop() -> void`: forwards to `Debug/Server` `Stop` only when enabled.
+ * - `Stop() -> Promise<void>`: forwards to `Debug/Server` `Stop` only when enabled.
  *
  * ## Limits
  *
@@ -40,8 +40,8 @@ export function Start(): number | null {
 }
 
 /** Stops the debug server when the optional Debug hook is enabled. */
-export function Stop(): void {
-	if (!HooksEnabled("Debug")) return;
+export function Stop(): Promise<void> {
+	if (!HooksEnabled("Debug")) return Promise.resolve();
 
-	StopDebug();
+	return StopDebug();
 }

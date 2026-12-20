@@ -145,8 +145,12 @@ classifies each call through `Classify(Name, Method)`:
 
 ### `Debug/Server.ts`
 
-- `Start()` binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`) when
-  `DebugServer` selects `cocoon` or `both`; it is idempotent while running.
+- `Start()` binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`, `0` =
+  ephemeral) when `DebugServer` selects `cocoon` or `both`; it is idempotent
+  while running. `Ready()` resolves the actual bound port (rejects
+  `Debug:Server:NotStarted` / `Debug:Server:Listen:<code>` and clears the
+  instance on a listen error); `Stop()` returns a promise that resolves after
+  `close()`.
 - Routes: `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes`;
   `POST /execute`, `/command`.
 - `RegisterHooks()` supplies `ListCommands`, `ExecuteCommand`, and

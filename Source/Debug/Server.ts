@@ -5,8 +5,9 @@
  *
  * ## Contract
  *
- * - `Start() -> number | null`: binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`) when `DebugServer` parses to `cocoon` or `both`; returns the port or `null`; idempotent while an instance exists.
- * - `Stop() -> void`: closes the listener and clears the instance.
+ * - `Start() -> number | null`: binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`, `0` = ephemeral) when `DebugServer` parses to `cocoon` or `both`; returns the configured port or `null`; idempotent while an instance exists.
+ * - `Ready() -> Promise<number>`: resolves the actual bound port once listening (`Debug:Server:NotStarted` when not started; `Debug:Server:Listen:<code>` and instance cleared on a listen error such as `EADDRINUSE`).
+ * - `Stop() -> Promise<void>`: closes the listener (drops keep-alive connections first) and clears the instance; resolves when closed.
  * - `RegisterHooks(Next: CommandHooks) -> void`: merges `ListCommands`/`ExecuteCommand`/`ListExtensions`/`Health` hooks.
  * - `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes` and `POST /execute`, `/command` respond with JSON; `/health` carries `bridge` from `Hooks.Health?.() ?? null`; unknown routes answer `404`.
  * - Refuses `/execute` with no `js` or an unsupported `target`, `/command` with no `id`, and `/command` without an `ExecuteCommand` hook (mechanism: 400/503 JSON responses).
@@ -16,7 +17,7 @@
  * ## Limits
  *
  * - Does not gate on `NODE_ENV`: `Start()` has no production guard, so only the `DebugServer` value decides whether the listener starts.
- * - Does not report listen failures to the caller: `EADDRINUSE` is written to stderr and `Start()` still returns the port; `Stop()` does not await `close()`.
+ * - `Start()` stays synchronous; callers that need readiness or the ephemeral bound port await `Ready()`; `Stop()` awaits `close()`.
  * - `/execute` runs indirect `eval` in the Cocoon process with no timeout or isolation; the accepted `target` values (`extension-host`, `eh`, `cocoon`) all evaluate in the same process.
  * - `/extensions` and `/commands` return empty lists with `source: "unavailable"` until hooks are registered; malformed JSON bodies are treated as `{}`.
  */
@@ -80,6 +81,20 @@ function CocoonPort(): number {
 
 let ServerInstance: HTTP.Server | null = null;
 
+let ReadyPromise: Promise<number> | null = null;
+
+let ResolveReady: ((Port: number) => void) | null = null;
+
+let RejectReady: ((Error: Error) => void) | null = null;
+
+function BoundPort(): number {
+	const Address = ServerInstance?.address();
+
+	return Address && typeof Address !== "string"
+		? Address.port
+		: CocoonPort();
+}
+
 /**
  * Hook supplied by the Cocoon command-router so `/command` and `/commands`
  * can introspect the extension-host command registry without import cycles.
@@ -112,7 +127,7 @@ export function RegisterHooks(Next: CommandHooks): void {
  * resolved port (or `null` if the server did not start).
  */
 export function Start(): number | null {
-	if (ServerInstance) return CocoonPort();
+	if (ServerInstance) return ServerInstance.listening ? BoundPort() : CocoonPort();
 
 	const Mode = ParseMode();
 
@@ -136,17 +151,45 @@ export function Start(): number | null {
 		});
 	});
 
+	ReadyPromise = new Promise<number>((Resolve, Reject) => {
+		ResolveReady = Resolve;
+
+		RejectReady = Reject;
+	});
+
 	Server.on("error", (Err: NodeJS.ErrnoException) => {
-		// EADDRINUSE → previous instance left lingering; surface a clear log.
 		process.stderr.write(
 			`[CocoonDebug] listener error on ${Port}: ${Err.code ?? Err.message}\n`,
 		);
+
+		ServerInstance = null;
+
+		ReadyPromise = null;
+
+		RejectReady?.(
+			new Error(`Debug:Server:Listen:${Err.code ?? Err.message}`),
+		);
+
+		ResolveReady = null;
+
+		RejectReady = null;
 	});
 
 	Server.listen(Port, "127.0.0.1", () => {
+		const Address = Server.address();
+
+		const Bound =
+			Address && typeof Address !== "string" ? Address.port : Port;
+
 		process.stderr.write(
-			`[CocoonDebug] Cocoon layer listening on http://127.0.0.1:${Port} (mode=${Mode})\n`,
+			`[CocoonDebug] Cocoon layer listening on http://127.0.0.1:${Bound} (mode=${Mode})\n`,
 		);
+
+		ResolveReady?.(Bound);
+
+		ResolveReady = null;
+
+		RejectReady = null;
 	});
 
 	ServerInstance = Server;
@@ -154,17 +197,44 @@ export function Start(): number | null {
 	return Port;
 }
 
-/** Stops the listener. Used by tests and graceful shutdown. */
-export function Stop(): void {
-	if (!ServerInstance) return;
-
-	try {
-		ServerInstance.close();
-	} catch {
-		/* ignore */
+/** Resolves the actual bound port once the listener is ready. */
+export function Ready(): Promise<number> {
+	if (!ServerInstance) {
+		return Promise.reject(new Error("Debug:Server:NotStarted"));
 	}
 
+	if (ServerInstance.listening) {
+		return Promise.resolve(BoundPort());
+	}
+
+	if (ReadyPromise) return ReadyPromise;
+
+	return Promise.reject(new Error("Debug:Server:NotStarted"));
+}
+
+/** Stops the listener and resolves when the socket is closed. */
+export function Stop(): Promise<void> {
+	const Server = ServerInstance;
+
 	ServerInstance = null;
+
+	ReadyPromise = null;
+
+	ResolveReady = null;
+
+	RejectReady = null;
+
+	if (!Server) return Promise.resolve();
+
+	return new Promise<void>((Resolve) => {
+		try {
+			Server.closeAllConnections?.();
+
+			Server.close(() => Resolve());
+		} catch {
+			Resolve();
+		}
+	});
 }
 
 // ============================================================================

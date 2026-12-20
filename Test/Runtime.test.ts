@@ -26,10 +26,11 @@
  *   posts nothing when `NODE_ENV=production`.
  * - `DebugServer health, extensions, execute refusal and unknown route`:
  *   `Start()` returns `null` when `DebugServer` is unset; with
- *   `DebugServer=cocoon` and a free port `/health` answers `layer: cocoon` and
- *   `bridge: null` without a hook, `/extensions` answers `source: unavailable`
- *   without a hook, `/execute` without `js` answers 400, an unknown route
- *   answers 404, and `Stop()` closes.
+ *   `DebugServer=cocoon` and `DebugServerPortCocoon=0`, `Ready()` resolves the
+ *   ephemeral bound port, `/health` answers `layer: cocoon` and `bridge: null`
+ *   without a hook, `/extensions` answers `source: unavailable` without a hook,
+ *   `/execute` without `js` answers 400, an unknown route answers 404, and
+ *   `Stop()` closes.
  * - `DebugServer health hook exposes MainContext ledger snapshot`: with
  *   `RegisterHooks({ Health: () => ({ MainContext: Snapshot(Ledger) }) })`,
  *   `/health` `bridge.MainContext` reflects `Native`/`Relay`/`Upstream`/
@@ -48,25 +49,7 @@
  *   (`vi.doMock`); the real socket path is not exercised.
  */
 
-import net from "node:net";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-async function FreePort(): Promise<number> {
-	const Probe = net.createServer();
-
-	await new Promise<void>((Resolve) => Probe.listen(0, "127.0.0.1", Resolve));
-
-	const Address = Probe.address();
-
-	await new Promise<void>((Resolve) => Probe.close(() => Resolve()));
-
-	if (Address === null || typeof Address === "string") {
-		throw new Error("no free port");
-	}
-
-	return Address.port;
-}
 
 function Fetch(Url: string, Init?: RequestInit): Promise<Response> {
 	return fetch(Url, {
@@ -443,30 +426,24 @@ describe("Cocoon runtime boundaries", () => {
 
 		expect(Disabled.Start()).toBeNull();
 
-		const Port = await FreePort();
-
 		SetEnv("DebugServer", "cocoon");
 
-		SetEnv("DebugServerPortCocoon", String(Port));
+		SetEnv("DebugServerPortCocoon", "0");
 
 		vi.resetModules();
 
 		const Server = await import("../Source/Debug/Server.js");
 
 		try {
-			expect(Server.Start()).toBe(Port);
+			expect(Server.Start()).toBe(0);
 
-			let Health: Response | null = null;
+			const Port = await Server.Ready();
 
-			for (let Attempt = 0; Attempt < 50 && Health === null; Attempt++) {
-				await new Promise((Resolve) => setTimeout(Resolve, 10));
+			expect(Port).toBeGreaterThan(0);
 
-				try {
-					Health = await Fetch(`http://127.0.0.1:${Port}/health`);
-				} catch {}
-			}
-
-			expect(Health).not.toBeNull();
+			const Health: Response = await Fetch(
+				`http://127.0.0.1:${Port}/health`,
+			);
 
 			const HealthBody: any = await Health!.json();
 
@@ -508,16 +485,14 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Unknown.status).toBe(404);
 		} finally {
-			Server.Stop();
+			await Server.Stop();
 		}
 	});
 
 	it("DebugServer health hook exposes MainContext ledger snapshot", async () => {
-		const Port = await FreePort();
-
 		SetEnv("DebugServer", "cocoon");
 
-		SetEnv("DebugServerPortCocoon", String(Port));
+		SetEnv("DebugServerPortCocoon", "0");
 
 		vi.resetModules();
 
@@ -533,21 +508,13 @@ describe("Cocoon runtime boundaries", () => {
 		});
 
 		try {
-			expect(Server.Start()).toBe(Port);
+			expect(Server.Start()).toBe(0);
 
-			let Ready = false;
+			const Port = await Server.Ready();
 
-			for (let Attempt = 0; Attempt < 50 && !Ready; Attempt++) {
-				await new Promise((Resolve) => setTimeout(Resolve, 10));
+			expect(Port).toBeGreaterThan(0);
 
-				try {
-					await Fetch(`http://127.0.0.1:${Port}/health`);
-
-					Ready = true;
-				} catch {}
-			}
-
-			expect(Ready).toBe(true);
+			await Fetch(`http://127.0.0.1:${Port}/health`);
 
 			const Registered = new Map<string, any>();
 
@@ -592,7 +559,7 @@ describe("Cocoon runtime boundaries", () => {
 				"ExtHostRPC/MainThreadThemingShape/$unimplemented",
 			]);
 		} finally {
-			Server.Stop();
+			await Server.Stop();
 		}
 	});
 

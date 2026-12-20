@@ -34,12 +34,15 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `http://127.0.0.1:4318`) and is gated by `Emit`, `Capture`, and
   `NODE_ENV !== "production"`. PostHog is decommissioned.
 - **Debug server.** `Source/Debug/Server.ts` binds loopback on
-  `DebugServerPortCocoon` (default `9934`) only when `DebugServer` selects the
-  Cocoon layer; ports are configurable, and `/health` exposes the `MainContext`
-  ledger at `bridge.MainContext` when wired by `Main.ts`.
-- **Build.** ESBuild configs live under `Source/Configuration/ESBuild`. The only
-  shell script in the Element is `Source/prepublishOnly.sh`; `pnpm Run` maps to
-  Maintain's build command, not a shell script.
+  `DebugServerPortCocoon` (default `9934`, `0` = ephemeral) only when
+  `DebugServer` selects the Cocoon layer; `Ready()` resolves the bound port and
+  `Stop()` resolves after `close()`. Ports are configurable, and `/health`
+  exposes the `MainContext` ledger at `bridge.MainContext` when wired by
+  `Main.ts`.
+- **Build.** ESBuild configs live under `Source/Configuration/ESBuild`. The
+  shell scripts are `Source/prepublishOnly.sh` (variant build) and
+  `Source/Smoke.sh` (variant/route smoke + `Target/receipts/Build.json`);
+  `pnpm Run` maps to Maintain's build command, not a shell script.
 - **Gates.** `pnpm test` (`vitest --run`, 14 files / 82 tests, sequential
   `vitest.config.ts`) and `tsc --noEmit -p tsconfig.check.json`; standards
   `Cocoon-Bridge` and `Cocoon-Tile-Convention`.

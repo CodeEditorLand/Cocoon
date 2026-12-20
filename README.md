@@ -288,7 +288,9 @@ output with cleanup (exit 0), and listens/cleans up on a custom
 **ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
 Bootstrap, Compile and Target configs plus environment constants. They import
 the shared `ResolveDefines` from `@codeeditorland/wind`. `prepublishOnly.sh` is
-the only shell script: it builds config files, then either runs the optional
+`prepublishOnly.sh` (variant build) and `Source/Smoke.sh` (variant/route smoke +
+Build receipt) are the shell scripts: `prepublishOnly.sh` builds config files,
+then either runs the optional
 `Compiler=Rest` per-file pass or the esbuild pass, and finally produces the
 self-contained `Target/Bootstrap/Implementation/Cocoon/Main.js` bundle.
 
@@ -372,7 +374,8 @@ graph LR
 | OTLP Bridge       | `Source/Telemetry/OTLPBridge.ts`                 | Dev-only opt-in `resourceSpans` export with `CaptureSpan`, `WithSpan` and `TraceIdentifier`; PostHog is decommissioned.                                  |
 | ESBuild Base      | `Source/ESBuild.ts`, `Source/ESBuild.js`         | Base build options for compiling configuration files into `Configuration/`.                                                                              |
 | ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
-| Prepublish Script | `Source/prepublishOnly.sh`                       | The only shell script: fatal build - config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                        |
+| Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: fatal config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                                   |
+| Smoke Script      | `Source/Smoke.sh`                                | Builds every variant, runs R1/R2/R3/R4/R5/R33 route smokes, writes `Target/receipts/Build.json`.                                                              |
 | Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
 ---
@@ -407,7 +410,8 @@ Element/Cocoon/
 │   ├── Services/Dev/Log.ts         # Tag-filtered dev logger
 │   ├── Telemetry/OTLPBridge.ts     # Dev-only opt-in OTLP bridge (PostHog decommissioned)
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
-│   └── prepublishOnly.sh           # The only shell script: release build
+│   ├── prepublishOnly.sh           # Variant build script
+│   └── Smoke.sh                    # Variant/route smoke + Build receipt
 ├── Test/                           # Reserved test directory (currently empty)
 ├── Template.rs                     # Element index card
 ├── package.json
