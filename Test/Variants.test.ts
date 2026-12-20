@@ -34,8 +34,9 @@
  *   `WebWorker` -> `WebWorker` (supported; transport defaults to `MessagePort`),
  *   `GroveWasm`/`None` -> retained rows); transport from route
  *   transport (`TauriIPC` -> `Pipe`, `Bridge` -> `Bridge`, `ServerWS` ->
- *   `InheritedSocket`, `TauriChannel` -> `MessagePort`, `WsDirect` -> `Stdio`)
- *   and the `LAND_EXTHOST_TRANSPORT` override.
+ *   `InheritedSocket`, `TauriChannel` -> `Pipe` (renderer channel is
+ *   Mountain-side; WebWorker host still forces `MessagePort`), `WsDirect`/
+ *   `WebSocketDirect` -> `Stdio`) and the `LAND_EXTHOST_TRANSPORT` override.
  * - `Hooks gate optional Telemetry, Debug and DevLog`: `HooksEnabled` defaults
  *   to true, `none` disables, a comma list selects; `Hooks/Debug` `Start`
  *   returns `null` when disabled; `Hooks/Telemetry` `Active` follows the
@@ -642,6 +643,22 @@ describe("Cocoon build variants", () => {
 
 				Workbench: "Static",
 			}).Name,
+		).toBe("Pipe");
+
+		expect(
+			Variants.TransportFor({
+				Compile: [],
+
+				ExtensionHost: "WebWorker",
+
+				Route: "R26",
+
+				Shell: "Tauri",
+
+				Transport: "TauriChannel",
+
+				Workbench: "Static",
+			}).Name,
 		).toBe("MessagePort");
 
 		SetEnv("LAND_EXTHOST_TRANSPORT", "Bridge");
@@ -880,6 +897,35 @@ describe("Cocoon build variants", () => {
 		SetEnv("LAND_EXTHOST_TRANSPORT", "Bridge");
 
 		expect(Socket.SocketSource().Mode).toBe("Listen");
+	});
+
+	it("Smoke script covers variants, routes and receipt", () => {
+		const Script = fs.readFileSync(
+			path.join(Root, "Source/Smoke.sh"),
+
+			"utf8",
+		);
+
+		for (const Marker of [
+			"LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Bundle",
+			"LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Source",
+			"Target/receipts/Build.json",
+			"Build/0.1.0",
+			"node --check",
+			"LAND_SHIM_EXIT_AFTER_MS",
+			"route_smoke R1",
+			"route_smoke R2",
+			"route_smoke R3",
+			"route_smoke R4",
+			"route_smoke R5",
+			"route_smoke R33",
+			"build_bundle Main",
+			"build_bundle Child",
+			"build_bundle Bridge",
+			"build_bundle Hooks",
+		]) {
+			expect(Script, Marker).toContain(Marker);
+		}
 	});
 
 	it("RegisterBridge forwards Relay calls and ChildEnvironment is explicit", async () => {

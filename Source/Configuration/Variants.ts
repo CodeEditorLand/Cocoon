@@ -451,7 +451,7 @@ export function TransportFor(
 			return TransportVariants["InheritedSocket"]!;
 
 		case "TauriChannel":
-			return TransportVariants["MessagePort"]!;
+			return TransportVariants["Pipe"]!;
 
 		case "WsDirect":
 		case "WebSocketDirect":

@@ -65,7 +65,7 @@ Source/
 +-- Utility/Land/Fix/Log.ts
 +-- ESBuild.ts + ESBuild.js
 +-- prepublishOnly.sh
-Test/                                            (vitest gates, 14 files / 81 tests)
+Test/                                            (vitest gates, 14 files / 82 tests)
 vitest.config.ts                                 (sequential runner, 15 s timeouts)
 ```
 

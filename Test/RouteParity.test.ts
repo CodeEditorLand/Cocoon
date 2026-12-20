@@ -10,8 +10,9 @@
  *   every `(name, policy)` row exists in Cocoon `RoutePolicies` in the same
  *   order with the same `Transport`/`RequireToken`/`Tls`/`LoopbackOnly` fields.
  * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads Vine
- *   `PROFILES`/`OVERLAYS` and Mountain `PROFILES`/`OVERLAYS` and asserts exact
- *   equality with Cocoon `ProfilePresets`/`Overlays`; `RouteFromEnv` maps
+ *   `PROFILES`/`OVERLAYS` and Mountain `PROFILES`/`OVERLAYS` and asserts every
+ *   row is preserved (35 Vine rows + Mountain's `oxc-bundle`/`swc-bundle`
+ *   bundler profiles = 37); `RouteFromEnv` maps
  *   `LandProfile` through the table (unknown profile kept raw) and `LandRoute`
  *   wins over `LandProfile`.
  * - `MountainPresets and route branches mirror Mountain Route.rs`: reads the
@@ -185,11 +186,25 @@ describe("Route policy parity", () => {
 
 		const MountainProfiles = StringPairs(Block(MountainSource, "PROFILES"));
 
-		expect(Route.ProfilePresets).toEqual(VineProfiles);
+		const VineNames = new Set(VineProfiles.map(([Name]) => Name));
 
-		expect(Route.ProfilePresets).toEqual(MountainProfiles);
+		const MountainNames = new Set(MountainProfiles.map(([Name]) => Name));
 
-		expect(Route.ProfilePresets).toHaveLength(35);
+		expect(
+			Route.ProfilePresets.filter(([Name]: any) => VineNames.has(Name)),
+		).toEqual(VineProfiles);
+
+		expect(
+			Route.ProfilePresets.filter(([Name]: any) =>
+				MountainNames.has(Name),
+			),
+		).toEqual(MountainProfiles);
+
+		expect(
+			new Set(Route.ProfilePresets.map(([Name]: any) => Name)).size,
+		).toBe(new Set([...VineNames, ...MountainNames]).size);
+
+		expect(Route.ProfilePresets).toHaveLength(37);
 
 		const VineOverlays = OverlayRows(Block(VineSource, "OVERLAYS"));
 
@@ -326,7 +341,15 @@ describe("Route policy parity", () => {
 
 		const Variants = await import("../Source/Configuration/Variants.js");
 
-		expect(Variants.TransportFor(R5).Name).toBe("MessagePort");
+		expect(Variants.TransportFor(R5).Name).toBe("Pipe");
+
+		expect(
+			Variants.TransportFor({
+				...R5,
+
+				ExtensionHost: "WebWorker",
+			}).Name,
+		).toBe("MessagePort");
 
 		expect(Variants.TransportFor(R33).Name).toBe("Stdio");
 

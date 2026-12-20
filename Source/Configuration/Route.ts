@@ -327,6 +327,10 @@ export const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 
 	["web-browser", "ServerBrowser"],
 
+	["oxc-bundle", "Bundled"],
+
+	["swc-bundle", "Bundled"],
+
 	["debug-bundled", "Bundled"],
 
 	["debug-embedded", "Embedded"],
