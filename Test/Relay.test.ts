@@ -81,6 +81,7 @@ describe("Relay transport", () => {
 		expect(
 			Relay.RelayMethod(
 				"ExtHostRPC/MainThreadDiaglogsShape",
+
 				"$showOpenDialog",
 			),
 		).toBe("UserInterface.ShowOpenDialog");
@@ -88,6 +89,7 @@ describe("Relay transport", () => {
 		expect(
 			Relay.RelayMethod(
 				"ExtHostRPC/MainThreadDiaglogsShape",
+
 				"$showSaveDialog",
 			),
 		).toBe("UserInterface.ShowSaveDialog");
@@ -95,6 +97,7 @@ describe("Relay transport", () => {
 		expect(
 			Relay.RelayMethod(
 				"ExtHostRPC/MainThreadQuickOpenShape",
+
 				"$showInputBox",
 			),
 		).toBe("UserInterface.ShowInputBox");
@@ -217,6 +220,7 @@ describe("Relay transport", () => {
 
 		const Fake_Message = (
 			Headers: Record<string, string>,
+
 			Body: Buffer,
 		) => {
 			const Frame = Relay_Module.Frame(
@@ -225,6 +229,7 @@ describe("Relay transport", () => {
 
 					Buffer.from(
 						JSON.stringify({ echo: Headers[":path"] }),
+
 						"utf8",
 					),
 				),
@@ -358,6 +363,7 @@ describe("Relay transport", () => {
 
 								on: (
 									Event: string,
+
 									Fn: (Value: any) => void,
 								) => {
 									Stream.Listeners[Event] = Fn;
@@ -752,6 +758,7 @@ describe("Relay transport", () => {
 
 												Buffer.from(
 													'{"bridge":true}',
+
 													"utf8",
 												),
 											),
@@ -930,6 +937,7 @@ describe("Relay transport", () => {
 
 												Buffer.from(
 													'{"remote":true}',
+
 													"utf8",
 												),
 											),

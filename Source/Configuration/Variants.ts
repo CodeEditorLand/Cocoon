@@ -287,7 +287,9 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 /** Reads one environment value, trimmed, or `Fallback` when absent/empty. */
 function EnvValue(
 	Env: NodeJS.ProcessEnv,
+
 	Name: string,
+
 	Fallback: string,
 ): string {
 	const Value = Env[Name]?.trim();
@@ -333,6 +335,7 @@ export function BuildMode(Env: NodeJS.ProcessEnv = process.env): BuildModeName {
 /** Resolved content and build rows for the environment. */
 export function SelectVariant(Env: NodeJS.ProcessEnv = process.env): {
 	readonly Content: VariantRow;
+
 	readonly Build: VariantRow;
 } {
 	return {

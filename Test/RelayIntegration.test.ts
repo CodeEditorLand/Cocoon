@@ -124,6 +124,7 @@ async function StartServer(
 
 	const Handler = (
 		Stream: http2.ServerHttp2Stream,
+
 		Headers: http2.IncomingHttpHeaders,
 	) => {
 		const Chunks: Buffer[] = [];

@@ -381,6 +381,7 @@ describe("MainContext boundary", () => {
 
 			expect(
 				Find_Method(`ExtHostRPC/${Shape}`, Method),
+
 				Key,
 			).toBeDefined();
 

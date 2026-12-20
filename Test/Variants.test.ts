@@ -908,20 +908,35 @@ describe("Cocoon build variants", () => {
 
 		for (const Marker of [
 			"LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Bundle",
+
 			"LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Source",
+
 			"Target/receipts/Build.json",
+
 			"Build/0.1.0",
+
 			"node --check",
+
 			"LAND_SHIM_EXIT_AFTER_MS",
+
 			"route_smoke R1",
+
 			"route_smoke R2",
+
 			"route_smoke R3",
+
 			"route_smoke R4",
+
 			"route_smoke R5",
+
 			"route_smoke R33",
+
 			"build_bundle Main",
+
 			"build_bundle Child",
+
 			"build_bundle Bridge",
+
 			"build_bundle Hooks",
 		]) {
 			expect(Script, Marker).toContain(Marker);

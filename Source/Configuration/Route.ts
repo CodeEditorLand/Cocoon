@@ -423,136 +423,211 @@ export const MountainPresets: ReadonlyArray<{
 }> = [
 	{
 		Compile: ["Static", "ExtensionHost"],
+
 		ExtensionHost: "CocoonNode",
+
 		Name: "Bundled",
+
 		Shell: "Tauri",
+
 		Transport: "TauriIPC",
+
 		Workbench: "Bundled",
 	},
 
 	{
 		Compile: ["Desktop"],
+
 		ExtensionHost: "ServerNode",
+
 		Name: "Electron",
+
 		Shell: "Electron",
+
 		Transport: "ElectronIPC",
+
 		Workbench: "Desktop",
 	},
 
 	{
 		Compile: ["Static", "ExtensionHost"],
+
 		ExtensionHost: "CocoonNode",
+
 		Name: "Embedded",
+
 		Shell: "Tauri",
+
 		Transport: "TauriIPC",
+
 		Workbench: "Embedded",
 	},
 
 	{
 		Compile: ["ExtensionHost"],
+
 		ExtensionHost: "CocoonNode",
+
 		Name: "Headless",
+
 		Shell: "Node",
+
 		Transport: "WebSocketDirect",
+
 		Workbench: "None",
 	},
 
 	{
 		Compile: ["IPC"],
+
 		ExtensionHost: "CocoonNode",
+
 		Name: "Ipc",
+
 		Shell: "Tauri",
+
 		Transport: "TauriChannel",
+
 		Workbench: "Bundled",
 	},
 
 	{
 		Compile: ["Static"],
+
 		ExtensionHost: "None",
+
 		Name: "Minimal",
+
 		Shell: "Tauri",
+
 		Transport: "TauriIPC",
+
 		Workbench: "Embedded",
 	},
 
 	{
 		Compile: ["Static"],
+
 		ExtensionHost: "ServerNode",
+
 		Name: "Remote",
+
 		Shell: "Tauri",
+
 		Transport: "ServerWS",
+
 		Workbench: "RemoteWeb",
 	},
 
 	{
 		Compile: ["Server"],
+
 		ExtensionHost: "ServerNode",
+
 		Name: "Server",
+
 		Shell: "Tauri",
+
 		Transport: "ServerWS",
+
 		Workbench: "Server",
 	},
 
 	{
 		Compile: ["Server"],
+
 		ExtensionHost: "ServerNode",
+
 		Name: "ServerBrowser",
+
 		Shell: "Browser",
+
 		Transport: "ServerWS",
+
 		Workbench: "Server",
 	},
 
 	{
 		Compile: ["Server"],
+
 		ExtensionHost: "ServerNode",
+
 		Name: "ServerNode",
+
 		Shell: "Node",
+
 		Transport: "ServerWS",
+
 		Workbench: "Server",
 	},
 
 	{
 		Compile: ["Static", "ExtensionHost"],
+
 		ExtensionHost: "CocoonNode",
+
 		Name: "Sidecar",
+
 		Shell: "Tauri",
+
 		Transport: "TauriIPC",
+
 		Workbench: "Static",
 	},
 
 	{
 		Compile: ["Static", "ExtensionHost"],
+
 		ExtensionHost: "CocoonNode",
+
 		Name: "Sky",
+
 		Shell: "Tauri",
+
 		Transport: "TauriIPC",
+
 		Workbench: "Sky",
 	},
 
 	{
 		Compile: ["Static"],
+
 		ExtensionHost: "None",
+
 		Name: "Static",
+
 		Shell: "Tauri",
+
 		Transport: "TauriIPC",
+
 		Workbench: "Static",
 	},
 
 	{
 		Compile: ["Static", "ExtensionHostWorker"],
+
 		ExtensionHost: "WebWorker",
+
 		Name: "Worker",
+
 		Shell: "Tauri",
+
 		Transport: "TauriIPC",
+
 		Workbench: "Static",
 	},
 
 	{
 		Compile: ["Static", "ExtensionHostWorker"],
+
 		ExtensionHost: "WebWorker",
+
 		Name: "WorkerBrowser",
+
 		Shell: "Browser",
+
 		Transport: "WebSocketDirect",
+
 		Workbench: "Bundled",
 	},
 ];

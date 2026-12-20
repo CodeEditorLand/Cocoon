@@ -116,6 +116,7 @@ describe("Observed MainThread gate", () => {
 
 				expect(
 					Row.Evidence.length,
+
 					`${Shape}/${Method}`,
 				).toBeGreaterThan(0);
 

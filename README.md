@@ -146,15 +146,16 @@ Mountain's `Vine.CocoonService/ProcessMountainRequest` with the
 `x-vine-auth-token` metadata from `VINE_AUTH_TOKEN` (address from
 `MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`). The route
 record (`LandRoute`/`LandProfile`/`LandShell`/`LandWorkbench`/
-`LandExtensionHost`/`LandTransport`/`LandCompile`) selects the same policy table as Vine `Configuration/Source/Route.rs` (all 73 `ROUTES` rows R1-R43 +
+`LandExtensionHost`/`LandTransport`/`LandCompile`) selects the same policy table
+as Vine `Configuration/Source/Route.rs` (all 73 `ROUTES` rows R1-R43 +
 presets/profile names, 37 `PROFILES` = 35 Vine rows + Mountain's
 `oxc-bundle`/`swc-bundle`, 13 `OVERLAYS` mirrored; `LandProfile` maps through
-`PROFILES`, `LandRoute` wins) and the 15 canonical Mountain
-presets + branches (`ServerBranch`, `SpawnsCocoon`, `UsesShims`,
-`UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) mirror Mountain `Route.rs`:
-`Disabled` rejects `Relay:Policy:Disabled:<route>`; `Loopback`/`Bridge` refuse
-non-loopback before a socket and require the token; `Remote` allows non-loopback
-but requires `MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA`
+`PROFILES`, `LandRoute` wins) and the 15 canonical Mountain presets + branches
+(`ServerBranch`, `SpawnsCocoon`, `UsesShims`, `UsesLocalhost`,
+`UsesChannelServer`, `OpensWindow`) mirror Mountain `Route.rs`: `Disabled`
+rejects `Relay:Policy:Disabled:<route>`; `Loopback`/`Bridge` refuse non-loopback
+before a socket and require the token; `Remote` allows non-loopback but requires
+`MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA`
 (`rejectUnauthorized: true`). A Mountain `RPCError` frame, non-zero
 `grpc-status`, connect error or timeout rejects with an explicit
 `Relay:<kind>:<detail>` error and records
@@ -167,7 +168,8 @@ but requires `MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA`
 `Test/Socket.test.ts`, `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
 `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
 `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
-`Test/Runtime.test.ts` and `Test/ESBuildConfig.test.ts` are the gates (14 files / 82 tests): 89 identifiers / 565 `$` methods against Water
+`Test/Runtime.test.ts` and `Test/ESBuildConfig.test.ts` are the gates (14 files
+/ 82 tests): 89 identifiers / 565 `$` methods against Water
 `Target/Protocol.json` and the generated table (`MAIN_CONTEXT_ROWS` 89,
 `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 106, `UPSTREAM_COUNT` 459, `DIGEST`
 `dae3b63d...`; classification 6 `Native`, 102 `Relay`, 457 `Upstream`, 0
@@ -261,18 +263,18 @@ Target configs emit the
 `LAND_COCOON_VARIANT` (`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and
 `LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
 into its own outdir (so `All` keeps every output) and refuses hosting/transport
-names passed as content variants (they are runtime-selected) with exit 1. Smoke: `Source/Smoke.sh` builds every content variant (`Main`/`Child`/`Bridge`/
-`Hooks` Bundle + All Bundle + All Source), `node --check`s and loads each
-output, runs the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and
-writes `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 26
-files / 37,967 B, 6 route rows all exit 0). Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 190,444 B,
-`Child/Child.js` 635 B, `Target/Bridge/MainContext.js` 168,172 B,
-`Target/Hooks/Telemetry.js` 924 B; `LAND_COCOON_BUILD=Source` 26 JS files /
-37,967 B (`Main.js` 3,416 B unminified, `Child/Child.js` 635 B,
-`Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 326 B), all
-`node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
-load clean; bundled
+names passed as content variants (they are runtime-selected) with exit 1. Smoke:
+`Source/Smoke.sh` builds every content variant (`Main`/`Child`/`Bridge`/ `Hooks`
+Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
+the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
+`Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 26 files /
+37,967 B, 6 route rows all exit 0). Latest receipt:
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 190,444 B, `Child/Child.js` 635
+B, `Target/Bridge/MainContext.js` 168,172 B, `Target/Hooks/Telemetry.js` 924 B;
+`LAND_COCOON_BUILD=Source` 26 JS files / 37,967 B (`Main.js` 3,416 B unminified,
+`Child/Child.js` 635 B, `Target/Bridge/MainContext.js` 206 B,
+`Target/Hooks/Telemetry.js` 326 B), all `node --check` clean and
+`Configuration/Variants.js`/`Target/Hooks/Telemetry.js` load clean; bundled
 Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0 with explicit hosting
 line), throws `Cocoon:Hosting:Wasm:Unsupported` /
 `Cocoon:Hosting:WebWorker:RequiresMessagePort:Stdio` /

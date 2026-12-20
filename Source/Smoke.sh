@@ -10,7 +10,7 @@ Tmp="$(mktemp -d)"
 trap 'rm -rf "$Tmp"' EXIT
 
 mkdir -p "$Tmp/vs/workbench/api/node" "$Tmp/out" Target/receipts
-: > "$Tmp/vs/workbench/api/node/extensionHostProcess.js"
+: >"$Tmp/vs/workbench/api/node/extensionHostProcess.js"
 
 Main="Target/Bootstrap/Implementation/Cocoon/Main.js"
 Child="Target/Bootstrap/Implementation/Cocoon/Child/Child.js"
@@ -21,7 +21,7 @@ RestOut="../Rest/Target/Microsoft/VSCode/out"
 test -f "$RestOut/vs/base/common/buffer.js"
 
 Rows="$Tmp/variants.tsv"
-: > "$Rows"
+: >"$Rows"
 
 build_bundle() {
 	Variant="$1"
@@ -29,21 +29,21 @@ build_bundle() {
 	Load="$3"
 	LAND_COCOON_VARIANT="$Variant" LAND_COCOON_BUILD=Bundle bash Source/prepublishOnly.sh >/dev/null
 	test -f "$Output"
-	Bytes="$(wc -c < "$Output" | tr -d ' ')"
+	Bytes="$(wc -c <"$Output" | tr -d ' ')"
 	node --check "$Output"
 	Ok="true"
 	case "$Load" in
-		import)
-			node -e "import('./$Output').then(() => {})" >/dev/null || Ok="false"
-			;;
-		main)
-			if ! LAND_VSCODE_OUT="$Tmp" LandExtensionHost=None node "$Output" 2>/dev/null | grep -q 'hosting None'; then
-				Ok="false"
-			fi
-			;;
+	import)
+		node -e "import('./$Output').then(() => {})" >/dev/null || Ok="false"
+		;;
+	main)
+		if ! LAND_VSCODE_OUT="$Tmp" LandExtensionHost=None node "$Output" 2>/dev/null | grep -q 'hosting None'; then
+			Ok="false"
+		fi
+		;;
 	esac
 	test "$Ok" = "true"
-	printf '%s\t%s\t%s\t%s\ttrue\n' "$Variant" "Bundle" "$Output" "$Bytes" >> "$Rows"
+	printf '%s\t%s\t%s\t%s\ttrue\n' "$Variant" "Bundle" "$Output" "$Bytes" >>"$Rows"
 }
 
 build_bundle Main "$Main" main
@@ -60,7 +60,7 @@ node -e "import('./$Bridge')" >/dev/null
 node -e "import('./$Hooks')" >/dev/null
 
 RouteRows="$Tmp/routes.tsv"
-: > "$RouteRows"
+: >"$RouteRows"
 
 route_smoke() {
 	Route="$1"
@@ -71,12 +71,12 @@ route_smoke() {
 	Output="$(env LAND_VSCODE_OUT="$Tmp" LAND_SHIM_EXIT_AFTER_MS=150 "$@" node "$Main" 2>&1)" || Code=$?
 	Case="$Output"
 	case "$Expect" in
-		hosting)
-			printf '%s' "$Output" | grep -q "hosting $Hosting" || Code=1
-			;;
+	hosting)
+		printf '%s' "$Output" | grep -q "hosting $Hosting" || Code=1
+		;;
 	esac
 	test "$Code" -eq 0
-	printf '%s\t%s\t%s\n' "$Route" "$Hosting" "$Code" >> "$RouteRows"
+	printf '%s\t%s\t%s\n' "$Route" "$Hosting" "$Code" >>"$RouteRows"
 }
 
 route_smoke R1 ServerChild hosting \
@@ -111,7 +111,7 @@ Receipt="Target/receipts/Build.json"
 		First=0
 		printf '    { "Variant": "%s", "Build": "%s", "Output": "%s", "Bytes": %s, "Check": true, "Load": %s }' \
 			"$Variant" "$Build" "$Output" "$Bytes" "$Ok"
-	done < "$Rows"
+	done <"$Rows"
 	printf '\n  ],\n  "Source": { "Files": %s, "Bytes": %s, "Check": true, "Load": true },\n  "Routes": [\n' \
 		"$SourceFiles" "$SourceBytes"
 	First=1
@@ -119,9 +119,9 @@ Receipt="Target/receipts/Build.json"
 		if [ "$First" -eq 0 ]; then printf ',\n'; fi
 		First=0
 		printf '    { "Route": "%s", "Hosting": "%s", "Exit": %s }' "$Route" "$Hosting" "$Code"
-	done < "$RouteRows"
+	done <"$RouteRows"
 	printf '\n  ]\n}\n'
-} > "$Receipt"
+} >"$Receipt"
 
 node -e "const R=JSON.parse(require('fs').readFileSync('$Receipt','utf8')); if (R.Schema!=='Build/0.1.0'||R.Variants.length!==4||R.Routes.length!==6) process.exit(1)"
-printf 'smoke ok: variants=%s source=%sB routes=%s receipt=%s\n' "$(wc -l < "$Rows" | tr -d ' ')" "$SourceBytes" "$(wc -l < "$RouteRows" | tr -d ' ')" "$Receipt"
+printf 'smoke ok: variants=%s source=%sB routes=%s receipt=%s\n' "$(wc -l <"$Rows" | tr -d ' ')" "$SourceBytes" "$(wc -l <"$RouteRows" | tr -d ' ')" "$Receipt"
