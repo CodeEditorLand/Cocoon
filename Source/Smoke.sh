@@ -9,16 +9,36 @@ cd "$(dirname "$0")/.."
 Tmp="$(mktemp -d)"
 trap 'rm -rf "$Tmp"' EXIT
 
-mkdir -p "$Tmp/vs/workbench/api/node" "$Tmp/out" Target/receipts
+mkdir -p "$Tmp/vs/base/common" "$Tmp/vs/workbench/services/extensions/common" \
+	"$Tmp/vs/workbench/api/common" "$Tmp/vs/workbench/api/node" "$Tmp/out" Target/receipts
 : >"$Tmp/vs/workbench/api/node/extensionHostProcess.js"
+
+# Self-contained stub Rest modules so Smoke.sh needs no sibling Rest build
+# (R33 RunStdio loads VSBuffer/RPCProtocol/MainContext/ExtHostContext/
+# extensionHostProtocol from LAND_VSCODE_OUT before the handshake).
+printf '%s\n' \
+	'export class VSBuffer {' \
+	'  constructor(buffer) { this.buffer = buffer; }' \
+	'  static wrap(value) { return new VSBuffer(Buffer.from(value)); }' \
+	'  static fromString(value) { return new VSBuffer(Buffer.from(value, "utf8")); }' \
+	'}' >"$Tmp/vs/base/common/buffer.js"
+printf '%s\n' \
+	'export class RPCProtocol {' \
+	'  constructor(Passing) { this.Passing = Passing; }' \
+	'}' >"$Tmp/vs/workbench/services/extensions/common/rpcProtocol.js"
+printf '%s\n' \
+	'export const MainContext = { MainThreadCommandsShape: "MainThreadCommandsShape" };' \
+	'export const ExtHostContext = { ExtHostWorkspace: "ExtHostWorkspace" };' \
+	>"$Tmp/vs/workbench/api/common/extHost.protocol.js"
+printf '%s\n' \
+	'export const MessageType = { Initialized: 0, Ready: 1, Terminate: 2 };' \
+	'export const isMessageOfType = () => false;' \
+	>"$Tmp/vs/workbench/services/extensions/common/extensionHostProtocol.js"
 
 Main="Target/Bootstrap/Implementation/Cocoon/Main.js"
 Child="Target/Bootstrap/Implementation/Cocoon/Child/Child.js"
 Bridge="Target/Bridge/MainContext.js"
 Hooks="Target/Hooks/Telemetry.js"
-
-RestOut="../Rest/Target/Microsoft/VSCode/out"
-test -f "$RestOut/vs/base/common/buffer.js"
 
 Rows="$Tmp/variants.tsv"
 : >"$Rows"
@@ -92,7 +112,7 @@ route_smoke R5 CocoonInProcess run \
 	LandRoute=R5 LandShell=Tauri LandWorkbench=Bundled LandExtensionHost=CocoonNode LandTransport=TauriChannel LandCompile=IPC LAND_EXTHOST_SOCKET="$Tmp/r5.sock"
 test ! -e "$Tmp/r5.sock"
 route_smoke R33 CocoonInProcess run \
-	LandRoute=R33 LandShell=Node LandWorkbench=None LandExtensionHost=CocoonNode LandTransport=WebSocketDirect LandCompile=ExtensionHost LAND_VSCODE_OUT="$RestOut"
+	LandRoute=R33 LandShell=Node LandWorkbench=None LandExtensionHost=CocoonNode LandTransport=WebSocketDirect LandCompile=ExtensionHost LAND_VSCODE_OUT="$Tmp"
 
 LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Source bash Source/prepublishOnly.sh >/dev/null
 

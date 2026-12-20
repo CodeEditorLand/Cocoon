@@ -268,10 +268,10 @@ names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 26 files /
-37,967 B, 6 route rows all exit 0). Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 190,444 B, `Child/Child.js` 635
+38,580 B, 6 route rows all exit 0). Latest receipt:
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 190,759 B, `Child/Child.js` 635
 B, `Target/Bridge/MainContext.js` 168,172 B, `Target/Hooks/Telemetry.js` 924 B;
-`LAND_COCOON_BUILD=Source` 26 JS files / 37,967 B (`Main.js` 3,416 B unminified,
+`LAND_COCOON_BUILD=Source` 26 JS files / 38,580 B (`Main.js` 3,416 B unminified,
 `Child/Child.js` 635 B, `Target/Bridge/MainContext.js` 206 B,
 `Target/Hooks/Telemetry.js` 326 B), all `node --check` clean and
 `Configuration/Variants.js`/`Target/Hooks/Telemetry.js` load clean; bundled
@@ -412,7 +412,7 @@ Element/Cocoon/
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
 │   ├── prepublishOnly.sh           # Variant build script
 │   └── Smoke.sh                    # Variant/route smoke + Build receipt
-├── Test/                           # Reserved test directory (currently empty)
+├── Test/                           # Gates (14 files / 82 tests)
 ├── Template.rs                     # Element index card
 ├── package.json
 ├── tsconfig.json

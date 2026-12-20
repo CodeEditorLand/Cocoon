@@ -22,7 +22,8 @@
 		"Run": "bash Source/Run.sh",
 		"prepublishOnly": "bash Source/prepublishOnly.sh",
 		"test": "vitest --run",
-		"type-check": "tsc --noEmit -p tsconfig.check.json"
+		"type-check": "tsc --noEmit -p tsconfig.check.json",
+		"smoke": "bash Source/Smoke.sh"
 	},
 	"dependencies": {
 		"@codeeditorland/rest": "0.0.1",

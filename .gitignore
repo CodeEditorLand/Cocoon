@@ -6,8 +6,12 @@
 /Target/
 
 
-# Compiled .js copies of authored .ts files — the .ts is canonical
+# Compiled .js copies of authored .ts files - the .ts is canonical
 Source/ESBuild.js
+
+# TypeScript declarations emitted next to the Water-generated table
+Configuration/Generated/*.d.ts
+Configuration/Generated/*.d.ts.map
 
 # Node.js
 node_modules/

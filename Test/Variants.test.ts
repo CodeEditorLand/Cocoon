@@ -919,6 +919,12 @@ describe("Cocoon build variants", () => {
 
 			"LAND_SHIM_EXIT_AFTER_MS",
 
+			"vs/base/common/buffer.js",
+
+			"VSBuffer",
+
+			"isMessageOfType",
+
 			"route_smoke R1",
 
 			"route_smoke R2",
@@ -941,6 +947,8 @@ describe("Cocoon build variants", () => {
 		]) {
 			expect(Script, Marker).toContain(Marker);
 		}
+
+		expect(Script).not.toContain("../Rest/Target");
 	});
 
 	it("RegisterBridge forwards Relay calls and ChildEnvironment is explicit", async () => {

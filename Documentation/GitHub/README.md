@@ -41,8 +41,9 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Main.ts`.
 - **Build.** ESBuild configs live under `Source/Configuration/ESBuild`. The
   shell scripts are `Source/prepublishOnly.sh` (variant build) and
-  `Source/Smoke.sh` (variant/route smoke + `Target/receipts/Build.json`);
-  `pnpm Run` maps to Maintain's build command, not a shell script.
+  `Source/Smoke.sh` (`pnpm smoke`: self-contained variant/route smoke +
+  `Target/receipts/Build.json`); `pnpm Run` maps to Maintain's build command,
+  not a shell script.
 - **Gates.** `pnpm test` (`vitest --run`, 14 files / 82 tests, sequential
   `vitest.config.ts`) and `tsc --noEmit -p tsconfig.check.json`; standards
   `Cocoon-Bridge` and `Cocoon-Tile-Convention`.
