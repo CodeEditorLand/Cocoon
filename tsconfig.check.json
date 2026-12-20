@@ -8,7 +8,8 @@
 		"noEmit": true,
 		"emitDeclarationOnly": false,
 		"checkJs": false,
-		"rootDir": "."
+		"rootDir": ".",
+		"types": ["node"]
 	},
 	"include": [
 		"Source",
