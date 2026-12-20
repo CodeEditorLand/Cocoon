@@ -107,13 +107,13 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (11 files / 57 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (12 files / 68 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
-  `Test/Relay.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
-  `Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts`,
-  `Test/ESBuildConfig.test.ts`; `vitest.config.ts` runs files sequentially with
-  a 15 s timeout) and `tsc --noEmit -p tsconfig.check.json`; standards
-  `Cocoon-Bridge` and Codebase Boundary.
+  `Test/Relay.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
+  `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
+  `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`; `vitest.config.ts` runs
+  files sequentially with a 15 s timeout) and `tsc --noEmit -p
+  tsconfig.check.json`; standards `Cocoon-Bridge` and Codebase Boundary.
 
 ## Key Features 🦋
 
@@ -138,13 +138,19 @@ in `Harness/Events.json` - 102 after the six native overrides; `Upstream` for
 the other 457 declared main-thread methods), and an explicit `Discard` with a
 `Cocoon:MainContext:Unknown:<surface>/$<method>` reason for an undeclared method
 (no silent default; calls and per-kind counts are recorded in the `Ledger`).
-`Relay` calls forward through `Source/Protocol/Relay.ts` `CreateRelay()`
-(wired in `Main.ts`): a loopback HTTP/2 gRPC call to Mountain's
-`Vine.CocoonService/ProcessMountainRequest` with the `x-vine-auth-token`
-metadata from `VINE_AUTH_TOKEN` (address from `MOUNTAIN_GRPC_HOST`/
-`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`); a Mountain `RPCError` frame,
-non-zero `grpc-status`, connect error or timeout rejects with an explicit
-`Relay:<kind>:<detail>` error and records
+`Relay` calls forward through `Source/Protocol/Relay.ts` `CreateRelay()` (wired
+in `Main.ts` via `Bridge/MainContext.ts`): a route-aware HTTP/2 gRPC call to
+Mountain's `Vine.CocoonService/ProcessMountainRequest` with the
+`x-vine-auth-token` metadata from `VINE_AUTH_TOKEN` (address from
+`MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`). The route
+record (`LandRoute`/`LandShell`/`LandWorkbench`/`LandExtensionHost`/
+`LandTransport`/`LandCompile`) selects the same policy table as Vine
+`Configuration/Source/Route.rs`: `Disabled` rejects
+`Relay:Policy:Disabled:<route>`; `Loopback`/`Bridge` refuse non-loopback before
+a socket and require the token; `Remote` allows non-loopback but requires
+`MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA` (`rejectUnauthorized:
+true`). A Mountain `RPCError` frame, non-zero `grpc-status`, connect error or
+timeout rejects with an explicit `Relay:<kind>:<detail>` error and records
 `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the ledger.
 `Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
 `$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
@@ -205,6 +211,20 @@ when `NODE_ENV=production`; `Capture` (master kill switch) and `Emit` gate it.
 `Trace` environment variable (`all`, `short`, or a comma-separated tag list).
 `LandFixLog` writes `[LandFix:<Tag>]` lines controlled by `Mend` (`off`,
 `short`, `long`, or a tag allowlist) and survives esbuild's `drop: ["console"]`.
+
+**Build Variants** - `Source/Variants.ts` preserves every Cocoon build
+configuration as a mapping: `Main` (full sidecar composition root), `Child`
+(`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
+`extensionHostProcess.js`), `Bridge` (`Bridge/MainContext.ts`: generated
+`MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks`
+(`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
+(esbuild production single-file) and `Source` (unminified dev files), plus
+`HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`,
+`WebWorker`, `Wasm`, `None`) and `TransportVariants` (`Pipe`,
+`InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`); unsupported rows stay as
+`Supported: false` mappings with a reason. `SelectVariant` resolves
+`LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route policy/`NODE_ENV`/`Bundle`;
+the ESBuild Bootstrap config selects its entry through `BundleTarget`.
 
 **ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
 Bootstrap, Compile and Target configs plus environment constants. They import

@@ -8,10 +8,10 @@
  * - Composition root only: delegates to the protocol boundaries
  *   `Protocol/Rest` (`ResolveOut`), `Protocol/InitData` (`BuildInitData`),
  *   `Protocol/Socket` (`Listen`/`PipePath`), `Protocol/Handshake`
- *   (`CreateHandshake`), `Protocol/MainContext` (`RegisterMainContext`,
- *   `NewLedger`, `Snapshot`), `Protocol/Relay` (`CreateRelay`) and
- *   `Protocol/Drive` (`Drive`), and wires `Debug/Server` (`RegisterHooks`,
- *   `Start`) to expose the `MainContext` ledger at `/health` `bridge.MainContext`.
+ *   (`CreateHandshake`), `Protocol/MainContext` (`NewLedger`, `Snapshot`),
+ *   `Bridge/MainContext` (`RegisterBridge`), `Protocol/Drive` (`Drive`),
+ *   `Hooks/Debug` (`Register`, `Start`), `Bootstrap/Cocoon/Child` (`RunChild`)
+ *   and `Variants` (`ContentVariant`), and wires `/health` `bridge.MainContext`.
  * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, imports the vanilla extension host in-process (no child spawn), runs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
  * - Single process: the same process that owns the IPC listener sets `_VSCODE_FILE_ROOT` and imports `extensionHostProcess.js`; there is no `--child` respawn.
  * - `MUST` forward `SIGINT`/`SIGTERM` into the listener `Cleanup()` (destroy sockets, close server, remove socket file) and exit 0.
@@ -20,7 +20,14 @@
  * ## Limits
  *
  * - In-process hosting means an extension-host crash exits the Cocoon process; Mountain's health monitor owns restart.
- * - `MainContext` handlers are classified by `Protocol/MainContext`: the six bootstrap replies are native, `Relay` methods forward through `Protocol/Relay` (`CreateRelay`, loopback gRPC to Mountain's `Vine.CocoonService/ProcessMountainRequest` with the `VINE_AUTH_TOKEN` header) or record a no-transport reason, and `Upstream` methods record an explicit reason that resolves `undefined`.
+ * - `MainContext` handlers are classified by `Protocol/MainContext` and wired
+ *   through `Bridge/MainContext` (`RegisterBridge`): the six bootstrap replies
+ *   are native, `Relay` methods forward through `Protocol/Relay` (`CreateRelay`,
+ *   loopback gRPC to Mountain's `Vine.CocoonService/ProcessMountainRequest`
+ *   with the `VINE_AUTH_TOKEN` header; route policy from `LandRoute*`) or record
+ *   a no-transport reason, and `Upstream` methods record an explicit reason that
+ *   resolves `undefined`. `ContentVariant() === "Child"` (`LAND_EXTHOST_CHILD=1`)
+ *   delegates to `Bootstrap/Cocoon/Child` (`RunChild`) and returns.
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
  * - Does not sandbox the extension host: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
  */
@@ -28,20 +35,23 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { RegisterHooks, Start } from "../../../Debug/Server.js";
+import { RegisterBridge } from "../../../Bridge/MainContext.js";
+import {
+	Register as RegisterDebug,
+	Start as StartDebug,
+} from "../../../Hooks/Debug.js";
 import { Drive } from "../../../Protocol/Drive.js";
 import { CreateHandshake } from "../../../Protocol/Handshake.js";
 import { BuildInitData } from "../../../Protocol/InitData.js";
 import {
 	NewLedger,
-	RegisterMainContext,
 	Snapshot,
 	type Ledger,
-	type RelayHook,
 } from "../../../Protocol/MainContext.js";
-import { CreateRelay } from "../../../Protocol/Relay.js";
 import { ResolveOut } from "../../../Protocol/Rest.js";
 import { Listen, PipePath } from "../../../Protocol/Socket.js";
+import { ContentVariant } from "../../../Variants.js";
+import { RunChild } from "./Child.js";
 
 function RegisterMainHandlers(
 	RPC: any,
@@ -49,10 +59,8 @@ function RegisterMainHandlers(
 	MainContext: any,
 
 	Ledger: Ledger,
-
-	Relay: RelayHook,
 ): void {
-	RegisterMainContext(RPC, MainContext, Ledger, Relay);
+	RegisterBridge(RPC, MainContext, Ledger);
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
@@ -62,17 +70,21 @@ async function Load(Out: string, Relative: string): Promise<any> {
 async function RunParent(): Promise<void> {
 	const Out = ResolveOut();
 
+	if (ContentVariant() === "Child") {
+		await RunChild(Out);
+
+		return;
+	}
+
 	const InitData = BuildInitData(Out);
 
 	const Ledger = NewLedger();
 
-	const Relay = CreateRelay();
-
-	RegisterHooks({
+	RegisterDebug({
 		Health: () => ({ MainContext: Snapshot(Ledger) }),
 	});
 
-	Start();
+	StartDebug();
 
 	const Pipe = PipePath();
 
@@ -155,7 +167,7 @@ async function RunParent(): Promise<void> {
 			StartRpc: () => {
 				const RPC = new RPCProtocol(MessagePassing, null);
 
-				RegisterMainHandlers(RPC, MainContext, Ledger, Relay);
+				RegisterMainHandlers(RPC, MainContext, Ledger);
 
 				Drive(RPC, ExtHostContext, InitData).catch((Error) => {
 					console.error(

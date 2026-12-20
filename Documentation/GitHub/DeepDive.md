@@ -49,6 +49,10 @@ The Element currently has these top-level source entries:
 Source/
 +-- Bootstrap/Implementation/Cocoon/Main.ts      (composition root)
 +-- Protocol/{MainContext,Relay,Rest,InitData,Socket,Handshake,Drive,Tiles}.ts
++-- Bridge/MainContext.ts                RegisterBridge (Relay-forwarding handlers)
++-- Bootstrap/Implementation/Cocoon/Child.ts   Child variant (LAND_EXTHOST_CHILD=1)
++-- Hooks/{Enabled,Telemetry,Debug,DevLog}.ts  optional hooks (LAND_COCOON_HOOKS)
++-- Variants.ts                          build/hosting/transport variant table
 +-- Configuration/ESBuild/{Bootstrap.ts,Target.ts,Config/**,Constant/**}
 +-- Debug/Server.ts
 +-- Services/Dev/Log.ts
@@ -56,7 +60,7 @@ Source/
 +-- Utility/Land/Fix/Log.ts
 +-- ESBuild.ts + ESBuild.js
 +-- prepublishOnly.sh
-Test/                                            (vitest gates, 11 files / 57 tests)
+Test/                                            (vitest gates, 12 files / 68 tests)
 vitest.config.ts                                 (sequential runner, 15 s timeouts)
 ```
 

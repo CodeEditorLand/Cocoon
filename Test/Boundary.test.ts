@@ -20,7 +20,8 @@
  *   `from "..."` in `Source/Protocol/*.ts` is a `node:` builtin, a relative
  *   `./` sibling, or the generated contract
  *   `../../Configuration/Generated/MainContext.js` (consumed by
- *   `MainContext.ts` only); `Main.ts` imports only `node:*`, `Protocol/*` or
+ *   `MainContext.ts` only); `Main.ts` imports only `node:*`, `Protocol/*`,
+ *   `Bridge/MainContext.js`, `Hooks/Debug.js`, `Variants.js`, `./Child.js` or
  *   `Debug/Server.js`.
  * - `README declares the product plane and the boundary gates`: README carries
  *   `Plane: Product`, the `Cocoon-Bridge` standard name, and every gate
@@ -102,6 +103,8 @@ const Gates = [
 	"Test/Socket.test.ts",
 
 	"Test/Relay.test.ts",
+
+	"Test/Variants.test.ts",
 
 	"Test/Boundary.test.ts",
 
@@ -263,6 +266,10 @@ describe("Cocoon product-plane boundary", () => {
 			if (
 				Target.startsWith("node:") ||
 				Target.startsWith("../../../Protocol/") ||
+				Target === "../../../Bridge/MainContext.js" ||
+				Target === "../../../Hooks/Debug.js" ||
+				Target === "../../../Variants.js" ||
+				Target === "./Child.js" ||
 				Target === "../../../Debug/Server.js"
 			) {
 				continue;

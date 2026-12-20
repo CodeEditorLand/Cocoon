@@ -5,7 +5,12 @@
  *
  * ## Contract
  *
- * - `default` (`BootstrapConfig: BuildOptions`): bundles the single entry `Source/Bootstrap/Implementation/Cocoon/Main.ts` into `Target/Bootstrap/Implementation/Cocoon/Main.js` as ESM for `node`.
+ * - `default` (`BootstrapConfig: BuildOptions`): bundles the selected content
+ *   variant entry (`BundleTarget(process.env)` from `Source/Variants.ts`: default
+ *   `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts` for
+ *   `LAND_EXTHOST_CHILD=1`/`LAND_COCOON_VARIANT=Child`,
+ *   `Source/Bridge/MainContext.ts` for the `Bridge` variant) into the matching
+ *   `Target/**` output path as ESM for `node`.
  * - `MUST` inline every npm dependency: `external` lists only `node:*`, `vscode`, and `electron` (mechanism: `bundle: true` plus that `external` array).
  * - `MUST` keep a real `require` in scope for bundled CJS packages: `banner.js` defines `require` from `createRequire(import.meta.url)` under the private alias `__cjsRequire`.
  * - `define` spreads `ResolveDefines(process.env)` and sets `process.env.NODE_ENV` to the inherited value or `development`/`production` from `Environment.On`.
@@ -23,7 +28,11 @@
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 import type { BuildOptions } from "esbuild";
 
+import { BundleTarget } from "../../../../Variants.js";
 import * as Environment from "../../Constant/Environment/Constant.js";
+
+/** Selected content-variant entry and output paths for this build. */
+const Variant = BundleTarget(process.env);
 
 /** `BuildOptions` for the self-contained Bootstrap bundle. */
 const BootstrapConfig: BuildOptions = {
@@ -51,7 +60,7 @@ const BootstrapConfig: BuildOptions = {
 
 	drop: Environment.On ? [] : ["debugger"],
 
-	entryPoints: ["Source/Bootstrap/Implementation/Cocoon/Main.ts"],
+	entryPoints: [Variant.Entry],
 
 	// Only Node.js built-ins and host stubs - everything else is inlined.
 	external: ["node:*", "vscode", "electron"],
@@ -73,10 +82,11 @@ const BootstrapConfig: BuildOptions = {
 	// outdir + outbase instead of outfile to avoid the outfile/outdir conflict
 	// when deepmerged into @playform/build's default config (which has outdir).
 	// With outbase = "Source/Bootstrap/Implementation/Cocoon", the single entry
-	// point Main.ts maps to outdir/Main.js.
-	outbase: "Source/Bootstrap/Implementation/Cocoon",
+	// point Main.ts maps to outdir/Main.js. `BundleTarget` keeps the same paths
+	// for Main/Child and maps Bridge/Hooks to their own Target directories.
+	outbase: Variant.Outbase,
 
-	outdir: "Target/Bootstrap/Implementation/Cocoon",
+	outdir: Variant.Outdir,
 
 	platform: "node",
 

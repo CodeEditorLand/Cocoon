@@ -290,6 +290,12 @@ describe("Relay transport", () => {
 
 		SetEnv("LAND_MOUNTAIN_GRPC", "127.0.0.1:50051");
 
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		SetEnv("LandRoute", undefined);
+
+		SetEnv("MOUNTAIN_ENABLE_TLS", undefined);
+
 		const Relay = await import("../Source/Protocol/Relay.js");
 
 		await expect(
@@ -436,5 +442,473 @@ describe("Relay transport", () => {
 				[],
 			),
 		).rejects.toThrow("Relay:Timeout:ExtHostRPC/MainThreadCommandsShape/$executeCommand:20ms");
+	});
+
+	it("route policy table mirrors Vine and infers dimensions", async () => {
+		const Relay = await import("../Source/Protocol/Relay.js");
+
+		const Names = Relay.RoutePolicies.map(
+			([Name]: readonly [string, any]) => Name,
+		);
+
+		for (const Expected of [
+			"R1",
+			"R2",
+			"R3",
+			"R4",
+			"R12",
+			"R20",
+			"R24",
+			"R24-NodeBridge",
+			"R24-RustParent",
+			"R28",
+			"R38",
+			"R43",
+			"Server",
+			"Static",
+			"Sidecar",
+			"IPC",
+			"Remote",
+			"NodeBridge",
+			"Headless",
+			"Minimal",
+			"Worker",
+			"GroveWasm",
+			"InProcess",
+		]) {
+			expect(Names, Expected).toContain(Expected);
+		}
+
+		expect(new Set(Names).size).toBe(Names.length);
+
+		expect(Relay.PolicyByName("R1")?.Transport).toBe("Disabled");
+
+		expect(Relay.PolicyByName("R3")?.Transport).toBe("Loopback");
+
+		expect(Relay.PolicyByName("R12")?.Transport).toBe("Remote");
+
+		expect(Relay.PolicyByName("R12")?.Tls).toBe("Required");
+
+		expect(Relay.PolicyByName("R24")?.Transport).toBe("Bridge");
+
+		expect(Relay.PolicyByName("R24-RustParent")?.Transport).toBe("Loopback");
+
+		expect(Relay.PolicyByName("Sidecar")?.Transport).toBe("Loopback");
+
+		expect(Relay.PolicyByName("Remote")?.Tls).toBe("Required");
+
+		expect(Relay.PolicyByName("MissingRoute")).toBeUndefined();
+
+		SetEnv("LandRoute", undefined);
+
+		SetEnv("LandShell", undefined);
+
+		SetEnv("LandWorkbench", undefined);
+
+		SetEnv("LandExtensionHost", undefined);
+
+		SetEnv("LandTransport", undefined);
+
+		SetEnv("LandCompile", undefined);
+
+		const DefaultRecord = Relay.RouteFromEnv();
+
+		expect(DefaultRecord).toEqual({
+			Compile: ["Static", "ExtensionHost"],
+
+			ExtensionHost: "CocoonNode",
+
+			Route: "Sidecar",
+
+			Shell: "Tauri",
+
+			Transport: "TauriIPC",
+
+			Workbench: "Static",
+		});
+
+		expect(Relay.PolicyOf(DefaultRecord).Transport).toBe("Loopback");
+
+		SetEnv("LandRoute", "Custom");
+
+		SetEnv("LandWorkbench", "Server");
+
+		expect(Relay.PolicyFromEnv().Transport).toBe("Disabled");
+
+		SetEnv("LandWorkbench", "Static");
+
+		SetEnv("LandExtensionHost", "None");
+
+		expect(Relay.PolicyFromEnv().Transport).toBe("Disabled");
+
+		SetEnv("LandExtensionHost", "CocoonNode");
+
+		SetEnv("LandWorkbench", "RemoteWeb");
+
+		expect(Relay.PolicyFromEnv().Transport).toBe("Remote");
+
+		SetEnv("LandWorkbench", "Static");
+
+		SetEnv("LandTransport", "Bridge");
+
+		expect(Relay.PolicyFromEnv().Transport).toBe("Bridge");
+
+		SetEnv("LandTransport", "TauriIPC");
+
+		expect(Relay.PolicyFromEnv().Transport).toBe("Loopback");
+
+		SetEnv("LandCompile", "Static, ExtensionHost , IPC");
+
+		expect(Relay.RouteFromEnv().Compile).toEqual([
+			"Static",
+			"ExtensionHost",
+			"IPC",
+		]);
+	});
+
+	it("Loopback and Bridge policies refuse non-loopback and missing token before socket", async () => {
+		const Connect = vi.fn();
+
+		vi.doMock("node:http2", () => ({ connect: Connect }));
+
+		vi.resetModules();
+
+		SetEnv("LandRoute", "R3");
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		SetEnv("MOUNTAIN_ENABLE_TLS", undefined);
+
+		const Loopback = await import("../Source/Protocol/Relay.js");
+
+		await expect(
+			Loopback.CreateRelay({ Address: "10.0.0.5:50051" })(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Address:non_loopback:10.0.0.5");
+
+		expect(Connect).not.toHaveBeenCalled();
+
+		SetEnv("VINE_AUTH_TOKEN", undefined);
+
+		await expect(
+			Loopback.CreateRelay({ Address: "127.0.0.1:50051" })(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Policy:Token:missing:R3");
+
+		expect(Connect).not.toHaveBeenCalled();
+
+		SetEnv("LandRoute", "R24");
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		await expect(
+			Loopback.CreateRelay({ Address: "192.168.1.9:50051" })(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Address:non_loopback:192.168.1.9");
+
+		expect(Connect).not.toHaveBeenCalled();
+
+		SetEnv("VINE_AUTH_TOKEN", undefined);
+
+		await expect(
+			Loopback.CreateRelay({ Address: "127.0.0.1:50051" })(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Policy:Token:missing:R24");
+
+		expect(Connect).not.toHaveBeenCalled();
+	});
+
+	it("Disabled policy refuses before socket", async () => {
+		const Connect = vi.fn();
+
+		vi.doMock("node:http2", () => ({ connect: Connect }));
+
+		vi.resetModules();
+
+		SetEnv("LandRoute", "R1");
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		const Relay = await import("../Source/Protocol/Relay.js");
+
+		await expect(
+			Relay.CreateRelay({ Address: "127.0.0.1:50051" })(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Policy:Disabled:R1");
+
+		expect(Connect).not.toHaveBeenCalled();
+	});
+
+	it("Bridge policy connects over loopback with token", async () => {
+		const Captured: any = {};
+
+		vi.doMock("node:http2", () => ({
+			connect: (Url: string) => {
+				Captured.Url = Url;
+
+				return {
+					close: () => {},
+
+					destroy: () => {},
+
+					on: () => {},
+
+					request: (Headers: Record<string, string>) => {
+						Captured.Headers = Headers;
+
+						const Listeners: Record<string, (Value?: any) => void> = {};
+
+						return {
+							end: () => {
+								queueMicrotask(() => {
+									Listeners["response"]?.({
+										"content-type": "application/grpc",
+									});
+
+									Listeners["data"]?.(
+										Bridge_Module.Frame(
+											Bridge_Module.EncodeResponse(
+												1,
+												Buffer.from('{"bridge":true}', "utf8"),
+											),
+										),
+									);
+
+									Listeners["trailers"]?.({
+										"grpc-status": "0",
+									});
+
+									Listeners["end"]?.();
+								});
+							},
+
+							on: (Event: string, Fn: (Value: any) => void) => {
+								Listeners[Event] = Fn;
+							},
+						};
+					},
+				};
+			},
+		}));
+
+		let Bridge_Module: any;
+
+		vi.resetModules();
+
+		SetEnv("LandRoute", "R24");
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		SetEnv("LAND_MOUNTAIN_GRPC", undefined);
+
+		SetEnv("MOUNTAIN_GRPC_PORT", undefined);
+
+		SetEnv("MOUNTAIN_ENABLE_TLS", undefined);
+
+		Bridge_Module = await import("../Source/Protocol/Relay.js");
+
+		const Result = await Bridge_Module.CreateRelay({ Timeout: 1000 })(
+			"ExtHostRPC/MainThreadCommandsShape",
+
+			"$executeCommand",
+
+			[],
+		);
+
+		expect(Result).toEqual({ bridge: true });
+
+		expect(Captured.Url).toBe("http://127.0.0.1:50051");
+
+		expect(Captured.Headers["x-vine-auth-token"]).toBe("session-secret");
+	});
+
+	it("Remote policy requires TLS, CA and token and allows non-loopback", async () => {
+		const Connect = vi.fn();
+
+		vi.doMock("node:http2", () => ({ connect: Connect }));
+
+		vi.resetModules();
+
+		SetEnv("LandRoute", "R12");
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		SetEnv("LAND_MOUNTAIN_GRPC", "10.0.0.5:50051");
+
+		SetEnv("MOUNTAIN_ENABLE_TLS", undefined);
+
+		SetEnv("MOUNTAIN_TLS_CA", undefined);
+
+		const Relay = await import("../Source/Protocol/Relay.js");
+
+		await expect(
+			Relay.CreateRelay()(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Policy:TlsRequired:R12");
+
+		expect(Connect).not.toHaveBeenCalled();
+
+		SetEnv("MOUNTAIN_ENABLE_TLS", "1");
+
+		await expect(
+			Relay.CreateRelay()(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Policy:CaMissing:R12");
+
+		expect(Connect).not.toHaveBeenCalled();
+
+		SetEnv("MOUNTAIN_TLS_CA", "/nonexistent/ca.pem");
+
+		await expect(
+			Relay.CreateRelay()(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Policy:CaUnreadable:/nonexistent/ca.pem");
+
+		expect(Connect).not.toHaveBeenCalled();
+
+		const Temp = await import("node:fs/promises");
+
+		const Os = await import("node:os");
+
+		const Path = await import("node:path");
+
+		const Dir = await Temp.mkdtemp(
+			Path.join(Os.tmpdir(), "cocoon-relay-ca-"),
+		);
+
+		const CaFile = Path.join(Dir, "ca.pem");
+
+		await Temp.writeFile(CaFile, "-----BEGIN CERTIFICATE-----\n", "utf8");
+
+		SetEnv("MOUNTAIN_TLS_CA", CaFile);
+
+		SetEnv("VINE_AUTH_TOKEN", undefined);
+
+		await expect(
+			Relay.CreateRelay()(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				[],
+			),
+		).rejects.toThrow("Relay:Policy:Token:missing:R12");
+
+		expect(Connect).not.toHaveBeenCalled();
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		const Options: any = {};
+
+		vi.doMock("node:http2", () => ({
+			connect: (Url: string, ConnectOptions: any) => {
+				Options.Url = Url;
+
+				Options.Connect = ConnectOptions;
+
+				return {
+					close: () => {},
+
+					destroy: () => {},
+
+					on: () => {},
+
+					request: () => {
+						const Listeners: Record<string, (Value?: any) => void> = {};
+
+						return {
+							end: () => {
+								queueMicrotask(() => {
+									Listeners["response"]?.({
+										"content-type": "application/grpc",
+									});
+
+									Listeners["data"]?.(
+										Remote_Module.Frame(
+											Remote_Module.EncodeResponse(
+												1,
+												Buffer.from('{"remote":true}', "utf8"),
+											),
+										),
+									);
+
+									Listeners["trailers"]?.({
+										"grpc-status": "0",
+									});
+
+									Listeners["end"]?.();
+								});
+							},
+
+							on: (Event: string, Fn: (Value: any) => void) => {
+								Listeners[Event] = Fn;
+							},
+						};
+					},
+				};
+			},
+		}));
+
+		vi.resetModules();
+
+		const Remote_Module = await import("../Source/Protocol/Relay.js");
+
+		const Result = await Remote_Module.CreateRelay({ Timeout: 1000 })(
+			"ExtHostRPC/MainThreadCommandsShape",
+
+			"$executeCommand",
+
+			[],
+		);
+
+		expect(Result).toEqual({ remote: true });
+
+		expect(Options.Url).toBe("https://10.0.0.5:50051");
+
+		expect(Options.Connect.rejectUnauthorized).toBe(true);
+
+		expect(Buffer.isBuffer(Options.Connect.ca)).toBe(true);
+
+		await Temp.rm(Dir, { force: true, recursive: true });
 	});
 });

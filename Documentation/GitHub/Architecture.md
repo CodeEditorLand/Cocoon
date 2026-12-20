@@ -101,13 +101,17 @@ Source/
 |                                       and Debug/Server; imports extensionHostProcess.js
 +-- Protocol/
 |   +-- MainContext.ts                  MainContext classification (generated Relay/Upstream + Native override) + Ledger
-|   +-- Relay.ts                        CreateRelay (loopback gRPC to Mountain Vine.CocoonService/ProcessMountainRequest)
+|   +-- Relay.ts                        CreateRelay (route-aware gRPC to Mountain Vine.CocoonService/ProcessMountainRequest)
 |   +-- Rest.ts                         ResolveOut (Rest output resolution)
 |   +-- InitData.ts                     BuildInitData / ScanExtensions / defaults
 |   +-- Socket.ts                       PipePath / Listen / Cleanup
 |   +-- Handshake.ts                    Ready -> Initialized -> RPC state machine
 |   +-- Drive.ts                        ExtHostContext drive calls
 |   +-- Tiles.ts                        CocoonTiles registry + InitDataDefaults
++-- Bridge/MainContext.ts               RegisterBridge (Relay-forwarding handlers)
++-- Bootstrap/Implementation/Cocoon/Child.ts  Child variant (LAND_EXTHOST_CHILD=1)
++-- Hooks/{Enabled,Telemetry,Debug,DevLog}.ts optional hooks (LAND_COCOON_HOOKS)
++-- Variants.ts                         build/hosting/transport variant table
 +-- Telemetry/
 |   +-- Configuration.ts                Emit / Capture / Pipe from env
 |   +-- OTLPBridge.ts                   resourceSpans POST to <Pipe>/v1/traces
@@ -121,7 +125,7 @@ Source/
 |   +-- Base, Bootstrap, Compile, Target
 +-- ESBuild.ts, ESBuild.js              shared build options
 +-- prepublishOnly.sh                   build entry
-Test/                                   vitest gates (11 files / 57 tests)
+Test/                                   vitest gates (12 files / 68 tests)
 vitest.config.ts                        sequential runner, 15 s timeouts
 ```
 
@@ -131,7 +135,11 @@ vitest.config.ts                        sequential runner, 15 s timeouts
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext` |
 | `Source/Protocol/MainContext.ts`                 | Classifies every `MainContext` method (generated `Relay`/`Upstream` + authored `Native` 6 bootstrap override, `Discard` for unknown), keeps the `Ledger`, registers handlers |
-| `Source/Protocol/Relay.ts`                       | `CreateRelay` loopback gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` (auth token, explicit error mapping) |
+| `Source/Protocol/Relay.ts`                       | `CreateRelay` route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` (policy from `LandRoute*`/`LandTransport`, auth token, TLS/CA on Remote, explicit error mapping) |
+| `Source/Variants.ts`                             | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + retained mappings) and selection |
+| `Source/Bridge/MainContext.ts`                   | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to Mountain |
+| `Source/Bootstrap/Implementation/Cocoon/Child.ts`| `RunChild`/`ChildEnvironment` - extension-host child variant |
+| `Source/Hooks/`                                  | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` |
 | `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                                                                |
 | `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                                                                    |
 | `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - extension-host IPC listener lifecycle                                                                                |
