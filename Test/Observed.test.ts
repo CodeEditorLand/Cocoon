@@ -28,21 +28,17 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { Classify, SurfaceOf } from "../Source/Protocol/MainContext.js";
-
 import { ObservedCalls } from "./Support/Observed.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 function WaterTarget(): string {
-
 	const Candidates = [
 		process.env["WATER_TARGET"],
 
@@ -131,7 +127,6 @@ describe("Observed MainThread gate", () => {
 					Row.Reason.length > 0
 				) {
 					if (Row.Kind === "Relay") Relay += 1;
-
 					else Upstream += 1;
 				} else {
 					Unclassified.push(`${Shape}/${Method}`);

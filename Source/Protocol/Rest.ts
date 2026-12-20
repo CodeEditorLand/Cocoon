@@ -21,11 +21,8 @@
  */
 
 import fs from "node:fs";
-
 import { createRequire } from "node:module";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +32,6 @@ export const Entry = "vs/workbench/api/node/extensionHostProcess.js";
 
 /** Returns the first candidate containing `Entry`, or throws. */
 export function ResolveOut(): string {
-
 	const Candidates: string[] = [];
 
 	if (process.env["LAND_VSCODE_OUT"]) {

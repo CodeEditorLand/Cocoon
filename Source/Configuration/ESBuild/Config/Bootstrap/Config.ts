@@ -26,7 +26,6 @@
  */
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
-
 import type { BuildOptions } from "esbuild";
 
 import {
@@ -36,7 +35,6 @@ import {
 	HostingFor,
 	TransportFor,
 } from "../../../Variants.js";
-
 import * as Environment from "../../Constant/Environment/Constant.js";
 
 /** Selected content-variant entry and output paths for this build. */
@@ -44,7 +42,6 @@ const Variant = BundleTarget(process.env);
 
 /** `BuildOptions` for the self-contained Bootstrap bundle. */
 const BootstrapConfig: BuildOptions = {
-
 	// CJS packages bundled into ESM use esbuild's __require2 shim which throws
 	// "Dynamic require of X is not supported" unless a real `require` is in
 	// scope. Banner injects createRequire so all CJS require() calls resolve.

@@ -32,25 +32,19 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
-
 import { BuildInitData } from "../Source/Protocol/InitData.js";
-
 import {
 	Classify,
 	NativeHandlers,
 	ReasonRules,
 } from "../Source/Protocol/MainContext.js";
-
 import {
 	CocoonTiles,
 	Evidence_Errors,
@@ -64,7 +58,6 @@ import {
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 function WaterTarget(): string {
-
 	const Candidates = [
 		process.env["WATER_TARGET"],
 
@@ -234,7 +227,6 @@ describe("Cocoon tile rows", () => {
 			if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 			if (Value === undefined) delete process.env[Key];
-
 			else process.env[Key] = Value;
 		};
 
@@ -280,7 +272,6 @@ describe("Cocoon tile rows", () => {
 		} finally {
 			for (const [Key, Value] of Saved) {
 				if (Value === undefined) delete process.env[Key];
-
 				else process.env[Key] = Value;
 			}
 		}

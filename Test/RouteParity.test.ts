@@ -33,9 +33,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -55,18 +53,15 @@ const MountainRoute = path.resolve(
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -75,7 +70,6 @@ afterEach(() => {
 
 /** Extracts one Rust `pub const NAME ... = &[ ... ];` block body. */
 function Block(Source: string, Name: string): string {
-
 	const Start = Source.indexOf(`pub const ${Name}`);
 
 	if (Start < 0) throw new Error(`missing block: ${Name}`);
@@ -89,7 +83,6 @@ function Block(Source: string, Name: string): string {
 
 /** Parses `("name", Policy)` rows. */
 function Pairs(Text: string): Array<[string, string]> {
-
 	const Rows: Array<[string, string]> = [];
 
 	for (const Match of Text.matchAll(

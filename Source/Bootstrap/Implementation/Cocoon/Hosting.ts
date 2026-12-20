@@ -32,7 +32,6 @@
  */
 
 import { RouteFromEnv } from "../../../Configuration/Route.js";
-
 import {
 	HostingFor,
 	HostingVariants,
@@ -44,7 +43,6 @@ export type HostingMode =
 
 /** Resolved hosting plan for one run. */
 export interface HostingSelection {
-
 	readonly Name: string;
 
 	readonly Mode: HostingMode;
@@ -60,7 +58,6 @@ export function HostingPlan(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): HostingSelection {
-
 	const Resolved = Name ?? HostingFor(RouteFromEnv(), Env).Name;
 
 	const Row = HostingVariants[Resolved];

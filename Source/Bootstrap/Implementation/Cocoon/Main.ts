@@ -51,45 +51,32 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
 
 import { RegisterBridge } from "../../../Bridge/MainContext.js";
-
 import {
 	Register as RegisterDebug,
 	Start as StartDebug,
 } from "../../../Hooks/Debug.js";
-
 import { LogEvent as TelemetryLogEvent } from "../../../Hooks/Telemetry.js";
-
 import { Drive } from "../../../Protocol/Drive.js";
-
 import { CreateHandshake } from "../../../Protocol/Handshake.js";
-
 import { BuildInitData, VerifyCommit } from "../../../Protocol/InitData.js";
-
 import {
 	NewLedger,
 	Snapshot,
 	type Ledger,
 } from "../../../Protocol/MainContext.js";
-
 import { ResolveOut } from "../../../Protocol/Rest.js";
-
 import {
 	Inherited,
 	Listen,
 	SocketSource,
 	TransportPlan,
 } from "../../../Protocol/Socket.js";
-
 import { RunChild } from "./Child.js";
-
 import { HostingPlan } from "./Hosting.js";
-
 import { RunStdio } from "./Stdio.js";
-
 import { RunWorker } from "./Worker.js";
 
 function RegisterMainHandlers(
@@ -99,7 +86,6 @@ function RegisterMainHandlers(
 
 	Ledger: Ledger,
 ): void {
-
 	RegisterBridge(
 		RPC,
 
@@ -114,12 +100,10 @@ function RegisterMainHandlers(
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
-
 	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
 
 async function RunParent(): Promise<void> {
-
 	const Out = ResolveOut();
 
 	const Hosting = HostingPlan();

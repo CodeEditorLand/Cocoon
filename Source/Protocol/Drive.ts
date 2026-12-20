@@ -55,7 +55,6 @@ import { readFileSync } from "node:fs";
 
 /** Declared `ExtHost*Shape` methods Cocoon drives. */
 export const DriveCalls: ReadonlyArray<{
-
 	readonly Shape: string;
 
 	readonly Method: string;
@@ -65,7 +64,6 @@ export const DriveCalls: ReadonlyArray<{
 	{ Method: "$initializeConfiguration", Shape: "ExtHostConfigurationShape" },
 
 	{
-
 		Method: "$acceptConfigurationChanged",
 
 		Shape: "ExtHostConfigurationShape",
@@ -78,7 +76,6 @@ export const DriveCalls: ReadonlyArray<{
 
 /** Declared snapshot-delta call used by `ApplyExtensionDelta`. */
 export const DeltaCalls: ReadonlyArray<{
-
 	readonly Shape: string;
 
 	readonly Method: string;
@@ -86,7 +83,6 @@ export const DeltaCalls: ReadonlyArray<{
 
 /** Vanilla configuration data shape sent to the extension host. */
 export function ConfigurationData(): Record<string, unknown> {
-
 	const Empty = { contents: {}, keys: [], overrides: [] };
 
 	return {
@@ -114,7 +110,6 @@ export function ConfigurationInspect(
 
 	Data: Record<string, any> = ConfigurationData(),
 ): {
-
 	value: unknown;
 
 	defaultValue: unknown;
@@ -127,7 +122,6 @@ export function ConfigurationInspect(
 
 	memoryValue: unknown;
 } {
-
 	const Read = (Section: string): unknown => Data?.[Section]?.contents?.[Key];
 
 	const defaultValue = Read("defaults");
@@ -167,7 +161,6 @@ export const EmptyConfigurationChange = { keys: [], overrides: [] };
 
 /** Key used to compare extension descriptions across snapshots. */
 function ExtensionKey(Extension: any): string {
-
 	return String(
 		Extension?.identifier?.id ??
 			Extension?.id ??
@@ -183,7 +176,6 @@ export function ExtensionDelta(
 
 	Next: any,
 ): {
-
 	addActivationEvents: Record<string, string[]>;
 
 	myToAdd: any[];
@@ -196,7 +188,6 @@ export function ExtensionDelta(
 
 	versionId: number;
 } {
-
 	const PreviousAll: any[] = Previous?.allExtensions ?? [];
 
 	const NextAll: any[] = Next?.allExtensions ?? [];
@@ -244,7 +235,6 @@ export async function ApplyConfigurationChange(
 
 	Change: any = EmptyConfigurationChange,
 ): Promise<void> {
-
 	const Configuration = RPC.getProxy(ExtHostContext.ExtHostConfiguration);
 
 	await Configuration.$acceptConfigurationChanged(Data, Change);
@@ -259,7 +249,6 @@ export async function ApplyExtensionDelta(
 
 	Next: any,
 ): Promise<void> {
-
 	const ExtensionService = RPC.getProxy(
 		ExtHostContext.ExtHostExtensionService,
 	);
@@ -277,7 +266,6 @@ export async function Drive(
 
 	Delay: number = Number(process.env["LAND_DRIVE_DELAY_MS"] ?? 300),
 ): Promise<void> {
-
 	await new Promise((Resolve) => setTimeout(Resolve, Delay));
 
 	const Workspace = RPC.getProxy(ExtHostContext.ExtHostWorkspace);

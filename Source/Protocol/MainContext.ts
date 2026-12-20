@@ -58,13 +58,11 @@ export type Kind = "Native" | "Relay" | "Discard" | "Upstream";
 
 /** Exact Water surface ID for one `MainContext` identifier. */
 export function SurfaceOf(Name: string): string {
-
 	return `ExtHostRPC/${Name}`;
 }
 
 /** Classification of one `MainContext` method. */
 export interface Classification {
-
 	readonly Surface: string;
 
 	readonly Method: string;
@@ -99,7 +97,6 @@ export type TelemetryHook = (
 
 /** Reason prefixes for non-native classifications. */
 export const ReasonRules = {
-
 	Discard: "Cocoon:MainContext:Discard:",
 
 	Relay: "Cocoon:MainContext:Relay:",
@@ -113,7 +110,6 @@ export const ReasonRules = {
 
 /** Summary of the Water Emit generated `MainContext.ts` table. */
 export const Generated = {
-
 	Digest: DIGEST,
 
 	Methods: METHOD_COUNT,
@@ -133,7 +129,6 @@ export const Generated = {
  * other method.
  */
 export const NativeHandlers: Readonly<Record<string, Handler>> = {
-
 	"ExtHostRPC/MainThreadCommandsShape/$getCommands": () =>
 		Promise.resolve([]),
 
@@ -168,7 +163,6 @@ export const NativeHandlers: Readonly<Record<string, Handler>> = {
 
 /** Classifies one `MainContext` method from the generated table. */
 export function Classify(Name: string, Method: string): Classification {
-
 	const Surface = SurfaceOf(Name);
 
 	const Key = `${Surface}/${Method}`;
@@ -220,7 +214,6 @@ export function Classify(Name: string, Method: string): Classification {
 
 /** In-memory call ledger for the MainContext boundary. */
 export interface Ledger {
-
 	Native: number;
 
 	Relay: number;
@@ -231,9 +224,7 @@ export interface Ledger {
 
 	Surfaces: Record<
 		string,
-
 		{ Native: number; Relay: number; Upstream: number; Discard: number }
-
 	>;
 
 	Reasons: Record<string, string>;
@@ -241,7 +232,6 @@ export interface Ledger {
 
 /** Creates an empty ledger. */
 export function NewLedger(): Ledger {
-
 	return {
 		Discard: 0,
 
@@ -259,7 +249,6 @@ export function NewLedger(): Ledger {
 
 /** Plain JSON view of a ledger for the debug server and gates. */
 export function Snapshot(Ledger: Ledger): Record<string, unknown> {
-
 	return {
 		Discard: Ledger.Discard,
 
@@ -294,7 +283,6 @@ export function RegisterMainContext(
 
 	Telemetry?: TelemetryHook,
 ): Ledger {
-
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		const Handler = new Proxy(
 			{},

@@ -59,11 +59,8 @@
  */
 
 import crypto from "node:crypto";
-
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -79,9 +76,7 @@ import {
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
 } from "../Configuration/Generated/MainContext.js";
-
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
-
 import {
 	Classify,
 	Generated,
@@ -96,7 +91,6 @@ import {
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 function WaterTarget(): string {
-
 	const Candidates = [
 		process.env["WATER_TARGET"],
 
@@ -139,7 +133,6 @@ const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
 const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 
 function Methods(Shape: string): string[] {
-
 	return (Protocol.shapeMethods[Shape] ?? []) as string[];
 }
 
@@ -170,7 +163,6 @@ describe("MainContext boundary", () => {
 		const MethodCounts: Record<
 			string,
 			{ Relay: number; Upstream: number }
-
 		> = {};
 
 		const Keys = new Set<string>();

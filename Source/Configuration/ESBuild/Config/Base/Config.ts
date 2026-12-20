@@ -22,7 +22,6 @@ import * as Environment from "../../Constant/Environment/Constant.js";
 
 /** Base `BuildOptions` for the Cocoon Configuration build. */
 export default {
-
 	assetNames: "Asset/[name]-[hash]",
 
 	bundle: Environment.Bundle,
@@ -73,7 +72,6 @@ export default {
 										).rm(outdir, {
 											recursive: true,
 										})
-
 									: {};
 							} catch (_Error) {
 								console.log(_Error);

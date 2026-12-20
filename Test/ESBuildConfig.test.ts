@@ -44,18 +44,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const SavedEnv = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!SavedEnv.has(Key)) SavedEnv.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of SavedEnv) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -69,7 +66,6 @@ async function ImportConfig(
 
 	Env: Record<string, string | undefined>,
 ): Promise<any> {
-
 	for (const Key of [
 		"NODE_ENV",
 

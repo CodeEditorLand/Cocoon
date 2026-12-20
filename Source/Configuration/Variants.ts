@@ -58,7 +58,6 @@ export type VariantName = ContentVariantName | BuildModeName;
 
 /** One Cocoon build configuration row. */
 export interface VariantRow {
-
 	readonly Name: VariantName;
 
 	readonly Kind: "Content" | "Build";
@@ -74,7 +73,6 @@ export interface VariantRow {
 
 /** Every Cocoon build configuration, preserved as a mapping. */
 export const Variants: Readonly<Record<VariantName, VariantRow>> = {
-
 	Bridge: {
 		Config: "Configuration/ESBuild/Bootstrap.js",
 
@@ -162,7 +160,6 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 
 /** One extension-host hosting variant row. */
 export interface HostingRow {
-
 	readonly Name: string;
 
 	readonly ExtensionHost: readonly string[];
@@ -174,7 +171,6 @@ export interface HostingRow {
 
 /** Every extension-host hosting variant, preserved as a mapping. */
 export const HostingVariants: Readonly<Record<string, HostingRow>> = {
-
 	CocoonChild: {
 		ExtensionHost: ["CocoonNode"],
 
@@ -238,7 +234,6 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 /** One extension-host transport variant row. */
 export interface TransportRow {
-
 	readonly Name: string;
 
 	readonly Supported: boolean;
@@ -248,7 +243,6 @@ export interface TransportRow {
 
 /** Every extension-host transport variant, preserved as a mapping. */
 export const TransportVariants: Readonly<Record<string, TransportRow>> = {
-
 	Bridge: {
 		Name: "Bridge",
 
@@ -298,7 +292,6 @@ function EnvValue(
 
 	Fallback: string,
 ): string {
-
 	const Value = Env[Name]?.trim();
 
 	return Value && Value.length > 0 ? Value : Fallback;
@@ -308,7 +301,6 @@ function EnvValue(
 export function ContentVariant(
 	Env: NodeJS.ProcessEnv = process.env,
 ): ContentVariantName {
-
 	const Explicit = Env["LAND_COCOON_VARIANT"]?.trim();
 
 	if (
@@ -329,7 +321,6 @@ export function ContentVariant(
 
 /** Resolved build mode for the build environment. */
 export function BuildMode(Env: NodeJS.ProcessEnv = process.env): BuildModeName {
-
 	const Explicit = Env["LAND_COCOON_BUILD"]?.trim();
 
 	if (Explicit === "Bundle" || Explicit === "Source") return Explicit;
@@ -343,12 +334,10 @@ export function BuildMode(Env: NodeJS.ProcessEnv = process.env): BuildModeName {
 
 /** Resolved content and build rows for the environment. */
 export function SelectVariant(Env: NodeJS.ProcessEnv = process.env): {
-
 	readonly Content: VariantRow;
 
 	readonly Build: VariantRow;
 } {
-
 	return {
 		Build: Variants[BuildMode(Env)],
 
@@ -358,14 +347,12 @@ export function SelectVariant(Env: NodeJS.ProcessEnv = process.env): {
 
 /** Bootstrap entry and output paths for the selected content variant. */
 export function BundleTarget(Env: NodeJS.ProcessEnv = process.env): {
-
 	readonly Entry: string;
 
 	readonly Outbase: string;
 
 	readonly Outdir: string;
 } {
-
 	const Content = ContentVariant(Env);
 
 	if (Content === "Bridge") {
@@ -413,9 +400,7 @@ export function HostingFor(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): HostingRow {
-
 	if (Env["LAND_EXTHOST_CHILD"] === "1")
-
 		return HostingVariants["CocoonChild"]!;
 
 	if (
@@ -451,7 +436,6 @@ export function TransportFor(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): TransportRow {
-
 	const Explicit = Env["LAND_EXTHOST_TRANSPORT"]?.trim();
 
 	if (Explicit && HostingOrTransport(Explicit)) {
@@ -485,7 +469,6 @@ export function TransportFor(
 
 /** Whether `Name` is a declared transport variant. */
 function HostingOrTransport(Name: string): boolean {
-
 	return Object.hasOwn(TransportVariants, Name);
 }
 
@@ -497,6 +480,5 @@ export function VariantEnvironment(
 
 	Fallback: string,
 ): string {
-
 	return EnvValue(Env, Name, Fallback);
 }

@@ -28,7 +28,6 @@
  */
 
 export interface ObservedResult {
-
 	Pairs: Array<[string, string]>;
 
 	ShapeEvents: number;
@@ -44,7 +43,6 @@ export interface ObservedResult {
  * createProxyIdentifier("MainThreadChatSkills")`).
  */
 const Aliases: Readonly<Record<string, string>> = {
-
 	MainThreadChatSkills: "MainThreadLanguageModelToolsShape",
 };
 
@@ -53,7 +51,6 @@ function ShapeOf(
 
 	Known: Set<string>,
 ): string | null {
-
 	const Alias = Aliases[Name];
 
 	if (Alias !== undefined && Known.has(Alias)) return Alias;
@@ -73,7 +70,6 @@ function ShapeOf(
 
 /** Extracts observed MainThread shapes and method pairs from Water events. */
 export function ObservedCalls(Events: any, Protocol: any): ObservedResult {
-
 	const Known = new Set<string>([
 		...(Protocol.proxyOrder as string[]),
 

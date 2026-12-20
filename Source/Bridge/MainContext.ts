@@ -26,7 +26,6 @@ import {
 	type RelayHook,
 	type TelemetryHook,
 } from "../Protocol/MainContext.js";
-
 import { CreateRelay } from "../Protocol/Relay.js";
 
 /** Registers `MainContext` handlers forwarding `Relay` calls to Mountain. */
@@ -41,6 +40,5 @@ export function RegisterBridge(
 
 	Telemetry?: TelemetryHook,
 ): Ledger {
-
 	return RegisterMainContext(RPC, MainContext, Ledger, Relay, Telemetry);
 }

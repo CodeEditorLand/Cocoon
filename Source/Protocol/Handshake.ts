@@ -30,7 +30,6 @@ export type Phase = "wait-ready" | "wait-initialized" | "rpc";
 
 /** Callbacks the composition root supplies to the handshake. */
 export interface HandshakeHooks {
-
 	/** Whether the message is the extension host `Ready` signal. */
 	IsReady(Message: unknown): boolean;
 
@@ -46,7 +45,6 @@ export interface HandshakeHooks {
 
 /** Handshake state machine. */
 export interface Handshake {
-
 	/** Current phase. */
 	Phase(): Phase;
 
@@ -56,7 +54,6 @@ export interface Handshake {
 
 /** Creates a handshake state machine over the supplied hooks. */
 export function CreateHandshake(Hooks: HandshakeHooks): Handshake {
-
 	let Phase: Phase = "wait-ready";
 
 	return {

@@ -23,12 +23,10 @@ import {
 	Stop as StopDebug,
 	type CommandHooks,
 } from "../Debug/Server.js";
-
 import { HooksEnabled } from "./Enabled.js";
 
 /** Registers debug hooks when the optional Debug hook is enabled. */
 export function Register(Hooks: CommandHooks): void {
-
 	if (!HooksEnabled("Debug")) return;
 
 	RegisterHooks(Hooks);
@@ -36,7 +34,6 @@ export function Register(Hooks: CommandHooks): void {
 
 /** Starts the debug server when the optional Debug hook is enabled. */
 export function Start(): number | null {
-
 	if (!HooksEnabled("Debug")) return null;
 
 	return StartDebug();
@@ -44,7 +41,6 @@ export function Start(): number | null {
 
 /** Stops the debug server when the optional Debug hook is enabled. */
 export function Stop(): Promise<void> {
-
 	if (!HooksEnabled("Debug")) return Promise.resolve();
 
 	return StopDebug();
