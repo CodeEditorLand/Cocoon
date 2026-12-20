@@ -160,8 +160,10 @@ describe("MainContext boundary", () => {
 
 		expect(Shapes).toEqual([...Identifiers].sort());
 
-		const MethodCounts: Record<string, { Relay: number; Upstream: number }> =
-			{};
+		const MethodCounts: Record<
+			string,
+			{ Relay: number; Upstream: number }
+		> = {};
 
 		const Keys = new Set<string>();
 
@@ -197,7 +199,9 @@ describe("MainContext boundary", () => {
 			Count[Row.Kind as "Relay" | "Upstream"] += 1;
 
 			if (Row.Kind === "Relay") {
-				expect(Row.Evidence).toBe(`observed:Harness/Events.json:${Key}`);
+				expect(Row.Evidence).toBe(
+					`observed:Harness/Events.json:${Key}`,
+				);
 			} else {
 				expect(Row.Evidence).toBe(`Rest:extHost.protocol:${Key}`);
 			}
@@ -214,7 +218,10 @@ describe("MainContext boundary", () => {
 
 			expect(Row.Product).toBe(true);
 
-			const Count = MethodCounts[Row.Surface] ?? { Relay: 0, Upstream: 0 };
+			const Count = MethodCounts[Row.Surface] ?? {
+				Relay: 0,
+				Upstream: 0,
+			};
 
 			expect(Row.Relay).toBe(Count.Relay);
 
@@ -292,8 +299,9 @@ describe("MainContext boundary", () => {
 
 				Total += 1;
 
-				Kinds[Row.Kind as "Discard" | "Native" | "Relay" | "Upstream"] +=
-					1;
+				Kinds[
+					Row.Kind as "Discard" | "Native" | "Relay" | "Upstream"
+				] += 1;
 
 				const Key = `${Row.Surface}/${Method}`;
 
@@ -371,7 +379,10 @@ describe("MainContext boundary", () => {
 
 			expect(Methods(Shape)).toContain(Method);
 
-			expect(Find_Method(`ExtHostRPC/${Shape}`, Method), Key).toBeDefined();
+			expect(
+				Find_Method(`ExtHostRPC/${Shape}`, Method),
+				Key,
+			).toBeDefined();
 
 			expect(Classify(Shape, Method).Kind).toBe("Native");
 		}
@@ -626,9 +637,7 @@ describe("MainContext boundary", () => {
 
 		expect(Ledger.Relay).toBe(1);
 
-		expect(
-			Ledger.Reasons[`${RelayRow.Surface}/${RelayRow.Method}`],
-		).toBe(
+		expect(Ledger.Reasons[`${RelayRow.Surface}/${RelayRow.Method}`]).toBe(
 			`${ReasonRules.RelayFailed}${RelayRow.Surface}/${RelayRow.Method}:Relay:Status:14:unavailable`,
 		);
 	});

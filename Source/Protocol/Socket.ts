@@ -46,22 +46,18 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 
-import {
-	TransportFor,
-	TransportVariants,
-} from "../Configuration/Variants.js";
 import { RouteFromEnv } from "../Configuration/Route.js";
+import { TransportFor, TransportVariants } from "../Configuration/Variants.js";
 
 /** Runtime transport selection for the extension-host connection. */
 export interface TransportSelection {
 	readonly Name: string;
+
 	readonly Mode:
-		| "Listen"
-		| "InheritedFd"
-		| "MessagePort"
-		| "Stdio"
-		| "Unsupported";
+		"Listen" | "InheritedFd" | "MessagePort" | "Stdio" | "Unsupported";
+
 	readonly Supported: boolean;
+
 	readonly Reason: string;
 }
 
@@ -84,8 +80,11 @@ export function TransportPlan(
 	if (Resolved === "InheritedSocket") {
 		return {
 			Mode: "InheritedFd",
+
 			Name: Resolved,
+
 			Reason,
+
 			Supported: true,
 		};
 	}
@@ -93,8 +92,11 @@ export function TransportPlan(
 	if (Resolved === "MessagePort") {
 		return {
 			Mode: "MessagePort",
+
 			Name: Resolved,
+
 			Reason,
+
 			Supported: true,
 		};
 	}
@@ -102,16 +104,22 @@ export function TransportPlan(
 	if (Resolved === "Stdio") {
 		return {
 			Mode: "Stdio",
+
 			Name: Resolved,
+
 			Reason,
+
 			Supported: true,
 		};
 	}
 
 	return {
 		Mode: "Unsupported",
+
 		Name: Resolved,
+
 		Reason,
+
 		Supported: false,
 	};
 }
@@ -127,7 +135,11 @@ export function SocketSource(
 ): SocketSelection {
 	const Plan = TransportPlan(undefined, Env);
 
-	if (Plan.Mode === "Unsupported" || Plan.Mode === "MessagePort" || Plan.Mode === "Stdio") {
+	if (
+		Plan.Mode === "Unsupported" ||
+		Plan.Mode === "MessagePort" ||
+		Plan.Mode === "Stdio"
+	) {
 		throw new Error(`Cocoon:Transport:${Plan.Name}:NotSocket`);
 	}
 
@@ -145,7 +157,9 @@ export function SocketSource(
 		const Fd = Number(Raw);
 
 		if (!Number.isInteger(Fd) || Fd < 0) {
-			throw new Error(`Cocoon:Transport:InheritedSocket:InvalidFd:${Raw}`);
+			throw new Error(
+				`Cocoon:Transport:InheritedSocket:InvalidFd:${Raw}`,
+			);
 		}
 
 		return { Fd, Mode: "InheritedFd" };

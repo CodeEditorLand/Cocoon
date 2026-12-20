@@ -75,7 +75,9 @@ import {
 /** Hook signature consumed by `RegisterMainContext`. */
 export type RelayHook = (
 	Surface: string,
+
 	Method: string,
+
 	Arguments: any[],
 ) => any;
 
@@ -93,9 +95,7 @@ function RequireTls(Policy: RelayPolicy, Route: string): void {
 		const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
 
 		if (!CaPath) {
-			throw new Error(
-				`Relay:Policy:CaMissing:${Route}:MOUNTAIN_TLS_CA`,
-			);
+			throw new Error(`Relay:Policy:CaMissing:${Route}:MOUNTAIN_TLS_CA`);
 		}
 
 		try {
@@ -109,7 +109,9 @@ function RequireTls(Policy: RelayPolicy, Route: string): void {
 /** Transport options for `CreateRelay` (defaults read from the environment). */
 export interface RelayOptions {
 	readonly Address?: string;
+
 	readonly Token?: string;
+
 	readonly Timeout?: number;
 }
 
@@ -204,6 +206,7 @@ function Varint(Value: number): Buffer {
 /** Decodes one proto3 varint at `Offset`; returns `[value, nextOffset]`. */
 function ReadVarint(
 	Bytes: Buffer,
+
 	Offset: number,
 ): [bigint, number] {
 	let Result = 0n;
@@ -239,7 +242,9 @@ function ReadVarint(
 function LengthField(Field: number, Value: Buffer): Buffer {
 	return Buffer.concat([
 		Varint((Field << 3) | 2),
+
 		Varint(Value.length),
+
 		Value,
 	]);
 }
@@ -252,12 +257,16 @@ function VarintField(Field: number, Value: number): Buffer {
 /** Encodes `Vine.GenericRequest`. */
 export function EncodeRequest(
 	RequestIdentifier: number,
+
 	Method: string,
+
 	Parameter: Buffer,
 ): Buffer {
 	return Buffer.concat([
 		VarintField(1, RequestIdentifier),
+
 		LengthField(2, Buffer.from(Method, "utf8")),
+
 		LengthField(3, Parameter),
 	]);
 }
@@ -331,7 +340,9 @@ export function DecodeRequest(Bytes: Buffer): DecodedRequest {
 /** Encodes `Vine.GenericResponse` (used by tests and the wire contract). */
 export function EncodeResponse(
 	RequestIdentifier: number,
+
 	Result: Buffer,
+
 	Error?: { Code: number; Message: string; Data?: Buffer },
 ): Buffer {
 	const Parts: Buffer[] = [
@@ -441,6 +452,7 @@ export function DecodeResponse(Bytes: Buffer): DecodedResponse {
 				if (InnerWire === 0) {
 					const [InnerValue, InnerAfter] = ReadVarint(
 						Value,
+
 						Inner,
 					);
 
@@ -454,13 +466,12 @@ export function DecodeResponse(Bytes: Buffer): DecodedResponse {
 				}
 
 				if (InnerWire !== 2) {
-					throw new Error(
-						`Relay:Decode:error_wire:${InnerWire}`,
-					);
+					throw new Error(`Relay:Decode:error_wire:${InnerWire}`);
 				}
 
 				const [InnerLength, InnerAfter] = ReadVarint(
 					Value,
+
 					Inner,
 				);
 
@@ -525,6 +536,7 @@ export function Unframe(Bytes: Buffer): Buffer | undefined {
 /** Builds the HTTP/2 session URL and TLS options for the route policy. */
 function Connection(
 	Address: string,
+
 	Policy: RelayPolicy,
 ): {
 	Url: string;
@@ -557,7 +569,9 @@ function Connection(
 	}
 
 	if (Policy.Tls === "Required" && !Ca) {
-		throw new Error(`Relay:Policy:CaMissing:${Policy.Transport}:MOUNTAIN_TLS_CA`);
+		throw new Error(
+			`Relay:Policy:CaMissing:${Policy.Transport}:MOUNTAIN_TLS_CA`,
+		);
 	}
 
 	return {
@@ -639,6 +653,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 
 			const Client = http2.connect(
 				ConnectionInfo.Url,
+
 				ConnectionInfo.Options,
 			);
 

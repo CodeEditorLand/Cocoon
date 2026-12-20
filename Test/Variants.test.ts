@@ -100,25 +100,45 @@ afterEach(() => {
 
 const KeysToClear = [
 	"LAND_COCOON_VARIANT",
+
 	"LAND_COCOON_BUILD",
+
 	"LAND_COCOON_HOOKS",
+
 	"LAND_EXTHOST_CHILD",
+
 	"LAND_EXTHOST_TRANSPORT",
+
 	"LandRoute",
+
 	"LandShell",
+
 	"LandWorkbench",
+
 	"LandExtensionHost",
+
 	"LandTransport",
+
 	"LandCompile",
+
 	"NODE_ENV",
+
 	"Bundle",
+
 	"Emit",
+
 	"Capture",
+
 	"Pipe",
+
 	"Trace",
+
 	"LAND_EXTHOST_SOCKET",
+
 	"LAND_EXTHOST_FD",
+
 	"VSCODE_EXTHOST_FD",
+
 	"VSCODE_EXTHOST_IPC_HOOK",
 ];
 
@@ -134,19 +154,29 @@ describe("Cocoon build variants", () => {
 
 		expect(Object.keys(Variants.Variants).sort()).toEqual([
 			"Bridge",
+
 			"Bundle",
+
 			"Child",
+
 			"Hooks",
+
 			"Main",
+
 			"Source",
 		]);
 
 		for (const Name of [
 			"Main",
+
 			"Child",
+
 			"Bridge",
+
 			"Hooks",
+
 			"Bundle",
+
 			"Source",
 		] as const) {
 			const Row = Variants.Variants[Name];
@@ -163,28 +193,34 @@ describe("Cocoon build variants", () => {
 
 			expect(
 				fs.existsSync(path.join(Root, Row.Entry)),
+
 				Row.Entry,
 			).toBe(true);
 		}
 
-		expect(
-			Object.keys(Variants.HostingVariants).sort(),
-		).toEqual([
+		expect(Object.keys(Variants.HostingVariants).sort()).toEqual([
 			"CocoonChild",
+
 			"CocoonInProcess",
+
 			"None",
+
 			"ServerChild",
+
 			"Wasm",
+
 			"WebWorker",
 		]);
 
-		expect(
-			Object.keys(Variants.TransportVariants).sort(),
-		).toEqual([
+		expect(Object.keys(Variants.TransportVariants).sort()).toEqual([
 			"Bridge",
+
 			"InheritedSocket",
+
 			"MessagePort",
+
 			"Pipe",
+
 			"Stdio",
 		]);
 
@@ -216,9 +252,7 @@ describe("Cocoon build variants", () => {
 			true,
 		);
 
-		expect(Variants.TransportVariants["MessagePort"]!.Supported).toBe(
-			true,
-		);
+		expect(Variants.TransportVariants["MessagePort"]!.Supported).toBe(true);
 
 		expect(Variants.TransportVariants["Stdio"]!.Supported).toBe(true);
 	});
@@ -331,9 +365,7 @@ describe("Cocoon build variants", () => {
 		vi.resetModules();
 
 		const ChildConfig = (
-			await import(
-				"../Source/Configuration/ESBuild/Config/Bootstrap/Config.js"
-			)
+			await import("../Source/Configuration/ESBuild/Config/Bootstrap/Config.js")
 		).default;
 
 		expect(ChildConfig.entryPoints).toEqual([
@@ -349,9 +381,7 @@ describe("Cocoon build variants", () => {
 		vi.resetModules();
 
 		const BridgeConfig = (
-			await import(
-				"../Source/Configuration/ESBuild/Config/Bootstrap/Config.js"
-			)
+			await import("../Source/Configuration/ESBuild/Config/Bootstrap/Config.js")
 		).default;
 
 		expect(BridgeConfig.entryPoints).toEqual([
@@ -383,9 +413,7 @@ describe("Cocoon build variants", () => {
 		vi.resetModules();
 
 		const Target = (
-			await import(
-				"../Source/Configuration/ESBuild/Config/Target/Config.js"
-			)
+			await import("../Source/Configuration/ESBuild/Config/Target/Config.js")
 		).default;
 
 		const Merged = await Target({ plugins: [] });
@@ -406,18 +434,27 @@ describe("Cocoon build variants", () => {
 
 		const Script = fs.readFileSync(
 			path.join(Root, "Source", "prepublishOnly.sh"),
+
 			"utf8",
 		);
 
 		for (const Marker of [
 			"LAND_COCOON_VARIANT",
+
 			"LAND_COCOON_BUILD",
+
 			"Configuration/ESBuild/Bootstrap.js",
+
 			"Configuration/ESBuild/Target.js",
+
 			"unsupported variant:",
+
 			"Source/Bootstrap/Implementation/Cocoon/Main.ts",
+
 			"Source/Bootstrap/Implementation/Cocoon/Child.ts",
+
 			"Source/Bridge/MainContext.ts",
+
 			"Source/Hooks/Telemetry.ts",
 		]) {
 			expect(Script, Marker).toContain(Marker);
@@ -425,9 +462,13 @@ describe("Cocoon build variants", () => {
 
 		for (const Unsupported of [
 			"WebWorker",
+
 			"Wasm",
+
 			"InheritedSocket",
+
 			"MessagePort",
+
 			"Stdio",
 		]) {
 			expect(Script, Unsupported).toContain(Unsupported);
@@ -605,9 +646,7 @@ describe("Cocoon build variants", () => {
 
 		SetEnv("LAND_EXTHOST_TRANSPORT", "Bridge");
 
-		expect(Variants.TransportFor(Relay.RouteFromEnv()).Name).toBe(
-			"Bridge",
-		);
+		expect(Variants.TransportFor(Relay.RouteFromEnv()).Name).toBe("Bridge");
 	});
 
 	it("Hooks gate optional Telemetry, Debug and DevLog", async () => {
@@ -663,9 +702,7 @@ describe("Cocoon build variants", () => {
 
 		vi.resetModules();
 
-		const DisabledTelemetry = await import(
-			"../Source/Hooks/Telemetry.js"
-		);
+		const DisabledTelemetry = await import("../Source/Hooks/Telemetry.js");
 
 		expect(DisabledTelemetry.Active()).toBe(false);
 	});
@@ -673,9 +710,8 @@ describe("Cocoon build variants", () => {
 	it("HostingPlan maps implemented and retained hosting variants", async () => {
 		ClearEnv();
 
-		const Hosting = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Hosting.js"
-		);
+		const Hosting =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Hosting.js");
 
 		expect(Hosting.HostingPlan("CocoonInProcess")).toMatchObject({
 			Mode: "InProcess",
@@ -697,9 +733,9 @@ describe("Cocoon build variants", () => {
 			Supported: true,
 		});
 
-		expect(Hosting.HostingPlan("ServerChild").Reason.length).toBeGreaterThan(
-			0,
-		);
+		expect(
+			Hosting.HostingPlan("ServerChild").Reason.length,
+		).toBeGreaterThan(0);
 
 		expect(Hosting.HostingPlan("None")).toMatchObject({
 			Mode: "None",
@@ -851,9 +887,7 @@ describe("Cocoon build variants", () => {
 
 		const Bridge = await import("../Source/Bridge/MainContext.js");
 
-		const { NewLedger } = await import(
-			"../Source/Protocol/MainContext.js"
-		);
+		const { NewLedger } = await import("../Source/Protocol/MainContext.js");
 
 		const Registered = new Map<string, any>();
 
@@ -883,25 +917,21 @@ describe("Cocoon build variants", () => {
 		).resolves.toBe("bridged");
 
 		expect(Calls).toEqual([
-			[
-				"ExtHostRPC/MainThreadCommandsShape",
-				"$executeCommand",
-				["cmd"],
-			],
+			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
 		]);
 
 		expect(Ledger.Relay).toBe(1);
 
-		const Child = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Child.js"
-		);
+		const Child =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Child.js");
 
 		expect(typeof Child.RunChild).toBe("function");
 
 		expect(Child.ChildEnvironment("/tmp/out", 4242)).toEqual({
 			LAND_VSCODE_OUT: "/tmp/out",
 
-			VSCODE_EXTHOST_IPC_HOOK: process.env["VSCODE_EXTHOST_IPC_HOOK"] ?? "",
+			VSCODE_EXTHOST_IPC_HOOK:
+				process.env["VSCODE_EXTHOST_IPC_HOOK"] ?? "",
 
 			VSCODE_PARENT_PID: "4242",
 
@@ -910,21 +940,23 @@ describe("Cocoon build variants", () => {
 	});
 
 	it("WorkerSource and StdioChildSource carry MessagePort shims", async () => {
-		const Worker = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Worker.js"
-		);
+		const Worker =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
 
-		const Stdio = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Stdio.js"
-		);
+		const Stdio =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Stdio.js");
 
 		const WorkerText = Worker.WorkerSource();
 
 		for (const Marker of [
 			"process.parentPort",
+
 			"VSCODE_WILL_SEND_MESSAGE_PORT",
+
 			"extensionHostProcess.js",
+
 			"parentPort",
+
 			"ports: [Wrapped]",
 		]) {
 			expect(WorkerText, Marker).toContain(Marker);
@@ -934,10 +966,15 @@ describe("Cocoon build variants", () => {
 
 		for (const Marker of [
 			"process.parentPort",
+
 			"VSCODE_WILL_SEND_MESSAGE_PORT",
+
 			"extensionHostProcess.js",
+
 			"readUInt32BE",
+
 			"writeUInt32BE",
+
 			"WriteFrame",
 		]) {
 			expect(StdioText, Marker).toContain(Marker);
@@ -980,9 +1017,8 @@ PortPromise.then((Port) => {
 			"utf8",
 		);
 
-		const Worker = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Worker.js"
-		);
+		const Worker =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
 
 		const StubLoad = async (_Out: string, Relative: string) => {
 			if (Relative.includes("buffer.js")) {
@@ -1038,10 +1074,10 @@ PortPromise.then((Port) => {
 							: 3;
 
 				return {
+					MessageType,
+
 					isMessageOfType: (Message: any, Type: number) =>
 						Message.buffer[0] === Byte(Type),
-
-					MessageType,
 				};
 			}
 
@@ -1070,7 +1106,11 @@ PortPromise.then((Port) => {
 
 		RPC.MP.send({ buffer: Buffer.from("ping") });
 
-		for (let Attempt = 0; Attempt < 200 && RPC.Got.length === 0; Attempt++) {
+		for (
+			let Attempt = 0;
+			Attempt < 200 && RPC.Got.length === 0;
+			Attempt++
+		) {
 			await new Promise((Resolve) => setTimeout(Resolve, 10));
 		}
 
@@ -1119,9 +1159,8 @@ PortPromise.then((Port) => {
 			"utf8",
 		);
 
-		const Stdio = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Stdio.js"
-		);
+		const Stdio =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Stdio.js");
 
 		const StubLoad = async (_Out: string, Relative: string) => {
 			if (Relative.includes("buffer.js")) {
@@ -1177,10 +1216,10 @@ PortPromise.then((Port) => {
 							: 3;
 
 				return {
+					MessageType,
+
 					isMessageOfType: (Message: any, Type: number) =>
 						Message.buffer[0] === Byte(Type),
-
-					MessageType,
 				};
 			}
 
@@ -1209,7 +1248,11 @@ PortPromise.then((Port) => {
 
 		RPC.MP.send({ buffer: Buffer.from("ping") });
 
-		for (let Attempt = 0; Attempt < 200 && RPC.Got.length === 0; Attempt++) {
+		for (
+			let Attempt = 0;
+			Attempt < 200 && RPC.Got.length === 0;
+			Attempt++
+		) {
 			await new Promise((Resolve) => setTimeout(Resolve, 10));
 		}
 

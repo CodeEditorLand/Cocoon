@@ -22,12 +22,13 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   replies as an authored override, then the Water Emit generated
   `Configuration/Generated/MainContext.ts` row kind - `Relay` for observed
   workbench calls (forwarded to Mountain through `Source/Protocol/Relay.ts`
-  `CreateRelay()` over route-aware gRPC `Vine.CocoonService/ProcessMountainRequest`
-  with policy from `LandRoute*`/`LandTransport`),
-  `Upstream` for the other declared main-thread methods - and explicit `Discard`
-  with a recorded reason for an undeclared method) and calls
-  `ExtHostContext` proxies (`ExtHostWorkspace`, `ExtHostConfiguration`,
-  `ExtHostExtensionService`) through `Source/Protocol/Drive.ts`.
+  `CreateRelay()` over route-aware gRPC
+  `Vine.CocoonService/ProcessMountainRequest` with policy from
+  `LandRoute*`/`LandTransport`), `Upstream` for the other declared main-thread
+  methods - and explicit `Discard` with a recorded reason for an undeclared
+  method) and calls `ExtHostContext` proxies (`ExtHostWorkspace`,
+  `ExtHostConfiguration`, `ExtHostExtensionService`) through
+  `Source/Protocol/Drive.ts`.
 - **Telemetry.** OTLP only, dev-opt-in. `Source/Telemetry/OTLPBridge.ts` POSTs
   one `resourceSpans` payload to `<Pipe>/v1/traces` (default
   `http://127.0.0.1:4318`) and is gated by `Emit`, `Capture`, and
@@ -45,35 +46,35 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Source map
 
-| Path                                             | Role                                                                                                         |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`        |
-| `Source/Protocol/MainContext.ts`                 | `MainContext` classification (generated `Relay`/`Upstream` + authored `Native` override + `Ledger`) and handler registration |
-| `Source/Protocol/Relay.ts`                       | `CreateRelay` - route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` |
-| `Source/Configuration/Route.ts`                  | Route record + Vine `Route.rs` policy mirror (73 `ROUTES` rows, 35 `PROFILES`, 13 `OVERLAYS`, `LandProfile`, Mountain presets + branches) |
-| `Source/Configuration/Variants.ts`               | `Variants`/`HostingVariants`/`TransportVariants` mapping + `SelectVariant`/`BundleTarget` |
-| `Source/Bridge/MainContext.ts`                   | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls |
-| `Source/Bootstrap/Implementation/Cocoon/Child.ts`| `RunChild`/`ChildEnvironment` - `LAND_EXTHOST_CHILD=1` extension-host child |
-| `Source/Bootstrap/Implementation/Cocoon/Hosting.ts` | `HostingPlan` - runtime hosting selection (InProcess/Child/Worker/External/None/Unsupported) |
-| `Source/Bootstrap/Implementation/Cocoon/Port.ts` | `RunPort` - Ready/Initialized/`RPCProtocol` handshake over `MessagePortLike` |
-| `Source/Bootstrap/Implementation/Cocoon/Worker.ts` | `WorkerSource`/`RunWorker` - worker_threads hosting + MessagePort transfer |
-| `Source/Bootstrap/Implementation/Cocoon/Stdio.ts` | `StdioChildSource`/`RunStdio` - stdio-framed child hosting |
-| `Source/Protocol/Socket.ts`                      | `TransportPlan`/`SocketSource`/`Inherited` - Pipe/Bridge/InheritedSocket selection + listener |
-| `Source/Hooks/`                                  | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` |
-| `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                        |
-| `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                            |
-| `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - IPC listener lifecycle                                                       |
-| `Source/Protocol/Handshake.ts`                   | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                            |
-| `Source/Protocol/Drive.ts`                       | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                        |
-| `Source/Protocol/Tiles.ts`                       | `CocoonTiles` registry (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) + `InitDataDefaults` |
-| `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span exporter                                                                           |
-| `Source/Telemetry/Configuration.ts`              | `Emit`/`Capture`/`Pipe` environment configuration                                                            |
-| `Source/Debug/Server.ts`                         | Loopback inspection HTTP server for the Cocoon layer                                                         |
-| `Source/Services/Dev/Log.ts`                     | Tag-filtered `[DEV:<TAG>]` logger gated by `Trace`                                                           |
-| `Source/Utility/Land/Fix/Log.ts`                 | Structured `[LandFix:<Tag>]` logger gated by `Mend`                                                          |
-| `Source/Configuration/ESBuild/**`                | Build configuration (Base, Bootstrap, Compile, Target)                                                       |
-| `Source/ESBuild.ts`, `Source/ESBuild.js`         | Shared build options and emitted companion                                                                   |
-| `Source/prepublishOnly.sh`                       | Builds configuration, source, and the self-contained Bootstrap bundle                                        |
+| Path                                                | Role                                                                                                                                      |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts`    | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`                                     |
+| `Source/Protocol/MainContext.ts`                    | `MainContext` classification (generated `Relay`/`Upstream` + authored `Native` override + `Ledger`) and handler registration              |
+| `Source/Protocol/Relay.ts`                          | `CreateRelay` - route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest`                                      |
+| `Source/Configuration/Route.ts`                     | Route record + Vine `Route.rs` policy mirror (73 `ROUTES` rows, 35 `PROFILES`, 13 `OVERLAYS`, `LandProfile`, Mountain presets + branches) |
+| `Source/Configuration/Variants.ts`                  | `Variants`/`HostingVariants`/`TransportVariants` mapping + `SelectVariant`/`BundleTarget`                                                 |
+| `Source/Bridge/MainContext.ts`                      | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls                                                              |
+| `Source/Bootstrap/Implementation/Cocoon/Child.ts`   | `RunChild`/`ChildEnvironment` - `LAND_EXTHOST_CHILD=1` extension-host child                                                               |
+| `Source/Bootstrap/Implementation/Cocoon/Hosting.ts` | `HostingPlan` - runtime hosting selection (InProcess/Child/Worker/External/None/Unsupported)                                              |
+| `Source/Bootstrap/Implementation/Cocoon/Port.ts`    | `RunPort` - Ready/Initialized/`RPCProtocol` handshake over `MessagePortLike`                                                              |
+| `Source/Bootstrap/Implementation/Cocoon/Worker.ts`  | `WorkerSource`/`RunWorker` - worker_threads hosting + MessagePort transfer                                                                |
+| `Source/Bootstrap/Implementation/Cocoon/Stdio.ts`   | `StdioChildSource`/`RunStdio` - stdio-framed child hosting                                                                                |
+| `Source/Protocol/Socket.ts`                         | `TransportPlan`/`SocketSource`/`Inherited` - Pipe/Bridge/InheritedSocket selection + listener                                             |
+| `Source/Hooks/`                                     | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS`                                                                  |
+| `Source/Protocol/Rest.ts`                           | `ResolveOut` - Rest output resolution                                                                                                     |
+| `Source/Protocol/InitData.ts`                       | `BuildInitData` - init payload, extension scan, explicit defaults                                                                         |
+| `Source/Protocol/Socket.ts`                         | `PipePath`/`Listen`/`Cleanup` - IPC listener lifecycle                                                                                    |
+| `Source/Protocol/Handshake.ts`                      | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                                                         |
+| `Source/Protocol/Drive.ts`                          | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                                                     |
+| `Source/Protocol/Tiles.ts`                          | `CocoonTiles` registry (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) + `InitDataDefaults`                              |
+| `Source/Telemetry/OTLPBridge.ts`                    | Fire-and-forget OTLP span exporter                                                                                                        |
+| `Source/Telemetry/Configuration.ts`                 | `Emit`/`Capture`/`Pipe` environment configuration                                                                                         |
+| `Source/Debug/Server.ts`                            | Loopback inspection HTTP server for the Cocoon layer                                                                                      |
+| `Source/Services/Dev/Log.ts`                        | Tag-filtered `[DEV:<TAG>]` logger gated by `Trace`                                                                                        |
+| `Source/Utility/Land/Fix/Log.ts`                    | Structured `[LandFix:<Tag>]` logger gated by `Mend`                                                                                       |
+| `Source/Configuration/ESBuild/**`                   | Build configuration (Base, Bootstrap, Compile, Target)                                                                                    |
+| `Source/ESBuild.ts`, `Source/ESBuild.js`            | Shared build options and emitted companion                                                                                                |
+| `Source/prepublishOnly.sh`                          | Builds configuration, source, and the self-contained Bootstrap bundle                                                                     |
 
 ## Boundaries
 

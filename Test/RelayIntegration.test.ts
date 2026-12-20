@@ -65,17 +65,29 @@ afterEach(() => {
 const ClearEnv = () => {
 	for (const Key of [
 		"LandRoute",
+
 		"LandProfile",
+
 		"LandShell",
+
 		"LandWorkbench",
+
 		"LandExtensionHost",
+
 		"LandTransport",
+
 		"LandCompile",
+
 		"VINE_AUTH_TOKEN",
+
 		"LAND_MOUNTAIN_GRPC",
+
 		"MOUNTAIN_GRPC_HOST",
+
 		"MOUNTAIN_GRPC_PORT",
+
 		"MOUNTAIN_ENABLE_TLS",
+
 		"MOUNTAIN_TLS_CA",
 	]) {
 		SetEnv(Key, undefined);
@@ -84,14 +96,19 @@ const ClearEnv = () => {
 
 interface Captured {
 	readonly Headers: http2.IncomingHttpHeaders;
+
 	readonly Method: string;
+
 	readonly Args: any[];
+
 	readonly Path: string;
 }
 
 interface LiveServer {
 	readonly Port: number;
+
 	readonly Requests: Captured[];
+
 	Close(): Promise<void>;
 }
 
@@ -105,7 +122,10 @@ async function StartServer(
 
 	const Requests: Captured[] = [];
 
-	const Handler = (Stream: http2.ServerHttp2Stream, Headers: http2.IncomingHttpHeaders) => {
+	const Handler = (
+		Stream: http2.ServerHttp2Stream,
+		Headers: http2.IncomingHttpHeaders,
+	) => {
 		const Chunks: Buffer[] = [];
 
 		Stream.on("data", (Chunk: Buffer) => Chunks.push(Buffer.from(Chunk)));
@@ -210,6 +230,7 @@ describe("Relay live HTTP/2 handshake", () => {
 		try {
 			const Routes: Array<{
 				Route: string;
+
 				Dims: Record<string, string>;
 			}> = [
 				{
@@ -316,6 +337,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 						[],
 					),
+
 					`${Entry.Route} wrong token`,
 				).rejects.toThrow("Relay:Status:16:invalid session token");
 
@@ -331,6 +353,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 						[],
 					),
+
 					`${Entry.Route} missing token`,
 				).rejects.toThrow(`Relay:Policy:Token:missing:${Entry.Route}`);
 
@@ -434,19 +457,33 @@ describe("Relay live HTTP/2 handshake", () => {
 
 		execFileSync("openssl", [
 			"req",
+
 			"-x509",
+
 			"-newkey",
+
 			"rsa:2048",
+
 			"-nodes",
+
 			"-keyout",
+
 			KeyPath,
+
 			"-out",
+
 			CertPath,
+
 			"-days",
+
 			"1",
+
 			"-subj",
+
 			"/CN=127.0.0.1",
+
 			"-addext",
+
 			"subjectAltName=IP:127.0.0.1",
 		]);
 
@@ -568,6 +605,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 						[],
 					),
+
 					RouteName,
 				).rejects.toThrow(`Relay:Policy:Disabled:${RouteName}`);
 			}

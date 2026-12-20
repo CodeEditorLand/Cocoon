@@ -33,16 +33,22 @@
 /** Message-oriented byte transport used by the worker and stdio hosts. */
 export interface MessagePortLike {
 	onMessage(Next: (Bytes: Uint8Array) => void): void;
+
 	Send(Bytes: Uint8Array): void;
+
 	Close?(): void;
 }
 
 /** Options for running the extension-host protocol over one port. */
 export interface PortRunOptions {
 	readonly Out: string;
+
 	readonly InitData: any;
+
 	readonly Load: (Out: string, Relative: string) => Promise<any>;
+
 	readonly Port: MessagePortLike;
+
 	readonly Start: (RPC: any, MainContext: any, ExtHostContext: any) => void;
 }
 

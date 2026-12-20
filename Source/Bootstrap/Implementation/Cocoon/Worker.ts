@@ -36,8 +36,11 @@ import { RunPort, type MessagePortLike } from "./Port.js";
 /** Options for the worker hosting path. */
 export interface WorkerRunOptions {
 	readonly Out: string;
+
 	readonly InitData: any;
+
 	readonly Load: (Out: string, Relative: string) => Promise<any>;
+
 	readonly Start: (RPC: any, MainContext: any, ExtHostContext: any) => void;
 }
 
@@ -126,20 +129,16 @@ export async function RunWorker(
 			} catch {}
 		},
 
+		Send: (Bytes) => {
+			Channel.port1.postMessage(Bytes);
+		},
+
 		onMessage: (Next) => {
 			Channel.port1.on("message", (Data: any) => {
-				Next(
-					Data instanceof Uint8Array
-						? Data
-						: new Uint8Array(Data),
-				);
+				Next(Data instanceof Uint8Array ? Data : new Uint8Array(Data));
 			});
 
 			Channel.port1.start();
-		},
-
-		Send: (Bytes) => {
-			Channel.port1.postMessage(Bytes);
 		},
 	};
 

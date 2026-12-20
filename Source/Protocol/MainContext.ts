@@ -325,7 +325,9 @@ export function RegisterMainContext(
 							try {
 								const Result = Relay(
 									Row.Surface,
+
 									Property,
+
 									Arguments,
 								);
 

@@ -168,7 +168,9 @@ describe("Route policy parity", () => {
 
 			expect(ActualName, `row ${Index}`).toBe(Name);
 
-			expect(ActualPolicy, `${Name} policy`).toEqual(PolicyMap[PolicyName]);
+			expect(ActualPolicy, `${Name} policy`).toEqual(
+				PolicyMap[PolicyName],
+			);
 		}
 	});
 

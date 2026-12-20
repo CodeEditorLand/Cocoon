@@ -52,245 +52,505 @@ export type RelayTls = "Optional" | "Required";
 /** One resolved route record (mirrors Vine `Route::Record`). */
 export interface RouteRecord {
 	readonly Route: string;
+
 	readonly Shell: string;
+
 	readonly Workbench: string;
+
 	readonly ExtensionHost: string;
+
 	readonly Transport: string;
+
 	readonly Compile: readonly string[];
 }
 
 /** Resolved transport and security policy for one route (mirrors `Route::Policy`). */
 export interface RelayPolicy {
 	readonly Transport: RelayTransport;
+
 	readonly RequireToken: boolean;
+
 	readonly Tls: RelayTls;
+
 	readonly LoopbackOnly: boolean;
 }
 
 /** Disabled policy: Vine gRPC is not in the route path. */
 export const DisabledPolicy: RelayPolicy = {
 	LoopbackOnly: true,
+
 	RequireToken: true,
+
 	Tls: "Optional",
+
 	Transport: "Disabled",
 };
 
 /** Loopback policy: token required, TLS optional, loopback only. */
 export const LoopbackPolicy: RelayPolicy = {
 	LoopbackOnly: true,
+
 	RequireToken: true,
+
 	Tls: "Optional",
+
 	Transport: "Loopback",
 };
 
 /** Bridge policy: generic envelope hop on loopback. */
 export const BridgePolicy: RelayPolicy = {
 	LoopbackOnly: true,
+
 	RequireToken: true,
+
 	Tls: "Optional",
+
 	Transport: "Bridge",
 };
 
 /** Remote policy: non-loopback gRPC with token and TLS required. */
 export const RemotePolicy: RelayPolicy = {
 	LoopbackOnly: false,
+
 	RequireToken: true,
+
 	Tls: "Required",
+
 	Transport: "Remote",
 };
 
 /** Every named route and its policy row (mirrors Vine `Route::ROUTES`). */
-export const RoutePolicies: ReadonlyArray<
-	readonly [string, RelayPolicy]
-> = [
+export const RoutePolicies: ReadonlyArray<readonly [string, RelayPolicy]> = [
 	// R1/R2: pure Node server and Tauri + node server (ServerWS, no Vine).
 	["R1", DisabledPolicy],
+
 	["R2", DisabledPolicy],
+
 	// R3: Tauri + static workbench + Cocoon node ext host.
 	["R3", LoopbackPolicy],
+
 	// R4: static workbench, no extension host.
 	["R4", DisabledPolicy],
+
 	// R5: Tauri IPC route.
 	["R5", LoopbackPolicy],
+
 	// R6: WASM extension host.
 	["R6", DisabledPolicy],
+
 	// R7: legacy Electron.
 	["R7", LoopbackPolicy],
+
 	// R8: browser with Sky shell.
 	["R8", LoopbackPolicy],
+
 	// R9: Cocoon in-process.
 	["R9", LoopbackPolicy],
+
 	// R10: WebWorker extension host.
 	["R10", DisabledPolicy],
+
 	// R11: local server proxied through Mountain (ServerWS).
 	["R11", DisabledPolicy],
+
 	// R12: remote vscode-server.
 	["R12", RemotePolicy],
+
 	// R13: node server + Sky shell.
 	["R13", DisabledPolicy],
+
 	// R14: bundled workbench + Cocoon child + TauriIPC + IPC compile.
 	["R14", LoopbackPolicy],
+
 	// R15: browser + standalone Cocoon over WebSocket.
 	["R15", DisabledPolicy],
+
 	// R16: multi-host extension hosts.
 	["R16", LoopbackPolicy],
+
 	// R17: server extension host + Tauri renderer transport.
 	["R17", DisabledPolicy],
+
 	// R18: Grove WASM in webview/worker.
 	["R18", DisabledPolicy],
+
 	// R19: static workbench, no ext host, no server.
 	["R19", DisabledPolicy],
+
 	// R20: remote/tunnel.
 	["R20", RemotePolicy],
+
 	// R21-R23: WebWorker routes.
 	["R21", DisabledPolicy],
+
 	["R22", DisabledPolicy],
+
 	["R23", DisabledPolicy],
+
 	// R24: Cocoon <-> Mountain hop, NodeBridge (Bridge) and Rust parent.
 	["R24", BridgePolicy],
+
 	["R24-NodeBridge", BridgePolicy],
+
 	["R24-RustParent", LoopbackPolicy],
+
 	// R25: legacy TauriEvents bridge.
 	["R25", LoopbackPolicy],
+
 	// R26: TauriChannel transport.
 	["R26", LoopbackPolicy],
+
 	// R27: server proxied.
 	["R27", DisabledPolicy],
+
 	// R28: remote extension host.
 	["R28", RemotePolicy],
+
 	// R29: server + external browser.
 	["R29", DisabledPolicy],
+
 	// R30/R31: embedded and minimal embedded.
 	["R30", LoopbackPolicy],
+
 	["R31", LoopbackPolicy],
+
 	// R32: Cocoon in-process.
 	["R32", LoopbackPolicy],
+
 	// R33/R34: headless ext host and headless worker.
 	["R33", LoopbackPolicy],
+
 	["R34", DisabledPolicy],
+
 	// R35-R37: multi-window, multi-workspace, multi-host.
 	["R35", LoopbackPolicy],
+
 	["R36", LoopbackPolicy],
+
 	["R37", LoopbackPolicy],
+
 	// R38: remote tunnel.
 	["R38", RemotePolicy],
+
 	// R39-R43: portable, offline/PWA, hot reload, smoke, minimal shell.
 	["R39", LoopbackPolicy],
+
 	["R40", LoopbackPolicy],
+
 	["R41", LoopbackPolicy],
+
 	["R42", LoopbackPolicy],
+
 	["R43", DisabledPolicy],
+
 	// Route profile names and canonical Mountain presets.
 	["Server", DisabledPolicy],
+
 	["ServerBrowser", DisabledPolicy],
+
 	["ServerNode", DisabledPolicy],
+
 	["Static", DisabledPolicy],
+
 	["Sidecar", LoopbackPolicy],
+
 	["Sky", LoopbackPolicy],
+
 	["Bundled", LoopbackPolicy],
+
 	["Embedded", LoopbackPolicy],
+
 	["Electron", LoopbackPolicy],
+
 	["Ipc", LoopbackPolicy],
+
 	["Minimal", DisabledPolicy],
+
 	["Worker", DisabledPolicy],
+
 	["WorkerBrowser", DisabledPolicy],
+
 	["IPC", LoopbackPolicy],
+
 	["Remote", RemotePolicy],
+
 	["NodeBridge", BridgePolicy],
+
 	["RustParent", LoopbackPolicy],
+
 	["Headless", LoopbackPolicy],
+
 	["MultiWindow", LoopbackPolicy],
+
 	["MultiWorkspace", LoopbackPolicy],
+
 	["MultiHost", LoopbackPolicy],
+
 	["Portable", LoopbackPolicy],
+
 	["Offline", LoopbackPolicy],
+
 	["HotReload", LoopbackPolicy],
+
 	["Smoke", LoopbackPolicy],
+
 	["WebWorker", DisabledPolicy],
+
 	["GroveWasm", DisabledPolicy],
+
 	["InProcess", LoopbackPolicy],
 ];
 
 /** Build profile -> route preset mapping (mirrors Vine `Route::PROFILES`). */
 export const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 	["bundler-preparation", "Bundled"],
+
 	["debug", "Sidecar"],
+
 	["debug-bundled-all", "Bundled"],
+
 	["debug-browser-bundled", "WorkerBrowser"],
+
 	["debug-electron", "Electron"],
+
 	["debug-electron-bundled", "Electron"],
+
 	["debug-mountain", "Sidecar"],
+
 	["debug-sessions-bundled", "Bundled"],
+
 	["debug-workbench-bundled", "Bundled"],
+
 	["production", "Sidecar"],
+
 	["release", "Sidecar"],
+
 	["web-browser", "ServerBrowser"],
+
 	["debug-bundled", "Bundled"],
+
 	["debug-embedded", "Embedded"],
+
 	["debug-headless", "Headless"],
+
 	["debug-ipc", "Ipc"],
+
 	["debug-minimal", "Minimal"],
+
 	["debug-remote", "Remote"],
+
 	["debug-server", "Server"],
+
 	["debug-sidecar", "Sidecar"],
+
 	["debug-sky", "Sky"],
+
 	["debug-static", "Static"],
+
 	["debug-worker", "Worker"],
+
 	["production-bundled", "Bundled"],
+
 	["production-embedded", "Embedded"],
+
 	["production-headless", "Headless"],
+
 	["production-ipc", "Ipc"],
+
 	["production-minimal", "Minimal"],
+
 	["production-remote", "Remote"],
+
 	["production-server", "Server"],
+
 	["production-sidecar", "Sidecar"],
+
 	["production-sky", "Sky"],
+
 	["production-worker", "Worker"],
+
 	["release-embedded", "Embedded"],
+
 	["release-ipc", "Ipc"],
 ];
 
 /** `.env.Land.*` overlays -> implied route preset (mirrors Vine `Route::OVERLAYS`). */
 export const Overlays: ReadonlyArray<readonly [string, string | null]> = [
 	["Bundled", "Bundled"],
+
 	["Diagnostics", null],
+
 	["Extensions", null],
+
 	["Full", null],
+
 	["Node", null],
+
 	["NodeFirst", null],
+
 	["PostHog", null],
+
 	["Production", null],
+
 	["Production.Node", null],
+
 	["Production.Shim", null],
+
 	["RustOnly", null],
+
 	["Shim", null],
+
 	["Telemetry", null],
 ];
 
 /** Canonical Mountain route preset rows (mirrors Mountain `Route::PRESETS`). */
 export const MountainPresets: ReadonlyArray<{
 	readonly Name: string;
+
 	readonly Shell: string;
+
 	readonly Workbench: string;
+
 	readonly ExtensionHost: string;
+
 	readonly Transport: string;
+
 	readonly Compile: readonly string[];
 }> = [
-	{ Compile: ["Static", "ExtensionHost"], ExtensionHost: "CocoonNode", Name: "Bundled", Shell: "Tauri", Transport: "TauriIPC", Workbench: "Bundled" },
-	{ Compile: ["Desktop"], ExtensionHost: "ServerNode", Name: "Electron", Shell: "Electron", Transport: "ElectronIPC", Workbench: "Desktop" },
-	{ Compile: ["Static", "ExtensionHost"], ExtensionHost: "CocoonNode", Name: "Embedded", Shell: "Tauri", Transport: "TauriIPC", Workbench: "Embedded" },
-	{ Compile: ["ExtensionHost"], ExtensionHost: "CocoonNode", Name: "Headless", Shell: "Node", Transport: "WebSocketDirect", Workbench: "None" },
-	{ Compile: ["IPC"], ExtensionHost: "CocoonNode", Name: "Ipc", Shell: "Tauri", Transport: "TauriChannel", Workbench: "Bundled" },
-	{ Compile: ["Static"], ExtensionHost: "None", Name: "Minimal", Shell: "Tauri", Transport: "TauriIPC", Workbench: "Embedded" },
-	{ Compile: ["Static"], ExtensionHost: "ServerNode", Name: "Remote", Shell: "Tauri", Transport: "ServerWS", Workbench: "RemoteWeb" },
-	{ Compile: ["Server"], ExtensionHost: "ServerNode", Name: "Server", Shell: "Tauri", Transport: "ServerWS", Workbench: "Server" },
-	{ Compile: ["Server"], ExtensionHost: "ServerNode", Name: "ServerBrowser", Shell: "Browser", Transport: "ServerWS", Workbench: "Server" },
-	{ Compile: ["Server"], ExtensionHost: "ServerNode", Name: "ServerNode", Shell: "Node", Transport: "ServerWS", Workbench: "Server" },
-	{ Compile: ["Static", "ExtensionHost"], ExtensionHost: "CocoonNode", Name: "Sidecar", Shell: "Tauri", Transport: "TauriIPC", Workbench: "Static" },
-	{ Compile: ["Static", "ExtensionHost"], ExtensionHost: "CocoonNode", Name: "Sky", Shell: "Tauri", Transport: "TauriIPC", Workbench: "Sky" },
-	{ Compile: ["Static"], ExtensionHost: "None", Name: "Static", Shell: "Tauri", Transport: "TauriIPC", Workbench: "Static" },
-	{ Compile: ["Static", "ExtensionHostWorker"], ExtensionHost: "WebWorker", Name: "Worker", Shell: "Tauri", Transport: "TauriIPC", Workbench: "Static" },
-	{ Compile: ["Static", "ExtensionHostWorker"], ExtensionHost: "WebWorker", Name: "WorkerBrowser", Shell: "Browser", Transport: "WebSocketDirect", Workbench: "Bundled" },
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Bundled",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Bundled",
+	},
+
+	{
+		Compile: ["Desktop"],
+		ExtensionHost: "ServerNode",
+		Name: "Electron",
+		Shell: "Electron",
+		Transport: "ElectronIPC",
+		Workbench: "Desktop",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Embedded",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Embedded",
+	},
+
+	{
+		Compile: ["ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Headless",
+		Shell: "Node",
+		Transport: "WebSocketDirect",
+		Workbench: "None",
+	},
+
+	{
+		Compile: ["IPC"],
+		ExtensionHost: "CocoonNode",
+		Name: "Ipc",
+		Shell: "Tauri",
+		Transport: "TauriChannel",
+		Workbench: "Bundled",
+	},
+
+	{
+		Compile: ["Static"],
+		ExtensionHost: "None",
+		Name: "Minimal",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Embedded",
+	},
+
+	{
+		Compile: ["Static"],
+		ExtensionHost: "ServerNode",
+		Name: "Remote",
+		Shell: "Tauri",
+		Transport: "ServerWS",
+		Workbench: "RemoteWeb",
+	},
+
+	{
+		Compile: ["Server"],
+		ExtensionHost: "ServerNode",
+		Name: "Server",
+		Shell: "Tauri",
+		Transport: "ServerWS",
+		Workbench: "Server",
+	},
+
+	{
+		Compile: ["Server"],
+		ExtensionHost: "ServerNode",
+		Name: "ServerBrowser",
+		Shell: "Browser",
+		Transport: "ServerWS",
+		Workbench: "Server",
+	},
+
+	{
+		Compile: ["Server"],
+		ExtensionHost: "ServerNode",
+		Name: "ServerNode",
+		Shell: "Node",
+		Transport: "ServerWS",
+		Workbench: "Server",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Sidecar",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Static",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Sky",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Sky",
+	},
+
+	{
+		Compile: ["Static"],
+		ExtensionHost: "None",
+		Name: "Static",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Static",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHostWorker"],
+		ExtensionHost: "WebWorker",
+		Name: "Worker",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Static",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHostWorker"],
+		ExtensionHost: "WebWorker",
+		Name: "WorkerBrowser",
+		Shell: "Browser",
+		Transport: "WebSocketDirect",
+		Workbench: "Bundled",
+	},
 ];
 
 /** Environment variable naming a build profile mapped onto a route preset. */
@@ -455,9 +715,7 @@ export function SpawnsCocoon(Record: RouteRecord): boolean {
 
 /** Whether the route uses the Wind/Sky shims (static/bundled/sky/embedded). */
 export function UsesShims(Record: RouteRecord): boolean {
-	return ["Static", "Sky", "Bundled", "Embedded"].includes(
-		Record.Workbench,
-	);
+	return ["Static", "Sky", "Bundled", "Embedded"].includes(Record.Workbench);
 }
 
 /** Whether the route needs Mountain's localhost HTTP plugin. */

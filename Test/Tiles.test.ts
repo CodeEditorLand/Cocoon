@@ -160,10 +160,9 @@ describe("Cocoon tile rows", () => {
 
 		for (const Tile of Native) {
 			expect(
-				Classify(
-					Tile.Surface.replace(/^ExtHostRPC\//, ""),
-					Tile.Method,
-				).Kind,
+				Classify(Tile.Surface.replace(/^ExtHostRPC\//, ""), Tile.Method)
+					.Kind,
+
 				Tile.ID,
 			).toBe("Native");
 		}

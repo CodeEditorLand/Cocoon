@@ -351,8 +351,9 @@ describe("RouteState boundary", () => {
 
 				Total += 1;
 
-				Kinds[Row.Kind as "Discard" | "Native" | "Relay" | "Upstream"] +=
-					1;
+				Kinds[
+					Row.Kind as "Discard" | "Native" | "Relay" | "Upstream"
+				] += 1;
 			}
 		}
 

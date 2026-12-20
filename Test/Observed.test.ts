@@ -114,9 +114,10 @@ describe("Observed MainThread gate", () => {
 				[]) as string[]) {
 				const Row = Classify(Shape, Method);
 
-				expect(Row.Evidence.length, `${Shape}/${Method}`).toBeGreaterThan(
-					0,
-				);
+				expect(
+					Row.Evidence.length,
+					`${Shape}/${Method}`,
+				).toBeGreaterThan(0);
 
 				if (Row.Kind === "Native") {
 					Native += 1;
@@ -143,6 +144,7 @@ describe("Observed MainThread gate", () => {
 
 			expect(
 				["Native", "Relay"],
+
 				`${Shape}/${Method}`,
 			).toContain(Classify(Shape, Method).Kind);
 		}

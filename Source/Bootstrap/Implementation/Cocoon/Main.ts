@@ -102,9 +102,7 @@ async function RunParent(): Promise<void> {
 	}
 
 	if (Hosting.Mode === "External" || Hosting.Mode === "None") {
-		console.log(
-			`[cocoon] hosting ${Hosting.Name}: ${Hosting.Reason}`,
-		);
+		console.log(`[cocoon] hosting ${Hosting.Name}: ${Hosting.Reason}`);
 
 		return;
 	}
@@ -376,4 +374,5 @@ async function RunParent(): Promise<void> {
 		).href
 	);
 }
+
 await RunParent();

@@ -16,27 +16,27 @@ Variant="${LAND_COCOON_VARIANT:-Main}"
 Mode="${LAND_COCOON_BUILD:-Both}"
 
 case "$Variant" in
-	Main) Entry="Source/Bootstrap/Implementation/Cocoon/Main.ts" ;;
-	Child) Entry="Source/Bootstrap/Implementation/Cocoon/Child.ts" ;;
-	Bridge) Entry="Source/Bridge/MainContext.ts" ;;
-	Hooks) Entry="Source/Hooks/Telemetry.ts" ;;
-	All) Entry="" ;;
-	WebWorker | Wasm | InheritedSocket | MessagePort | Stdio | None | ServerChild | CocoonChild | CocoonInProcess)
-		printf 'unsupported content variant: %s (hosting/transport are runtime-selected via LandExtensionHost/LAND_EXTHOST_CHILD/LandTransport/LAND_EXTHOST_TRANSPORT; retained rows in Source/Configuration/Variants.ts)\n' "$Variant" >&2
-		exit 1
-		;;
-	*)
-		printf 'unsupported variant: %s (expected Main|Child|Bridge|Hooks|All)\n' "$Variant" >&2
-		exit 1
-		;;
+Main) Entry="Source/Bootstrap/Implementation/Cocoon/Main.ts" ;;
+Child) Entry="Source/Bootstrap/Implementation/Cocoon/Child.ts" ;;
+Bridge) Entry="Source/Bridge/MainContext.ts" ;;
+Hooks) Entry="Source/Hooks/Telemetry.ts" ;;
+All) Entry="" ;;
+WebWorker | Wasm | InheritedSocket | MessagePort | Stdio | None | ServerChild | CocoonChild | CocoonInProcess)
+	printf 'unsupported content variant: %s (hosting/transport are runtime-selected via LandExtensionHost/LAND_EXTHOST_CHILD/LandTransport/LAND_EXTHOST_TRANSPORT; retained rows in Source/Configuration/Variants.ts)\n' "$Variant" >&2
+	exit 1
+	;;
+*)
+	printf 'unsupported variant: %s (expected Main|Child|Bridge|Hooks|All)\n' "$Variant" >&2
+	exit 1
+	;;
 esac
 
 case "$Mode" in
-	Source | Bundle | Both) ;;
-	*)
-		printf 'unsupported build mode: %s (expected Source|Bundle|Both)\n' "$Mode" >&2
-		exit 1
-		;;
+Source | Bundle | Both) ;;
+*)
+	printf 'unsupported build mode: %s (expected Source|Bundle|Both)\n' "$Mode" >&2
+	exit 1
+	;;
 esac
 
 # Build configuration files (after variant validation so a refused variant
@@ -59,27 +59,27 @@ Build "Source/Configuration/**/*.{ts,json}" \
 # than a module tree and Rest does not produce one.
 build_source() {
 	case "${Compiler:-esbuild}" in
-		Rest)
-			RestBinary="${RestBinary:-../../Target/debug/Rest}"
+	Rest)
+		RestBinary="${RestBinary:-../../Target/debug/Rest}"
 
-			if [ ! -x "$RestBinary" ]; then
-				printf 'Compiler=Rest but no executable at %s (cargo build -p Rest)\n' "$RestBinary" >&2
+		if [ ! -x "$RestBinary" ]; then
+			printf 'Compiler=Rest but no executable at %s (cargo build -p Rest)\n' "$RestBinary" >&2
 
-				exit 1
-			fi
+			exit 1
+		fi
 
-			"$RestBinary" compile \
-				--input Source \
-				--output Target \
-				--module esmodule \
-				--target esnext \
-				--Exclude "node_modules,.d.ts,/test/"
-			;;
+		"$RestBinary" compile \
+			--input Source \
+			--output Target \
+			--module esmodule \
+			--target esnext \
+			--Exclude "node_modules,.d.ts,/test/"
+		;;
 
-		*)
-			Build "Source/**/*.ts" \
-				--ESBuild Configuration/ESBuild/Target.js
-			;;
+	*)
+		Build "Source/**/*.ts" \
+			--ESBuild Configuration/ESBuild/Target.js
+		;;
 	esac
 }
 
@@ -108,25 +108,25 @@ build_all_bundles() {
 }
 
 case "$Mode" in
-	Source)
-		build_source
-		;;
+Source)
+	build_source
+	;;
 
-	Bundle)
-		if [ "$Variant" = "All" ]; then
-			build_all_bundles
-		else
-			build_bundle "$Variant" "$Entry"
-		fi
-		;;
+Bundle)
+	if [ "$Variant" = "All" ]; then
+		build_all_bundles
+	else
+		build_bundle "$Variant" "$Entry"
+	fi
+	;;
 
-	Both)
-		build_source
+Both)
+	build_source
 
-		if [ "$Variant" = "All" ]; then
-			build_all_bundles
-		else
-			build_bundle "$Variant" "$Entry"
-		fi
-		;;
+	if [ "$Variant" = "All" ]; then
+		build_all_bundles
+	else
+		build_bundle "$Variant" "$Entry"
+	fi
+	;;
 esac

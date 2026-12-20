@@ -79,20 +79,30 @@ describe("Relay transport", () => {
 		expect(Relay.RelayAddress()).toBe("127.0.0.1:52052");
 
 		expect(
-			Relay.RelayMethod("ExtHostRPC/MainThreadDiaglogsShape", "$showOpenDialog"),
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadDiaglogsShape",
+				"$showOpenDialog",
+			),
 		).toBe("UserInterface.ShowOpenDialog");
 
 		expect(
-			Relay.RelayMethod("ExtHostRPC/MainThreadDiaglogsShape", "$showSaveDialog"),
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadDiaglogsShape",
+				"$showSaveDialog",
+			),
 		).toBe("UserInterface.ShowSaveDialog");
 
 		expect(
-			Relay.RelayMethod("ExtHostRPC/MainThreadQuickOpenShape", "$showInputBox"),
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadQuickOpenShape",
+				"$showInputBox",
+			),
 		).toBe("UserInterface.ShowInputBox");
 
 		expect(
 			Relay.RelayMethod(
 				"ExtHostRPC/MainThreadCommandsShape",
+
 				"$executeCommand",
 			),
 		).toBe("executeCommand");
@@ -205,11 +215,18 @@ describe("Relay transport", () => {
 			return Client;
 		};
 
-		const Fake_Message = (Headers: Record<string, string>, Body: Buffer) => {
+		const Fake_Message = (
+			Headers: Record<string, string>,
+			Body: Buffer,
+		) => {
 			const Frame = Relay_Module.Frame(
 				Relay_Module.EncodeResponse(
 					1,
-					Buffer.from(JSON.stringify({ echo: Headers[":path"] }), "utf8"),
+
+					Buffer.from(
+						JSON.stringify({ echo: Headers[":path"] }),
+						"utf8",
+					),
 				),
 			);
 
@@ -310,6 +327,7 @@ describe("Relay transport", () => {
 
 		const Mount = (
 			Mode: "error" | "status" | "connect" | "timeout",
+
 			Handler?: (Stream: any) => void,
 		) => {
 			vi.doMock("node:http2", () => ({
@@ -321,19 +339,27 @@ describe("Relay transport", () => {
 
 						on: (Event: string, Fn: (Value: any) => void) => {
 							if (Mode === "connect" && Event === "error") {
-								queueMicrotask(() => Fn(new Error("ECONNREFUSED")));
+								queueMicrotask(() =>
+									Fn(new Error("ECONNREFUSED")),
+								);
 							}
 						},
 
 						request: () => {
 							const Stream: any = {
-								Listeners: {} as Record<string, (Value: any) => void>,
+								Listeners: {} as Record<
+									string,
+									(Value: any) => void
+								>,
 
 								end: () => {
 									Handler?.(Stream);
 								},
 
-								on: (Event: string, Fn: (Value: any) => void) => {
+								on: (
+									Event: string,
+									Fn: (Value: any) => void,
+								) => {
 									Stream.Listeners[Event] = Fn;
 								},
 							};
@@ -441,7 +467,9 @@ describe("Relay transport", () => {
 
 				[],
 			),
-		).rejects.toThrow("Relay:Timeout:ExtHostRPC/MainThreadCommandsShape/$executeCommand:20ms");
+		).rejects.toThrow(
+			"Relay:Timeout:ExtHostRPC/MainThreadCommandsShape/$executeCommand:20ms",
+		);
 	});
 
 	it("route policy table mirrors Vine and infers dimensions", async () => {
@@ -453,27 +481,49 @@ describe("Relay transport", () => {
 
 		for (const Expected of [
 			"R1",
+
 			"R2",
+
 			"R3",
+
 			"R4",
+
 			"R12",
+
 			"R20",
+
 			"R24",
+
 			"R24-NodeBridge",
+
 			"R24-RustParent",
+
 			"R28",
+
 			"R38",
+
 			"R43",
+
 			"Server",
+
 			"Static",
+
 			"Sidecar",
+
 			"IPC",
+
 			"Remote",
+
 			"NodeBridge",
+
 			"Headless",
+
 			"Minimal",
+
 			"Worker",
+
 			"GroveWasm",
+
 			"InProcess",
 		]) {
 			expect(Names, Expected).toContain(Expected);
@@ -491,7 +541,9 @@ describe("Relay transport", () => {
 
 		expect(Route.PolicyByName("R24")?.Transport).toBe("Bridge");
 
-		expect(Route.PolicyByName("R24-RustParent")?.Transport).toBe("Loopback");
+		expect(Route.PolicyByName("R24-RustParent")?.Transport).toBe(
+			"Loopback",
+		);
 
 		expect(Route.PolicyByName("Sidecar")?.Transport).toBe("Loopback");
 
@@ -561,7 +613,9 @@ describe("Relay transport", () => {
 
 		expect(Route.RouteFromEnv().Compile).toEqual([
 			"Static",
+
 			"ExtensionHost",
+
 			"IPC",
 		]);
 	});
@@ -681,7 +735,8 @@ describe("Relay transport", () => {
 					request: (Headers: Record<string, string>) => {
 						Captured.Headers = Headers;
 
-						const Listeners: Record<string, (Value?: any) => void> = {};
+						const Listeners: Record<string, (Value?: any) => void> =
+							{};
 
 						return {
 							end: () => {
@@ -694,7 +749,11 @@ describe("Relay transport", () => {
 										Bridge_Module.Frame(
 											Bridge_Module.EncodeResponse(
 												1,
-												Buffer.from('{"bridge":true}', "utf8"),
+
+												Buffer.from(
+													'{"bridge":true}',
+													"utf8",
+												),
 											),
 										),
 									);
@@ -854,7 +913,8 @@ describe("Relay transport", () => {
 					on: () => {},
 
 					request: () => {
-						const Listeners: Record<string, (Value?: any) => void> = {};
+						const Listeners: Record<string, (Value?: any) => void> =
+							{};
 
 						return {
 							end: () => {
@@ -867,7 +927,11 @@ describe("Relay transport", () => {
 										Remote_Module.Frame(
 											Remote_Module.EncodeResponse(
 												1,
-												Buffer.from('{"remote":true}', "utf8"),
+
+												Buffer.from(
+													'{"remote":true}',
+													"utf8",
+												),
 											),
 										),
 									);

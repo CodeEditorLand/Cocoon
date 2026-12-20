@@ -30,14 +30,14 @@ of telemetry, logging, diagnostic, and build modules around that host.
 
 ## Core Architecture Principles
 
-| Principle                   | Description                                                                                                                                               | Key Components                                               |
-| :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------- |
-| **Single process**          | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay                                            | `Bootstrap/Implementation/Cocoon/Main.ts`                    |
-| **Vanilla host**            | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation                                                    | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
-| **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it                                                                          | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                    |
+| Principle                   | Description                                                                                                                                                                                       | Key Components                                               |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------- |
+| **Single process**          | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay                                                                                    | `Bootstrap/Implementation/Cocoon/Main.ts`                    |
+| **Vanilla host**            | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation                                                                                            | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
+| **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it                                                                                                                  | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                    |
 | **Minimal bridge**          | Cocoon classifies every `MainContext` method (authored `Native` 6 bootstrap replies, Water Emit generated `Relay`/`Upstream`, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Protocol/MainContext.ts`, `Protocol/Drive.ts`               |
-| **Dev-opt-in telemetry**    | OTLP spans only; disabled in production and by `Emit`/`Capture`                                                                                           | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts`      |
-| **Small shell surface**     | One build script: `prepublishOnly.sh`                                                                                                                     | `Source/prepublishOnly.sh`                                   |
+| **Dev-opt-in telemetry**    | OTLP spans only; disabled in production and by `Emit`/`Capture`                                                                                                                                   | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts`      |
+| **Small shell surface**     | One build script: `prepublishOnly.sh`                                                                                                                                                             | `Source/prepublishOnly.sh`                                   |
 
 ---
 
@@ -114,14 +114,15 @@ classifies each call through `Classify(Name, Method)`:
 - `Relay`/`Upstream` (from the Water Emit generated
   `Configuration/Generated/MainContext.ts`): `Relay` for methods observed in
   `Harness/Events.json` (workbench-owned; forwards through `Protocol/Relay.ts`
-  `CreateRelay()` to Mountain's loopback gRPC `Vine.CocoonService/
-  ProcessMountainRequest` with the `VINE_AUTH_TOKEN` header; a rejection records
+  `CreateRelay()` to Mountain's loopback gRPC
+  `Vine.CocoonService/ ProcessMountainRequest` with the `VINE_AUTH_TOKEN`
+  header; a rejection records
   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
   propagates), `Upstream` for the other declared main-thread methods (records
   `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`);
   counts: 6 `Native`, 102 `Relay`, 457 `Upstream`, 0 `Discard`.
-- `Discard` (undeclared method): records `Cocoon:MainContext:Unknown:<surface>/$<method>`
-  and resolves `undefined`.
+- `Discard` (undeclared method): records
+  `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`.
 - Gate: `Test/MainContext.test.ts` proves the generated table (89 shapes / 565
   methods, `RELAY_COUNT` 106, `UPSTREAM_COUNT` 459, `DIGEST`) against Water
   `Target/Protocol.json`, 89/89 route partition and Policy rows,

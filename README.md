@@ -110,10 +110,10 @@ extension host process.
 - **Gates:** `pnpm test` (14 files / 81 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
-  `Test/RouteParity.test.ts`, `Test/Variants.test.ts`,
-  `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
-  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`;
-  `vitest.config.ts` runs files sequentially with a 15 s timeout) and
+  `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
+  `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
+  `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`; `vitest.config.ts` runs
+  files sequentially with a 15 s timeout) and
   `tsc --noEmit -p tsconfig.check.json`; standards `Cocoon-Bridge` and Codebase
   Boundary.
 
@@ -146,39 +146,39 @@ Mountain's `Vine.CocoonService/ProcessMountainRequest` with the
 `x-vine-auth-token` metadata from `VINE_AUTH_TOKEN` (address from
 `MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`). The route
 record (`LandRoute`/`LandProfile`/`LandShell`/`LandWorkbench`/
-`LandExtensionHost`/`LandTransport`/`LandCompile`) selects the same policy
-table as Vine `Configuration/Source/Route.rs` (all 73 `ROUTES` rows R1-R43 +
+`LandExtensionHost`/`LandTransport`/`LandCompile`) selects the same policy table
+as Vine `Configuration/Source/Route.rs` (all 73 `ROUTES` rows R1-R43 +
 presets/profile names, 35 `PROFILES` and 13 `OVERLAYS` mirrored; `LandProfile`
 maps through `PROFILES`, `LandRoute` wins) and the 15 canonical Mountain
 presets + branches (`ServerBranch`, `SpawnsCocoon`, `UsesShims`,
-`UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) mirror Mountain
-`Route.rs`: `Disabled` rejects
-`Relay:Policy:Disabled:<route>`; `Loopback`/`Bridge` refuse non-loopback before
-a socket and require the token; `Remote` allows non-loopback but requires
-`MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA` (`rejectUnauthorized:
-true`). A Mountain `RPCError` frame, non-zero `grpc-status`, connect error or
-timeout rejects with an explicit `Relay:<kind>:<detail>` error and records
+`UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) mirror Mountain `Route.rs`:
+`Disabled` rejects `Relay:Policy:Disabled:<route>`; `Loopback`/`Bridge` refuse
+non-loopback before a socket and require the token; `Remote` allows non-loopback
+but requires `MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA`
+(`rejectUnauthorized: true`). A Mountain `RPCError` frame, non-zero
+`grpc-status`, connect error or timeout rejects with an explicit
+`Relay:<kind>:<detail>` error and records
 `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the ledger.
 `Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
 `$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
 (default `*`); the `Ready` -> `Initialized` -> RPC switch is
 `Source/Protocol/Handshake.ts` (`CreateHandshake`, each hook at most once).
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
-`Test/Socket.test.ts`, `Test/Relay.test.ts`,
-`Test/RelayIntegration.test.ts`, `Test/RouteParity.test.ts`,
-`Test/Variants.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
-`Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts` and
-`Test/ESBuildConfig.test.ts` are the gates (14 files / 81 tests): 89 identifiers
-/ 565 `$` methods against Water `Target/Protocol.json` and the generated table
-(`MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 106,
-`UPSTREAM_COUNT` 459, `DIGEST` `dae3b63d...`; classification 6 `Native`, 102
-`Relay`, 457 `Upstream`, 0 `Discard`), 89/89 partitioned in Water
-`Coverage.json` (`route`: all 89/89 observed, gap 0; 89/89 Policy rows with
-evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.1.0`, product
-boundary enforced; after `Water Route --Promote` all 89 `MainContext` rows and
-the 3 `Drive` shapes are `ProductTile`, 402 promoted total), observed MainThread
-shapes in `Target/Harness/Events.json` (88 shape events + 243 method events /
-106 pairs / 89 shapes; `MainThreadChatSkills/$getTools` normalized through the
+`Test/Socket.test.ts`, `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
+`Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
+`Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
+`Test/Runtime.test.ts` and `Test/ESBuildConfig.test.ts` are the gates (14 files
+/ 81 tests): 89 identifiers / 565 `$` methods against Water
+`Target/Protocol.json` and the generated table (`MAIN_CONTEXT_ROWS` 89,
+`MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 106, `UPSTREAM_COUNT` 459, `DIGEST`
+`dae3b63d...`; classification 6 `Native`, 102 `Relay`, 457 `Upstream`, 0
+`Discard`), 89/89 partitioned in Water `Coverage.json` (`route`: all 89/89
+observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
+`Target/RouteState.json` (`RouteState/0.1.0`, product boundary enforced; after
+`Water Route --Promote` all 89 `MainContext` rows and the 3 `Drive` shapes are
+`ProductTile`, 402 promoted total), observed MainThread shapes in
+`Target/Harness/Events.json` (88 shape events + 243 method events / 106 pairs /
+89 shapes; `MainThreadChatSkills/$getTools` normalized through the
 `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
 observed pair classifies `Native` or `Relay`), 10 Cocoon tile rows (4 `Relay`
 Drive calls + 6 `Native` bootstrap replies; registry API
@@ -206,9 +206,10 @@ Cocoon and Mountain's health monitor owns restart.
 `DebugServer=cocoon` or `both` (default port `9934`, `DebugServerPortCocoon`),
 and `Main.ts` wires it at startup so `/health` carries `bridge.MainContext` (the
 `MainContext` ledger snapshot: `Native`, `Relay`, `Upstream`, `Discard`,
-`Generated` summary, per-surface counts and recorded non-native reasons). It exposes `/health`, `/layers`, `/execute`,
-`/extensions`, `/commands`, `/command` and `/processes` over `127.0.0.1` only.
-`RegisterHooks` late-binds extension, command and health hooks.
+`Generated` summary, per-surface counts and recorded non-native reasons). It
+exposes `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`
+and `/processes` over `127.0.0.1` only. `RegisterHooks` late-binds extension,
+command and health hooks.
 
 **Dev-Only Telemetry** - `PostHog` is decommissioned and no longer an active
 pipe. `OTLP` remains for research and opt-in local development: it POSTs
@@ -229,19 +230,20 @@ configuration as a mapping: `Main` (full sidecar composition root), `Child`
 `MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks`
 (`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
 (esbuild production single-file) and `Source` (unminified dev files), plus
-`HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`,
-`WebWorker`, `Wasm`, `None`) and `TransportVariants` (`Pipe`,
-`InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`). Runtime selection is
-explicit through `Bootstrap/Cocoon/Hosting.ts` `HostingPlan()` and
-`Protocol/Socket.ts` `TransportPlan()`/`SocketSource()`: `CocoonInProcess` runs in-process, `CocoonChild` delegates to `RunChild`
-(or `RunStdio` for `Stdio`), `WebWorker` runs `Worker.ts` `RunWorker` (a
-`worker_threads` Worker hosting the Node `extensionHostProcess.js` entry over
-MessagePort; requires the `MessagePort` transport, else
-`Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`), `ServerChild` reports
-External (vanilla server owns the extension host) and returns, `None` logs and
-returns; `Wasm` throws `Cocoon:Hosting:Wasm:Unsupported` (Grove WASM retirement
-stays coordinated with the Grove owner; row preserved). `Pipe`/`Bridge` listen
-on `LAND_EXTHOST_SOCKET`/`PipePath()`, `InheritedSocket` wraps
+`HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`, `WebWorker`,
+`Wasm`, `None`) and `TransportVariants` (`Pipe`, `InheritedSocket`,
+`MessagePort`, `Bridge`, `Stdio`). Runtime selection is explicit through
+`Bootstrap/Cocoon/Hosting.ts` `HostingPlan()` and `Protocol/Socket.ts`
+`TransportPlan()`/`SocketSource()`: `CocoonInProcess` runs in-process,
+`CocoonChild` delegates to `RunChild` (or `RunStdio` for `Stdio`), `WebWorker`
+runs `Worker.ts` `RunWorker` (a `worker_threads` Worker hosting the Node
+`extensionHostProcess.js` entry over MessagePort; requires the `MessagePort`
+transport, else `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`),
+`ServerChild` reports External (vanilla server owns the extension host) and
+returns, `None` logs and returns; `Wasm` throws
+`Cocoon:Hosting:Wasm:Unsupported` (Grove WASM retirement stays coordinated with
+the Grove owner; row preserved). `Pipe`/`Bridge` listen on
+`LAND_EXTHOST_SOCKET`/`PipePath()`, `InheritedSocket` wraps
 `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected `net.Socket` with no
 listener (missing/invalid fd refuses explicitly), `MessagePort` runs over the
 worker `MessageChannel` (`Port.ts` `RunPort`: Ready -> InitData -> Initialized
@@ -250,21 +252,22 @@ worker `MessageChannel` (`Port.ts` `RunPort`: Ready -> InitData -> Initialized
 `IncompatibleHosting`), `Stdio` runs `Stdio.ts` `RunStdio` (child process with
 4-byte big-endian length-prefixed stdin/stdout frames and a `process.parentPort`
 MessagePort shim, logs to stderr). Unsupported rows stay as `Supported: false`
-mappings with a reason (`Wasm` only among hosting/transport rows). `SelectVariant`
-resolves `LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route policy/`NODE_ENV`/
-`Bundle`; the ESBuild Bootstrap config selects its entry/outbase/outdir through
-`BundleTarget(process.env)` and both Bootstrap and Target configs emit the
+mappings with a reason (`Wasm` only among hosting/transport rows).
+`SelectVariant` resolves `LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route
+policy/`NODE_ENV`/ `Bundle`; the ESBuild Bootstrap config selects its
+entry/outbase/outdir through `BundleTarget(process.env)` and both Bootstrap and
+Target configs emit the
 `__LAND_COCOON_VARIANT__`/`__LAND_COCOON_BUILD__`/`__LAND_COCOON_HOSTING__`/
 `__LAND_COCOON_TRANSPORT__` defines. `Source/prepublishOnly.sh` selects
 `LAND_COCOON_VARIANT` (`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and
 `LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
 into its own outdir (so `All` keeps every output) and refuses hosting/transport
-names passed as content variants (they are runtime-selected) with exit 1.
-Smoke: `LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Bundle` emits
+names passed as content variants (they are runtime-selected) with exit 1. Smoke:
+`LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Bundle` emits
 `Target/Bootstrap/Implementation/Cocoon/Main.js` (190,401 B),
 `Target/Bootstrap/Implementation/Cocoon/Child/Child.js` (635 B),
-`Target/Bridge/MainContext.js` (168,122 B) and `Target/Hooks/Telemetry.js`
-(924 B), all `node --check` clean and Child/Bridge/Hooks dynamic-import clean;
+`Target/Bridge/MainContext.js` (168,122 B) and `Target/Hooks/Telemetry.js` (924
+B), all `node --check` clean and Child/Bridge/Hooks dynamic-import clean;
 per-variant Bundle builds (`LAND_COCOON_VARIANT=Main|Child|Bridge|Hooks`)
 produce the same sizes and load checks (`Main` runs `LandExtensionHost=None`
 exit 0); `LAND_COCOON_BUILD=Source` emits 26 JS files / 37,967 B
@@ -272,15 +275,15 @@ exit 0); `LAND_COCOON_BUILD=Source` emits 26 JS files / 37,967 B
 `Child/Child.js` 635 B, `Target/Bridge/MainContext.js` 206 B,
 `Target/Hooks/Telemetry.js` 326 B), all `node --check` clean and
 `Configuration/Variants.js`/`Target/Hooks/Telemetry.js` load clean; bundled
-Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0 with explicit
-hosting line), throws `Cocoon:Hosting:Wasm:Unsupported` /
+Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0 with explicit hosting
+line), throws `Cocoon:Hosting:Wasm:Unsupported` /
 `Cocoon:Hosting:WebWorker:RequiresMessagePort:Stdio` /
 `Cocoon:Transport:MessagePort:IncompatibleHosting:CocoonInProcess` /
 `Cocoon:Transport:InheritedSocket:MissingFd` (exit 1), runs WebWorker
 (worker_threads + MessagePort) and Stdio child hosting against the real Rest
 output with cleanup (exit 0), and listens/cleans up on a custom
-`LAND_EXTHOST_SOCKET` (exit 0, socket removed); Source mode emits the
-unminified `Target/**` tree.
+`LAND_EXTHOST_SOCKET` (exit 0, socket removed); Source mode emits the unminified
+`Target/**` tree.
 
 **ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
 Bootstrap, Compile and Target configs plus environment constants. They import

@@ -59,10 +59,15 @@ export type VariantName = ContentVariantName | BuildModeName;
 /** One Cocoon build configuration row. */
 export interface VariantRow {
 	readonly Name: VariantName;
+
 	readonly Kind: "Content" | "Build";
+
 	readonly Entry: string;
+
 	readonly Config: string;
+
 	readonly Output: string;
+
 	readonly Notes: string;
 }
 
@@ -70,9 +75,13 @@ export interface VariantRow {
 export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 	Bridge: {
 		Config: "Configuration/ESBuild/Bootstrap.js",
+
 		Entry: "Source/Bridge/MainContext.ts",
+
 		Kind: "Content",
+
 		Name: "Bridge",
+
 		Notes: "generated MainContext handlers forwarding Relay calls to Mountain through Protocol/Relay",
 
 		Output: "Target/Bridge/MainContext.js",
@@ -80,9 +89,13 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 
 	Bundle: {
 		Config: "Configuration/ESBuild/Bootstrap.js",
+
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
+
 		Kind: "Build",
+
 		Name: "Bundle",
+
 		Notes: "esbuild production single-file bundle (minified, npm deps inlined)",
 
 		Output: "Target/Bootstrap/Implementation/Cocoon/Main.js",
@@ -90,9 +103,13 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 
 	Child: {
 		Config: "Configuration/ESBuild/Bootstrap.js",
+
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Child.ts",
+
 		Kind: "Content",
+
 		Name: "Child",
+
 		Notes: "extension-host child only (LAND_EXTHOST_CHILD=1): _VSCODE_FILE_ROOT + extensionHostProcess.js",
 
 		Output: "Target/Bootstrap/Implementation/Cocoon/Child/Child.js",
@@ -100,9 +117,13 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 
 	Hooks: {
 		Config: "Configuration/ESBuild/Target.js",
+
 		Entry: "Source/Hooks/Telemetry.ts",
+
 		Kind: "Content",
+
 		Name: "Hooks",
+
 		Notes: "optional Telemetry/Debug/DevLog hooks (Source/Hooks/{Telemetry,Debug,DevLog}.ts), gated by LAND_COCOON_HOOKS",
 
 		Output: "Target/Hooks/Telemetry.js",
@@ -110,9 +131,13 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 
 	Main: {
 		Config: "Configuration/ESBuild/Bootstrap.js",
+
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
+
 		Kind: "Content",
+
 		Name: "Main",
+
 		Notes: "full sidecar composition root: Rest, InitData, Socket, Handshake, MainContext/Bridge, Relay, Drive, Hooks, Debug",
 
 		Output: "Target/Bootstrap/Implementation/Cocoon/Main.js",
@@ -120,9 +145,13 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 
 	Source: {
 		Config: "Configuration/ESBuild/Target.js",
+
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
+
 		Kind: "Build",
+
 		Name: "Source",
+
 		Notes: "unminified per-file dev output (Target/**) for debugging",
 
 		Output: "Target/**",
@@ -132,8 +161,11 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 /** One extension-host hosting variant row. */
 export interface HostingRow {
 	readonly Name: string;
+
 	readonly ExtensionHost: readonly string[];
+
 	readonly Supported: boolean;
+
 	readonly Reason: string;
 }
 
@@ -141,7 +173,9 @@ export interface HostingRow {
 export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 	CocoonChild: {
 		ExtensionHost: ["CocoonNode"],
+
 		Name: "CocoonChild",
+
 		Reason: "Cocoon sidecar owns a separate extension-host child process (LAND_EXTHOST_CHILD=1)",
 
 		Supported: true,
@@ -149,7 +183,9 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 	CocoonInProcess: {
 		ExtensionHost: ["CocoonNode"],
+
 		Name: "CocoonInProcess",
+
 		Reason: "Cocoon imports extensionHostProcess.js in-process (current Main path)",
 
 		Supported: true,
@@ -157,7 +193,9 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 	None: {
 		ExtensionHost: ["None"],
+
 		Name: "None",
+
 		Reason: "no extension host on this route",
 
 		Supported: true,
@@ -165,7 +203,9 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 	ServerChild: {
 		ExtensionHost: ["ServerNode"],
+
 		Name: "ServerChild",
+
 		Reason: "extension host owned by the vanilla server; Cocoon reports External hosting and does not import extensionHostProcess.js",
 
 		Supported: true,
@@ -173,7 +213,9 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 	Wasm: {
 		ExtensionHost: ["GroveWasm"],
+
 		Name: "Wasm",
+
 		Reason: "retained mapping: Grove WASM host retirement coordinated with the Grove owner; Cocoon runtime refuses explicitly (Cocoon:Hosting:Wasm:Unsupported)",
 
 		Supported: false,
@@ -181,7 +223,9 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 	WebWorker: {
 		ExtensionHost: ["WebWorker"],
+
 		Name: "WebWorker",
+
 		Reason: "worker_threads Worker hosting node extensionHostProcess.js over MessagePort (browser extensionHostWorker.js DOM variant not wired)",
 
 		Supported: true,
@@ -191,7 +235,9 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 /** One extension-host transport variant row. */
 export interface TransportRow {
 	readonly Name: string;
+
 	readonly Supported: boolean;
+
 	readonly Reason: string;
 }
 
@@ -199,6 +245,7 @@ export interface TransportRow {
 export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 	Bridge: {
 		Name: "Bridge",
+
 		Reason: "generated MainContext forwarding through Protocol/Relay (R24 NodeBridge)",
 
 		Supported: true,
@@ -206,6 +253,7 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 
 	InheritedSocket: {
 		Name: "InheritedSocket",
+
 		Reason: "inherited socket fd (LAND_EXTHOST_FD/VSCODE_EXTHOST_FD) wrapped as net.Socket({fd}); missing fd refuses Cocoon:Transport:InheritedSocket:MissingFd",
 
 		Supported: true,
@@ -213,6 +261,7 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 
 	MessagePort: {
 		Name: "MessagePort",
+
 		Reason: "MessagePort transport over worker_threads MessageChannel (WebWorker hosting; VSCODE_WILL_SEND_MESSAGE_PORT handshake)",
 
 		Supported: true,
@@ -220,6 +269,7 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 
 	Pipe: {
 		Name: "Pipe",
+
 		Reason: "Cocoon listens on a named pipe/socket (Protocol/Socket, VSCODE_EXTHOST_IPC_HOOK, LAND_EXTHOST_SOCKET override)",
 
 		Supported: true,
@@ -227,6 +277,7 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 
 	Stdio: {
 		Name: "Stdio",
+
 		Reason: "length-prefixed (4-byte big-endian) frames over child stdin/stdout with a MessagePort shim (stderr logs)",
 
 		Supported: true,
@@ -234,7 +285,11 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 };
 
 /** Reads one environment value, trimmed, or `Fallback` when absent/empty. */
-function EnvValue(Env: NodeJS.ProcessEnv, Name: string, Fallback: string): string {
+function EnvValue(
+	Env: NodeJS.ProcessEnv,
+	Name: string,
+	Fallback: string,
+): string {
 	const Value = Env[Name]?.trim();
 
 	return Value && Value.length > 0 ? Value : Fallback;
@@ -263,17 +318,12 @@ export function ContentVariant(
 }
 
 /** Resolved build mode for the build environment. */
-export function BuildMode(
-	Env: NodeJS.ProcessEnv = process.env,
-): BuildModeName {
+export function BuildMode(Env: NodeJS.ProcessEnv = process.env): BuildModeName {
 	const Explicit = Env["LAND_COCOON_BUILD"]?.trim();
 
 	if (Explicit === "Bundle" || Explicit === "Source") return Explicit;
 
-	if (
-		Env["NODE_ENV"] === "production" ||
-		Env["Bundle"] === "true"
-	) {
+	if (Env["NODE_ENV"] === "production" || Env["Bundle"] === "true") {
 		return "Bundle";
 	}
 
@@ -281,9 +331,10 @@ export function BuildMode(
 }
 
 /** Resolved content and build rows for the environment. */
-export function SelectVariant(
-	Env: NodeJS.ProcessEnv = process.env,
-): { readonly Content: VariantRow; readonly Build: VariantRow } {
+export function SelectVariant(Env: NodeJS.ProcessEnv = process.env): {
+	readonly Content: VariantRow;
+	readonly Build: VariantRow;
+} {
 	return {
 		Build: Variants[BuildMode(Env)],
 
@@ -292,11 +343,11 @@ export function SelectVariant(
 }
 
 /** Bootstrap entry and output paths for the selected content variant. */
-export function BundleTarget(
-	Env: NodeJS.ProcessEnv = process.env,
-): {
+export function BundleTarget(Env: NodeJS.ProcessEnv = process.env): {
 	readonly Entry: string;
+
 	readonly Outbase: string;
+
 	readonly Outdir: string;
 } {
 	const Content = ContentVariant(Env);
@@ -346,7 +397,8 @@ export function HostingFor(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): HostingRow {
-	if (Env["LAND_EXTHOST_CHILD"] === "1") return HostingVariants["CocoonChild"]!;
+	if (Env["LAND_EXTHOST_CHILD"] === "1")
+		return HostingVariants["CocoonChild"]!;
 
 	if (
 		Record.Route === "R9" ||
@@ -420,6 +472,7 @@ function HostingOrTransport(Name: string): boolean {
 /** Environment value helper exported for gates (`LAND_COCOON_*` readers). */
 export function VariantEnvironment(
 	Env: NodeJS.ProcessEnv = process.env,
+
 	Name: string,
 
 	Fallback: string,

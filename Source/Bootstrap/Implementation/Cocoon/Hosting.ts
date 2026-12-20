@@ -39,18 +39,16 @@ import {
 
 /** Runtime hosting mode. */
 export type HostingMode =
-	| "InProcess"
-	| "Child"
-	| "Worker"
-	| "External"
-	| "None"
-	| "Unsupported";
+	"InProcess" | "Child" | "Worker" | "External" | "None" | "Unsupported";
 
 /** Resolved hosting plan for one run. */
 export interface HostingSelection {
 	readonly Name: string;
+
 	readonly Mode: HostingMode;
+
 	readonly Supported: boolean;
+
 	readonly Reason: string;
 }
 
@@ -60,8 +58,7 @@ export function HostingPlan(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): HostingSelection {
-	const Resolved =
-		Name ?? HostingFor(RouteFromEnv(), Env).Name;
+	const Resolved = Name ?? HostingFor(RouteFromEnv(), Env).Name;
 
 	const Row = HostingVariants[Resolved];
 

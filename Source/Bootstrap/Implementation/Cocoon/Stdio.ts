@@ -34,8 +34,11 @@ import { RunPort, type MessagePortLike } from "./Port.js";
 /** Options for the stdio hosting path. */
 export interface StdioRunOptions {
 	readonly Out: string;
+
 	readonly InitData: any;
+
 	readonly Load: (Out: string, Relative: string) => Promise<any>;
+
 	readonly Start: (RPC: any, MainContext: any, ExtHostContext: any) => void;
 }
 
@@ -93,9 +96,7 @@ await import(pathToFileURL(path.join(Out, "vs/workbench/api/node/extensionHostPr
 }
 
 /** Spawns the extension-host child and runs the handshake over stdio framing. */
-export async function RunStdio(
-	Options: StdioRunOptions,
-): Promise<() => void> {
+export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 	const Child = spawn(
 		process.execPath,
 
@@ -157,22 +158,20 @@ export async function RunStdio(
 			} catch {}
 		},
 
-		onMessage: (Next) => {
-			Pending.push(Next);
-		},
-
 		Send: (Bytes) => {
 			const Header = Buffer.alloc(4);
 
 			Header.writeUInt32BE(Bytes.length, 0);
 
 			try {
-				Child.stdin.write(
-					Buffer.concat([Header, Buffer.from(Bytes)]),
-				);
+				Child.stdin.write(Buffer.concat([Header, Buffer.from(Bytes)]));
 			} catch (Error) {
 				console.error("[cocoon] stdio write failed:", Error);
 			}
+		},
+
+		onMessage: (Next) => {
+			Pending.push(Next);
 		},
 	};
 
