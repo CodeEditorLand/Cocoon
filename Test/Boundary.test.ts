@@ -20,10 +20,11 @@
  *   `from "..."` in `Source/Protocol/*.ts` is a `node:` builtin, a relative
  *   `./` sibling, or the generated contract
  *   `../../Configuration/Generated/MainContext.js` (consumed by
- *   `MainContext.ts` only); `Main.ts` imports only `node:*`, `Protocol/*`,
- *   `Bridge/MainContext.js`, `Hooks/Debug.js`, `Configuration/Variants.js`,
- *   `./Child.js` or `Debug/Server.js`; `Protocol/Relay.ts` may also import
- *   `../Configuration/Route.js` (the shared route policy owner).
+ *   `MainContext.ts` only), or the shared configuration contracts
+ *   `../Configuration/{Route,Variants}.js` (`Relay.ts`, `Socket.ts`); `Main.ts` imports
+ *   only `node:*`, `Protocol/*`, `Bridge/MainContext.js`, `Hooks/Debug.js`,
+ *   `Configuration/Variants.js`, `./Child.js`, `./Hosting.js` or
+ *   `Debug/Server.js`.
  * - `README declares the product plane and the boundary gates`: README carries
  *   `Plane: Product`, the `Cocoon-Bridge` standard name, and every gate
  *   file name.
@@ -240,7 +241,8 @@ describe("Cocoon product-plane boundary", () => {
 					Target.startsWith("node:") ||
 					Target.startsWith("./") ||
 					Target === "../../Configuration/Generated/MainContext.js" ||
-					Target === "../Configuration/Route.js"
+					Target === "../Configuration/Route.js" ||
+					Target === "../Configuration/Variants.js"
 				) {
 					continue;
 				}
@@ -272,6 +274,7 @@ describe("Cocoon product-plane boundary", () => {
 				Target === "../../../Hooks/Debug.js" ||
 				Target === "../../../Configuration/Variants.js" ||
 				Target === "./Child.js" ||
+				Target === "./Hosting.js" ||
 				Target === "../../../Debug/Server.js"
 			) {
 				continue;

@@ -166,7 +166,7 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 	ServerChild: {
 		ExtensionHost: ["ServerNode"],
 		Name: "ServerChild",
-		Reason: "vanilla server extensionHostConnection owns the extension-host child",
+		Reason: "extension host owned by the vanilla server; Cocoon reports External hosting and does not import extensionHostProcess.js",
 
 		Supported: true,
 	},
@@ -174,7 +174,7 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 	Wasm: {
 		ExtensionHost: ["GroveWasm"],
 		Name: "Wasm",
-		Reason: "retained mapping: Grove WASM host is retiring and not wired in Cocoon",
+		Reason: "retained mapping: Grove WASM host retirement coordinated with the Grove owner; Cocoon runtime refuses explicitly (Cocoon:Hosting:Wasm:Unsupported)",
 
 		Supported: false,
 	},
@@ -182,7 +182,7 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 	WebWorker: {
 		ExtensionHost: ["WebWorker"],
 		Name: "WebWorker",
-		Reason: "retained mapping: WebWorker host is not wired in Cocoon (routes R10/R21-R23/R34)",
+		Reason: "retained mapping: WebWorker extension host is not wired in Cocoon; runtime refuses explicitly (Cocoon:Hosting:WebWorker:Unsupported)",
 
 		Supported: false,
 	},
@@ -206,28 +206,28 @@ export const TransportVariants: Readonly<Record<string, TransportRow>> = {
 
 	InheritedSocket: {
 		Name: "InheritedSocket",
-		Reason: "retained mapping: vanilla server hands an inherited socket to its extension-host child (ServerNode)",
+		Reason: "inherited socket fd (LAND_EXTHOST_FD/VSCODE_EXTHOST_FD) wrapped as net.Socket({fd}); missing fd refuses Cocoon:Transport:InheritedSocket:MissingFd",
 
-		Supported: false,
+		Supported: true,
 	},
 
 	MessagePort: {
 		Name: "MessagePort",
-		Reason: "retained mapping: TauriChannel/worker MessagePort transport is not wired in Cocoon",
+		Reason: "retained mapping: TauriChannel/worker MessagePort transport is not wired in Cocoon; runtime refuses explicitly (Cocoon:Transport:MessagePort:Unsupported)",
 
 		Supported: false,
 	},
 
 	Pipe: {
 		Name: "Pipe",
-		Reason: "Cocoon listens on a named pipe/socket (Protocol/Socket, VSCODE_EXTHOST_IPC_HOOK)",
+		Reason: "Cocoon listens on a named pipe/socket (Protocol/Socket, VSCODE_EXTHOST_IPC_HOOK, LAND_EXTHOST_SOCKET override)",
 
 		Supported: true,
 	},
 
 	Stdio: {
 		Name: "Stdio",
-		Reason: "retained mapping: stdio extension-host transport is not wired in Cocoon",
+		Reason: "retained mapping: stdio extension-host transport is not wired in Cocoon; runtime refuses explicitly (Cocoon:Transport:Stdio:Unsupported)",
 
 		Supported: false,
 	},

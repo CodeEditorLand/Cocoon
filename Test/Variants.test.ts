@@ -102,6 +102,10 @@ const KeysToClear = [
 	"Capture",
 	"Pipe",
 	"Trace",
+	"LAND_EXTHOST_SOCKET",
+	"LAND_EXTHOST_FD",
+	"VSCODE_EXTHOST_FD",
+	"VSCODE_EXTHOST_IPC_HOOK",
 ];
 
 function ClearEnv(): void {
@@ -188,9 +192,21 @@ describe("Cocoon build variants", () => {
 
 		expect(Variants.HostingVariants["WebWorker"]!.Supported).toBe(false);
 
+		expect(Variants.HostingVariants["ServerChild"]!.Supported).toBe(true);
+
 		expect(Variants.TransportVariants["Pipe"]!.Supported).toBe(true);
 
 		expect(Variants.TransportVariants["Bridge"]!.Supported).toBe(true);
+
+		expect(Variants.TransportVariants["InheritedSocket"]!.Supported).toBe(
+			true,
+		);
+
+		expect(Variants.TransportVariants["MessagePort"]!.Supported).toBe(
+			false,
+		);
+
+		expect(Variants.TransportVariants["Stdio"]!.Supported).toBe(false);
 	});
 
 	it("SelectVariant resolves content and build from the environment", async () => {
@@ -622,6 +638,182 @@ describe("Cocoon build variants", () => {
 		);
 
 		expect(DisabledTelemetry.Active()).toBe(false);
+	});
+
+	it("HostingPlan maps implemented and retained hosting variants", async () => {
+		ClearEnv();
+
+		const Hosting = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Hosting.js"
+		);
+
+		expect(Hosting.HostingPlan("CocoonInProcess")).toMatchObject({
+			Mode: "InProcess",
+
+			Name: "CocoonInProcess",
+
+			Supported: true,
+		});
+
+		expect(Hosting.HostingPlan("CocoonChild")).toMatchObject({
+			Mode: "Child",
+
+			Supported: true,
+		});
+
+		expect(Hosting.HostingPlan("ServerChild")).toMatchObject({
+			Mode: "External",
+
+			Supported: true,
+		});
+
+		expect(Hosting.HostingPlan("ServerChild").Reason.length).toBeGreaterThan(
+			0,
+		);
+
+		expect(Hosting.HostingPlan("None")).toMatchObject({
+			Mode: "None",
+
+			Supported: true,
+		});
+
+		expect(Hosting.HostingPlan("WebWorker")).toMatchObject({
+			Mode: "Unsupported",
+
+			Supported: false,
+		});
+
+		expect(Hosting.HostingPlan("WebWorker").Reason).toContain(
+			"Cocoon:Hosting:WebWorker:Unsupported",
+		);
+
+		expect(Hosting.HostingPlan("Wasm")).toMatchObject({
+			Mode: "Unsupported",
+
+			Supported: false,
+		});
+
+		expect(Hosting.HostingPlan("Wasm").Reason).toContain("Grove");
+
+		expect(Hosting.HostingPlan("UnknownHosting").Mode).toBe("Unsupported");
+
+		expect(Hosting.HostingPlan().Name).toBe("CocoonInProcess");
+
+		SetEnv("LAND_EXTHOST_CHILD", "1");
+
+		expect(Hosting.HostingPlan().Mode).toBe("Child");
+
+		SetEnv("LAND_EXTHOST_CHILD", undefined);
+
+		SetEnv("LandRoute", "R9");
+
+		expect(Hosting.HostingPlan().Mode).toBe("InProcess");
+
+		SetEnv("LandRoute", undefined);
+
+		SetEnv("LandExtensionHost", "None");
+
+		expect(Hosting.HostingPlan().Mode).toBe("None");
+
+		SetEnv("LandExtensionHost", "ServerNode");
+
+		expect(Hosting.HostingPlan().Mode).toBe("External");
+
+		SetEnv("LandExtensionHost", "WebWorker");
+
+		expect(Hosting.HostingPlan().Mode).toBe("Unsupported");
+	});
+
+	it("SocketSource and TransportPlan select transport", async () => {
+		ClearEnv();
+
+		const Socket = await import("../Source/Protocol/Socket.js");
+
+		expect(Socket.TransportPlan("Pipe")).toMatchObject({
+			Mode: "Listen",
+
+			Supported: true,
+		});
+
+		expect(Socket.TransportPlan("Bridge")).toMatchObject({
+			Mode: "Listen",
+
+			Supported: true,
+		});
+
+		expect(Socket.TransportPlan("InheritedSocket")).toMatchObject({
+			Mode: "InheritedFd",
+
+			Supported: true,
+		});
+
+		expect(Socket.TransportPlan("MessagePort")).toMatchObject({
+			Mode: "Unsupported",
+
+			Supported: false,
+		});
+
+		expect(Socket.TransportPlan("Stdio")).toMatchObject({
+			Mode: "Unsupported",
+
+			Supported: false,
+		});
+
+		expect(Socket.TransportPlan().Name).toBe("Pipe");
+
+		expect(Socket.SocketSource().Mode).toBe("Listen");
+
+		expect(typeof Socket.Inherited).toBe("function");
+
+		SetEnv("LAND_EXTHOST_SOCKET", "/tmp/custom-exthost.sock");
+
+		expect(Socket.SocketSource()).toEqual({
+			Mode: "Listen",
+
+			Pipe: "/tmp/custom-exthost.sock",
+		});
+
+		SetEnv("LAND_EXTHOST_SOCKET", undefined);
+
+		SetEnv("LAND_EXTHOST_TRANSPORT", "InheritedSocket");
+
+		expect(() => Socket.SocketSource()).toThrow(
+			"Cocoon:Transport:InheritedSocket:MissingFd",
+		);
+
+		SetEnv("LAND_EXTHOST_FD", "3");
+
+		expect(Socket.SocketSource()).toEqual({ Fd: 3, Mode: "InheritedFd" });
+
+		SetEnv("LAND_EXTHOST_FD", "abc");
+
+		expect(() => Socket.SocketSource()).toThrow(
+			"Cocoon:Transport:InheritedSocket:InvalidFd:abc",
+		);
+
+		SetEnv("LAND_EXTHOST_FD", undefined);
+
+		SetEnv("VSCODE_EXTHOST_FD", "7");
+
+		expect(Socket.SocketSource()).toEqual({ Fd: 7, Mode: "InheritedFd" });
+
+		SetEnv("VSCODE_EXTHOST_FD", undefined);
+
+		SetEnv("LAND_EXTHOST_TRANSPORT", "MessagePort");
+
+		expect(() => Socket.SocketSource()).toThrow(
+			"Cocoon:Transport:MessagePort:Unsupported",
+		);
+
+		SetEnv("LAND_EXTHOST_TRANSPORT", "Stdio");
+
+		expect(() => Socket.SocketSource()).toThrow(
+			"Cocoon:Transport:Stdio:Unsupported",
+		);
+
+		SetEnv("LAND_EXTHOST_TRANSPORT", "Bridge");
+
+		expect(Socket.SocketSource().Mode).toBe("Listen");
 	});
 
 	it("RegisterBridge forwards Relay calls and ChildEnvironment is explicit", async () => {

@@ -8,6 +8,20 @@
  * - `PipePath(Platform?, ID?) -> string`: `\\.\pipe\land-exthost-<ID>` on
  *   `win32`, `os.tmpdir()/land-exthost-<ID>.sock` elsewhere; `ID` defaults to a
  *   random UUID.
+ * - `TransportPlan(Name?, Env?) -> { Name, Mode, Supported, Reason }`: runtime
+ *   transport selection from `Source/Configuration/Variants.ts`
+ *   `TransportFor`/`TransportVariants`: `Pipe` and `Bridge` -> `Listen`
+ *   (supported), `InheritedSocket` -> `InheritedFd` (supported; needs
+ *   `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD`), `MessagePort` and `Stdio` ->
+ *   `Unsupported` (retained `Supported: false` rows, explicit refusal).
+ * - `SocketSource(Env?) -> { Mode: "Listen", Pipe } | { Mode: "InheritedFd", Fd }`:
+ *   `Listen` uses `LAND_EXTHOST_SOCKET` when set, else `PipePath()`;
+ *   `InheritedFd` parses the inherited fd (missing -> `Cocoon:Transport:
+ *   InheritedSocket:MissingFd`, non-integer/negative -> `...:InvalidFd`); an
+ *   `Unsupported` plan throws `Cocoon:Transport:<Name>:Unsupported` before any
+ *   socket.
+ * - `Inherited(Fd) -> net.Socket`: wraps an inherited socket fd as a connected
+ *   `net.Socket` (no listener).
  * - `Listen(Pipe?) -> Promise<Listener>`: creates a `net.Server`, listens on
  *   `Pipe` (default `PipePath()`), tracks accepted sockets, and refuses to
  *   resolve when `listen` fails (`error` event rejects).
@@ -31,6 +45,102 @@ import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+
+import {
+	TransportFor,
+	TransportVariants,
+} from "../Configuration/Variants.js";
+import { RouteFromEnv } from "../Configuration/Route.js";
+
+/** Runtime transport selection for the extension-host connection. */
+export interface TransportSelection {
+	readonly Name: string;
+	readonly Mode: "Listen" | "InheritedFd" | "Unsupported";
+	readonly Supported: boolean;
+	readonly Reason: string;
+}
+
+/** Resolves the transport plan for `Name` (default: the route transport). */
+export function TransportPlan(
+	Name?: string,
+
+	Env: NodeJS.ProcessEnv = process.env,
+): TransportSelection {
+	const Resolved = Name ?? TransportFor(RouteFromEnv(), Env).Name;
+
+	const Row = TransportVariants[Resolved];
+
+	const Reason = Row?.Reason ?? `unknown transport: ${Resolved}`;
+
+	if (Resolved === "Pipe" || Resolved === "Bridge") {
+		return { Mode: "Listen", Name: Resolved, Reason, Supported: true };
+	}
+
+	if (Resolved === "InheritedSocket") {
+		return {
+			Mode: "InheritedFd",
+			Name: Resolved,
+			Reason,
+			Supported: true,
+		};
+	}
+
+	return {
+		Mode: "Unsupported",
+		Name: Resolved,
+		Reason,
+		Supported: false,
+	};
+}
+
+/** Socket source for the selected transport (listener path or inherited fd). */
+export type SocketSelection =
+	| { readonly Mode: "Listen"; readonly Pipe: string }
+	| { readonly Mode: "InheritedFd"; readonly Fd: number };
+
+/** Resolves the socket source for the selected transport. */
+export function SocketSource(
+	Env: NodeJS.ProcessEnv = process.env,
+): SocketSelection {
+	const Plan = TransportPlan(undefined, Env);
+
+	if (Plan.Mode === "Unsupported") {
+		throw new Error(`Cocoon:Transport:${Plan.Name}:Unsupported`);
+	}
+
+	if (Plan.Mode === "InheritedFd") {
+		const Raw = (
+			Env["LAND_EXTHOST_FD"] ??
+			Env["VSCODE_EXTHOST_FD"] ??
+			""
+		).trim();
+
+		if (Raw.length === 0) {
+			throw new Error("Cocoon:Transport:InheritedSocket:MissingFd");
+		}
+
+		const Fd = Number(Raw);
+
+		if (!Number.isInteger(Fd) || Fd < 0) {
+			throw new Error(`Cocoon:Transport:InheritedSocket:InvalidFd:${Raw}`);
+		}
+
+		return { Fd, Mode: "InheritedFd" };
+	}
+
+	const Custom = Env["LAND_EXTHOST_SOCKET"]?.trim();
+
+	return {
+		Mode: "Listen",
+
+		Pipe: Custom && Custom.length > 0 ? Custom : PipePath(),
+	};
+}
+
+/** Wraps an inherited socket fd as a connected `net.Socket` (no listener). */
+export function Inherited(Fd: number): net.Socket {
+	return new net.Socket({ fd: Fd, readable: true, writable: true });
+}
 
 /** Named pipe (win32) or unix socket path for one extension-host run. */
 export function PipePath(

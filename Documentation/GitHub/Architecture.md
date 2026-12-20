@@ -126,7 +126,7 @@ Source/
 |   +-- Base, Bootstrap, Compile, Target
 +-- ESBuild.ts, ESBuild.js              shared build options
 +-- prepublishOnly.sh                   build entry
-Test/                                   vitest gates (12 files / 69 tests)
+Test/                                   vitest gates (12 files / 71 tests)
 vitest.config.ts                        sequential runner, 15 s timeouts
 ```
 
@@ -141,6 +141,8 @@ vitest.config.ts                        sequential runner, 15 s timeouts
 | `Source/Configuration/Variants.ts`               | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + retained mappings) and selection |
 | `Source/Bridge/MainContext.ts`                   | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to Mountain |
 | `Source/Bootstrap/Implementation/Cocoon/Child.ts`| `RunChild`/`ChildEnvironment` - extension-host child variant |
+| `Source/Bootstrap/Implementation/Cocoon/Hosting.ts` | `HostingPlan` - runtime hosting selection (InProcess/Child/External/None/Unsupported) |
+| `Source/Protocol/Socket.ts`                      | `TransportPlan`/`SocketSource`/`Inherited` - runtime transport selection (Pipe/Bridge/InheritedSocket; MessagePort/Stdio refuse explicitly) |
 | `Source/Hooks/`                                  | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` |
 | `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                                                                |
 | `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                                                                    |

@@ -7,11 +7,12 @@
  *
  * - Composition root only: delegates to the protocol boundaries
  *   `Protocol/Rest` (`ResolveOut`), `Protocol/InitData` (`BuildInitData`),
- *   `Protocol/Socket` (`Listen`/`PipePath`), `Protocol/Handshake`
- *   (`CreateHandshake`), `Protocol/MainContext` (`NewLedger`, `Snapshot`),
- *   `Bridge/MainContext` (`RegisterBridge`), `Protocol/Drive` (`Drive`),
- *   `Hooks/Debug` (`Register`, `Start`), `Bootstrap/Cocoon/Child` (`RunChild`)
- *   and `Variants` (`ContentVariant`), and wires `/health` `bridge.MainContext`.
+ *   `Protocol/Socket` (`TransportPlan`/`SocketSource`/`Listen`/`Inherited`),
+ *   `Protocol/Handshake` (`CreateHandshake`), `Protocol/MainContext`
+ *   (`NewLedger`, `Snapshot`), `Bridge/MainContext` (`RegisterBridge`),
+ *   `Protocol/Drive` (`Drive`), `Hooks/Debug` (`Register`, `Start`),
+ *   `Bootstrap/Cocoon/Hosting` (`HostingPlan`), `Bootstrap/Cocoon/Child`
+ *   (`RunChild`) and wires `/health` `bridge.MainContext`.
  * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, imports the vanilla extension host in-process (no child spawn), runs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
  * - Single process: the same process that owns the IPC listener sets `_VSCODE_FILE_ROOT` and imports `extensionHostProcess.js`; there is no `--child` respawn.
  * - `MUST` forward `SIGINT`/`SIGTERM` into the listener `Cleanup()` (destroy sockets, close server, remove socket file) and exit 0.
@@ -24,10 +25,19 @@
  *   through `Bridge/MainContext` (`RegisterBridge`): the six bootstrap replies
  *   are native, `Relay` methods forward through `Protocol/Relay` (`CreateRelay`,
  *   loopback gRPC to Mountain's `Vine.CocoonService/ProcessMountainRequest`
- *   with the `VINE_AUTH_TOKEN` header; route policy from `LandRoute*`) or record
- *   a no-transport reason, and `Upstream` methods record an explicit reason that
- *   resolves `undefined`. `ContentVariant() === "Child"` (`LAND_EXTHOST_CHILD=1`)
- *   delegates to `Bootstrap/Cocoon/Child` (`RunChild`) and returns.
+ *   with the `VINE_AUTH_TOKEN` header; route policy from `Configuration/Route`)
+ *   or record a no-transport reason, and `Upstream` methods record an explicit
+ *   reason that resolves `undefined`.
+ * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
+ *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to
+ *   `RunChild`; `ServerChild` logs External and returns (the vanilla server owns
+ *   the extension host); `None` logs and returns; `WebWorker`/`Wasm` throw
+ *   `Cocoon:Hosting:<Name>:Unsupported` before any socket.
+ * - Transport is selected by `SocketSource()` (`Protocol/Socket`): `Pipe`/
+ *   `Bridge` listen on `LAND_EXTHOST_SOCKET`/`PipePath()`; `InheritedSocket`
+ *   wraps the inherited `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected
+ *   socket with no listener; `MessagePort`/`Stdio` throw
+ *   `Cocoon:Transport:<Name>:Unsupported` before any socket.
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
  * - Does not sandbox the extension host: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
  */
@@ -49,9 +59,13 @@ import {
 	type Ledger,
 } from "../../../Protocol/MainContext.js";
 import { ResolveOut } from "../../../Protocol/Rest.js";
-import { Listen, PipePath } from "../../../Protocol/Socket.js";
-import { ContentVariant } from "../../../Configuration/Variants.js";
+import {
+	Inherited,
+	Listen,
+	SocketSource,
+} from "../../../Protocol/Socket.js";
 import { RunChild } from "./Child.js";
+import { HostingPlan } from "./Hosting.js";
 
 function RegisterMainHandlers(
 	RPC: any,
@@ -70,8 +84,22 @@ async function Load(Out: string, Relative: string): Promise<any> {
 async function RunParent(): Promise<void> {
 	const Out = ResolveOut();
 
-	if (ContentVariant() === "Child") {
+	const Hosting = HostingPlan();
+
+	if (Hosting.Mode === "Unsupported") {
+		throw new Error(`Cocoon:Hosting:${Hosting.Name}:Unsupported`);
+	}
+
+	if (Hosting.Mode === "Child") {
 		await RunChild(Out);
+
+		return;
+	}
+
+	if (Hosting.Mode === "External" || Hosting.Mode === "None") {
+		console.log(
+			`[cocoon] hosting ${Hosting.Name}: ${Hosting.Reason}`,
+		);
 
 		return;
 	}
@@ -86,25 +114,9 @@ async function RunParent(): Promise<void> {
 
 	StartDebug();
 
-	const Pipe = PipePath();
+	const Source = SocketSource();
 
-	const Listener = await Listen(Pipe);
-
-	const { Cleanup } = Listener;
-
-	process.on("SIGTERM", () => {
-		Cleanup();
-
-		process.exit(0);
-	});
-
-	process.on("SIGINT", () => {
-		Cleanup();
-
-		process.exit(0);
-	});
-
-	Listener.OnConnection(async (Socket) => {
+	const HandleConnection = async (Socket: any): Promise<void> => {
 		const { PersistentProtocol, BufferedEmitter } = await Load(
 			Out,
 
@@ -180,7 +192,59 @@ async function RunParent(): Promise<void> {
 		});
 
 		OnMessage.event((Message: any) => Handshake.OnMessage(Message));
-	});
+	};
+
+	let Cleanup: () => void;
+
+	let Pipe: string | undefined;
+
+	if (Source.Mode === "Listen") {
+		Pipe = Source.Pipe;
+
+		const Listener = await Listen(Pipe);
+
+		Cleanup = Listener.Cleanup;
+
+		process.on("SIGTERM", () => {
+			Cleanup();
+
+			process.exit(0);
+		});
+
+		process.on("SIGINT", () => {
+			Cleanup();
+
+			process.exit(0);
+		});
+
+		Listener.OnConnection(HandleConnection);
+	} else {
+		const Socket = Inherited(Source.Fd);
+
+		Cleanup = () => {
+			try {
+				Socket.destroy();
+			} catch {}
+		};
+
+		process.on("SIGTERM", () => {
+			Cleanup();
+
+			process.exit(0);
+		});
+
+		process.on("SIGINT", () => {
+			Cleanup();
+
+			process.exit(0);
+		});
+
+		Socket.on("error", (Error: Error) => {
+			console.error("[cocoon] inherited socket error:", Error);
+		});
+
+		await HandleConnection(Socket);
+	}
 
 	const ExitAfter = process.env["LAND_SHIM_EXIT_AFTER_MS"];
 
@@ -197,7 +261,7 @@ async function RunParent(): Promise<void> {
 	// and no parent/child relay.
 	process.env["LAND_VSCODE_OUT"] = Out;
 
-	process.env["VSCODE_EXTHOST_IPC_HOOK"] = Pipe;
+	if (Pipe) process.env["VSCODE_EXTHOST_IPC_HOOK"] = Pipe;
 
 	process.env["VSCODE_PARENT_PID"] = String(process.pid);
 
@@ -213,5 +277,4 @@ async function RunParent(): Promise<void> {
 		).href
 	);
 }
-
 await RunParent();

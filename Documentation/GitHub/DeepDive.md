@@ -51,6 +51,7 @@ Source/
 +-- Protocol/{MainContext,Relay,Rest,InitData,Socket,Handshake,Drive,Tiles}.ts
 +-- Bridge/MainContext.ts                RegisterBridge (Relay-forwarding handlers)
 +-- Bootstrap/Implementation/Cocoon/Child.ts   Child variant (LAND_EXTHOST_CHILD=1)
++-- Bootstrap/Implementation/Cocoon/Hosting.ts HostingPlan (InProcess/Child/External/None/Unsupported)
 +-- Hooks/{Enabled,Telemetry,Debug,DevLog}.ts  optional hooks (LAND_COCOON_HOOKS)
 +-- Configuration/Route.ts              Route record + Vine Route.rs policy mirror
 +-- Configuration/Variants.ts           build/hosting/transport variant table
@@ -61,7 +62,7 @@ Source/
 +-- Utility/Land/Fix/Log.ts
 +-- ESBuild.ts + ESBuild.js
 +-- prepublishOnly.sh
-Test/                                            (vitest gates, 12 files / 69 tests)
+Test/                                            (vitest gates, 12 files / 71 tests)
 vitest.config.ts                                 (sequential runner, 15 s timeouts)
 ```
 

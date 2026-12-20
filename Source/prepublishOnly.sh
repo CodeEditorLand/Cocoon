@@ -22,7 +22,7 @@ case "$Variant" in
 	Hooks) Entry="Source/Hooks/Telemetry.ts" ;;
 	All) Entry="" ;;
 	WebWorker | Wasm | InheritedSocket | MessagePort | Stdio | None | ServerChild | CocoonChild | CocoonInProcess)
-		printf 'unsupported variant: %s (retained mapping in Source/Configuration/Variants.ts with Supported:false; not buildable)\n' "$Variant" >&2
+		printf 'unsupported content variant: %s (hosting/transport are runtime-selected via LandExtensionHost/LAND_EXTHOST_CHILD/LandTransport/LAND_EXTHOST_TRANSPORT; retained rows in Source/Configuration/Variants.ts)\n' "$Variant" >&2
 		exit 1
 		;;
 	*)
