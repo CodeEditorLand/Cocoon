@@ -22,6 +22,13 @@
  *   initial `$acceptConfigurationChanged` with `ConfigurationData()` and an
  *   empty change); empty `LAND_ACTIVATE_EVENT` skips `$activateByEvent`;
  *   `LAND_DRIVE_DELAY_MS` overrides the default delay.
+ * - `VerifyCommit rejects a commit mismatch and accepts absent commits`:
+ *   matching commits pass; differing commits throw
+ *   `Cocoon:InitData:VersionMismatch:<init>:<product>`; absent product commit is
+ *   a no-op.
+ * - `ConfigurationInspect returns the vanilla inspect shape`: resolves
+ *   `value` with memory > workspaceFolder > workspace > user > default
+ *   precedence alongside all individual values.
  * - `ApplyConfigurationChange sends the vanilla accept call`: forwards
  *   `$acceptConfigurationChanged(data, change)` through the configuration
  *   proxy.
@@ -51,6 +58,7 @@ import {
 	ApplyConfigurationChange,
 	ApplyExtensionDelta,
 	ConfigurationData,
+	ConfigurationInspect,
 	DeltaCalls,
 	Drive,
 	DriveCalls,
@@ -61,6 +69,7 @@ import {
 	ResolveProduct,
 	ScanExtensions,
 	Uri,
+	VerifyCommit,
 } from "../Source/Protocol/InitData.js";
 import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
 
@@ -459,6 +468,84 @@ describe("Drive boundary", () => {
 		expect(Calls.length).toBeGreaterThanOrEqual(3);
 
 		SetEnv("LAND_DRIVE_DELAY_MS", undefined);
+	});
+
+	it("VerifyCommit rejects a commit mismatch and accepts absent commits", () => {
+		const Dir = TempDir();
+
+		Write(path.join(Dir, "product.json"), JSON.stringify({ commit: "abc" }));
+
+		expect(() => VerifyCommit({ commit: "abc" }, Dir)).not.toThrow();
+
+		expect(() => VerifyCommit({ commit: "def" }, Dir)).toThrow(
+			"Cocoon:InitData:VersionMismatch:def:abc",
+		);
+
+		expect(() => VerifyCommit({}, Dir)).not.toThrow();
+
+		const Empty = TempDir();
+
+		expect(() => VerifyCommit({ commit: "def" }, Empty)).not.toThrow();
+
+		fs.rmSync(Dir, { force: true, recursive: true });
+
+		fs.rmSync(Empty, { force: true, recursive: true });
+	});
+
+	it("ConfigurationInspect returns the vanilla inspect shape", () => {
+		const Data = {
+			...ConfigurationData(),
+
+			defaults: { contents: { "editor.fontSize": 12 }, keys: [], overrides: [] },
+
+			userLocal: { contents: { "editor.fontSize": 14 }, keys: [], overrides: [] },
+
+			workspace: { contents: { "editor.fontSize": 16 }, keys: [], overrides: [] },
+		};
+
+		expect(ConfigurationInspect("editor.fontSize", Data)).toEqual({
+			defaultValue: 12,
+
+			memoryValue: undefined,
+
+			userValue: 14,
+
+			value: 16,
+
+			workspaceFolderValue: undefined,
+
+			workspaceValue: 16,
+		});
+
+		expect(
+			ConfigurationInspect("editor.fontSize", {
+				...Data,
+
+				memory: { contents: { "editor.fontSize": 18 }, keys: [], overrides: [] },
+
+				workspaceFolder: {
+					contents: { "editor.fontSize": 17 },
+
+					keys: [],
+
+					overrides: [],
+				},
+			}).value,
+		).toBe(18);
+
+		expect(ConfigurationInspect("missing.key", Data)).toEqual({
+			defaultValue: undefined,
+
+			memoryValue: undefined,
+
+			userValue: undefined,
+
+			value: undefined,
+
+			workspaceFolderValue: undefined,
+
+			workspaceValue: undefined,
+		});
 	});
 
 	it("ApplyConfigurationChange sends the vanilla accept call", async () => {

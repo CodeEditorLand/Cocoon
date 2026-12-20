@@ -61,7 +61,7 @@ import {
 import { LogEvent as TelemetryLogEvent } from "../../../Hooks/Telemetry.js";
 import { Drive } from "../../../Protocol/Drive.js";
 import { CreateHandshake } from "../../../Protocol/Handshake.js";
-import { BuildInitData } from "../../../Protocol/InitData.js";
+import { BuildInitData, VerifyCommit } from "../../../Protocol/InitData.js";
 import {
 	NewLedger,
 	Snapshot,
@@ -111,6 +111,8 @@ async function RunParent(): Promise<void> {
 	}
 
 	const InitData = BuildInitData(Out);
+
+	VerifyCommit(InitData, Out);
 
 	const Ledger = NewLedger();
 

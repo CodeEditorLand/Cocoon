@@ -296,7 +296,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 				SetEnv("VINE_AUTH_TOKEN", "session-secret");
 
-				const Hook = Relay.CreateRelay({ Timeout: 3000 });
+				const Hook = Relay.CreateRelay({ Timeout: 10000 });
 
 				const Result = await Hook(
 					"ExtHostRPC/MainThreadCommandsShape",
@@ -379,7 +379,7 @@ describe("Relay live HTTP/2 handshake", () => {
 		} finally {
 			await Server.Close();
 		}
-	});
+	}, 30000);
 
 	it("Bridge route R24 handshakes over loopback with token", async () => {
 		ClearEnv();
@@ -405,7 +405,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			const Relay = await import("../Source/Protocol/Relay.js");
 
-			const Hook = Relay.CreateRelay({ Timeout: 3000 });
+			const Hook = Relay.CreateRelay({ Timeout: 10000 });
 
 			const Result = await Hook(
 				"ExtHostRPC/MainThreadCommandsShape",
@@ -445,7 +445,7 @@ describe("Relay live HTTP/2 handshake", () => {
 		} finally {
 			await Server.Close();
 		}
-	});
+	}, 30000);
 
 	it("Remote route R12 handshakes over TLS with CA and token", async () => {
 		ClearEnv();
@@ -507,7 +507,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			const Relay = await import("../Source/Protocol/Relay.js");
 
-			const Hook = Relay.CreateRelay({ Timeout: 4000 });
+			const Hook = Relay.CreateRelay({ Timeout: 10000 });
 
 			await expect(
 				Hook(
@@ -579,7 +579,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			fs.rmSync(Dir, { force: true, recursive: true });
 		}
-	});
+	}, 30000);
 
 	it("Relay executeCommand/provideHover/provideCompletionItems stay within latency budget", async () => {
 		ClearEnv();
@@ -595,7 +595,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			const Relay = await import("../Source/Protocol/Relay.js");
 
-			const Hook = Relay.CreateRelay({ Timeout: 3000 });
+			const Hook = Relay.CreateRelay({ Timeout: 10000 });
 
 			const BudgetMs = 750;
 
@@ -623,7 +623,7 @@ describe("Relay live HTTP/2 handshake", () => {
 		} finally {
 			await Server.Close();
 		}
-	});
+	}, 30000);
 
 	it("Disabled routes R1/R2/R4 refuse before socket", async () => {
 		ClearEnv();

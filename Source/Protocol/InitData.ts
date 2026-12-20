@@ -23,6 +23,10 @@
  *   `os.tmpdir()/land-exthost-storage`), `LAND_LOGS_DIR` (default
  *   `os.tmpdir()/land-exthost-logs`), creating `globalStorage`,
  *   `workspaceStorage` and the logs directory.
+ * - `VerifyCommit(InitData, Out) -> void`: reads `ResolveProduct(Out)`; when
+ *   both `InitData.commit` and `product.commit` are non-empty and differ,
+ *   throws `Cocoon:InitData:VersionMismatch:<init>:<product>` (mirrors vanilla
+ *   `ExtensionHostExitCode.VersionMismatch` check); absent commits are a no-op.
  * - `MUST` keep every default explicit in the returned payload: `autoStart:
  *   false`, `uiKind: 1`, `workspace: null`, `remote.isRemote: false`,
  *   `version` from product/`ProductVersion`/`1.118.0`, `commit` from
@@ -82,6 +86,25 @@ export function ResolveProduct(Out: string): any {
 	}
 
 	return {};
+}
+
+/** Refuses a commit mismatch between init data and the Rest product tree. */
+export function VerifyCommit(InitData: any, Out: string): void {
+	const Product = ResolveProduct(Out);
+
+	const RendererCommit = String(InitData?.commit ?? "").trim();
+
+	const ProductCommit = String(Product?.commit ?? "").trim();
+
+	if (
+		RendererCommit.length > 0 &&
+		ProductCommit.length > 0 &&
+		RendererCommit !== ProductCommit
+	) {
+		throw new Error(
+			`Cocoon:InitData:VersionMismatch:${RendererCommit}:${ProductCommit}`,
+		);
+	}
 }
 
 /** `Out/extensions` when present, else `Out/../extensions`. */

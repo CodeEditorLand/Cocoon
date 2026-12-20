@@ -28,6 +28,11 @@
  *   `myToAdd`/`myToRemove`, incrementing `versionId`) keyed by extension id.
  * - `ApplyExtensionDelta(RPC, ExtHostContext, Previous, Next) -> Promise<void>`:
  *   calls `$deltaExtensions` with `ExtensionDelta`.
+ * - `ConfigurationInspect(Key, Data?) -> object`: vanilla configuration
+ *   inspect shape `{ value, defaultValue, userValue, workspaceValue,
+ *   workspaceFolderValue, memoryValue }` resolved from `ConfigurationData`
+ *   (`contents[Key]`, precedence memory > workspaceFolder > workspace > user >
+ *   default).
  * - `ApplyConfigurationChange(RPC, ExtHostContext, Data?, Change?) -> Promise<void>`:
  *   sends `$acceptConfigurationChanged` for runtime configuration updates
  *   (defaults to `ConfigurationData()` + `EmptyConfigurationChange`).
@@ -92,6 +97,54 @@ export function ConfigurationData(): Record<string, unknown> {
 		userRemote: Empty,
 
 		workspace: Empty,
+	};
+}
+
+/** Vanilla `configuration:inspect` shape for one key. */
+export function ConfigurationInspect(
+	Key: string,
+
+	Data: Record<string, any> = ConfigurationData(),
+): {
+	value: unknown;
+	defaultValue: unknown;
+	userValue: unknown;
+	workspaceValue: unknown;
+	workspaceFolderValue: unknown;
+	memoryValue: unknown;
+} {
+	const Read = (Section: string): unknown =>
+		Data?.[Section]?.contents?.[Key];
+
+	const defaultValue = Read("defaults");
+
+	const userValue = Read("userLocal");
+
+	const workspaceValue = Read("workspace");
+
+	const workspaceFolderValue = Read("workspaceFolder");
+
+	const memoryValue = Read("memory");
+
+	const value =
+		memoryValue ??
+		workspaceFolderValue ??
+		workspaceValue ??
+		userValue ??
+		defaultValue;
+
+	return {
+		defaultValue,
+
+		memoryValue,
+
+		userValue,
+
+		value,
+
+		workspaceFolderValue,
+
+		workspaceValue,
 	};
 }
 

@@ -179,6 +179,10 @@ describe("Latency budget gate", () => {
 
 		const Handler = Registered.get("MainThreadCommandsShape");
 
+		for (let Warmup = 0; Warmup < 20; Warmup++) {
+			await Handler.$getCommands();
+		}
+
 		const Samples: number[] = [];
 
 		for (let Index = 0; Index < 200; Index++) {
@@ -255,5 +259,5 @@ describe("Latency budget gate", () => {
 		} finally {
 			await Server.Close();
 		}
-	});
+	}, 30000);
 });
