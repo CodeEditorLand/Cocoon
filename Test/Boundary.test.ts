@@ -26,7 +26,11 @@
  * - `no unpromoted generated tree exists`: `Configuration/Generated/**` is
  *   empty, or every `ExtHostRPC/<Shape>` surface mentioned in it is listed in
  *   Water `RouteState.json` `states.ProductTile` with a non-empty `ProductTile`
- *   list (borrowed from the Mountain boundary gate).
+ *   list (borrowed from the Mountain boundary gate); when
+ *   `Configuration/Generated/MainContext.ts` exists it must export
+ *   `MAIN_CONTEXT_ROWS`, `MAIN_CONTEXT_COUNT`, `METHOD_COUNT`, `DIGEST` and
+ *   `Find_Shape` and mention all 89 `MainThread*Shape` identifiers (the
+ *   generated-table contract in `COCOON-TILE-CONVENTION.md`).
  * - `no facade re-exports outside documented ESBuild barrels`: no non-comment
  *   `Source/**` file outside `Configuration/ESBuild/Bootstrap.ts` and
  *   `Configuration/ESBuild/Target.ts` uses `export * from` or
@@ -314,6 +318,36 @@ describe("Cocoon product-plane boundary", () => {
 		);
 
 		expect(Unpromoted).toEqual([]);
+
+		const MainContext = path.join(Generated, "MainContext.ts");
+
+		if (fs.existsSync(MainContext)) {
+			const Text = fs.readFileSync(MainContext, "utf8");
+
+			for (const Marker of [
+				"export const MAIN_CONTEXT_ROWS",
+
+				"export const MAIN_CONTEXT_COUNT",
+
+				"export const METHOD_COUNT",
+
+				"export const DIGEST",
+
+				"export function Find_Shape",
+			]) {
+				expect(Text, Marker).toContain(Marker);
+			}
+
+			const Shapes = new Set(
+				Array.from(
+					Text.matchAll(
+						/ExtHostRPC\/(MainThread[A-Za-z0-9]+Shape)/g,
+					),
+				).map((Match) => Match[1]),
+			);
+
+			expect(Shapes.size).toBe(89);
+		}
 	});
 
 	it("no facade re-exports outside documented ESBuild barrels", () => {
