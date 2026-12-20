@@ -9,14 +9,15 @@
  *   message-oriented byte transport (worker_threads MessagePort, stdio framed
  *   child pipes).
  * - `RunPort({ Out, InitData, Load, Port, Start }) -> Promise<() => void>`:
- *   runs the vanilla extension-host handshake over `Port`:
- *   1. waits for `MessageType.Ready` (`extensionHostProtocol.js`), sends
- *      `InitData` as JSON (`VSBuffer.fromString` bytes);
- *   2. waits for `MessageType.Initialized`, then creates `RPCProtocol` over a
- *      `MessagePassing` whose `send` writes `Message.buffer` through `Port`
- *      and whose `onMessage` receives wrapped `VSBuffer`s;
- *   3. calls `Start(RPC, MainContext, ExtHostContext)` and forwards subsequent
- *      messages to the RPC listeners.
+ *   runs the vanilla extension-host handshake over `Port` using the shared
+ *   `Protocol/Handshake` `CreateHandshake` state machine:
+ *   1. `SendInitData` sends `InitData` as JSON (`VSBuffer.fromString` bytes)
+ *      when `MessageType.Ready` arrives;
+ *   2. `StartRpc` creates `RPCProtocol` over a `MessagePassing` whose `send`
+ *      writes `Message.buffer` through `Port` and whose `onMessage` receives
+ *      wrapped `VSBuffer`s, then calls `Start(RPC, MainContext, ExtHostContext)`;
+ *   3. once `Handshake.Phase() === "rpc"`, subsequent messages forward to the
+ *      RPC listeners.
  *   Returns a cleanup function closing `Port`.
  * - `ProtocolEnvironment`: the VS Code MessagePort environment keys
  *   (`VSCODE_WILL_SEND_MESSAGE_PORT=1`) interpolated into the Worker/Stdio
@@ -32,6 +33,8 @@
  * - Does not spawn the host; `Worker.ts` (worker_threads) and `Stdio.ts`
  *   (child_process stdio framing) own process creation.
  */
+
+import { CreateHandshake } from "../../../Protocol/Handshake.js";
 
 /** VS Code MessagePort environment keys shared by the Worker/Stdio sources. */
 export const ProtocolEnvironment = {
@@ -100,8 +103,6 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 		};
 	};
 
-	let Phase: "Ready" | "Initialized" | "Rpc" = "Ready";
-
 	let Closed = false;
 
 	const Close = (): void => {
@@ -112,42 +113,45 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 		Options.Port.Close?.();
 	};
 
-	Options.Port.onMessage((Bytes) => {
-		if (Closed) return;
+	const Handshake = CreateHandshake({
+		IsInitialized: (Message) =>
+			isMessageOfType(Message, MessageType.Initialized),
 
-		const Message = VSBuffer.wrap(Bytes);
+		IsReady: (Message) => isMessageOfType(Message, MessageType.Ready),
 
-		if (Phase === "Ready") {
-			if (isMessageOfType(Message, MessageType.Ready)) {
-				Phase = "Initialized";
-
+		SendInitData: () => {
+			if (!Closed) {
 				Options.Port.Send(
 					VSBuffer.fromString(JSON.stringify(Options.InitData))
 						.buffer,
 				);
 			}
+		},
 
-			return;
-		}
+		StartRpc: () => {
+			const MessagePassing = {
+				drain: () => undefined,
 
-		if (Phase === "Initialized") {
-			if (isMessageOfType(Message, MessageType.Initialized)) {
-				Phase = "Rpc";
+				onMessage: OnMessage,
 
-				const MessagePassing = {
-					drain: () => undefined,
+				send: (Value: any) => {
+					if (!Closed) Options.Port.Send(Value.buffer);
+				},
+			};
 
-					onMessage: OnMessage,
+			const RPC = new RPCProtocol(MessagePassing, null);
 
-					send: (Value: any) => {
-						if (!Closed) Options.Port.Send(Value.buffer);
-					},
-				};
+			Options.Start(RPC, MainContext, ExtHostContext);
+		},
+	});
 
-				const RPC = new RPCProtocol(MessagePassing, null);
+	Options.Port.onMessage((Bytes) => {
+		if (Closed) return;
 
-				Options.Start(RPC, MainContext, ExtHostContext);
-			}
+		const Message = VSBuffer.wrap(Bytes);
+
+		if (Handshake.Phase() !== "rpc") {
+			Handshake.OnMessage(Message);
 
 			return;
 		}

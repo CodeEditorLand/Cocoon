@@ -177,8 +177,9 @@ hosting. A `Telemetry` observer on `RegisterMainContext` (forwarded from
 `Lifecycle.ts` carries `ExitCodeName` (55/81/signal, used in Worker/Stdio exit
 logs), `TerminationBudgetMs`, `ReconnectionGraceMs` and `WatchParent` (also
 embedded in the stdio child with stdin-end exit and `VSCODE_PARENT_PID`
-polling); the `Ready` -> `Initialized` -> RPC switch is
-`Source/Protocol/Handshake.ts` (`CreateHandshake`, each hook at most once).
+polling); the `Ready` -> `Initialized` -> RPC switch is shared through `Port.RunPort`
+(socket path, Worker MessagePort and Stdio child); `Main.ts` is a composition
+root with no handshake logic of its own.
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
 `Test/Socket.test.ts`, `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
 `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
@@ -283,14 +284,14 @@ names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
-42,307 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
+42,011 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
 `Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`
 and a fixture `extensionHostProcess.js`) to run the full `Ready` -> `InitData`
 -> `Initialized` -> RPC handshake, assert the `$activateByEvent` activation
 marker and `vanilla extension host started`. Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,295 B, `Child/Child.js` 635
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 192,967 B, `Child/Child.js` 635
 B, `Target/Bridge/MainContext.js` 168,328 B, `Target/Hooks/Telemetry.js` 1,120
-B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,307 B (`Child/Child.js` 635 B,
+B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,011 B (`Child/Child.js` 635 B,
 `Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 524 B), all
 `node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
 load clean; bundled Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0
