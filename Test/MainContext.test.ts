@@ -354,6 +354,7 @@ describe("MainContext boundary", () => {
 
 		const Unknown = Classify(
 			"MainThreadThemingShape",
+
 			"$notDeclaredForGate",
 		);
 

@@ -65,6 +65,7 @@ export const DriveCalls: ReadonlyArray<{
 
 	{
 		Method: "$acceptConfigurationChanged",
+
 		Shape: "ExtHostConfigurationShape",
 	},
 

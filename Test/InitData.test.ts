@@ -476,6 +476,7 @@ describe("Drive boundary", () => {
 
 		Write(
 			path.join(Dir, "product.json"),
+
 			JSON.stringify({ commit: "abc" }),
 		);
 
