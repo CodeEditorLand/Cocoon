@@ -11,9 +11,5 @@
 		"rootDir": ".",
 		"types": ["node"]
 	},
-	"include": [
-		"Source",
-		"Configuration/Generated",
-		"Configuration/Override"
-	]
+	"include": ["Source", "Configuration/Generated", "Configuration/Override"]
 }
