@@ -21,7 +21,8 @@
 	"scripts": {
 		"Run": "sh Source/Run.sh",
 		"prepublishOnly": "sh Source/prepublishOnly.sh",
-		"type-check": "tsc --noEmit"
+		"test": "vitest --run",
+		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},
 	"dependencies": {
 		"@codeeditorland/rest": "0.0.1",
