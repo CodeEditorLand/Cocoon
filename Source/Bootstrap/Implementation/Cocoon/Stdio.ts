@@ -29,6 +29,7 @@
 
 import { spawn } from "node:child_process";
 
+import { ExitCodeName } from "./Lifecycle.js";
 import {
 	ProtocolEnvironment,
 	RunPort,
@@ -160,7 +161,9 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 
 	Child.on("exit", (Code: number | null) => {
 		if (Code !== null && Code !== 0) {
-			console.error(`[cocoon] stdio hosting exited with code ${Code}`);
+			console.error(
+				`[cocoon] stdio hosting exited with code ${Code} (${ExitCodeName(Code)})`,
+			);
 		}
 	});
 

@@ -107,7 +107,7 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (15 files / 91 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (15 files / 93 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
   `Test/RouteParity.test.ts`, `Test/Latency.test.ts`,
@@ -161,16 +161,20 @@ before a socket and require the token; `Remote` allows non-loopback but requires
 `Relay:<kind>:<detail>` error and records
 `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the ledger.
 `Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
-`$acceptConfigurationChanged` (initial configuration data + empty change),
-`$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
-(default `*`; delay `LAND_DRIVE_DELAY_MS` or 300 ms); `ExtensionDelta` /
-`ApplyExtensionDelta` compute and send the vanilla `IExtensionDescriptionDelta`
-through `$deltaExtensions`. A `Telemetry` observer on `RegisterMainContext`
-(forwarded from `Main.ts` to `Hooks/Telemetry`) sees `$publicLog`/`$publicLog2`
-without changing their generated classification. `Lifecycle.ts` carries
-`ExitCodeName` (55/81/signal), `TerminationBudgetMs`, `ReconnectionGraceMs` and
-`WatchParent` (also embedded in the stdio child with stdin-end exit); the `Ready`
--> `Initialized` -> RPC switch is
+`$acceptConfigurationChanged` (initial configuration data + empty change, and
+runtime updates through `ApplyConfigurationChange`), `$startExtensionHost` and
+`$activateByEvent` using `LAND_ACTIVATE_EVENT` (default `*`; delay
+`LAND_DRIVE_DELAY_MS` or 300 ms); `ExtensionDelta` / `ApplyExtensionDelta`
+compute and send the vanilla `IExtensionDescriptionDelta` through
+`$deltaExtensions`, and `LAND_EXTENSION_DELTA_FILE` applies a JSON next
+snapshot after activation. A `Telemetry` observer on `RegisterMainContext`
+(forwarded from `Main.ts` to `Hooks/Telemetry` `LogEvent`) maps
+`$publicLog`/`$publicLog2` to `maincontext.<Method>` spans without changing
+their generated classification. `Lifecycle.ts` carries `ExitCodeName`
+(55/81/signal, used in Worker/Stdio exit logs), `TerminationBudgetMs`,
+`ReconnectionGraceMs` and `WatchParent` (also embedded in the stdio child with
+stdin-end exit and `VSCODE_PARENT_PID` polling); the `Ready` -> `Initialized` ->
+RPC switch is
 `Source/Protocol/Handshake.ts` (`CreateHandshake`, each hook at most once).
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
 `Test/Socket.test.ts`, `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
@@ -277,7 +281,7 @@ Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
 41,081 B, 6 route rows all exit 0). Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 192,111 B, `Child/Child.js` 635
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,098 B, `Child/Child.js` 635
 B, `Target/Bridge/MainContext.js` 168,328 B, `Target/Hooks/Telemetry.js` 924 B;
 `LAND_COCOON_BUILD=Source` 28 JS files / 41,081 B (`Main.js` 3,416 B unminified,
 `Child/Child.js` 635 B, `Target/Bridge/MainContext.js` 206 B,
@@ -420,7 +424,7 @@ Element/Cocoon/
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
 │   ├── prepublishOnly.sh           # Variant build script
 │   └── Smoke.sh                    # Variant/route smoke + Build receipt
-├── Test/                           # Gates (15 files / 91 tests)
+├── Test/                           # Gates (15 files / 93 tests)
 ├── Template.rs                     # Element index card
 ├── package.json
 ├── tsconfig.json

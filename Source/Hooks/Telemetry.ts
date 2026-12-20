@@ -10,6 +10,10 @@
  *   NODE_ENV !== "production"`).
  * - `Span(Name, Start, End, Attributes?) -> void`: forwards to
  *   `Telemetry/OTLPBridge` `CaptureSpan` only when `Active()` is true.
+ * - `LogEvent(Surface, Method, Arguments) -> void`: maps vanilla
+ *   `MainThreadTelemetryShape` `$publicLog`/`$publicLog2` calls to a
+ *   `maincontext.<Method>` span (`event`/`surface`/`method`/`args` attributes)
+ *   when `Active()` is true; silent otherwise.
  * - `TraceIdentifier() -> string`: forwards to `OTLPBridge` `TraceIdentifier`.
  *
  * ## Limits
@@ -46,6 +50,32 @@ export function Span(
 	if (!Active()) return;
 
 	CaptureSpan(Name, Start, End, Attributes);
+}
+
+/** Captures one MainContext telemetry event as a span when active. */
+export function LogEvent(
+	Surface: string,
+
+	Method: string,
+
+	Arguments: any[],
+): void {
+	if (!Active()) return;
+
+	const Now = BigInt(Date.now());
+
+	const EventName =
+		typeof Arguments[0] === "string" ? Arguments[0] : Method;
+
+	Span(`maincontext.${Method}`, Now, Now, [
+		["event", EventName],
+
+		["surface", Surface],
+
+		["method", Method],
+
+		["args", String(Arguments.length)],
+	]);
 }
 
 /** Trace identifier forwarded from `OTLPBridge`. */

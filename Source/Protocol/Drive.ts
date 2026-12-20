@@ -28,6 +28,11 @@
  *   `myToAdd`/`myToRemove`, incrementing `versionId`) keyed by extension id.
  * - `ApplyExtensionDelta(RPC, ExtHostContext, Previous, Next) -> Promise<void>`:
  *   calls `$deltaExtensions` with `ExtensionDelta`.
+ * - `ApplyConfigurationChange(RPC, ExtHostContext, Data?, Change?) -> Promise<void>`:
+ *   sends `$acceptConfigurationChanged` for runtime configuration updates
+ *   (defaults to `ConfigurationData()` + `EmptyConfigurationChange`).
+ * - `Drive` applies `LAND_EXTENSION_DELTA_FILE` (JSON snapshot) after
+ *   activation through `ApplyExtensionDelta` when the file exists.
  * - `MUST` call only methods declared in `DriveCalls`/`DeltaCalls`; no other
  *   proxy method.
  *
@@ -40,6 +45,8 @@
  * - `Delay` is a fixed wait for the ext host to attach its RPC proxy; no
  *   readiness handshake beyond the `Initialized` message.
  */
+
+import { readFileSync } from "node:fs";
 
 /** Declared `ExtHost*Shape` methods Cocoon drives. */
 export const DriveCalls: ReadonlyArray<{
@@ -154,6 +161,20 @@ export function ExtensionDelta(
 }
 
 /** Sends the computed snapshot delta through `$deltaExtensions`. */
+export async function ApplyConfigurationChange(
+	RPC: any,
+
+	ExtHostContext: any,
+
+	Data: Record<string, unknown> = ConfigurationData(),
+
+	Change: any = EmptyConfigurationChange,
+): Promise<void> {
+	const Configuration = RPC.getProxy(ExtHostContext.ExtHostConfiguration);
+
+	await Configuration.$acceptConfigurationChanged(Data, Change);
+}
+
 export async function ApplyExtensionDelta(
 	RPC: any,
 
@@ -214,6 +235,22 @@ export async function Drive(
 
 	if (Event.length > 0) {
 		await ExtensionService.$activateByEvent(Event, 0);
+	}
+
+	const DeltaFile = process.env["LAND_EXTENSION_DELTA_FILE"]?.trim();
+
+	if (DeltaFile) {
+		const Next = JSON.parse(readFileSync(DeltaFile, "utf8"));
+
+		await ApplyExtensionDelta(
+			RPC,
+
+			ExtHostContext,
+
+			InitData.extensions,
+
+			Next,
+		);
 	}
 
 	console.log("[cocoon] vanilla extension host started");

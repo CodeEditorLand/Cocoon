@@ -1026,6 +1026,16 @@ describe("Cocoon build variants", () => {
 
 		expect(Worker.WorkerSource()).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
 
+		const Stdio = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Stdio.js"
+		);
+
+		expect(Stdio.StdioChildSource()).toContain("VSCODE_PARENT_PID");
+
+		expect(Stdio.StdioChildSource()).toContain(
+			'process.stdin.on("end"',
+		);
+
 		const Package = JSON.parse(
 			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
 		);

@@ -22,6 +22,11 @@
  *   initial `$acceptConfigurationChanged` with `ConfigurationData()` and an
  *   empty change); empty `LAND_ACTIVATE_EVENT` skips `$activateByEvent`;
  *   `LAND_DRIVE_DELAY_MS` overrides the default delay.
+ * - `ApplyConfigurationChange sends the vanilla accept call`: forwards
+ *   `$acceptConfigurationChanged(data, change)` through the configuration
+ *   proxy.
+ * - `Drive applies LAND_EXTENSION_DELTA_FILE after activation`: a JSON next
+ *   snapshot is sent through `$deltaExtensions` as the final call.
  * - `ExtensionDelta computes the vanilla delta and ApplyExtensionDelta sends it`:
  *   `toAdd`/`toRemove`/`myToAdd`/`myToRemove`/`addActivationEvents` and
  *   incremented `versionId` through `$deltaExtensions` (`DeltaCalls`).
@@ -43,6 +48,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+	ApplyConfigurationChange,
 	ApplyExtensionDelta,
 	ConfigurationData,
 	DeltaCalls,
@@ -453,6 +459,76 @@ describe("Drive boundary", () => {
 		expect(Calls.length).toBeGreaterThanOrEqual(3);
 
 		SetEnv("LAND_DRIVE_DELAY_MS", undefined);
+	});
+
+	it("ApplyConfigurationChange sends the vanilla accept call", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		const Data = { ...ConfigurationData(), folders: ["/work"] };
+
+		await ApplyConfigurationChange(RPC, ExtHostContext, Data, {
+			keys: ["editor.fontSize"],
+
+			overrides: [{ identifier: "typescript" }],
+		});
+
+		expect(Calls).toEqual([
+			[
+				"ExtHostConfigurationShape",
+				"$acceptConfigurationChanged",
+				[
+					Data,
+
+					{
+						keys: ["editor.fontSize"],
+
+						overrides: [{ identifier: "typescript" }],
+					},
+				],
+			],
+		]);
+	});
+
+	it("Drive applies LAND_EXTENSION_DELTA_FILE after activation", async () => {
+		const Dir = TempDir();
+
+		const File = path.join(Dir, "delta.json");
+
+		Write(
+			File,
+
+			JSON.stringify({
+				activationEvents: { "next.extension": ["onStartup"] },
+
+				allExtensions: [{ name: "alpha" }, { name: "next" }],
+
+				myExtensions: [{ value: "acme.alpha" }, { value: "next" }],
+
+				versionId: 1,
+			}),
+		);
+
+		SetEnv("LAND_EXTENSION_DELTA_FILE", File);
+
+		try {
+			const { Calls, RPC } = FakeRPC();
+
+			await Drive(RPC, ExtHostContext, InitData, 0);
+
+			expect(Calls.at(-1)![1]).toBe("$deltaExtensions");
+
+			expect(Calls.at(-1)![2][0]).toMatchObject({
+				addActivationEvents: { "next.extension": ["onStartup"] },
+
+				toAdd: [{ name: "next" }],
+
+				versionId: 2,
+			});
+		} finally {
+			SetEnv("LAND_EXTENSION_DELTA_FILE", undefined);
+
+			fs.rmSync(Dir, { force: true, recursive: true });
+		}
 	});
 
 	it("ExtensionDelta computes the vanilla delta and ApplyExtensionDelta sends it", async () => {

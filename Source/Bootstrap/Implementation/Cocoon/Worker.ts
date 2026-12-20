@@ -31,6 +31,7 @@
 
 import { MessageChannel, Worker } from "node:worker_threads";
 
+import { ExitCodeName } from "./Lifecycle.js";
 import {
 	ProtocolEnvironment,
 	RunPort,
@@ -116,7 +117,9 @@ export async function RunWorker(
 
 	Instance.on("exit", (Code: number) => {
 		if (Code !== 0) {
-			console.error(`[cocoon] worker hosting exited with code ${Code}`);
+			console.error(
+				`[cocoon] worker hosting exited with code ${Code} (${ExitCodeName(Code)})`,
+			);
 		}
 	});
 
