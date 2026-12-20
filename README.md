@@ -88,9 +88,9 @@ pipe), spawns itself in child mode with `VSCODE_EXTHOST_IPC_HOOK` and
    directories (`LAND_EXTENSION_DIRS`) to build the `InitData` the host expects.
 4. **Expose Runtime Introspection** - Optional loopback `DebugServer` (`:9934`)
    and tagged/dev logging for diagnosing the sidecar.
-5. **Keep Telemetry and Builds Lean** - `PostHog` and `OTLP` telemetry disabled
-   in production, with an `esbuild` pipeline and a self-contained bootstrap
-   bundle.
+5. **Keep Telemetry and Builds Lean** - `PostHog` is decommissioned; telemetry is
+   dev-only and opt-in (`OTLP` for research and local development), with an
+   `esbuild` pipeline and a self-contained bootstrap bundle.
 
 ---
 
@@ -127,11 +127,10 @@ It exposes `/health`, `/layers`, `/execute`, `/extensions`, `/commands`,
 `/command` and `/processes` over `127.0.0.1` only. `RegisterHooks` late-binds
 extension and command introspection.
 
-**`PostHog` and `OTLP` Telemetry** - The `PostHog` bridge buffers events
-(default 3 s / 50 events) and POSTs directly to `/batch/` with `node:https`; the
-`OTLP` bridge POSTs `resourceSpans` to `Pipe` (default `http://127.0.0.1:4318`)
-and shares its trace identifier with `PostHog` as `$trace_id`. Both return early
-when `NODE_ENV=production`, and `Capture`, `Report` and `Emit` gate each pipe.
+**Dev-Only Telemetry** - `PostHog` is decommissioned and no longer an active
+pipe. `OTLP` remains for research and opt-in local development: it POSTs
+`resourceSpans` to `Pipe` (default `http://127.0.0.1:4318`) and returns early
+when `NODE_ENV=production`; `Capture`, `Report` and `Emit` gate it.
 
 **Structured Logging** - `CocoonDevLog` filters `[DEV:<TAG>]` lines through the
 `Trace` environment variable (`all`, `short`, or a comma-separated tag list).
@@ -141,9 +140,9 @@ when `NODE_ENV=production`, and `Capture`, `Report` and `Emit` gate each pipe.
 **ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
 Bootstrap, Compile and Target configs plus environment constants. They import
 the shared `ResolveDefines` from `@codeeditorland/wind`. `prepublishOnly.sh`
-builds config files, then either runs the optional `Compiler=Rest` per-file pass
-or the esbuild pass, and finally produces the self-contained
-`Target/Bootstrap/Implementation/Cocoon/Main.js` bundle.
+is the only shell script: it builds config files, then either runs the optional
+`Compiler=Rest` per-file pass or the esbuild pass, and finally produces the
+self-contained `Target/Bootstrap/Implementation/Cocoon/Main.js` bundle.
 
 ---
 
@@ -155,7 +154,7 @@ or the esbuild pass, and finally produces the self-contained
 | **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the Rest output so the child sees the same wire protocol as `VS Code`.               | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive` |
 | **Data In, Not Code**       | Initialization data is synthesized JSON from `product.json` and manifests with environment overrides; no extension API is hand-written.                 | `BuildInitData`, `ScanExtensions`, `LAND_*`                          |
 | **Loopback Only**           | Child IPC uses a private temp socket or named pipe; the optional `DebugServer` binds `127.0.0.1` only.                                                  | `RunParent`, `Debug/Server.ts`                                       |
-| **Production Silence**      | Telemetry and debug surfaces are gated by `NODE_ENV`, `Capture`, `Report`, `Emit` and `DebugServer`; esbuild removes dead code.                         | `Telemetry/*`, `Debug/Server.ts`, `Configuration/ESBuild/*`          |
+| **Production Silence**      | PostHog is decommissioned; only dev-only opt-in OTLP telemetry and the opt-in `DebugServer` remain, gated by `NODE_ENV`, `Capture`, `Report`, `Emit`; esbuild removes dead code. | `Telemetry/*`, `Debug/Server.ts`, `Configuration/ESBuild/*` |
 
 ---
 
@@ -179,7 +178,7 @@ graph LR
         Init["BuildInitData - product.json + manifests"]:::cocoon
         Socket["net.Server - Unix socket / named pipe"]:::cocoon
         Debug["Debug/Server.ts - 127.0.0.1:9934 (opt-in)"]:::side
-        Telemetry["Telemetry - PostHog + OTLP (dev only)"]:::side
+        Telemetry["Telemetry - OTLP only (dev opt-in)"]:::side
     end
 
     subgraph CHILD["Cocoon Child - LAND_EXTHOST_CHILD=1"]
@@ -212,8 +211,7 @@ graph LR
 | Cocoon parent → child       | `LAND_EXTHOST_CHILD=1` + private Unix socket / named pipe | Supervised extension host process                                                      |
 | Child ↔ parent              | `PersistentProtocol` + `RPCProtocol`                      | `Ready` / `Initialized` handshake and extension activation                             |
 | Cocoon → DebugServer client | HTTP on `127.0.0.1:9934` (`DebugServer=cocoon` or `both`) | `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes` |
-| Cocoon → PostHog            | HTTPS `POST /batch/` via `node:https`                     | Development-only event capture                                                         |
-| Cocoon → OTLP collector     | HTTP `POST /v1/traces` to `Pipe`                          | Development-only span export                                                           |
+| Cocoon → OTLP collector     | HTTP `POST /v1/traces` to `Pipe`                          | Dev-only opt-in span export (PostHog decommissioned)                                   |
 | Wind 🍃 → Cocoon build      | `ResolveDefines` import at build time                     | Shared bundler define vocabulary                                                       |
 
 ---
@@ -226,13 +224,10 @@ graph LR
 | Debug Server      | `Source/Debug/Server.ts`                         | Opt-in loopback HTTP inspection surface on `127.0.0.1:9934` with `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes`. |
 | Dev Log           | `Source/Services/Dev/Log.ts`                     | `Trace`-filtered `[DEV:<TAG>]` logger mirrored from Mountain's `dev_log!`.                                                                               |
 | LandFix Log       | `Source/Utility/Land/Fix/Log.ts`                 | `Mend`-controlled structured `[LandFix:<Tag>]` logger that survives console dropping.                                                                    |
-| PostHog Bridge    | `Source/Telemetry/Post/Hog/Bridge.ts`            | Composes the `PostHog` atoms and exposes `CaptureEvent`, `CaptureError`, `CaptureHandler`, `CaptureStub`, `CaptureEntryLoad`, `Initialize`.              |
-| PostHog Atoms     | `Source/Telemetry/PostHog/`                      | `Buffer`, `Configuration`, `Event`, `Identifier` and `Transport` for direct `/batch/` delivery.                                                          |
-| OTLP Bridge       | `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget `resourceSpans` export with `CaptureSpan`, `WithSpan` and `TraceIdentifier`.                                                             |
+| OTLP Bridge       | `Source/Telemetry/OTLPBridge.ts`                 | Dev-only opt-in `resourceSpans` export with `CaptureSpan`, `WithSpan` and `TraceIdentifier`; PostHog is decommissioned.                                   |
 | ESBuild Base      | `Source/ESBuild.ts`, `Source/ESBuild.js`         | Base build options for compiling configuration files into `Configuration/`.                                                                              |
 | ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
-| Run Script        | `Source/Run.sh`                                  | Development watch build of configuration and source TypeScript files.                                                                                    |
-| Prepublish Script | `Source/prepublishOnly.sh`                       | Fatal build: config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                                |
+| Prepublish Script | `Source/prepublishOnly.sh`                       | The only shell script: fatal build - config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                         |
 | Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
 ---
@@ -265,13 +260,9 @@ Element/Cocoon/
 │   ├── ESBuild.ts                  # Base build options
 │   ├── ESBuild.js                  # Compiled base options
 │   ├── Services/Dev/Log.ts         # Tag-filtered dev logger
-│   ├── Telemetry/
-│   │   ├── OTLPBridge.ts
-│   │   ├── Post/Hog/Bridge.ts
-│   │   └── PostHog/{Buffer,Configuration,Event,Identifier,Transport}.ts
+│   ├── Telemetry/OTLPBridge.ts     # Dev-only opt-in OTLP bridge (PostHog decommissioned)
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
-│   ├── Run.sh                      # Development watch build
-│   └── prepublishOnly.sh           # Release build
+│   └── prepublishOnly.sh           # The only shell script: release build
 ├── Test/                           # Reserved test directory (currently empty)
 ├── Template.rs                     # Element index card
 ├── package.json
@@ -287,14 +278,13 @@ Element/Cocoon/
 `Cocoon` is the `Node.js` extension-host sidecar of the **Land** 🏞️ Code Editor.
 **Rest** 🌊 compiles the `VS Code` tree; Cocoon hosts its vanilla extension host
 process and supplies the initialization data and main-thread protocol plumbing
-the process expects. It complements **Grove** 🌳 (`Rust`/`WASM`) as the second
-extension host, together providing the two execution environments for Land's
-extension system:
+the process expects. It is the sole extension host; **Grove** 🌳 is the Rust
+extension store and does not host extensions:
 
-| Host          | Language                   | Runtime         | Isolation                                |
+| Role          | Language                   | Runtime         | Isolation                                |
 | ------------- | -------------------------- | --------------- | ---------------------------------------- |
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` child | Child-process supervision + loopback IPC |
-| **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`      | Capability-based sandbox                 |
+| **Grove** 🌳  | `Rust`                     | Extension store | Store only (Cocoon hosts extensions)     |
 
 ### Integration 🔗
 
@@ -304,7 +294,7 @@ extension system:
 | **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by the ESBuild configs.                                                                  |
 | **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension-host sidecar; Cocoon supervises the child host and exposes `DebugServer` / telemetry when enabled. |
 | **Common** 🧩   | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                  |
-| **Grove** 🌳    | Complementary `Rust`/`WASM` extension host sharing the `VS Code` API surface.                                                                               |
+| **Grove** 🌳    | Rust extension store (Cocoon is the sole extension host).                                                                                                    |
 | **Sky** 🌌      | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                      |
 
 ---
@@ -328,8 +318,8 @@ pnpm run type-check
 pnpm run prepublishOnly
 ```
 
-`pnpm run Run` starts the development watch build (`sh Source/Run.sh`).
-`pnpm run prepublishOnly` runs the fatal build script: configuration files are
+`pnpm run prepublishOnly` is the only shell entry point in the current build
+direction: configuration files are
 compiled with `Source/ESBuild.ts`, then either the esbuild pass or the optional
 `Compiler=Rest` per-file pass compiles `Source/**/*.ts`, and finally the
 self-contained bootstrap bundle is written to
@@ -394,7 +384,7 @@ Cocoon enforces security at multiple layers:
 | **Child Isolation**       | The extension host runs in its own child process; the parent forwards `stdout` / `stderr` and cleans up on exit or signal.                           |
 | **Private IPC**           | Child IPC uses a random Unix socket in `os.tmpdir()` or a `Windows` named pipe `\\.\pipe\land-exthost-<uuid>`; the socket is removed during cleanup. |
 | **Loopback Debug Server** | Binds `127.0.0.1` only and starts only when `DebugServer=cocoon` or `both`; it is never enabled by default.                                          |
-| **Telemetry Gates**       | `PostHog` and `OTLP` return early when `NODE_ENV=production`; `Capture=false` is the master kill switch and `Report` / `Emit` gate each pipe.        |
+| **Telemetry Gates**       | PostHog is decommissioned; OTLP is dev-only and opt-in, returning early when `NODE_ENV=production`; `Capture=false` is the master kill switch.          |
 | **Process Cleanup**       | `Cleanup` destroys active sockets, sends `SIGTERM` to the child, closes the server and removes the socket file on child exit, `SIGINT` or `SIGTERM`. |
 | **Local Eval Surface**    | `/execute` evaluates JavaScript in the extension-host process; it is loopback-only and opt-in, and should be treated as a developer tool.            |
 | **No Embedded Secrets**   | Telemetry keys and endpoints come from the environment (`Authorize`, `Beam`, `Pipe`); no credentials are hardcoded.                                  |
@@ -412,7 +402,7 @@ Cocoon is designed to be compatible with:
 | **Wind** 🍃     | Imports `ResolveDefines` and build configuration helpers at build time                         |
 | **Mountain** ⛰️ | Runs as the `Node.js` extension-host sidecar; exposes `DebugServer` and telemetry when enabled |
 | **Common** 🧩   | Shares the build define vocabulary through Wind's `Defines.ts`                                 |
-| **Grove** 🌳    | Complementary `Rust`/`WASM` host sharing the `VS Code` API surface and activation semantics    |
+| **Grove** 🌳    | Rust extension store (Cocoon is the sole extension host)                                       |
 | **Sky** 🌌      | Workbench whose extensions are served by the hosted vanilla extension host                     |
 
 ---
@@ -428,7 +418,7 @@ Cocoon is designed to be compatible with:
 - [Debug Server](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug/Server.ts) -
   loopback HTTP inspection endpoints
 - [Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/) -
-  `PostHog` and `OTLP` bridges
+  dev-only opt-in `OTLP` bridge (PostHog decommissioned)
 - [ESBuild Configuration](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/) -
   Base, Bootstrap, Compile and Target configs
 - [Build Script](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/prepublishOnly.sh) -
@@ -450,7 +440,7 @@ Cocoon is designed to be compatible with:
   [GitHub](https://github.com/CodeEditorLand/Wind)
 - **Common** 🧩 - shared abstract foundation and build define vocabulary -
   [GitHub](https://github.com/CodeEditorLand/Common)
-- **Grove** 🌳 - `Rust`/`WASM` extension host -
+- **Grove** 🌳 - Rust extension store -
   [GitHub](https://github.com/CodeEditorLand/Grove)
 - **Mountain** ⛰️ - native desktop shell and backend -
   [GitHub](https://github.com/CodeEditorLand/Mountain)
