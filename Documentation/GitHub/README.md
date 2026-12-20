@@ -1,8 +1,9 @@
 # Cocoon - Single-Process Node Extension Host
 
 Cocoon is the Node.js extension-host Element of CodeEditorLand. It hosts the
-vanilla VS Code extension host compiled by [Rest](https://github.com/CodeEditorLand/Rest)
-in a single process; it does not reimplement the `vscode` API.
+vanilla VS Code extension host compiled by
+[Rest](https://github.com/CodeEditorLand/Rest) in a single process; it does not
+reimplement the `vscode` API.
 
 Refer to [Architecture.md](./Architecture.md) for the layer map and
 [DeepDive.md](./DeepDive.md) for module-level details.
@@ -32,17 +33,17 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Source map
 
-| Path | Role |
-| --- | --- |
+| Path                                             | Role                                                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Process entry, Rest output resolution, init data, pipe/socket listener, RPC handshake, `MainContext` handlers |
-| `Source/Telemetry/OTLPBridge.ts` | Fire-and-forget OTLP span exporter |
-| `Source/Telemetry/Configuration.ts` | `Emit`/`Capture`/`Pipe` environment configuration |
-| `Source/Debug/Server.ts` | Loopback inspection HTTP server for the Cocoon layer |
-| `Source/Services/Dev/Log.ts` | Tag-filtered `[DEV:<TAG>]` logger gated by `Trace` |
-| `Source/Utility/Land/Fix/Log.ts` | Structured `[LandFix:<Tag>]` logger gated by `Mend` |
-| `Source/Configuration/ESBuild/**` | Build configuration (Base, Bootstrap, Compile, Target) |
-| `Source/ESBuild.ts`, `Source/ESBuild.js` | Shared build options and emitted companion |
-| `Source/prepublishOnly.sh` | Builds configuration, source, and the self-contained Bootstrap bundle |
+| `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span exporter                                                                            |
+| `Source/Telemetry/Configuration.ts`              | `Emit`/`Capture`/`Pipe` environment configuration                                                             |
+| `Source/Debug/Server.ts`                         | Loopback inspection HTTP server for the Cocoon layer                                                          |
+| `Source/Services/Dev/Log.ts`                     | Tag-filtered `[DEV:<TAG>]` logger gated by `Trace`                                                            |
+| `Source/Utility/Land/Fix/Log.ts`                 | Structured `[LandFix:<Tag>]` logger gated by `Mend`                                                           |
+| `Source/Configuration/ESBuild/**`                | Build configuration (Base, Bootstrap, Compile, Target)                                                        |
+| `Source/ESBuild.ts`, `Source/ESBuild.js`         | Shared build options and emitted companion                                                                    |
+| `Source/prepublishOnly.sh`                       | Builds configuration, source, and the self-contained Bootstrap bundle                                         |
 
 ## Boundaries
 
@@ -50,9 +51,9 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   extension host exits the Cocoon process; Mountain restarts it.
 - Rest owns the compiled VS Code tree, including `extensionHostProcess.js`,
   `RPCProtocol`, `MainContext`, and `ExtHostContext`.
-- Grove is the separate Rust/WASM extension host (`Provides: ["extension-host"]`,
-  Wasmtime capability sandbox). It is not a store and does not replace Cocoon's
-  Node host for npm-based extensions.
+- Grove is the separate Rust/WASM extension host
+  (`Provides: ["extension-host"]`, Wasmtime capability sandbox). It is not a
+  store and does not replace Cocoon's Node host for npm-based extensions.
 - The Vine gRPC contract between Mountain and Cocoon is loopback-only,
   token-authenticated, and optionally TLS-wrapped.
 

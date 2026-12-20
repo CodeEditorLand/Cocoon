@@ -30,14 +30,14 @@ of telemetry, logging, diagnostic, and build modules around that host.
 
 ## Core Architecture Principles
 
-| Principle | Description | Key Components |
-| :-- | :-- | :-- |
-| **Single process** | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay | `Bootstrap/Implementation/Cocoon/Main.ts` |
-| **Vanilla host** | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
-| **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it | `@codeeditorland/rest`, `LAND_VSCODE_OUT` |
-| **Minimal bridge** | Cocoon supplies stub `MainContext` handlers and drives `ExtHostContext` proxies | `RegisterMainHandlers`, `Drive` |
-| **Dev-opt-in telemetry** | OTLP spans only; disabled in production and by `Emit`/`Capture` | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts` |
-| **Small shell surface** | One build script: `prepublishOnly.sh` | `Source/prepublishOnly.sh` |
+| Principle                   | Description                                                                                                    | Key Components                                               |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------- |
+| **Single process**          | The process that owns the pipe/socket also imports `extensionHostProcess.js`; there is no child spawn or relay | `Bootstrap/Implementation/Cocoon/Main.ts`                    |
+| **Vanilla host**            | Extensions run against Microsoft's compiled extension host from Rest, not a local API reimplementation         | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext` |
+| **Rest owns compiled code** | Rest produces `Target/Microsoft/VSCode/out`; Cocoon only resolves and imports it                               | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                    |
+| **Minimal bridge**          | Cocoon supplies stub `MainContext` handlers and drives `ExtHostContext` proxies                                | `RegisterMainHandlers`, `Drive`                              |
+| **Dev-opt-in telemetry**    | OTLP spans only; disabled in production and by `Emit`/`Capture`                                                | `Telemetry/OTLPBridge.ts`, `Telemetry/Configuration.ts`      |
+| **Small shell surface**     | One build script: `prepublishOnly.sh`                                                                          | `Source/prepublishOnly.sh`                                   |
 
 ---
 
@@ -72,10 +72,9 @@ Source/
   `SIGINT`/`SIGTERM` cleanup, sets `VSCODE_EXTHOST_IPC_HOOK`,
   `VSCODE_PARENT_PID`, and `_VSCODE_FILE_ROOT`, then imports the extension host
   in-process.
-- On connection, `PersistentProtocol` wraps the socket; `RPCProtocol` is
-  created after `Initialized`; `RegisterMainHandlers` installs `MainContext`
-  handlers; `Drive` initializes workspace/configuration and starts the extension
-  host.
+- On connection, `PersistentProtocol` wraps the socket; `RPCProtocol` is created
+  after `Initialized`; `RegisterMainHandlers` installs `MainContext` handlers;
+  `Drive` initializes workspace/configuration and starts the extension host.
 
 > [!NOTE]
 >
@@ -115,8 +114,8 @@ implemented cases are:
   `POST /execute`, `/command`.
 - `RegisterHooks()` supplies `ListCommands`, `ExecuteCommand`, and
   `ListExtensions`; without hooks the lists report `unavailable`.
-- `/execute` evaluates JavaScript in the Cocoon process with no isolation; it
-  is a development tool.
+- `/execute` evaluates JavaScript in the Cocoon process with no isolation; it is
+  a development tool.
 
 ### `Services/Dev/Log.ts` and `Utility/Land/Fix/Log.ts`
 
@@ -138,13 +137,13 @@ implemented cases are:
 
 ## Process and Transport Boundaries
 
-| Boundary | Owner | Notes |
-| --- | --- | --- |
-| Compiled VS Code tree | Rest | `Target/Microsoft/VSCode/out`, exposed as `@codeeditorland/rest` |
-| Extension host process | Cocoon | Single process; hosts `extensionHostProcess.js` |
-| Native host and restart policy | Mountain | Mountain supervises the Cocoon process and owns native handlers |
-| RPC to Mountain | Vine | Loopback gRPC, token-authenticated, optional TLS |
-| Rust/WASM extension host | Grove | Separate host, `Provides: ["extension-host"]`, Wasmtime sandbox; not a store |
+| Boundary                       | Owner    | Notes                                                                        |
+| ------------------------------ | -------- | ---------------------------------------------------------------------------- |
+| Compiled VS Code tree          | Rest     | `Target/Microsoft/VSCode/out`, exposed as `@codeeditorland/rest`             |
+| Extension host process         | Cocoon   | Single process; hosts `extensionHostProcess.js`                              |
+| Native host and restart policy | Mountain | Mountain supervises the Cocoon process and owns native handlers              |
+| RPC to Mountain                | Vine     | Loopback gRPC, token-authenticated, optional TLS                             |
+| Rust/WASM extension host       | Grove    | Separate host, `Provides: ["extension-host"]`, Wasmtime sandbox; not a store |
 
 ---
 
@@ -166,8 +165,8 @@ flowchart LR
 - [Architecture](./Architecture.md)
 - [VS Code Validation Checklist](./VsCodeValidationChecklist.md)
 - [Cocoon Implementation Summary](./CocoonImplementationSummary.md) (historical)
-- [Hand-Authored and Duplication Report](../../../../../../.notes/architecture/Hand-Authored-and-Duplication-Report.md)
-- [Stubs, TODOs, and Unimplemented Report](../../../../../../.notes/architecture/Stubs-TODOs-Unimplemented-Report.md)
+- [Hand-Authored and Duplication Report](../../../../../.notes/architecture/Hand-Authored-and-Duplication-Report.md)
+- [Stubs, TODOs, and Unimplemented Report](../../../../../.notes/architecture/Stubs-TODOs-Unimplemented-Report.md)
 
 ---
 

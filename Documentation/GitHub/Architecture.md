@@ -80,15 +80,15 @@ init-data construction, telemetry, diagnostics, and build configuration. The
 extension API implementation itself comes from Microsoft's code compiled by
 Rest.
 
-| Attribute    | Value |
-| ------------ | ----- |
-| Language     | `TypeScript` on Node.js |
-| Role         | Single-process host of vanilla `extensionHostProcess.js` |
+| Attribute    | Value                                                                        |
+| ------------ | ---------------------------------------------------------------------------- |
+| Language     | `TypeScript` on Node.js                                                      |
+| Role         | Single-process host of vanilla `extensionHostProcess.js`                     |
 | Hosted code  | Rest's compiled tree (`@codeeditorland/rest`, `Target/Microsoft/VSCode/out`) |
-| RPC          | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext` |
-| Telemetry    | OTLP only, dev-opt-in; PostHog decommissioned |
-| Native link  | Vine gRPC, loopback + token + optional TLS |
-| Shell script | `Source/prepublishOnly.sh` only |
+| RPC          | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                       |
+| Telemetry    | OTLP only, dev-opt-in; PostHog decommissioned                                |
+| Native link  | Vine gRPC, loopback + token + optional TLS                                   |
+| Shell script | `Source/prepublishOnly.sh` only                                              |
 
 ---
 
@@ -117,17 +117,17 @@ Source/
 
 ### Module Map 🗺️
 
-| Path | Purpose |
-| --- | --- |
+| Path                                             | Purpose                                                                                                                                                          |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Resolves Rest output, builds init data, listens on a pipe/socket, imports the vanilla host, runs the handshake, registers `MainContext`, drives `ExtHostContext` |
-| `Source/Telemetry/OTLPBridge.ts` | Fire-and-forget OTLP span export; disables itself on the first failure and never retries |
-| `Source/Telemetry/Configuration.ts` | Reads `Pipe`, `Emit`, `Capture`, and `NODE_ENV` |
-| `Source/Debug/Server.ts` | `DebugServer`-gated HTTP server bound to loopback |
-| `Source/Services/Dev/Log.ts` | Tag-filtered diagnostic logger |
-| `Source/Utility/Land/Fix/Log.ts` | Structured synchronous logger with once-only variants |
-| `Source/Configuration/ESBuild/**` | Per-target ESBuild configuration |
-| `Source/ESBuild.ts` | Standalone ESBuild options for the Configuration build |
-| `Source/prepublishOnly.sh` | Builds configuration, source, and the single-file Bootstrap bundle |
+| `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span export; disables itself on the first failure and never retries                                                                         |
+| `Source/Telemetry/Configuration.ts`              | Reads `Pipe`, `Emit`, `Capture`, and `NODE_ENV`                                                                                                                  |
+| `Source/Debug/Server.ts`                         | `DebugServer`-gated HTTP server bound to loopback                                                                                                                |
+| `Source/Services/Dev/Log.ts`                     | Tag-filtered diagnostic logger                                                                                                                                   |
+| `Source/Utility/Land/Fix/Log.ts`                 | Structured synchronous logger with once-only variants                                                                                                            |
+| `Source/Configuration/ESBuild/**`                | Per-target ESBuild configuration                                                                                                                                 |
+| `Source/ESBuild.ts`                              | Standalone ESBuild options for the Configuration build                                                                                                           |
+| `Source/prepublishOnly.sh`                       | Builds configuration, source, and the single-file Bootstrap bundle                                                                                               |
 
 ---
 
@@ -179,14 +179,14 @@ sequenceDiagram
 
 `MainContext` handlers are deliberately minimal stubs:
 
-| Handler | Behaviour |
-| --- | --- |
-| `$getInitialState` | Reports active and focused |
-| `$getTools` / `$getCommands` | Return `[]` |
-| `$getExtension` | Returns `null` |
-| `$asBrowserUri` | Echoes its argument |
-| `$logExtensionHostMessage` | Prints to the console |
-| Others | Resolve `undefined` |
+| Handler                      | Behaviour                  |
+| ---------------------------- | -------------------------- |
+| `$getInitialState`           | Reports active and focused |
+| `$getTools` / `$getCommands` | Return `[]`                |
+| `$getExtension`              | Returns `null`             |
+| `$asBrowserUri`              | Echoes its argument        |
+| `$logExtensionHostMessage`   | Prints to the console      |
+| Others                       | Resolve `undefined`        |
 
 Cocoon drives `ExtHostWorkspace`, `ExtHostConfiguration`, and
 `ExtHostExtensionService` through `RPCProtocol` proxies. The workspace starts
@@ -219,12 +219,12 @@ startup fails with an explicit error.
 
 Telemetry is OTLP-only and opt-in for development. PostHog is decommissioned.
 
-- `Telemetry/Configuration.ts` reads `Pipe` (default
-  `http://127.0.0.1:4318`), `Emit`, `Capture`, and `NODE_ENV`.
+- `Telemetry/Configuration.ts` reads `Pipe` (default `http://127.0.0.1:4318`),
+  `Emit`, `Capture`, and `NODE_ENV`.
 - `Emit` is true only when `Emit` and `Capture` are true and
   `NODE_ENV !== "production"`.
-- `OTLPBridge.ts` POSTs one `resourceSpans` payload to `<Pipe>/v1/traces` with
-  a 200 ms timeout, swallows failures, disables export for the process on the
+- `OTLPBridge.ts` POSTs one `resourceSpans` payload to `<Pipe>/v1/traces` with a
+  200 ms timeout, swallows failures, disables export for the process on the
   first failure, and never retries.
 - Production builds fold the `NODE_ENV` check and drop the payload path.
 
