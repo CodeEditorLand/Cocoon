@@ -372,12 +372,12 @@ graph LR
 
 | Path                        | Protocol / Mechanism                                      | Use Case                                                                               |
 | --------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Rest 🌊 → Cocoon 🦋         | `Target/Microsoft/VSCode/out` (`vs/**`, `product.json`)   | Vanilla extension host modules and protocol code                                       |
+| Rest 🌊 → Cocoon 🦋           | `Target/Microsoft/VSCode/out` (`vs/**`, `product.json`)   | Vanilla extension host modules and protocol code                                       |
 | Cocoon → extension host     | Private Unix socket / named pipe, in-process import       | Same-process vanilla extension host                                                    |
 | Extension host ↔ Cocoon     | `PersistentProtocol` + `RPCProtocol`                      | `Ready` / `Initialized` handshake and extension activation                             |
 | Cocoon → DebugServer client | HTTP on `127.0.0.1:9934` (`DebugServer=cocoon` or `both`) | `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes` |
 | Cocoon → OTLP collector     | HTTP `POST /v1/traces` to `Pipe`                          | Dev-only opt-in span export (PostHog decommissioned)                                   |
-| Wind 🍃 → Cocoon build      | `ResolveDefines` import at build time                     | Shared bundler define vocabulary                                                       |
+| Wind 🍃 → Cocoon build       | `ResolveDefines` import at build time                     | Shared bundler define vocabulary                                                       |
 
 ---
 
@@ -394,7 +394,7 @@ graph LR
 | ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
 | Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: fatal config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                        |
 | Smoke Script      | `Source/Smoke.sh`                                | Builds every variant, runs R1/R2/R3/R4/R5/R33 route smokes, writes `Target/receipts/Build.json`.                                                         |
-| Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
+| Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                               |
 
 ---
 
@@ -448,8 +448,8 @@ in a single process and supplies the initialization data and main-thread
 protocol plumbing. Cocoon hosts the VS Code (JavaScript/TypeScript) extension
 host; **Grove** 🌳 is the Rust/WebAssembly extension host for native extensions:
 
-| Role          | Language                   | Runtime                   | Isolation                            |
-| ------------- | -------------------------- | ------------------------- | ------------------------------------ |
+| Role         | Language                   | Runtime                   | Isolation                            |
+| ------------ | -------------------------- | ------------------------- | ------------------------------------ |
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js`, single process | In-process host + loopback IPC       |
 | **Grove** 🌳  | `Rust`                     | `Wasmtime` sandbox        | Extension host for native extensions |
 
@@ -457,12 +457,12 @@ host; **Grove** 🌳 is the Rust/WebAssembly extension host for native extensi
 
 | Consumer        | How Cocoon is Used                                                                                                                                                    |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Rest** 🌊     | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.               |
-| **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by the ESBuild configs.                                                                            |
+| **Rest** 🌊      | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.               |
+| **Wind** 🍃      | Supplies `ResolveDefines` and build configuration helpers imported by the ESBuild configs.                                                                            |
 | **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension host; Cocoon hosts the vanilla extension host in-process and exposes `DebugServer` / telemetry when enabled. |
-| **Common** 🧩   | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                            |
-| **Grove** 🌳    | Rust/WASM extension host (native extensions).                                                                                                                         |
-| **Sky** 🌌      | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                                |
+| **Common** 🧩    | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                            |
+| **Grove** 🌳     | Rust/WASM extension host (native extensions).                                                                                                                         |
+| **Sky** 🌌       | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                                |
 
 ---
 
@@ -567,12 +567,12 @@ Cocoon is designed to be compatible with:
 | Target          | Integration                                                                            |
 | --------------- | -------------------------------------------------------------------------------------- |
 | **Node.js**     | 24.22.3 or later (as required by `@codeeditorland/rest`)                               |
-| **Rest** 🌊     | Consumes the compiled `VS Code` tree under `Target/Microsoft/VSCode/out`               |
-| **Wind** 🍃     | Imports `ResolveDefines` and build configuration helpers at build time                 |
+| **Rest** 🌊      | Consumes the compiled `VS Code` tree under `Target/Microsoft/VSCode/out`               |
+| **Wind** 🍃      | Imports `ResolveDefines` and build configuration helpers at build time                 |
 | **Mountain** ⛰️ | Runs as the `Node.js` extension host; exposes `DebugServer` and telemetry when enabled |
-| **Common** 🧩   | Shares the build define vocabulary through Wind's `Defines.ts`                         |
-| **Grove** 🌳    | Rust/WASM extension host (native extensions)                                           |
-| **Sky** 🌌      | Workbench whose extensions are served by the hosted vanilla extension host             |
+| **Common** 🧩    | Shares the build define vocabulary through Wind's `Defines.ts`                         |
+| **Grove** 🌳     | Rust/WASM extension host (native extensions)                                           |
+| **Sky** 🌌       | Workbench whose extensions are served by the hosted vanilla extension host             |
 
 ---
 

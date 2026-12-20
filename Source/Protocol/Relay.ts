@@ -61,6 +61,7 @@
  */
 
 import fs from "node:fs";
+
 import * as http2 from "node:http2";
 
 import {
@@ -83,6 +84,7 @@ export type RelayHook = (
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
 function RequireTls(Policy: RelayPolicy, Route: string): void {
+
 	if (Policy.Tls !== "Required") return;
 
 	if (!TlsEnabled()) {
@@ -108,6 +110,7 @@ function RequireTls(Policy: RelayPolicy, Route: string): void {
 
 /** Transport options for `CreateRelay` (defaults read from the environment). */
 export interface RelayOptions {
+
 	readonly Address?: string;
 
 	readonly Token?: string;
@@ -125,6 +128,7 @@ let Counter = 0;
 
 /** Splits `host:port` or `http(s)://host:port` into host and port. */
 function SplitAddress(Address: string): { Host: string; Port: number } {
+
 	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 	const Match = /^\[([^\]]+)\]:(\d+)$/.exec(Clean);

@@ -32,10 +32,12 @@
 import { MessageChannel, Worker } from "node:worker_threads";
 
 import { ExitCodeName } from "./Lifecycle.js";
+
 import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the worker hosting path. */
 export interface WorkerRunOptions {
+
 	readonly Out: string;
 
 	readonly InitData: any;
@@ -47,6 +49,7 @@ export interface WorkerRunOptions {
 
 /** Inline worker bootstrap source (ESM). */
 export function WorkerSource(): string {
+
 	return `import { parentPort, workerData } from "node:worker_threads";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -93,6 +96,7 @@ await import(pathToFileURL(path.join(Out, "vs/workbench/api/node/extensionHostPr
 export async function RunWorker(
 	Options: WorkerRunOptions,
 ): Promise<() => void> {
+
 	const Channel = new MessageChannel();
 
 	const Environment: Record<string, string> = {};

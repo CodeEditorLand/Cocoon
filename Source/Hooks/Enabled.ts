@@ -30,6 +30,7 @@ export function HooksEnabled(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): boolean {
+
 	const Raw = Env["LAND_COCOON_HOOKS"]?.trim();
 
 	if (!Raw) return true;

@@ -27,6 +27,7 @@ import * as HTTP from "node:http";
 type LayerMode = "off" | "mountain" | "cocoon" | "both";
 
 function ParseMode(): LayerMode {
+
 	const Raw = (process.env.DebugServer ?? "").trim().toLowerCase();
 
 	if (
@@ -36,9 +37,11 @@ function ParseMode(): LayerMode {
 		Raw === "off" ||
 		Raw === "no"
 	)
+
 		return "off";
 
 	if (Raw === "mountain" || Raw === "m" || Raw === "native" || Raw === "rust")
+
 		return "mountain";
 
 	if (
@@ -48,21 +51,25 @@ function ParseMode(): LayerMode {
 		Raw === "extension-host" ||
 		Raw === "node"
 	)
+
 		return "cocoon";
 
 	if (Raw === "both" || Raw === "all" || Raw === "dual") return "both";
 
 	if (Raw === "1" || Raw === "true" || Raw === "on" || Raw === "yes")
+
 		return "mountain"; // alias: 1 = mountain-only
 
 	return "off";
 }
 
 function CocoonEnabled(M: LayerMode): boolean {
+
 	return M === "cocoon" || M === "both";
 }
 
 function MountainPort(): number {
+
 	const V =
 		process.env.DebugServerPortMountain ?? process.env.DebugServerPort;
 
@@ -72,6 +79,7 @@ function MountainPort(): number {
 }
 
 function CocoonPort(): number {
+
 	const V = process.env.DebugServerPortCocoon;
 
 	const N = V ? Number.parseInt(V, 10) : Number.NaN;
@@ -88,6 +96,7 @@ let ResolveReady: ((Port: number) => void) | null = null;
 let RejectReady: ((Error: Error) => void) | null = null;
 
 function BoundPort(): number {
+
 	const Address = ServerInstance?.address();
 
 	return Address && typeof Address !== "string" ? Address.port : CocoonPort();
@@ -99,6 +108,7 @@ function BoundPort(): number {
  * Register it through `RegisterHooks` after the command service is ready.
  */
 export interface CommandHooks {
+
 	/** Returns an array of registered command IDs. */
 	ListCommands?(): string[];
 
@@ -116,6 +126,7 @@ let Hooks: CommandHooks = {};
 
 /** Late-binding registration. Call after the command service is constructed. */
 export function RegisterHooks(Next: CommandHooks): void {
+
 	Hooks = { ...Hooks, ...Next };
 }
 
@@ -125,7 +136,9 @@ export function RegisterHooks(Next: CommandHooks): void {
  * resolved port (or `null` if the server did not start).
  */
 export function Start(): number | null {
+
 	if (ServerInstance)
+
 		return ServerInstance.listening ? BoundPort() : CocoonPort();
 
 	const Mode = ParseMode();
@@ -198,6 +211,7 @@ export function Start(): number | null {
 
 /** Resolves the actual bound port once the listener is ready. */
 export function Ready(): Promise<number> {
+
 	if (!ServerInstance) {
 		return Promise.reject(new Error("Debug:Server:NotStarted"));
 	}
@@ -213,6 +227,7 @@ export function Ready(): Promise<number> {
 
 /** Stops the listener and resolves when the socket is closed. */
 export function Stop(): Promise<void> {
+
 	const Server = ServerInstance;
 
 	ServerInstance = null;
@@ -243,6 +258,7 @@ export function Stop(): Promise<void> {
 async function ReadJSONBody(
 	IncomingRequest: HTTP.IncomingMessage,
 ): Promise<unknown> {
+
 	const Chunks: Buffer[] = [];
 
 	for await (const C of IncomingRequest) Chunks.push(C as Buffer);
@@ -263,6 +279,7 @@ function SendJSON(
 
 	Body: unknown,
 ): void {
+
 	const Text = JSON.stringify(Body);
 
 	OutgoingResponse.statusCode = Status;
@@ -283,6 +300,7 @@ async function HandleRequest(
 
 	OutgoingResponse: HTTP.ServerResponse,
 ): Promise<void> {
+
 	const ParsedURL = new URL(IncomingRequest.url ?? "/", "http://127.0.0.1");
 
 	const Path = ParsedURL.pathname;
@@ -333,6 +351,7 @@ async function HandleRequest(
 		const JavaScriptSource = String(Body.js ?? "");
 
 		if (!JavaScriptSource)
+
 			return SendJSON(OutgoingResponse, 400, { error: "missing js" });
 
 		const Target = Body.target ?? "extension-host";
@@ -342,6 +361,7 @@ async function HandleRequest(
 			Target !== "eh" &&
 			Target !== "cocoon"
 		)
+
 			return SendJSON(OutgoingResponse, 400, {
 				error: `unsupported target: ${Target}`,
 			});
@@ -405,9 +425,11 @@ async function HandleRequest(
 		const Args = Array.isArray(Body.args) ? Body.args : [];
 
 		if (!Id)
+
 			return SendJSON(OutgoingResponse, 400, { error: "missing id" });
 
 		if (!Hooks.ExecuteCommand)
+
 			return SendJSON(OutgoingResponse, 503, {
 				error: "ExecuteCommand hook not registered",
 			});
@@ -455,6 +477,7 @@ async function HandleRequest(
  * BigInt).
  */
 function SafeSerialize(V: unknown): unknown {
+
 	if (V === undefined) return null;
 
 	try {

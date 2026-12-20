@@ -39,6 +39,7 @@
  */
 
 import { DeltaCalls, DriveCalls } from "./Drive.js";
+
 import { NativeHandlers } from "./MainContext.js";
 
 /** Product-intent classification kind. */
@@ -46,6 +47,7 @@ export type Kind = "Native" | "Relay" | "Discard" | "Upstream";
 
 /** One Cocoon tile row. */
 export interface Tile {
+
 	readonly ID: string;
 
 	readonly Surface: string;
@@ -127,6 +129,7 @@ const ByKey: ReadonlyMap<string, Tile> = new Map(
 
 /** Whether a `Surface` + `Method` pair has a Cocoon tile row. */
 export function Known(Surface: string, Method: string): boolean {
+
 	return ByKey.has(`${Surface}/${Method}`);
 }
 
@@ -136,16 +139,19 @@ export function Handle(
 
 	Method: string,
 ): Tile | undefined {
+
 	return ByKey.get(`${Surface}/${Method}`);
 }
 
 /** Returns the evidence witness of one tile row. */
 export function Evidence_Of(Tile: Tile): string {
+
 	return Tile.Evidence;
 }
 
 /** Returns every tile ID whose evidence is empty (must be empty). */
 export function Evidence_Errors(): string[] {
+
 	return CocoonTiles.filter((Tile) => Tile.Evidence.trim().length === 0).map(
 		(Tile) => Tile.ID,
 	);
@@ -153,6 +159,7 @@ export function Evidence_Errors(): string[] {
 
 /** Returns every malformed or duplicate tile ID (must be empty). */
 export function Path_Errors(): string[] {
+
 	const Errors: string[] = [];
 
 	const Seen = new Set<string>();
@@ -176,6 +183,7 @@ export function Path_Errors(): string[] {
 
 /** Explicit `InitData` defaults with the reason each default is chosen. */
 export const InitDataDefaults: ReadonlyArray<{
+
 	readonly Field: string;
 
 	readonly Value: unknown;
@@ -183,6 +191,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	readonly Reason: string;
 }> = [
 	{
+
 		Field: "autoStart",
 
 		Reason: "Cocoon drives activation explicitly via Drive",
@@ -191,6 +200,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "uiKind",
 
 		Reason: "desktop extension host kind",
@@ -199,6 +209,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "workspace",
 
 		Reason: "empty workspace until a workspace Tile exists",
@@ -207,6 +218,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "remote.isRemote",
 
 		Reason: "local extension host, no remote authority",
@@ -215,6 +227,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "logLevel",
 
 		Reason: "default ext-host log level",
@@ -223,6 +236,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "version",
 
 		Reason: "product version fallback when product.json is absent",
@@ -231,6 +245,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "commit",
 
 		Reason: "product commit fallback when product.json is absent",
@@ -239,6 +254,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "quality",
 
 		Reason: "product quality fallback when product.json is absent",
@@ -247,6 +263,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "environment.appName",
 
 		Reason: "product name fallback when product.json is absent",
@@ -255,6 +272,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "telemetryInfo.devDeviceId",
 
 		Reason: "fixed dev seed; telemetry is opt-in OTLP only",
@@ -263,6 +281,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "telemetryInfo.machineId",
 
 		Reason: "fixed dev seed; telemetry is opt-in OTLP only",
@@ -271,6 +290,7 @@ export const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "telemetryInfo.sqmId",
 
 		Reason: "fixed dev seed; telemetry is opt-in OTLP only",

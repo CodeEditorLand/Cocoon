@@ -1,10 +1,13 @@
 // Fixture extension host: full Ready -> InitData -> Initialized -> RPC handshake
 // over IPC pipe (in-process Pipe hosting) or process.parentPort (Stdio/worker).
 import fs from "node:fs";
+
 import net from "node:net";
 
 import { VSBuffer } from "../../../base/common/buffer.js";
+
 import { PersistentProtocol } from "../../../base/parts/ipc/common/ipc.net.js";
+
 import { NodeSocket } from "../../../base/parts/ipc/node/ipc.net.js";
 
 const Marker = process.env.LAND_ACTIVATION_MARKER ?? "";
@@ -14,6 +17,7 @@ let Port = null;
 let send = () => {};
 
 function HandlePayload(raw) {
+
 	const bytes = Buffer.from(raw);
 
 	const text = bytes.toString("utf8");
@@ -40,6 +44,7 @@ function HandlePayload(raw) {
 }
 
 if (process.parentPort) {
+
 	process.parentPort.on("message", (event) => {
 		Port = event.ports[0];
 
@@ -52,6 +57,7 @@ if (process.parentPort) {
 		Port.start();
 	});
 } else {
+
 	const socket = net.createConnection(process.env.VSCODE_EXTHOST_IPC_HOOK);
 
 	const protocol = new PersistentProtocol({

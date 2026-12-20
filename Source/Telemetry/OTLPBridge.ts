@@ -21,6 +21,7 @@
  */
 
 import * as NodeHTTP from "node:http";
+
 import * as NodeHTTPS from "node:https";
 
 import ReadConfiguration from "./Configuration.js";
@@ -32,6 +33,7 @@ const Configuration = ReadConfiguration();
 let OTLPAvailable = Configuration.Emit;
 
 const RandomHex = (Bytes: number): string => {
+
 	let Output = "";
 
 	for (let Index = 0; Index < Bytes; Index = Index + 1) {
@@ -49,12 +51,14 @@ let TraceIdentifierCached: string | undefined;
 
 /** Returns the process-wide 32-hex-character trace ID, generating it on first call. */
 export const TraceIdentifier = (): string => {
+
 	if (!TraceIdentifierCached) TraceIdentifierCached = RandomHex(16);
 
 	return TraceIdentifierCached;
 };
 
 const NowNano = (): bigint => {
+
 	const Hr = process.hrtime();
 
 	return BigInt(Hr[0]) * 1_000_000_000n + BigInt(Hr[1]);
@@ -73,6 +77,7 @@ export const CaptureSpan = (
 
 	Attributes: SpanAttributes = [],
 ): void => {
+
 	// Build-time gate: esbuild folds `process.env.NODE_ENV` to the
 	// literal `"production"` for prod, this comparison becomes
 	// `"production" !== "production"` → `false` → early-return. Every
@@ -190,6 +195,7 @@ export const WithSpan = async <Result>(
 
 	Attributes: SpanAttributes = [],
 ): Promise<Result> => {
+
 	const StartNano = NowNano();
 
 	try {

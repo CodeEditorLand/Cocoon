@@ -43,12 +43,16 @@
  */
 
 import crypto from "node:crypto";
+
 import fs from "node:fs";
+
 import os from "node:os";
+
 import path from "node:path";
 
 /** `file` URI component record. */
 export function Uri(Value: string): Record<string, string> {
+
 	return {
 		authority: "",
 
@@ -64,6 +68,7 @@ export function Uri(Value: string): Record<string, string> {
 
 /** Parses a JSON file or returns `undefined`. */
 export function ReadJSON(File: string): any {
+
 	try {
 		return JSON.parse(fs.readFileSync(File, "utf8"));
 	} catch {
@@ -73,6 +78,7 @@ export function ReadJSON(File: string): any {
 
 /** First readable `product.json` beside `Out`, else `{}`. */
 export function ResolveProduct(Out: string): any {
+
 	for (const Candidate of [
 		path.join(Out, "product.json"),
 
@@ -90,6 +96,7 @@ export function ResolveProduct(Out: string): any {
 
 /** Refuses a commit mismatch between init data and the Rest product tree. */
 export function VerifyCommit(InitData: any, Out: string): void {
+
 	const Product = ResolveProduct(Out);
 
 	const RendererCommit = String(InitData?.commit ?? "").trim();
@@ -109,6 +116,7 @@ export function VerifyCommit(InitData: any, Out: string): void {
 
 /** `Out/extensions` when present, else `Out/../extensions`. */
 export function ResolveExtensionsRoot(Out: string): string {
+
 	const Direct = path.join(Out, "extensions");
 
 	if (fs.existsSync(Direct)) return Direct;
@@ -118,12 +126,14 @@ export function ResolveExtensionsRoot(Out: string): string {
 
 /** Scans configured extension roots into the init-data extension payload. */
 export function ScanExtensions(Out: string): {
+
 	all: any[];
 
 	activationEvents: Record<string, string[]>;
 
 	my: any[];
 } {
+
 	const Root = ResolveExtensionsRoot(Out);
 
 	const Roots = (process.env["LAND_EXTENSION_DIRS"] ?? Root)
@@ -176,6 +186,7 @@ export function ScanExtensions(Out: string): {
 			const Identifier = { _lower: ID.toLowerCase(), value: ID };
 
 			const Events: string[] = Array.isArray(Manifest.activationEvents)
+
 				? Manifest.activationEvents
 				: [];
 
@@ -215,6 +226,7 @@ export function ScanExtensions(Out: string): {
 
 /** Builds the `ExtHostInitData` payload for the hosted extension host. */
 export function BuildInitData(Out: string): any {
+
 	const File = process.env["LAND_INIT_DATA_FILE"];
 
 	if (File && fs.existsSync(File)) {

@@ -30,6 +30,7 @@ export const TerminationBudgetMs = 5000;
 
 /** Maps a vanilla extension-host exit code to a stable name. */
 export function ExitCodeName(Code: number): string {
+
 	if (Code === 55) return "VersionMismatch";
 
 	if (Code === 81) return "UnexpectedError";
@@ -43,6 +44,7 @@ export function ExitCodeName(Code: number): string {
 export function ReconnectionGraceMs(
 	Env: NodeJS.ProcessEnv = process.env,
 ): number {
+
 	const Raw = Env["VSCODE_RECONNECTION_GRACE_TIME"]?.trim();
 
 	if (!Raw) return 0;
@@ -70,6 +72,7 @@ export function WatchParent(
 
 	OnGone: () => void = () => process.exit(0),
 ): () => void {
+
 	if (!Number.isInteger(ParentPid) || ParentPid <= 0) return () => {};
 
 	let Stopped = false;

@@ -30,10 +30,12 @@
 import { spawn } from "node:child_process";
 
 import { ExitCodeName } from "./Lifecycle.js";
+
 import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the stdio hosting path. */
 export interface StdioRunOptions {
+
 	readonly Out: string;
 
 	readonly InitData: any;
@@ -45,6 +47,7 @@ export interface StdioRunOptions {
 
 /** Inline child bootstrap source (ESM) implementing stdio MessagePort framing. */
 export function StdioChildSource(): string {
+
 	return `import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -110,6 +113,7 @@ await import(pathToFileURL(path.join(Out, "vs/workbench/api/node/extensionHostPr
 
 /** Spawns the extension-host child and runs the handshake over stdio framing. */
 export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
+
 	const Child = spawn(
 		process.execPath,
 
