@@ -7,35 +7,55 @@
  *
  * - `SurfaceOf(Name) -> string`: exact Water surface ID `ExtHostRPC/<Shape>` for
  *   a `MainContext` identifier.
- * - `NativeHandlers`: the only hand-written `MainThread*Shape` replies, keyed by
- *   exact `<Surface>/$method`; each entry is one bootstrap reply Cocoon owns.
- * - `Classify(Name, Method) -> Classification`: returns `Kind: "Native"` for a
- *   `NativeHandlers` entry, else `Kind: "Discard"` with a non-empty
- *   `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>` reason.
- * - `RegisterMainContext(RPC, MainContext, Ledger?) -> Ledger`: registers one
- *   proxy handler per identifier; every method call resolves through `Classify`;
- *   a `Discard` records its reason and answers `undefined` (never a silent
- *   default without a reason).
- * - `Ledger`: native/discard call counts, per-surface rows and recorded discard
- *   reasons; `Snapshot(Ledger)` returns plain JSON for the debug server and
- *   gates.
+ * - `Generated`: summary of the Water Emit generated table
+ *   (`Configuration/Generated/MainContext.ts`): `Shapes` 89, `Methods` 565,
+ *   `Relay`/`Upstream` counts and `Digest`; the generated rows are the authority
+ *   for the identifier/method set and the Water-owned `Relay`/`Upstream`
+ *   classification.
+ * - `NativeHandlers`: the six Cocoon-owned bootstrap replies, keyed by exact
+ *   `<Surface>/$method`; an explicit authored override on top of the generated
+ *   table (`Native` kind), not a classification table.
+ * - `Classify(Name, Method) -> Classification`: `Kind: "Native"` for a
+ *   `NativeHandlers` key; else the generated method row kind (`"Relay"` or
+ *   `"Upstream"`) with the generated `Evidence` and a non-empty reason
+ *   (`Cocoon:MainContext:Relay:<surface>/$<method>` /
+ *   `Cocoon:MainContext:Upstream:<surface>/$<method>`); an unknown method is an
+ *   explicit `"Discard"` with `Cocoon:MainContext:Unknown:<surface>/$<method>`.
+ * - `RegisterMainContext(RPC, MainContext, Ledger?, Relay?) -> Ledger`: registers
+ *   one proxy handler per identifier; every method call resolves through
+ *   `Classify`; `Native` calls its handler; `Relay` calls the optional `Relay`
+ *   hook when supplied (forward to Mountain/Vine) or records its no-transport
+ *   reason and answers `undefined`; `Upstream`/`Discard` record their reason and
+ *   answer `undefined` (never a silent default without a reason).
+ * - `Ledger`: per-kind call counts (`Native`, `Relay`, `Upstream`, `Discard`),
+ *   per-surface rows and recorded reasons; `Snapshot(Ledger)` returns plain JSON
+ *   for the debug server and gates.
  * - `MUST` keep method names identical to the Rest output `MainContext`; the
  *   `Test/MainContext.test.ts` gate proves 89 identifiers / 565 `$` methods
- *   against Water `Target/Protocol.json`.
+ *   against Water `Target/Protocol.json` and the generated table digest.
  *
  * ## Limits
  *
  * - Does not implement real `MainThread*Shape` behaviour: only six bootstrap
- *   replies are native; every other method is an explicit `Discard` until a
- *   Cocoon Tile replaces it.
+ *   replies are native; `Relay` methods forward only when a `Relay` hook is
+ *   supplied, and `Upstream` methods bridge no transport yet (explicit reason).
  * - Does not validate names at runtime; the gate test owns name coverage.
  * - `Ledger` lives in memory only; it is exposed through `Debug/Server`
  *   `/health` `bridge.MainContext` and the gate receipt, not persisted by this
  *   module.
  */
 
+import {
+	DIGEST,
+	Find_Method,
+	MAIN_CONTEXT_COUNT,
+	METHOD_COUNT,
+	RELAY_COUNT,
+	UPSTREAM_COUNT,
+} from "../../Configuration/Generated/MainContext.js";
+
 /** Classification kind of one `MainContext` method. */
-export type Kind = "Native" | "Discard";
+export type Kind = "Native" | "Relay" | "Discard" | "Upstream";
 
 /** Exact Water surface ID for one `MainContext` identifier. */
 export function SurfaceOf(Name: string): string {
@@ -51,16 +71,52 @@ export interface Classification {
 	readonly Kind: Kind;
 
 	readonly Reason: string;
+
+	readonly Evidence: string;
 }
 
 /** One native handler. */
 export type Handler = (...Arguments: any[]) => any;
 
+/** Optional relay transport hook (`Relay` methods forward to Mountain/Vine). */
+export type RelayHook = (
+	Surface: string,
+
+	Method: string,
+
+	Arguments: any[],
+) => any;
+
+/** Reason prefixes for non-native classifications. */
+export const ReasonRules = {
+	Discard: "Cocoon:MainContext:Discard:",
+
+	Relay: "Cocoon:MainContext:Relay:",
+
+	Unknown: "Cocoon:MainContext:Unknown:",
+
+	Upstream: "Cocoon:MainContext:Upstream:",
+} as const;
+
+/** Summary of the Water Emit generated `MainContext.ts` table. */
+export const Generated = {
+	Digest: DIGEST,
+
+	Methods: METHOD_COUNT,
+
+	Relay: RELAY_COUNT,
+
+	Shapes: MAIN_CONTEXT_COUNT,
+
+	Upstream: UPSTREAM_COUNT,
+} as const;
+
 /**
  * The six bootstrap replies Cocoon owns, keyed by exact `<Surface>/$method`.
  *
  * Every entry is a minimal reply the vanilla extension host needs to finish
- * activation; anything else is a `Discard`, not a silent default.
+ * activation; the generated table supplies the identity/classification of every
+ * other method.
  */
 export const NativeHandlers: Readonly<Record<string, Handler>> = {
 	"ExtHostRPC/MainThreadCommandsShape/$getCommands": () =>
@@ -95,20 +151,52 @@ export const NativeHandlers: Readonly<Record<string, Handler>> = {
 		Promise.resolve({ isActive: true, isFocused: true }),
 };
 
-/** Classifies one `MainContext` method as `Native` or `Discard` with a reason. */
+/** Classifies one `MainContext` method from the generated table. */
 export function Classify(Name: string, Method: string): Classification {
 	const Surface = SurfaceOf(Name);
 
-	if (Object.hasOwn(NativeHandlers, `${Surface}/${Method}`)) {
-		return { Kind: "Native", Method, Reason: "", Surface };
+	const Key = `${Surface}/${Method}`;
+
+	if (Object.hasOwn(NativeHandlers, Key)) {
+		return {
+			Evidence: `NativeHandlers:${Key}`,
+
+			Kind: "Native",
+
+			Method,
+
+			Reason: "",
+
+			Surface,
+		};
+	}
+
+	const GeneratedRow = Find_Method(Surface, Method);
+
+	if (GeneratedRow) {
+		const Kind = GeneratedRow.Kind;
+
+		return {
+			Evidence: GeneratedRow.Evidence,
+
+			Kind,
+
+			Method,
+
+			Reason: `${ReasonRules[Kind]}${Key}`,
+
+			Surface,
+		};
 	}
 
 	return {
+		Evidence: "Generated:missing",
+
 		Kind: "Discard",
 
 		Method,
 
-		Reason: `Cocoon:MainContext:UnimplementedBootstrap:${Surface}/${Method}`,
+		Reason: `${ReasonRules.Unknown}${Key}`,
 
 		Surface,
 	};
@@ -118,16 +206,35 @@ export function Classify(Name: string, Method: string): Classification {
 export interface Ledger {
 	Native: number;
 
+	Relay: number;
+
+	Upstream: number;
+
 	Discard: number;
 
-	Surfaces: Record<string, { Native: number; Discard: number }>;
+	Surfaces: Record<
+		string,
+		{ Native: number; Relay: number; Upstream: number; Discard: number }
+	>;
 
 	Reasons: Record<string, string>;
 }
 
 /** Creates an empty ledger. */
 export function NewLedger(): Ledger {
-	return { Discard: 0, Native: 0, Reasons: {}, Surfaces: {} };
+	return {
+		Discard: 0,
+
+		Native: 0,
+
+		Reasons: {},
+
+		Relay: 0,
+
+		Surfaces: {},
+
+		Upstream: 0,
+	};
 }
 
 /** Plain JSON view of a ledger for the debug server and gates. */
@@ -135,19 +242,25 @@ export function Snapshot(Ledger: Ledger): Record<string, unknown> {
 	return {
 		Discard: Ledger.Discard,
 
+		Generated: { ...Generated },
+
 		Native: Ledger.Native,
 
 		Reasons: { ...Ledger.Reasons },
 
+		Relay: Ledger.Relay,
+
 		Surfaces: { ...Ledger.Surfaces },
+
+		Upstream: Ledger.Upstream,
 	};
 }
 
 /**
  * Registers one RPC handler per `MainContext` identifier.
  *
- * Every method resolves through `Classify`; a `Discard` records its reason in
- * the ledger and answers `undefined`. Returns the ledger for inspection.
+ * Every method resolves through `Classify`; non-native kinds record their
+ * reason in the ledger. Returns the ledger for inspection.
  */
 export function RegisterMainContext(
 	RPC: any,
@@ -155,6 +268,8 @@ export function RegisterMainContext(
 	MainContext: any,
 
 	Ledger: Ledger = NewLedger(),
+
+	Relay?: RelayHook,
 ): Ledger {
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		const Handler = new Proxy(
@@ -173,24 +288,45 @@ export function RegisterMainContext(
 							Discard: 0,
 
 							Native: 0,
+
+							Relay: 0,
+
+							Upstream: 0,
 						});
+
+						const Key = `${Row.Surface}/${Property}`;
 
 						if (Row.Kind === "Native") {
 							Count.Native += 1;
 
 							Ledger.Native += 1;
 
-							return NativeHandlers[
-								`${Row.Surface}/${Property}`
-							]!(...Arguments);
+							return NativeHandlers[Key]!(...Arguments);
 						}
 
-						Count.Discard += 1;
+						if (Row.Kind === "Relay" && Relay) {
+							Count.Relay += 1;
 
-						Ledger.Discard += 1;
+							Ledger.Relay += 1;
 
-						Ledger.Reasons[`${Row.Surface}/${Property}`] =
-							Row.Reason;
+							return Relay(Row.Surface, Property, Arguments);
+						}
+
+						if (Row.Kind === "Relay") {
+							Count.Relay += 1;
+
+							Ledger.Relay += 1;
+						} else if (Row.Kind === "Upstream") {
+							Count.Upstream += 1;
+
+							Ledger.Upstream += 1;
+						} else {
+							Count.Discard += 1;
+
+							Ledger.Discard += 1;
+						}
+
+						Ledger.Reasons[Key] = Row.Reason;
 
 						return Promise.resolve(undefined);
 					};

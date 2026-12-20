@@ -328,6 +328,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		const FakeRequest = (
 			Options: any,
+
 			Callback?: (Response: any) => void,
 		) => {
 			const Request: any = {

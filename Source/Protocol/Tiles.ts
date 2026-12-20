@@ -6,8 +6,9 @@
  * ## Contract
  *
  * - `Kind`: `"Native" | "Relay" | "Discard" | "Upstream"` (product intent; the
- *   classification owner is Water, this table is the temporary authored
- *   override until `ProductTile` rows exist).
+ *   generated `Configuration/Generated/MainContext.ts` table is the Water-owned
+ *   authority for `Relay`/`Upstream`, and `NativeHandlers` is Cocoon's authored
+ *   `Native` override).
  * - `Tile`: `{ ID, Surface, Method, Kind, Evidence }`; `ID` is
  *   `Cocoon/<Surface>/$<Method>`, `Surface` is a Water `ExtHostRPC/<Shape>`
  *   surface, `Method` is a `$` method, and `Evidence` is a non-empty witness.
@@ -19,9 +20,9 @@
  *   `Evidence_Of(Tile) -> string`, `Evidence_Errors() -> string[]` (rows with
  *   empty evidence) and `Path_Errors() -> string[]` (malformed/duplicate IDs);
  *   both error lists are empty for a valid table.
- * - `DiscardRule`: the shared `Discard` reason prefix
- *   `Cocoon:MainContext:UnimplementedBootstrap:` for every other `MainContext`
- *   method (covered by `Test/MainContext.test.ts`, not enumerated here).
+ * - `ReasonRules`: the non-native `Classify` reason prefixes (`Relay`,
+ *   `Upstream`, `Discard`, `Unknown`) recorded in the `MainContext` ledger
+ *   (covered by `Test/MainContext.test.ts`, not enumerated here).
  * - `InitDataDefaults`: explicit `InitData` defaults with a reason each
  *   (`autoStart`, `uiKind`, `workspace`, `remote.isRemote`, `logLevel`,
  *   `version`, `commit`, `quality`, `appName`, telemetry seeds).
@@ -30,8 +31,9 @@
  *
  * ## Limits
  *
- * - Does not enumerate the 559 `Discard` methods; the rule is the single
- *   `DiscardRule` prefix.
+ * - Does not enumerate the generated `Relay`/`Upstream` method rows; they live
+ *   in `Configuration/Generated/MainContext.ts` and are gated by
+ *   `Test/MainContext.test.ts`.
  * - `InitDataDefaults` is a documented projection, not a runtime transform;
  *   `Protocol/InitData.ts` applies the defaults.
  */
@@ -54,10 +56,6 @@ export interface Tile {
 
 	readonly Evidence: string;
 }
-
-/** Shared discard reason prefix for unclassified `MainContext` methods. */
-export const DiscardRule =
-	"Cocoon:MainContext:UnimplementedBootstrap:" as const;
 
 /** Native `MainContext` tile rows, derived from `NativeHandlers` keys. */
 const NativeTiles: Tile[] = Object.keys(NativeHandlers)

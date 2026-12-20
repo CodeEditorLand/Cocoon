@@ -152,9 +152,10 @@ events / 106 pairs / 89 shapes; `MainThreadChatSkills/$getTools` normalized
 through the `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy
 alias; 565 methods over the observed shapes: 6 `Native`, 559 `Discard`) all
 classified, 10 Cocoon tile rows (4 `Relay` Drive calls + 6 `Native` bootstrap
-replies; registry API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`)
-plus 12 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed /
-89 corroborated / 89 productTile / 89 policyRows) and
+replies; registry API
+`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) plus 12
+`InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
+corroborated / 89 productTile / 89 policyRows) and
 `Target/receipts/Corroboration.json` (Water corroboration row schema) written
 from gate output, 0 silent; standard `Cocoon-Bridge`.
 

@@ -191,9 +191,9 @@ describe("RouteState boundary", () => {
 
 		expect(Promotions.length).toBe(Promoted.length);
 
-		expect(
-			Promotions.map((Entry) => Entry.Surface).sort(),
-		).toEqual(Promoted.map((Row) => Row.Surface).sort());
+		expect(Promotions.map((Entry) => Entry.Surface).sort()).toEqual(
+			Promoted.map((Row) => Row.Surface).sort(),
+		);
 
 		for (const Entry of Promotions) {
 			expect(Object.keys(Entry).sort()).toEqual([

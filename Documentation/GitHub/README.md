@@ -17,11 +17,11 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   parent/child relay.
 - **Vanilla extension host.** The host is Microsoft's own compiled code, found
   through `LAND_VSCODE_OUT`, the `@codeeditorland/rest` package, or relative
-  `Rest/Target/Microsoft/VSCode/out` paths. Cocoon classifies every `MainContext`
-  method (`Source/Protocol/MainContext.ts`: 6 `Native` bootstrap replies, the
-  rest explicit `Discard` with a recorded reason) and calls `ExtHostContext`
-  proxies (`ExtHostWorkspace`, `ExtHostConfiguration`, `ExtHostExtensionService`)
-  through `Source/Protocol/Drive.ts`.
+  `Rest/Target/Microsoft/VSCode/out` paths. Cocoon classifies every
+  `MainContext` method (`Source/Protocol/MainContext.ts`: 6 `Native` bootstrap
+  replies, the rest explicit `Discard` with a recorded reason) and calls
+  `ExtHostContext` proxies (`ExtHostWorkspace`, `ExtHostConfiguration`,
+  `ExtHostExtensionService`) through `Source/Protocol/Drive.ts`.
 - **Telemetry.** OTLP only, dev-opt-in. `Source/Telemetry/OTLPBridge.ts` POSTs
   one `resourceSpans` payload to `<Pipe>/v1/traces` (default
   `http://127.0.0.1:4318`) and is gated by `Emit`, `Capture`, and
@@ -39,24 +39,24 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Source map
 
-| Path                                             | Role                                                                                                          |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`         |
-| `Source/Protocol/MainContext.ts`                 | `MainContext` classification (`Native`/`Discard` + `Ledger`) and handler registration                         |
-| `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                         |
-| `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                             |
-| `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - IPC listener lifecycle                                                        |
-| `Source/Protocol/Handshake.ts`                   | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                             |
-| `Source/Protocol/Drive.ts`                       | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                         |
-| `Source/Protocol/Tiles.ts`                       | `CocoonTiles` registry (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) + `InitDataDefaults`  |
-| `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span exporter                                                                            |
-| `Source/Telemetry/Configuration.ts`              | `Emit`/`Capture`/`Pipe` environment configuration                                                             |
-| `Source/Debug/Server.ts`                         | Loopback inspection HTTP server for the Cocoon layer                                                          |
-| `Source/Services/Dev/Log.ts`                     | Tag-filtered `[DEV:<TAG>]` logger gated by `Trace`                                                            |
-| `Source/Utility/Land/Fix/Log.ts`                 | Structured `[LandFix:<Tag>]` logger gated by `Mend`                                                           |
-| `Source/Configuration/ESBuild/**`                | Build configuration (Base, Bootstrap, Compile, Target)                                                        |
-| `Source/ESBuild.ts`, `Source/ESBuild.js`         | Shared build options and emitted companion                                                                    |
-| `Source/prepublishOnly.sh`                       | Builds configuration, source, and the self-contained Bootstrap bundle                                         |
+| Path                                             | Role                                                                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`        |
+| `Source/Protocol/MainContext.ts`                 | `MainContext` classification (`Native`/`Discard` + `Ledger`) and handler registration                        |
+| `Source/Protocol/Rest.ts`                        | `ResolveOut` - Rest output resolution                                                                        |
+| `Source/Protocol/InitData.ts`                    | `BuildInitData` - init payload, extension scan, explicit defaults                                            |
+| `Source/Protocol/Socket.ts`                      | `PipePath`/`Listen`/`Cleanup` - IPC listener lifecycle                                                       |
+| `Source/Protocol/Handshake.ts`                   | `CreateHandshake` - `Ready` -> `Initialized` -> RPC state machine                                            |
+| `Source/Protocol/Drive.ts`                       | `DriveCalls` + `Drive` - `ExtHostContext` drive calls                                                        |
+| `Source/Protocol/Tiles.ts`                       | `CocoonTiles` registry (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) + `InitDataDefaults` |
+| `Source/Telemetry/OTLPBridge.ts`                 | Fire-and-forget OTLP span exporter                                                                           |
+| `Source/Telemetry/Configuration.ts`              | `Emit`/`Capture`/`Pipe` environment configuration                                                            |
+| `Source/Debug/Server.ts`                         | Loopback inspection HTTP server for the Cocoon layer                                                         |
+| `Source/Services/Dev/Log.ts`                     | Tag-filtered `[DEV:<TAG>]` logger gated by `Trace`                                                           |
+| `Source/Utility/Land/Fix/Log.ts`                 | Structured `[LandFix:<Tag>]` logger gated by `Mend`                                                          |
+| `Source/Configuration/ESBuild/**`                | Build configuration (Base, Bootstrap, Compile, Target)                                                       |
+| `Source/ESBuild.ts`, `Source/ESBuild.js`         | Shared build options and emitted companion                                                                   |
+| `Source/prepublishOnly.sh`                       | Builds configuration, source, and the self-contained Bootstrap bundle                                        |
 
 ## Boundaries
 

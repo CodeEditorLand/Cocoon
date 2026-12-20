@@ -340,9 +340,7 @@ describe("Cocoon product-plane boundary", () => {
 
 			const Shapes = new Set(
 				Array.from(
-					Text.matchAll(
-						/ExtHostRPC\/(MainThread[A-Za-z0-9]+Shape)/g,
-					),
+					Text.matchAll(/ExtHostRPC\/(MainThread[A-Za-z0-9]+Shape)/g),
 				).map((Match) => Match[1]),
 			);
 
