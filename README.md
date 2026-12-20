@@ -94,40 +94,85 @@ extension host process.
 
 ---
 
+## Plane and ownership 🧭
+
+- **Plane: Product** (host of the vanilla VS Code extension host; Rest-compiled).
+- **Owner:** Cocoon conversion conversation; protocol bridge boundaries under
+  `Source/Protocol/`.
+- **May read:** observed/classified `RouteState` rows, generated contracts,
+  receipts; Water `Target/{Protocol,Coverage,Policy}.json` at test-gate time
+  only (`Test/`).
+- **May write:** `Source/**`, `Test/**`, authored `Configuration/**` build
+  config.
+- **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
+  dependencies, local classification ledgers.
+- **Gates:** `pnpm test` (10 files / 44 tests: `Test/MainContext.test.ts`,
+  `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
+  `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
+  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`)
+  and `tsc --noEmit -p tsconfig.check.json`; standards `Cocoon-Bridge` and
+  Codebase Boundary.
+
 ## Key Features 🦋
 
-**Single-Process Sidecar** - `Source/Bootstrap/Implementation/Cocoon/Main.ts`
-resolves the Rest output, builds `InitData`, opens a private socket, sets
-`VSCODE_EXTHOST_IPC_HOOK` and imports
-`vs/workbench/api/node/extensionHostProcess.js` in the same process. There is no
-child spawn and no parent/child relay.
+**Single-Process Sidecar** - `Source/Bootstrap/Implementation/Cocoon/Main.ts` is
+the composition root over `Source/Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}.ts`:
+it resolves the Rest output, builds `InitData`, opens a private socket, runs the
+`Ready` -> `Initialized` -> RPC handshake, sets `VSCODE_EXTHOST_IPC_HOOK` and
+imports `vs/workbench/api/node/extensionHostProcess.js` in the same process.
+There is no child spawn and no parent/child relay.
 
 **Vanilla Protocol Bridge** - The parent loads `PersistentProtocol`,
 `NodeSocket`, `VSBuffer`, `RPCProtocol`, `MainContext` and `ExtHostContext` from
-the Rest output. `RegisterMainHandlers` registers a proxy for every
-`MainContext` identifier (answering `$getInitialState`, `$getTools`,
-`$getCommands`, `$getExtension`, `$asBrowserUri` and `$logExtensionHostMessage`,
-with safe defaults for the rest). `Drive` calls `$initializeWorkspace`,
-`$initializeConfiguration`, `$startExtensionHost` and `$activateByEvent` using
-`LAND_ACTIVATE_EVENT` (default `*`).
+the Rest output. `RegisterMainHandlers` delegates to
+`Source/Protocol/MainContext.ts`: `RegisterMainContext` registers a proxy for
+every `MainContext` identifier and resolves every method through `Classify` -
+six `Native` bootstrap replies (`$getInitialState`, `$getTools`, `$getCommands`,
+`$getExtension`, `$asBrowserUri`, `$logExtensionHostMessage`) and an explicit
+`Discard` with a `Cocoon:MainContext:UnimplementedBootstrap:<surface>/$<method>`
+reason for the rest (no silent default; calls are counted in the `Ledger`).
+`Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
+`$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
+(default `*`); the `Ready` -> `Initialized` -> RPC switch is
+`Source/Protocol/Handshake.ts` (`CreateHandshake`, each hook at most once).
+`Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
+`Test/Socket.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
+`Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts` and
+`Test/ESBuildConfig.test.ts` are the gates (10 files / 44 tests): 89 identifiers
+/ 565 `$` methods against Water
+`Target/Protocol.json`,
+89/89 partitioned in Water `Coverage.json` (`route`: 88 observed + 1 gap
+`ExtHostRPC/MainThreadChatAgentsShape2` in the latest run; 89/89 Policy rows
+with evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.1.0`,
+product boundary enforced), observed MainThread shapes in
+`Target/Harness/Events.json` (88 surface-level shape events, 0 method-level
+pairs; 545 methods over the observed shapes: 6 `Native`, 539 `Discard`) all
+classified, 10 Cocoon tile rows (4 `Relay` Drive calls + 6 `Native` bootstrap
+replies) plus 12 `InitDataDefaults`, `Target/receipts/MainContext.json` written
+from gate output, 0 silent; standard `Cocoon-Bridge`.
 
-**Initialization Data Synthesis** - `BuildInitData` honors
-`LAND_INIT_DATA_FILE`; otherwise it reads `product.json`, scans extension roots
+**Initialization Data Synthesis** - `Source/Protocol/InitData.ts`
+`BuildInitData` honors `LAND_INIT_DATA_FILE`; otherwise it reads `product.json`,
+scans extension roots
 from `LAND_EXTENSION_DIRS` (or the Rest `extensions/` directory), creates
 storage and log directories (`LAND_STORAGE_HOME`, `LAND_LOGS_DIR`), seeds
 telemetry identifiers and falls back to `ProductVersion` or `1.118.0`.
 
-**Process Lifecycle** - `SIGINT`, `SIGTERM` and timed exit run `Cleanup`, which
-destroys sockets, closes the listener and removes the socket file.
+**Process Lifecycle** - `SIGINT`, `SIGTERM` and timed exit run
+`Source/Protocol/Socket.ts` `Cleanup`, which destroys sockets, closes the
+listener and removes the socket file.
 `LAND_SHIM_EXIT_AFTER_MS` adds a timed smoke-test exit. Because the host runs
 in-process, an extension-host crash exits Cocoon and Mountain's health monitor
 owns restart.
 
 **Loopback Debug Server** - `Source/Debug/Server.ts` starts only when
-`DebugServer=cocoon` or `both` (default port `9934`, `DebugServerPortCocoon`).
-It exposes `/health`, `/layers`, `/execute`, `/extensions`, `/commands`,
-`/command` and `/processes` over `127.0.0.1` only. `RegisterHooks` late-binds
-extension and command introspection.
+`DebugServer=cocoon` or `both` (default port `9934`, `DebugServerPortCocoon`),
+and `Main.ts` wires it at startup so `/health` carries
+`bridge.MainContext` (the `MainContext` ledger snapshot: `Native`, `Discard`,
+per-surface counts and recorded discard reasons). It exposes `/health`,
+`/layers`, `/execute`, `/extensions`, `/commands`, `/command` and `/processes`
+over `127.0.0.1` only. `RegisterHooks` late-binds extension, command and health
+hooks.
 
 **Dev-Only Telemetry** - `PostHog` is decommissioned and no longer an active
 pipe. `OTLP` remains for research and opt-in local development: it POSTs

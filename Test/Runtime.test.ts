@@ -1,0 +1,617 @@
+/**
+ * # Cocoon/Test/Runtime.test.ts: logging, telemetry, debug server and build-option gates.
+ *
+ * @module Test/Runtime
+ *
+ * ## Contract
+ *
+ * - `CocoonDevLog gates on Trace and renders detail`: no output when `Trace` is
+ *   unset; `Trace=all`/`short`/exact tag (case-insensitive) writes
+ *   `[DEV:<TAG>] <Message> <Detail>`; an `Error` detail renders its `message`.
+ * - `LandFixLog writes tagged lines, dedupes Once and serializes context`:
+ *   `Info`/`Warn` go to stdout, `Error` to stderr, `[LandFix:<Tag>]` prefix,
+ *   `InfoOnce`/`DebugOnce` emit at most once per `<Tag>:<Key>`, context
+ *   serializes `Error` -> `{name,message}`, `bigint` -> string, function ->
+ *   `"[Function]"`, cycles -> `"[Circular]"`.
+ * - `LandFixLog Mend=off silences and Mend=long enables Debug for allowed tag`:
+ *   `Mend=off` writes nothing; `Mend=long` sets `Mode() === "long"` and emits
+ *   `Debug` only for the allowlisted tag `long` (documented `Mend` quirk).
+ * - `Telemetry Configuration reads Pipe and Emit gates`: defaults
+ *   `Pipe=http://127.0.0.1:4318`, `Emit` true; `Capture=false`, `Emit=off`,
+ *   `NODE_ENV=production` disable `Emit`; `Emit=no` stays true; custom `Pipe`.
+ * - `OTLPBridge posts spans and disables in production`: posts a
+ *   `resourceSpans` payload to `<Pipe>/v1/traces` with `status.code` 1 and 2
+ *   for `:error` names, and posts nothing when `NODE_ENV=production`.
+ * - `DebugServer health, extensions, execute refusal and unknown route`:
+ *   `Start()` returns `null` when `DebugServer` is unset; with
+ *   `DebugServer=cocoon` and a free port `/health` answers `layer: cocoon` and
+ *   `bridge: null` without a hook, `/extensions` answers `source: unavailable`
+ *   without a hook, `/execute` without `js` answers 400, an unknown route
+ *   answers 404, and `Stop()` closes.
+ * - `DebugServer health hook exposes MainContext ledger snapshot`: with
+ *   `RegisterHooks({ Health: () => ({ MainContext: Snapshot(Ledger) }) })`,
+ *   `/health` `bridge.MainContext` reflects `Native`/`Discard` calls and
+ *   recorded discard reasons.
+ * - `ESBuild default options follow development flag`: `NODE_ENV=development`
+ *   sets `On`, `logLevel: "debug"`, `minify: false`; production sets
+ *   `logLevel: "silent"`, `minify: true`; `Clean`/`Meta` read from env.
+ * - `MUST` restore `process.env` and module registry after every test.
+ *
+ * ## Limits
+ *
+ * - Modules that read `process.env` at load are re-imported with
+ *   `vi.resetModules()`; output assertions spy on `process.stdout.write` /
+ *   `process.stderr.write`.
+ * - OTLP delivery is fire-and-forget; the test awaits the local request event
+ *   rather than the response.
+ */
+
+import HTTP from "node:http";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const SavedEnv = new Map<string, string | undefined>();
+
+function SetEnv(Key: string, Value: string | undefined): void {
+	if (!SavedEnv.has(Key)) SavedEnv.set(Key, process.env[Key]);
+
+	if (Value === undefined) delete process.env[Key];
+	else process.env[Key] = Value;
+}
+
+afterEach(() => {
+	for (const [Key, Value] of SavedEnv) {
+		if (Value === undefined) delete process.env[Key];
+		else process.env[Key] = Value;
+	}
+
+	SavedEnv.clear();
+
+	vi.unstubAllEnvs();
+
+	vi.restoreAllMocks();
+
+	vi.resetModules();
+});
+
+describe("Cocoon runtime boundaries", () => {
+	it("CocoonDevLog gates on Trace and renders detail", async () => {
+		const Spy = vi
+			.spyOn(process.stdout, "write")
+			.mockImplementation(() => true);
+
+		SetEnv("Trace", undefined);
+
+		vi.resetModules();
+
+		const Silent = await import("../Source/Services/Dev/Log.js");
+
+		Silent.CocoonDevLog("Foo", "hidden");
+
+		expect(Spy).not.toHaveBeenCalled();
+
+		SetEnv("Trace", "all");
+
+		vi.resetModules();
+
+		const All = await import("../Source/Services/Dev/Log.js");
+
+		All.CocoonDevLog("Foo", "shown", new Error("boom"));
+
+		expect(Spy).toHaveBeenCalledWith(
+			"[DEV:FOO] shown boom\n",
+		);
+
+		Spy.mockClear();
+
+		SetEnv("Trace", "Bar");
+
+		vi.resetModules();
+
+		const Exact = await import("../Source/Services/Dev/Log.js");
+
+		Exact.CocoonDevLog("foo", "skip");
+
+		expect(Spy).not.toHaveBeenCalled();
+
+		Exact.CocoonDevLog("bar", "hit", 42);
+
+		expect(Spy).toHaveBeenCalledWith("[DEV:BAR] hit 42\n");
+	});
+
+	it("LandFixLog writes tagged lines, dedupes Once and serializes context", async () => {
+		const Out = vi
+			.spyOn(process.stdout, "write")
+			.mockImplementation(() => true);
+
+		const Err = vi
+			.spyOn(process.stderr, "write")
+			.mockImplementation(() => true);
+
+		SetEnv("Mend", undefined);
+
+		vi.resetModules();
+
+		const Log = (
+			await import("../Source/Utility/Land/Fix/Log.js")
+		).default;
+
+		Log.Info("Tag", "hello");
+
+		Log.Warn("Tag", "careful");
+
+		Log.Error("Tag", "failed");
+
+		expect(Out.mock.calls.map((Call) => String(Call[0])).join("")).toContain(
+			"[LandFix:Tag] hello\n",
+		);
+
+		expect(Out.mock.calls.map((Call) => String(Call[0])).join("")).toContain(
+			"[LandFix:Tag] WARN careful\n",
+		);
+
+		expect(Err.mock.calls.map((Call) => String(Call[0])).join("")).toContain(
+			"[LandFix:Tag] ERROR failed\n",
+		);
+
+		Out.mockClear();
+
+		Log.InfoOnce("Tag", "Key", "once");
+
+		Log.InfoOnce("Tag", "Key", "twice");
+
+		expect(
+			Out.mock.calls.filter((Call) =>
+				String(Call[0]).includes("once"),
+			),
+		).toHaveLength(1);
+
+		Out.mockClear();
+
+		const Circular: Record<string, unknown> = { A: 1 };
+
+		Circular["Self"] = Circular;
+
+		Log.Info("Tag", "ctx", {
+			Big: 5n,
+
+			Circ: Circular,
+
+			Err: new Error("boom"),
+
+			Fn: () => undefined,
+		});
+
+		const Line = String(Out.mock.calls[0]?.[0] ?? "");
+
+		expect(Line).toContain('"Err":{"message":"boom","name":"Error"}');
+
+		expect(Line).toContain('"Big":"5"');
+
+		expect(Line).toContain('"Fn":"[Function]"');
+
+		expect(Line).toContain('"Circ":{"A":1,"Self":"[Circular]"}');
+	});
+
+	it("LandFixLog Mend=off silences and Mend=long enables Debug for allowed tag", async () => {
+		const Out = vi
+			.spyOn(process.stdout, "write")
+			.mockImplementation(() => true);
+
+		SetEnv("Mend", "off");
+
+		vi.resetModules();
+
+		const Off = (
+			await import("../Source/Utility/Land/Fix/Log.js")
+		).default;
+
+		Off.Info("long", "silent");
+
+		expect(Off.IsEnabled()).toBe(false);
+
+		expect(Off.Mode()).toBe("off");
+
+		expect(Out).not.toHaveBeenCalled();
+
+		SetEnv("Mend", "long");
+
+		vi.resetModules();
+
+		const Long = (
+			await import("../Source/Utility/Land/Fix/Log.js")
+		).default;
+
+		expect(Long.Mode()).toBe("long");
+
+		expect(Long.IsDebugEnabled()).toBe(true);
+
+		Long.Debug("long", "dbg");
+
+		Long.Debug("other", "blocked");
+
+		const Lines = Out.mock.calls.map((Call) => String(Call[0])).join("");
+
+		expect(Lines).toContain("[LandFix:long] DEBUG dbg\n");
+
+		expect(Lines).not.toContain("blocked");
+	});
+
+	it("Telemetry Configuration reads Pipe and Emit gates", async () => {
+		SetEnv("NODE_ENV", "test");
+
+		SetEnv("Pipe", undefined);
+
+		SetEnv("Emit", undefined);
+
+		SetEnv("Capture", undefined);
+
+		vi.resetModules();
+
+		const Default = (
+			await import("../Source/Telemetry/Configuration.js")
+		).default();
+
+		expect(Default.Pipe).toBe("http://127.0.0.1:4318");
+
+		expect(Default.Emit).toBe(true);
+
+		SetEnv("Capture", "false");
+
+		vi.resetModules();
+
+		expect(
+			(await import("../Source/Telemetry/Configuration.js")).default()
+				.Emit,
+		).toBe(false);
+
+		SetEnv("Capture", undefined);
+
+		SetEnv("Emit", "off");
+
+		vi.resetModules();
+
+		expect(
+			(await import("../Source/Telemetry/Configuration.js")).default()
+				.Emit,
+		).toBe(false);
+
+		SetEnv("Emit", "no");
+
+		vi.resetModules();
+
+		expect(
+			(await import("../Source/Telemetry/Configuration.js")).default()
+				.Emit,
+		).toBe(true);
+
+		SetEnv("Emit", undefined);
+
+		SetEnv("NODE_ENV", "production");
+
+		SetEnv("Pipe", "http://127.0.0.1:9999");
+
+		vi.resetModules();
+
+		const Production = (
+			await import("../Source/Telemetry/Configuration.js")
+		).default();
+
+		expect(Production.Emit).toBe(false);
+
+		expect(Production.Pipe).toBe("http://127.0.0.1:9999");
+	});
+
+	it("OTLPBridge posts spans and disables in production", async () => {
+		const Bodies: any[] = [];
+
+		const Connections: number[] = [];
+
+		const Server = HTTP.createServer((Request, Response) => {
+			const Chunks: Buffer[] = [];
+
+			Request.on("data", (Chunk) => Chunks.push(Chunk as Buffer));
+
+			Request.on("end", () => {
+				if (Request.url !== "/v1/traces") {
+					Response.statusCode = 200;
+
+					Response.end("{}");
+
+					return;
+				}
+
+				Bodies.push(
+					JSON.parse(Buffer.concat(Chunks).toString("utf8")),
+				);
+
+				Response.statusCode = 200;
+
+				Response.end("{}");
+			});
+		});
+
+		Server.on("connection", () => Connections.push(Date.now()));
+
+		await new Promise<void>((Resolve) =>
+			Server.listen(0, "127.0.0.1", Resolve),
+		);
+
+		const Address = Server.address();
+
+		if (Address === null || typeof Address === "string") {
+			throw new Error("no port");
+		}
+
+		try {
+			SetEnv("NODE_ENV", "test");
+
+			SetEnv("Emit", "true");
+
+			SetEnv("Capture", "true");
+
+			SetEnv("Pipe", `http://127.0.0.1:${Address.port}`);
+
+			vi.resetModules();
+
+			const Bridge = await import("../Source/Telemetry/OTLPBridge.js");
+
+			const Config = (
+				await import("../Source/Telemetry/Configuration.js")
+			).default();
+
+			expect(Config.Emit).toBe(true);
+
+			expect(Config.Pipe).toBe(`http://127.0.0.1:${Address.port}`);
+
+			const Id = Bridge.TraceIdentifier();
+
+			expect(Id).toMatch(/^[0-9a-f]{32}$/);
+
+			expect(Bridge.TraceIdentifier()).toBe(Id);
+
+			const Ping = await fetch(
+				`http://127.0.0.1:${Address.port}/ping`,
+			);
+
+			expect(Ping.status).toBe(200);
+
+			Bridge.CaptureSpan("span", 1n, 2n, [["k", "v"]]);
+
+			Bridge.CaptureSpan("span:error", 3n, 4n);
+
+			for (let Attempt = 0; Attempt < 50 && Bodies.length < 2; Attempt++) {
+				await new Promise((Resolve) => setTimeout(Resolve, 10));
+			}
+
+			expect(Connections.length).toBeGreaterThan(0);
+
+			expect(Bodies).toHaveLength(2);
+
+			const First = Bodies[0].resourceSpans[0].scopeSpans[0].spans[0];
+
+			expect(First.name).toBe("span");
+
+			expect(First.status.code).toBe(1);
+
+			expect(First.traceId).toBe(Id);
+
+			expect(First.attributes).toEqual([
+				{ key: "k", value: { stringValue: "v" } },
+			]);
+
+			const Second = Bodies[1].resourceSpans[0].scopeSpans[0].spans[0];
+
+			expect(Second.status.code).toBe(2);
+
+			Bodies.length = 0;
+
+			SetEnv("NODE_ENV", "production");
+
+			vi.resetModules();
+
+			const Production = await import(
+				"../Source/Telemetry/OTLPBridge.js"
+			);
+
+			Production.CaptureSpan("prod", 1n, 2n);
+
+			await new Promise((Resolve) => setTimeout(Resolve, 100));
+
+			expect(Bodies).toHaveLength(0);
+		} finally {
+			await new Promise<void>((Resolve) => Server.close(() => Resolve()));
+		}
+	});
+
+	it("DebugServer health, extensions, execute refusal and unknown route", async () => {
+		SetEnv("DebugServer", undefined);
+
+		vi.resetModules();
+
+		const Disabled = await import("../Source/Debug/Server.js");
+
+		expect(Disabled.Start()).toBeNull();
+
+		const Port = 21000 + (process.pid % 20000);
+
+		SetEnv("DebugServer", "cocoon");
+
+		SetEnv("DebugServerPortCocoon", String(Port));
+
+		vi.resetModules();
+
+		const Server = await import("../Source/Debug/Server.js");
+
+		try {
+			expect(Server.Start()).toBe(Port);
+
+			await new Promise((Resolve) => setTimeout(Resolve, 50));
+
+			const Health = await fetch(`http://127.0.0.1:${Port}/health`);
+
+			const HealthBody: any = await Health.json();
+
+			expect(Health.status).toBe(200);
+
+			expect(HealthBody.layer).toBe("cocoon");
+
+			expect(HealthBody.mode).toBe("cocoon");
+
+			expect(HealthBody.bridge).toBeNull();
+
+			Server.RegisterHooks({
+				Health: () => ({ MainContext: { Native: 2 } }),
+			});
+
+			const Hooked: any = await (
+				await fetch(`http://127.0.0.1:${Port}/health`)
+			).json();
+
+			expect(Hooked.bridge.MainContext.Native).toBe(2);
+
+			const Extensions = await fetch(
+				`http://127.0.0.1:${Port}/extensions`,
+			);
+
+			const ExtensionsBody: any = await Extensions.json();
+
+			expect(ExtensionsBody.source).toBe("unavailable");
+
+			const Execute = await fetch(
+				`http://127.0.0.1:${Port}/execute`,
+				{ body: "{}", method: "POST" },
+			);
+
+			expect(Execute.status).toBe(400);
+
+			const Unknown = await fetch(
+				`http://127.0.0.1:${Port}/missing`,
+			);
+
+			expect(Unknown.status).toBe(404);
+		} finally {
+			Server.Stop();
+		}
+	});
+
+	it("DebugServer health hook exposes MainContext ledger snapshot", async () => {
+		const Port = 22000 + (process.pid % 20000);
+
+		SetEnv("DebugServer", "cocoon");
+
+		SetEnv("DebugServerPortCocoon", String(Port));
+
+		vi.resetModules();
+
+		const Server = await import("../Source/Debug/Server.js");
+
+		const { NewLedger, RegisterMainContext, Snapshot } = await import(
+			"../Source/Protocol/MainContext.js"
+		);
+
+		const Ledger = NewLedger();
+
+		Server.RegisterHooks({
+			Health: () => ({ MainContext: Snapshot(Ledger) }),
+		});
+
+		try {
+			expect(Server.Start()).toBe(Port);
+
+			await new Promise((Resolve) => setTimeout(Resolve, 50));
+
+			const Registered = new Map<string, any>();
+
+			const RPC = {
+				set: (Identifier: string, Handler: any) =>
+					Registered.set(Identifier, Handler),
+			};
+
+			RegisterMainContext(
+				RPC,
+
+				{
+					MainThreadCommandsShape: "MainThreadCommandsShape",
+
+					MainThreadThemingShape: "MainThreadThemingShape",
+				},
+
+				Ledger,
+			);
+
+			await Registered.get("MainThreadCommandsShape").$getCommands();
+
+			await Registered.get("MainThreadThemingShape").$unimplemented();
+
+			const Body: any = await (
+				await fetch(`http://127.0.0.1:${Port}/health`)
+			).json();
+
+			expect(Body.bridge.MainContext.Native).toBe(1);
+
+			expect(Body.bridge.MainContext.Discard).toBe(1);
+
+			expect(Object.keys(Body.bridge.MainContext.Reasons)).toEqual([
+				"ExtHostRPC/MainThreadThemingShape/$unimplemented",
+			]);
+		} finally {
+			Server.Stop();
+		}
+	});
+
+	it("ESBuild default options follow development flag", async () => {
+		SetEnv("NODE_ENV", "development");
+
+		SetEnv("Clean", "true");
+
+		SetEnv("Meta", "true");
+
+		SetEnv("TAURI_ENV_DEBUG", undefined);
+
+		vi.resetModules();
+
+		const Dev = await import("../Source/ESBuild.js");
+
+		expect(Dev.On).toBe(true);
+
+		expect(Dev.Clean).toBe(true);
+
+		expect(Dev.Meta).toBe(true);
+
+		expect(Dev.default.bundle).toBe(false);
+
+		expect(Dev.default.format).toBe("esm");
+
+		expect(Dev.default.platform).toBe("node");
+
+		expect(Dev.default.logLevel).toBe("debug");
+
+		expect(Dev.default.minify).toBe(false);
+
+		expect(Dev.default.metafile).toBe(true);
+
+		SetEnv("NODE_ENV", "production");
+
+		SetEnv("Clean", undefined);
+
+		SetEnv("Meta", undefined);
+
+		vi.resetModules();
+
+		const Prod = await import("../Source/ESBuild.js");
+
+		expect(Prod.On).toBe(false);
+
+		expect(Prod.Clean).toBe(false);
+
+		expect(Prod.Meta).toBe(false);
+
+		expect(Prod.default.logLevel).toBe("silent");
+
+		expect(Prod.default.minify).toBe(true);
+
+		expect(Dev.default.outbase).toBe("Source/Configuration");
+
+		expect(Dev.default.outdir).toBe("Configuration");
+	});
+});

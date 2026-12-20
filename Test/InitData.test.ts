@@ -1,0 +1,410 @@
+/**
+ * # Cocoon/Test/InitData.test.ts: Rest, InitData and Drive boundary gates.
+ *
+ * @module Test/InitData
+ *
+ * ## Contract
+ *
+ * - `BuildInitData returns LAND_INIT_DATA_FILE verbatim`: an existing override
+ *   file wins over synthesis.
+ * - `BuildInitData synthesizes defaults and scans extensions`: product.json
+ *   fields, one valid extension (invalid manifest skipped), storage/log
+ *   directories created, explicit defaults (`autoStart: false`, `uiKind: 1`,
+ *   `workspace: null`, `remote.isRemote: false`, dev telemetry seeds).
+ * - `BuildInitData falls back to defaults when product.json is absent`:
+ *   `version: 1.118.0`, `commit: dev`, `quality: stable`, `appName: Land`.
+ * - `ScanExtensions accepts a configured root that is itself an extension`:
+ *   `LAND_EXTENSION_DIRS` self-manifest branch.
+ * - `ResolveOut prefers LAND_VSCODE_OUT with the extension-host entry`: explicit
+ *   environment candidate wins over derived paths.
+ * - `Drive calls the declared ExtHostContext methods in order`: fake RPC
+ *   records the four `DriveCalls` in order with exact arguments; empty
+ *   `LAND_ACTIVATE_EVENT` skips `$activateByEvent`.
+ * - `MUST` restore every environment variable it changes.
+ *
+ * ## Limits
+ *
+ * - Does not assert `ResolveOut` throws when the environment candidate is
+ *   missing; a sibling `@codeeditorland/rest` package may satisfy a derived
+ *   candidate in this workspace.
+ * - Does not launch the real extension host; all boundaries are exercised with
+ *   fake RPC objects and temporary directories.
+ */
+
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { Drive, DriveCalls } from "../Source/Protocol/Drive.js";
+import {
+	BuildInitData,
+	ResolveProduct,
+	ScanExtensions,
+	Uri,
+} from "../Source/Protocol/InitData.js";
+import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
+
+const Saved = new Map<string, string | undefined>();
+
+function SetEnv(Key: string, Value: string | undefined): void {
+	if (!Saved.has(Key)) {
+		Saved.set(Key, process.env[Key]);
+	}
+
+	if (Value === undefined) {
+		delete process.env[Key];
+	} else {
+		process.env[Key] = Value;
+	}
+}
+
+afterEach(() => {
+	for (const [Key, Value] of Saved) {
+		if (Value === undefined) {
+			delete process.env[Key];
+		} else {
+			process.env[Key] = Value;
+		}
+	}
+
+	Saved.clear();
+});
+
+function TempDir(): string {
+	return fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-boundary-"));
+}
+
+function Write(File: string, Body: string): void {
+	fs.mkdirSync(path.dirname(File), { recursive: true });
+
+	fs.writeFileSync(File, Body, "utf8");
+}
+
+describe("InitData boundary", () => {
+	it("BuildInitData returns LAND_INIT_DATA_FILE verbatim", () => {
+		const Dir = TempDir();
+
+		const File = path.join(Dir, "init.json");
+
+		Write(File, JSON.stringify({ custom: true, version: "override" }));
+
+		SetEnv("LAND_INIT_DATA_FILE", File);
+
+		expect(BuildInitData(Dir)).toEqual({ custom: true, version: "override" });
+	});
+
+	it("BuildInitData synthesizes defaults and scans extensions", () => {
+		const Root = TempDir();
+
+		const Out = path.join(Root, "out");
+
+		const Storage = path.join(Root, "storage");
+
+		const Logs = path.join(Root, "logs");
+
+		Write(
+			path.join(Out, "product.json"),
+			JSON.stringify({
+				commit: "abc123",
+
+				nameLong: "Land Test",
+
+				quality: "insider",
+
+				urlProtocol: "land",
+
+				version: "9.9.9",
+			}),
+		);
+
+		Write(
+			path.join(Out, "extensions", "alpha", "package.json"),
+			JSON.stringify({
+				activationEvents: ["onStartup"],
+
+				description: "A",
+
+				displayName: "Alpha",
+
+				main: "./out.js",
+
+				name: "alpha",
+
+				publisher: "acme",
+
+				version: "1.0.0",
+			}),
+		);
+
+		Write(
+			path.join(Out, "extensions", "invalid", "package.json"),
+			JSON.stringify({ name: "invalid", version: "1.0.0" }),
+		);
+
+		SetEnv("LAND_INIT_DATA_FILE", undefined);
+
+		SetEnv("LAND_EXTENSION_DIRS", undefined);
+
+		SetEnv("LAND_STORAGE_HOME", Storage);
+
+		SetEnv("LAND_LOGS_DIR", Logs);
+
+		SetEnv("ProductCommit", undefined);
+
+		SetEnv("ProductQuality", undefined);
+
+		SetEnv("ProductVersion", undefined);
+
+		const Data = BuildInitData(Out);
+
+		expect(Data.autoStart).toBe(false);
+
+		expect(Data.uiKind).toBe(1);
+
+		expect(Data.workspace).toBeNull();
+
+		expect(Data.remote.isRemote).toBe(false);
+
+		expect(Data.version).toBe("9.9.9");
+
+		expect(Data.commit).toBe("abc123");
+
+		expect(Data.quality).toBe("insider");
+
+		expect(Data.environment.appName).toBe("Land Test");
+
+		expect(Data.environment.appRoot).toEqual(Uri(path.resolve(Out, "..")));
+
+		expect(Data.extensions.allExtensions).toHaveLength(1);
+
+		expect(Data.extensions.allExtensions[0].identifier).toEqual({
+			_lower: "acme.alpha",
+
+			value: "acme.alpha",
+		});
+
+		expect(Data.extensions.activationEvents["acme.alpha"]).toEqual([
+			"onStartup",
+		]);
+
+		expect(Data.extensions.myExtensions).toHaveLength(1);
+
+		expect(Data.extensions.versionId).toBe(1);
+
+		expect(Data.telemetryInfo.devDeviceId).toBe("land-dev-device");
+
+		expect(Data.telemetryInfo.machineId).toBe("land-machine");
+
+		expect(Data.telemetryInfo.sqmId).toBe("land-sqm");
+
+		expect(fs.existsSync(path.join(Storage, "globalStorage"))).toBe(true);
+
+		expect(fs.existsSync(path.join(Storage, "workspaceStorage"))).toBe(true);
+
+		expect(fs.existsSync(Logs)).toBe(true);
+	});
+
+	it("BuildInitData falls back to defaults when product.json is absent", () => {
+		const Root = TempDir();
+
+		const Out = path.join(Root, "out");
+
+		fs.mkdirSync(Out, { recursive: true });
+
+		SetEnv("LAND_INIT_DATA_FILE", undefined);
+
+		SetEnv("LAND_EXTENSION_DIRS", path.join(Root, "no-extensions"));
+
+		SetEnv("LAND_STORAGE_HOME", path.join(Root, "storage"));
+
+		SetEnv("LAND_LOGS_DIR", path.join(Root, "logs"));
+
+		SetEnv("ProductCommit", undefined);
+
+		SetEnv("ProductQuality", undefined);
+
+		SetEnv("ProductVersion", undefined);
+
+		const Data = BuildInitData(Out);
+
+		expect(Data.version).toBe("1.118.0");
+
+		expect(Data.commit).toBe("dev");
+
+		expect(Data.quality).toBe("stable");
+
+		expect(Data.environment.appName).toBe("Land");
+
+		expect(Data.extensions.allExtensions).toEqual([]);
+
+		expect(Data.extensions.myExtensions).toEqual([]);
+
+		expect(ResolveProduct(Out)).toEqual({});
+	});
+
+	it("ScanExtensions accepts a configured root that is itself an extension", () => {
+		const Root = TempDir();
+
+		const Extension = path.join(Root, "self");
+
+		Write(
+			path.join(Extension, "package.json"),
+			JSON.stringify({
+				name: "self",
+
+				publisher: "acme",
+
+				version: "2.0.0",
+			}),
+		);
+
+		SetEnv("LAND_EXTENSION_DIRS", Extension);
+
+		const Scanned = ScanExtensions(path.join(Root, "out"));
+
+		expect(Scanned.all).toHaveLength(1);
+
+		expect(Scanned.all[0].identifier.value).toBe("acme.self");
+
+		expect(Scanned.my).toHaveLength(1);
+	});
+
+	it("ResolveOut prefers LAND_VSCODE_OUT with the extension-host entry", () => {
+		const Out = TempDir();
+
+		Write(path.join(Out, Entry), "");
+
+		SetEnv("LAND_VSCODE_OUT", Out);
+
+		expect(ResolveOut()).toBe(Out);
+	});
+});
+
+describe("Drive boundary", () => {
+	function FakeRPC(): {
+		Calls: Array<[string, string, any[]]>;
+		RPC: any;
+	} {
+		const Calls: Array<[string, string, any[]]> = [];
+
+		const Proxies = new Map<string, any>();
+
+		const RPC = {
+			getProxy: (Identifier: string) => {
+				if (!Proxies.has(Identifier)) {
+					Proxies.set(
+						Identifier,
+
+						new Proxy(
+							{},
+
+							{
+								get(_Target, Property) {
+									return (...Arguments: any[]) => {
+										Calls.push([
+											Identifier,
+
+											String(Property),
+
+											Arguments,
+										]);
+
+										return Promise.resolve();
+									};
+								},
+							},
+						),
+					);
+				}
+
+				return Proxies.get(Identifier);
+			},
+		};
+
+		return { Calls, RPC };
+	}
+
+	const ExtHostContext = {
+		ExtHostConfiguration: "ExtHostConfigurationShape",
+
+		ExtHostExtensionService: "ExtHostExtensionServiceShape",
+
+		ExtHostWorkspace: "ExtHostWorkspaceShape",
+	};
+
+	const InitData = {
+		extensions: {
+			activationEvents: { "acme.alpha": ["onStartup"] },
+
+			allExtensions: [{ name: "alpha" }],
+
+			myExtensions: [{ value: "acme.alpha" }],
+
+			versionId: 1,
+		},
+	};
+
+	it("Drive calls the declared ExtHostContext methods in order", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
+
+		await Drive(RPC, ExtHostContext, InitData, 0);
+
+		const Called = Calls.map(([Shape, Method]) => `${Shape}/${Method}`);
+
+		expect(Called).toEqual(
+			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`),
+		);
+
+		expect(Calls[0]![2]).toEqual([null, 1, true]);
+
+		expect(Calls[1]![2][0]).toEqual({
+			application: { contents: {}, keys: [], overrides: [] },
+
+			configurationScopes: [],
+
+			defaults: { contents: {}, keys: [], overrides: [] },
+
+			folders: [],
+
+			policy: { contents: {}, keys: [], overrides: [] },
+
+			userLocal: { contents: {}, keys: [], overrides: [] },
+
+			userRemote: { contents: {}, keys: [], overrides: [] },
+
+			workspace: { contents: {}, keys: [], overrides: [] },
+		});
+
+		expect(Calls[2]![2][0]).toEqual({
+			addActivationEvents: { "acme.alpha": ["onStartup"] },
+
+			myToAdd: [{ value: "acme.alpha" }],
+
+			myToRemove: [],
+
+			toAdd: [{ name: "alpha" }],
+
+			toRemove: [],
+
+			versionId: 1,
+		});
+
+		expect(Calls[3]![2]).toEqual(["*", 0]);
+	});
+
+	it("empty LAND_ACTIVATE_EVENT skips $activateByEvent", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		SetEnv("LAND_ACTIVATE_EVENT", "");
+
+		await Drive(RPC, ExtHostContext, InitData, 0);
+
+		expect(Calls).toHaveLength(3);
+
+		expect(Calls.map(([, Method]) => Method)).not.toContain(
+			"$activateByEvent",
+		);
+	});
+});

@@ -7,8 +7,8 @@
  *
  * - `Start() -> number | null`: binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`) when `DebugServer` parses to `cocoon` or `both`; returns the port or `null`; idempotent while an instance exists.
  * - `Stop() -> void`: closes the listener and clears the instance.
- * - `RegisterHooks(Next: CommandHooks) -> void`: merges `ListCommands`/`ExecuteCommand`/`ListExtensions` hooks.
- * - `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes` and `POST /execute`, `/command` respond with JSON; unknown routes answer `404`.
+ * - `RegisterHooks(Next: CommandHooks) -> void`: merges `ListCommands`/`ExecuteCommand`/`ListExtensions`/`Health` hooks.
+ * - `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes` and `POST /execute`, `/command` respond with JSON; `/health` carries `bridge` from `Hooks.Health?.() ?? null`; unknown routes answer `404`.
  * - Refuses `/execute` with no `js` or an unsupported `target`, `/command` with no `id`, and `/command` without an `ExecuteCommand` hook (mechanism: 400/503 JSON responses).
  * - Refuses to listen when `DebugServer` is unset, `0`, `false`, `off`, `no`, `1`, `true`, `on`, `yes`, `mountain`, `m`, `native`, or `rust` (mechanism: `ParseMode`/`CocoonEnabled`).
  * - `MUST` bind loopback only and answer every request as `application/json`.
@@ -94,6 +94,9 @@ export interface CommandHooks {
 
 	/** Returns activated extension identifiers, if known. */
 	ListExtensions?(): string[];
+
+	/** Returns bridge health data merged into `/health` as `bridge`. */
+	Health?(): Record<string, unknown>;
 }
 
 let Hooks: CommandHooks = {};
@@ -220,6 +223,8 @@ async function HandleRequest(
 	// ---------- discovery -------------------------------------------------
 	if (Method === "GET" && Path === "/health") {
 		return SendJSON(OutgoingResponse, 200, {
+			bridge: Hooks.Health?.() ?? null,
+
 			capabilities: [
 				"health",
 				"layers",
