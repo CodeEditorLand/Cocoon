@@ -1,7 +1,7 @@
 {
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
-		"composite": false,
+		"composite": true,
 		"declaration": false,
 		"declarationMap": false,
 		"incremental": true,
@@ -11,5 +11,5 @@
 		"rootDir": ".",
 		"types": ["node"]
 	},
-	"include": ["Source", "Test"]
+	"include": ["Source"]
 }
