@@ -63,7 +63,10 @@ export const DriveCalls: ReadonlyArray<{
 
 	{ Method: "$initializeConfiguration", Shape: "ExtHostConfigurationShape" },
 
-	{ Method: "$acceptConfigurationChanged", Shape: "ExtHostConfigurationShape" },
+	{
+		Method: "$acceptConfigurationChanged",
+		Shape: "ExtHostConfigurationShape",
+	},
 
 	{ Method: "$startExtensionHost", Shape: "ExtHostExtensionServiceShape" },
 
@@ -107,14 +110,18 @@ export function ConfigurationInspect(
 	Data: Record<string, any> = ConfigurationData(),
 ): {
 	value: unknown;
+
 	defaultValue: unknown;
+
 	userValue: unknown;
+
 	workspaceValue: unknown;
+
 	workspaceFolderValue: unknown;
+
 	memoryValue: unknown;
 } {
-	const Read = (Section: string): unknown =>
-		Data?.[Section]?.contents?.[Key];
+	const Read = (Section: string): unknown => Data?.[Section]?.contents?.[Key];
 
 	const defaultValue = Read("defaults");
 
@@ -199,7 +206,9 @@ export function ExtensionDelta(
 	return {
 		addActivationEvents: Next?.activationEvents ?? {},
 
-		myToAdd: NextMy.filter((Each) => !PreviousMyIds.has(ExtensionKey(Each))),
+		myToAdd: NextMy.filter(
+			(Each) => !PreviousMyIds.has(ExtensionKey(Each)),
+		),
 
 		myToRemove: PreviousMy.filter(
 			(Each) => !NextMyIds.has(ExtensionKey(Each)),
@@ -207,7 +216,9 @@ export function ExtensionDelta(
 
 		toAdd: NextAll.filter((Each) => !PreviousIds.has(ExtensionKey(Each))),
 
-		toRemove: PreviousAll.filter((Each) => !NextIds.has(ExtensionKey(Each))),
+		toRemove: PreviousAll.filter(
+			(Each) => !NextIds.has(ExtensionKey(Each)),
+		),
 
 		versionId: (Previous?.versionId ?? 0) + 1,
 	};
@@ -272,6 +283,7 @@ export async function Drive(
 
 	await Configuration.$acceptConfigurationChanged(
 		Data,
+
 		EmptyConfigurationChange,
 	);
 

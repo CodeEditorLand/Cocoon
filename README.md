@@ -110,12 +110,12 @@ extension host process.
 - **Gates:** `pnpm test` (15 files / 93 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
-  `Test/RouteParity.test.ts`, `Test/Latency.test.ts`,
-  `Test/Variants.test.ts`, `Test/Boundary.test.ts`, `Test/RouteState.test.ts`,
-  `Test/Observed.test.ts`, `Test/Tiles.test.ts`, `Test/Runtime.test.ts`,
-  `Test/ESBuildConfig.test.ts`; `vitest.config.ts` runs files sequentially with
-  a 15 s timeout) and `tsc --noEmit -p tsconfig.check.json`; standards
-  `Cocoon-Bridge` and Codebase Boundary.
+  `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
+  `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
+  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`;
+  `vitest.config.ts` runs files sequentially with a 15 s timeout) and
+  `tsc --noEmit -p tsconfig.check.json`; standards `Cocoon-Bridge` and Codebase
+  Boundary.
 
 ## Key Features 🦋
 
@@ -166,15 +166,14 @@ runtime updates through `ApplyConfigurationChange`), `$startExtensionHost` and
 `$activateByEvent` using `LAND_ACTIVATE_EVENT` (default `*`; delay
 `LAND_DRIVE_DELAY_MS` or 300 ms); `ExtensionDelta` / `ApplyExtensionDelta`
 compute and send the vanilla `IExtensionDescriptionDelta` through
-`$deltaExtensions`, and `LAND_EXTENSION_DELTA_FILE` applies a JSON next
-snapshot after activation. A `Telemetry` observer on `RegisterMainContext`
-(forwarded from `Main.ts` to `Hooks/Telemetry` `LogEvent`) maps
-`$publicLog`/`$publicLog2` to `maincontext.<Method>` spans without changing
-their generated classification. `Lifecycle.ts` carries `ExitCodeName`
-(55/81/signal, used in Worker/Stdio exit logs), `TerminationBudgetMs`,
-`ReconnectionGraceMs` and `WatchParent` (also embedded in the stdio child with
-stdin-end exit and `VSCODE_PARENT_PID` polling); the `Ready` -> `Initialized` ->
-RPC switch is
+`$deltaExtensions`, and `LAND_EXTENSION_DELTA_FILE` applies a JSON next snapshot
+after activation. A `Telemetry` observer on `RegisterMainContext` (forwarded
+from `Main.ts` to `Hooks/Telemetry` `LogEvent`) maps `$publicLog`/`$publicLog2`
+to `maincontext.<Method>` spans without changing their generated classification.
+`Lifecycle.ts` carries `ExitCodeName` (55/81/signal, used in Worker/Stdio exit
+logs), `TerminationBudgetMs`, `ReconnectionGraceMs` and `WatchParent` (also
+embedded in the stdio child with stdin-end exit and `VSCODE_PARENT_PID`
+polling); the `Ready` -> `Initialized` -> RPC switch is
 `Source/Protocol/Handshake.ts` (`CreateHandshake`, each hook at most once).
 `Test/MainContext.test.ts`, `Test/InitData.test.ts`, `Test/Handshake.test.ts`,
 `Test/Socket.test.ts`, `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
@@ -193,10 +192,10 @@ observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
 `Target/Harness/Events.json` (88 shape events + 243 method events / 106 pairs /
 89 shapes; `MainThreadChatSkills/$getTools` normalized through the
 `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
-observed pair classifies `Native` or `Relay`), 12 Cocoon tile rows (6 `Relay`: 5 `DriveCalls` + 1 `DeltaCalls`
-Drive calls + 6 `Native` bootstrap replies; registry API
-`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`) plus 12
-`InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
+observed pair classifies `Native` or `Relay`), 12 Cocoon tile rows (6 `Relay`: 5
+`DriveCalls` + 1 `DeltaCalls` Drive calls + 6 `Native` bootstrap replies;
+registry API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`)
+plus 12 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
 corroborated / 89 productTile / 89 policyRows; native 6 / relay 102 / upstream
 457 / discard 0; generated summary) and `Target/receipts/Corroboration.json`
 (Water corroboration row schema) written from gate output, 0 silent; standard

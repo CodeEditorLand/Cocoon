@@ -962,9 +962,8 @@ describe("Cocoon build variants", () => {
 	});
 
 	it("Lifecycle helpers, ProtocolEnvironment and packaging metadata", async () => {
-		const Lifecycle = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Lifecycle.js"
-		);
+		const Lifecycle =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Lifecycle.js");
 
 		expect(Lifecycle.TerminationBudgetMs).toBe(5000);
 
@@ -1010,9 +1009,8 @@ describe("Cocoon build variants", () => {
 
 		expect(Lifecycle.WatchParent(0)).toBeTypeOf("function");
 
-		const Port = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Port.js"
-		);
+		const Port =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Port.js");
 
 		expect(Port.ProtocolEnvironment.WillSendMessagePort).toBe(
 			"VSCODE_WILL_SEND_MESSAGE_PORT",
@@ -1020,21 +1018,19 @@ describe("Cocoon build variants", () => {
 
 		expect(Port.ProtocolEnvironment.Enabled).toBe("1");
 
-		const Worker = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Worker.js"
+		const Worker =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
+
+		expect(Worker.WorkerSource()).toContain(
+			"VSCODE_WILL_SEND_MESSAGE_PORT",
 		);
 
-		expect(Worker.WorkerSource()).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
-
-		const Stdio = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Stdio.js"
-		);
+		const Stdio =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Stdio.js");
 
 		expect(Stdio.StdioChildSource()).toContain("VSCODE_PARENT_PID");
 
-		expect(Stdio.StdioChildSource()).toContain(
-			'process.stdin.on("end"',
-		);
+		expect(Stdio.StdioChildSource()).toContain('process.stdin.on("end"');
 
 		const Package = JSON.parse(
 			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
@@ -1046,10 +1042,15 @@ describe("Cocoon build variants", () => {
 
 		for (const Entry of [
 			"Source",
+
 			"Configuration",
+
 			"Documentation",
+
 			"README.md",
+
 			"LICENSE",
+
 			"Template.rs",
 		]) {
 			expect(Package.files).toContain(Entry);

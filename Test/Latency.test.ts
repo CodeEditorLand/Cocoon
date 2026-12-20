@@ -27,11 +27,11 @@ import * as http2 from "node:http2";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { LatencyBudgets, Measure } from "../Source/Protocol/Latency.js";
 import {
-	LatencyBudgets,
-	Measure,
-} from "../Source/Protocol/Latency.js";
-import { NewLedger, RegisterMainContext } from "../Source/Protocol/MainContext.js";
+	NewLedger,
+	RegisterMainContext,
+} from "../Source/Protocol/MainContext.js";
 import { CreateRelay } from "../Source/Protocol/Relay.js";
 
 const Saved = new Map<string, string | undefined>();
@@ -54,7 +54,9 @@ afterEach(() => {
 
 interface LiveServer {
 	readonly Port: number;
+
 	readonly Requests: number;
+
 	Close(): Promise<void>;
 }
 
@@ -65,6 +67,7 @@ async function StartServer(Token: string): Promise<LiveServer> {
 
 	const Handler = (
 		Stream: http2.ServerHttp2Stream,
+
 		Headers: http2.IncomingHttpHeaders,
 	) => {
 		const Chunks: Buffer[] = [];

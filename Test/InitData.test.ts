@@ -420,6 +420,7 @@ describe("Drive boundary", () => {
 
 		expect(Calls[2]![2]).toEqual([
 			ConfigurationData(),
+
 			{ keys: [], overrides: [] },
 		]);
 
@@ -473,7 +474,10 @@ describe("Drive boundary", () => {
 	it("VerifyCommit rejects a commit mismatch and accepts absent commits", () => {
 		const Dir = TempDir();
 
-		Write(path.join(Dir, "product.json"), JSON.stringify({ commit: "abc" }));
+		Write(
+			path.join(Dir, "product.json"),
+			JSON.stringify({ commit: "abc" }),
+		);
 
 		expect(() => VerifyCommit({ commit: "abc" }, Dir)).not.toThrow();
 
@@ -496,11 +500,23 @@ describe("Drive boundary", () => {
 		const Data = {
 			...ConfigurationData(),
 
-			defaults: { contents: { "editor.fontSize": 12 }, keys: [], overrides: [] },
+			defaults: {
+				contents: { "editor.fontSize": 12 },
+				keys: [],
+				overrides: [],
+			},
 
-			userLocal: { contents: { "editor.fontSize": 14 }, keys: [], overrides: [] },
+			userLocal: {
+				contents: { "editor.fontSize": 14 },
+				keys: [],
+				overrides: [],
+			},
 
-			workspace: { contents: { "editor.fontSize": 16 }, keys: [], overrides: [] },
+			workspace: {
+				contents: { "editor.fontSize": 16 },
+				keys: [],
+				overrides: [],
+			},
 		};
 
 		expect(ConfigurationInspect("editor.fontSize", Data)).toEqual({
@@ -521,7 +537,11 @@ describe("Drive boundary", () => {
 			ConfigurationInspect("editor.fontSize", {
 				...Data,
 
-				memory: { contents: { "editor.fontSize": 18 }, keys: [], overrides: [] },
+				memory: {
+					contents: { "editor.fontSize": 18 },
+					keys: [],
+					overrides: [],
+				},
 
 				workspaceFolder: {
 					contents: { "editor.fontSize": 17 },
@@ -562,7 +582,9 @@ describe("Drive boundary", () => {
 		expect(Calls).toEqual([
 			[
 				"ExtHostConfigurationShape",
+
 				"$acceptConfigurationChanged",
+
 				[
 					Data,
 
@@ -620,7 +642,10 @@ describe("Drive boundary", () => {
 
 	it("ExtensionDelta computes the vanilla delta and ApplyExtensionDelta sends it", async () => {
 		expect(DeltaCalls).toEqual([
-			{ Method: "$deltaExtensions", Shape: "ExtHostExtensionServiceShape" },
+			{
+				Method: "$deltaExtensions",
+				Shape: "ExtHostExtensionServiceShape",
+			},
 		]);
 
 		const Previous = {

@@ -22,12 +22,12 @@
 		"node": ">=24"
 	},
 	"files": [
-		"Source",
 		"Configuration",
 		"Documentation",
+		"Source",
+		"Template.rs",
 		"README.md",
-		"LICENSE",
-		"Template.rs"
+		"LICENSE"
 	],
 	"scripts": {
 		"Run": "bash Source/Run.sh",

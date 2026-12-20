@@ -32,11 +32,7 @@
 import { MessageChannel, Worker } from "node:worker_threads";
 
 import { ExitCodeName } from "./Lifecycle.js";
-import {
-	ProtocolEnvironment,
-	RunPort,
-	type MessagePortLike,
-} from "./Port.js";
+import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the worker hosting path. */
 export interface WorkerRunOptions {

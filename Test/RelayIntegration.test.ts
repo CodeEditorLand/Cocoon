@@ -600,11 +600,23 @@ describe("Relay live HTTP/2 handshake", () => {
 			const BudgetMs = 750;
 
 			const Methods: Array<[string, string, any[]]> = [
-				["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["latency.command"]],
+				[
+					"ExtHostRPC/MainThreadCommandsShape",
+					"$executeCommand",
+					["latency.command"],
+				],
 
-				["ExtHostRPC/MainThreadLanguageFeaturesShape", "$provideHover", [1, { character: 1, line: 1 }]],
+				[
+					"ExtHostRPC/MainThreadLanguageFeaturesShape",
+					"$provideHover",
+					[1, { character: 1, line: 1 }],
+				],
 
-				["ExtHostRPC/MainThreadLanguageFeaturesShape", "$provideCompletionItems", [1, { character: 1, line: 1 }, 0]],
+				[
+					"ExtHostRPC/MainThreadLanguageFeaturesShape",
+					"$provideCompletionItems",
+					[1, { character: 1, line: 1 }, 0],
+				],
 			];
 
 			for (const [Shape, Method, Args] of Methods) {

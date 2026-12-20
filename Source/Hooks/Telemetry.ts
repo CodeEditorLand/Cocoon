@@ -64,8 +64,7 @@ export function LogEvent(
 
 	const Now = BigInt(Date.now());
 
-	const EventName =
-		typeof Arguments[0] === "string" ? Arguments[0] : Method;
+	const EventName = typeof Arguments[0] === "string" ? Arguments[0] : Method;
 
 	Span(`maincontext.${Method}`, Now, Now, [
 		["event", EventName],

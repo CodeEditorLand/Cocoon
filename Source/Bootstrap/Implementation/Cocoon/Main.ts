@@ -86,8 +86,12 @@ function RegisterMainHandlers(
 
 	Ledger: Ledger,
 ): void {
-	RegisterBridge(RPC, MainContext, Ledger, undefined, (Surface, Method, Args) =>
-		TelemetryLogEvent(Surface, Method, Args),
+	RegisterBridge(
+		RPC,
+		MainContext,
+		Ledger,
+		undefined,
+		(Surface, Method, Args) => TelemetryLogEvent(Surface, Method, Args),
 	);
 }
 

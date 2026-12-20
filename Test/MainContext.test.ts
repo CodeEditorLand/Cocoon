@@ -352,7 +352,10 @@ describe("MainContext boundary", () => {
 
 		expect(Reasons.size).toBe(Total - 6);
 
-		const Unknown = Classify("MainThreadThemingShape", "$notDeclaredForGate");
+		const Unknown = Classify(
+			"MainThreadThemingShape",
+			"$notDeclaredForGate",
+		);
 
 		expect(Unknown.Kind).toBe("Discard");
 
@@ -543,7 +546,9 @@ describe("MainContext boundary", () => {
 		expect(Ledger.Discard).toBe(1);
 
 		expect(
-			Ledger.Reasons["ExtHostRPC/MainThreadThemingShape/$notDeclaredForGate"],
+			Ledger.Reasons[
+				"ExtHostRPC/MainThreadThemingShape/$notDeclaredForGate"
+			],
 		).toContain("Cocoon:MainContext:Unknown:");
 
 		const SnapshotRow = Snapshot(Ledger);
@@ -677,20 +682,28 @@ describe("MainContext boundary", () => {
 
 		const Handler = Registered.get("MainThreadTelemetryShape");
 
-		await expect(Handler.$publicLog2("event", { a: 1 })).resolves.toBeUndefined();
+		await expect(
+			Handler.$publicLog2("event", { a: 1 }),
+		).resolves.toBeUndefined();
 
-		await expect(Handler.$publicLog("event", { a: 1 })).resolves.toBeUndefined();
+		await expect(
+			Handler.$publicLog("event", { a: 1 }),
+		).resolves.toBeUndefined();
 
 		expect(Observed).toEqual([
 			[
 				"ExtHostRPC/MainThreadTelemetryShape",
+
 				"$publicLog2",
+
 				["event", { a: 1 }],
 			],
 
 			[
 				"ExtHostRPC/MainThreadTelemetryShape",
+
 				"$publicLog",
+
 				["event", { a: 1 }],
 			],
 		]);

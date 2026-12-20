@@ -543,7 +543,9 @@ describe("Cocoon runtime boundaries", () => {
 
 			await Registered.get("MainThreadCommandsShape").$getCommands();
 
-			await Registered.get("MainThreadThemingShape").$notDeclaredForGate();
+			await Registered.get(
+				"MainThreadThemingShape",
+			).$notDeclaredForGate();
 
 			const Body: any = await (
 				await Fetch(`http://127.0.0.1:${Port}/health`)

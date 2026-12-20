@@ -30,11 +30,7 @@
 import { spawn } from "node:child_process";
 
 import { ExitCodeName } from "./Lifecycle.js";
-import {
-	ProtocolEnvironment,
-	RunPort,
-	type MessagePortLike,
-} from "./Port.js";
+import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the stdio hosting path. */
 export interface StdioRunOptions {
