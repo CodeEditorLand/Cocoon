@@ -111,7 +111,8 @@ Source/
 +-- Bridge/MainContext.ts               RegisterBridge (Relay-forwarding handlers)
 +-- Bootstrap/Implementation/Cocoon/Child.ts  Child variant (LAND_EXTHOST_CHILD=1)
 +-- Hooks/{Enabled,Telemetry,Debug,DevLog}.ts optional hooks (LAND_COCOON_HOOKS)
-+-- Variants.ts                         build/hosting/transport variant table
++-- Configuration/Route.ts               Route record + Vine Route.rs policy mirror
++-- Configuration/Variants.ts            build/hosting/transport variant table
 +-- Telemetry/
 |   +-- Configuration.ts                Emit / Capture / Pipe from env
 |   +-- OTLPBridge.ts                   resourceSpans POST to <Pipe>/v1/traces
@@ -125,7 +126,7 @@ Source/
 |   +-- Base, Bootstrap, Compile, Target
 +-- ESBuild.ts, ESBuild.js              shared build options
 +-- prepublishOnly.sh                   build entry
-Test/                                   vitest gates (12 files / 68 tests)
+Test/                                   vitest gates (12 files / 69 tests)
 vitest.config.ts                        sequential runner, 15 s timeouts
 ```
 
@@ -136,7 +137,8 @@ vitest.config.ts                        sequential runner, 15 s timeouts
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext` |
 | `Source/Protocol/MainContext.ts`                 | Classifies every `MainContext` method (generated `Relay`/`Upstream` + authored `Native` 6 bootstrap override, `Discard` for unknown), keeps the `Ledger`, registers handlers |
 | `Source/Protocol/Relay.ts`                       | `CreateRelay` route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` (policy from `LandRoute*`/`LandTransport`, auth token, TLS/CA on Remote, explicit error mapping) |
-| `Source/Variants.ts`                             | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + retained mappings) and selection |
+| `Source/Configuration/Route.ts`                  | Route record + Vine `Route.rs` policy mirror shared by Relay and build configs |
+| `Source/Configuration/Variants.ts`               | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + retained mappings) and selection |
 | `Source/Bridge/MainContext.ts`                   | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to Mountain |
 | `Source/Bootstrap/Implementation/Cocoon/Child.ts`| `RunChild`/`ChildEnvironment` - extension-host child variant |
 | `Source/Hooks/`                                  | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` |

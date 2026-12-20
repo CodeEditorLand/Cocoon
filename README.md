@@ -107,7 +107,7 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (12 files / 68 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (12 files / 69 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Relay.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
   `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
@@ -212,7 +212,9 @@ when `NODE_ENV=production`; `Capture` (master kill switch) and `Emit` gate it.
 `LandFixLog` writes `[LandFix:<Tag>]` lines controlled by `Mend` (`off`,
 `short`, `long`, or a tag allowlist) and survives esbuild's `drop: ["console"]`.
 
-**Build Variants** - `Source/Variants.ts` preserves every Cocoon build
+**Build Variants** - `Source/Configuration/Route.ts` owns the route record and
+Vine policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
+`TlsEnabled`); `Source/Configuration/Variants.ts` preserves every Cocoon build
 configuration as a mapping: `Main` (full sidecar composition root), `Child`
 (`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
 `extensionHostProcess.js`), `Bridge` (`Bridge/MainContext.ts`: generated
@@ -224,7 +226,20 @@ configuration as a mapping: `Main` (full sidecar composition root), `Child`
 `InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`); unsupported rows stay as
 `Supported: false` mappings with a reason. `SelectVariant` resolves
 `LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route policy/`NODE_ENV`/`Bundle`;
-the ESBuild Bootstrap config selects its entry through `BundleTarget`.
+the ESBuild Bootstrap config selects its entry/outbase/outdir through
+`BundleTarget(process.env)` and both Bootstrap and Target configs emit the
+`__LAND_COCOON_VARIANT__`/`__LAND_COCOON_BUILD__`/`__LAND_COCOON_HOSTING__`/
+`__LAND_COCOON_TRANSPORT__` defines. `Source/prepublishOnly.sh` selects
+`LAND_COCOON_VARIANT` (`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and
+`LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
+into its own outdir (so `All` keeps every output) and refuses unsupported rows
+(`WebWorker`, `Wasm`, `InheritedSocket`, `MessagePort`, `Stdio`) with exit 1.
+Smoke: `LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Bundle` emits
+`Target/Bootstrap/Implementation/Cocoon/Main.js` (179,092 B),
+`Target/Bootstrap/Implementation/Cocoon/Child/Child.js`,
+`Target/Bridge/MainContext.js` and `Target/Hooks/Telemetry.js`, all
+`node --check` clean and Child/Bridge/Hooks dynamic-import clean; Source mode
+emits the unminified `Target/**` tree.
 
 **ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
 Bootstrap, Compile and Target configs plus environment constants. They import

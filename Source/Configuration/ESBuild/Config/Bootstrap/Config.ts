@@ -28,7 +28,13 @@
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 import type { BuildOptions } from "esbuild";
 
-import { BundleTarget } from "../../../../Variants.js";
+import {
+	BuildMode,
+	BundleTarget,
+	ContentVariant,
+	HostingFor,
+	TransportFor,
+} from "../../../Variants.js";
 import * as Environment from "../../Constant/Environment/Constant.js";
 
 /** Selected content-variant entry and output paths for this build. */
@@ -51,6 +57,14 @@ const BootstrapConfig: BuildOptions = {
 
 	define: {
 		...ResolveDefines(process.env),
+
+		__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(process.env)),
+
+		__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
+
+		__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
+
+		__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(process.env)),
 
 		"process.env.NODE_ENV": JSON.stringify(
 			process.env["NODE_ENV"] ||

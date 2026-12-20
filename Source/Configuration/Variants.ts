@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Source/Variants.ts: Cocoon build, hosting and transport variant table.
+ * # Cocoon/Source/Configuration/Variants.ts: Cocoon build, hosting and transport variant table.
  *
  * @module Variants
  *
@@ -45,7 +45,7 @@
  *   caller gates them rather than discarding the configuration.
  */
 
-import { PolicyFromEnv, RouteFromEnv, type RouteRecord } from "./Protocol/Relay.js";
+import { PolicyFromEnv, RouteFromEnv, type RouteRecord } from "./Route.js";
 
 /** Content variant name (what code the entry includes). */
 export type ContentVariantName = "Main" | "Child" | "Bridge" | "Hooks";
@@ -95,7 +95,7 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 		Name: "Child",
 		Notes: "extension-host child only (LAND_EXTHOST_CHILD=1): _VSCODE_FILE_ROOT + extensionHostProcess.js",
 
-		Output: "Target/Bootstrap/Implementation/Cocoon/Child.js",
+		Output: "Target/Bootstrap/Implementation/Cocoon/Child/Child.js",
 	},
 
 	Hooks: {
@@ -321,11 +321,18 @@ export function BundleTarget(
 		};
 	}
 
+	if (Content === "Child") {
+		return {
+			Entry: "Source/Bootstrap/Implementation/Cocoon/Child.ts",
+
+			Outbase: "Source/Bootstrap/Implementation/Cocoon",
+
+			Outdir: "Target/Bootstrap/Implementation/Cocoon/Child",
+		};
+	}
+
 	return {
-		Entry:
-			Content === "Child"
-				? "Source/Bootstrap/Implementation/Cocoon/Child.ts"
-				: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
+		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 
 		Outbase: "Source/Bootstrap/Implementation/Cocoon",
 

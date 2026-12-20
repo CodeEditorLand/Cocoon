@@ -5,11 +5,46 @@
 # bundle could still produce a successful-looking run.
 set -e
 
-# Build configuration files
+# Variant selection (mirrors Source/Configuration/Variants.ts):
+#   LAND_COCOON_VARIANT = Main (default) | Child | Bridge | Hooks | All
+#   LAND_COCOON_BUILD   = Source | Bundle | Both (default: Both)
+# Every buildable content variant has an entry row here. Hosting/transport rows
+# marked Supported:false in Source/Configuration/Variants.ts (WebWorker, Wasm,
+# InheritedSocket, MessagePort, Stdio) are refused explicitly, never discarded.
+Variant="${LAND_COCOON_VARIANT:-Main}"
+
+Mode="${LAND_COCOON_BUILD:-Both}"
+
+case "$Variant" in
+	Main) Entry="Source/Bootstrap/Implementation/Cocoon/Main.ts" ;;
+	Child) Entry="Source/Bootstrap/Implementation/Cocoon/Child.ts" ;;
+	Bridge) Entry="Source/Bridge/MainContext.ts" ;;
+	Hooks) Entry="Source/Hooks/Telemetry.ts" ;;
+	All) Entry="" ;;
+	WebWorker | Wasm | InheritedSocket | MessagePort | Stdio | None | ServerChild | CocoonChild | CocoonInProcess)
+		printf 'unsupported variant: %s (retained mapping in Source/Configuration/Variants.ts with Supported:false; not buildable)\n' "$Variant" >&2
+		exit 1
+		;;
+	*)
+		printf 'unsupported variant: %s (expected Main|Child|Bridge|Hooks|All)\n' "$Variant" >&2
+		exit 1
+		;;
+esac
+
+case "$Mode" in
+	Source | Bundle | Both) ;;
+	*)
+		printf 'unsupported build mode: %s (expected Source|Bundle|Both)\n' "$Mode" >&2
+		exit 1
+		;;
+esac
+
+# Build configuration files (after variant validation so a refused variant
+# writes nothing).
 Build "Source/Configuration/**/*.{ts,json}" \
 	--ESBuild Source/ESBuild.ts
 
-# Build TypeScript source files.
+# Build TypeScript source files (unminified dev tree).
 #
 # Bundling is fatal. `Build` is @playform/build, an esbuild wrapper; it does not
 # type-check, so a non-zero exit here means the bundle could not be produced -
@@ -22,32 +57,76 @@ Build "Source/Configuration/**/*.{ts,json}" \
 # `Compiler=Rest` compiles the per-file pass with Rest; the bootstrap below stays
 # on the bundler either way, because a single-file bundle is a different output
 # than a module tree and Rest does not produce one.
-case "${Compiler:-esbuild}" in
-Rest)
-	RestBinary="${RestBinary:-../../Target/debug/Rest}"
+build_source() {
+	case "${Compiler:-esbuild}" in
+		Rest)
+			RestBinary="${RestBinary:-../../Target/debug/Rest}"
 
-	if [ ! -x "$RestBinary" ]; then
-		printf 'Compiler=Rest but no executable at %s (cargo build -p Rest)\n' "$RestBinary" >&2
+			if [ ! -x "$RestBinary" ]; then
+				printf 'Compiler=Rest but no executable at %s (cargo build -p Rest)\n' "$RestBinary" >&2
 
-		exit 1
-	fi
+				exit 1
+			fi
 
-	"$RestBinary" compile \
-		--input Source \
-		--output Target \
-		--module esmodule \
-		--target esnext \
-		--Exclude "node_modules,.d.ts,/test/"
-	;;
+			"$RestBinary" compile \
+				--input Source \
+				--output Target \
+				--module esmodule \
+				--target esnext \
+				--Exclude "node_modules,.d.ts,/test/"
+			;;
 
-*)
-	Build "Source/**/*.ts" \
-		--ESBuild Configuration/ESBuild/Target.js
-	;;
-esac
+		*)
+			Build "Source/**/*.ts" \
+				--ESBuild Configuration/ESBuild/Target.js
+			;;
+	esac
+}
 
 # Bootstrap: self-contained single-file bundle for .app distribution.
-# Inlines all npm deps; required by Contents/Resources/Cocoon/Target/
-# Bootstrap/Implementation/Cocoon/Main.js in the shipped .app.
-Build "Source/Bootstrap/Implementation/Cocoon/Main.ts" \
-	--ESBuild Configuration/ESBuild/Bootstrap.js
+# Inlines all npm deps; the default Main entry is required by
+# Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js in the
+# shipped .app. The selected variant entry/outbase/outdir come from
+# `BundleTarget(process.env)` in Configuration/ESBuild/Config/Bootstrap/Config.js.
+build_bundle() {
+	local Name="$1"
+
+	local TargetEntry="$2"
+
+	LAND_COCOON_VARIANT="$Name" Build "$TargetEntry" \
+		--ESBuild Configuration/ESBuild/Bootstrap.js
+}
+
+build_all_bundles() {
+	build_bundle Main "Source/Bootstrap/Implementation/Cocoon/Main.ts"
+
+	build_bundle Child "Source/Bootstrap/Implementation/Cocoon/Child.ts"
+
+	build_bundle Bridge "Source/Bridge/MainContext.ts"
+
+	build_bundle Hooks "Source/Hooks/Telemetry.ts"
+}
+
+case "$Mode" in
+	Source)
+		build_source
+		;;
+
+	Bundle)
+		if [ "$Variant" = "All" ]; then
+			build_all_bundles
+		else
+			build_bundle "$Variant" "$Entry"
+		fi
+		;;
+
+	Both)
+		build_source
+
+		if [ "$Variant" = "All" ]; then
+			build_all_bundles
+		else
+			build_bundle "$Variant" "$Entry"
+		fi
+		;;
+esac

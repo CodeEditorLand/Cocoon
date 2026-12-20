@@ -50,7 +50,7 @@ import {
 } from "../../../Protocol/MainContext.js";
 import { ResolveOut } from "../../../Protocol/Rest.js";
 import { Listen, PipePath } from "../../../Protocol/Socket.js";
-import { ContentVariant } from "../../../Variants.js";
+import { ContentVariant } from "../../../Configuration/Variants.js";
 import { RunChild } from "./Child.js";
 
 function RegisterMainHandlers(

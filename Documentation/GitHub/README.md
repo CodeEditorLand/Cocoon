@@ -39,7 +39,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Build.** ESBuild configs live under `Source/Configuration/ESBuild`. The only
   shell script in the Element is `Source/prepublishOnly.sh`; `pnpm Run` maps to
   Maintain's build command, not a shell script.
-- **Gates.** `pnpm test` (`vitest --run`, 12 files / 68 tests, sequential
+- **Gates.** `pnpm test` (`vitest --run`, 12 files / 69 tests, sequential
   `vitest.config.ts`) and `tsc --noEmit -p tsconfig.check.json`; standards
   `Cocoon-Bridge` and `Cocoon-Tile-Convention`.
 
@@ -50,7 +50,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts` | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`        |
 | `Source/Protocol/MainContext.ts`                 | `MainContext` classification (generated `Relay`/`Upstream` + authored `Native` override + `Ledger`) and handler registration |
 | `Source/Protocol/Relay.ts`                       | `CreateRelay` - route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` |
-| `Source/Variants.ts`                             | `Variants`/`HostingVariants`/`TransportVariants` mapping + `SelectVariant`/`BundleTarget` |
+| `Source/Configuration/Route.ts`                  | Route record + Vine `Route.rs` policy mirror (`RouteFromEnv`/`PolicyOf`/`RoutePolicies`/`AllowsPeer`/`TlsEnabled`) |
+| `Source/Configuration/Variants.ts`               | `Variants`/`HostingVariants`/`TransportVariants` mapping + `SelectVariant`/`BundleTarget` |
 | `Source/Bridge/MainContext.ts`                   | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls |
 | `Source/Bootstrap/Implementation/Cocoon/Child.ts`| `RunChild`/`ChildEnvironment` - `LAND_EXTHOST_CHILD=1` extension-host child |
 | `Source/Hooks/`                                  | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` |

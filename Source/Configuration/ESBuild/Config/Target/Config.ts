@@ -9,7 +9,10 @@
  *   deep-merges `Config/Base/Config` with target overrides - `outdir: "Target"`,
  *   `outbase: "Source"`, `platform: "node"`, `bundle: Environment.Bundle`,
  *   `treeShaking: !Environment.On`, `define` = `ResolveDefines(process.env)`
- *   plus the `CocoonEsbuildDefine` JSON blob, `entryPoints` from
+ *   plus the `CocoonEsbuildDefine` JSON blob and the Cocoon variant defines
+ *   (`__LAND_COCOON_VARIANT__`, `__LAND_COCOON_BUILD__`,
+ *   `__LAND_COCOON_HOSTING__`, `__LAND_COCOON_TRANSPORT__` from
+ *   `Source/Variants.ts`), `entryPoints` from
  *   `@playform/build/Target/Function/Entry.js` for `Source/Configuration/*`.
  * - Production adds `"console"` to `drop`; the base config supplies
  *   `"debugger"`, so the merged production `drop` is `["debugger", "console"]`
@@ -36,6 +39,12 @@ import { deepmerge } from "deepmerge-ts";
 import type { BuildOptions } from "esbuild";
 
 import * as Environment from "../../Constant/Environment/Constant.js";
+import {
+	BuildMode,
+	ContentVariant,
+	HostingFor,
+	TransportFor,
+} from "../../../Variants.js";
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
 import BaseConfig from "../Base/Config.js";
@@ -63,12 +72,16 @@ export default async function TargetConfig(
 		// BaseConfig already drops "debugger" in production; deepmerge
 		// concatenates the arrays, so only "console" is added here.
 		drop: Environment.On ? [] : ["console"],
-		// The shared vocabulary (`__DEV__`, `__INCREMENT__`, …) is generated
+		// The shared vocabulary (`__DEV__`, `__INCREMENT__`, ...) is generated
 		// from `Common/.../Build/Define.rs`; `TierDefines` stays local because
 		// its `__LandTier_<Name>__` names are built by Maintain/Debug/Build.sh.
 		define: {
 			...ResolveDefines(process.env),
 			...TierDefines,
+			__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(process.env)),
+			__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
+			__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
+			__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(process.env)),
 		},
 		treeShaking: !Environment.On,
 		entryPoints: (

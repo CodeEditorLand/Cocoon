@@ -445,9 +445,9 @@ describe("Relay transport", () => {
 	});
 
 	it("route policy table mirrors Vine and infers dimensions", async () => {
-		const Relay = await import("../Source/Protocol/Relay.js");
+		const Route = await import("../Source/Configuration/Route.js");
 
-		const Names = Relay.RoutePolicies.map(
+		const Names = Route.RoutePolicies.map(
 			([Name]: readonly [string, any]) => Name,
 		);
 
@@ -481,23 +481,23 @@ describe("Relay transport", () => {
 
 		expect(new Set(Names).size).toBe(Names.length);
 
-		expect(Relay.PolicyByName("R1")?.Transport).toBe("Disabled");
+		expect(Route.PolicyByName("R1")?.Transport).toBe("Disabled");
 
-		expect(Relay.PolicyByName("R3")?.Transport).toBe("Loopback");
+		expect(Route.PolicyByName("R3")?.Transport).toBe("Loopback");
 
-		expect(Relay.PolicyByName("R12")?.Transport).toBe("Remote");
+		expect(Route.PolicyByName("R12")?.Transport).toBe("Remote");
 
-		expect(Relay.PolicyByName("R12")?.Tls).toBe("Required");
+		expect(Route.PolicyByName("R12")?.Tls).toBe("Required");
 
-		expect(Relay.PolicyByName("R24")?.Transport).toBe("Bridge");
+		expect(Route.PolicyByName("R24")?.Transport).toBe("Bridge");
 
-		expect(Relay.PolicyByName("R24-RustParent")?.Transport).toBe("Loopback");
+		expect(Route.PolicyByName("R24-RustParent")?.Transport).toBe("Loopback");
 
-		expect(Relay.PolicyByName("Sidecar")?.Transport).toBe("Loopback");
+		expect(Route.PolicyByName("Sidecar")?.Transport).toBe("Loopback");
 
-		expect(Relay.PolicyByName("Remote")?.Tls).toBe("Required");
+		expect(Route.PolicyByName("Remote")?.Tls).toBe("Required");
 
-		expect(Relay.PolicyByName("MissingRoute")).toBeUndefined();
+		expect(Route.PolicyByName("MissingRoute")).toBeUndefined();
 
 		SetEnv("LandRoute", undefined);
 
@@ -511,7 +511,7 @@ describe("Relay transport", () => {
 
 		SetEnv("LandCompile", undefined);
 
-		const DefaultRecord = Relay.RouteFromEnv();
+		const DefaultRecord = Route.RouteFromEnv();
 
 		expect(DefaultRecord).toEqual({
 			Compile: ["Static", "ExtensionHost"],
@@ -527,39 +527,39 @@ describe("Relay transport", () => {
 			Workbench: "Static",
 		});
 
-		expect(Relay.PolicyOf(DefaultRecord).Transport).toBe("Loopback");
+		expect(Route.PolicyOf(DefaultRecord).Transport).toBe("Loopback");
 
 		SetEnv("LandRoute", "Custom");
 
 		SetEnv("LandWorkbench", "Server");
 
-		expect(Relay.PolicyFromEnv().Transport).toBe("Disabled");
+		expect(Route.PolicyFromEnv().Transport).toBe("Disabled");
 
 		SetEnv("LandWorkbench", "Static");
 
 		SetEnv("LandExtensionHost", "None");
 
-		expect(Relay.PolicyFromEnv().Transport).toBe("Disabled");
+		expect(Route.PolicyFromEnv().Transport).toBe("Disabled");
 
 		SetEnv("LandExtensionHost", "CocoonNode");
 
 		SetEnv("LandWorkbench", "RemoteWeb");
 
-		expect(Relay.PolicyFromEnv().Transport).toBe("Remote");
+		expect(Route.PolicyFromEnv().Transport).toBe("Remote");
 
 		SetEnv("LandWorkbench", "Static");
 
 		SetEnv("LandTransport", "Bridge");
 
-		expect(Relay.PolicyFromEnv().Transport).toBe("Bridge");
+		expect(Route.PolicyFromEnv().Transport).toBe("Bridge");
 
 		SetEnv("LandTransport", "TauriIPC");
 
-		expect(Relay.PolicyFromEnv().Transport).toBe("Loopback");
+		expect(Route.PolicyFromEnv().Transport).toBe("Loopback");
 
 		SetEnv("LandCompile", "Static, ExtensionHost , IPC");
 
-		expect(Relay.RouteFromEnv().Compile).toEqual([
+		expect(Route.RouteFromEnv().Compile).toEqual([
 			"Static",
 			"ExtensionHost",
 			"IPC",
