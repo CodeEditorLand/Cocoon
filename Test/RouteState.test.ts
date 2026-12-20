@@ -10,7 +10,8 @@
  *   match `surfaces[]` rows; `counts.total` and `counts.ProductTile` match the
  *   rows; a `ProductTile` row has `Product: true`, `Corroborated: true`,
  *   `Gate: true` and `From != "DriverCandidate"`; every other row has
- *   `Product: false`.
+ *   `Product: false`; every `ProductTile` surface is also listed in
+ *   `states.Corroborated` (borrowed from the Mountain boundary gate).
  * - `all MainContext and Drive surfaces are classified in RouteState`: every
  *   `proxyOrder` `ExtHostRPC/<Shape>` surface (89) and every `DriveCalls`
  *   `ExtHostRPC/<Shape>` surface has a row whose `State` is one of `Observed`,

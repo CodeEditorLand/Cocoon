@@ -27,6 +27,10 @@
  *   empty, or every `ExtHostRPC/<Shape>` surface mentioned in it is listed in
  *   Water `RouteState.json` `states.ProductTile` with a non-empty `ProductTile`
  *   list (borrowed from the Mountain boundary gate).
+ * - `no facade re-exports outside documented ESBuild barrels`: no non-comment
+ *   `Source/**` file outside `Configuration/ESBuild/Bootstrap.ts` and
+ *   `Configuration/ESBuild/Target.ts` uses `export * from` or
+ *   `export { ... } from` (borrowed from the Mountain `pub use` facade check).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -312,6 +316,34 @@ describe("Cocoon product-plane boundary", () => {
 		);
 
 		expect(Unpromoted).toEqual([]);
+	});
+
+	it("no facade re-exports outside documented ESBuild barrels", () => {
+		const Allowed = new Set<string>([
+			"Source/Configuration/ESBuild/Bootstrap.ts",
+
+			"Source/Configuration/ESBuild/Target.ts",
+		]);
+
+		const Files = Walk(path.join(Root, "Source"), [".ts"]);
+
+		const Pattern = /export\s+(\*|\{[^}]*\})\s+from\s+["'][^"']+["']/g;
+
+		const Hits: string[] = [];
+
+		for (const File of Files) {
+			const RelativePath = Relative(File);
+
+			if (Allowed.has(RelativePath)) continue;
+
+			const Code = Strip(fs.readFileSync(File, "utf8"));
+
+			for (const Match of Code.matchAll(Pattern)) {
+				Hits.push(`${RelativePath}:${Match[0]}`);
+			}
+		}
+
+		expect(Hits).toEqual([]);
 	});
 
 	it("README declares the product plane and the boundary gates", () => {
