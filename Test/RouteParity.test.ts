@@ -254,7 +254,7 @@ describe("Route policy parity", () => {
 
 		const Rows = PresetRows(Block(Source, "PRESETS"));
 
-		expect(Rows).toHaveLength(17);
+		expect(Rows).toHaveLength(18);
 
 		expect(
 			Route.MountainPresets.map((Row: any) => [
@@ -339,6 +339,22 @@ describe("Route policy parity", () => {
 
 		expect(Route.PolicyByName("R33")?.Transport).toBe("Loopback");
 
+		const HeadlessWorker = Route.PresetRecord("HeadlessWorker")!;
+
+		expect(HeadlessWorker).toEqual({
+			Compile: ["Static", "ExtensionHostWorker"],
+
+			ExtensionHost: "WebWorker",
+
+			Route: "HeadlessWorker",
+
+			Shell: "Node",
+
+			Transport: "WebSocketDirect",
+
+			Workbench: "None",
+		});
+
 		const Grove = Route.PresetRecord("Grove")!;
 
 		expect(Grove).toEqual({
@@ -408,6 +424,10 @@ describe("Route policy parity", () => {
 		).toBe("MessagePort");
 
 		expect(Variants.TransportFor(R33).Name).toBe("Stdio");
+
+		expect(Variants.TransportFor(HeadlessWorker).Name).toBe("MessagePort");
+
+		expect(Variants.HostingFor(HeadlessWorker).Name).toBe("WebWorker");
 
 		expect(Variants.HostingFor(R5).Name).toBe("CocoonInProcess");
 

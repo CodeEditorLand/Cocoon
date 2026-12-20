@@ -510,6 +510,20 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
+		Compile: ["Static", "ExtensionHostWorker"],
+
+		ExtensionHost: "WebWorker",
+
+		Name: "HeadlessWorker",
+
+		Shell: "Node",
+
+		Transport: "WebSocketDirect",
+
+		Workbench: "None",
+	},
+
+	{
 		Compile: ["IPC"],
 
 		ExtensionHost: "CocoonNode",
