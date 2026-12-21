@@ -1,0 +1,6 @@
+{
+	"name": "cocoon-fixture-rest",
+	"version": "0.0.1",
+	"type": "module",
+	"main": "./out/main.js"
+}

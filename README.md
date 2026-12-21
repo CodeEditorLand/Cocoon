@@ -287,8 +287,10 @@ Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
 42,413 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
-`Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`
-and a fixture `extensionHostProcess.js`) to run the full `Ready` -> `InitData`
+`Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`,
+a fixture `extensionHostProcess.js` and `package.json` with
+`type: "module"`/`main: "./out/main.js"` so `VerifyPackaging` runs on every
+route smoke) to run the full `Ready` -> `InitData`
 -> `Initialized` -> RPC handshake, assert the `$activateByEvent` activation marker and `vanilla extension host started`, plus
 sidecar parity markers: `$acceptConfigurationChanged`, `$startExtensionHost`,
 `$activateByEvent`, `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`) and

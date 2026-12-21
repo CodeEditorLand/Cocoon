@@ -1048,6 +1048,17 @@ describe("Cocoon build variants", () => {
 
 		expect(Package.engines.node).toBe(">=24");
 
+		const FixturePackage = JSON.parse(
+			fs.readFileSync(
+				path.join(Root, "Test/Fixtures/Rest/package.json"),
+				"utf8",
+			),
+		);
+
+		expect(FixturePackage.type).toBe("module");
+
+		expect(FixturePackage.main).toBe("./out/main.js");
+
 		for (const Entry of [
 			"Source",
 
