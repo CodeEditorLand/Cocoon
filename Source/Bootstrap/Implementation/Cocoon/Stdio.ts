@@ -30,10 +30,7 @@
 
 import { spawn } from "node:child_process";
 
-import {
-	ExitCodeName,
-	TerminationBudgetMs,
-} from "./Lifecycle.js";
+import { ExitCodeName, TerminateChild } from "./Lifecycle.js";
 import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the stdio hosting path. */
@@ -173,15 +170,7 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 				Child.stdin.end();
 			} catch {}
 
-			const Timer = setTimeout(() => {
-				try {
-					Child.kill();
-				} catch {}
-			}, TerminationBudgetMs);
-
-			Timer.unref();
-
-			Child.once("exit", () => clearTimeout(Timer));
+			TerminateChild(Child);
 		},
 
 		Send: (Bytes) => {

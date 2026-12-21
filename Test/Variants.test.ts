@@ -1077,6 +1077,64 @@ describe("Cocoon build variants", () => {
 		}
 	});
 
+	it("TerminateChild kills only after the termination budget", async () => {
+		const Lifecycle = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Lifecycle.js"
+		);
+
+		vi.useFakeTimers();
+
+		try {
+			let Kills = 0;
+
+			const Child = {
+				kill: () => {
+					Kills += 1;
+				},
+
+				once: () => {},
+			};
+
+			Lifecycle.TerminateChild(Child);
+
+			expect(Kills).toBe(0);
+
+			vi.advanceTimersByTime(Lifecycle.TerminationBudgetMs - 1);
+
+			expect(Kills).toBe(0);
+
+			vi.advanceTimersByTime(1);
+
+			expect(Kills).toBe(1);
+
+			let Exited = false;
+
+			let CleanKills = 0;
+
+			const Exiting = {
+				kill: () => {
+					CleanKills += 1;
+				},
+
+				once: (_Event: string, Listener: () => void) => {
+					Exited = true;
+
+					Listener();
+				},
+			};
+
+			Lifecycle.TerminateChild(Exiting, 100);
+
+			expect(Exited).toBe(true);
+
+			vi.advanceTimersByTime(200);
+
+			expect(CleanKills).toBe(0);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("RegisterBridge forwards Relay calls and ChildEnvironment is explicit", async () => {
 		ClearEnv();
 
