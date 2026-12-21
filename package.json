@@ -2,21 +2,21 @@
 	"name": "@codeeditorland/cocoon",
 	"version": "0.0.1",
 	"type": "module",
-	"description": "Cocoon 🦋",
+	"description": "Cocoon 🦋 - The vanilla VS Code extension host compiled by Rest.",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/CodeEditorLand/Cocoon.git"
 	},
-	"homepage": "https://GitHub.Com/CodeEditorLand/Cocoon?tab=readme-ov-file",
+	"homepage": "https://github.com/CodeEditorLand/Cocoon?tab=readme-ov-file",
 	"bugs": {
-		"url": "https://GitHub.Com/CodeEditorLand/Cocoon/issues"
+		"url": "https://github.com/CodeEditorLand/Cocoon/issues"
 	},
 	"author": {
 		"name": "Source 🖋️ Open 👐🏻",
 		"email": "Source/Open@Editor.Land",
 		"url": "https://Editor.Land"
 	},
-	"license": "SEE LICENSE IN LICENSE",
+	"license": "CC0-1.0",
 	"private": false,
 	"engines": {
 		"node": ">=24"
