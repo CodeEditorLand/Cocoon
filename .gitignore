@@ -1,25 +1,60 @@
 # =============================================================================
-# Git Ignore Configuration for Cocoon (Node.js/TypeScript sidecar)
+# Git Ignore Configuration for Cocoon
 # =============================================================================
 
 # Build output
 /Target/
+Cargo.lock
+.turbo/
 
+# Rust formatter backup files
+*.rs.bk
 
-# Compiled .js copies of authored .ts files - the .ts is canonical
+# Backup files
+*.backup
+
+# Documentation build output (Documentation/Rust cargo target directory)
+Documentation/Rust/debug
+Documentation/Rust/release
+Documentation/Rust/.rustc_info.json
+Documentation/Rust/.rustdoc_fingerprint.json
+Documentation/Rust/CACHEDIR.TAG
+
+# Node.js / TypeScript
+node_modules/
+tsconfig.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compiled .js copy of the authored TypeScript source - the .ts is canonical
 Source/ESBuild.js
+
+# Compiled ESBuild target output (Configuration/ is otherwise tracked)
+Configuration/ESBuild/Config/Target/
+
+# Authored TypeScript under Source/Configuration/ESBuild/Config/Target/ is
+# source, not build output (protect it from a global Target/ ignore)
+!Source/Configuration/ESBuild/Config/Target/
 
 # TypeScript declarations emitted next to the Water-generated table
 Configuration/Generated/*.d.ts
 Configuration/Generated/*.d.ts.map
-
-# Node.js
-node_modules/
-
-# Editor / OS files
-*.backup
-.DS_Store
-Thumbs.db
-
-# TypeScript incremental build cache
-tsconfig.tsbuildinfo
