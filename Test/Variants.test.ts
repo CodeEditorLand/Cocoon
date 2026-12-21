@@ -1204,6 +1204,131 @@ describe("Cocoon build variants", () => {
 		}
 	});
 
+	it("variant campaign routes resolve to supported hosting and transport plans", async () => {
+		const Hosting = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Hosting.js"
+		);
+
+		const Socket = await import("../Source/Protocol/Socket.js");
+
+		const Cases = [
+			{
+				Env: {
+					LandCompile: "ExtensionHost",
+					LandExtensionHost: "CocoonNode",
+					LandRoute: "R33",
+					LandShell: "Node",
+					LandTransport: "WebSocketDirect",
+					LandWorkbench: "None",
+				},
+				Hosting: "CocoonInProcess",
+				HostingMode: "InProcess",
+				Transport: "Stdio",
+				TransportMode: "Stdio",
+			},
+			{
+				Env: {
+					LandCompile: "Static,ExtensionHost",
+					LandExtensionHost: "CocoonNode",
+					LandRoute: "R3",
+					LandShell: "Tauri",
+					LandTransport: "TauriIPC",
+					LandWorkbench: "Static",
+				},
+				Hosting: "CocoonInProcess",
+				HostingMode: "InProcess",
+				Transport: "Pipe",
+				TransportMode: "Listen",
+			},
+			{
+				Env: {
+					LandCompile: "IPC",
+					LandExtensionHost: "CocoonNode",
+					LandRoute: "R5",
+					LandShell: "Tauri",
+					LandTransport: "TauriChannel",
+					LandWorkbench: "Bundled",
+				},
+				Hosting: "CocoonInProcess",
+				HostingMode: "InProcess",
+				Transport: "Pipe",
+				TransportMode: "Listen",
+			},
+			{
+				Env: {
+					LandCompile: "Static,ExtensionHost",
+					LandExtensionHost: "CocoonNode",
+					LandRoute: "R30",
+					LandShell: "Tauri",
+					LandTransport: "TauriIPC",
+					LandWorkbench: "Embedded",
+				},
+				Hosting: "CocoonInProcess",
+				HostingMode: "InProcess",
+				Transport: "Pipe",
+				TransportMode: "Listen",
+			},
+			{
+				Env: {
+					LandCompile: "Static",
+					LandExtensionHost: "None",
+					LandRoute: "R31",
+					LandShell: "Tauri",
+					LandTransport: "TauriIPC",
+					LandWorkbench: "Embedded",
+				},
+				Hosting: "None",
+				HostingMode: "None",
+				Transport: "Pipe",
+				TransportMode: "Listen",
+			},
+			{
+				Env: {
+					LandCompile: "Static,ExtensionHostWorker",
+					LandExtensionHost: "WebWorker",
+					LandRoute: "R10",
+					LandShell: "Tauri",
+					LandTransport: "TauriIPC",
+					LandWorkbench: "Static",
+				},
+				Hosting: "WebWorker",
+				HostingMode: "Worker",
+				Transport: "MessagePort",
+				TransportMode: "MessagePort",
+			},
+		];
+
+		for (const Row of Cases) {
+			ClearEnv();
+
+			for (const [Key, Value] of Object.entries(Row.Env)) {
+				SetEnv(Key, Value);
+			}
+
+			const HostingPlan = Hosting.HostingPlan();
+
+			expect(HostingPlan.Name, Row.Env.LandRoute).toBe(Row.Hosting);
+
+			expect(HostingPlan.Mode, Row.Env.LandRoute).toBe(
+				Row.HostingMode,
+			);
+
+			expect(HostingPlan.Supported, Row.Env.LandRoute).toBe(true);
+
+			const TransportPlan = Socket.TransportPlan();
+
+			expect(TransportPlan.Name, Row.Env.LandRoute).toBe(Row.Transport);
+
+			expect(TransportPlan.Mode, Row.Env.LandRoute).toBe(
+				Row.TransportMode,
+			);
+
+			expect(TransportPlan.Supported, Row.Env.LandRoute).toBe(true);
+		}
+
+		ClearEnv();
+	});
+
 	it("RegisterBridge forwards Relay calls and ChildEnvironment is explicit", async () => {
 		ClearEnv();
 
