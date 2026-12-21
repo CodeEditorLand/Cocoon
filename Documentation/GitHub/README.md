@@ -41,7 +41,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Main.ts`.
 - **Build.** ESBuild configs live under `Source/Configuration/ESBuild`. The
   shell scripts are `Source/prepublishOnly.sh` (variant build) and
-  `Source/Smoke.sh` (`pnpm smoke`: self-contained variant/route smoke +
+  `Source/Smoke.mjs` (`pnpm smoke`: self-contained variant/route smoke +
   `Target/receipts/Build.json`); `pnpm Run` maps to Maintain's build command,
   not a shell script.
 - **Gates.** `pnpm run gate` = `pnpm test` (`vitest --run`, 15 files / 99 tests,

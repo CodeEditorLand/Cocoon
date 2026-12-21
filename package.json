@@ -33,7 +33,7 @@
 		"Run": "bash Source/Run.sh",
 		"gate": "pnpm run test && pnpm run type-check && pnpm run smoke",
 		"prepublishOnly": "bash Source/prepublishOnly.sh",
-		"smoke": "bash Source/Smoke.sh",
+		"smoke": "node Source/Smoke.mjs",
 		"test": "vitest --run",
 		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},

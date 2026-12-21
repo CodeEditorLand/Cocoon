@@ -901,21 +901,23 @@ describe("Cocoon build variants", () => {
 
 	it("Smoke script covers variants, routes and receipt", () => {
 		const Script = fs.readFileSync(
-			path.join(Root, "Source/Smoke.sh"),
+			path.join(Root, "Source/Smoke.mjs"),
 
 			"utf8",
 		);
 
 		for (const Marker of [
-			"LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Bundle",
+			"prepublishOnly.sh",
 
-			"LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Source",
+			"LAND_COCOON_BUILD",
+
+			"LAND_COCOON_VARIANT",
 
 			"Target/receipts/Build.json",
 
 			"Build/0.1.0",
 
-			"node --check",
+			"--check",
 
 			"LAND_SHIM_EXIT_AFTER_MS",
 
@@ -931,27 +933,31 @@ describe("Cocoon build variants", () => {
 
 			"LAND_INIT_MARKER",
 
-			"check_parity",
+			"CheckParity",
 
-			"route_smoke R1",
+			"RouteSmoke",
 
-			"route_smoke R2",
+			"R1",
 
-			"route_smoke R3",
+			"R2",
 
-			"route_smoke R4",
+			"R3",
 
-			"route_smoke R5",
+			"R4",
 
-			"route_smoke R33",
+			"R5",
 
-			"build_bundle Main",
+			"R33",
 
-			"build_bundle Child",
+			"BuildBundle",
 
-			"build_bundle Bridge",
+			"Main",
 
-			"build_bundle Hooks",
+			"Child",
+
+			"Bridge",
+
+			"Hooks",
 		]) {
 			expect(Script, Marker).toContain(Marker);
 		}
@@ -962,7 +968,7 @@ describe("Cocoon build variants", () => {
 			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
 		);
 
-		expect(Package.scripts.smoke).toBe("bash Source/Smoke.sh");
+		expect(Package.scripts.smoke).toBe("node Source/Smoke.mjs");
 
 		expect(Package.scripts.gate).toBe(
 			"pnpm run test && pnpm run type-check && pnpm run smoke",

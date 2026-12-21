@@ -298,7 +298,7 @@ Telemetry is OTLP-only and opt-in for development. PostHog is decommissioned.
 - `Source/Configuration/ESBuild/` holds Base, Bootstrap, Compile, and Target
   configs.
 - `Source/ESBuild.ts` holds standalone options for the Configuration build.
-- `Source/prepublishOnly.sh` (variant build) and `Source/Smoke.sh`
+- `Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs`
   (variant/route smoke + `Target/receipts/Build.json`) are the shell scripts in
   the Element. `prepublishOnly.sh` builds configuration, compiles
   `Source/**/*.ts`, and bundles `Source/Bootstrap/Implementation/Cocoon/Main.ts`

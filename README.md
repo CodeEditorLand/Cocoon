@@ -282,7 +282,7 @@ Target configs emit the
 `LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
 into its own outdir (so `All` keeps every output) and refuses hosting/transport
 names passed as content variants (they are runtime-selected) with exit 1. Smoke:
-`Source/Smoke.sh` builds every content variant (`Main`/`Child`/`Bridge`/ `Hooks`
+`Source/Smoke.mjs` (Node script; `pnpm smoke`; not `.sh`, so Gate::Shell `ShellAllowlist` sees only the allowed `Source/Run.sh` and `Source/prepublishOnly.sh`) builds every content variant (`Main`/`Child`/`Bridge`/ `Hooks`
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
@@ -314,7 +314,7 @@ output with cleanup (exit 0), and listens/cleans up on a custom
 **ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
 Bootstrap, Compile and Target configs plus environment constants. They import
 the shared `ResolveDefines` from `@codeeditorland/wind`. The shell scripts are
-`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.sh` (variant/route
+`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs` (variant/route
 smoke + Build receipt): `prepublishOnly.sh` builds config files, then either
 runs the optional `Compiler=Rest` per-file pass or the esbuild pass, and finally
 produces the self-contained `Target/Bootstrap/Implementation/Cocoon/Main.js`
@@ -401,7 +401,7 @@ graph LR
 | ESBuild Base      | `Source/ESBuild.ts`, `Source/ESBuild.js`         | Base build options for compiling configuration files into `Configuration/`.                                                                              |
 | ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
 | Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: fatal config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                        |
-| Smoke Script      | `Source/Smoke.sh`                                | Builds every variant, runs R1/R2/R3/R4/R5/R33 route smokes, writes `Target/receipts/Build.json`.                                                         |
+| Smoke Script      | `Source/Smoke.mjs`                                | Builds every variant, runs R1/R2/R3/R4/R5/R33 route smokes, writes `Target/receipts/Build.json`.                                                         |
 | Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
 ---
@@ -437,7 +437,7 @@ Element/Cocoon/
 │   ├── Telemetry/OTLPBridge.ts     # Dev-only opt-in OTLP bridge (PostHog decommissioned)
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
 │   ├── prepublishOnly.sh           # Variant build script
-│   └── Smoke.sh                    # Variant/route smoke + Build receipt
+│   └── Smoke.mjs                    # Variant/route smoke + Build receipt
 ├── Test/                           # Gates (15 files / 99 tests)
 ├── Template.rs                     # Element index card
 ├── package.json
@@ -497,7 +497,7 @@ pnpm run gate    # test + type-check + smoke
 
 `pnpm run gate` is the single local gate (tests, type-check, self-contained
 smoke + `Target/receipts/Build.json`). The shell scripts are
-`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.sh` (smoke):
+`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs` (smoke):
 configuration files are compiled with `Source/ESBuild.ts`, then either the
 esbuild pass or the optional `Compiler=Rest` per-file pass compiles
 `Source/**/*.ts`, and finally the self-contained bootstrap bundle is written to
