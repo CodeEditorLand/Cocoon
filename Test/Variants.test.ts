@@ -963,7 +963,7 @@ describe("Cocoon build variants", () => {
 
 			"Target/receipts/Build.json",
 
-			"Build/0.1.0",
+			"Build/0.0.1",
 
 			"--check",
 

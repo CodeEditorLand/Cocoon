@@ -197,7 +197,7 @@ composition root with no handshake logic of its own. `Test/MainContext.test.ts`,
 `461581e1...`; classification 6 `Native`, 0 `Relay`, 559 `Upstream`, 0
 `Discard`), 89/89 partitioned in Water `Coverage.json` (`route`: all 89/89
 observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
-`Target/RouteState.json` (`RouteState/0.1.0`, product boundary enforced; after
+`Target/RouteState.json` (`RouteState/0.0.1`, product boundary enforced; after
 `Water Route --Promote` all 89 `MainContext` rows and the 3 `Drive` shapes are
 `ProductTile`, 402 promoted total), observed MainThread shapes in
 `Target/Harness/Events.json` (89 shape events + 0 method events / 0 pairs / 89
@@ -292,7 +292,7 @@ names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 (`Main`/`Child`/`Bridge`/ `Hooks` Bundle + All Bundle + All Source),
 `node --check`s and loads each output, runs the R1/R2/R3/R4/R5/R10/R30/R31/R33
 route smokes against bundled `Main.js`, and writes `Target/receipts/Build.json`
-(`Build/0.1.0`: 4 variant rows, Source 28 files / 42,587 B, 9 route rows all
+(`Build/0.0.1`: 4 variant rows, Source 28 files / 42,587 B, 9 route rows all
 exit 0). Variant campaign routes: R33 Node headless
 (`Node`/`None`/`CocoonNode`/`WebSocketDirect`/`ExtensionHost`), R3 sidecar
 (`Tauri`/`Static`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R5 IPC

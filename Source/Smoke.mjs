@@ -420,7 +420,7 @@ try {
 
 	const Receipt = {
 		Routes,
-		Schema: "Build/0.1.0",
+		Schema: "Build/0.0.1",
 		Source: {
 			Bytes: SourceBytes,
 			Check: true,
@@ -440,7 +440,7 @@ try {
 	);
 
 	if (
-		Parsed.Schema !== "Build/0.1.0" ||
+		Parsed.Schema !== "Build/0.0.1" ||
 		Parsed.Variants.length !== 4 ||
 		Parsed.Routes.length !== 9
 	) {

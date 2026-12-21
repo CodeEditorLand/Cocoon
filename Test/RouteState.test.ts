@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `RouteState ledger is valid and enforces the product boundary`: reads Water
- *   `Target/RouteState.json`; `schema` is `RouteState/0.1.0`; `states` lists
+ *   `Target/RouteState.json`; `schema` is `RouteState/0.0.1`; `states` lists
  *   match `surfaces[]` rows; `counts.total` and `counts.ProductTile` match the
  *   rows; a `ProductTile` row has `Product: true`, `Corroborated: true`,
  *   `Gate: true`, `From != "DriverCandidate"` and a `Corroboration` object with
@@ -27,7 +27,7 @@
  *   also carry a non-null `Policy`.
  * - `writes a deterministic MainContext receipt from gate output`: writes
  *   `Target/receipts/MainContext.json` (schema
- *   `CocoonMainContext/0.1.0`) with identifier/method counts and per-kind
+ *   `CocoonMainContext/0.0.1`) with identifier/method counts and per-kind
  *   classification counts (`native` 6, `relay` 0, `upstream` 559, `discard`
  *   0) computed through `Classify`, the generated table summary (`digest`,
  *   `shapes`, `methods`, `relay`, `upstream`), MainContext row counts
@@ -146,7 +146,7 @@ const AllowedStates = [
 
 describe("RouteState boundary", () => {
 	it("RouteState ledger is valid and enforces the product boundary", () => {
-		expect(RouteState.schema).toBe("RouteState/0.1.0");
+		expect(RouteState.schema).toBe("RouteState/0.0.1");
 
 		const Rows = RouteState.surfaces as any[];
 
@@ -485,7 +485,7 @@ describe("RouteState boundary", () => {
 				total: RouteState.counts.total,
 			},
 
-			schema: "CocoonMainContext/0.1.0",
+			schema: "CocoonMainContext/0.0.1",
 		};
 
 		const Digest = crypto
