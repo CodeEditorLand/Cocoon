@@ -497,7 +497,11 @@ pnpm run gate    # test + type-check + smoke
 
 `pnpm run gate` is the single local gate (tests, type-check, self-contained
 smoke + `Target/receipts/Build.json`). The shell scripts are
-`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs` (smoke):
+`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs` (smoke);
+after every `build_source` the build removes declaration artifacts from the
+Water-owned `Configuration/Generated` tree (`clean_generated_declarations`), and
+the Boundary/Smoke gates require that directory to contain only
+`MainContext.ts` + `.Water_Emit.json`:
 configuration files are compiled with `Source/ESBuild.ts`, then either the
 esbuild pass or the optional `Compiler=Rest` per-file pass compiles
 `Source/**/*.ts`, and finally the self-contained bootstrap bundle is written to
