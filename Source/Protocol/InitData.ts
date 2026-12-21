@@ -27,6 +27,11 @@
  *   both `InitData.commit` and `product.commit` are non-empty and differ,
  *   throws `Cocoon:InitData:VersionMismatch:<init>:<product>` (mirrors vanilla
  *   `ExtensionHostExitCode.VersionMismatch` check); absent commits are a no-op.
+ * - `VerifyPackaging(Out) -> void`: reads the Rest tree `package.json`
+ *   (`Out/package.json` else `Out/../package.json`); when present requires
+ *   `type: "module"` (`Cocoon:Packaging:Esm:<file>:type=<value>`) and, when
+ *   `main` is set, an `out/` entry (`Cocoon:Packaging:Main:<file>:<main>`);
+ *   absent package.json is a no-op.
  * - `MUST` keep every default explicit in the returned payload: `autoStart:
  *   false`, `uiKind: 1`, `workspace: null`, `remote.isRemote: false`,
  *   `version` from product/`ProductVersion`/`1.118.0`, `commit` from
@@ -104,6 +109,37 @@ export function VerifyCommit(InitData: any, Out: string): void {
 		throw new Error(
 			`Cocoon:InitData:VersionMismatch:${RendererCommit}:${ProductCommit}`,
 		);
+	}
+}
+
+/** Refuses a non-ESM Rest tree or a `main` outside `out/`. */
+export function VerifyPackaging(Out: string): void {
+	for (const Candidate of [
+		path.join(Out, "package.json"),
+
+		path.resolve(Out, "../package.json"),
+	]) {
+		const Parsed = ReadJSON(Candidate);
+
+		if (!Parsed) continue;
+
+		if (Parsed.type !== "module") {
+			throw new Error(
+				`Cocoon:Packaging:Esm:${Candidate}:type=${String(Parsed.type)}`,
+			);
+		}
+
+		if (
+			typeof Parsed.main === "string" &&
+			Parsed.main.length > 0 &&
+			!/^\.?\/?out\//.test(Parsed.main)
+		) {
+			throw new Error(
+				`Cocoon:Packaging:Main:${Candidate}:${Parsed.main}`,
+			);
+		}
+
+		return;
 	}
 }
 

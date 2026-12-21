@@ -26,6 +26,10 @@
  *   matching commits pass; differing commits throw
  *   `Cocoon:InitData:VersionMismatch:<init>:<product>`; absent product commit is
  *   a no-op.
+ * - `VerifyPackaging requires ESM and an out/ main`: valid `{type:"module",
+ *   main:"./out/main.js"}` passes; commonjs type throws `Cocoon:Packaging:Esm:`;
+ *   main outside `out/` throws `Cocoon:Packaging:Main:`; absent package.json is
+ *   a no-op.
  * - `ConfigurationInspect returns the vanilla inspect shape`: resolves
  *   `value` with memory > workspaceFolder > workspace > user > default
  *   precedence alongside all individual values.
@@ -70,6 +74,7 @@ import {
 	ScanExtensions,
 	Uri,
 	VerifyCommit,
+	VerifyPackaging,
 } from "../Source/Protocol/InitData.js";
 import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
 
@@ -493,6 +498,39 @@ describe("Drive boundary", () => {
 		expect(() => VerifyCommit({ commit: "def" }, Empty)).not.toThrow();
 
 		fs.rmSync(Dir, { force: true, recursive: true });
+
+		fs.rmSync(Empty, { force: true, recursive: true });
+	});
+
+	it("VerifyPackaging requires ESM and an out/ main", () => {
+		const Dir = TempDir();
+
+		Write(
+			path.join(Dir, "package.json"),
+			JSON.stringify({ main: "./out/main.js", type: "module" }),
+		);
+
+		expect(() => VerifyPackaging(Dir)).not.toThrow();
+
+		Write(
+			path.join(Dir, "package.json"),
+			JSON.stringify({ main: "./out/main.js", type: "commonjs" }),
+		);
+
+		expect(() => VerifyPackaging(Dir)).toThrow("Cocoon:Packaging:Esm:");
+
+		Write(
+			path.join(Dir, "package.json"),
+			JSON.stringify({ main: "./main.js", type: "module" }),
+		);
+
+		expect(() => VerifyPackaging(Dir)).toThrow("Cocoon:Packaging:Main:");
+
+		fs.rmSync(Dir, { force: true, recursive: true });
+
+		const Empty = TempDir();
+
+		expect(() => VerifyPackaging(Empty)).not.toThrow();
 
 		fs.rmSync(Empty, { force: true, recursive: true });
 	});

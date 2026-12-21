@@ -44,7 +44,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Source/Smoke.sh` (`pnpm smoke`: self-contained variant/route smoke +
   `Target/receipts/Build.json`); `pnpm Run` maps to Maintain's build command,
   not a shell script.
-- **Gates.** `pnpm run gate` = `pnpm test` (`vitest --run`, 15 files / 96 tests,
+- **Gates.** `pnpm run gate` = `pnpm test` (`vitest --run`, 15 files / 97 tests,
   sequential `vitest.config.ts`) + `pnpm type-check`
   (`tsc --noEmit -p tsconfig.check.json`) + `pnpm smoke` (self-contained
   variants + R1/R2/R3/R4/R5/R33 route smokes + `Target/receipts/Build.json`);

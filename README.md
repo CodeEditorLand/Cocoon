@@ -107,7 +107,7 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (15 files / 96 tests: `Test/MainContext.test.ts`,
+- **Gates:** `pnpm test` (15 files / 97 tests: `Test/MainContext.test.ts`,
   `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
   `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
   `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
@@ -166,12 +166,14 @@ runtime updates through `ApplyConfigurationChange`), `$startExtensionHost` and
 `$activateByEvent` using `LAND_ACTIVATE_EVENT` (default `*`; delay
 `LAND_DRIVE_DELAY_MS` or 300 ms); `ExtensionDelta` / `ApplyExtensionDelta`
 compute and send the vanilla `IExtensionDescriptionDelta` through
-`$deltaExtensions`, and `LAND_EXTENSION_DELTA_FILE` applies a JSON next snapshot
-after activation. `ConfigurationInspect(Key, Data?)` returns the vanilla inspect
-shape (`value`/`defaultValue`/`userValue`/`workspaceValue`/
+`$deltaExtensions`, and `LAND_EXTENSION_DELTA_FILE` applies a JSON next
+snapshot after activation. `ConfigurationInspect(Key, Data?)` returns the
+vanilla inspect shape (`value`/`defaultValue`/`userValue`/`workspaceValue`/
 `workspaceFolderValue`/`memoryValue`), and `VerifyCommit(InitData, Out)` refuses
 a commit mismatch (`Cocoon:InitData:VersionMismatch:<init>:<product>`) before
-hosting. A `Telemetry` observer on `RegisterMainContext` (forwarded from
+hosting; `VerifyPackaging(Out)` requires the Rest tree `package.json` to be
+`type: "module"` with `main` under `out/` (`Cocoon:Packaging:Esm:`/`:Main:`).
+A `Telemetry` observer on `RegisterMainContext` (forwarded from
 `Main.ts` to `Hooks/Telemetry` `LogEvent`) maps `$publicLog`/`$publicLog2` to
 `maincontext.<Method>` spans without changing their generated classification.
 `Lifecycle.ts` carries `ExitCodeName` (55/81/signal, used in Worker/Stdio exit
@@ -284,7 +286,7 @@ names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
-42,032 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
+42,413 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
 `Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`
 and a fixture `extensionHostProcess.js`) to run the full `Ready` -> `InitData`
 -> `Initialized` -> RPC handshake, assert the `$activateByEvent` activation marker and `vanilla extension host started`, plus
@@ -292,9 +294,9 @@ sidecar parity markers: `$acceptConfigurationChanged`, `$startExtensionHost`,
 `$activateByEvent`, `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`) and
 InitData `commit=dev` / `version=1.118.0` / numeric `parentPid`.
 Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,584 B, `Child/Child.js` 635
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,921 B, `Child/Child.js` 635
 B, `Target/Bridge/MainContext.js` 168,349 B, `Target/Hooks/Telemetry.js` 1,116
-B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,032 B (`Child/Child.js` 635 B,
+B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,413 B (`Child/Child.js` 635 B,
 `Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 524 B), all
 `node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
 load clean; bundled Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0
@@ -434,7 +436,7 @@ Element/Cocoon/
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
 │   ├── prepublishOnly.sh           # Variant build script
 │   └── Smoke.sh                    # Variant/route smoke + Build receipt
-├── Test/                           # Gates (15 files / 96 tests)
+├── Test/                           # Gates (15 files / 97 tests)
 ├── Template.rs                     # Element index card
 ├── package.json
 ├── tsconfig.json

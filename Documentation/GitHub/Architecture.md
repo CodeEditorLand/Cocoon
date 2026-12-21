@@ -126,7 +126,7 @@ Source/
 |   +-- Base, Bootstrap, Compile, Target
 +-- ESBuild.ts, ESBuild.js              shared build options
 +-- prepublishOnly.sh                   build entry
-Test/                                   vitest gates (15 files / 96 tests)
+Test/                                   vitest gates (15 files / 97 tests)
 vitest.config.ts                        sequential runner, 15 s timeouts
 ```
 
