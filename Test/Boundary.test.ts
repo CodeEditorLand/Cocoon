@@ -26,6 +26,10 @@
  *   `Configuration/Variants.js`, `Hooks/Telemetry.js`, `./Child.js`,
  *   `./Hosting.js`, `./Port.js`, `./Worker.js`, `./Stdio.js` or
  *   `Debug/Server.js`.
+ * - `environment gates have one declared owner`: scans `Source/**` for literal
+ *   `process.env[...]`/`EnvValue("...")` reads and asserts the key set and
+ *   owning module list equal the documented ownership table (feature-gating
+ *   audit gate).
  * - `README declares the product plane and the boundary gates`: README carries
  *   `Plane: Product`, the `Cocoon-Bridge` standard name, and every gate
  *   file name (incl. `Test/RelayIntegration.test.ts` live HTTP/2 handshakes,
@@ -136,9 +140,11 @@ function Walk(Dir: string, Extensions: string[]): string[] {
 	const Out: string[] = [];
 
 	for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
-		if (Entry.name === "node_modules" || Entry.name === "Target") continue;
+		if (Entry.name === "node_modules") continue;
 
 		const Full = path.join(Dir, Entry.name);
+
+		if (Entry.name === "Target" && Relative(Full) === "Target") continue;
 
 		if (Entry.isDirectory()) {
 			Out.push(...Walk(Full, Extensions));
@@ -418,6 +424,146 @@ describe("Cocoon product-plane boundary", () => {
 		}
 
 		expect(Hits).toEqual([]);
+	});
+
+	it("environment gates have one declared owner", () => {
+		const Expected: Record<string, string[]> = {
+			Bundle: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+
+			Clean: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+
+			CocoonEsbuildDefine: ["Configuration/ESBuild/Config/Target/Config.ts"],
+
+			Compile: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+
+			DebugServer: ["Debug/Server.ts"],
+
+			DebugServerPort: ["Debug/Server.ts"],
+
+			DebugServerPortCocoon: ["Debug/Server.ts"],
+
+			DebugServerPortMountain: ["Debug/Server.ts"],
+
+			LAND_ACTIVATE_EVENT: ["Protocol/Drive.ts"],
+
+			LAND_DRIVE_DELAY_MS: ["Protocol/Drive.ts"],
+
+			LAND_EXTENSION_DELTA_FILE: ["Protocol/Drive.ts"],
+
+			LAND_EXTENSION_DIRS: ["Protocol/InitData.ts"],
+
+			LAND_INIT_DATA_FILE: ["Protocol/InitData.ts"],
+
+			LAND_LOGS_DIR: ["Protocol/InitData.ts"],
+
+			LAND_MOUNTAIN_GRPC: ["Protocol/Relay.ts"],
+
+			LAND_SHIM_EXIT_AFTER_MS: ["Bootstrap/Implementation/Cocoon/Main.ts"],
+
+			LAND_STORAGE_HOME: ["Protocol/InitData.ts"],
+
+			LAND_VSCODE_OUT: [
+				"Bootstrap/Implementation/Cocoon/Child.ts",
+
+				"Bootstrap/Implementation/Cocoon/Main.ts",
+
+				"Bootstrap/Implementation/Cocoon/Stdio.ts",
+
+				"Bootstrap/Implementation/Cocoon/Worker.ts",
+
+				"Protocol/Rest.ts",
+			],
+
+			LandCompile: ["Configuration/Route.ts"],
+
+			LandExtensionHost: ["Configuration/Route.ts"],
+
+			LandRoute: ["Configuration/Route.ts"],
+
+			LandShell: ["Configuration/Route.ts"],
+
+			LandTransport: ["Configuration/Route.ts"],
+
+			LandWorkbench: ["Configuration/Route.ts"],
+
+			MOUNTAIN_GRPC_HOST: ["Protocol/Relay.ts"],
+
+			MOUNTAIN_GRPC_PORT: ["Protocol/Relay.ts"],
+
+			MOUNTAIN_TLS_CA: ["Protocol/Relay.ts"],
+
+			Mend: ["Utility/Land/Fix/Log.ts"],
+
+			Meta: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+
+			NODE_ENV: [
+				"Configuration/ESBuild/Config/Bootstrap/Config.ts",
+
+				"Configuration/ESBuild/Constant/Environment/Constant.ts",
+
+				"Telemetry/Configuration.ts",
+
+				"Telemetry/OTLPBridge.ts",
+			],
+
+			ProductCommit: ["Protocol/InitData.ts"],
+
+			ProductQuality: ["Protocol/InitData.ts"],
+
+			ProductVersion: ["Protocol/InitData.ts"],
+
+			TAURI_ENV_DEBUG: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+
+			Trace: ["Services/Dev/Log.ts"],
+
+			VINE_AUTH_TOKEN: ["Protocol/Relay.ts"],
+
+			VSCODE_EXTHOST_IPC_HOOK: [
+				"Bootstrap/Implementation/Cocoon/Child.ts",
+
+				"Bootstrap/Implementation/Cocoon/Main.ts",
+			],
+
+			VSCODE_PARENT_PID: [
+				"Bootstrap/Implementation/Cocoon/Child.ts",
+
+				"Bootstrap/Implementation/Cocoon/Main.ts",
+
+				"Bootstrap/Implementation/Cocoon/Stdio.ts",
+			],
+		};
+
+		const Found: Record<string, Set<string>> = {};
+
+		for (const File of Walk(path.join(Root, "Source"), [".ts"])) {
+			const PathName = Relative(File).replace(/^Source\//, "");
+
+			const Code = Strip(fs.readFileSync(File, "utf8"));
+
+			for (const Match of Code.matchAll(
+				/process\.env(?:\["([A-Za-z0-9_]+)"\]|\.([A-Za-z0-9_]+))/g,
+			)) {
+				const Key = Match[1] ?? Match[2]!;
+
+				(Found[Key] ??= new Set()).add(PathName);
+			}
+
+			for (const Match of Code.matchAll(
+				/EnvValue\(\s*"([A-Za-z0-9_]+)"/g,
+			)) {
+				(Found[Match[1]!] ??= new Set()).add(PathName);
+			}
+		}
+
+		expect(Object.keys(Found).sort()).toEqual(
+			Object.keys(Expected).sort(),
+		);
+
+		for (const [Key, Owners] of Object.entries(Expected)) {
+			expect([...(Found[Key] ?? [])].sort(), Key).toEqual(
+				[...Owners].sort(),
+			);
+		}
 	});
 
 	it("README declares the product plane and the boundary gates", () => {

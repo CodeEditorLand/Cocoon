@@ -927,6 +927,12 @@ describe("Cocoon build variants", () => {
 
 			"LAND_HANDSHAKE_MARKER",
 
+			"LAND_PARITY_MARKER",
+
+			"LAND_INIT_MARKER",
+
+			"check_parity",
+
 			"route_smoke R1",
 
 			"route_smoke R2",

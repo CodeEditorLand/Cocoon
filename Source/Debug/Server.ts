@@ -9,7 +9,7 @@
  * - `Ready() -> Promise<number>`: resolves the actual bound port once listening (`Debug:Server:NotStarted` when not started; `Debug:Server:Listen:<code>` and instance cleared on a listen error such as `EADDRINUSE`).
  * - `Stop() -> Promise<void>`: closes the listener (drops keep-alive connections first) and clears the instance; resolves when closed.
  * - `RegisterHooks(Next: CommandHooks) -> void`: merges `ListCommands`/`ExecuteCommand`/`ListExtensions`/`Health` hooks.
- * - `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes` and `POST /execute`, `/command` respond with JSON; `/health` carries `bridge` from `Hooks.Health?.() ?? null`; unknown routes answer `404`.
+ * - `GET /health`, `/layers`, `/extensions`, `/commands`, `/processes` and `POST /execute`, `/command` respond with JSON; `/health` carries `bridge` from `Hooks.Health?.() ?? null` and `build` from `Configuration/Variants.Compiled()` (build-time defines with runtime fallback); unknown routes answer `404`.
  * - Refuses `/execute` with no `js` or an unsupported `target`, `/command` with no `id`, and `/command` without an `ExecuteCommand` hook (mechanism: 400/503 JSON responses).
  * - Refuses to listen when `DebugServer` is unset, `0`, `false`, `off`, `no`, `1`, `true`, `on`, `yes`, `mountain`, `m`, `native`, or `rust` (mechanism: `ParseMode`/`CocoonEnabled`).
  * - `MUST` bind loopback only and answer every request as `application/json`.
@@ -23,6 +23,8 @@
  */
 
 import * as HTTP from "node:http";
+
+import { Compiled } from "../Configuration/Variants.js";
 
 type LayerMode = "off" | "mountain" | "cocoon" | "both";
 
@@ -293,6 +295,8 @@ async function HandleRequest(
 	if (Method === "GET" && Path === "/health") {
 		return SendJSON(OutgoingResponse, 200, {
 			bridge: Hooks.Health?.() ?? null,
+
+			build: Compiled(),
 
 			capabilities: [
 				"health",

@@ -472,6 +472,59 @@ function HostingOrTransport(Name: string): boolean {
 	return Object.hasOwn(TransportVariants, Name);
 }
 
+declare const __LAND_COCOON_VARIANT__: string | undefined;
+
+declare const __LAND_COCOON_BUILD__: string | undefined;
+
+declare const __LAND_COCOON_HOSTING__: string | undefined;
+
+declare const __LAND_COCOON_TRANSPORT__: string | undefined;
+
+/** Build-time defines baked by the ESBuild Bootstrap/Target configs. */
+export function Compiled(): {
+	readonly Variant: string;
+	readonly Build: string;
+	readonly Hosting: string;
+	readonly Transport: string;
+	readonly Baked: boolean;
+} {
+	const Variant =
+		typeof __LAND_COCOON_VARIANT__ === "string"
+			? __LAND_COCOON_VARIANT__
+			: undefined;
+
+	const Build =
+		typeof __LAND_COCOON_BUILD__ === "string"
+			? __LAND_COCOON_BUILD__
+			: undefined;
+
+	const Hosting =
+		typeof __LAND_COCOON_HOSTING__ === "string"
+			? __LAND_COCOON_HOSTING__
+			: undefined;
+
+	const Transport =
+		typeof __LAND_COCOON_TRANSPORT__ === "string"
+			? __LAND_COCOON_TRANSPORT__
+			: undefined;
+
+	return {
+		Baked:
+			Variant !== undefined &&
+			Build !== undefined &&
+			Hosting !== undefined &&
+			Transport !== undefined,
+
+		Build: Build ?? BuildMode(),
+
+		Hosting: Hosting ?? HostingFor().Name,
+
+		Transport: Transport ?? TransportFor().Name,
+
+		Variant: Variant ?? ContentVariant(),
+	};
+}
+
 /** Environment value helper exported for gates (`LAND_COCOON_*` readers). */
 export function VariantEnvironment(
 	Env: NodeJS.ProcessEnv = process.env,

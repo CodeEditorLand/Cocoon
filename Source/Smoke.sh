@@ -64,6 +64,18 @@ node -e "import('./$Hooks')" >/dev/null
 RouteRows="$Tmp/routes.tsv"
 : >"$RouteRows"
 
+printf '%s\n' '{"allExtensions":[],"myExtensions":[],"activationEvents":{},"versionId":1}' >"$Tmp/delta.json"
+
+check_parity() {
+	Base="$1"
+	for Method in '$acceptConfigurationChanged' '$startExtensionHost' '$activateByEvent' '$deltaExtensions'; do
+		grep -qx "$Method" "$Base-parity.txt"
+	done
+	grep -qx 'commit=dev' "$Base-init.txt"
+	grep -qx 'version=1.118.0' "$Base-init.txt"
+	grep -Eq '^parentPid=[0-9]+$' "$Base-init.txt"
+}
+
 route_smoke() {
 	Route="$1"
 	Hosting="$2"
@@ -89,21 +101,24 @@ route_smoke R1 ServerChild hosting \
 route_smoke R2 ServerChild hosting \
 	LandRoute=R2 LandShell=Tauri LandWorkbench=Server LandExtensionHost=ServerNode LandTransport=ServerWS LandCompile=Server
 route_smoke R3 CocoonInProcess full \
-	LandRoute=R3 LandShell=Tauri LandWorkbench=Static LandExtensionHost=CocoonNode LandTransport=TauriIPC LandCompile=Static,ExtensionHost LAND_EXTHOST_SOCKET="$Tmp/r3.sock" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r3-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r3-handshake.txt"
+	LandRoute=R3 LandShell=Tauri LandWorkbench=Static LandExtensionHost=CocoonNode LandTransport=TauriIPC LandCompile=Static,ExtensionHost LAND_EXTHOST_SOCKET="$Tmp/r3.sock" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r3-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r3-handshake.txt" LAND_EXTENSION_DELTA_FILE="$Tmp/delta.json" LAND_PARITY_MARKER="$Tmp/r3-parity.txt" LAND_INIT_MARKER="$Tmp/r3-init.txt"
 test "$(cat "$Tmp/r3-activated.txt")" = "*"
 test "$(cat "$Tmp/r3-handshake.txt")" = "initialized"
+check_parity "$Tmp/r3"
 test ! -e "$Tmp/r3.sock"
 route_smoke R4 None hosting \
 	LandRoute=R4 LandShell=Tauri LandWorkbench=Static LandExtensionHost=None LandTransport=TauriIPC LandCompile=Static
 route_smoke R5 CocoonInProcess full \
-	LandRoute=R5 LandShell=Tauri LandWorkbench=Bundled LandExtensionHost=CocoonNode LandTransport=TauriChannel LandCompile=IPC LAND_EXTHOST_SOCKET="$Tmp/r5.sock" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r5-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r5-handshake.txt"
+	LandRoute=R5 LandShell=Tauri LandWorkbench=Bundled LandExtensionHost=CocoonNode LandTransport=TauriChannel LandCompile=IPC LAND_EXTHOST_SOCKET="$Tmp/r5.sock" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r5-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r5-handshake.txt" LAND_EXTENSION_DELTA_FILE="$Tmp/delta.json" LAND_PARITY_MARKER="$Tmp/r5-parity.txt" LAND_INIT_MARKER="$Tmp/r5-init.txt"
 test "$(cat "$Tmp/r5-activated.txt")" = "*"
 test "$(cat "$Tmp/r5-handshake.txt")" = "initialized"
+check_parity "$Tmp/r5"
 test ! -e "$Tmp/r5.sock"
 route_smoke R33 CocoonInProcess full \
-	LandRoute=R33 LandShell=Node LandWorkbench=None LandExtensionHost=CocoonNode LandTransport=WebSocketDirect LandCompile=ExtensionHost LAND_VSCODE_OUT="$Tmp" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r33-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r33-handshake.txt"
+	LandRoute=R33 LandShell=Node LandWorkbench=None LandExtensionHost=CocoonNode LandTransport=WebSocketDirect LandCompile=ExtensionHost LAND_VSCODE_OUT="$Tmp" LAND_SHIM_EXIT_AFTER_MS=1200 LAND_DRIVE_DELAY_MS=0 LAND_ACTIVATION_MARKER="$Tmp/r33-activated.txt" LAND_HANDSHAKE_MARKER="$Tmp/r33-handshake.txt" LAND_EXTENSION_DELTA_FILE="$Tmp/delta.json" LAND_PARITY_MARKER="$Tmp/r33-parity.txt" LAND_INIT_MARKER="$Tmp/r33-init.txt"
 test "$(cat "$Tmp/r33-activated.txt")" = "*"
 test "$(cat "$Tmp/r33-handshake.txt")" = "initialized"
+check_parity "$Tmp/r33"
 
 LAND_COCOON_VARIANT=All LAND_COCOON_BUILD=Source bash Source/prepublishOnly.sh >/dev/null
 

@@ -9,9 +9,21 @@ import { NodeSocket } from "../../../base/parts/ipc/node/ipc.net.js";
 
 const Marker = process.env.LAND_ACTIVATION_MARKER ?? "";
 
+const Parity = process.env.LAND_PARITY_MARKER ?? "";
+
+const InitMarker = process.env.LAND_INIT_MARKER ?? "";
+
+const Methods = [];
+
 let Port = null;
 
 let send = () => {};
+
+function RecordMethod(Method) {
+	Methods.push(Method);
+
+	if (Parity) fs.writeFileSync(Parity, Methods.join("\n") + "\n");
+}
 
 function HandlePayload(raw) {
 	const bytes = Buffer.from(raw);
@@ -27,10 +39,27 @@ function HandlePayload(raw) {
 			fs.writeFileSync(process.env.LAND_HANDSHAKE_MARKER, "initialized");
 		}
 
+		if (InitMarker) {
+			fs.writeFileSync(
+				InitMarker,
+				[
+					`commit=${data.commit}`,
+
+					`version=${data.version}`,
+
+					`parentPid=${data.parentPid}`,
+
+					`extensions=${data.extensions.allExtensions?.length ?? 0}`,
+				].join("\n") + "\n",
+			);
+		}
+
 		send(Buffer.from([1]));
 
 		return;
 	}
+
+	if (data && data.method) RecordMethod(data.method);
 
 	if (data && data.method === "$activateByEvent" && Marker) {
 		fs.writeFileSync(Marker, String(data.args?.[0] ?? ""));

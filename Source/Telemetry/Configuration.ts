@@ -41,16 +41,13 @@ const ReadBoolean = (Key: string, Fallback: boolean): boolean => {
 	return !["false", "0", "off", ""].includes(Value.toLowerCase());
 };
 
-// `Capture=false` is the master telemetry kill switch shared with
-// Mountain / Sky / Build.sh. Honored regardless of `Emit` so a single env flip
-// stops the OTLP pipe when running an airgapped session.
-const TelemetryCaptureEnabled = ReadBoolean("Capture", true);
-
 /** Reads the OTLP configuration from the current `process.env`. */
 export default (): Configuration => ({
+	// `Capture=false` is the master telemetry kill switch shared with
+	// Mountain / Sky / Build.sh; read per call so env changes are observed.
 	Emit:
 		ReadBoolean("Emit", true) &&
-		TelemetryCaptureEnabled &&
+		ReadBoolean("Capture", true) &&
 		process.env["NODE_ENV"] !== "production",
 	Pipe: ReadString("Pipe", "http://127.0.0.1:4318"),
 });

@@ -9,6 +9,7 @@
  * - `Clean`: `true` only when `Clean` is `"true"`; requests `outdir` removal before the build.
  * - `Bundle`: `true` only when `Bundle` is `"true"`; enables bundling in the Target config.
  * - `Compile`: `true` only when `Compile` is `"true"`; enables the post-build Compile plugin in the Target config.
+ * - `Meta`: `true` only when `Meta` is `"true"`; enables esbuild metafile output in the standalone Configuration build.
  *
  * ## Limits
  *
@@ -29,3 +30,6 @@ export const Bundle = process.env["Bundle"] === "true";
 
 /** Compile mode: `Compile=true` enables the post-build Compile plugin. */
 export const Compile = process.env["Compile"] === "true";
+
+/** Metafile mode: `Meta=true` writes the esbuild metafile. */
+export const Meta = process.env["Meta"] === "true";
