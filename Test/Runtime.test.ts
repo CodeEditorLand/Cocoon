@@ -57,8 +57,8 @@ import net from "node:net";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-function Fetch(Url: string, Init?: RequestInit): Promise<Response> {
-	return fetch(Url, {
+function Fetch(URL: string, Init?: RequestInit): Promise<Response> {
+	return fetch(URL, {
 		...Init,
 
 		signal: AbortSignal.timeout(5000),
@@ -362,11 +362,11 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Config.Pipe).toBe("http://127.0.0.1:4318");
 
-			const Id = Bridge.TraceIdentifier();
+			const ID = Bridge.TraceIdentifier();
 
-			expect(Id).toMatch(/^[0-9a-f]{32}$/);
+			expect(ID).toMatch(/^[0-9a-f]{32}$/);
 
-			expect(Bridge.TraceIdentifier()).toBe(Id);
+			expect(Bridge.TraceIdentifier()).toBe(ID);
 
 			Bridge.CaptureSpan("span", 1n, 2n, [["k", "v"]]);
 
@@ -390,7 +390,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(First.status.code).toBe(1);
 
-			expect(First.traceId).toBe(Id);
+			expect(First.traceId).toBe(ID);
 
 			expect(First.attributes).toEqual([
 				{ key: "k", value: { stringValue: "v" } },

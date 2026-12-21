@@ -11,7 +11,7 @@
  * - `out-of-order and duplicate messages are ignored`: `Initialized` before
  *   `Ready`, repeated `Ready`, repeated `Initialized` and messages after `rpc`
  *   call no hook.
- * - `MUST` call `SendInitData` and `StartRpc` exactly once across a full run.
+ * - `MUST` call `SendInitData` and `StartRPC` exactly once across a full run.
  *
  * ## Limits
  *
@@ -33,7 +33,7 @@ function Recorder(): {
 
 		SendInitData(): void;
 
-		StartRpc(): void;
+		StartRPC(): void;
 	};
 } {
 	const Calls: string[] = [];
@@ -48,7 +48,7 @@ function Recorder(): {
 
 			SendInitData: () => Calls.push("SendInitData"),
 
-			StartRpc: () => Calls.push("StartRpc"),
+			StartRPC: () => Calls.push("StartRpc"),
 		},
 	};
 }

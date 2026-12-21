@@ -105,7 +105,7 @@ export interface CommandHooks {
 	ListCommands?(): string[];
 
 	/** Executes a registered command and returns the result. */
-	ExecuteCommand?(Id: string, Args: readonly unknown[]): Promise<unknown>;
+	ExecuteCommand?(ID: string, Args: readonly unknown[]): Promise<unknown>;
 
 	/** Returns activated extension identifiers, if known. */
 	ListExtensions?(): string[];
@@ -369,10 +369,10 @@ async function HandleRequest(
 	// ---------- introspection --------------------------------------------
 	if (Method === "GET" && Path === "/extensions") {
 		try {
-			const Ids = Hooks.ListExtensions?.() ?? [];
+			const IDs = Hooks.ListExtensions?.() ?? [];
 
 			return SendJSON(OutgoingResponse, 200, {
-				extensions: Ids,
+				extensions: IDs,
 				source: Hooks.ListExtensions ? "hook" : "unavailable",
 			});
 		} catch (Err) {
@@ -384,10 +384,10 @@ async function HandleRequest(
 
 	if (Method === "GET" && Path === "/commands") {
 		try {
-			const Ids = Hooks.ListCommands?.() ?? [];
+			const IDs = Hooks.ListCommands?.() ?? [];
 
 			return SendJSON(OutgoingResponse, 200, {
-				commands: Ids,
+				commands: IDs,
 				source: Hooks.ListCommands ? "hook" : "unavailable",
 			});
 		} catch (Err) {
@@ -404,11 +404,11 @@ async function HandleRequest(
 			args?: unknown[];
 		};
 
-		const Id = String(Body.id ?? "");
+		const ID = String(Body.id ?? "");
 
 		const Args = Array.isArray(Body.args) ? Body.args : [];
 
-		if (!Id)
+		if (!ID)
 			return SendJSON(OutgoingResponse, 400, { error: "missing id" });
 
 		if (!Hooks.ExecuteCommand)
@@ -417,7 +417,7 @@ async function HandleRequest(
 			});
 
 		try {
-			const Result = await Hooks.ExecuteCommand(Id, Args);
+			const Result = await Hooks.ExecuteCommand(ID, Args);
 
 			return SendJSON(OutgoingResponse, 200, {
 				ok: true,

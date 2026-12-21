@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `Uri(Value) -> object`: `file` URI component record (`authority`, `fragment`,
+ * - `URI(Value) -> object`: `file` URI component record (`authority`, `fragment`,
  *   `path`, `query`, `scheme`).
  * - `ReadJSON(File) -> any`: parses a JSON file or returns `undefined`.
  * - `ResolveProduct(Out) -> object`: first readable `product.json` from `Out`,
@@ -53,7 +53,7 @@ import os from "node:os";
 import path from "node:path";
 
 /** `file` URI component record. */
-export function Uri(Value: string): Record<string, string> {
+export function URI(Value: string): Record<string, string> {
 	return {
 		authority: "",
 
@@ -224,7 +224,7 @@ export function ScanExtensions(Out: string): {
 				enabledApiProposals: Manifest.enabledApiProposals,
 				engines: Manifest.engines ?? { vscode: "*" },
 				extensionDependencies: Manifest.extensionDependencies,
-				extensionLocation: Uri(Directory),
+				extensionLocation: URI(Directory),
 				extensionPack: Manifest.extensionPack,
 				identifier: Identifier,
 				isBuiltin: true,
@@ -291,11 +291,11 @@ export function BuildInitData(Out: string): any {
 
 			appName: Product.nameLong ?? Product.nameShort ?? "Land",
 
-			appRoot: Uri(path.resolve(Out, "..")),
+			appRoot: URI(path.resolve(Out, "..")),
 
 			appUriScheme: Product.urlProtocol ?? "land",
 
-			globalStorageHome: Uri(path.join(StorageRoot, "globalStorage")),
+			globalStorageHome: URI(path.join(StorageRoot, "globalStorage")),
 
 			isExtensionDevelopmentDebug: false,
 
@@ -303,7 +303,7 @@ export function BuildInitData(Out: string): any {
 
 			useHostProxy: false,
 
-			workspaceStorageHome: Uri(
+			workspaceStorageHome: URI(
 				path.join(StorageRoot, "workspaceStorage"),
 			),
 		},
@@ -322,7 +322,7 @@ export function BuildInitData(Out: string): any {
 
 		loggers: [],
 
-		logsLocation: Uri(LogsRoot),
+		logsLocation: URI(LogsRoot),
 
 		parentPid: process.pid,
 

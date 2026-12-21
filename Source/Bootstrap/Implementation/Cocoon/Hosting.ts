@@ -17,9 +17,9 @@
  *   - `ServerChild` -> `External` (supported; the vanilla server owns the
  *     extension-host child, Cocoon hosts nothing and reports it explicitly);
  *   - `None` -> `None` (supported; no extension host on the route);
- *   - `Wasm` and unknown names -> `Unsupported` (`Supported: false` retained
+ *   - `WASM` and unknown names -> `Unsupported` (`Supported: false` retained
  *     rows with reason; `Main.ts` throws `Cocoon:Hosting:<Name>:Unsupported`).
- * - `MUST` keep `Wasm`/Grove retirement coordinated with the Grove owner: the
+ * - `MUST` keep `WASM`/Grove retirement coordinated with the Grove owner: the
  *   row stays in `HostingVariants` as an explicit `Supported: false` mapping.
  *
  * ## Limits

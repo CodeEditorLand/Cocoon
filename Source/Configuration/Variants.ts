@@ -10,7 +10,7 @@
  *   `Kind` (`"Content"` or `"Build"`), `Entry`, `Config`, `Output` and `Notes`;
  *   no configuration is deleted.
  * - `HostingVariants`: every extension-host hosting variant (`ServerChild`,
- *   `CocoonChild`, `CocoonInProcess`, `WebWorker`, `Wasm`, `None`) with the
+ *   `CocoonChild`, `CocoonInProcess`, `WebWorker`, `WASM`, `None`) with the
  *   `ExtensionHost` route values it serves, `Supported` and `Reason`.
  * - `TransportVariants`: every extension-host transport variant (`Pipe`,
  *   `InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`) with `Supported` and
@@ -30,7 +30,7 @@
  * - `HostingFor(Record?, Env?) -> HostingRow`: hosting row for the route record
  *   (`LAND_EXTHOST_CHILD=1` selects `CocoonChild`; `R9`/`R32`/`InProcess` and
  *   `CocoonNode` select `CocoonInProcess`; `ServerNode` selects `ServerChild`;
- *   `WebWorker`/`GroveWasm`/`None` map to their retained rows).
+ *   `WebWorker`/`GroveWASM`/`None` map to their retained rows).
  * - `TransportFor(Record?, Env?) -> TransportRow`: transport row from
  *   `LAND_EXTHOST_TRANSPORT` when named, else from the route transport
  *   (`TauriIPC`/`TauriEvents` -> `Pipe`, `Bridge` -> `Bridge`, `ServerWS` ->
@@ -40,7 +40,7 @@
  *
  * - Selects and describes variants only; it does not spawn processes or
  *   rewrite ESBuild options itself (the ESBuild configs read `BundleTarget`).
- * - `WebWorker`, `Wasm` (Grove), `InheritedSocket`, `MessagePort` and `Stdio`
+ * - `WebWorker`, `WASM` (Grove), `InheritedSocket`, `MessagePort` and `Stdio`
  *   are retained mappings with `Supported: false` and an explicit reason; the
  *   caller gates them rather than discarding the configuration.
  */
@@ -211,12 +211,12 @@ export const HostingVariants: Readonly<Record<string, HostingRow>> = {
 		Supported: true,
 	},
 
-	Wasm: {
-		ExtensionHost: ["GroveWasm"],
+	WASM: {
+		ExtensionHost: ["GroveWASM"],
 
-		Name: "Wasm",
+		Name: "WASM",
 
-		Reason: "retained mapping: Grove WASM host retirement coordinated with the Grove owner; Cocoon runtime refuses explicitly (Cocoon:Hosting:Wasm:Unsupported)",
+		Reason: "retained mapping: Grove WASM host retirement coordinated with the Grove owner; Cocoon runtime refuses explicitly (Cocoon:Hosting:WASM:Unsupported)",
 
 		Supported: false,
 	},
@@ -418,8 +418,8 @@ export function HostingFor(
 		case "WebWorker":
 			return HostingVariants["WebWorker"]!;
 
-		case "GroveWasm":
-			return HostingVariants["Wasm"]!;
+		case "GroveWASM":
+			return HostingVariants["WASM"]!;
 
 		case "None":
 			return HostingVariants["None"]!;

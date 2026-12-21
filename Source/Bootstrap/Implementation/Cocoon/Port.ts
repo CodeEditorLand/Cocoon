@@ -13,7 +13,7 @@
  *   `Protocol/Handshake` `CreateHandshake` state machine:
  *   1. `SendInitData` sends `InitData` as JSON (`VSBuffer.fromString` bytes)
  *      when `MessageType.Ready` arrives;
- *   2. `StartRpc` creates `RPCProtocol` over a `MessagePassing` whose `send`
+ *   2. `StartRPC` creates `RPCProtocol` over a `MessagePassing` whose `send`
  *      writes `Message.buffer` through `Port` and whose `onMessage` receives
  *      wrapped `VSBuffer`s, then calls `Start(RPC, MainContext, ExtHostContext)`;
  *   3. once `Handshake.Phase() === "rpc"`, subsequent messages forward to the
@@ -128,7 +128,7 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 			}
 		},
 
-		StartRpc: () => {
+		StartRPC: () => {
 			const MessagePassing = {
 				drain: () => undefined,
 

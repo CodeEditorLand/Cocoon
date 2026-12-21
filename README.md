@@ -246,7 +246,7 @@ when `NODE_ENV=production`; `Capture` (master kill switch) and `Emit` gate it.
 
 **Build Variants** - `Source/Configuration/Route.ts` owns the route record and
 Vine policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
-`TlsEnabled`); `Source/Configuration/Variants.ts` preserves every Cocoon build
+`TLSEnabled`); `Source/Configuration/Variants.ts` preserves every Cocoon build
 configuration as a mapping: `Main` (full sidecar composition root), `Child`
 (`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
 `extensionHostProcess.js`), `Bridge` (`Bridge/MainContext.ts`: generated
@@ -254,7 +254,7 @@ configuration as a mapping: `Main` (full sidecar composition root), `Child`
 (`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
 (esbuild production single-file) and `Source` (unminified dev files), plus
 `HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`, `WebWorker`,
-`Wasm`, `None`) and `TransportVariants` (`Pipe`, `InheritedSocket`,
+`WASM`, `None`) and `TransportVariants` (`Pipe`, `InheritedSocket`,
 `MessagePort`, `Bridge`, `Stdio`). Runtime selection is explicit through
 `Bootstrap/Cocoon/Hosting.ts` `HostingPlan()` and `Protocol/Socket.ts`
 `TransportPlan()`/`SocketSource()`: `CocoonInProcess` runs in-process,
@@ -263,8 +263,8 @@ runs `Worker.ts` `RunWorker` (a `worker_threads` Worker hosting the Node
 `extensionHostProcess.js` entry over MessagePort; requires the `MessagePort`
 transport, else `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`),
 `ServerChild` reports External (vanilla server owns the extension host) and
-returns, `None` logs and returns; `Wasm` throws
-`Cocoon:Hosting:Wasm:Unsupported` (Grove WASM retirement stays coordinated with
+returns, `None` logs and returns; `WASM` throws
+`Cocoon:Hosting:WASM:Unsupported` (Grove WASM retirement stays coordinated with
 the Grove owner; row preserved). `Pipe`/`Bridge` listen on
 `LAND_EXTHOST_SOCKET`/`PipePath()`, `InheritedSocket` wraps
 `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected `net.Socket` with no
@@ -275,7 +275,7 @@ worker `MessageChannel` (`Port.ts` `RunPort`: Ready -> InitData -> Initialized
 `IncompatibleHosting`), `Stdio` runs `Stdio.ts` `RunStdio` (child process with
 4-byte big-endian length-prefixed stdin/stdout frames and a `process.parentPort`
 MessagePort shim, logs to stderr). Unsupported rows stay as `Supported: false`
-mappings with a reason (`Wasm` only among hosting/transport rows).
+mappings with a reason (`WASM` only among hosting/transport rows).
 `SelectVariant` resolves `LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route
 policy/`NODE_ENV`/ `Bundle`; the ESBuild Bootstrap config selects its
 entry/outbase/outdir through `BundleTarget(process.env)` and both Bootstrap and
@@ -316,7 +316,7 @@ B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,587 B (`Child/Child.js` 635 B,
 `Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 524 B), all
 `node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
 load clean; bundled Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0
-with explicit hosting line), throws `Cocoon:Hosting:Wasm:Unsupported` /
+with explicit hosting line), throws `Cocoon:Hosting:WASM:Unsupported` /
 `Cocoon:Hosting:WebWorker:RequiresMessagePort:Stdio` /
 `Cocoon:Transport:MessagePort:IncompatibleHosting:CocoonInProcess` /
 `Cocoon:Transport:InheritedSocket:MissingFd` (exit 1), runs WebWorker

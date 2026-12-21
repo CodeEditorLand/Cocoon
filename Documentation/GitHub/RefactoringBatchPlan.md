@@ -196,7 +196,7 @@ defines
 - [Channel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts) -
   `BaseMessage` and the `IPCMessage` union of request, response and event
 - [Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts) -
-  the `IPCHandler` class plus `RequestId` and `HandlerOptions`
+  the `IPCHandler` class plus `RequestID` and `HandlerOptions`
 - [Message](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message) -
   serialization, batching, validation and `VSBuffer` framing
 - [Type/Converter.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Type/Converter.ts) -
@@ -391,7 +391,7 @@ the Node implementation as fallback.
 
 ### Handler namespaces&#x2001;🧭
 
-[Services/Handler/VscodeAPI](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VscodeAPI)
+[Services/Handler/VSCodeAPI](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VSCodeAPI)
 implements the VS Code API surface namespace by namespace - commands, languages,
 window, workspace, tasks, tests, debug, scm, comments, authentication, env and
 extensions - while

@@ -8,7 +8,7 @@
  * - `RoutePolicies mirror Vine Route::ROUTES exactly`: reads the sibling
  *   `Land/Element/Vine/Configuration/Source/Route.rs` `ROUTES` table and asserts
  *   every `(name, policy)` row exists in Cocoon `RoutePolicies` in the same
- *   order with the same `Transport`/`RequireToken`/`Tls`/`LoopbackOnly` fields.
+ *   order with the same `Transport`/`RequireToken`/`TLS`/`LoopbackOnly` fields.
  * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads Vine
  *   `PROFILES`/`OVERLAYS` and Mountain `PROFILES`/`OVERLAYS` and asserts every
  *   row is preserved (35 Vine rows + Mountain's `oxc-bundle`/`swc-bundle`
@@ -216,7 +216,7 @@ describe("Route policy parity", () => {
 
 		expect(Route.Overlays).toHaveLength(13);
 
-		expect(Route.PresetOfProfile("debug-ipc")).toBe("Ipc");
+		expect(Route.PresetOfProfile("debug-ipc")).toBe("IPC");
 
 		expect(Route.ProfilePolicy("debug-ipc")?.Transport).toBe("Loopback");
 
@@ -230,7 +230,7 @@ describe("Route policy parity", () => {
 
 		SetEnv("LandProfile", "debug-ipc");
 
-		expect(Route.RouteFromEnv().Route).toBe("Ipc");
+		expect(Route.RouteFromEnv().Route).toBe("IPC");
 
 		SetEnv("LandProfile", "custom-profile");
 
@@ -313,7 +313,7 @@ describe("Route policy parity", () => {
 
 		expect(Route.PolicyByName("R4")?.Transport).toBe("Disabled");
 
-		const R5 = Route.PresetRecord("Ipc")!;
+		const R5 = Route.PresetRecord("IPC")!;
 
 		expect(Route.SpawnsCocoon(R5)).toBe(true);
 
@@ -360,7 +360,7 @@ describe("Route policy parity", () => {
 		expect(Grove).toEqual({
 			Compile: ["Static", "ExtensionHost"],
 
-			ExtensionHost: "GroveWasm",
+			ExtensionHost: "GroveWASM",
 
 			Route: "Grove",
 
@@ -384,7 +384,7 @@ describe("Route policy parity", () => {
 		expect(GroveWeb).toEqual({
 			Compile: ["Static", "ExtensionHost"],
 
-			ExtensionHost: "GroveWasm",
+			ExtensionHost: "GroveWASM",
 
 			Route: "GroveWeb",
 
@@ -440,7 +440,7 @@ describe("Route policy parity", () => {
 		for (const Name of ["R12", "R20", "R28", "R38"]) {
 			expect(Route.PolicyByName(Name)?.Transport, Name).toBe("Remote");
 
-			expect(Route.PolicyByName(Name)?.Tls, Name).toBe("Required");
+			expect(Route.PolicyByName(Name)?.TLS, Name).toBe("Required");
 		}
 
 		expect(Route.PolicyByName("R24")?.Transport).toBe("Bridge");

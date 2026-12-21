@@ -25,7 +25,7 @@
 import Configuration from "../Telemetry/Configuration.js";
 import {
 	CaptureSpan,
-	TraceIdentifier as TraceId,
+	TraceIdentifier as TraceID,
 	type SpanAttributes,
 } from "../Telemetry/OTLPBridge.js";
 import { HooksEnabled } from "./Enabled.js";
@@ -79,5 +79,5 @@ export function LogEvent(
 
 /** Trace identifier forwarded from `OTLPBridge`. */
 export function TraceIdentifier(): string {
-	return TraceId();
+	return TraceID();
 }

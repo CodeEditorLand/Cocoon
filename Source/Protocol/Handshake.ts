@@ -11,10 +11,10 @@
  *   - `wait-ready` + `Hooks.IsReady(Message)` -> `wait-initialized` and
  *     `Hooks.SendInitData()` once;
  *   - `wait-initialized` + `Hooks.IsInitialized(Message)` -> `rpc` and
- *     `Hooks.StartRpc()` once;
+ *     `Hooks.StartRPC()` once;
  *   - any other message, including out-of-order or duplicate signals, is
  *     ignored.
- * - `MUST` call `SendInitData` and `StartRpc` at most once per handshake; once
+ * - `MUST` call `SendInitData` and `StartRPC` at most once per handshake; once
  *   in `rpc`, no hook is called again.
  * - `Phase() -> Phase`: current phase for diagnostics/tests.
  *
@@ -40,7 +40,7 @@ export interface HandshakeHooks {
 	SendInitData(): void;
 
 	/** Creates the RPC protocol, registers handlers and drives the ext host. */
-	StartRpc(): void;
+	StartRPC(): void;
 }
 
 /** Handshake state machine. */
@@ -71,7 +71,7 @@ export function CreateHandshake(Hooks: HandshakeHooks): Handshake {
 			if (Phase === "wait-initialized" && Hooks.IsInitialized(Message)) {
 				Phase = "rpc";
 
-				Hooks.StartRpc();
+				Hooks.StartRPC();
 			}
 		},
 	};

@@ -50,7 +50,7 @@ await import(
 | Wait for `Ready`       | `Protocol/Handshake.ts` `CreateHandshake` (`IsReady`)                                                | ✅     |
 | Send init data         | `SendInitData` hook (`Protocol.send(VSBuffer.fromString(...))`)                                      | ✅     |
 | Wait for `Initialized` | `CreateHandshake` (`IsInitialized`)                                                                  | ✅     |
-| Create RPC             | `StartRpc` hook (`new RPCProtocol(MessagePassing, null)`)                                            | ✅     |
+| Create RPC             | `StartRPC` hook (`new RPCProtocol(MessagePassing, null)`)                                            | ✅     |
 | Cleanup on signals     | `SIGINT`/`SIGTERM` run `Protocol/Socket.ts` `Cleanup` (destroy sockets, close server, remove socket) | ✅     |
 
 ---

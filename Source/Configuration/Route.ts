@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `RouteRecord`/`RelayPolicy`/`RelayTransport`/`RelayTls`: the same route
+ * - `RouteRecord`/`RelayPolicy`/`RelayTransport`/`RelayTLS`: the same route
  *   record and policy shape as Vine `Configuration/Source/Route.rs`.
  * - `RouteFromEnv()`: reads `LandRoute` (else `LandProfile` mapped through
  *   `ProfilePresets`, else `Sidecar`), `LandShell`, `LandWorkbench`,
@@ -24,13 +24,13 @@
  *   `UsesChannelServer`: the 15 canonical Mountain presets and route branches
  *   (mirrors Mountain `Route::PRESETS` and branches).
  * - `PolicyOf(Record)`: named row first, else dimension inference
- *   (`Workbench=Server` or `ExtensionHost=None|WebWorker|GroveWasm` ->
+ *   (`Workbench=Server` or `ExtensionHost=None|WebWorker|GroveWASM` ->
  *   `Disabled`; `Workbench=RemoteWeb` -> `Remote`; `Transport=Bridge` ->
  *   `Bridge`; else `Loopback`).
  * - `PolicyFromEnv()`/`PolicyByName(Name)`.
  * - `AllowsPeer(Policy, Host)`: loopback always; non-loopback only for a
- *   `Remote` policy with `Tls: "Required"` and `!LoopbackOnly`.
- * - `TlsEnabled()`: `MOUNTAIN_ENABLE_TLS` (`1`/`true`/`yes`/`on`).
+ *   `Remote` policy with `TLS: "Required"` and `!LoopbackOnly`.
+ * - `TLSEnabled()`: `MOUNTAIN_ENABLE_TLS` (`1`/`true`/`yes`/`on`).
  *
  * ## Limits
  *
@@ -46,8 +46,8 @@ export const TlsEnv = "MOUNTAIN_ENABLE_TLS";
 /** Transport mode of one route policy (mirrors Vine `Route::Transport`). */
 export type RelayTransport = "Disabled" | "Loopback" | "Bridge" | "Remote";
 
-/** TLS requirement of one route policy (mirrors Vine `Route::Tls`). */
-export type RelayTls = "Optional" | "Required";
+/** TLS requirement of one route policy (mirrors Vine `Route::TLS`). */
+export type RelayTLS = "Optional" | "Required";
 
 /** One resolved route record (mirrors Vine `Route::Record`). */
 export interface RouteRecord {
@@ -70,7 +70,7 @@ export interface RelayPolicy {
 
 	readonly RequireToken: boolean;
 
-	readonly Tls: RelayTls;
+	readonly TLS: RelayTLS;
 
 	readonly LoopbackOnly: boolean;
 }
@@ -81,7 +81,7 @@ export const DisabledPolicy: RelayPolicy = {
 
 	RequireToken: true,
 
-	Tls: "Optional",
+	TLS: "Optional",
 
 	Transport: "Disabled",
 };
@@ -92,7 +92,7 @@ export const LoopbackPolicy: RelayPolicy = {
 
 	RequireToken: true,
 
-	Tls: "Optional",
+	TLS: "Optional",
 
 	Transport: "Loopback",
 };
@@ -103,7 +103,7 @@ export const BridgePolicy: RelayPolicy = {
 
 	RequireToken: true,
 
-	Tls: "Optional",
+	TLS: "Optional",
 
 	Transport: "Bridge",
 };
@@ -114,7 +114,7 @@ export const RemotePolicy: RelayPolicy = {
 
 	RequireToken: true,
 
-	Tls: "Required",
+	TLS: "Required",
 
 	Transport: "Remote",
 };
@@ -266,15 +266,13 @@ export const RoutePolicies: ReadonlyArray<readonly [string, RelayPolicy]> = [
 
 	["GroveWeb", DisabledPolicy],
 
-	["Ipc", LoopbackPolicy],
+	["IPC", LoopbackPolicy],
 
 	["Minimal", DisabledPolicy],
 
 	["Worker", DisabledPolicy],
 
 	["WorkerBrowser", DisabledPolicy],
-
-	["IPC", LoopbackPolicy],
 
 	["Remote", RemotePolicy],
 
@@ -302,7 +300,7 @@ export const RoutePolicies: ReadonlyArray<readonly [string, RelayPolicy]> = [
 
 	["WebWorker", DisabledPolicy],
 
-	["GroveWasm", DisabledPolicy],
+	["GroveWASM", DisabledPolicy],
 
 	["InProcess", LoopbackPolicy],
 ];
@@ -343,7 +341,7 @@ export const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 
 	["debug-headless", "Headless"],
 
-	["debug-ipc", "Ipc"],
+	["debug-ipc", "IPC"],
 
 	["debug-minimal", "Minimal"],
 
@@ -365,7 +363,7 @@ export const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 
 	["production-headless", "Headless"],
 
-	["production-ipc", "Ipc"],
+	["production-ipc", "IPC"],
 
 	["production-minimal", "Minimal"],
 
@@ -381,7 +379,7 @@ export const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 
 	["release-embedded", "Embedded"],
 
-	["release-ipc", "Ipc"],
+	["release-ipc", "IPC"],
 ];
 
 /** `.env.Land.*` overlays -> implied route preset (mirrors Vine `Route::OVERLAYS`). */
@@ -472,7 +470,7 @@ export const MountainPresets: ReadonlyArray<{
 	{
 		Compile: ["Static", "ExtensionHost"],
 
-		ExtensionHost: "GroveWasm",
+		ExtensionHost: "GroveWASM",
 
 		Name: "Grove",
 
@@ -486,7 +484,7 @@ export const MountainPresets: ReadonlyArray<{
 	{
 		Compile: ["Static", "ExtensionHost"],
 
-		ExtensionHost: "GroveWasm",
+		ExtensionHost: "GroveWASM",
 
 		Name: "GroveWeb",
 
@@ -530,7 +528,7 @@ export const MountainPresets: ReadonlyArray<{
 
 		ExtensionHost: "CocoonNode",
 
-		Name: "Ipc",
+		Name: "IPC",
 
 		Shell: "Tauri",
 
@@ -751,7 +749,7 @@ export function PolicyOf(Record: RouteRecord): RelayPolicy {
 
 	if (
 		Record.Workbench === "Server" ||
-		["None", "WebWorker", "GroveWasm"].includes(Record.ExtensionHost)
+		["None", "WebWorker", "GroveWASM"].includes(Record.ExtensionHost)
 	) {
 		return DisabledPolicy;
 	}
@@ -791,13 +789,13 @@ export function AllowsPeer(Policy: RelayPolicy, Host: string): boolean {
 
 	return (
 		Policy.Transport === "Remote" &&
-		Policy.Tls === "Required" &&
+		Policy.TLS === "Required" &&
 		!Policy.LoopbackOnly
 	);
 }
 
 /** Whether `MOUNTAIN_ENABLE_TLS` enables TLS on Vine servers/clients. */
-export function TlsEnabled(): boolean {
+export function TLSEnabled(): boolean {
 	return /^(1|true|yes|on)$/i.test(process.env[TlsEnv]?.trim() ?? "");
 }
 

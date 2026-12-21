@@ -516,10 +516,10 @@ is the largest subsystem in the tree and the one the refactoring tables never
 mention. It routes inbound requests to the VS Code API surface:
 [`Request/Routing/Handler.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Request/Routing/Handler.ts)
 (934 lines) dispatches, `Notification/Handler.ts` handles fire-and-forget
-traffic, and `VscodeAPI/` holds one namespace module per `vscode.*` namespace -
-Commands, Window, Workspace, Languages, Debug, Env, Extensions, Scm, Tasks,
+traffic, and `VSCodeAPI/` holds one namespace module per `vscode.*` namespace -
+Commands, Window, Workspace, Languages, Debug, Env, Extensions, SCM, Tasks,
 Tests, Comments and Authentication. Its
-[`ROUTING.md`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VscodeAPI/ROUTING.md)
+[`ROUTING.md`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VSCodeAPI/ROUTING.md)
 documents the dispatch table.
 
 #### gRPC
@@ -765,8 +765,8 @@ and
 
 **`Source/TypeConverter/Main/URI.ts`**
 
-    export const FromAPI = (TheURI: VSCodeURI): UriComponents => TheURI.toJSON();
-    export const ToAPI = (DTO: UriComponents): VSCodeURI => URI.revive(DTO);
+    export const FromAPI = (TheURI: VSCodeURI): URIComponents => TheURI.toJSON();
+    export const ToAPI = (DTO: URIComponents): VSCodeURI => URI.revive(DTO);
 
 > [!NOTE]
 >

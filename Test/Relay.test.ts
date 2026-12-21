@@ -170,7 +170,7 @@ describe("Relay transport", () => {
 	it("CreateRelay posts a gRPC generic request and resolves the JSON result", async () => {
 		const Captured: any = { Requests: [] };
 
-		const FakeSession = (Url: string) => {
+		const FakeSession = (URL: string) => {
 			const Listeners: Record<string, (Value: any) => void> = {};
 
 			const Client = {
@@ -187,7 +187,7 @@ describe("Relay transport", () => {
 						Listeners: {} as Record<string, (Value: any) => void>,
 
 						end: (Body: Buffer) => {
-							Captured.Requests.push({ Body, Headers, Url });
+							Captured.Requests.push({ Body, Headers, URL });
 
 							const Message = Fake_Message(Headers, Body);
 
@@ -243,10 +243,10 @@ describe("Relay transport", () => {
 		let Relay_Module: any;
 
 		vi.doMock("node:http2", () => ({
-			connect: (Url: string) => {
-				Captured.Url = Url;
+			connect: (URL: string) => {
+				Captured.URL = URL;
 
-				return FakeSession(Url);
+				return FakeSession(URL);
 			},
 		}));
 
@@ -274,7 +274,7 @@ describe("Relay transport", () => {
 			echo: "/Vine.CocoonService/ProcessMountainRequest",
 		});
 
-		expect(Captured.Url).toBe("http://127.0.0.1:50051");
+		expect(Captured.URL).toBe("http://127.0.0.1:50051");
 
 		expect(Captured.Requests).toHaveLength(1);
 
@@ -528,7 +528,7 @@ describe("Relay transport", () => {
 
 			"Worker",
 
-			"GroveWasm",
+			"GroveWASM",
 
 			"InProcess",
 		]) {
@@ -543,7 +543,7 @@ describe("Relay transport", () => {
 
 		expect(Route.PolicyByName("R12")?.Transport).toBe("Remote");
 
-		expect(Route.PolicyByName("R12")?.Tls).toBe("Required");
+		expect(Route.PolicyByName("R12")?.TLS).toBe("Required");
 
 		expect(Route.PolicyByName("R24")?.Transport).toBe("Bridge");
 
@@ -553,7 +553,7 @@ describe("Relay transport", () => {
 
 		expect(Route.PolicyByName("Sidecar")?.Transport).toBe("Loopback");
 
-		expect(Route.PolicyByName("Remote")?.Tls).toBe("Required");
+		expect(Route.PolicyByName("Remote")?.TLS).toBe("Required");
 
 		expect(Route.PolicyByName("MissingRoute")).toBeUndefined();
 
@@ -728,8 +728,8 @@ describe("Relay transport", () => {
 		const Captured: any = {};
 
 		vi.doMock("node:http2", () => ({
-			connect: (Url: string) => {
-				Captured.Url = Url;
+			connect: (URL: string) => {
+				Captured.URL = URL;
 
 				return {
 					close: () => {},
@@ -808,7 +808,7 @@ describe("Relay transport", () => {
 
 		expect(Result).toEqual({ bridge: true });
 
-		expect(Captured.Url).toBe("http://127.0.0.1:50051");
+		expect(Captured.URL).toBe("http://127.0.0.1:50051");
 
 		expect(Captured.Headers["x-vine-auth-token"]).toBe("session-secret");
 	});
@@ -874,12 +874,12 @@ describe("Relay transport", () => {
 
 		const Temp = await import("node:fs/promises");
 
-		const Os = await import("node:os");
+		const OS = await import("node:os");
 
 		const Path = await import("node:path");
 
 		const Dir = await Temp.mkdtemp(
-			Path.join(Os.tmpdir(), "cocoon-relay-ca-"),
+			Path.join(OS.tmpdir(), "cocoon-relay-ca-"),
 		);
 
 		const CaFile = Path.join(Dir, "ca.pem");
@@ -907,8 +907,8 @@ describe("Relay transport", () => {
 		const Options: any = {};
 
 		vi.doMock("node:http2", () => ({
-			connect: (Url: string, ConnectOptions: any) => {
-				Options.Url = Url;
+			connect: (URL: string, ConnectOptions: any) => {
+				Options.URL = URL;
 
 				Options.Connect = ConnectOptions;
 
@@ -975,7 +975,7 @@ describe("Relay transport", () => {
 
 		expect(Result).toEqual({ remote: true });
 
-		expect(Options.Url).toBe("https://10.0.0.5:50051");
+		expect(Options.URL).toBe("https://10.0.0.5:50051");
 
 		expect(Options.Connect.rejectUnauthorized).toBe(true);
 

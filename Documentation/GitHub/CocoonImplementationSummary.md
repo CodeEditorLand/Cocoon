@@ -175,7 +175,7 @@ export default function installNodeModuleInterceptor(): void {
   [`Services/ModuleInterceptor/Types.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/ModuleInterceptor/Types.ts)
   carries the interfaces alone for consumers that need only types.
 - **`require('vscode')` hooks** -
-  [`Services/Handler/Extension/Host/VscodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts)
+  [`Services/Handler/Extension/Host/VSCodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VSCodeModuleHooks.ts)
   performs the CJS and ESM interception that makes `require("vscode")` resolve
   to Cocoon's generated API object.
 
@@ -285,7 +285,7 @@ export default RouteRequest;
   [`Document/Content/Handler.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Document/Content/Handler.ts),
   [`Language/Provider/Handler.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Language/Provider/Handler.ts),
   [`Notification/Handler.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Notification/Handler.ts)
-  and the `VscodeAPI/` namespace tree.
+  and the `VSCodeAPI/` namespace tree.
   [`Handler/Handler/Context.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Handler/Context.ts)
   carries the shared context so handlers avoid circular dependencies.
 - **ActivateExtension** -
@@ -567,8 +567,8 @@ serialises VS Code objects into DTOs for IPC and back again.
 **`Source/TypeConverter/Main/URI.ts`**
 
 ```ts
-// Converts between `vscode.URI` and its DTO representation, UriComponents.
-import type { UriComponents } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/common/uri.js";
+// Converts between `vscode.URI` and its DTO representation, URIComponents.
+import type { URIComponents } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/common/uri.js";
 ```
 
 > [!NOTE]
@@ -682,7 +682,7 @@ tree is the authority; the right-hand column is what is actually there.
 | APIFactory.ts              | [`Services/API/Factory/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)                                                                           |
 | ExtensionHost.ts           | [`Services/Extension/Host/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)                                                                     |
 | RequireInterceptor.ts      | Folded into [`Shim/NodeModuleInterceptor.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts) - one interceptor, tier-gated                                     |
-| ESMInterceptor.ts          | ESM and CJS are handled together by the same interceptor and by [`VscodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) |
+| ESMInterceptor.ts          | ESM and CJS are handled together by the same interceptor and by [`VSCodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VSCodeModuleHooks.ts) |
 | PatchProcess.ts            | A directory: [`PatchProcess/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess) with `index`, `Patcher`, `Loader`, `Security`, `Validator`                                        |
 | IPC.ts                     | A directory: [`IPC/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC) with `Channel`, `Protocol`, `Handler`, `Message`, `Type`                                                            |
 | TauriMainProcessService.ts | Belongs to Wind: [Source/Service/TauriMainProcessService.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Service/TauriMainProcessService.ts) in the Wind repository                          |

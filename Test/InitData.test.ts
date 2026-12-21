@@ -72,7 +72,7 @@ import {
 	BuildInitData,
 	ResolveProduct,
 	ScanExtensions,
-	Uri,
+	URI,
 	VerifyCommit,
 	VerifyPackaging,
 } from "../Source/Protocol/InitData.js";
@@ -213,7 +213,7 @@ describe("InitData boundary", () => {
 
 		expect(Data.environment.appName).toBe("Land Test");
 
-		expect(Data.environment.appRoot).toEqual(Uri(path.resolve(Out, "..")));
+		expect(Data.environment.appRoot).toEqual(URI(path.resolve(Out, "..")));
 
 		expect(Data.extensions.allExtensions).toHaveLength(1);
 

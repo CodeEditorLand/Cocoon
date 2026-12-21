@@ -9,7 +9,7 @@ set -e
 #   LAND_COCOON_VARIANT = Main (default) | Child | Bridge | Hooks | All
 #   LAND_COCOON_BUILD   = Source | Bundle | Both (default: Both)
 # Every buildable content variant has an entry row here. Hosting/transport rows
-# marked Supported:false in Source/Configuration/Variants.ts (WebWorker, Wasm,
+# marked Supported:false in Source/Configuration/Variants.ts (WebWorker, WASM,
 # InheritedSocket, MessagePort, Stdio) are refused explicitly, never discarded.
 Variant="${LAND_COCOON_VARIANT:-Main}"
 
@@ -21,7 +21,7 @@ Child) Entry="Source/Bootstrap/Implementation/Cocoon/Child.ts" ;;
 Bridge) Entry="Source/Bridge/MainContext.ts" ;;
 Hooks) Entry="Source/Hooks/Telemetry.ts" ;;
 All) Entry="" ;;
-WebWorker | Wasm | InheritedSocket | MessagePort | Stdio | None | ServerChild | CocoonChild | CocoonInProcess)
+WebWorker | WASM | InheritedSocket | MessagePort | Stdio | None | ServerChild | CocoonChild | CocoonInProcess)
 	printf 'unsupported content variant: %s (hosting/transport are runtime-selected via LandExtensionHost/LAND_EXTHOST_CHILD/LandTransport/LAND_EXTHOST_TRANSPORT; retained rows in Source/Configuration/Variants.ts)\n' "$Variant" >&2
 	exit 1
 	;;

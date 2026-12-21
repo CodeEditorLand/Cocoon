@@ -11,8 +11,8 @@
  *   `50051`, the value Mountain passes to the Cocoon child environment).
  * - Route policy comes from `Configuration/Route.ts` (the same route record and
  *   policy table as Vine `Configuration/Source/Route.rs`): `RouteFromEnv`,
- *   `PolicyOf`, `RoutePolicies`, `AllowsPeer`, `TlsEnabled`; `Relay` applies
- *   them before any socket (`RequireTls` refuses a `Tls: "Required"` policy
+ *   `PolicyOf`, `RoutePolicies`, `AllowsPeer`, `TLSEnabled`; `Relay` applies
+ *   them before any socket (`RequireTLS` refuses a `TLS: "Required"` policy
  *   while `MOUNTAIN_ENABLE_TLS` is disabled and a `Remote` policy without a
  *   readable `MOUNTAIN_TLS_CA`).
  * - `RelayMethod(Surface, Method) -> string`: wire method name for one
@@ -67,7 +67,7 @@ import {
 	AllowsPeer,
 	PolicyOf,
 	RouteFromEnv,
-	TlsEnabled,
+	TLSEnabled,
 	TlsEnv,
 	type RelayPolicy,
 } from "../Configuration/Route.js";
@@ -82,10 +82,10 @@ export type RelayHook = (
 ) => any;
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
-function RequireTls(Policy: RelayPolicy, Route: string): void {
-	if (Policy.Tls !== "Required") return;
+function RequireTLS(Policy: RelayPolicy, Route: string): void {
+	if (Policy.TLS !== "Required") return;
 
-	if (!TlsEnabled()) {
+	if (!TLSEnabled()) {
 		throw new Error(
 			`Relay:Policy:TlsRequired:${Route}:set ${TlsEnv} to enable it`,
 		);
@@ -539,7 +539,7 @@ function Connection(
 
 	Policy: RelayPolicy,
 ): {
-	Url: string;
+	URL: string;
 	Options: http2.SecureClientSessionOptions | undefined;
 } {
 	const { Host, Port } = SplitAddress(Address);
@@ -548,12 +548,12 @@ function Connection(
 		throw new Error(`Relay:Address:non_loopback:${Host}`);
 	}
 
-	const Enabled = TlsEnabled();
+	const Enabled = TLSEnabled();
 
 	const Formatted = Host.includes(":") ? `[${Host}]` : Host;
 
 	if (!Enabled) {
-		return { Options: undefined, Url: `http://${Formatted}:${Port}` };
+		return { Options: undefined, URL: `http://${Formatted}:${Port}` };
 	}
 
 	const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
@@ -568,7 +568,7 @@ function Connection(
 		}
 	}
 
-	if (Policy.Tls === "Required" && !Ca) {
+	if (Policy.TLS === "Required" && !Ca) {
 		throw new Error(
 			`Relay:Policy:CaMissing:${Policy.Transport}:MOUNTAIN_TLS_CA`,
 		);
@@ -579,12 +579,12 @@ function Connection(
 			? { ca: Ca, rejectUnauthorized: true }
 			: { rejectUnauthorized: false },
 
-		Url: `https://${Formatted}:${Port}`,
+		URL: `https://${Formatted}:${Port}`,
 	};
 }
 
 /** Decodes a percent-encoded gRPC trailer message. */
-function GrpcMessage(Value: string | undefined): string {
+function gRPCMessage(Value: string | undefined): string {
 	if (!Value) return "";
 
 	try {
@@ -602,7 +602,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 	const Timeout = Options.Timeout ?? 5000;
 
 	return (Surface: string, Method: string, Arguments: any[]) => {
-		const Id = ++Counter;
+		const ID = ++Counter;
 
 		const Address = Options.Address ?? RelayAddress();
 
@@ -616,7 +616,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 			"utf8",
 		);
 
-		const Body = Frame(EncodeRequest(Id, WireMethod, Parameter));
+		const Body = Frame(EncodeRequest(ID, WireMethod, Parameter));
 
 		return new Promise((Resolve, Reject) => {
 			let ConnectionInfo: ReturnType<typeof Connection>;
@@ -642,7 +642,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 					);
 				}
 
-				RequireTls(Policy, Record.Route);
+				RequireTLS(Policy, Record.Route);
 
 				ConnectionInfo = Connection(Address, Policy);
 			} catch (Failure: any) {
@@ -652,7 +652,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 			}
 
 			const Client = http2.connect(
-				ConnectionInfo.Url,
+				ConnectionInfo.URL,
 
 				ConnectionInfo.Options,
 			);
@@ -747,7 +747,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 				if (Status !== "0") {
 					Fail(
 						new Error(
-							`Relay:Status:${Status}:${GrpcMessage(Message) || "unknown"}`,
+							`Relay:Status:${Status}:${gRPCMessage(Message) || "unknown"}`,
 						),
 					);
 

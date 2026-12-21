@@ -204,7 +204,7 @@ either answers locally or forwards to Mountain.
 | `Extensions`        | [`Source/Services/Extensions/Scanner.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extensions/Scanner.ts)                         | Scanner facade replacing the hand-built registry.                                                                                       |
 | `Window`            | [`Source/Services/Window/Index.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window/Index.ts)                                     | Composition point wiring every window sub-module.                                                                                       |
 | `Workspace`         | [`Source/Services/Workspace.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Workspace.ts)                                           | Backs `vscode.workspace`; delegates reads to Mountain.                                                                                  |
-| `Handler`           | [`Source/Services/Handler`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler)                                                     | Inbound request routing and the `VscodeAPI` namespace handlers.                                                                         |
+| `Handler`           | [`Source/Services/Handler`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler)                                                     | Inbound request routing and the `VSCodeAPI` namespace handlers.                                                                         |
 | `Language`          | [`Source/Services/Language/Provider/Registry.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Language/Provider/Registry.ts)         | Maps numeric handles to provider objects.                                                                                               |
 | `gRPC`              | [`Source/Services/gRPC/Server/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)                       | Serves Mountain's `CocoonService` protocol from [Vine.proto](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto). |
 | `Mountain`          | [`Source/Services/Mountain/Client/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/Client/Service.ts)               | Outbound client, default `localhost:50051`.                                                                                             |
@@ -372,7 +372,7 @@ ValidateAPI.ts - API validation logic
 > [!NOTE]
 >
 > Shipped differently: the factory stayed whole at 944 lines and the
-> per-namespace injection moved to `Services/Handler/VscodeAPI/*/Namespace.ts`
+> per-namespace injection moved to `Services/Handler/VSCodeAPI/*/Namespace.ts`
 > instead.
 
 #### 2. `Services/Window.ts` → Split Into:
@@ -408,7 +408,7 @@ Command/Validate.ts - Command validation
 > [!NOTE]
 >
 > Still open at 550 lines; the equivalent routing now lives in
-> `Services/Handler/VscodeAPI/Commands/Route.ts`.
+> `Services/Handler/VSCodeAPI/Commands/Route.ts`.
 
 #### 4. `Services/Workspace.ts` → Split Into:
 

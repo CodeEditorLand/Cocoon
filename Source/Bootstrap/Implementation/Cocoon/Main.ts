@@ -38,7 +38,7 @@
  *   `Transport.Mode === "MessagePort"`, else throws
  *   `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`); `ServerChild` logs
  *   External and returns (the vanilla server owns the extension host); `None`
- *   logs and returns; `Wasm`/unknown throw
+ *   logs and returns; `WASM`/unknown throw
  *   `Cocoon:Hosting:<Name>:Unsupported` before any socket.
  * - Transport is selected by `TransportPlan()`/`SocketSource()`
  *   (`Protocol/Socket`): `Pipe`/`Bridge` listen on
@@ -139,7 +139,7 @@ async function RunParent(): Promise<void> {
 
 	const Transport = TransportPlan();
 
-	const StartRpc = (
+	const StartRPC = (
 		RPC: any,
 
 		MainContext: any,
@@ -201,7 +201,7 @@ async function RunParent(): Promise<void> {
 
 			Out,
 
-			Start: StartRpc,
+			Start: StartRPC,
 		});
 
 		WireExit(Stop);
@@ -217,7 +217,7 @@ async function RunParent(): Promise<void> {
 
 			Out,
 
-			Start: StartRpc,
+			Start: StartRPC,
 		});
 
 		WireExit(Stop);

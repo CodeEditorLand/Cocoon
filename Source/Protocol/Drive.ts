@@ -196,29 +196,29 @@ export function ExtensionDelta(
 
 	const NextMy: any[] = Next?.myExtensions ?? [];
 
-	const PreviousIds = new Set(PreviousAll.map(ExtensionKey));
+	const PreviousIDs = new Set(PreviousAll.map(ExtensionKey));
 
-	const NextIds = new Set(NextAll.map(ExtensionKey));
+	const NextIDs = new Set(NextAll.map(ExtensionKey));
 
-	const PreviousMyIds = new Set(PreviousMy.map(ExtensionKey));
+	const PreviousMyIDs = new Set(PreviousMy.map(ExtensionKey));
 
-	const NextMyIds = new Set(NextMy.map(ExtensionKey));
+	const NextMyIDs = new Set(NextMy.map(ExtensionKey));
 
 	return {
 		addActivationEvents: Next?.activationEvents ?? {},
 
 		myToAdd: NextMy.filter(
-			(Each) => !PreviousMyIds.has(ExtensionKey(Each)),
+			(Each) => !PreviousMyIDs.has(ExtensionKey(Each)),
 		),
 
 		myToRemove: PreviousMy.filter(
-			(Each) => !NextMyIds.has(ExtensionKey(Each)),
+			(Each) => !NextMyIDs.has(ExtensionKey(Each)),
 		),
 
-		toAdd: NextAll.filter((Each) => !PreviousIds.has(ExtensionKey(Each))),
+		toAdd: NextAll.filter((Each) => !PreviousIDs.has(ExtensionKey(Each))),
 
 		toRemove: PreviousAll.filter(
-			(Each) => !NextIds.has(ExtensionKey(Each)),
+			(Each) => !NextIDs.has(ExtensionKey(Each)),
 		),
 
 		versionId: (Previous?.versionId ?? 0) + 1,

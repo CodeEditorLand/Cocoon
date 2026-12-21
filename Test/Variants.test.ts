@@ -9,7 +9,7 @@
  *   `Child`, `Bridge`, `Hooks`, `Bundle`, `Source` rows with `Kind`, `Entry`,
  *   `Config`, `Output`, `Notes`; every `Entry` file exists on disk;
  *   `HostingVariants` has `ServerChild`, `CocoonChild`, `CocoonInProcess`,
- *   `WebWorker`, `Wasm`, `None`; `TransportVariants` has `Pipe`,
+ *   `WebWorker`, `WASM`, `None`; `TransportVariants` has `Pipe`,
  *   `InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`; unsupported rows carry
  *   a non-empty `Reason`.
  * - `SelectVariant resolves content and build from the environment`: default is
@@ -27,12 +27,12 @@
  *   selects `LAND_COCOON_VARIANT`/`LAND_COCOON_BUILD`, maps every buildable
  *   content entry (`Main`/`Child`/`Bridge`/`Hooks`), builds all bundles for
  *   `All`, and refuses hosting/transport names passed as content variants
- *   (`Wasm` remains a retained `Supported: false` row).
+ *   (`WASM` remains a retained `Supported: false` row).
  * - `HostingFor and TransportFor map the route record`: hosting from
  *   `ExtensionHost`/route (`CocoonNode` -> `CocoonInProcess`, `LAND_EXTHOST_CHILD=1`
  *   -> `CocoonChild`, `R9` -> `CocoonInProcess`, `ServerNode` -> `ServerChild`,
  *   `WebWorker` -> `WebWorker` (supported; transport defaults to `MessagePort`),
- *   `GroveWasm`/`None` -> retained rows); transport from route
+ *   `GroveWASM`/`None` -> retained rows); transport from route
  *   transport (`TauriIPC` -> `Pipe`, `Bridge` -> `Bridge`, `ServerWS` ->
  *   `InheritedSocket`, `TauriChannel` -> `Pipe` (renderer channel is
  *   Mountain-side; WebWorker host still forces `MessagePort`), `WsDirect`/
@@ -64,7 +64,7 @@
  * - Worker/stdio tests use a stub Rest `Load` and a minimal dummy
  *   `extensionHostProcess.js` (handshake bytes + ping/pong), not the full
  *   vanilla extension host.
- * - `Wasm` remains a retained `Supported: false` mapping pending Grove owner
+ * - `WASM` remains a retained `Supported: false` mapping pending Grove owner
  *   coordination.
  */
 
@@ -208,7 +208,7 @@ describe("Cocoon build variants", () => {
 
 			"ServerChild",
 
-			"Wasm",
+			"WASM",
 
 			"WebWorker",
 		]);
@@ -239,7 +239,7 @@ describe("Cocoon build variants", () => {
 			expect(Row.Reason.length, Row.Name).toBeGreaterThan(0);
 		}
 
-		expect(Variants.HostingVariants["Wasm"]!.Supported).toBe(false);
+		expect(Variants.HostingVariants["WASM"]!.Supported).toBe(false);
 
 		expect(Variants.HostingVariants["WebWorker"]!.Supported).toBe(true);
 
@@ -464,7 +464,7 @@ describe("Cocoon build variants", () => {
 		for (const Unsupported of [
 			"WebWorker",
 
-			"Wasm",
+			"WASM",
 
 			"InheritedSocket",
 
@@ -615,7 +615,7 @@ describe("Cocoon build variants", () => {
 			Variants.HostingFor({
 				Compile: [],
 
-				ExtensionHost: "GroveWasm",
+				ExtensionHost: "GroveWASM",
 
 				Route: "R6",
 
@@ -625,7 +625,7 @@ describe("Cocoon build variants", () => {
 
 				Workbench: "Static",
 			}).Name,
-		).toBe("Wasm");
+		).toBe("WASM");
 
 		expect(
 			Variants.HostingFor({
@@ -818,13 +818,13 @@ describe("Cocoon build variants", () => {
 			"worker_threads",
 		);
 
-		expect(Hosting.HostingPlan("Wasm")).toMatchObject({
+		expect(Hosting.HostingPlan("WASM")).toMatchObject({
 			Mode: "Unsupported",
 
 			Supported: false,
 		});
 
-		expect(Hosting.HostingPlan("Wasm").Reason).toContain("Grove");
+		expect(Hosting.HostingPlan("WASM").Reason).toContain("Grove");
 
 		expect(Hosting.HostingPlan("UnknownHosting").Mode).toBe("Unsupported");
 

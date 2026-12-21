@@ -36,7 +36,7 @@ below points at the module that actually implements the capability.
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | Extension lifecycle        | [`Services/Extension/Host/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)                                     | Loading, activating and deactivating extensions                   |
 | `vscode` API construction  | [`Services/API/Factory/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)                                           | Builds the `vscode` object handed to each extension               |
-| CJS + ESM interception     | [`Services/Handler/Extension/Host/VscodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts) | One module patches both `require('vscode')` and ES module imports |
+| CJS + ESM interception     | [`Services/Handler/Extension/Host/VSCodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VSCodeModuleHooks.ts) | One module patches both `require('vscode')` and ES module imports |
 | Node builtin redirection   | [`Shim/NodeModuleInterceptor.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts)                                               | Redirects `fs` and `child_process` through Mountain               |
 | Outbound gRPC to Mountain  | [`Services/Mountain/Client/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/Client/Service.ts)                                   | Vine protocol client, default `localhost:50051`                   |
 | Inbound gRPC from Mountain | [`Services/gRPC/Server/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)                                           | Serves `CocoonService`, bidirectional streaming                   |
@@ -156,7 +156,7 @@ in
 > is marked a dead wrapper in its own header: `TerminalServiceLayer` has no
 > importers and its commented wire calls match no Mountain handler. Live
 > terminal work goes through
-> [`Services/Handler/VscodeAPI/Window/CreateTerminal.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VscodeAPI/Window/CreateTerminal.ts).
+> [`Services/Handler/VSCodeAPI/Window/CreateTerminal.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VSCodeAPI/Window/CreateTerminal.ts).
 
 #### Process Management
 
@@ -299,8 +299,8 @@ consulted, and `command.*` is handled inside Mountain.
   [`Handler/Handler/Context.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Handler/Context.ts)
   passes the emitter and registry to handlers without circular imports.
 - `vscode` namespaces -
-  [`Handler/VscodeAPI`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VscodeAPI)
-  implements Window, Workspace, Languages, Commands, Debug, Tasks, Tests, Scm,
+  [`Handler/VSCodeAPI`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VSCodeAPI)
+  implements Window, Workspace, Languages, Commands, Debug, Tasks, Tests, SCM,
   Comments, Env, Extensions and Authentication.
 
 **`Source/Services/Handler/Request/Routing/Handler.ts`**
@@ -414,7 +414,7 @@ mapping below is the correction.
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ExtensionHost.ts                      | Lifecycle lives in [`Services/Extension/Host/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)                                                                     |
 | APIFactory.ts                         | The factory is [`Services/API/Factory/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)                                                                               |
-| RequireInterceptor.ts                 | CJS interception is in [`Services/Handler/Extension/Host/VscodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VscodeModuleHooks.ts)                             |
+| RequireInterceptor.ts                 | CJS interception is in [`Services/Handler/Extension/Host/VSCodeModuleHooks.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Extension/Host/VSCodeModuleHooks.ts)                             |
 | ESMInterceptor.ts                     | ESM interception is in the same module; there is no separate file                                                                                                                                                              |
 | IPC.ts                                | The IPC surface is a directory, not a file: [`IPC`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC)                                                                                                          |
 | IPCConfiguration.ts                   | Connection settings live in [`Configuration/Mountain/Config.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/Mountain/Config.ts)                                                                |
