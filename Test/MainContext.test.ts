@@ -611,6 +611,7 @@ describe("MainContext boundary", () => {
 			(Each) =>
 				!Object.hasOwn(
 					NativeHandlers,
+
 					`${Each.Surface}/${Each.Method}`,
 				),
 		)!;
@@ -671,6 +672,7 @@ describe("MainContext boundary", () => {
 			(Each) =>
 				!Object.hasOwn(
 					NativeHandlers,
+
 					`${Each.Surface}/${Each.Method}`,
 				),
 		)!;
