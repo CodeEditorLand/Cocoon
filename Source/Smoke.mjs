@@ -165,8 +165,8 @@ const RouteSmoke = (Route, Hosting, Expect, Env) => {
 	Routes.push({ Exit: Code, Hosting, Route });
 };
 
-const FullRoute = (Base, Env) => {
-	RouteSmoke(Base.Route, "CocoonInProcess", "full", Env);
+const FullRoute = (Base, Env, Hosting = "CocoonInProcess") => {
+	RouteSmoke(Base.Route, Hosting, "full", Env);
 
 	if (fs.readFileSync(`${Base.Base}-activated.txt`, "utf8") !== "*") {
 		Fail(`${Base.Route} activation marker mismatch`);
@@ -321,6 +321,7 @@ try {
 			LandTransport: "TauriIPC",
 			LandWorkbench: "Static",
 		},
+		"WebWorker",
 	);
 
 	FullRoute(
