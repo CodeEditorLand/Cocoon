@@ -413,9 +413,12 @@ describe("Cocoon build variants", () => {
 
 		vi.resetModules();
 
-		const Define = (await (
-			await import("../Source/Configuration/ESBuild/Config/Target/Config.js")
-		).default({ plugins: [] })).define ?? {};
+		const Define =
+			(
+				await (
+					await import("../Source/Configuration/ESBuild/Config/Target/Config.js")
+				).default({ plugins: [] })
+			).define ?? {};
 
 		expect(Define["__LAND_COCOON_VARIANT__"]).toBe('"Main"');
 
@@ -761,7 +764,9 @@ describe("Cocoon build variants", () => {
 
 		vi.resetModules();
 
-		expect((await import("../Source/Hooks/Telemetry.js")).Active()).toBe(false);
+		expect((await import("../Source/Hooks/Telemetry.js")).Active()).toBe(
+			false,
+		);
 	});
 
 	it("HostingPlan maps implemented and retained hosting variants", async () => {
@@ -1088,9 +1093,11 @@ describe("Cocoon build variants", () => {
 
 		expect(Port.ProtocolEnvironment.Enabled).toBe("1");
 
-		expect((await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js")).WorkerSource()).toContain(
-			"VSCODE_WILL_SEND_MESSAGE_PORT",
-		);
+		expect(
+			(
+				await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js")
+			).WorkerSource(),
+		).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
 
 		const Stdio =
 			await import("../Source/Bootstrap/Implementation/Cocoon/Stdio.js");
@@ -1167,17 +1174,20 @@ describe("Cocoon build variants", () => {
 
 			let CleanKills = 0;
 
-			Lifecycle.TerminateChild({
-				kill: () => {
-					CleanKills += 1;
-				},
+			Lifecycle.TerminateChild(
+				{
+					kill: () => {
+						CleanKills += 1;
+					},
 
-				once: (_Event: string, Listener: () => void) => {
-					Exited = true;
+					once: (_Event: string, Listener: () => void) => {
+						Exited = true;
 
-					Listener();
+						Listener();
+					},
 				},
-			}, 100);
+				100,
+			);
 
 			expect(Exited).toBe(true);
 

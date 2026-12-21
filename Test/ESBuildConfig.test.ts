@@ -270,7 +270,9 @@ describe("ESBuild config boundaries", () => {
 			await ImportConfig(TargetConfig, {
 				Bundle: undefined,
 
-				CocoonEsbuildDefine: JSON.stringify({ __LandTier_Test__: '"x"' }),
+				CocoonEsbuildDefine: JSON.stringify({
+					__LandTier_Test__: '"x"',
+				}),
 
 				NODE_ENV: "development",
 			})

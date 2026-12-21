@@ -112,9 +112,9 @@ export const CaptureSpan = (
 						spans: [
 							{
 								attributes: Attributes.map(([Key, Value]) => ({
-		key: Key,
-		value: { stringValue: Value },
-	})),
+									key: Key,
+									value: { stringValue: Value },
+								})),
 								endTimeUnixNano: EndNano.toString(),
 								kind: 1,
 								name: Name,
@@ -133,7 +133,9 @@ export const CaptureSpan = (
 	try {
 		const Address = new URL("/v1/traces", Configuration.Pipe);
 
-		const Request = (Address.protocol === "https:" ? NodeHTTPS : NodeHTTP).request(
+		const Request = (
+			Address.protocol === "https:" ? NodeHTTPS : NodeHTTP
+		).request(
 			{
 				headers: {
 					"Content-Length": Buffer.byteLength(Payload),

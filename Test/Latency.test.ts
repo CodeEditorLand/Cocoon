@@ -80,9 +80,9 @@ describe("Latency budget gate", () => {
 
 		RegisterMainContext(
 			{
-			set: (Identifier: string, Handler: any) =>
-				Registered.set(Identifier, Handler),
-		},
+				set: (Identifier: string, Handler: any) =>
+					Registered.set(Identifier, Handler),
+			},
 
 			{ MainThreadCommandsShape: "MainThreadCommandsShape" },
 
@@ -105,7 +105,9 @@ describe("Latency budget gate", () => {
 
 		Samples.sort((Left, Right) => Left - Right);
 
-		expect(Samples[Math.floor(Samples.length * 0.95)]!).toBeLessThan(LatencyBudgets.DispatchMs);
+		expect(Samples[Math.floor(Samples.length * 0.95)]!).toBeLessThan(
+			LatencyBudgets.DispatchMs,
+		);
 	});
 
 	it("live HTTP/2 Relay calls stay within their budgets", async () => {
@@ -124,93 +126,98 @@ describe("Latency budget gate", () => {
 		SetEnv("VINE_AUTH_TOKEN", "session-secret");
 
 		const Server = await (async (Token: string): Promise<LiveServer> => {
-	const Relay = await import("../Source/Protocol/Relay.js");
+			const Relay = await import("../Source/Protocol/Relay.js");
 
-	const State = { Requests: 0 };
+			const State = { Requests: 0 };
 
-	const Handler = (
-		Stream: http2.ServerHttp2Stream,
+			const Handler = (
+				Stream: http2.ServerHttp2Stream,
 
-		Headers: http2.IncomingHttpHeaders,
-	) => {
-		const Chunks: Buffer[] = [];
+				Headers: http2.IncomingHttpHeaders,
+			) => {
+				const Chunks: Buffer[] = [];
 
-		Stream.on("data", (Chunk: Buffer) => Chunks.push(Buffer.from(Chunk)));
-
-		Stream.on("error", () => {});
-
-		Stream.on("end", () => {
-			const Message = Relay.Unframe(Buffer.concat(Chunks))!;
-
-			const Decoded = Relay.DecodeRequest(Message);
-
-			if (Headers["x-vine-auth-token"] !== Token) {
-				Stream.respond(
-					{ ":status": 200, "content-type": "application/grpc" },
-
-					{ waitForTrailers: true },
+				Stream.on("data", (Chunk: Buffer) =>
+					Chunks.push(Buffer.from(Chunk)),
 				);
 
-				Stream.on("wantTrailers", () => {
-					Stream.sendTrailers({ "grpc-status": "16" });
-				});
+				Stream.on("error", () => {});
 
-				Stream.end();
+				Stream.on("end", () => {
+					const Message = Relay.Unframe(Buffer.concat(Chunks))!;
 
-				return;
-			}
+					const Decoded = Relay.DecodeRequest(Message);
 
-			State.Requests += 1;
+					if (Headers["x-vine-auth-token"] !== Token) {
+						Stream.respond(
+							{
+								":status": 200,
+								"content-type": "application/grpc",
+							},
 
-			Stream.respond(
-				{ ":status": 200, "content-type": "application/grpc" },
+							{ waitForTrailers: true },
+						);
 
-				{ waitForTrailers: true },
-			);
+						Stream.on("wantTrailers", () => {
+							Stream.sendTrailers({ "grpc-status": "16" });
+						});
 
-			Stream.on("wantTrailers", () => {
-				Stream.sendTrailers({ "grpc-status": "0" });
-			});
+						Stream.end();
 
-			Stream.end(
-				Relay.Frame(
-					Relay.EncodeResponse(
-						Decoded.RequestIdentifier,
+						return;
+					}
 
-						Buffer.from(
-							JSON.stringify({ method: Decoded.Method }),
+					State.Requests += 1;
 
-							"utf8",
+					Stream.respond(
+						{ ":status": 200, "content-type": "application/grpc" },
+
+						{ waitForTrailers: true },
+					);
+
+					Stream.on("wantTrailers", () => {
+						Stream.sendTrailers({ "grpc-status": "0" });
+					});
+
+					Stream.end(
+						Relay.Frame(
+							Relay.EncodeResponse(
+								Decoded.RequestIdentifier,
+
+								Buffer.from(
+									JSON.stringify({ method: Decoded.Method }),
+
+									"utf8",
+								),
+							),
 						),
-					),
-				),
+					);
+				});
+			};
+
+			const Server = http2.createServer();
+
+			Server.on("error", () => {});
+
+			Server.on("stream", Handler);
+
+			await new Promise<void>((Resolve) =>
+				Server.listen(0, "127.0.0.1", () => Resolve()),
 			);
-		});
-	};
 
-	const Server = http2.createServer();
+			return {
+				Close: () =>
+					new Promise<void>((Resolve) => {
+						Server.close(() => Resolve());
+					}),
 
-	Server.on("error", () => {});
+				Port: (Server.address() as any).port,
 
-	Server.on("stream", Handler);
-
-	await new Promise<void>((Resolve) =>
-		Server.listen(0, "127.0.0.1", () => Resolve()),
-	);
-
-	return {
-		Close: () =>
-			new Promise<void>((Resolve) => {
-				Server.close(() => Resolve());
-			}),
-
-		Port: (Server.address() as any).port,
-
-		get Requests() {
-			return State.Requests;
-		},
-	};
-})("session-secret");
+				get Requests() {
+					return State.Requests;
+				},
+			};
+		})("session-secret");
 
 		try {
 			SetEnv("LAND_MOUNTAIN_GRPC", `127.0.0.1:${Server.Port}`);

@@ -39,16 +39,18 @@ export class RPCProtocol {
 
 							this.pending.set(id, resolve);
 
-							this.passing.send({ buffer: Buffer.from(
-								JSON.stringify({
-									args,
-									id,
-									identifier,
-									method: String(method),
-								}),
+							this.passing.send({
+								buffer: Buffer.from(
+									JSON.stringify({
+										args,
+										id,
+										identifier,
+										method: String(method),
+									}),
 
-								"utf8",
-							) });
+									"utf8",
+								),
+							});
 						}),
 			},
 		);

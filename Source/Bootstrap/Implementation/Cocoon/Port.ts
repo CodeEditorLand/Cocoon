@@ -129,15 +129,18 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 		},
 
 		StartRPC: () => {
-			const RPC = new RPCProtocol({
-				drain: () => undefined,
+			const RPC = new RPCProtocol(
+				{
+					drain: () => undefined,
 
-				onMessage: OnMessage,
+					onMessage: OnMessage,
 
-				send: (Value: any) => {
-					if (!Closed) Options.Port.Send(Value.buffer);
+					send: (Value: any) => {
+						if (!Closed) Options.Port.Send(Value.buffer);
+					},
 				},
-			}, null);
+				null,
+			);
 
 			Options.Start(RPC, MainContext, ExtHostContext);
 		},

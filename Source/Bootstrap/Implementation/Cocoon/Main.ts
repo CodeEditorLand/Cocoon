@@ -194,29 +194,33 @@ await (async (): Promise<void> => {
 			);
 		}
 
-		WireExit(await RunWorker({
-			InitData,
+		WireExit(
+			await RunWorker({
+				InitData,
 
-			Load,
+				Load,
 
-			Out,
+				Out,
 
-			Start: StartRPC,
-		}));
+				Start: StartRPC,
+			}),
+		);
 
 		return;
 	}
 
 	if (Transport.Mode === "Stdio") {
-		WireExit(await RunStdio({
-			InitData,
+		WireExit(
+			await RunStdio({
+				InitData,
 
-			Load,
+				Load,
 
-			Out,
+				Out,
 
-			Start: StartRPC,
-		}));
+				Start: StartRPC,
+			}),
+		);
 
 		return;
 	}

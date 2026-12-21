@@ -76,9 +76,11 @@ describe("Socket boundary", () => {
 
 		expect(await Echo).toBe("ping");
 
-		expect(await new Promise<string>((Resolve) => {
-			Client.once("data", (Chunk) => Resolve(Chunk.toString("utf8")));
-		})).toBe("pong");
+		expect(
+			await new Promise<string>((Resolve) => {
+				Client.once("data", (Chunk) => Resolve(Chunk.toString("utf8")));
+			}),
+		).toBe("pong");
 
 		Listener.Cleanup();
 

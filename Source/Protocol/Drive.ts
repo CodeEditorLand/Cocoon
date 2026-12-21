@@ -235,7 +235,9 @@ export async function ApplyConfigurationChange(
 
 	Change: any = EmptyConfigurationChange,
 ): Promise<void> {
-	await RPC.getProxy(ExtHostContext.ExtHostConfiguration).$acceptConfigurationChanged(Data, Change);
+	await RPC.getProxy(
+		ExtHostContext.ExtHostConfiguration,
+	).$acceptConfigurationChanged(Data, Change);
 }
 
 export async function ApplyExtensionDelta(
@@ -247,9 +249,9 @@ export async function ApplyExtensionDelta(
 
 	Next: any,
 ): Promise<void> {
-	await RPC.getProxy(
-		ExtHostContext.ExtHostExtensionService,
-	).$deltaExtensions(ExtensionDelta(Previous, Next));
+	await RPC.getProxy(ExtHostContext.ExtHostExtensionService).$deltaExtensions(
+		ExtensionDelta(Previous, Next),
+	);
 }
 
 /** Drives the hosted extension host after the RPC handshake. */

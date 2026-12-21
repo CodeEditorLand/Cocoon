@@ -119,7 +119,11 @@ describe("Relay transport", () => {
 		const Relay = await import("../Source/Protocol/Relay.js");
 
 		const Request = Relay.DecodeRequest(
-			Relay.EncodeRequest(7, "executeCommand", Buffer.from('[{"title":"x"}]', "utf8")),
+			Relay.EncodeRequest(
+				7,
+				"executeCommand",
+				Buffer.from('[{"title":"x"}]', "utf8"),
+			),
 		);
 
 		expect(Request.RequestIdentifier).toBe(7);
@@ -256,13 +260,15 @@ describe("Relay transport", () => {
 
 		Relay_Module = await import("../Source/Protocol/Relay.js");
 
-		expect(await Relay_Module.CreateRelay({ Timeout: 1000 })(
-			"ExtHostRPC/MainThreadCommandsShape",
+		expect(
+			await Relay_Module.CreateRelay({ Timeout: 1000 })(
+				"ExtHostRPC/MainThreadCommandsShape",
 
-			"$executeCommand",
+				"$executeCommand",
 
-			["workbench.action.files.save"],
-		)).toEqual({
+				["workbench.action.files.save"],
+			),
+		).toEqual({
 			echo: "/Vine.CocoonService/ProcessMountainRequest",
 		});
 
@@ -390,7 +396,9 @@ describe("Relay transport", () => {
 		vi.resetModules();
 
 		await expect(
-			(await import("../Source/Protocol/Relay.js")).CreateRelay({ Timeout: 1000 })(
+			(await import("../Source/Protocol/Relay.js")).CreateRelay({
+				Timeout: 1000,
+			})(
 				"ExtHostRPC/MainThreadCommandsShape",
 
 				"$registerCommand",
@@ -416,7 +424,9 @@ describe("Relay transport", () => {
 		vi.resetModules();
 
 		await expect(
-			(await import("../Source/Protocol/Relay.js")).CreateRelay({ Timeout: 1000 })(
+			(await import("../Source/Protocol/Relay.js")).CreateRelay({
+				Timeout: 1000,
+			})(
 				"ExtHostRPC/MainThreadCommandsShape",
 
 				"$executeCommand",
@@ -432,7 +442,9 @@ describe("Relay transport", () => {
 		vi.resetModules();
 
 		await expect(
-			(await import("../Source/Protocol/Relay.js")).CreateRelay({ Timeout: 1000 })(
+			(await import("../Source/Protocol/Relay.js")).CreateRelay({
+				Timeout: 1000,
+			})(
 				"ExtHostRPC/MainThreadCommandsShape",
 
 				"$executeCommand",
@@ -448,7 +460,9 @@ describe("Relay transport", () => {
 		vi.resetModules();
 
 		await expect(
-			(await import("../Source/Protocol/Relay.js")).CreateRelay({ Timeout: 20 })(
+			(await import("../Source/Protocol/Relay.js")).CreateRelay({
+				Timeout: 20,
+			})(
 				"ExtHostRPC/MainThreadCommandsShape",
 
 				"$executeCommand",
@@ -692,7 +706,9 @@ describe("Relay transport", () => {
 		SetEnv("VINE_AUTH_TOKEN", "session-secret");
 
 		await expect(
-			(await import("../Source/Protocol/Relay.js")).CreateRelay({ Address: "127.0.0.1:50051" })(
+			(await import("../Source/Protocol/Relay.js")).CreateRelay({
+				Address: "127.0.0.1:50051",
+			})(
 				"ExtHostRPC/MainThreadCommandsShape",
 
 				"$executeCommand",
@@ -778,13 +794,15 @@ describe("Relay transport", () => {
 
 		Bridge_Module = await import("../Source/Protocol/Relay.js");
 
-		expect(await Bridge_Module.CreateRelay({ Timeout: 1000 })(
-			"ExtHostRPC/MainThreadCommandsShape",
+		expect(
+			await Bridge_Module.CreateRelay({ Timeout: 1000 })(
+				"ExtHostRPC/MainThreadCommandsShape",
 
-			"$executeCommand",
+				"$executeCommand",
 
-			[],
-		)).toEqual({ bridge: true });
+				[],
+			),
+		).toEqual({ bridge: true });
 
 		expect(Captured.URL).toBe("http://127.0.0.1:50051");
 
@@ -943,13 +961,15 @@ describe("Relay transport", () => {
 
 		const Remote_Module = await import("../Source/Protocol/Relay.js");
 
-		expect(await Remote_Module.CreateRelay({ Timeout: 1000 })(
-			"ExtHostRPC/MainThreadCommandsShape",
+		expect(
+			await Remote_Module.CreateRelay({ Timeout: 1000 })(
+				"ExtHostRPC/MainThreadCommandsShape",
 
-			"$executeCommand",
+				"$executeCommand",
 
-			[],
-		)).toEqual({ remote: true });
+				[],
+			),
+		).toEqual({ remote: true });
 
 		expect(Options.URL).toBe("https://10.0.0.5:50051");
 

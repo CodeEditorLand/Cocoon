@@ -42,7 +42,9 @@ export function ResolveOut(): string {
 	// is a Cocoon dependency and its compiled tree lives under `Target/`.
 	try {
 		const RestRoot = path.dirname(
-			createRequire(import.meta.url).resolve("@codeeditorland/rest/package.json"),
+			createRequire(import.meta.url).resolve(
+				"@codeeditorland/rest/package.json",
+			),
 		);
 
 		Candidates.push(path.join(RestRoot, "Target/Microsoft/VSCode/out"));

@@ -247,10 +247,9 @@ describe("MainContext boundary", () => {
 				`${Row.Surface}\t${Row.Method}\t${Row.Kind}\t${Row.Evidence}\n`,
 		).join("");
 
-		expect(crypto
-			.createHash("sha256")
-			.update(Canonical)
-			.digest("hex")).toBe(DIGEST);
+		expect(
+			crypto.createHash("sha256").update(Canonical).digest("hex"),
+		).toBe(DIGEST);
 
 		expect(Generated).toEqual({
 			Digest: DIGEST,
@@ -342,11 +341,14 @@ describe("MainContext boundary", () => {
 		for (const Key of Object.keys(NativeHandlers)) {
 			const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
-			if (Find_Method(
-				`ExtHostRPC/${Match[1]}`,
+			if (
+				Find_Method(
+					`ExtHostRPC/${Match[1]}`,
 
-				Match[2]!,
-			)!.Kind === "Relay") NativeRelay += 1;
+					Match[2]!,
+				)!.Kind === "Relay"
+			)
+				NativeRelay += 1;
 			else NativeUpstream += 1;
 		}
 
@@ -445,13 +447,17 @@ describe("MainContext boundary", () => {
 
 		expect(Multiple).toEqual([]);
 
-		expect((Coverage.route.gap as string[]).filter((Each) =>
-			Surfaces.includes(Each),
-		)).toEqual([]);
+		expect(
+			(Coverage.route.gap as string[]).filter((Each) =>
+				Surfaces.includes(Each),
+			),
+		).toEqual([]);
 
-		expect((Coverage.route.policyMissing as string[]).filter(
-			(Each) => Surfaces.includes(Each),
-		)).toEqual([]);
+		expect(
+			(Coverage.route.policyMissing as string[]).filter((Each) =>
+				Surfaces.includes(Each),
+			),
+		).toEqual([]);
 	});
 
 	it("every MainContext surface has a Water Policy row with evidence", () => {
@@ -557,15 +563,21 @@ describe("MainContext boundary", () => {
 			).toBe(true);
 		}
 
-		await expect(Registered.get("MainThreadCommandsShape").$getCommands()).resolves.toEqual([]);
+		await expect(
+			Registered.get("MainThreadCommandsShape").$getCommands(),
+		).resolves.toEqual([]);
 
-		await expect(Registered.get("MainThreadWindowShape").$getInitialState()).resolves.toEqual({
+		await expect(
+			Registered.get("MainThreadWindowShape").$getInitialState(),
+		).resolves.toEqual({
 			isActive: true,
 
 			isFocused: true,
 		});
 
-		await expect(Registered.get("MainThreadThemingShape").$notDeclaredForGate()).resolves.toBeUndefined();
+		await expect(
+			Registered.get("MainThreadThemingShape").$notDeclaredForGate(),
+		).resolves.toBeUndefined();
 
 		expect(Ledger.Discard).toBe(1);
 
@@ -636,7 +648,9 @@ describe("MainContext boundary", () => {
 			RelayClassifier,
 		);
 
-		await expect(Registered.get(RelayRow.Shape)[RelayRow.Method](1, "a")).resolves.toBe("relayed");
+		await expect(
+			Registered.get(RelayRow.Shape)[RelayRow.Method](1, "a"),
+		).resolves.toBe("relayed");
 
 		expect(Calls).toEqual([[RelayRow.Surface, RelayRow.Method, [1, "a"]]]);
 
@@ -672,9 +686,9 @@ describe("MainContext boundary", () => {
 
 		const Ledger = RegisterMainContext(
 			{
-			set: (Identifier: string, Handler: any) =>
-				Registered.set(Identifier, Handler),
-		},
+				set: (Identifier: string, Handler: any) =>
+					Registered.set(Identifier, Handler),
+			},
 
 			{ [RelayRow.Shape]: RelayRow.Shape },
 
@@ -687,9 +701,9 @@ describe("MainContext boundary", () => {
 			RelayClassifier,
 		);
 
-		await expect(Registered.get(RelayRow.Shape)[RelayRow.Method]()).rejects.toThrow(
-			"Relay:Status:14:unavailable",
-		);
+		await expect(
+			Registered.get(RelayRow.Shape)[RelayRow.Method](),
+		).rejects.toThrow("Relay:Status:14:unavailable");
 
 		expect(Ledger.Relay).toBe(1);
 

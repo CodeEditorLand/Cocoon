@@ -120,12 +120,12 @@ export function ObservedCalls(Events: any, Protocol: any): ObservedResult {
 		MethodEvents,
 
 		Pairs: Array.from(Pairs)
-		.map((Entry) => Entry.split("\u0000") as [string, string])
-		.sort(([ShapeA, MethodA], [ShapeB, MethodB]) =>
-			ShapeA === ShapeB
-				? MethodA.localeCompare(MethodB)
-				: ShapeA.localeCompare(ShapeB),
-		),
+			.map((Entry) => Entry.split("\u0000") as [string, string])
+			.sort(([ShapeA, MethodA], [ShapeB, MethodB]) =>
+				ShapeA === ShapeB
+					? MethodA.localeCompare(MethodB)
+					: ShapeA.localeCompare(ShapeB),
+			),
 
 		ShapeEvents,
 

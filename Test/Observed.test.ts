@@ -71,9 +71,12 @@ const RouteState: any = JSON.parse(
 	fs.readFileSync(path.join(Target, "RouteState.json"), "utf8"),
 );
 
-const Observed = ObservedCalls((JSON.parse(
-	fs.readFileSync(path.join(Target, "Harness", "Events.json"), "utf8"),
-) satisfies any), Protocol);
+const Observed = ObservedCalls(
+	JSON.parse(
+		fs.readFileSync(path.join(Target, "Harness", "Events.json"), "utf8"),
+	) satisfies any,
+	Protocol,
+);
 
 const Rows: Map<string, any> = new Map(
 	(RouteState.surfaces as any[]).map((Row) => [Row.Surface, Row]),

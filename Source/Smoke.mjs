@@ -126,12 +126,15 @@ const BuildBundle = (Variant, Output, Load) => {
 			Ok = false;
 		}
 	} else if (Load === "main") {
-		if (!Run(
-			"node",
-			[Output],
-			{ LAND_VSCODE_OUT: Tmp, LandExtensionHost: "None" },
-			true,
-		).Output.includes("hosting None")) Ok = false;
+		if (
+			!Run(
+				"node",
+				[Output],
+				{ LAND_VSCODE_OUT: Tmp, LandExtensionHost: "None" },
+				true,
+			).Output.includes("hosting None")
+		)
+			Ok = false;
 	}
 
 	if (!Ok) Fail(`load check failed for ${Output}`);
@@ -418,17 +421,21 @@ try {
 
 	fs.writeFileSync(
 		"Target/receipts/Build.json",
-		JSON.stringify({
-		Routes,
-		Schema: "Build/0.0.1",
-		Source: {
-			Bytes: SourceBytes,
-			Check: true,
-			Files: JsFiles.length,
-			Load: true,
-		},
-		Variants,
-	}, null, 2) + "\n",
+		JSON.stringify(
+			{
+				Routes,
+				Schema: "Build/0.0.1",
+				Source: {
+					Bytes: SourceBytes,
+					Check: true,
+					Files: JsFiles.length,
+					Load: true,
+				},
+				Variants,
+			},
+			null,
+			2,
+		) + "\n",
 	);
 
 	const Parsed = JSON.parse(

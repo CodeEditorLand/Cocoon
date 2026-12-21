@@ -298,13 +298,16 @@ describe("Relay live HTTP/2 handshake", () => {
 
 				const Hook = Relay.CreateRelay({ Timeout: 10000 });
 
-				expect(await Hook(
-					"ExtHostRPC/MainThreadCommandsShape",
+				expect(
+					await Hook(
+						"ExtHostRPC/MainThreadCommandsShape",
 
-					"$executeCommand",
+						"$executeCommand",
 
-					["workbench.action.files.save"],
-				), Entry.Route).toEqual({
+						["workbench.action.files.save"],
+					),
+					Entry.Route,
+				).toEqual({
 					args: ["workbench.action.files.save"],
 
 					method: "executeCommand",
@@ -314,15 +317,18 @@ describe("Relay live HTTP/2 handshake", () => {
 					token: "session-secret",
 				});
 
-				expect((await Hook(
-					"ExtHostRPC/MainThreadDiaglogsShape",
+				expect(
+					(
+						await Hook(
+							"ExtHostRPC/MainThreadDiaglogsShape",
 
-					"$showOpenDialog",
+							"$showOpenDialog",
 
-					[{ title: "open" }],
-				)).method, Entry.Route).toBe(
-					"UserInterface.ShowOpenDialog",
-				);
+							[{ title: "open" }],
+						)
+					).method,
+					Entry.Route,
+				).toBe("UserInterface.ShowOpenDialog");
 
 				SetEnv("VINE_AUTH_TOKEN", "wrong-token");
 
@@ -401,13 +407,15 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			const Relay = await import("../Source/Protocol/Relay.js");
 
-			expect(await Relay.CreateRelay({ Timeout: 10000 })(
-				"ExtHostRPC/MainThreadCommandsShape",
+			expect(
+				await Relay.CreateRelay({ Timeout: 10000 })(
+					"ExtHostRPC/MainThreadCommandsShape",
 
-				"$registerCommand",
+					"$registerCommand",
 
-				["land.bridge", "Bridge"],
-			)).toEqual({
+					["land.bridge", "Bridge"],
+				),
+			).toEqual({
 				args: ["land.bridge", "Bridge"],
 
 				method: "registerCommand",
@@ -497,7 +505,9 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			SetEnv("MOUNTAIN_TLS_CA", undefined);
 
-			const Hook = (await import("../Source/Protocol/Relay.js")).CreateRelay({ Timeout: 10000 });
+			const Hook = (
+				await import("../Source/Protocol/Relay.js")
+			).CreateRelay({ Timeout: 10000 });
 
 			await expect(
 				Hook(
@@ -537,13 +547,15 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			SetEnv("MOUNTAIN_TLS_CA", CertPath);
 
-			expect(await Hook(
-				"ExtHostRPC/MainThreadCommandsShape",
+			expect(
+				await Hook(
+					"ExtHostRPC/MainThreadCommandsShape",
 
-				"$executeCommand",
+					"$executeCommand",
 
-				["remote.command"],
-			)).toEqual({
+					["remote.command"],
+				),
+			).toEqual({
 				args: ["remote.command"],
 
 				method: "executeCommand",
@@ -581,7 +593,9 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			SetEnv("VINE_AUTH_TOKEN", "session-secret");
 
-			const Hook = (await import("../Source/Protocol/Relay.js")).CreateRelay({ Timeout: 10000 });
+			const Hook = (
+				await import("../Source/Protocol/Relay.js")
+			).CreateRelay({ Timeout: 10000 });
 
 			const Methods: Array<[string, string, any[]]> = [
 				[

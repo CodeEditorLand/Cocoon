@@ -118,9 +118,12 @@ const Protocol: any = JSON.parse(
 	fs.readFileSync(path.join(Target, "Protocol.json"), "utf8"),
 );
 
-const Observed = ObservedCalls((JSON.parse(
-	fs.readFileSync(path.join(Target, "Harness", "Events.json"), "utf8"),
-) satisfies any), Protocol);
+const Observed = ObservedCalls(
+	JSON.parse(
+		fs.readFileSync(path.join(Target, "Harness", "Events.json"), "utf8"),
+	) satisfies any,
+	Protocol,
+);
 
 const Identifiers: string[] = Protocol.proxyOrder;
 
@@ -389,7 +392,9 @@ describe("RouteState boundary", () => {
 				[]) as string[]) {
 				ObservedMethods.Total += 1;
 
-				ObservedMethods[Classify(Shape, Method).Kind as keyof typeof ObservedMethods] += 1;
+				ObservedMethods[
+					Classify(Shape, Method).Kind as keyof typeof ObservedMethods
+				] += 1;
 			}
 		}
 

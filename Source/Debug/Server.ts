@@ -276,7 +276,8 @@ async function HandleRequest(
 
 	OutgoingResponse: HTTP.ServerResponse,
 ): Promise<void> {
-	const Path = new URL(IncomingRequest.url ?? "/", "http://127.0.0.1").pathname;
+	const Path = new URL(IncomingRequest.url ?? "/", "http://127.0.0.1")
+		.pathname;
 
 	const Method = (IncomingRequest.method ?? "GET").toUpperCase();
 
@@ -311,13 +312,14 @@ async function HandleRequest(
 			mountain: {
 				enabled: ParseMode() !== "cocoon" && ParseMode() !== "off",
 				port: ((): number => {
-	const V =
-		process.env.DebugServerPortMountain ?? process.env.DebugServerPort;
+					const V =
+						process.env.DebugServerPortMountain ??
+						process.env.DebugServerPort;
 
-	const N = V ? Number.parseInt(V, 10) : Number.NaN;
+					const N = V ? Number.parseInt(V, 10) : Number.NaN;
 
-	return Number.isFinite(N) ? N : 9933;
-})(),
+					return Number.isFinite(N) ? N : 9933;
+				})(),
 			},
 		});
 	}

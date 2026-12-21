@@ -103,7 +103,10 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog("Foo", "hidden");
+		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog(
+			"Foo",
+			"hidden",
+		);
 
 		expect(Spy).not.toHaveBeenCalled();
 
@@ -111,7 +114,11 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog("Foo", "shown", new Error("boom"));
+		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog(
+			"Foo",
+			"shown",
+			new Error("boom"),
+		);
 
 		expect(Spy).toHaveBeenCalledWith("[DEV:FOO] shown boom\n");
 
@@ -378,7 +385,8 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Requests[0]!.Options.method).toBe("POST");
 
-			const First = JSON.parse(Requests[0]!.Body).resourceSpans[0].scopeSpans[0].spans[0];
+			const First = JSON.parse(Requests[0]!.Body).resourceSpans[0]
+				.scopeSpans[0].spans[0];
 
 			expect(First.name).toBe("span");
 
@@ -390,7 +398,8 @@ describe("Cocoon runtime boundaries", () => {
 				{ key: "k", value: { stringValue: "v" } },
 			]);
 
-			const Second = JSON.parse(Requests[1]!.Body).resourceSpans[0].scopeSpans[0].spans[0];
+			const Second = JSON.parse(Requests[1]!.Body).resourceSpans[0]
+				.scopeSpans[0].spans[0];
 
 			expect(Second.name).toBe("span:error");
 
@@ -402,7 +411,11 @@ describe("Cocoon runtime boundaries", () => {
 
 			vi.resetModules();
 
-			(await import("../Source/Telemetry/OTLPBridge.js")).CaptureSpan("prod", 1n, 2n);
+			(await import("../Source/Telemetry/OTLPBridge.js")).CaptureSpan(
+				"prod",
+				1n,
+				2n,
+			);
 
 			expect(Requests).toHaveLength(0);
 		} finally {
@@ -452,21 +465,35 @@ describe("Cocoon runtime boundaries", () => {
 				Health: () => ({ MainContext: { Native: 2 } }),
 			});
 
-			expect((await (
-				await Fetch(`http://127.0.0.1:${Port}/health`)
-			).json() satisfies any).bridge.MainContext.Native).toBe(2);
+			expect(
+				(
+					(await (
+						await Fetch(`http://127.0.0.1:${Port}/health`)
+					).json()) satisfies any
+				).bridge.MainContext.Native,
+			).toBe(2);
 
-			expect((await (await Fetch(
-				`http://127.0.0.1:${Port}/extensions`,
-			)).json() satisfies any).source).toBe("unavailable");
+			expect(
+				(
+					(await (
+						await Fetch(`http://127.0.0.1:${Port}/extensions`)
+					).json()) satisfies any
+				).source,
+			).toBe("unavailable");
 
-			expect((await Fetch(
-				`http://127.0.0.1:${Port}/execute`,
+			expect(
+				(
+					await Fetch(
+						`http://127.0.0.1:${Port}/execute`,
 
-				{ body: "{}", method: "POST" },
-			)).status).toBe(400);
+						{ body: "{}", method: "POST" },
+					)
+				).status,
+			).toBe(400);
 
-			expect((await Fetch(`http://127.0.0.1:${Port}/missing`)).status).toBe(404);
+			expect(
+				(await Fetch(`http://127.0.0.1:${Port}/missing`)).status,
+			).toBe(404);
 		} finally {
 			await Server.Stop();
 		}
@@ -503,9 +530,9 @@ describe("Cocoon runtime boundaries", () => {
 
 			RegisterMainContext(
 				{
-				set: (Identifier: string, Handler: any) =>
-					Registered.set(Identifier, Handler),
-			},
+					set: (Identifier: string, Handler: any) =>
+						Registered.set(Identifier, Handler),
+				},
 
 				{
 					MainThreadCommandsShape: "MainThreadCommandsShape",
@@ -551,7 +578,9 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		await expect((await import("../Source/Debug/Server.js")).Ready()).rejects.toThrow("Debug:Server:NotStarted");
+		await expect(
+			(await import("../Source/Debug/Server.js")).Ready(),
+		).rejects.toThrow("Debug:Server:NotStarted");
 
 		const Blocker = net.createServer();
 

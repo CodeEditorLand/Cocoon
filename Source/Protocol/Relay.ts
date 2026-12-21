@@ -604,11 +604,17 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 
 		const Token = Options.Token ?? process.env["VINE_AUTH_TOKEN"]?.trim();
 
-		const Body = Frame(EncodeRequest(ID, RelayMethod(Surface, Method), Buffer.from(
-			JSON.stringify(Arguments ?? []),
+		const Body = Frame(
+			EncodeRequest(
+				ID,
+				RelayMethod(Surface, Method),
+				Buffer.from(
+					JSON.stringify(Arguments ?? []),
 
-			"utf8",
-		)));
+					"utf8",
+				),
+			),
+		);
 
 		return new Promise((Resolve, Reject) => {
 			let ConnectionInfo: ReturnType<typeof Connection>;

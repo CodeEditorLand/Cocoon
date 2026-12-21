@@ -84,9 +84,13 @@ const Protocol: any = JSON.parse(
 );
 
 const Rows: Map<string, any> = new Map(
-	((JSON.parse(
-	fs.readFileSync(path.join(Target, "RouteState.json"), "utf8"),
-) satisfies any).surfaces as any[]).map((Row) => [Row.Surface, Row]),
+	(
+		(
+			JSON.parse(
+				fs.readFileSync(path.join(Target, "RouteState.json"), "utf8"),
+			) satisfies any
+		).surfaces as any[]
+	).map((Row) => [Row.Surface, Row]),
 );
 
 const Identifiers = new Set<string>(Protocol.proxyOrder as string[]);

@@ -69,7 +69,8 @@ export function TransportPlan(
 ): TransportSelection {
 	const Resolved = Name ?? TransportFor(RouteFromEnv(), Env).Name;
 
-	const Reason = TransportVariants[Resolved]?.Reason ?? `unknown transport: ${Resolved}`;
+	const Reason =
+		TransportVariants[Resolved]?.Reason ?? `unknown transport: ${Resolved}`;
 
 	if (Resolved === "Pipe" || Resolved === "Bridge") {
 		return { Mode: "Listen", Name: Resolved, Reason, Supported: true };

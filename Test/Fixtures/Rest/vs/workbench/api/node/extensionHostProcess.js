@@ -52,11 +52,12 @@ function HandlePayload(raw) {
 		return;
 	}
 
-	if (data && data.method) ((Method) => {
-	Methods.push(Method);
+	if (data && data.method)
+		((Method) => {
+			Methods.push(Method);
 
-	if (Parity) fs.writeFileSync(Parity, Methods.join("\n") + "\n");
-})(data.method);
+			if (Parity) fs.writeFileSync(Parity, Methods.join("\n") + "\n");
+		})(data.method);
 
 	if (data && data.method === "$activateByEvent" && Marker) {
 		fs.writeFileSync(Marker, String(data.args?.[0] ?? ""));
@@ -79,7 +80,10 @@ if (process.parentPort) {
 	});
 } else {
 	const protocol = new PersistentProtocol({
-		socket: new NodeSocket(net.createConnection(process.env.VSCODE_EXTHOST_IPC_HOOK), "extHost"),
+		socket: new NodeSocket(
+			net.createConnection(process.env.VSCODE_EXTHOST_IPC_HOOK),
+			"extHost",
+		),
 	});
 
 	send = (bytes) => protocol.send(VSBuffer.wrap(bytes));

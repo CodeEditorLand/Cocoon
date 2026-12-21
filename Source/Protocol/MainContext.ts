@@ -290,107 +290,115 @@ export function RegisterMainContext(
 	Classifier: Classifier = Classify,
 ): Ledger {
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
-		RPC.set(Identifier, new Proxy(
-			{},
+		RPC.set(
+			Identifier,
+			new Proxy(
+				{},
 
-			{
-				get(_Target, Property) {
-					if (Property === "then" || typeof Property !== "string") {
-						return undefined;
-					}
-
-					return (...Arguments: any[]) => {
-						const Row = Classifier(Name, Property);
-
-						const Count = (Ledger.Surfaces[Row.Surface] ??= {
-							Discard: 0,
-
-							Native: 0,
-
-							Relay: 0,
-
-							Upstream: 0,
-						});
-
-						const Key = `${Row.Surface}/${Property}`;
-
+				{
+					get(_Target, Property) {
 						if (
-							Telemetry &&
-							Row.Surface ===
-								"ExtHostRPC/MainThreadTelemetryShape" &&
-							(Property === "$publicLog" ||
-								Property === "$publicLog2")
+							Property === "then" ||
+							typeof Property !== "string"
 						) {
-							try {
-								Telemetry(Row.Surface, Property, Arguments);
-							} catch {}
+							return undefined;
 						}
 
-						if (Row.Kind === "Native") {
-							Count.Native += 1;
+						return (...Arguments: any[]) => {
+							const Row = Classifier(Name, Property);
 
-							Ledger.Native += 1;
+							const Count = (Ledger.Surfaces[Row.Surface] ??= {
+								Discard: 0,
 
-							return NativeHandlers[Key]!(...Arguments);
-						}
+								Native: 0,
 
-						if (Row.Kind === "Relay" && Relay) {
-							Count.Relay += 1;
+								Relay: 0,
 
-							Ledger.Relay += 1;
+								Upstream: 0,
+							});
 
-							const Record = (Failure: any) => {
-								Ledger.Reasons[Key] =
-									`${ReasonRules.RelayFailed}${Key}:${Failure instanceof Error
-										? Failure.message
-										: String(Failure)}`;
+							const Key = `${Row.Surface}/${Property}`;
 
-								throw Failure;
-							};
-
-							try {
-								const Result = Relay(
-									Row.Surface,
-
-									Property,
-
-									Arguments,
-								);
-
-								if (
-									Result &&
-									typeof Result.then === "function"
-								) {
-									return Result.catch(Record);
-								}
-
-								return Result;
-							} catch (Failure: any) {
-								Record(Failure);
+							if (
+								Telemetry &&
+								Row.Surface ===
+									"ExtHostRPC/MainThreadTelemetryShape" &&
+								(Property === "$publicLog" ||
+									Property === "$publicLog2")
+							) {
+								try {
+									Telemetry(Row.Surface, Property, Arguments);
+								} catch {}
 							}
-						}
 
-						if (Row.Kind === "Relay") {
-							Count.Relay += 1;
+							if (Row.Kind === "Native") {
+								Count.Native += 1;
 
-							Ledger.Relay += 1;
-						} else if (Row.Kind === "Upstream") {
-							Count.Upstream += 1;
+								Ledger.Native += 1;
 
-							Ledger.Upstream += 1;
-						} else {
-							Count.Discard += 1;
+								return NativeHandlers[Key]!(...Arguments);
+							}
 
-							Ledger.Discard += 1;
-						}
+							if (Row.Kind === "Relay" && Relay) {
+								Count.Relay += 1;
 
-						Ledger.Reasons[Key] = Row.Reason;
+								Ledger.Relay += 1;
 
-						return Promise.resolve(undefined);
-					};
+								const Record = (Failure: any) => {
+									Ledger.Reasons[Key] =
+										`${ReasonRules.RelayFailed}${Key}:${
+											Failure instanceof Error
+												? Failure.message
+												: String(Failure)
+										}`;
+
+									throw Failure;
+								};
+
+								try {
+									const Result = Relay(
+										Row.Surface,
+
+										Property,
+
+										Arguments,
+									);
+
+									if (
+										Result &&
+										typeof Result.then === "function"
+									) {
+										return Result.catch(Record);
+									}
+
+									return Result;
+								} catch (Failure: any) {
+									Record(Failure);
+								}
+							}
+
+							if (Row.Kind === "Relay") {
+								Count.Relay += 1;
+
+								Ledger.Relay += 1;
+							} else if (Row.Kind === "Upstream") {
+								Count.Upstream += 1;
+
+								Ledger.Upstream += 1;
+							} else {
+								Count.Discard += 1;
+
+								Ledger.Discard += 1;
+							}
+
+							Ledger.Reasons[Key] = Row.Reason;
+
+							return Promise.resolve(undefined);
+						};
+					},
 				},
-			},
-		));
+			),
+		);
 	}
 
 	return Ledger;
