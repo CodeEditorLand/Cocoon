@@ -483,9 +483,13 @@ declare const __LAND_COCOON_TRANSPORT__: string | undefined;
 /** Build-time defines baked by the ESBuild Bootstrap/Target configs. */
 export function Compiled(): {
 	readonly Variant: string;
+
 	readonly Build: string;
+
 	readonly Hosting: string;
+
 	readonly Transport: string;
+
 	readonly Baked: boolean;
 } {
 	const Variant =

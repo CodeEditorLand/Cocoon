@@ -438,19 +438,21 @@ describe("Cocoon product-plane boundary", () => {
 
 			Clean: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
 
-			CocoonEsbuildDefine: ["Configuration/ESBuild/Config/Target/Config.ts"],
+			CocoonEsbuildDefine: [
+				"Configuration/ESBuild/Config/Target/Config.ts",
+			],
 
 			Compile: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
 
 			DebugServer: ["Debug/Server.ts"],
-
-			Emit: ["Telemetry/Configuration.ts"],
 
 			DebugServerPort: ["Debug/Server.ts"],
 
 			DebugServerPortCocoon: ["Debug/Server.ts"],
 
 			DebugServerPortMountain: ["Debug/Server.ts"],
+
+			Emit: ["Telemetry/Configuration.ts"],
 
 			LAND_ACTIVATE_EVENT: ["Protocol/Drive.ts"],
 
@@ -480,7 +482,9 @@ describe("Cocoon product-plane boundary", () => {
 
 			LAND_MOUNTAIN_GRPC: ["Protocol/Relay.ts"],
 
-			LAND_SHIM_EXIT_AFTER_MS: ["Bootstrap/Implementation/Cocoon/Main.ts"],
+			LAND_SHIM_EXIT_AFTER_MS: [
+				"Bootstrap/Implementation/Cocoon/Main.ts",
+			],
 
 			LAND_STORAGE_HOME: ["Protocol/InitData.ts"],
 
@@ -498,9 +502,9 @@ describe("Cocoon product-plane boundary", () => {
 
 			LandCompile: ["Configuration/Route.ts"],
 
-			LandProfile: ["Configuration/Route.ts"],
-
 			LandExtensionHost: ["Configuration/Route.ts"],
+
+			LandProfile: ["Configuration/Route.ts"],
 
 			LandRoute: ["Configuration/Route.ts"],
 
@@ -542,7 +546,9 @@ describe("Cocoon product-plane boundary", () => {
 
 			ProductVersion: ["Protocol/InitData.ts"],
 
-			TAURI_ENV_DEBUG: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+			TAURI_ENV_DEBUG: [
+				"Configuration/ESBuild/Constant/Environment/Constant.ts",
+			],
 
 			Trace: ["Services/Dev/Log.ts"],
 
@@ -556,16 +562,16 @@ describe("Cocoon product-plane boundary", () => {
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 			],
 
-			VSCODE_RECONNECTION_GRACE_TIME: [
-				"Bootstrap/Implementation/Cocoon/Lifecycle.ts",
-			],
-
 			VSCODE_PARENT_PID: [
 				"Bootstrap/Implementation/Cocoon/Child.ts",
 
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 
 				"Bootstrap/Implementation/Cocoon/Stdio.ts",
+			],
+
+			VSCODE_RECONNECTION_GRACE_TIME: [
+				"Bootstrap/Implementation/Cocoon/Lifecycle.ts",
 			],
 		};
 
@@ -619,9 +625,7 @@ describe("Cocoon product-plane boundary", () => {
 			}
 		}
 
-		expect(Object.keys(Found).sort()).toEqual(
-			Object.keys(Expected).sort(),
-		);
+		expect(Object.keys(Found).sort()).toEqual(Object.keys(Expected).sort());
 
 		for (const [Key, Owners] of Object.entries(Expected)) {
 			expect([...(Found[Key] ?? [])].sort(), Key).toEqual(

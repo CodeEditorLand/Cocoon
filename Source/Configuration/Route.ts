@@ -283,6 +283,7 @@ export const RoutePolicies: ReadonlyArray<readonly [string, RelayPolicy]> = [
 	["RustParent", LoopbackPolicy],
 
 	["Headless", LoopbackPolicy],
+
 	["HeadlessWorker", DisabledPolicy],
 
 	["MultiWindow", LoopbackPolicy],

@@ -1051,6 +1051,7 @@ describe("Cocoon build variants", () => {
 		const FixturePackage = JSON.parse(
 			fs.readFileSync(
 				path.join(Root, "Test/Fixtures/Rest/package.json"),
+
 				"utf8",
 			),
 		);

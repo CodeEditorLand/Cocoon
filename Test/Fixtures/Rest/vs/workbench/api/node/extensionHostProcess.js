@@ -42,6 +42,7 @@ function HandlePayload(raw) {
 		if (InitMarker) {
 			fs.writeFileSync(
 				InitMarker,
+
 				[
 					`commit=${data.commit}`,
 

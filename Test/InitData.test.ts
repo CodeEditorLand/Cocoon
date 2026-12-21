@@ -507,6 +507,7 @@ describe("Drive boundary", () => {
 
 		Write(
 			path.join(Dir, "package.json"),
+
 			JSON.stringify({ main: "./out/main.js", type: "module" }),
 		);
 
@@ -514,6 +515,7 @@ describe("Drive boundary", () => {
 
 		Write(
 			path.join(Dir, "package.json"),
+
 			JSON.stringify({ main: "./out/main.js", type: "commonjs" }),
 		);
 
@@ -521,6 +523,7 @@ describe("Drive boundary", () => {
 
 		Write(
 			path.join(Dir, "package.json"),
+
 			JSON.stringify({ main: "./main.js", type: "module" }),
 		);
 

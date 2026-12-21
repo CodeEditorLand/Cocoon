@@ -79,8 +79,8 @@ import {
 	TransportPlan,
 } from "../../../Protocol/Socket.js";
 import { RunChild } from "./Child.js";
-import { RunPort } from "./Port.js";
 import { HostingPlan } from "./Hosting.js";
+import { RunPort } from "./Port.js";
 import { RunStdio } from "./Stdio.js";
 import { RunWorker } from "./Worker.js";
 
