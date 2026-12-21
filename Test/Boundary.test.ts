@@ -428,7 +428,13 @@ describe("Cocoon product-plane boundary", () => {
 
 	it("environment gates have one declared owner", () => {
 		const Expected: Record<string, string[]> = {
-			Bundle: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+			Bundle: [
+				"Configuration/ESBuild/Constant/Environment/Constant.ts",
+
+				"Configuration/Variants.ts",
+			],
+
+			Capture: ["Telemetry/Configuration.ts"],
 
 			Clean: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
 
@@ -438,6 +444,8 @@ describe("Cocoon product-plane boundary", () => {
 
 			DebugServer: ["Debug/Server.ts"],
 
+			Emit: ["Telemetry/Configuration.ts"],
+
 			DebugServerPort: ["Debug/Server.ts"],
 
 			DebugServerPortCocoon: ["Debug/Server.ts"],
@@ -446,11 +454,25 @@ describe("Cocoon product-plane boundary", () => {
 
 			LAND_ACTIVATE_EVENT: ["Protocol/Drive.ts"],
 
+			LAND_COCOON_BUILD: ["Configuration/Variants.ts"],
+
+			LAND_COCOON_HOOKS: ["Hooks/Enabled.ts"],
+
+			LAND_COCOON_VARIANT: ["Configuration/Variants.ts"],
+
 			LAND_DRIVE_DELAY_MS: ["Protocol/Drive.ts"],
 
 			LAND_EXTENSION_DELTA_FILE: ["Protocol/Drive.ts"],
 
 			LAND_EXTENSION_DIRS: ["Protocol/InitData.ts"],
+
+			LAND_EXTHOST_CHILD: ["Configuration/Variants.ts"],
+
+			LAND_EXTHOST_FD: ["Protocol/Socket.ts"],
+
+			LAND_EXTHOST_SOCKET: ["Protocol/Socket.ts"],
+
+			LAND_EXTHOST_TRANSPORT: ["Configuration/Variants.ts"],
 
 			LAND_INIT_DATA_FILE: ["Protocol/InitData.ts"],
 
@@ -476,6 +498,8 @@ describe("Cocoon product-plane boundary", () => {
 
 			LandCompile: ["Configuration/Route.ts"],
 
+			LandProfile: ["Configuration/Route.ts"],
+
 			LandExtensionHost: ["Configuration/Route.ts"],
 
 			LandRoute: ["Configuration/Route.ts"],
@@ -485,6 +509,8 @@ describe("Cocoon product-plane boundary", () => {
 			LandTransport: ["Configuration/Route.ts"],
 
 			LandWorkbench: ["Configuration/Route.ts"],
+
+			MOUNTAIN_ENABLE_TLS: ["Configuration/Route.ts"],
 
 			MOUNTAIN_GRPC_HOST: ["Protocol/Relay.ts"],
 
@@ -501,10 +527,14 @@ describe("Cocoon product-plane boundary", () => {
 
 				"Configuration/ESBuild/Constant/Environment/Constant.ts",
 
+				"Configuration/Variants.ts",
+
 				"Telemetry/Configuration.ts",
 
 				"Telemetry/OTLPBridge.ts",
 			],
+
+			Pipe: ["Telemetry/Configuration.ts"],
 
 			ProductCommit: ["Protocol/InitData.ts"],
 
@@ -518,10 +548,16 @@ describe("Cocoon product-plane boundary", () => {
 
 			VINE_AUTH_TOKEN: ["Protocol/Relay.ts"],
 
+			VSCODE_EXTHOST_FD: ["Protocol/Socket.ts"],
+
 			VSCODE_EXTHOST_IPC_HOOK: [
 				"Bootstrap/Implementation/Cocoon/Child.ts",
 
 				"Bootstrap/Implementation/Cocoon/Main.ts",
+			],
+
+			VSCODE_RECONNECTION_GRACE_TIME: [
+				"Bootstrap/Implementation/Cocoon/Lifecycle.ts",
 			],
 
 			VSCODE_PARENT_PID: [
@@ -540,18 +576,46 @@ describe("Cocoon product-plane boundary", () => {
 
 			const Code = Strip(fs.readFileSync(File, "utf8"));
 
+			const Aliases: Record<string, string> = {};
+
+			for (const Match of Code.matchAll(
+				/(?:export\s+)?const\s+([A-Za-z0-9_]+)\s*=\s*"([A-Za-z0-9_]+)"/g,
+			)) {
+				Aliases[Match[1]!] = Match[2]!;
+			}
+
+			const Add = (Key: string) => {
+				(Found[Key] ??= new Set()).add(PathName);
+			};
+
 			for (const Match of Code.matchAll(
 				/process\.env(?:\["([A-Za-z0-9_]+)"\]|\.([A-Za-z0-9_]+))/g,
 			)) {
-				const Key = Match[1] ?? Match[2]!;
+				Add(Match[1] ?? Match[2]!);
+			}
 
-				(Found[Key] ??= new Set()).add(PathName);
+			for (const Match of Code.matchAll(
+				/process\.env\[([A-Za-z0-9_]+)\]/g,
+			)) {
+				const Key = Aliases[Match[1]!];
+
+				if (Key) Add(Key);
+			}
+
+			for (const Match of Code.matchAll(/\bEnv\["([A-Za-z0-9_]+)"\]/g)) {
+				Add(Match[1]!);
 			}
 
 			for (const Match of Code.matchAll(
 				/EnvValue\(\s*"([A-Za-z0-9_]+)"/g,
 			)) {
-				(Found[Match[1]!] ??= new Set()).add(PathName);
+				Add(Match[1]!);
+			}
+
+			for (const Match of Code.matchAll(
+				/Read(?:Boolean|String)\(\s*"([A-Za-z0-9_]+)"/g,
+			)) {
+				Add(Match[1]!);
 			}
 		}
 
