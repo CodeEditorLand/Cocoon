@@ -235,9 +235,7 @@ export async function ApplyConfigurationChange(
 
 	Change: any = EmptyConfigurationChange,
 ): Promise<void> {
-	const Configuration = RPC.getProxy(ExtHostContext.ExtHostConfiguration);
-
-	await Configuration.$acceptConfigurationChanged(Data, Change);
+	await RPC.getProxy(ExtHostContext.ExtHostConfiguration).$acceptConfigurationChanged(Data, Change);
 }
 
 export async function ApplyExtensionDelta(
@@ -249,11 +247,9 @@ export async function ApplyExtensionDelta(
 
 	Next: any,
 ): Promise<void> {
-	const ExtensionService = RPC.getProxy(
+	await RPC.getProxy(
 		ExtHostContext.ExtHostExtensionService,
-	);
-
-	await ExtensionService.$deltaExtensions(ExtensionDelta(Previous, Next));
+	).$deltaExtensions(ExtensionDelta(Previous, Next));
 }
 
 /** Drives the hosted extension host after the RPC handshake. */
@@ -306,8 +302,6 @@ export async function Drive(
 	const DeltaFile = process.env["LAND_EXTENSION_DELTA_FILE"]?.trim();
 
 	if (DeltaFile) {
-		const Next = JSON.parse(readFileSync(DeltaFile, "utf8"));
-
 		await ApplyExtensionDelta(
 			RPC,
 
@@ -315,7 +309,7 @@ export async function Drive(
 
 			InitData.extensions,
 
-			Next,
+			JSON.parse(readFileSync(DeltaFile, "utf8")),
 		);
 	}
 

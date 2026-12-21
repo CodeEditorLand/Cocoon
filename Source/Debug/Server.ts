@@ -64,15 +64,6 @@ function CocoonEnabled(M: LayerMode): boolean {
 	return M === "cocoon" || M === "both";
 }
 
-function MountainPort(): number {
-	const V =
-		process.env.DebugServerPortMountain ?? process.env.DebugServerPort;
-
-	const N = V ? Number.parseInt(V, 10) : Number.NaN;
-
-	return Number.isFinite(N) ? N : 9933;
-}
-
 function CocoonPort(): number {
 	const V = process.env.DebugServerPortCocoon;
 
@@ -285,9 +276,7 @@ async function HandleRequest(
 
 	OutgoingResponse: HTTP.ServerResponse,
 ): Promise<void> {
-	const ParsedURL = new URL(IncomingRequest.url ?? "/", "http://127.0.0.1");
-
-	const Path = ParsedURL.pathname;
+	const Path = new URL(IncomingRequest.url ?? "/", "http://127.0.0.1").pathname;
 
 	const Method = (IncomingRequest.method ?? "GET").toUpperCase();
 
@@ -321,7 +310,14 @@ async function HandleRequest(
 			mode: ParseMode(),
 			mountain: {
 				enabled: ParseMode() !== "cocoon" && ParseMode() !== "off",
-				port: MountainPort(),
+				port: ((): number => {
+	const V =
+		process.env.DebugServerPortMountain ?? process.env.DebugServerPort;
+
+	const N = V ? Number.parseInt(V, 10) : Number.NaN;
+
+	return Number.isFinite(N) ? N : 9933;
+})(),
 			},
 		});
 	}
@@ -369,10 +365,8 @@ async function HandleRequest(
 	// ---------- introspection --------------------------------------------
 	if (Method === "GET" && Path === "/extensions") {
 		try {
-			const IDs = Hooks.ListExtensions?.() ?? [];
-
 			return SendJSON(OutgoingResponse, 200, {
-				extensions: IDs,
+				extensions: Hooks.ListExtensions?.() ?? [],
 				source: Hooks.ListExtensions ? "hook" : "unavailable",
 			});
 		} catch (Err) {
@@ -384,10 +378,8 @@ async function HandleRequest(
 
 	if (Method === "GET" && Path === "/commands") {
 		try {
-			const IDs = Hooks.ListCommands?.() ?? [];
-
 			return SendJSON(OutgoingResponse, 200, {
-				commands: IDs,
+				commands: Hooks.ListCommands?.() ?? [],
 				source: Hooks.ListCommands ? "hook" : "unavailable",
 			});
 		} catch (Err) {
@@ -417,11 +409,9 @@ async function HandleRequest(
 			});
 
 		try {
-			const Result = await Hooks.ExecuteCommand(ID, Args);
-
 			return SendJSON(OutgoingResponse, 200, {
 				ok: true,
-				result: SafeSerialize(Result),
+				result: SafeSerialize(await Hooks.ExecuteCommand(ID, Args)),
 			});
 		} catch (Err) {
 			return SendJSON(OutgoingResponse, 500, {

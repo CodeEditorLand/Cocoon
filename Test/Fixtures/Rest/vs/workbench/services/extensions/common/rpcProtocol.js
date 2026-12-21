@@ -39,7 +39,7 @@ export class RPCProtocol {
 
 							this.pending.set(id, resolve);
 
-							const payload = Buffer.from(
+							this.passing.send({ buffer: Buffer.from(
 								JSON.stringify({
 									args,
 									id,
@@ -48,9 +48,7 @@ export class RPCProtocol {
 								}),
 
 								"utf8",
-							);
-
-							this.passing.send({ buffer: payload });
+							) });
 						}),
 			},
 		);

@@ -85,7 +85,7 @@ const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const Root = path.resolve(Here, "..");
 
-function WaterTarget(): string {
+const Target = ((): string => {
 	const Candidates = [
 		process.env["WATER_TARGET"],
 
@@ -108,9 +108,7 @@ function WaterTarget(): string {
 	throw new Error(
 		`Water ledger missing: expected RouteState.json and Harness/Events.json under ${Candidates.join(", ")}; set WATER_TARGET`,
 	);
-}
-
-const Target = WaterTarget();
+})();
 
 const RouteState: any = JSON.parse(
 	fs.readFileSync(path.join(Target, "RouteState.json"), "utf8"),
@@ -120,11 +118,9 @@ const Protocol: any = JSON.parse(
 	fs.readFileSync(path.join(Target, "Protocol.json"), "utf8"),
 );
 
-const Events: any = JSON.parse(
+const Observed = ObservedCalls((JSON.parse(
 	fs.readFileSync(path.join(Target, "Harness", "Events.json"), "utf8"),
-);
-
-const Observed = ObservedCalls(Events, Protocol);
+) satisfies any), Protocol);
 
 const Identifiers: string[] = Protocol.proxyOrder;
 
@@ -393,9 +389,7 @@ describe("RouteState boundary", () => {
 				[]) as string[]) {
 				ObservedMethods.Total += 1;
 
-				const Kind = Classify(Shape, Method).Kind;
-
-				ObservedMethods[Kind as keyof typeof ObservedMethods] += 1;
+				ObservedMethods[Classify(Shape, Method).Kind as keyof typeof ObservedMethods] += 1;
 			}
 		}
 

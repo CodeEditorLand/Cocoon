@@ -57,7 +57,7 @@ import {
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
-function WaterTarget(): string {
+const Target = ((): string => {
 	const Candidates = [
 		process.env["WATER_TARGET"],
 
@@ -77,20 +77,16 @@ function WaterTarget(): string {
 	throw new Error(
 		`Water ledger missing: expected RouteState.json under ${Candidates.join(", ")}; set WATER_TARGET`,
 	);
-}
-
-const Target = WaterTarget();
+})();
 
 const Protocol: any = JSON.parse(
 	fs.readFileSync(path.join(Target, "Protocol.json"), "utf8"),
 );
 
-const RouteState: any = JSON.parse(
-	fs.readFileSync(path.join(Target, "RouteState.json"), "utf8"),
-);
-
 const Rows: Map<string, any> = new Map(
-	(RouteState.surfaces as any[]).map((Row) => [Row.Surface, Row]),
+	((JSON.parse(
+	fs.readFileSync(path.join(Target, "RouteState.json"), "utf8"),
+) satisfies any).surfaces as any[]).map((Row) => [Row.Surface, Row]),
 );
 
 const Identifiers = new Set<string>(Protocol.proxyOrder as string[]);

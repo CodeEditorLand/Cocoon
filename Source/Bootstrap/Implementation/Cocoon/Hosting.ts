@@ -60,9 +60,7 @@ export function HostingPlan(
 ): HostingSelection {
 	const Resolved = Name ?? HostingFor(RouteFromEnv(), Env).Name;
 
-	const Row = HostingVariants[Resolved];
-
-	const Reason = Row?.Reason ?? `unknown hosting variant: ${Resolved}`;
+	const Reason = HostingVariants[Resolved]?.Reason ?? `unknown hosting variant: ${Resolved}`;
 
 	if (Resolved === "CocoonInProcess") {
 		return { Mode: "InProcess", Name: Resolved, Reason, Supported: true };

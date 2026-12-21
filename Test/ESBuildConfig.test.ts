@@ -266,13 +266,11 @@ describe("ESBuild config boundaries", () => {
 	});
 
 	it("Target config merges base with target overrides", async () => {
-		const Tier = JSON.stringify({ __LandTier_Test__: '"x"' });
-
 		const Dev = await (
 			await ImportConfig(TargetConfig, {
 				Bundle: undefined,
 
-				CocoonEsbuildDefine: Tier,
+				CocoonEsbuildDefine: JSON.stringify({ __LandTier_Test__: '"x"' }),
 
 				NODE_ENV: "development",
 			})
@@ -326,15 +324,13 @@ describe("ESBuild config boundaries", () => {
 	});
 
 	it("Compile config merges target with compile overrides", async () => {
-		const Compile = (
+		const Merged = await (
 			await ImportConfig(CompileConfig, {
 				Bundle: "true",
 
 				NODE_ENV: "production",
 			})
-		).default;
-
-		const Merged = await Compile({ plugins: [] });
+		).default({ plugins: [] });
 
 		expect(Merged.allowOverwrite).toBe(true);
 

@@ -395,9 +395,7 @@ describe("Drive boundary", () => {
 
 		await Drive(RPC, ExtHostContext, InitData, 0);
 
-		const Called = Calls.map(([Shape, Method]) => `${Shape}/${Method}`);
-
-		expect(Called).toEqual(
+		expect(Calls.map(([Shape, Method]) => `${Shape}/${Method}`)).toEqual(
 			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`),
 		);
 

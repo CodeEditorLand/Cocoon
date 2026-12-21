@@ -19,16 +19,8 @@ let Port = null;
 
 let send = () => {};
 
-function RecordMethod(Method) {
-	Methods.push(Method);
-
-	if (Parity) fs.writeFileSync(Parity, Methods.join("\n") + "\n");
-}
-
 function HandlePayload(raw) {
-	const bytes = Buffer.from(raw);
-
-	const text = bytes.toString("utf8");
+	const text = Buffer.from(raw).toString("utf8");
 
 	if (!text.startsWith("{")) return;
 
@@ -60,7 +52,11 @@ function HandlePayload(raw) {
 		return;
 	}
 
-	if (data && data.method) RecordMethod(data.method);
+	if (data && data.method) ((Method) => {
+	Methods.push(Method);
+
+	if (Parity) fs.writeFileSync(Parity, Methods.join("\n") + "\n");
+})(data.method);
 
 	if (data && data.method === "$activateByEvent" && Marker) {
 		fs.writeFileSync(Marker, String(data.args?.[0] ?? ""));
@@ -82,10 +78,8 @@ if (process.parentPort) {
 		Port.start();
 	});
 } else {
-	const socket = net.createConnection(process.env.VSCODE_EXTHOST_IPC_HOOK);
-
 	const protocol = new PersistentProtocol({
-		socket: new NodeSocket(socket, "extHost"),
+		socket: new NodeSocket(net.createConnection(process.env.VSCODE_EXTHOST_IPC_HOOK), "extHost"),
 	});
 
 	send = (bytes) => protocol.send(VSBuffer.wrap(bytes));

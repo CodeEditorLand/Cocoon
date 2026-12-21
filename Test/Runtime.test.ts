@@ -103,9 +103,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const Silent = await import("../Source/Services/Dev/Log.js");
-
-		Silent.CocoonDevLog("Foo", "hidden");
+		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog("Foo", "hidden");
 
 		expect(Spy).not.toHaveBeenCalled();
 
@@ -113,9 +111,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const All = await import("../Source/Services/Dev/Log.js");
-
-		All.CocoonDevLog("Foo", "shown", new Error("boom"));
+		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog("Foo", "shown", new Error("boom"));
 
 		expect(Spy).toHaveBeenCalledWith("[DEV:FOO] shown boom\n");
 
@@ -382,9 +378,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Requests[0]!.Options.method).toBe("POST");
 
-			const FirstBody = JSON.parse(Requests[0]!.Body);
-
-			const First = FirstBody.resourceSpans[0].scopeSpans[0].spans[0];
+			const First = JSON.parse(Requests[0]!.Body).resourceSpans[0].scopeSpans[0].spans[0];
 
 			expect(First.name).toBe("span");
 
@@ -396,9 +390,7 @@ describe("Cocoon runtime boundaries", () => {
 				{ key: "k", value: { stringValue: "v" } },
 			]);
 
-			const SecondBody = JSON.parse(Requests[1]!.Body);
-
-			const Second = SecondBody.resourceSpans[0].scopeSpans[0].spans[0];
+			const Second = JSON.parse(Requests[1]!.Body).resourceSpans[0].scopeSpans[0].spans[0];
 
 			expect(Second.name).toBe("span:error");
 
@@ -410,10 +402,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			vi.resetModules();
 
-			const Production =
-				await import("../Source/Telemetry/OTLPBridge.js");
-
-			Production.CaptureSpan("prod", 1n, 2n);
+			(await import("../Source/Telemetry/OTLPBridge.js")).CaptureSpan("prod", 1n, 2n);
 
 			expect(Requests).toHaveLength(0);
 		} finally {
@@ -428,9 +417,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const Disabled = await import("../Source/Debug/Server.js");
-
-		expect(Disabled.Start()).toBeNull();
+		expect((await import("../Source/Debug/Server.js")).Start()).toBeNull();
 
 		SetEnv("DebugServer", "cocoon");
 
@@ -465,31 +452,21 @@ describe("Cocoon runtime boundaries", () => {
 				Health: () => ({ MainContext: { Native: 2 } }),
 			});
 
-			const Hooked: any = await (
+			expect((await (
 				await Fetch(`http://127.0.0.1:${Port}/health`)
-			).json();
+			).json() satisfies any).bridge.MainContext.Native).toBe(2);
 
-			expect(Hooked.bridge.MainContext.Native).toBe(2);
-
-			const Extensions = await Fetch(
+			expect((await (await Fetch(
 				`http://127.0.0.1:${Port}/extensions`,
-			);
+			)).json() satisfies any).source).toBe("unavailable");
 
-			const ExtensionsBody: any = await Extensions.json();
-
-			expect(ExtensionsBody.source).toBe("unavailable");
-
-			const Execute = await Fetch(
+			expect((await Fetch(
 				`http://127.0.0.1:${Port}/execute`,
 
 				{ body: "{}", method: "POST" },
-			);
+			)).status).toBe(400);
 
-			expect(Execute.status).toBe(400);
-
-			const Unknown = await Fetch(`http://127.0.0.1:${Port}/missing`);
-
-			expect(Unknown.status).toBe(404);
+			expect((await Fetch(`http://127.0.0.1:${Port}/missing`)).status).toBe(404);
 		} finally {
 			await Server.Stop();
 		}
@@ -524,13 +501,11 @@ describe("Cocoon runtime boundaries", () => {
 
 			const Registered = new Map<string, any>();
 
-			const RPC = {
+			RegisterMainContext(
+				{
 				set: (Identifier: string, Handler: any) =>
 					Registered.set(Identifier, Handler),
-			};
-
-			RegisterMainContext(
-				RPC,
+			},
 
 				{
 					MainThreadCommandsShape: "MainThreadCommandsShape",
@@ -576,9 +551,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const Idle = await import("../Source/Debug/Server.js");
-
-		await expect(Idle.Ready()).rejects.toThrow("Debug:Server:NotStarted");
+		await expect((await import("../Source/Debug/Server.js")).Ready()).rejects.toThrow("Debug:Server:NotStarted");
 
 		const Blocker = net.createServer();
 
@@ -607,9 +580,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Server.Start()).toBe(0);
 
-			const Port = await Server.Ready();
-
-			expect(Port).toBeGreaterThan(0);
+			expect(await Server.Ready()).toBeGreaterThan(0);
 
 			await Server.Stop();
 

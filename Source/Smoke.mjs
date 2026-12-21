@@ -126,14 +126,12 @@ const BuildBundle = (Variant, Output, Load) => {
 			Ok = false;
 		}
 	} else if (Load === "main") {
-		const Result = Run(
+		if (!Run(
 			"node",
 			[Output],
 			{ LAND_VSCODE_OUT: Tmp, LandExtensionHost: "None" },
 			true,
-		);
-
-		if (!Result.Output.includes("hosting None")) Ok = false;
+		).Output.includes("hosting None")) Ok = false;
 	}
 
 	if (!Ok) Fail(`load check failed for ${Output}`);
@@ -418,7 +416,9 @@ try {
 
 	ImportModule("Target/Hooks/Telemetry.js");
 
-	const Receipt = {
+	fs.writeFileSync(
+		"Target/receipts/Build.json",
+		JSON.stringify({
 		Routes,
 		Schema: "Build/0.0.1",
 		Source: {
@@ -428,11 +428,7 @@ try {
 			Load: true,
 		},
 		Variants,
-	};
-
-	fs.writeFileSync(
-		"Target/receipts/Build.json",
-		JSON.stringify(Receipt, null, 2) + "\n",
+	}, null, 2) + "\n",
 	);
 
 	const Parsed = JSON.parse(

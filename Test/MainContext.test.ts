@@ -90,7 +90,7 @@ import {
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
-function WaterTarget(): string {
+const Target = ((): string => {
 	const Candidates = [
 		process.env["WATER_TARGET"],
 
@@ -110,9 +110,7 @@ function WaterTarget(): string {
 	throw new Error(
 		`Water ledger missing: expected Protocol.json under ${Candidates.join(", ")}; set WATER_TARGET`,
 	);
-}
-
-const Target = WaterTarget();
+})();
 
 const Protocol: any = JSON.parse(
 	fs.readFileSync(path.join(Target, "Protocol.json"), "utf8"),
@@ -194,13 +192,11 @@ describe("MainContext boundary", () => {
 
 			Previous = Key;
 
-			const Count = (MethodCounts[Row.Surface] ??= {
+			(MethodCounts[Row.Surface] ??= {
 				Relay: 0,
 
 				Upstream: 0,
-			});
-
-			Count[Row.Kind as "Relay" | "Upstream"] += 1;
+			})[Row.Kind as "Relay" | "Upstream"] += 1;
 
 			if (Row.Kind === "Relay") {
 				expect(Row.Evidence).toBe(
@@ -251,12 +247,10 @@ describe("MainContext boundary", () => {
 				`${Row.Surface}\t${Row.Method}\t${Row.Kind}\t${Row.Evidence}\n`,
 		).join("");
 
-		const Digest = crypto
+		expect(crypto
 			.createHash("sha256")
 			.update(Canonical)
-			.digest("hex");
-
-		expect(Digest).toBe(DIGEST);
+			.digest("hex")).toBe(DIGEST);
 
 		expect(Generated).toEqual({
 			Digest: DIGEST,
@@ -348,13 +342,11 @@ describe("MainContext boundary", () => {
 		for (const Key of Object.keys(NativeHandlers)) {
 			const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
-			const GeneratedRow = Find_Method(
+			if (Find_Method(
 				`ExtHostRPC/${Match[1]}`,
 
 				Match[2]!,
-			)!;
-
-			if (GeneratedRow.Kind === "Relay") NativeRelay += 1;
+			)!.Kind === "Relay") NativeRelay += 1;
 			else NativeUpstream += 1;
 		}
 
@@ -453,17 +445,13 @@ describe("MainContext boundary", () => {
 
 		expect(Multiple).toEqual([]);
 
-		const Gaps = (Coverage.route.gap as string[]).filter((Each) =>
+		expect((Coverage.route.gap as string[]).filter((Each) =>
 			Surfaces.includes(Each),
-		);
+		)).toEqual([]);
 
-		expect(Gaps).toEqual([]);
-
-		const Unpolicied = (Coverage.route.policyMissing as string[]).filter(
+		expect((Coverage.route.policyMissing as string[]).filter(
 			(Each) => Surfaces.includes(Each),
-		);
-
-		expect(Unpolicied).toEqual([]);
+		)).toEqual([]);
 	});
 
 	it("every MainContext surface has a Water Policy row with evidence", () => {
@@ -569,21 +557,15 @@ describe("MainContext boundary", () => {
 			).toBe(true);
 		}
 
-		const Commands = Registered.get("MainThreadCommandsShape");
+		await expect(Registered.get("MainThreadCommandsShape").$getCommands()).resolves.toEqual([]);
 
-		await expect(Commands.$getCommands()).resolves.toEqual([]);
-
-		const Window = Registered.get("MainThreadWindowShape");
-
-		await expect(Window.$getInitialState()).resolves.toEqual({
+		await expect(Registered.get("MainThreadWindowShape").$getInitialState()).resolves.toEqual({
 			isActive: true,
 
 			isFocused: true,
 		});
 
-		const Theming = Registered.get("MainThreadThemingShape");
-
-		await expect(Theming.$notDeclaredForGate()).resolves.toBeUndefined();
+		await expect(Registered.get("MainThreadThemingShape").$notDeclaredForGate()).resolves.toBeUndefined();
 
 		expect(Ledger.Discard).toBe(1);
 
@@ -654,9 +636,7 @@ describe("MainContext boundary", () => {
 			RelayClassifier,
 		);
 
-		const Handler = Registered.get(RelayRow.Shape);
-
-		await expect(Handler[RelayRow.Method](1, "a")).resolves.toBe("relayed");
+		await expect(Registered.get(RelayRow.Shape)[RelayRow.Method](1, "a")).resolves.toBe("relayed");
 
 		expect(Calls).toEqual([[RelayRow.Surface, RelayRow.Method, [1, "a"]]]);
 
@@ -690,13 +670,11 @@ describe("MainContext boundary", () => {
 
 		const Registered = new Map<string, any>();
 
-		const RPC = {
+		const Ledger = RegisterMainContext(
+			{
 			set: (Identifier: string, Handler: any) =>
 				Registered.set(Identifier, Handler),
-		};
-
-		const Ledger = RegisterMainContext(
-			RPC,
+		},
 
 			{ [RelayRow.Shape]: RelayRow.Shape },
 
@@ -709,9 +687,7 @@ describe("MainContext boundary", () => {
 			RelayClassifier,
 		);
 
-		const Handler = Registered.get(RelayRow.Shape);
-
-		await expect(Handler[RelayRow.Method]()).rejects.toThrow(
+		await expect(Registered.get(RelayRow.Shape)[RelayRow.Method]()).rejects.toThrow(
 			"Relay:Status:14:unavailable",
 		);
 

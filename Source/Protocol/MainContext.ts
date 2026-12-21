@@ -290,7 +290,7 @@ export function RegisterMainContext(
 	Classifier: Classifier = Classify,
 ): Ledger {
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
-		const Handler = new Proxy(
+		RPC.set(Identifier, new Proxy(
 			{},
 
 			{
@@ -340,13 +340,10 @@ export function RegisterMainContext(
 							Ledger.Relay += 1;
 
 							const Record = (Failure: any) => {
-								const Detail =
-									Failure instanceof Error
-										? Failure.message
-										: String(Failure);
-
 								Ledger.Reasons[Key] =
-									`${ReasonRules.RelayFailed}${Key}:${Detail}`;
+									`${ReasonRules.RelayFailed}${Key}:${Failure instanceof Error
+										? Failure.message
+										: String(Failure)}`;
 
 								throw Failure;
 							};
@@ -393,9 +390,7 @@ export function RegisterMainContext(
 					};
 				},
 			},
-		);
-
-		RPC.set(Identifier, Handler);
+		));
 	}
 
 	return Ledger;

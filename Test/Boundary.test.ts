@@ -201,17 +201,13 @@ describe("Cocoon product-plane boundary", () => {
 	});
 
 	it("no research keys or local classification ledger files", () => {
-		const Files = [
+		expect([
 			...Walk(path.join(Root, "Source"), [""]),
 
 			...Walk(path.join(Root, "Configuration"), [""]),
-		];
-
-		const Found = Files.filter((File) =>
+		].filter((File) =>
 			ForbiddenFiles.includes(path.basename(File)),
-		);
-
-		expect(Found.map(Relative)).toEqual([]);
+		).map(Relative)).toEqual([]);
 	});
 
 	it("package.json declares no research, keys or Water dependency", () => {
@@ -229,17 +225,13 @@ describe("Cocoon product-plane boundary", () => {
 
 		expect(Manifest.dependencies?.["@codeeditorland/rest"]).toBeDefined();
 
-		const Names = [
+		expect([
 			...Object.keys(Manifest.dependencies ?? {}),
 
 			...Object.keys(Manifest.devDependencies ?? {}),
-		];
-
-		const Bad = Names.filter((Name) =>
+		].filter((Name) =>
 			/(^|[/-])(research|keys|water)([/-]|$)|ResearchKeys/i.test(Name),
-		);
-
-		expect(Bad).toEqual([]);
+		)).toEqual([]);
 	});
 
 	it("Protocol modules import only node:* or sibling Protocol modules", () => {
@@ -338,10 +330,8 @@ describe("Cocoon product-plane boundary", () => {
 			"generated tree requires Water RouteState.json",
 		).toBeDefined();
 
-		const RouteState = JSON.parse(fs.readFileSync(RouteStatePath!, "utf8"));
-
 		const ProductTile = new Set<string>(
-			RouteState.states?.ProductTile ?? [],
+			JSON.parse(fs.readFileSync(RouteStatePath!, "utf8")).states?.ProductTile ?? [],
 		);
 
 		expect(ProductTile.size).toBeGreaterThan(0);
@@ -358,11 +348,9 @@ describe("Cocoon product-plane boundary", () => {
 			}
 		}
 
-		const Unpromoted = Array.from(Surfaces).filter(
+		expect(Array.from(Surfaces).filter(
 			(Each) => !ProductTile.has(Each),
-		);
-
-		expect(Unpromoted).toEqual([]);
+		)).toEqual([]);
 
 		const MainContext = path.join(Generated, "MainContext.ts");
 
@@ -391,15 +379,13 @@ describe("Cocoon product-plane boundary", () => {
 				expect(Text, Marker).toContain(Marker);
 			}
 
-			const Shapes = new Set(
+			expect(new Set(
 				Array.from(
 					Text.matchAll(
 						/ExtHostRPC\/(MainThread[A-Za-z0-9]+Shape[0-9]*)/g,
 					),
 				).map((Match) => Match[1]),
-			);
-
-			expect(Shapes.size).toBe(89);
+			).size).toBe(89);
 		}
 	});
 
@@ -412,8 +398,6 @@ describe("Cocoon product-plane boundary", () => {
 
 		const Files = Walk(path.join(Root, "Source"), [".ts"]);
 
-		const Pattern = /export\s+(\*|\{[^}]*\})\s+from\s+["'][^"']+["']/g;
-
 		const Hits: string[] = [];
 
 		for (const File of Files) {
@@ -423,7 +407,7 @@ describe("Cocoon product-plane boundary", () => {
 
 			const Code = Strip(fs.readFileSync(File, "utf8"));
 
-			for (const Match of Code.matchAll(Pattern)) {
+			for (const Match of Code.matchAll(/export\s+(\*|\{[^}]*\})\s+from\s+["'][^"']+["']/g)) {
 				Hits.push(`${RelativePath}:${Match[0]}`);
 			}
 		}
@@ -642,12 +626,10 @@ describe("Cocoon product-plane boundary", () => {
 	it("generated MainContext table is Water-owned and manifest-complete", () => {
 		const Generated = path.join(Root, "Configuration/Generated");
 
-		const Files = fs
+		expect(fs
 			.readdirSync(Generated)
 			.filter((Entry) => !Entry.startsWith("."))
-			.sort();
-
-		expect(Files).toEqual(["MainContext.ts"]);
+			.sort()).toEqual(["MainContext.ts"]);
 
 		const Table = fs.readFileSync(
 			path.join(Generated, "MainContext.ts"),
@@ -658,15 +640,11 @@ describe("Cocoon product-plane boundary", () => {
 			true,
 		);
 
-		const Digest = /export const DIGEST = "([0-9a-f]{64})";/.exec(Table);
+		expect(/export const DIGEST = "([0-9a-f]{64})";/.exec(Table)).not.toBeNull();
 
-		expect(Digest).not.toBeNull();
-
-		const Manifest = JSON.parse(
+		expect(JSON.parse(
 			fs.readFileSync(path.join(Generated, ".Water_Emit.json"), "utf8"),
-		);
-
-		expect(Manifest.files).toEqual(["MainContext.ts"]);
+		).files).toEqual(["MainContext.ts"]);
 	});
 
 	it("README declares the product plane and the boundary gates", () => {

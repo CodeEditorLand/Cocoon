@@ -17,13 +17,9 @@
  * - Accepts one `Detail` value only; no structured context or level.
  */
 
-const Raw = process.env["Trace"] ?? "";
-
-const ParsedTags = Raw.split(",")
+const TagSet = new Set((process.env["Trace"] ?? "").split(",")
 	.map((Segment) => Segment.trim().toLowerCase())
-	.filter((Segment) => Segment.length > 0);
-
-const TagSet = new Set(ParsedTags);
+	.filter((Segment) => Segment.length > 0));
 
 const IsShort = TagSet.has("short");
 

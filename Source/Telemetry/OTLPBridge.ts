@@ -87,11 +87,6 @@ export const CaptureSpan = (
 
 	const StatusCode = Name.includes("error") ? 2 : 1;
 
-	const AttributesPayload = Attributes.map(([Key, Value]) => ({
-		key: Key,
-		value: { stringValue: Value },
-	}));
-
 	const Payload = JSON.stringify({
 		resourceSpans: [
 			{
@@ -116,7 +111,10 @@ export const CaptureSpan = (
 						scope: { name: "land.cocoon", version: "1.0.0" },
 						spans: [
 							{
-								attributes: AttributesPayload,
+								attributes: Attributes.map(([Key, Value]) => ({
+		key: Key,
+		value: { stringValue: Value },
+	})),
 								endTimeUnixNano: EndNano.toString(),
 								kind: 1,
 								name: Name,
@@ -135,9 +133,7 @@ export const CaptureSpan = (
 	try {
 		const Address = new URL("/v1/traces", Configuration.Pipe);
 
-		const HTTPModule = Address.protocol === "https:" ? NodeHTTPS : NodeHTTP;
-
-		const Request = HTTPModule.request(
+		const Request = (Address.protocol === "https:" ? NodeHTTPS : NodeHTTP).request(
 			{
 				headers: {
 					"Content-Length": Buffer.byteLength(Payload),
@@ -195,15 +191,11 @@ export const WithSpan = async <Result>(
 	try {
 		const Output = await Body();
 
-		const EndNano = NowNano();
-
-		CaptureSpan(Name, StartNano, EndNano, Attributes);
+		CaptureSpan(Name, StartNano, NowNano(), Attributes);
 
 		return Output;
 	} catch (Error) {
-		const EndNano = NowNano();
-
-		CaptureSpan(`${Name}:error`, StartNano, EndNano, [
+		CaptureSpan(`${Name}:error`, StartNano, NowNano(), [
 			...Attributes,
 
 			["error", String((Error as Error).message ?? Error)],

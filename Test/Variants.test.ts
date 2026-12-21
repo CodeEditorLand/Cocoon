@@ -413,13 +413,9 @@ describe("Cocoon build variants", () => {
 
 		vi.resetModules();
 
-		const Target = (
+		const Define = (await (
 			await import("../Source/Configuration/ESBuild/Config/Target/Config.js")
-		).default;
-
-		const Merged = await Target({ plugins: [] });
-
-		const Define = Merged.define ?? {};
+		).default({ plugins: [] })).define ?? {};
 
 		expect(Define["__LAND_COCOON_VARIANT__"]).toBe('"Main"');
 
@@ -733,9 +729,7 @@ describe("Cocoon build variants", () => {
 
 		expect(Enabled.HooksEnabled("DevLog")).toBe(false);
 
-		const Debug = await import("../Source/Hooks/Debug.js");
-
-		expect(Debug.Start()).toBeNull();
+		expect((await import("../Source/Hooks/Debug.js")).Start()).toBeNull();
 
 		const DevLog = await import("../Source/Hooks/DevLog.js");
 
@@ -767,9 +761,7 @@ describe("Cocoon build variants", () => {
 
 		vi.resetModules();
 
-		const DisabledTelemetry = await import("../Source/Hooks/Telemetry.js");
-
-		expect(DisabledTelemetry.Active()).toBe(false);
+		expect((await import("../Source/Hooks/Telemetry.js")).Active()).toBe(false);
 	});
 
 	it("HostingPlan maps implemented and retained hosting variants", async () => {
@@ -1096,10 +1088,7 @@ describe("Cocoon build variants", () => {
 
 		expect(Port.ProtocolEnvironment.Enabled).toBe("1");
 
-		const Worker =
-			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
-
-		expect(Worker.WorkerSource()).toContain(
+		expect((await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js")).WorkerSource()).toContain(
 			"VSCODE_WILL_SEND_MESSAGE_PORT",
 		);
 
@@ -1156,15 +1145,13 @@ describe("Cocoon build variants", () => {
 		try {
 			let Kills = 0;
 
-			const Child = {
+			Lifecycle.TerminateChild({
 				kill: () => {
 					Kills += 1;
 				},
 
 				once: () => {},
-			};
-
-			Lifecycle.TerminateChild(Child);
+			});
 
 			expect(Kills).toBe(0);
 
@@ -1180,7 +1167,7 @@ describe("Cocoon build variants", () => {
 
 			let CleanKills = 0;
 
-			const Exiting = {
+			Lifecycle.TerminateChild({
 				kill: () => {
 					CleanKills += 1;
 				},
@@ -1190,9 +1177,7 @@ describe("Cocoon build variants", () => {
 
 					Listener();
 				},
-			};
-
-			Lifecycle.TerminateChild(Exiting, 100);
+			}, 100);
 
 			expect(Exited).toBe(true);
 
@@ -1576,9 +1561,7 @@ PortPromise.then((Port) => {
 
 		expect(RPC.Got).toContain("pong");
 
-		const Stop = await Running;
-
-		Stop();
+		(await Running)();
 
 		fs.rmSync(Dir, { force: true, recursive: true });
 	});
@@ -1718,9 +1701,7 @@ PortPromise.then((Port) => {
 
 		expect(RPC.Got).toContain("pong");
 
-		const Stop = await Running;
-
-		Stop();
+		(await Running)();
 
 		fs.rmSync(Dir, { force: true, recursive: true });
 	});

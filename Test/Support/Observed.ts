@@ -116,18 +116,16 @@ export function ObservedCalls(Events: any, Protocol: any): ObservedResult {
 		Shapes.add(Shape);
 	}
 
-	const SortedPairs = Array.from(Pairs)
+	return {
+		MethodEvents,
+
+		Pairs: Array.from(Pairs)
 		.map((Entry) => Entry.split("\u0000") as [string, string])
 		.sort(([ShapeA, MethodA], [ShapeB, MethodB]) =>
 			ShapeA === ShapeB
 				? MethodA.localeCompare(MethodB)
 				: ShapeA.localeCompare(ShapeB),
-		);
-
-	return {
-		MethodEvents,
-
-		Pairs: SortedPairs,
+		),
 
 		ShapeEvents,
 

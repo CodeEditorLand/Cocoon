@@ -144,9 +144,7 @@ describe("Route policy parity", () => {
 	it("RoutePolicies mirror Vine Route::ROUTES exactly", async () => {
 		const Route = await import("../Source/Configuration/Route.js");
 
-		const Source = fs.readFileSync(VineRoute, "utf8");
-
-		const RustRows = Pairs(Block(Source, "ROUTES"));
+		const RustRows = Pairs(Block(fs.readFileSync(VineRoute, "utf8"), "ROUTES"));
 
 		expect(RustRows.length).toBeGreaterThan(60);
 
@@ -250,9 +248,7 @@ describe("Route policy parity", () => {
 	it("MountainPresets and route branches mirror Mountain Route.rs", async () => {
 		const Route = await import("../Source/Configuration/Route.js");
 
-		const Source = fs.readFileSync(MountainRoute, "utf8");
-
-		const Rows = PresetRows(Block(Source, "PRESETS"));
+		const Rows = PresetRows(Block(fs.readFileSync(MountainRoute, "utf8"), "PRESETS"));
 
 		expect(Rows).toHaveLength(18);
 

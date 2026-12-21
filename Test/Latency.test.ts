@@ -60,7 +60,70 @@ interface LiveServer {
 	Close(): Promise<void>;
 }
 
-async function StartServer(Token: string): Promise<LiveServer> {
+describe("Latency budget gate", () => {
+	it("budgets are declared in one table", () => {
+		expect(LatencyBudgets).toEqual({
+			DispatchMs: 50,
+
+			DriveDefaultMs: 300,
+
+			RelayExecuteCommandMs: 5000,
+
+			RelayProvideCompletionItemsMs: 5000,
+
+			RelayProvideHoverMs: 5000,
+		});
+	});
+
+	it("in-process MainContext dispatch stays within DispatchMs", async () => {
+		const Registered = new Map<string, any>();
+
+		RegisterMainContext(
+			{
+			set: (Identifier: string, Handler: any) =>
+				Registered.set(Identifier, Handler),
+		},
+
+			{ MainThreadCommandsShape: "MainThreadCommandsShape" },
+
+			NewLedger(),
+		);
+
+		const Handler = Registered.get("MainThreadCommandsShape");
+
+		for (let Warmup = 0; Warmup < 20; Warmup++) {
+			await Handler.$getCommands();
+		}
+
+		const Samples: number[] = [];
+
+		for (let Index = 0; Index < 200; Index++) {
+			const { Ms } = await Measure(() => Handler.$getCommands());
+
+			Samples.push(Ms);
+		}
+
+		Samples.sort((Left, Right) => Left - Right);
+
+		expect(Samples[Math.floor(Samples.length * 0.95)]!).toBeLessThan(LatencyBudgets.DispatchMs);
+	});
+
+	it("live HTTP/2 Relay calls stay within their budgets", async () => {
+		SetEnv("LandRoute", "R3");
+
+		SetEnv("LandShell", "Tauri");
+
+		SetEnv("LandWorkbench", "Static");
+
+		SetEnv("LandExtensionHost", "CocoonNode");
+
+		SetEnv("LandTransport", "TauriIPC");
+
+		SetEnv("LandCompile", "Static,ExtensionHost");
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		const Server = await (async (Token: string): Promise<LiveServer> => {
 	const Relay = await import("../Source/Protocol/Relay.js");
 
 	const State = { Requests: 0 };
@@ -147,76 +210,7 @@ async function StartServer(Token: string): Promise<LiveServer> {
 			return State.Requests;
 		},
 	};
-}
-
-describe("Latency budget gate", () => {
-	it("budgets are declared in one table", () => {
-		expect(LatencyBudgets).toEqual({
-			DispatchMs: 50,
-
-			DriveDefaultMs: 300,
-
-			RelayExecuteCommandMs: 5000,
-
-			RelayProvideCompletionItemsMs: 5000,
-
-			RelayProvideHoverMs: 5000,
-		});
-	});
-
-	it("in-process MainContext dispatch stays within DispatchMs", async () => {
-		const Registered = new Map<string, any>();
-
-		const RPC = {
-			set: (Identifier: string, Handler: any) =>
-				Registered.set(Identifier, Handler),
-		};
-
-		RegisterMainContext(
-			RPC,
-
-			{ MainThreadCommandsShape: "MainThreadCommandsShape" },
-
-			NewLedger(),
-		);
-
-		const Handler = Registered.get("MainThreadCommandsShape");
-
-		for (let Warmup = 0; Warmup < 20; Warmup++) {
-			await Handler.$getCommands();
-		}
-
-		const Samples: number[] = [];
-
-		for (let Index = 0; Index < 200; Index++) {
-			const { Ms } = await Measure(() => Handler.$getCommands());
-
-			Samples.push(Ms);
-		}
-
-		Samples.sort((Left, Right) => Left - Right);
-
-		const P95 = Samples[Math.floor(Samples.length * 0.95)]!;
-
-		expect(P95).toBeLessThan(LatencyBudgets.DispatchMs);
-	});
-
-	it("live HTTP/2 Relay calls stay within their budgets", async () => {
-		SetEnv("LandRoute", "R3");
-
-		SetEnv("LandShell", "Tauri");
-
-		SetEnv("LandWorkbench", "Static");
-
-		SetEnv("LandExtensionHost", "CocoonNode");
-
-		SetEnv("LandTransport", "TauriIPC");
-
-		SetEnv("LandCompile", "Static,ExtensionHost");
-
-		SetEnv("VINE_AUTH_TOKEN", "session-secret");
-
-		const Server = await StartServer("session-secret");
+})("session-secret");
 
 		try {
 			SetEnv("LAND_MOUNTAIN_GRPC", `127.0.0.1:${Server.Port}`);

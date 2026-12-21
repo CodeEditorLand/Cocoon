@@ -160,9 +160,7 @@ export function ScanExtensions(Out: string): {
 
 	my: any[];
 } {
-	const Root = ResolveExtensionsRoot(Out);
-
-	const Roots = (process.env["LAND_EXTENSION_DIRS"] ?? Root)
+	const Roots = (process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out))
 		.split(",")
 		.map((Each) => Each.trim())
 		.filter((Each) => Each.length > 0);

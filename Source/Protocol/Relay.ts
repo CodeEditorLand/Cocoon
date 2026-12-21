@@ -154,11 +154,7 @@ export function RelayAddress(): string {
 		return Full.replace(/^https?:\/\//, "").replace(/\/$/, "");
 	}
 
-	const Host = process.env["MOUNTAIN_GRPC_HOST"]?.trim() || "127.0.0.1";
-
-	const Port = process.env["MOUNTAIN_GRPC_PORT"]?.trim() || "50051";
-
-	return `${Host}:${Port}`;
+	return `${process.env["MOUNTAIN_GRPC_HOST"]?.trim() || "127.0.0.1"}:${process.env["MOUNTAIN_GRPC_PORT"]?.trim() || "50051"}`;
 }
 
 /** Wire method name for one `MainThread*Shape/$method` Relay call. */
@@ -608,15 +604,11 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 
 		const Token = Options.Token ?? process.env["VINE_AUTH_TOKEN"]?.trim();
 
-		const WireMethod = RelayMethod(Surface, Method);
-
-		const Parameter = Buffer.from(
+		const Body = Frame(EncodeRequest(ID, RelayMethod(Surface, Method), Buffer.from(
 			JSON.stringify(Arguments ?? []),
 
 			"utf8",
-		);
-
-		const Body = Frame(EncodeRequest(ID, WireMethod, Parameter));
+		)));
 
 		return new Promise((Resolve, Reject) => {
 			let ConnectionInfo: ReturnType<typeof Connection>;

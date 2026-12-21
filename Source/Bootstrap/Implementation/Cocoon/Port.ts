@@ -129,7 +129,7 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 		},
 
 		StartRPC: () => {
-			const MessagePassing = {
+			const RPC = new RPCProtocol({
 				drain: () => undefined,
 
 				onMessage: OnMessage,
@@ -137,9 +137,7 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 				send: (Value: any) => {
 					if (!Closed) Options.Port.Send(Value.buffer);
 				},
-			};
-
-			const RPC = new RPCProtocol(MessagePassing, null);
+			}, null);
 
 			Options.Start(RPC, MainContext, ExtHostContext);
 		},

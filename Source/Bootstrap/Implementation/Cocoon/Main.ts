@@ -108,7 +108,7 @@ async function Load(Out: string, Relative: string): Promise<any> {
 	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
 
-async function RunParent(): Promise<void> {
+await (async (): Promise<void> => {
 	const Out = ResolveOut();
 
 	const Hosting = HostingPlan();
@@ -194,7 +194,7 @@ async function RunParent(): Promise<void> {
 			);
 		}
 
-		const Stop = await RunWorker({
+		WireExit(await RunWorker({
 			InitData,
 
 			Load,
@@ -202,15 +202,13 @@ async function RunParent(): Promise<void> {
 			Out,
 
 			Start: StartRPC,
-		});
-
-		WireExit(Stop);
+		}));
 
 		return;
 	}
 
 	if (Transport.Mode === "Stdio") {
-		const Stop = await RunStdio({
+		WireExit(await RunStdio({
 			InitData,
 
 			Load,
@@ -218,9 +216,7 @@ async function RunParent(): Promise<void> {
 			Out,
 
 			Start: StartRPC,
-		});
-
-		WireExit(Stop);
+		}));
 
 		return;
 	}
@@ -381,6 +377,4 @@ async function RunParent(): Promise<void> {
 			),
 		).href
 	);
-}
-
-await RunParent();
+})();
