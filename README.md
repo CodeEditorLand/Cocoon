@@ -289,9 +289,9 @@ into its own outdir (so `All` keeps every output) and refuses hosting/transport
 names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 `Source/Smoke.mjs` (Node script; `pnpm smoke`; not `.sh`, so Gate::Shell `ShellAllowlist` sees only the allowed `Source/Run.sh` and `Source/prepublishOnly.sh`) builds every content variant (`Main`/`Child`/`Bridge`/ `Hooks`
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
-the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
+the R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
-42,587 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
+42,587 B, 9 route rows all exit 0). Variant campaign routes: R33 Node headless (`Node`/`None`/`CocoonNode`/`WebSocketDirect`/`ExtensionHost`), R3 sidecar (`Tauri`/`Static`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R5 IPC (`Tauri`/`Bundled`/`CocoonNode`/`TauriChannel`/`IPC`), R30 embedded (`Tauri`/`Embedded`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R31 minimal (`Tauri`/`Embedded`/`None`/`TauriIPC`/`Static` -> hosting `None`), R10 worker (`Tauri`/`Static`/`WebWorker`/`TauriIPC`/`Static,ExtensionHostWorker` -> hosting `WebWorker`, transport `MessagePort`); R3/R5/R10/R30/R33 use the fixture Rest tree
 `Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`, a
 fixture `extensionHostProcess.js` and `package.json` with
 `type: "module"`/`main: "./out/main.js"` so `VerifyPackaging` runs on every
@@ -406,7 +406,7 @@ graph LR
 | ESBuild Base      | `Source/ESBuild.ts`, `Source/ESBuild.js`         | Base build options for compiling configuration files into `Configuration/`.                                                                              |
 | ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
 | Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: fatal config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                        |
-| Smoke Script      | `Source/Smoke.mjs`                                | Builds every variant, runs R1/R2/R3/R4/R5/R33 route smokes, writes `Target/receipts/Build.json`.                                                         |
+| Smoke Script      | `Source/Smoke.mjs`                                | Builds every variant, runs R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes, writes `Target/receipts/Build.json`.                                                         |
 | Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
 ---
@@ -496,7 +496,7 @@ cd Element/Cocoon
 pnpm install
 pnpm run type-check
 pnpm run prepublishOnly
-pnpm run smoke   # variants + R1/R2/R3/R4/R5/R33 route smokes + Build.json
+pnpm run smoke   # variants + R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes + Build.json
 pnpm run gate    # test + type-check + smoke
 ```
 

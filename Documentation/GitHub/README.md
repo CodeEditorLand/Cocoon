@@ -47,7 +47,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Gates.** `pnpm run gate` = `pnpm test` (`vitest --run`, 15 files / 99 tests,
   sequential `vitest.config.ts`) + `pnpm type-check`
   (`tsc --noEmit -p tsconfig.check.json`) + `pnpm smoke` (self-contained
-  variants + R1/R2/R3/R4/R5/R33 route smokes + `Target/receipts/Build.json`);
+  variants + R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes + `Target/receipts/Build.json`);
   standards `Cocoon-Bridge` and `Cocoon-Tile-Convention`.
 
 ## Source map
