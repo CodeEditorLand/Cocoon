@@ -286,7 +286,7 @@ names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
-42,413 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
+42,516 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
 `Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`, a
 fixture `extensionHostProcess.js` and `package.json` with
 `type: "module"`/`main: "./out/main.js"` so `VerifyPackaging` runs on every
@@ -296,9 +296,9 @@ handshake, assert the `$activateByEvent` activation marker and
 `$acceptConfigurationChanged`, `$startExtensionHost`, `$activateByEvent`,
 `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`) and InitData `commit=dev`
 / `version=1.118.0` / numeric `parentPid`. Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,921 B, `Child/Child.js` 635
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,994 B, `Child/Child.js` 635
 B, `Target/Bridge/MainContext.js` 168,349 B, `Target/Hooks/Telemetry.js` 1,116
-B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,413 B (`Child/Child.js` 635 B,
+B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,516 B (`Child/Child.js` 635 B,
 `Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 524 B), all
 `node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
 load clean; bundled Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0
