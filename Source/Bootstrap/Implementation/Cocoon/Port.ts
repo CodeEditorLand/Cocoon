@@ -139,6 +139,7 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 						if (!Closed) Options.Port.Send(Value.buffer);
 					},
 				},
+
 				null,
 			);
 

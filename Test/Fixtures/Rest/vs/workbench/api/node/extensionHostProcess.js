@@ -82,6 +82,7 @@ if (process.parentPort) {
 	const protocol = new PersistentProtocol({
 		socket: new NodeSocket(
 			net.createConnection(process.env.VSCODE_EXTHOST_IPC_HOOK),
+
 			"extHost",
 		),
 	});

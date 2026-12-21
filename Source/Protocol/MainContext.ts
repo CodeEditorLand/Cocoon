@@ -292,6 +292,7 @@ export function RegisterMainContext(
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		RPC.set(
 			Identifier,
+
 			new Proxy(
 				{},
 

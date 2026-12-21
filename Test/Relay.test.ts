@@ -121,7 +121,9 @@ describe("Relay transport", () => {
 		const Request = Relay.DecodeRequest(
 			Relay.EncodeRequest(
 				7,
+
 				"executeCommand",
+
 				Buffer.from('[{"title":"x"}]', "utf8"),
 			),
 		);

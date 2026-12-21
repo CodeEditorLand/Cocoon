@@ -105,6 +105,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog(
 			"Foo",
+
 			"hidden",
 		);
 
@@ -116,7 +117,9 @@ describe("Cocoon runtime boundaries", () => {
 
 		(await import("../Source/Services/Dev/Log.js")).CocoonDevLog(
 			"Foo",
+
 			"shown",
+
 			new Error("boom"),
 		);
 
@@ -413,7 +416,9 @@ describe("Cocoon runtime boundaries", () => {
 
 			(await import("../Source/Telemetry/OTLPBridge.js")).CaptureSpan(
 				"prod",
+
 				1n,
+
 				2n,
 			);
 

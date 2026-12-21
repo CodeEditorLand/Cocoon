@@ -306,6 +306,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 						["workbench.action.files.save"],
 					),
+
 					Entry.Route,
 				).toEqual({
 					args: ["workbench.action.files.save"],
@@ -327,6 +328,7 @@ describe("Relay live HTTP/2 handshake", () => {
 							[{ title: "open" }],
 						)
 					).method,
+
 					Entry.Route,
 				).toBe("UserInterface.ShowOpenDialog");
 

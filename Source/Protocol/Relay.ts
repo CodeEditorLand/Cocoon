@@ -607,7 +607,9 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 		const Body = Frame(
 			EncodeRequest(
 				ID,
+
 				RelayMethod(Surface, Method),
+
 				Buffer.from(
 					JSON.stringify(Arguments ?? []),
 
