@@ -1,5 +1,5 @@
 // Smoke.mjs: build every Cocoon content variant, load-check the outputs, run
-// the R1/R2/R3/R4/R5/R33 route smokes against the bundled Main.js, and write
+// the R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes against the bundled Main.js, and write
 // Target/receipts/Build.json. Node script (no extra .sh) so Gate::Shell
 // ShellAllowlist only sees the allowed prepublishOnly.sh.
 import { spawnSync } from "node:child_process";
@@ -304,6 +304,54 @@ try {
 		},
 	);
 
+	FullRoute(
+		{ Base: path.join(Tmp, "r10"), Route: "R10" },
+		{
+			LAND_ACTIVATION_MARKER: path.join(Tmp, "r10-activated.txt"),
+			LAND_DRIVE_DELAY_MS: "0",
+			LAND_EXTENSION_DELTA_FILE: path.join(Tmp, "delta.json"),
+			LAND_HANDSHAKE_MARKER: path.join(Tmp, "r10-handshake.txt"),
+			LAND_INIT_MARKER: path.join(Tmp, "r10-init.txt"),
+			LAND_PARITY_MARKER: path.join(Tmp, "r10-parity.txt"),
+			LAND_SHIM_EXIT_AFTER_MS: "1200",
+			LandCompile: "Static,ExtensionHostWorker",
+			LandExtensionHost: "WebWorker",
+			LandRoute: "R10",
+			LandShell: "Tauri",
+			LandTransport: "TauriIPC",
+			LandWorkbench: "Static",
+		},
+	);
+
+	FullRoute(
+		{ Base: path.join(Tmp, "r30"), Route: "R30", Socket: path.join(Tmp, "r30.sock") },
+		{
+			LAND_ACTIVATION_MARKER: path.join(Tmp, "r30-activated.txt"),
+			LAND_DRIVE_DELAY_MS: "0",
+			LAND_EXTENSION_DELTA_FILE: path.join(Tmp, "delta.json"),
+			LAND_EXTHOST_SOCKET: path.join(Tmp, "r30.sock"),
+			LAND_HANDSHAKE_MARKER: path.join(Tmp, "r30-handshake.txt"),
+			LAND_INIT_MARKER: path.join(Tmp, "r30-init.txt"),
+			LAND_PARITY_MARKER: path.join(Tmp, "r30-parity.txt"),
+			LAND_SHIM_EXIT_AFTER_MS: "1200",
+			LandCompile: "Static,ExtensionHost",
+			LandExtensionHost: "CocoonNode",
+			LandRoute: "R30",
+			LandShell: "Tauri",
+			LandTransport: "TauriIPC",
+			LandWorkbench: "Embedded",
+		},
+	);
+
+	RouteSmoke("R31", "None", "hosting", {
+		LandCompile: "Static",
+		LandExtensionHost: "None",
+		LandRoute: "R31",
+		LandShell: "Tauri",
+		LandTransport: "TauriIPC",
+		LandWorkbench: "Embedded",
+	});
+
 	Build("All", "Source");
 
 	const GeneratedFiles = fs
@@ -371,7 +419,7 @@ try {
 	if (
 		Parsed.Schema !== "Build/0.1.0" ||
 		Parsed.Variants.length !== 4 ||
-		Parsed.Routes.length !== 6
+		Parsed.Routes.length !== 9
 	) {
 		Fail("receipt shape mismatch");
 	}

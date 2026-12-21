@@ -567,6 +567,54 @@ describe("Cocoon build variants", () => {
 			Variants.HostingFor({
 				Compile: [],
 
+				ExtensionHost: "CocoonNode",
+
+				Route: "R30",
+
+				Shell: "Tauri",
+
+				Transport: "TauriIPC",
+
+				Workbench: "Embedded",
+			}).Name,
+		).toBe("CocoonInProcess");
+
+		expect(
+			Variants.TransportFor({
+				Compile: [],
+
+				ExtensionHost: "CocoonNode",
+
+				Route: "R30",
+
+				Shell: "Tauri",
+
+				Transport: "TauriIPC",
+
+				Workbench: "Embedded",
+			}).Name,
+		).toBe("Pipe");
+
+		expect(
+			Variants.HostingFor({
+				Compile: [],
+
+				ExtensionHost: "None",
+
+				Route: "R31",
+
+				Shell: "Tauri",
+
+				Transport: "TauriIPC",
+
+				Workbench: "Embedded",
+			}).Name,
+		).toBe("None");
+
+		expect(
+			Variants.HostingFor({
+				Compile: [],
+
 				ExtensionHost: "GroveWasm",
 
 				Route: "R6",
@@ -948,6 +996,12 @@ describe("Cocoon build variants", () => {
 			"R5",
 
 			"R33",
+
+			"R10",
+
+			"R30",
+
+			"R31",
 
 			"BuildBundle",
 
