@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `RegisterBridge(RPC, MainContext, Ledger?, Relay?, Telemetry?) -> Ledger`: registers one
+ * - `RegisterBridge(RPC, MainContext, Ledger?, Relay?, Telemetry?, Classifier?) -> Ledger`: registers one
  *   `MainContext` handler per identifier through `RegisterMainContext` with the
  *   generated `Configuration/Generated/MainContext.ts` classification and the
  *   `Relay` hook forwarding `Relay` methods to Mountain (`CreateRelay()` from
@@ -22,6 +22,7 @@
 import {
 	NewLedger,
 	RegisterMainContext,
+	type Classifier,
 	type Ledger,
 	type RelayHook,
 	type TelemetryHook,
@@ -39,6 +40,15 @@ export function RegisterBridge(
 	Relay: RelayHook = CreateRelay(),
 
 	Telemetry?: TelemetryHook,
+
+	Classifier?: Classifier,
 ): Ledger {
-	return RegisterMainContext(RPC, MainContext, Ledger, Relay, Telemetry);
+	return RegisterMainContext(
+		RPC,
+		MainContext,
+		Ledger,
+		Relay,
+		Telemetry,
+		Classifier,
+	);
 }

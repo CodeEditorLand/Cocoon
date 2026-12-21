@@ -21,7 +21,7 @@
  *   the generated row kind (`Relay`/`Upstream`) with the generated `Evidence`
  *   and a non-empty `Cocoon:MainContext:<Kind>:` reason otherwise, and
  *   `Discard` with `Cocoon:MainContext:Unknown:` for an undeclared method;
- *   counts are Native 6, Relay 102, Upstream 457, Discard 0.
+ *   counts are Native 6, Relay 0, Upstream 559, Discard 0.
  * - `native handlers are declared protocol methods`: every `NativeHandlers` key
  *   parses as `ExtHostRPC/<Shape>/$method`, the shape is in `proxyOrder`, the
  *   method is in `shapeMethods[Shape]` and in the generated method table (no
@@ -36,7 +36,7 @@
  *   have a row with non-empty `Reason`, `Witness` and `Evidence`.
  * - `RegisterMainContext records native, relay and upstream calls`: registers
  *   all 89 identifiers against a fake RPC and invokes all 565 methods; every
- *   call is counted in the ledger (`Native` 6, `Relay` 102, `Upstream` 457,
+ *   call is counted in the ledger (`Native` 6, `Relay` 0, `Upstream` 559,
  *   `Discard` 0), non-native calls record their reason, native replies match,
  *   and an undeclared method answers `undefined` with its `Discard` reason.
  * - `Relay hook receives relay calls`: with a `Relay` hook, a `Relay` method
@@ -146,9 +146,13 @@ describe("MainContext boundary", () => {
 
 		expect(MethodRows).toHaveLength(565);
 
-		expect(RELAY_COUNT).toBe(106);
+		expect(RELAY_COUNT).toBe(
+			MethodRows.filter((Row) => Row.Kind === "Relay").length,
+		);
 
-		expect(UPSTREAM_COUNT).toBe(459);
+		expect(UPSTREAM_COUNT).toBe(
+			MethodRows.filter((Row) => Row.Kind === "Upstream").length,
+		);
 
 		expect(RELAY_COUNT + UPSTREAM_COUNT).toBe(METHOD_COUNT);
 
@@ -337,9 +341,26 @@ describe("MainContext boundary", () => {
 
 		expect(Kinds["Native"]).toBe(Object.keys(NativeHandlers).length);
 
-		expect(Kinds["Relay"]).toBe(RELAY_COUNT - 4);
+		let NativeRelay = 0;
 
-		expect(Kinds["Upstream"]).toBe(UPSTREAM_COUNT - 2);
+		let NativeUpstream = 0;
+
+		for (const Key of Object.keys(NativeHandlers)) {
+			const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
+
+			const GeneratedRow = Find_Method(
+				`ExtHostRPC/${Match[1]}`,
+
+				Match[2]!,
+			)!;
+
+			if (GeneratedRow.Kind === "Relay") NativeRelay += 1;
+			else NativeUpstream += 1;
+		}
+
+		expect(Kinds["Relay"]).toBe(RELAY_COUNT - NativeRelay);
+
+		expect(Kinds["Upstream"]).toBe(UPSTREAM_COUNT - NativeUpstream);
 
 		expect(Kinds["Discard"]).toBe(0);
 
@@ -511,9 +532,33 @@ describe("MainContext boundary", () => {
 
 		expect(Ledger.Native).toBe(6);
 
-		expect(Ledger.Relay).toBe(RELAY_COUNT - 4);
+		expect(Ledger.Relay).toBe(
+			RELAY_COUNT -
+				Object.keys(NativeHandlers).filter((Key) => {
+					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(
+						Key,
+					)!;
 
-		expect(Ledger.Upstream).toBe(UPSTREAM_COUNT - 2);
+					return (
+						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
+							.Kind === "Relay"
+					);
+				}).length,
+		);
+
+		expect(Ledger.Upstream).toBe(
+			UPSTREAM_COUNT -
+				Object.keys(NativeHandlers).filter((Key) => {
+					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(
+						Key,
+					)!;
+
+					return (
+						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
+							.Kind === "Upstream"
+					);
+				}).length,
+		);
 
 		expect(Ledger.Discard).toBe(0);
 
@@ -566,13 +611,21 @@ describe("MainContext boundary", () => {
 	});
 
 	it("Relay hook receives relay calls", async () => {
-		const RelayRow = MethodRows.find(
-			(Row) =>
-				Row.Kind === "Relay" &&
-				!Object.hasOwn(NativeHandlers, `${Row.Surface}/${Row.Method}`),
-		);
+		const Row = MethodRows.find(
+			(Each) =>
+				!Object.hasOwn(NativeHandlers, `${Each.Surface}/${Each.Method}`),
+		)!;
 
-		expect(RelayRow).toBeDefined();
+		const RelayRow = {
+			...Row,
+			Kind: "Relay" as const,
+			Reason: `${ReasonRules.Relay}${Row.Surface}/${Row.Method}`,
+		};
+
+		const RelayClassifier = (Name: string, Method: string) =>
+			Name === RelayRow.Shape && Method === RelayRow.Method
+				? RelayRow
+				: Classify(Name, Method);
 
 		const Registered = new Map<string, any>();
 
@@ -595,6 +648,10 @@ describe("MainContext boundary", () => {
 
 				return Promise.resolve("relayed");
 			},
+
+			undefined,
+
+			RelayClassifier,
 		);
 
 		const Handler = Registered.get(RelayRow.Shape);
@@ -611,13 +668,21 @@ describe("MainContext boundary", () => {
 	});
 
 	it("Relay hook failure records a reason and propagates", async () => {
-		const RelayRow = MethodRows.find(
-			(Row) =>
-				Row.Kind === "Relay" &&
-				!Object.hasOwn(NativeHandlers, `${Row.Surface}/${Row.Method}`),
-		);
+		const Row = MethodRows.find(
+			(Each) =>
+				!Object.hasOwn(NativeHandlers, `${Each.Surface}/${Each.Method}`),
+		)!;
 
-		expect(RelayRow).toBeDefined();
+		const RelayRow = {
+			...Row,
+			Kind: "Relay" as const,
+			Reason: `${ReasonRules.Relay}${Row.Surface}/${Row.Method}`,
+		};
+
+		const RelayClassifier = (Name: string, Method: string) =>
+			Name === RelayRow.Shape && Method === RelayRow.Method
+				? RelayRow
+				: Classify(Name, Method);
 
 		const Registered = new Map<string, any>();
 
@@ -634,6 +699,10 @@ describe("MainContext boundary", () => {
 			NewLedger(),
 
 			() => Promise.reject(new Error("Relay:Status:14:unavailable")),
+
+			undefined,
+
+			RelayClassifier,
 		);
 
 		const Handler = Registered.get(RelayRow.Shape);
@@ -709,8 +778,18 @@ describe("MainContext boundary", () => {
 			],
 		]);
 
-		expect(Ledger.Relay).toBe(1);
+		const Kinds = [
+			Classify("MainThreadTelemetryShape", "$publicLog2").Kind,
 
-		expect(Ledger.Upstream).toBe(1);
+			Classify("MainThreadTelemetryShape", "$publicLog").Kind,
+		];
+
+		expect(Ledger.Relay).toBe(
+			Kinds.filter((Kind) => Kind === "Relay").length,
+		);
+
+		expect(Ledger.Upstream).toBe(
+			Kinds.filter((Kind) => Kind === "Upstream").length,
+		);
 	});
 });

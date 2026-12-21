@@ -135,9 +135,14 @@ every `MainContext` identifier and resolves every method through `Classify` -
 six `Native` bootstrap replies (`$getInitialState`, `$getTools`, `$getCommands`,
 `$getExtension`, `$asBrowserUri`, `$logExtensionHostMessage`, an authored
 override on top of the generated table), then the Water Emit generated
-`Configuration/Generated/MainContext.ts` row kind (`Relay` for methods observed
-in `Harness/Events.json` - 102 after the six native overrides; `Upstream` for
-the other 457 declared main-thread methods), and an explicit `Discard` with a
+`Configuration/Generated/MainContext.ts` row kind (`Relay` when the method
+pair is observed in Water `Harness/Events.json` with
+`observed:Harness/Events.json:<Surface>/$<m>` evidence; the refreshed table
+currently has 0 observed method pairs because Water `Harness/Events.json` is
+shape-only - 89 shape events, 0 method ports - so all 565 rows are `Upstream`
+and the six native overrides leave 6 `Native`, 0 `Relay`, 559 `Upstream`;
+when Water records method pairs the generator marks them `Relay`), and an
+explicit `Discard` with a
 `Cocoon:MainContext:Unknown:<surface>/$<method>` reason for an undeclared method
 (no silent default; calls and per-kind counts are recorded in the `Ledger`).
 `Relay` calls forward through `Source/Protocol/Relay.ts` `CreateRelay()` (wired
@@ -186,25 +191,25 @@ composition root with no handshake logic of its own. `Test/MainContext.test.ts`,
 `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
 `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
 `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
-`Test/Runtime.test.ts` and `Test/ESBuildConfig.test.ts` are the gates (14 files
-/ 82 tests): 89 identifiers / 565 `$` methods against Water
+`Test/Runtime.test.ts` and `Test/ESBuildConfig.test.ts` are the gates (15 files
+/ 99 tests): 89 identifiers / 565 `$` methods against Water
 `Target/Protocol.json` and the generated table (`MAIN_CONTEXT_ROWS` 89,
-`MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 106, `UPSTREAM_COUNT` 459, `DIGEST`
-`dae3b63d...`; classification 6 `Native`, 102 `Relay`, 457 `Upstream`, 0
+`MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 0, `UPSTREAM_COUNT` 565, `DIGEST`
+`461581e1...`; classification 6 `Native`, 0 `Relay`, 559 `Upstream`, 0
 `Discard`), 89/89 partitioned in Water `Coverage.json` (`route`: all 89/89
 observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
 `Target/RouteState.json` (`RouteState/0.1.0`, product boundary enforced; after
 `Water Route --Promote` all 89 `MainContext` rows and the 3 `Drive` shapes are
 `ProductTile`, 402 promoted total), observed MainThread shapes in
-`Target/Harness/Events.json` (88 shape events + 243 method events / 106 pairs /
+`Target/Harness/Events.json` (89 shape events + 0 method events / 0 pairs /
 89 shapes; `MainThreadChatSkills/$getTools` normalized through the
 `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
 observed pair classifies `Native` or `Relay`), 12 Cocoon tile rows (6 `Relay`: 5
 `DriveCalls` + 1 `DeltaCalls` Drive calls + 6 `Native` bootstrap replies;
 registry API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`)
 plus 12 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
-corroborated / 89 productTile / 89 policyRows; native 6 / relay 102 / upstream
-457 / discard 0; generated summary) and `Target/receipts/Corroboration.json`
+corroborated / 89 productTile / 89 policyRows; native 6 / relay 0 / upstream
+559 / discard 0; generated summary) and `Target/receipts/Corroboration.json`
 (Water corroboration row schema) written from gate output, 0 silent; standard
 `Cocoon-Bridge`.
 
@@ -286,7 +291,7 @@ names passed as content variants (they are runtime-selected) with exit 1. Smoke:
 Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
 the R1/R2/R3/R4/R5/R33 route smokes against bundled `Main.js`, and writes
 `Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
-42,579 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
+42,587 B, 6 route rows all exit 0). R3/R5/R33 use the fixture Rest tree
 `Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`, a
 fixture `extensionHostProcess.js` and `package.json` with
 `type: "module"`/`main: "./out/main.js"` so `VerifyPackaging` runs on every
@@ -296,9 +301,9 @@ handshake, assert the `$activateByEvent` activation marker and
 `$acceptConfigurationChanged`, `$startExtensionHost`, `$activateByEvent`,
 `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`) and InitData `commit=dev`
 / `version=1.118.0` / numeric `parentPid`. Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 194,040 B, `Child/Child.js` 635
-B, `Target/Bridge/MainContext.js` 168,349 B, `Target/Hooks/Telemetry.js` 1,116
-B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,579 B (`Child/Child.js` 635 B,
+`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,623 B, `Child/Child.js` 635
+B, `Target/Bridge/MainContext.js` 167,934 B, `Target/Hooks/Telemetry.js` 1,116
+B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,587 B (`Child/Child.js` 635 B,
 `Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 524 B), all
 `node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
 load clean; bundled Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0

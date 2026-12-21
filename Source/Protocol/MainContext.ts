@@ -21,9 +21,10 @@
  *   (`Cocoon:MainContext:Relay:<surface>/$<method>` /
  *   `Cocoon:MainContext:Upstream:<surface>/$<method>`); an unknown method is an
  *   explicit `"Discard"` with `Cocoon:MainContext:Unknown:<surface>/$<method>`.
- * - `RegisterMainContext(RPC, MainContext, Ledger?, Relay?) -> Ledger`: registers
- *   one proxy handler per identifier; every method call resolves through
- *   `Classify`; `Native` calls its handler; `Relay` calls the optional `Relay`
+ * - `RegisterMainContext(RPC, MainContext, Ledger?, Relay?, Telemetry?,
+ *   Classifier?) -> Ledger`: registers one proxy handler per identifier; every
+ *   method call resolves through `Classify` (or the optional `Classifier`
+ *   override, defaulting to the generated `Classify`); `Native` calls its handler; `Relay` calls the optional `Relay`
  *   hook when supplied (forward to Mountain/Vine; a rejection records
  *   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
  *   propagates) or records its no-transport reason and answers `undefined`;
@@ -85,6 +86,9 @@ export type RelayHook = (
 
 	Arguments: any[],
 ) => any;
+
+/** Optional classifier override (defaults to generated `Classify`). */
+export type Classifier = (Name: string, Method: string) => Classification;
 
 /** Optional observer for vanilla telemetry calls (`$publicLog`/`$publicLog2`). */
 export type TelemetryHook = (
@@ -282,6 +286,8 @@ export function RegisterMainContext(
 	Relay?: RelayHook,
 
 	Telemetry?: TelemetryHook,
+
+	Classifier: Classifier = Classify,
 ): Ledger {
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		const Handler = new Proxy(
@@ -294,7 +300,7 @@ export function RegisterMainContext(
 					}
 
 					return (...Arguments: any[]) => {
-						const Row = Classify(Name, Property);
+						const Row = Classifier(Name, Property);
 
 						const Count = (Ledger.Surfaces[Row.Surface] ??= {
 							Discard: 0,

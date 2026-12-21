@@ -120,11 +120,11 @@ classifies each call through `Classify(Name, Method)`:
   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
   propagates), `Upstream` for the other declared main-thread methods (records
   `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`);
-  counts: 6 `Native`, 102 `Relay`, 457 `Upstream`, 0 `Discard`.
+  counts: 6 `Native`, 0 `Relay`, 559 `Upstream`, 0 `Discard`.
 - `Discard` (undeclared method): records
   `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`.
 - Gate: `Test/MainContext.test.ts` proves the generated table (89 shapes / 565
-  methods, `RELAY_COUNT` 106, `UPSTREAM_COUNT` 459, `DIGEST`) against Water
+  methods, `RELAY_COUNT` 0, `UPSTREAM_COUNT` 565, `DIGEST`) against Water
   `Target/Protocol.json`, 89/89 route partition and Policy rows,
   `Test/Relay.test.ts` proves the gRPC wire codec/headers/error mapping, and
   `Test/Observed.test.ts` classifies the observed MainThread shapes from Water

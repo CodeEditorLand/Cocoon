@@ -28,7 +28,7 @@
  * - `writes a deterministic MainContext receipt from gate output`: writes
  *   `Target/receipts/MainContext.json` (schema
  *   `CocoonMainContext/0.1.0`) with identifier/method counts and per-kind
- *   classification counts (`native` 6, `relay` 102, `upstream` 457, `discard`
+ *   classification counts (`native` 6, `relay` 0, `upstream` 559, `discard`
  *   0) computed through `Classify`, the generated table summary (`digest`,
  *   `shapes`, `methods`, `relay`, `upstream`), MainContext row counts
  *   (`observed` = rows in `Observed`/`Corroborated`/`ProductTile`,
@@ -67,13 +67,18 @@ import { describe, expect, it } from "vitest";
 
 import {
 	DIGEST,
+	Find_Method,
 	MAIN_CONTEXT_COUNT,
 	METHOD_COUNT,
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
 } from "../Configuration/Generated/MainContext.js";
 import { DriveCalls } from "../Source/Protocol/Drive.js";
-import { Classify, SurfaceOf } from "../Source/Protocol/MainContext.js";
+import {
+	Classify,
+	NativeHandlers,
+	SurfaceOf,
+} from "../Source/Protocol/MainContext.js";
 import { ObservedCalls } from "./Support/Observed.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -328,6 +333,14 @@ describe("RouteState boundary", () => {
 		}
 	});
 
+	const NativeRelay = Object.keys(NativeHandlers).filter((Key) => {
+		const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
+
+		return Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Kind === "Relay";
+	}).length;
+
+	const NativeUpstream = Object.keys(NativeHandlers).length - NativeRelay;
+
 	it("writes a deterministic MainContext receipt from gate output", () => {
 		let Total = 0;
 
@@ -498,9 +511,9 @@ describe("RouteState boundary", () => {
 
 		expect(Receipt.counts.native).toBe(6);
 
-		expect(Receipt.counts.relay).toBe(RELAY_COUNT - 4);
+		expect(Receipt.counts.relay).toBe(RELAY_COUNT - NativeRelay);
 
-		expect(Receipt.counts.upstream).toBe(UPSTREAM_COUNT - 2);
+		expect(Receipt.counts.upstream).toBe(UPSTREAM_COUNT - NativeUpstream);
 
 		expect(Receipt.counts.discard).toBe(0);
 
@@ -613,9 +626,13 @@ describe("RouteState boundary", () => {
 
 		expect(Receipt.observedCalls.nativeMethods).toBe(6);
 
-		expect(Receipt.observedCalls.relayMethods).toBe(RELAY_COUNT - 4);
+		expect(Receipt.observedCalls.relayMethods).toBe(
+			RELAY_COUNT - NativeRelay,
+		);
 
-		expect(Receipt.observedCalls.upstreamMethods).toBe(UPSTREAM_COUNT - 2);
+		expect(Receipt.observedCalls.upstreamMethods).toBe(
+			UPSTREAM_COUNT - NativeUpstream,
+		);
 
 		expect(Receipt.observedCalls.discardMethods).toBe(0);
 

@@ -1155,7 +1155,9 @@ describe("Cocoon build variants", () => {
 
 		const Bridge = await import("../Source/Bridge/MainContext.js");
 
-		const { NewLedger } = await import("../Source/Protocol/MainContext.js");
+		const { Classify, NewLedger, ReasonRules } = await import(
+			"../Source/Protocol/MainContext.js"
+		);
 
 		const Registered = new Map<string, any>();
 
@@ -1165,6 +1167,17 @@ describe("Cocoon build variants", () => {
 		};
 
 		const Calls: Array<[string, string, any[]]> = [];
+
+		const Base = Classify("MainThreadCommandsShape", "$executeCommand");
+
+		const RelayClassifier = (Name: string, Method: string) =>
+			Name === "MainThreadCommandsShape" && Method === "$executeCommand"
+				? {
+						...Base,
+						Kind: "Relay" as const,
+						Reason: `${ReasonRules.Relay}${Base.Surface}/$executeCommand`,
+					}
+				: Classify(Name, Method);
 
 		const Ledger = Bridge.RegisterBridge(
 			RPC,
@@ -1178,6 +1191,10 @@ describe("Cocoon build variants", () => {
 
 				return Promise.resolve("bridged");
 			},
+
+			undefined,
+
+			RelayClassifier,
 		);
 
 		await expect(
