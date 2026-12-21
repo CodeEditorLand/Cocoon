@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/env sh
 
 # A failed stage must stop the build. Without this, removing `|| true` from a
 # stage only lets the *next* stage decide the script's exit status, so a missing

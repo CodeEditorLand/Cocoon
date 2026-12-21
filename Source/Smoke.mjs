@@ -48,7 +48,7 @@ const ImportModule = (File) => {
 };
 
 const Build = (Variant, Mode) => {
-	Run("bash", ["Source/prepublishOnly.sh"], {
+	Run("sh", ["Source/prepublishOnly.sh"], {
 		LAND_COCOON_BUILD: Mode,
 		LAND_COCOON_VARIANT: Variant,
 	});
