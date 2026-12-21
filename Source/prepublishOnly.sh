@@ -83,6 +83,14 @@ build_source() {
 	esac
 }
 
+# Water-owned generated tree: declaration emit follows the imported
+# Configuration/Generated/MainContext.ts and writes .d.ts/.d.ts.map beside it.
+# Remove those build artifacts so Generated keeps only the Water manifest and
+# table (.Water_Emit.json lists MainContext.ts only).
+clean_generated_declarations() {
+	rm -f Configuration/Generated/*.d.ts Configuration/Generated/*.d.ts.map
+}
+
 # Bootstrap: self-contained single-file bundle for .app distribution.
 # Inlines all npm deps; the default Main entry is required by
 # Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js in the
@@ -110,6 +118,8 @@ build_all_bundles() {
 case "$Mode" in
 Source)
 	build_source
+
+	clean_generated_declarations
 	;;
 
 Bundle)
@@ -122,6 +132,8 @@ Bundle)
 
 Both)
 	build_source
+
+	clean_generated_declarations
 
 	if [ "$Variant" = "All" ]; then
 		build_all_bundles

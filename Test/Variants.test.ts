@@ -964,6 +964,15 @@ describe("Cocoon build variants", () => {
 
 		expect(Script).not.toContain("../Rest/Target");
 
+		const BuildScript = fs.readFileSync(
+			path.join(Root, "Source/prepublishOnly.sh"),
+			"utf8",
+		);
+
+		expect(BuildScript).toContain("clean_generated_declarations");
+
+		expect(BuildScript).toContain("Configuration/Generated/*.d.ts");
+
 		const Package = JSON.parse(
 			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
 		);

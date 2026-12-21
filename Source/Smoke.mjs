@@ -306,6 +306,20 @@ try {
 
 	Build("All", "Source");
 
+	const GeneratedFiles = fs
+		.readdirSync("Configuration/Generated")
+		.filter((Entry) => !Entry.startsWith("."))
+		.sort();
+
+	if (
+		GeneratedFiles.length !== 1 ||
+		GeneratedFiles[0] !== "MainContext.ts"
+	) {
+		Fail(
+			`Configuration/Generated polluted after Source build: ${GeneratedFiles.join(", ")}`,
+		);
+	}
+
 	const JsFiles = [];
 
 	const Walk = (Dir) => {
