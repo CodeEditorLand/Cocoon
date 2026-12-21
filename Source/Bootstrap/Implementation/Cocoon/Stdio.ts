@@ -16,8 +16,9 @@
  * - `RunStdio({ Out, InitData, Load, Start }) -> Promise<() => void>`: spawns
  *   `node --input-type=module -e <StdioChildSource()>` with `stdio:
  *   ["pipe","pipe","inherit"]`, frames child stdout into `onMessage` and frames
- *   `Send` into child stdin, runs `RunPort`, and returns cleanup killing the
- *   child.
+ *   `Send` into child stdin, runs `RunPort`, and returns cleanup that ends child
+ *   stdin and waits up to `Lifecycle.TerminationBudgetMs` for exit before
+ *   SIGKILL (timer unref'd, cleared on exit).
  * - `MUST` use 4-byte big-endian length prefixes on both directions and keep
  *   stdout frame-only in the child.
  *
@@ -29,7 +30,10 @@
 
 import { spawn } from "node:child_process";
 
-import { ExitCodeName } from "./Lifecycle.js";
+import {
+	ExitCodeName,
+	TerminationBudgetMs,
+} from "./Lifecycle.js";
 import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the stdio hosting path. */
@@ -169,9 +173,15 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 				Child.stdin.end();
 			} catch {}
 
-			try {
-				Child.kill();
-			} catch {}
+			const Timer = setTimeout(() => {
+				try {
+					Child.kill();
+				} catch {}
+			}, TerminationBudgetMs);
+
+			Timer.unref();
+
+			Child.once("exit", () => clearTimeout(Timer));
 		},
 
 		Send: (Bytes) => {
