@@ -45,10 +45,15 @@ export function RegisterBridge(
 ): Ledger {
 	return RegisterMainContext(
 		RPC,
+
 		MainContext,
+
 		Ledger,
+
 		Relay,
+
 		Telemetry,
+
 		Classifier,
 	);
 }

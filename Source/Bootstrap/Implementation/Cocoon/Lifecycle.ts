@@ -103,6 +103,7 @@ export function WatchParent(
 export function TerminateChild(
 	Child: {
 		once(Event: string, Listener: () => void): void;
+
 		kill(): void;
 	},
 

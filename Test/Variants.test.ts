@@ -1020,6 +1020,7 @@ describe("Cocoon build variants", () => {
 
 		const BuildScript = fs.readFileSync(
 			path.join(Root, "Source/prepublishOnly.sh"),
+
 			"utf8",
 		);
 
@@ -1147,9 +1148,8 @@ describe("Cocoon build variants", () => {
 	});
 
 	it("TerminateChild kills only after the termination budget", async () => {
-		const Lifecycle = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Lifecycle.js"
-		);
+		const Lifecycle =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Lifecycle.js");
 
 		vi.useFakeTimers();
 
@@ -1205,9 +1205,8 @@ describe("Cocoon build variants", () => {
 	});
 
 	it("variant campaign routes resolve to supported hosting and transport plans", async () => {
-		const Hosting = await import(
-			"../Source/Bootstrap/Implementation/Cocoon/Hosting.js"
-		);
+		const Hosting =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Hosting.js");
 
 		const Socket = await import("../Source/Protocol/Socket.js");
 
@@ -1309,9 +1308,7 @@ describe("Cocoon build variants", () => {
 
 			expect(HostingPlan.Name, Row.Env.LandRoute).toBe(Row.Hosting);
 
-			expect(HostingPlan.Mode, Row.Env.LandRoute).toBe(
-				Row.HostingMode,
-			);
+			expect(HostingPlan.Mode, Row.Env.LandRoute).toBe(Row.HostingMode);
 
 			expect(HostingPlan.Supported, Row.Env.LandRoute).toBe(true);
 
@@ -1334,9 +1331,8 @@ describe("Cocoon build variants", () => {
 
 		const Bridge = await import("../Source/Bridge/MainContext.js");
 
-		const { Classify, NewLedger, ReasonRules } = await import(
-			"../Source/Protocol/MainContext.js"
-		);
+		const { Classify, NewLedger, ReasonRules } =
+			await import("../Source/Protocol/MainContext.js");
 
 		const Registered = new Map<string, any>();
 

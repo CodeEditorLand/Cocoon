@@ -135,20 +135,19 @@ every `MainContext` identifier and resolves every method through `Classify` -
 six `Native` bootstrap replies (`$getInitialState`, `$getTools`, `$getCommands`,
 `$getExtension`, `$asBrowserUri`, `$logExtensionHostMessage`, an authored
 override on top of the generated table), then the Water Emit generated
-`Configuration/Generated/MainContext.ts` row kind (`Relay` when the method
-pair is observed in Water `Harness/Events.json` with
+`Configuration/Generated/MainContext.ts` row kind (`Relay` when the method pair
+is observed in Water `Harness/Events.json` with
 `observed:Harness/Events.json:<Surface>/$<m>` evidence; the refreshed table
 currently has 0 observed method pairs because Water `Harness/Events.json` is
 shape-only - 89 shape events, 0 method ports - so all 565 rows are `Upstream`
-and the six native overrides leave 6 `Native`, 0 `Relay`, 559 `Upstream`;
-when Water records method pairs the generator marks them `Relay`), and an
-explicit `Discard` with a
-`Cocoon:MainContext:Unknown:<surface>/$<method>` reason for an undeclared method
-(no silent default; calls and per-kind counts are recorded in the `Ledger`).
-`Relay` calls forward through `Source/Protocol/Relay.ts` `CreateRelay()` (wired
-in `Main.ts` via `Bridge/MainContext.ts`): a route-aware HTTP/2 gRPC call to
-Mountain's `Vine.CocoonService/ProcessMountainRequest` with the
-`x-vine-auth-token` metadata from `VINE_AUTH_TOKEN` (address from
+and the six native overrides leave 6 `Native`, 0 `Relay`, 559 `Upstream`; when
+Water records method pairs the generator marks them `Relay`), and an explicit
+`Discard` with a `Cocoon:MainContext:Unknown:<surface>/$<method>` reason for an
+undeclared method (no silent default; calls and per-kind counts are recorded in
+the `Ledger`). `Relay` calls forward through `Source/Protocol/Relay.ts`
+`CreateRelay()` (wired in `Main.ts` via `Bridge/MainContext.ts`): a route-aware
+HTTP/2 gRPC call to Mountain's `Vine.CocoonService/ProcessMountainRequest` with
+the `x-vine-auth-token` metadata from `VINE_AUTH_TOKEN` (address from
 `MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`). The route
 record (`LandRoute`/`LandProfile`/`LandShell`/`LandWorkbench`/
 `LandExtensionHost`/`LandTransport`/`LandCompile`) selects the same policy table
@@ -201,16 +200,16 @@ observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
 `Target/RouteState.json` (`RouteState/0.1.0`, product boundary enforced; after
 `Water Route --Promote` all 89 `MainContext` rows and the 3 `Drive` shapes are
 `ProductTile`, 402 promoted total), observed MainThread shapes in
-`Target/Harness/Events.json` (89 shape events + 0 method events / 0 pairs /
-89 shapes; `MainThreadChatSkills/$getTools` normalized through the
+`Target/Harness/Events.json` (89 shape events + 0 method events / 0 pairs / 89
+shapes; `MainThreadChatSkills/$getTools` normalized through the
 `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
 observed pair classifies `Native` or `Relay`), 12 Cocoon tile rows (6 `Relay`: 5
 `DriveCalls` + 1 `DeltaCalls` Drive calls + 6 `Native` bootstrap replies;
 registry API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`)
 plus 12 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
-corroborated / 89 productTile / 89 policyRows; native 6 / relay 0 / upstream
-559 / discard 0; generated summary) and `Target/receipts/Corroboration.json`
-(Water corroboration row schema) written from gate output, 0 silent; standard
+corroborated / 89 productTile / 89 policyRows; native 6 / relay 0 / upstream 559
+/ discard 0; generated summary) and `Target/receipts/Corroboration.json` (Water
+corroboration row schema) written from gate output, 0 silent; standard
 `Cocoon-Bridge`.
 
 **Initialization Data Synthesis** - `Source/Protocol/InitData.ts`
@@ -287,13 +286,23 @@ Target configs emit the
 `LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
 into its own outdir (so `All` keeps every output) and refuses hosting/transport
 names passed as content variants (they are runtime-selected) with exit 1. Smoke:
-`Source/Smoke.mjs` (Node script; `pnpm smoke`; not `.sh`, so Gate::Shell `ShellAllowlist` sees only the allowed `Source/Run.sh` and `Source/prepublishOnly.sh`) builds every content variant (`Main`/`Child`/`Bridge`/ `Hooks`
-Bundle + All Bundle + All Source), `node --check`s and loads each output, runs
-the R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes against bundled `Main.js`, and writes
-`Target/receipts/Build.json` (`Build/0.1.0`: 4 variant rows, Source 28 files /
-42,587 B, 9 route rows all exit 0). Variant campaign routes: R33 Node headless (`Node`/`None`/`CocoonNode`/`WebSocketDirect`/`ExtensionHost`), R3 sidecar (`Tauri`/`Static`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R5 IPC (`Tauri`/`Bundled`/`CocoonNode`/`TauriChannel`/`IPC`), R30 embedded (`Tauri`/`Embedded`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R31 minimal (`Tauri`/`Embedded`/`None`/`TauriIPC`/`Static` -> hosting `None`), R10 worker (`Tauri`/`Static`/`WebWorker`/`TauriIPC`/`Static,ExtensionHostWorker` -> hosting `WebWorker`, transport `MessagePort`); R3/R5/R10/R30/R33 use the fixture Rest tree
-`Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`, `RPCProtocol`, a
-fixture `extensionHostProcess.js` and `package.json` with
+`Source/Smoke.mjs` (Node script; `pnpm smoke`; not `.sh`, so Gate::Shell
+`ShellAllowlist` sees only the allowed `Source/Run.sh` and
+`Source/prepublishOnly.sh`) builds every content variant
+(`Main`/`Child`/`Bridge`/ `Hooks` Bundle + All Bundle + All Source),
+`node --check`s and loads each output, runs the R1/R2/R3/R4/R5/R10/R30/R31/R33
+route smokes against bundled `Main.js`, and writes `Target/receipts/Build.json`
+(`Build/0.1.0`: 4 variant rows, Source 28 files / 42,587 B, 9 route rows all
+exit 0). Variant campaign routes: R33 Node headless
+(`Node`/`None`/`CocoonNode`/`WebSocketDirect`/`ExtensionHost`), R3 sidecar
+(`Tauri`/`Static`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R5 IPC
+(`Tauri`/`Bundled`/`CocoonNode`/`TauriChannel`/`IPC`), R30 embedded
+(`Tauri`/`Embedded`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R31 minimal
+(`Tauri`/`Embedded`/`None`/`TauriIPC`/`Static` -> hosting `None`), R10 worker
+(`Tauri`/`Static`/`WebWorker`/`TauriIPC`/`Static,ExtensionHostWorker` -> hosting
+`WebWorker`, transport `MessagePort`); R3/R5/R10/R30/R33 use the fixture Rest
+tree `Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`,
+`RPCProtocol`, a fixture `extensionHostProcess.js` and `package.json` with
 `type: "module"`/`main: "./out/main.js"` so `VerifyPackaging` runs on every
 route smoke) to run the full `Ready` -> `InitData` -> `Initialized` -> RPC
 handshake, assert the `$activateByEvent` activation marker and
@@ -406,7 +415,7 @@ graph LR
 | ESBuild Base      | `Source/ESBuild.ts`, `Source/ESBuild.js`         | Base build options for compiling configuration files into `Configuration/`.                                                                              |
 | ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
 | Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: fatal config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                        |
-| Smoke Script      | `Source/Smoke.mjs`                                | Builds every variant, runs R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes, writes `Target/receipts/Build.json`.                                                         |
+| Smoke Script      | `Source/Smoke.mjs`                               | Builds every variant, runs R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes, writes `Target/receipts/Build.json`.                                             |
 | Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
 ---
@@ -502,14 +511,14 @@ pnpm run gate    # test + type-check + smoke
 
 `pnpm run gate` is the single local gate (tests, type-check, self-contained
 smoke + `Target/receipts/Build.json`). The shell scripts are
-`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs` (smoke);
-after every `build_source` the build removes declaration artifacts from the
+`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs` (smoke); after
+every `build_source` the build removes declaration artifacts from the
 Water-owned `Configuration/Generated` tree (`clean_generated_declarations`), and
 the Boundary/Smoke gates require that directory to contain only
-`MainContext.ts` + `.Water_Emit.json`:
-configuration files are compiled with `Source/ESBuild.ts`, then either the
-esbuild pass or the optional `Compiler=Rest` per-file pass compiles
-`Source/**/*.ts`, and finally the self-contained bootstrap bundle is written to
+`MainContext.ts` + `.Water_Emit.json`: configuration files are compiled with
+`Source/ESBuild.ts`, then either the esbuild pass or the optional
+`Compiler=Rest` per-file pass compiles `Source/**/*.ts`, and finally the
+self-contained bootstrap bundle is written to
 `Target/Bootstrap/Implementation/Cocoon/Main.js`. When `Compiler=Rest` is set,
 `RestBinary` defaults to `../../Target/debug/Rest`.
 

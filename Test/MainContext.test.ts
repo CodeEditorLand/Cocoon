@@ -535,9 +535,7 @@ describe("MainContext boundary", () => {
 		expect(Ledger.Relay).toBe(
 			RELAY_COUNT -
 				Object.keys(NativeHandlers).filter((Key) => {
-					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(
-						Key,
-					)!;
+					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
 					return (
 						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
@@ -549,9 +547,7 @@ describe("MainContext boundary", () => {
 		expect(Ledger.Upstream).toBe(
 			UPSTREAM_COUNT -
 				Object.keys(NativeHandlers).filter((Key) => {
-					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(
-						Key,
-					)!;
+					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
 					return (
 						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
@@ -613,7 +609,10 @@ describe("MainContext boundary", () => {
 	it("Relay hook receives relay calls", async () => {
 		const Row = MethodRows.find(
 			(Each) =>
-				!Object.hasOwn(NativeHandlers, `${Each.Surface}/${Each.Method}`),
+				!Object.hasOwn(
+					NativeHandlers,
+					`${Each.Surface}/${Each.Method}`,
+				),
 		)!;
 
 		const RelayRow = {
@@ -670,7 +669,10 @@ describe("MainContext boundary", () => {
 	it("Relay hook failure records a reason and propagates", async () => {
 		const Row = MethodRows.find(
 			(Each) =>
-				!Object.hasOwn(NativeHandlers, `${Each.Surface}/${Each.Method}`),
+				!Object.hasOwn(
+					NativeHandlers,
+					`${Each.Surface}/${Each.Method}`,
+				),
 		)!;
 
 		const RelayRow = {

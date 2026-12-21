@@ -67,7 +67,10 @@ const CheckParity = (Base) => {
 		"$deltaExtensions",
 	]) {
 		if (!Methods.includes(Method)) {
-			Fail(`parity missing ${Method} in ${Base}-parity.txt`, Methods.join("\n"));
+			Fail(
+				`parity missing ${Method} in ${Base}-parity.txt`,
+				Methods.join("\n"),
+			);
 		}
 	}
 
@@ -78,12 +81,18 @@ const CheckParity = (Base) => {
 
 	for (const Expected of ["commit=dev", "version=1.118.0"]) {
 		if (!Init.includes(Expected)) {
-			Fail(`init missing ${Expected} in ${Base}-init.txt`, Init.join("\n"));
+			Fail(
+				`init missing ${Expected} in ${Base}-init.txt`,
+				Init.join("\n"),
+			);
 		}
 	}
 
 	if (!Init.some((Line) => /^parentPid=[0-9]+$/.test(Line))) {
-		Fail(`init missing numeric parentPid in ${Base}-init.txt`, Init.join("\n"));
+		Fail(
+			`init missing numeric parentPid in ${Base}-init.txt`,
+			Init.join("\n"),
+		);
 	}
 };
 
@@ -130,8 +139,8 @@ const BuildBundle = (Variant, Output, Load) => {
 	if (!Ok) Fail(`load check failed for ${Output}`);
 
 	Variants.push({
-		Bytes,
 		Build: "Bundle",
+		Bytes,
 		Check: true,
 		Load: true,
 		Output,
@@ -172,7 +181,9 @@ const FullRoute = (Base, Env, Hosting = "CocoonInProcess") => {
 		Fail(`${Base.Route} activation marker mismatch`);
 	}
 
-	if (fs.readFileSync(`${Base.Base}-handshake.txt`, "utf8") !== "initialized") {
+	if (
+		fs.readFileSync(`${Base.Base}-handshake.txt`, "utf8") !== "initialized"
+	) {
 		Fail(`${Base.Route} handshake marker mismatch`);
 	}
 
@@ -237,7 +248,11 @@ try {
 	});
 
 	FullRoute(
-		{ Base: path.join(Tmp, "r3"), Route: "R3", Socket: path.join(Tmp, "r3.sock") },
+		{
+			Base: path.join(Tmp, "r3"),
+			Route: "R3",
+			Socket: path.join(Tmp, "r3.sock"),
+		},
 		{
 			LAND_ACTIVATION_MARKER: path.join(Tmp, "r3-activated.txt"),
 			LAND_DRIVE_DELAY_MS: "0",
@@ -266,7 +281,11 @@ try {
 	});
 
 	FullRoute(
-		{ Base: path.join(Tmp, "r5"), Route: "R5", Socket: path.join(Tmp, "r5.sock") },
+		{
+			Base: path.join(Tmp, "r5"),
+			Route: "R5",
+			Socket: path.join(Tmp, "r5.sock"),
+		},
 		{
 			LAND_ACTIVATION_MARKER: path.join(Tmp, "r5-activated.txt"),
 			LAND_DRIVE_DELAY_MS: "0",
@@ -325,7 +344,11 @@ try {
 	);
 
 	FullRoute(
-		{ Base: path.join(Tmp, "r30"), Route: "R30", Socket: path.join(Tmp, "r30.sock") },
+		{
+			Base: path.join(Tmp, "r30"),
+			Route: "R30",
+			Socket: path.join(Tmp, "r30.sock"),
+		},
 		{
 			LAND_ACTIVATION_MARKER: path.join(Tmp, "r30-activated.txt"),
 			LAND_DRIVE_DELAY_MS: "0",
@@ -360,10 +383,7 @@ try {
 		.filter((Entry) => !Entry.startsWith("."))
 		.sort();
 
-	if (
-		GeneratedFiles.length !== 1 ||
-		GeneratedFiles[0] !== "MainContext.ts"
-	) {
+	if (GeneratedFiles.length !== 1 || GeneratedFiles[0] !== "MainContext.ts") {
 		Fail(
 			`Configuration/Generated polluted after Source build: ${GeneratedFiles.join(", ")}`,
 		);
@@ -415,7 +435,9 @@ try {
 		JSON.stringify(Receipt, null, 2) + "\n",
 	);
 
-	const Parsed = JSON.parse(fs.readFileSync("Target/receipts/Build.json", "utf8"));
+	const Parsed = JSON.parse(
+		fs.readFileSync("Target/receipts/Build.json", "utf8"),
+	);
 
 	if (
 		Parsed.Schema !== "Build/0.1.0" ||
