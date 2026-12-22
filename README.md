@@ -250,11 +250,11 @@ Vine policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
 configuration as a mapping: `Main` (full sidecar composition root), `Child`
 (`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
 `extensionHostProcess.js`), `Bridge` (`Bridge/MainContext.ts`: generated
-`MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks` (`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
+`MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks`
+(`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
 (`Rest Bundle` / Rolldown production single-file) and `Source` (unminified dev
-files), plus
-`HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`, `WebWorker`,
-`WASM`, `None`) and `TransportVariants` (`Pipe`, `InheritedSocket`,
+files), plus `HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`,
+`WebWorker`, `WASM`, `None`) and `TransportVariants` (`Pipe`, `InheritedSocket`,
 `MessagePort`, `Bridge`, `Stdio`). Runtime selection is explicit through
 `Bootstrap/Cocoon/Hosting.ts` `HostingPlan()` and `Protocol/Socket.ts`
 `TransportPlan()`/`SocketSource()`: `CocoonInProcess` runs in-process,
@@ -282,15 +282,14 @@ entry/outbase/outdir through `BundleTarget(process.env)` and writes the define
 and target files with the
 `__LAND_COCOON_VARIANT__`/`__LAND_COCOON_BUILD__`/`__LAND_COCOON_HOSTING__`/
 `__LAND_COCOON_TRANSPORT__` defines plus the tier defines from
-`CocoonTierDefine`. `Source/prepublishOnly.sh` selects
-`LAND_COCOON_VARIANT` (`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and
-`LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
-into its own outdir (so `All` keeps every output) and refuses hosting/transport
-names passed as content variants (they are runtime-selected) with exit 1. Smoke:
-`Source/Smoke.mjs` (Node script; `pnpm smoke`; not `.sh`, so Gate::Shell
-`ShellAllowlist` sees only the allowed `Source/Run.sh` and
-`Source/prepublishOnly.sh`) builds every content variant
-(`Main`/`Child`/`Bridge`/ `Hooks` Bundle + All Bundle + All Source),
+`CocoonTierDefine`. `Source/prepublishOnly.sh` selects `LAND_COCOON_VARIANT`
+(`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and `LAND_COCOON_BUILD`
+(`Source`, `Bundle`, `Both` default), builds each bundle into its own outdir (so
+`All` keeps every output) and refuses hosting/transport names passed as content
+variants (they are runtime-selected) with exit 1. Smoke: `Source/Smoke.mjs`
+(Node script; `pnpm smoke`; not `.sh`, so Gate::Shell `ShellAllowlist` sees only
+the allowed `Source/Run.sh` and `Source/prepublishOnly.sh`) builds every content
+variant (`Main`/`Child`/`Bridge`/ `Hooks` Bundle + All Bundle + All Source),
 `node --check`s and loads each output, runs the R1/R2/R3/R4/R5/R10/R30/R31/R33
 route smokes against bundled `Main.js`, and writes `Target/receipts/Build.json`
 (`Build/0.0.1`: 4 variant rows, Source 28 files / 42,587 B, 9 route rows all
@@ -414,9 +413,9 @@ graph LR
 | Dev Log           | `Source/Services/Dev/Log.ts`                     | `Trace`-filtered `[DEV:<TAG>]` logger mirrored from Mountain's `dev_log!`.                                                                               |
 | LandFix Log       | `Source/Utility/Land/Fix/Log.ts`                 | `Mend`-controlled structured `[LandFix:<Tag>]` logger that survives console dropping.                                                                    |
 | OTLP Bridge       | `Source/Telemetry/OTLPBridge.ts`                 | Dev-only opt-in `resourceSpans` export with `CaptureSpan`, `WithSpan` and `TraceIdentifier`; PostHog is decommissioned.                                  |
-| Bundle Plan       | `Source/Configuration/BundlePlan.ts`             | Writes the define (`KEY=VALUE`) and target (`ENTRY`/`OUTFILE`) files from `BundleTarget`, `ResolveDefines` and `CocoonTierDefine` for `Rest Bundle`.      |
-| Build Configs     | `Source/Configuration/`                          | `Route.ts`, `Variants.ts` and `BundlePlan.ts`; compiled to `Configuration/` by `Rest Compile` (OXC).                                                    |
-| Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: `Rest Compile` (OXC) of `Source/Configuration` and `Source`, then the self-contained bootstrap bundle through `Rest Bundle` (Rolldown). |
+| Bundle Plan       | `Source/Configuration/BundlePlan.ts`             | Writes the define (`KEY=VALUE`) and target (`ENTRY`/`OUTFILE`) files from `BundleTarget`, `ResolveDefines` and `CocoonTierDefine` for `Rest Bundle`.     |
+| Build Configs     | `Source/Configuration/`                          | `Route.ts`, `Variants.ts` and `BundlePlan.ts`; compiled to `Configuration/` by `Rest Compile` (OXC).                                                     |
+| Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: `Rest Compile` (OXC) of `Source/Configuration` and `Source`, then the self-contained bootstrap bundle through `Rest Bundle` (Rolldown).   |
 | Smoke Script      | `Source/Smoke.mjs`                               | Builds every variant, runs R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes, writes `Target/receipts/Build.json`.                                             |
 | Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
@@ -475,7 +474,7 @@ host; **Grove** 🌳 is the Rust/WebAssembly extension host for native extensi
 | Consumer        | How Cocoon is Used                                                                                                                                                    |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Rest** 🌊     | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.               |
-| **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by `Configuration/BundlePlan.ts`.                                                                 |
+| **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by `Configuration/BundlePlan.ts`.                                                                  |
 | **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension host; Cocoon hosts the vanilla extension host in-process and exposes `DebugServer` / telemetry when enabled. |
 | **Common** 🧩   | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                            |
 | **Grove** 🌳    | Rust/WASM extension host (native extensions).                                                                                                                         |
@@ -609,7 +608,8 @@ Cocoon is designed to be compatible with:
 - [Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/) -
   dev-only opt-in `OTLP` bridge (PostHog decommissioned)
 - [Build Configuration](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/) -
-  `Route`, `Variants` and `BundlePlan` (`CocoonTierDefine` defines for `Rest Bundle`)
+  `Route`, `Variants` and `BundlePlan` (`CocoonTierDefine` defines for
+  `Rest Bundle`)
 - [Build Script](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/prepublishOnly.sh) -
   release build pipeline and bootstrap bundle
 - [Element Card](https://github.com/CodeEditorLand/Cocoon/tree/Current/Template.rs) -

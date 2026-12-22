@@ -65,14 +65,21 @@ import {
 
 /** gRPC status codes used by the server. */
 export const GrpcStatus = {
-	Ok: 0,
 	Canceled: 1,
-	Unknown: 2,
-	InvalidArgument: 3,
-	NotFound: 5,
+
 	Internal: 13,
-	Unimplemented: 12,
+
+	InvalidArgument: 3,
+
+	NotFound: 5,
+
+	Ok: 0,
+
 	Unauthenticated: 16,
+
+	Unimplemented: 12,
+
+	Unknown: 2,
 } as const;
 
 /** Service path prefix for `Vine.CocoonService`. */
@@ -123,6 +130,7 @@ export let HandleMountainRequest: MountainRequestHandler = async (
 ) => {
 	throw new GrpcError(
 		GrpcStatus.NotFound,
+
 		`Cocoon:Server:UnmappedRequest:${Method}`,
 	);
 };
@@ -133,6 +141,7 @@ export let HandleMountainNotification: MountainNotificationHandler = async (
 ) => {
 	throw new GrpcError(
 		GrpcStatus.Unimplemented,
+
 		`Cocoon:Server:UnmappedNotification:${Method}`,
 	);
 };
@@ -140,6 +149,7 @@ export let HandleMountainNotification: MountainNotificationHandler = async (
 /** Replaces the exported handler boundaries (request and/or notification). */
 export function SetMountainHandlers(Handlers: {
 	Request?: MountainRequestHandler;
+
 	Notification?: MountainNotificationHandler;
 }): void {
 	if (Handlers.Request) {
@@ -154,6 +164,7 @@ export function SetMountainHandlers(Handlers: {
 /** Decoded `Vine.GenericNotification`. */
 export interface DecodedNotification {
 	readonly Method: string;
+
 	readonly Parameter: Buffer;
 }
 
@@ -165,9 +176,13 @@ export interface DecodedCancelOperation {
 /** Decoded `Vine.Envelope` (raw nested message bytes per arm). */
 export interface DecodedEnvelope {
 	readonly Notification?: Buffer;
+
 	readonly Request?: Buffer;
+
 	readonly Response?: Buffer;
+
 	readonly Cancel?: Buffer;
+
 	readonly ChannelId: number;
 }
 
@@ -301,9 +316,7 @@ export function DecodeNotification(Bytes: Buffer): DecodedNotification {
 }
 
 /** Decodes `Vine.CancelOperationRequest`. */
-export function DecodeCancelOperation(
-	Bytes: Buffer,
-): DecodedCancelOperation {
+export function DecodeCancelOperation(Bytes: Buffer): DecodedCancelOperation {
 	let RequestIdentifierToCancel = 0;
 
 	let Position = 0;
@@ -584,7 +597,9 @@ function ReadBody(Stream: http2.ServerHttp2Stream): Promise<Buffer> {
 
 		Stream.on("data", (Chunk: Buffer | string) => {
 			Chunks.push(
-				typeof Chunk === "string" ? Buffer.from(Chunk) : Buffer.from(Chunk),
+				typeof Chunk === "string"
+					? Buffer.from(Chunk)
+					: Buffer.from(Chunk),
 			);
 		});
 
@@ -649,6 +664,7 @@ async function HandleProcessRequest(
 		if (!Message) {
 			throw new GrpcError(
 				GrpcStatus.InvalidArgument,
+
 				"Cocoon:Server:EmptyRequest",
 			);
 		}
@@ -705,6 +721,7 @@ async function HandleSendNotification(
 		if (!Message) {
 			throw new GrpcError(
 				GrpcStatus.InvalidArgument,
+
 				"Cocoon:Server:EmptyNotification",
 			);
 		}
@@ -764,6 +781,7 @@ async function DispatchEnvelope(
 		} catch (Failure: unknown) {
 			console.error(
 				"[cocoon] channel request decode failed:",
+
 				MessageOf(Failure),
 			);
 
@@ -772,9 +790,7 @@ async function DispatchEnvelope(
 
 		let Result: Buffer = Buffer.alloc(0);
 
-		let Remote:
-			| { Code: number; Message: string }
-			| undefined;
+		let Remote: { Code: number; Message: string } | undefined;
 
 		try {
 			const Text = await HandleMountainRequest(
@@ -787,6 +803,7 @@ async function DispatchEnvelope(
 		} catch (Failure: unknown) {
 			Remote = {
 				Code: StatusOf(Failure),
+
 				Message: MessageOf(Failure),
 			};
 		}
@@ -816,6 +833,7 @@ async function DispatchEnvelope(
 		} catch (Failure: unknown) {
 			console.error(
 				"[cocoon] channel notification failed:",
+
 				MessageOf(Failure),
 			);
 		}
@@ -889,6 +907,7 @@ async function HandleOpenChannel(
 				DispatchEnvelope(Stream, Message).catch((Failure: unknown) => {
 					console.error(
 						"[cocoon] channel dispatch failed:",
+
 						MessageOf(Failure),
 					);
 				}),

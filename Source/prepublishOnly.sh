@@ -5,6 +5,10 @@
 # bundle could still produce a successful-looking run.
 set -e
 
+CleanupFiles=""
+
+trap 'rm -f $CleanupFiles' EXIT
+
 # Variant selection (mirrors Source/Configuration/Variants.ts):
 #   LAND_COCOON_VARIANT = Main (default) | Child | Bridge | Hooks | All
 #   LAND_COCOON_BUILD   = Source | Bundle | Both (default: Both)
@@ -95,6 +99,8 @@ build_source() {
 	local TargetFile
 	TargetFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-target.XXXXXX")"
 
+	CleanupFiles="$CleanupFiles $DefineFile $TargetFile"
+
 	node Configuration/BundlePlan.js "$DefinesVariant" "$DefineFile" "$TargetFile" "$On"
 
 	if [ "$On" = "true" ]; then
@@ -112,6 +118,7 @@ build_source() {
 			--Output Target \
 			--Module esmodule \
 			--Target esnext \
+			--Minify \
 			--DefineFile "$DefineFile" \
 			--Exclude "node_modules,.d.ts,/test/"
 	fi
@@ -140,6 +147,8 @@ build_bundle() {
 
 	local TargetFile
 	TargetFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-target.XXXXXX")"
+
+	CleanupFiles="$CleanupFiles $DefineFile $TargetFile"
 
 	node Configuration/BundlePlan.js "$Name" "$DefineFile" "$TargetFile" "$On"
 

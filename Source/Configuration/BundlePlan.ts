@@ -88,5 +88,6 @@ const Quote = (Value: string) => `'${Value.replaceAll("'", "'\\''")}'`;
 
 writeFileSync(
 	TargetFile,
+
 	`ENTRY=${Quote(Target.Entry)}\nOUTFILE=${Quote(OutFile)}\n`,
 );
