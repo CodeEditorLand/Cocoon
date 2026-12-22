@@ -85,7 +85,7 @@
  *   `setError`, `input`, `createOrUpdate`, `dispose`) are answered locally and
  *   queued for Sky (`WaitForQuickInputEvents`, `ResolveQuickInputShow`,
  *   `ResolveQuickInputInput`) instead of being forwarded to Mountain;
- *   `MainThreadTestingShape` controller/diff events are queued for Sky
+ *   `MainThreadTestingShape` controller/profile/diff events are queued for Sky
  *   (`WaitForTestEvents`). Generated `MainContext` surfaces are accepted both
  *   with and without the `Shape` suffix so runtime proxy keys
  *   (`MainThreadQuickOpen`) and generated names (`MainThreadQuickOpenShape`)
