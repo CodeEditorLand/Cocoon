@@ -1359,6 +1359,24 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[4]!.Args).toEqual([7, "msg", 3]);
 	});
 
+	it("scm.validateInput returns the ext host's validation tuple unchanged", async () => {
+		const Result = await CreateReverse(
+			{
+				getProxy: () => ({
+					$validateInput: async () => [{ value: "bad" }, 2],
+				}),
+			},
+
+			ExtHostContext,
+		).Request(
+			"scm.validateInput",
+
+			JSON.stringify({ cursorPosition: 1, handle: 7, value: "x" }),
+		);
+
+		expect(Result).toBe('[{"value":"bad"},2]');
+	});
+
 	it("webview.deserialize calls ExtHostWebviewPanels.$deserializeWebviewPanel", async () => {
 		const RPC = FakeRPC();
 
