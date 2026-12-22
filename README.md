@@ -136,7 +136,10 @@ extension host process.
     resolves the Rest output, builds `InitData`, opens a private socket, runs
     the `Ready` → `Initialized` → RPC handshake, sets `VSCODE_EXTHOST_IPC_HOOK`
     and imports `vs/workbench/api/node/extensionHostProcess.js` in the same
-    process. There is no child spawn and no parent/child relay.
+    process. There is no child spawn and no parent/child relay. The handshake
+    has a 30 s default timeout (`DefaultHandshakeTimeoutMs` = `30000`) with
+    transport error handling; a stalled handshake calls its timeout callback and
+    leaves rejection/transport cleanup to the caller.
 
 - **Stock Protocol.**
 
@@ -189,19 +192,28 @@ extension host process.
     `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
     resolves `undefined`. `RelayMethod` maps dialogs to
     `UserInterface.Show*`, document/search methods to their Mountain route
-    names and SCM/QuickDiff methods to `$scm:<method>`; `RelayParameters`
-    normalizes positional ext-host arguments into Mountain's object payloads
-    (`$readFile` -> `{uri}`, `$writeFile` -> `{content, uri}`, ...).
+    names and SCM/QuickDiff methods to `$scm:<method>`. Its `MethodTable` maps
+    shape-aware `<Shape>/$<method>` names, including
+    `MainThreadTreeViewsShape/$resolveDropFileData` -> `$tree:resolveDropFileData`;
+    `RelayParameters` normalizes positional ext-host arguments into Mountain's
+    object payloads (`$readFile` -> `{uri}`, `$writeFile` -> `{content, uri}`,
+    ...).
 
 - **Reverse Bridge.**
 
     `Source/Protocol/Reverse.ts` dispatches Mountain/Sky calls that arrive
     through the `cocoon:notify` / `cocoon:request` IPC bridges into the hosted
     ext-host `ExtHostContext` proxies: `webview.message`, `webview.dispose`,
-    `webview.viewState`, `webview.resolveView`, `progress.cancel`,
-    `configuration.changed`, `configuration.change`, `$deltaWorkSpaceFolders`
-    (workspace seeded from `LAND_INIT_DATA_FILE`), `$activateByEvent` and
-    `$deltaExtensions`. Unmapped methods answer explicit
+    `webview.viewState`, `webview.resolveView`, `webview.deserialize`,
+    `progress.cancel`, `configuration.changed`, `configuration.change`,
+    `$deltaWorkSpaceFolders` (workspace seeded from `LAND_INIT_DATA_FILE`),
+    `$activateByEvent`, `$deltaExtensions`, `tree.handleDrag`,
+    `tree.handleDrop`, `tree.releaseDragOperation`,
+    `scm.provideOriginalResource`, `scm.provideHistoryItems`,
+    `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`,
+    `ExtHostCustomEditors$onSaveCustomDocument`,
+    `ExtHostCustomEditors$resolveCustomEditor` and `debug.focusStackFrame`.
+    Unmapped methods answer explicit
     `Cocoon:Reverse:UnmappedRequest/Notification:<method>` errors; known-method
     failures wrap as `Cocoon:Reverse:Failed:<method>:<detail>`.
 
@@ -214,6 +226,11 @@ extension host process.
     (default `*`; delay `LAND_DRIVE_DELAY_MS` or 300 ms). `ExtensionDelta` /
     `ApplyExtensionDelta` compute and send the vanilla
     `IExtensionDescriptionDelta` through `$deltaExtensions`.
+    `InitData` propagates `landConfiguration` (configuration data/keys,
+    workspace folders and extension deltas) alongside the workspace seed when
+    Mountain supplies it; `NormalizeInitData` normalizes every configuration
+    scope (`defaults`, `policy`, `user`, `workspace`, `folders`, `overrides`)
+    and leaves an absent `landConfiguration` absent.
     `LAND_EXTENSION_DELTA_FILE` applies a JSON next snapshot after activation.
     `ConfigurationInspect(Key, Data?)` returns the vanilla inspect shape
     (`value`/`defaultValue`/`userValue`/`workspaceValue`/
@@ -272,6 +289,7 @@ extension host process.
     research and opt-in local development: it POSTs `resourceSpans` to `Pipe`
     (default `http://127.0.0.1:4318`) and returns early when
     `NODE_ENV=production`. `Capture` (master kill switch) and `Emit` gate it.
+    Span timestamps are Unix-epoch nanoseconds (`Date.now() * 1_000_000`).
 
 - **Structured Logging.**
 
@@ -284,6 +302,9 @@ extension host process.
 
     `Source/Configuration/Route.ts` owns the route record and Vine policy mirror
     (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`, `TLSEnabled`).
+    It maps the **37 build profiles** (35 Vine plus Mountain's `oxc-bundle` /
+    `swc-bundle`) and 13 `.env.Land.*` overlays onto the **18 canonical
+    Mountain presets** (`ProfilePresets`, `Overlays`, `MountainPresets`).
     `Source/Configuration/Variants.ts` preserves every Cocoon build
     configuration as a mapping: `Main` (full sidecar composition root), `Child`
     (`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +

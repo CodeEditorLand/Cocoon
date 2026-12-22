@@ -36,6 +36,11 @@
  *   `Upstream`/`Discard` record their reason and answer `undefined` (never a
  *   silent default without a reason). `Main.ts` wires `CreateRelay()` from
  *   `Protocol/Relay.ts` as the hook.
+ * - A `Relay` result is returned unchanged. For
+ *   `ExtHostRPC/MainThreadTreeViewsShape/$resolveDropFileData`, `Protocol/Relay`
+ *   already revives the JSON reply into a vanilla `VSBuffer`, so the ext-host
+ *   `RPCProtocol` serializes it as `ReplyOKVSBuffer` and the ext host receives
+ *   a real `Uint8Array` on `.buffer`.
  * - `Ledger`: per-kind call counts (`Native`, `Relay`, `Upstream`, `Discard`),
  *   per-surface rows and recorded reasons; `Snapshot(Ledger)` returns plain JSON
  *   for the debug server and gates.

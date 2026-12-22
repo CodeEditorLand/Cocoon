@@ -46,6 +46,14 @@
  *   `{includeUntitled}`. Dialog methods and unlisted methods keep the
  *   positional array (Mountain's dialog atoms read the first positional
  *   parameter; `$executeCommand` is handled in array form by its tile).
+ * - `DecodeDropFileData(Value, VSBufferClass?) -> Promise<unknown>`: revives a
+ *   `$tree:resolveDropFileData` JSON reply (`{ buffer: base64 }`, `{ data:
+ *   base64 }`, a bare base64 string, or a byte array) into the workbench's
+ *   `VSBuffer` class loaded from the same Rest output module
+ *   (`vs/base/common/buffer.js`) the ext-host `RPCProtocol` imports. The
+ *   `CreateRelay` hook applies it to that method's result so the RPC reply is
+ *   serialized as `ReplyOKVSBuffer` and the ext host's
+ *   `$resolveDropFileData(...).buffer` is a real `Uint8Array`.
  * - `EncodeRequest`/`EncodeResponse`/`DecodeResponse`: minimal proto3 codec for
  *   `Vine.GenericRequest { RequestIdentifier, Method, Parameter }` and
  *   `Vine.GenericResponse { RequestIdentifier, Result, error { Code, Message,
@@ -87,11 +95,18 @@
  *   loopback route certificates are accepted without verification
  *   (`rejectUnauthorized: false`); a `Remote` route always requires a readable
  *   CA.
+ * - If the Rest output cannot be resolved or the `VSBuffer` class cannot be
+ *   imported, `$tree:resolveDropFileData` resolves the raw JSON value instead
+ *   of a `VSBuffer`; the ext host's `.buffer` access then fails.
  */
 
 import fs from "node:fs";
 
 import * as http2 from "node:http2";
+
+import path from "node:path";
+
+import { pathToFileURL } from "node:url";
 
 import {
 	AllowsPeer,
@@ -101,6 +116,8 @@ import {
 	TlsEnv,
 	type RelayPolicy,
 } from "../Configuration/Route.js";
+
+import { ResolveOut } from "./Rest.js";
 
 /** Hook signature consumed by `RegisterMainContext`. */
 export type RelayHook = (
@@ -464,6 +481,119 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		default:
 			return Args;
 	}
+}
+
+/** Wire method whose JSON reply is revived into a vanilla `VSBuffer`. */
+const DropFileDataMethod = "$tree:resolveDropFileData";
+
+/** Cached workbench `VSBuffer` class loaded from the Rest output. */
+let VSBufferClassPromise: Promise<any> | undefined;
+
+/**
+ * Load the workbench's `VSBuffer` class from the Rest output module the
+ * ext-host `RPCProtocol` imports (`vs/base/common/buffer.js`). The exact same
+ * file URL must be used so `instanceof VSBuffer` in `serializeReplyOK` holds.
+ */
+function LoadVSBufferClass(): Promise<any> {
+	if (!VSBufferClassPromise) {
+		VSBufferClassPromise = (async () => {
+			try {
+				const Root =
+					(globalThis as any)._VSCODE_FILE_ROOT ?? ResolveOut();
+
+				if (typeof Root !== "string" || Root.length === 0) {
+					return undefined;
+				}
+
+				const Module = await import(
+					pathToFileURL(
+						path.join(Root, "vs/base/common/buffer.js"),
+					).href
+				);
+
+				return Module?.VSBuffer;
+			} catch {
+				return undefined;
+			}
+		})();
+	}
+
+	return VSBufferClassPromise;
+}
+
+/**
+ * Revive one `$tree:resolveDropFileData` JSON reply into a real `VSBuffer`.
+ * Accepts `{ buffer: base64 }` (Sky's shape), `{ data: base64 }`, a bare
+ * base64 string, a byte array, or a `{ buffer: number[] }` shape. Returns the
+ * value unchanged when it is `null`/`undefined` or no `VSBuffer` class can be
+ * loaded.
+ */
+export async function DecodeDropFileData(
+	Value: unknown,
+
+	VSBufferClass?: any,
+): Promise<unknown> {
+	if (Value === null || Value === undefined) return Value;
+
+	const Ctor = VSBufferClass ?? (await LoadVSBufferClass());
+
+	if (!Ctor) return Value;
+
+	let Base64: string | undefined;
+
+	let Bytes: Uint8Array | undefined;
+
+	if (typeof Value === "string") {
+		Base64 = Value;
+	} else if (Array.isArray(Value)) {
+		Bytes = Uint8Array.from(Value as number[]);
+	} else if (typeof Value === "object") {
+		const Record = Value as Record<string, unknown>;
+
+		const Field =
+			Record["buffer"] ??
+			Record["data"] ??
+			Record["base64"] ??
+			Record["bytes"];
+
+		if (typeof Field === "string") {
+			Base64 = Field;
+		} else if (Array.isArray(Field)) {
+			Bytes = Uint8Array.from(Field as number[]);
+		} else if (Field instanceof Uint8Array) {
+			Bytes = Field;
+		}
+	}
+
+	if (Base64 !== undefined && Bytes === undefined) {
+		const NodeBuffer = (globalThis as any).Buffer;
+
+		if (NodeBuffer?.from) {
+			Bytes = new Uint8Array(NodeBuffer.from(Base64, "base64"));
+		} else if (typeof atob === "function") {
+			try {
+				const Binary = atob(Base64);
+
+				const Decoded = new Uint8Array(Binary.length);
+
+				for (let Index = 0; Index < Binary.length; Index += 1) {
+					Decoded[Index] = Binary.charCodeAt(Index);
+				}
+
+				Bytes = Decoded;
+			} catch {
+				return Value;
+			}
+		} else {
+			return Value;
+		}
+	}
+
+	if (!Bytes) return Value;
+
+	if (typeof Ctor.wrap === "function") return Ctor.wrap(Bytes);
+
+	return new Ctor(Bytes);
 }
 
 /** Encodes one proto3 varint (unsigned, up to 53-bit safe integers). */
@@ -896,11 +1026,13 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 
 		const Token = Options.Token ?? process.env["VINE_AUTH_TOKEN"]?.trim();
 
+		const WireMethod = RelayMethod(Surface, Method);
+
 		const Body = Frame(
 			EncodeRequest(
 				ID,
 
-				RelayMethod(Surface, Method),
+				WireMethod,
 
 				Buffer.from(
 					JSON.stringify(RelayParameters(Method, Arguments)),
@@ -1075,13 +1207,27 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 						Value = JSON.parse(Text);
 					}
 
-					Settled = true;
+					const Finish = (Final: unknown): void => {
+						Settled = true;
 
-					try {
-						Client.close();
-					} catch {}
+						try {
+							Client.close();
+						} catch {}
 
-					Resolve(Value);
+						Resolve(Final);
+					};
+
+					if (WireMethod === DropFileDataMethod) {
+						void DecodeDropFileData(Value).then(
+							(Decoded) => Finish(Decoded),
+
+							() => Finish(Value),
+						);
+
+						return;
+					}
+
+					Finish(Value);
 				} catch (Failure: any) {
 					Fail(
 						Failure instanceof Error
