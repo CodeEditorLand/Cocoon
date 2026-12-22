@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `routes Sky methods to the vanilla ExtHostContext proxies`: the tables
- *   contain exactly `$deltaWorkSpaceFolders`, `configuration.change`,
+ *   contain `$deltaWorkSpaceFolders`, `configuration.change`,
  *   `configuration.changed`, `webview.message`, `webview.dispose`,
  *   `webview.viewState`, `progress.cancel`, `tree.releaseDragOperation`,
  *   `ExtHostCustomEditors$resolveCustomEditor` (notifications) and
@@ -15,7 +15,9 @@
  *   `scm.provideOriginalResource`, `scm.provideHistoryItems`,
  *   `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`,
  *   `ExtHostCustomEditors$onSaveCustomDocument`, `debug.focusStackFrame`
- *   (requests),
+ *   (requests) plus the language-feature `$provide*`/`$prepare*`/
+ *   `$resolveRenameLocation` request routes and the quickInput/test/
+ *   decoration/URI routes,
  *   with the verified shape/method pairs:
  *   `ExtHostWebviews.$onMessage`,
  *   `ExtHostWebviewPanels.$onDidDisposeWebviewPanel` /
@@ -33,7 +35,20 @@
  *   `$provideArtifactGroups` / `$provideArtifacts` / `$validateInput`,
  *   `ExtHostWebviewPanels.$deserializeWebviewPanel`,
  *   `ExtHostCustomEditors.$onSave` / `$resolveCustomEditor`,
- *   `ExtHostDebugService.$acceptStackFrameFocus`.
+ *   `ExtHostDebugService.$acceptStackFrameFocus`, and the language-feature
+ *   routes `ExtHostLanguageFeatures.$provide*` / `$prepare*` /
+ *   `$resolveRenameLocation` plus
+ *   `ExtHostDecorations.$provideDecorations`.
+ * - `language-feature routes rebuild Mountain's argument arrays`: hover adds
+ *   the missing hover context and trailing cancellation stub, tagged
+ *   `{ external, $mid: 1 }` URIs become URI components, `{ line, character }`
+ *   and `{ Character, Line }` positions become `{ lineNumber, column }`,
+ *   `$prepareCallHierarchyItems` / `$prepareTypeHierarchyItems` reach
+ *   `$prepareCallHierarchy` / `$prepareTypeHierarchy`, missing contexts become
+ *   `{}` and `$provideFileDecoration` batches one decoration request and
+ *   unwraps the reply tuple. Semantic-token VSBuffer replies decode to
+ *   `{ id, type: "full", data }`; non-array payloads and missing handles/URIs
+ *   are explicit `InvalidArguments` / `MissingHandle` / `MissingUri` errors.
  * - `configuration.changed applies the normalized configuration and change`:
  *   the payload `{ configuration, change }` reaches
  *   `ExtHostConfiguration.$acceptConfigurationChanged(data, change)` with all
@@ -135,17 +150,60 @@ interface Call {
 
 const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 
+	ExtHostAuthentication: { nid: 14, sid: "ExtHostAuthentication" },
+
+	ExtHostCommands: { nid: 15, sid: "ExtHostCommands" },
+
 	ExtHostConfiguration: { nid: 5, sid: "ExtHostConfiguration" },
 
 	ExtHostCustomEditors: { nid: 8, sid: "ExtHostCustomEditors" },
 
+	ExtHostDecorations: { nid: 12, sid: "ExtHostDecorations" },
+
 	ExtHostDebugService: { nid: 9, sid: "ExtHostDebugService" },
 
+	ExtHostDocumentContentProviders: {
+		nid: 16,
+		sid: "ExtHostDocumentContentProviders",
+	},
+
+	ExtHostDocumentSaveParticipant: {
+		nid: 17,
+		sid: "ExtHostDocumentSaveParticipant",
+	},
+
+	ExtHostDocuments: { nid: 18, sid: "ExtHostDocuments" },
+
+	ExtHostDocumentsAndEditors: {
+		nid: 19,
+		sid: "ExtHostDocumentsAndEditors",
+	},
+
 	ExtHostExtensionService: { nid: 7, sid: "ExtHostExtensionService" },
+
+	ExtHostFileSystemEventService: {
+		nid: 20,
+		sid: "ExtHostFileSystemEventService",
+	},
+
+	ExtHostLanguageFeatures: { nid: 13, sid: "ExtHostLanguageFeatures" },
 
 	ExtHostProgress: { nid: 1, sid: "ExtHostProgress" },
 
 	ExtHostSCM: { nid: 10, sid: "ExtHostSCM" },
+
+	ExtHostStatusBar: { nid: 21, sid: "ExtHostStatusBar" },
+
+	ExtHostTask: { nid: 22, sid: "ExtHostTask" },
+
+	ExtHostTerminalService: { nid: 23, sid: "ExtHostTerminalService" },
+
+	ExtHostTerminalShellIntegration: {
+		nid: 24,
+		sid: "ExtHostTerminalShellIntegration",
+	},
+
+	ExtHostTheming: { nid: 25, sid: "ExtHostTheming" },
 
 	ExtHostTreeViews: { nid: 11, sid: "ExtHostTreeViews" },
 
@@ -227,6 +285,22 @@ describe("Cocoon reverse bridge", () => {
 
 			"progress.cancel",
 
+			"quickInput.onDidAccept",
+
+			"quickInput.onDidChangeActive",
+
+			"quickInput.onDidChangeSelection",
+
+			"quickInput.onDidChangeValue",
+
+			"quickInput.onDidHide",
+
+			"quickInput.onDidTriggerButton",
+
+			"quickInput.onDidTriggerItemButton",
+
+			"quickInput.onItemSelected",
+
 			"tree.releaseDragOperation",
 
 			"webview.dispose",
@@ -241,9 +315,101 @@ describe("Cocoon reverse bridge", () => {
 
 			"$deltaExtensions",
 
+			"$prepareCallHierarchyItems",
+
+			"$prepareTypeHierarchyItems",
+
+			"$provideCallHierarchyIncomingCalls",
+
+			"$provideCallHierarchyOutgoingCalls",
+
+			"$provideCodeActions",
+
+			"$provideCodeLenses",
+
+			"$provideCompletionItems",
+
+			"$provideDeclaration",
+
+			"$provideDefinition",
+
+			"$provideDocumentColors",
+
+			"$provideDocumentFormattingEdits",
+
+			"$provideDocumentHighlights",
+
+			"$provideDocumentLinks",
+
+			"$provideDocumentOnDropEdits",
+
+			"$provideDocumentRangeFormattingEdits",
+
+			"$provideDocumentRangeSemanticTokens",
+
+			"$provideDocumentSemanticTokens",
+
+			"$provideDocumentSymbols",
+
+			"$provideEvaluatableExpression",
+
+			"$provideFileDecoration",
+
+			"$provideFoldingRanges",
+
+			"$provideHover",
+
+			"$provideImplementation",
+
+			"$provideInlayHints",
+
+			"$provideInlineCompletions",
+
+			"$provideInlineValues",
+
+			"$provideLinkedEditingRanges",
+
+			"$provideMultiDocumentHighlights",
+
+			"$provideNewSymbolNames",
+
+			"$provideOnTypeFormattingEdits",
+
+			"$providePasteEdits",
+
+			"$provideReferences",
+
+			"$provideRenameEdits",
+
+			"$provideSelectionRanges",
+
+			"$provideSignatureHelp",
+
+			"$provideStructuralDiff",
+
+			"$provideTypeDefinition",
+
+			"$provideTypeHierarchySubtypes",
+
+			"$provideTypeHierarchySupertypes",
+
+			"$provideWorkspaceSymbols",
+
+			"$resolveRenameLocation",
+
 			"ExtHostCustomEditors$onSaveCustomDocument",
 
 			"debug.focusStackFrame",
+
+			"decorations.provide",
+
+			"quickInput.poll",
+
+			"quickInput.resolveInput",
+
+			"quickInput.resolveShow",
+
+			"quickInput.validate",
 
 			"scm.provideArtifactGroups",
 
@@ -255,9 +421,27 @@ describe("Cocoon reverse bridge", () => {
 
 			"scm.validateInput",
 
+			"test.configureRunProfile",
+
+			"test.expandTest",
+
+			"test.getRelatedCode",
+
+			"test.poll",
+
+			"test.refreshTests",
+
+			"test.runTests",
+
+			"test.startContinuousRun",
+
+			"test.syncTests",
+
 			"tree.handleDrag",
 
 			"tree.handleDrop",
+
+			"uri.handle",
 
 			"webview.deserialize",
 
@@ -503,6 +687,372 @@ describe("Cocoon reverse bridge", () => {
 		expect(
 			RouteProxyOf(ReverseRequests["debug.focusStackFrame"], {}),
 		).toBe("$acceptStackFrameFocus");
+	});
+
+	it("language-feature routes rebuild Mountain's argument arrays", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		expect(
+			await Reverse.Request(
+				"$provideHover",
+
+				JSON.stringify([
+					5,
+
+					{ $mid: 1, external: "file:///a.ts" },
+
+					{ column: 3, lineNumber: 2 },
+				]),
+			),
+		).toBe("null");
+
+		await Reverse.Request(
+			"$provideDocumentColors",
+
+			JSON.stringify([7, { $mid: 1, external: "file:///b.ts" }]),
+		);
+
+		await Reverse.Request(
+			"$provideCodeActions",
+
+			JSON.stringify([
+				3,
+
+				{ $mid: 1, external: "file:///c.ts" },
+
+				{
+					endColumn: 5,
+
+					endLineNumber: 2,
+
+					startColumn: 1,
+
+					startLineNumber: 2,
+				},
+
+				{ diagnostics: [] },
+			]),
+		);
+
+		await Reverse.Request(
+			"$prepareCallHierarchyItems",
+
+			JSON.stringify([
+				9,
+
+				{ $mid: 1, external: "file:///d.ts" },
+
+				{ Character: 4, Line: 2 },
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideFoldingRanges",
+
+			JSON.stringify([4, { $mid: 1, external: "file:///f.ts" }]),
+		);
+
+		await Reverse.Request(
+			"$provideInlineCompletions",
+
+			JSON.stringify([
+				6,
+
+				{ $mid: 1, external: "file:///g.ts" },
+
+				{ character: 2, line: 1 },
+
+				{ triggerKind: 1 },
+			]),
+		);
+
+		const Uri = (Path: string) => ({
+			authority: "",
+
+			fragment: "",
+
+			path: Path,
+
+			query: "",
+
+			scheme: "file",
+		});
+
+		const Calls = RPC.Calls;
+
+		expect(Calls[0]!.Shape).toBe("ExtHostLanguageFeatures");
+
+		expect(Calls[0]!.Method).toBe("$provideHover");
+
+		expect(Calls[0]!.Args.slice(0, 3)).toEqual([
+			5,
+
+			Uri("/a.ts"),
+
+			{ column: 3, lineNumber: 2 },
+		]);
+
+		expect(Calls[0]!.Args[3]).toBeUndefined();
+
+		expect(Calls[0]!.Args[4]).toBe(CancellationTokenStub);
+
+		expect(Calls[1]!.Method).toBe("$provideDocumentColors");
+
+		expect(Calls[1]!.Args).toEqual([7, Uri("/b.ts"), CancellationTokenStub]);
+
+		expect(Calls[2]!.Method).toBe("$provideCodeActions");
+
+		expect(Calls[2]!.Args.slice(0, 4)).toEqual([
+			3,
+
+			Uri("/c.ts"),
+
+			{
+				endColumn: 5,
+
+				endLineNumber: 2,
+
+				startColumn: 1,
+
+				startLineNumber: 2,
+			},
+
+			{ diagnostics: [] },
+		]);
+
+		expect(Calls[2]!.Args[4]).toBe(CancellationTokenStub);
+
+		expect(Calls[3]!.Shape).toBe("ExtHostLanguageFeatures");
+
+		expect(Calls[3]!.Method).toBe("$prepareCallHierarchy");
+
+		expect(Calls[3]!.Args).toEqual([
+			9,
+
+			Uri("/d.ts"),
+
+			{ column: 4, lineNumber: 2 },
+
+			CancellationTokenStub,
+		]);
+
+		expect(Calls[4]!.Method).toBe("$provideFoldingRanges");
+
+		expect(Calls[4]!.Args).toEqual([
+			4,
+
+			Uri("/f.ts"),
+
+			{},
+
+			CancellationTokenStub,
+		]);
+
+		expect(Calls[5]!.Method).toBe("$provideInlineCompletions");
+
+		expect(Calls[5]!.Args.slice(0, 4)).toEqual([
+			6,
+
+			Uri("/g.ts"),
+
+			{ column: 2, lineNumber: 1 },
+
+			{ triggerKind: 1 },
+		]);
+
+		expect(Calls[5]!.Args[4]).toBe(CancellationTokenStub);
+	});
+
+	it("language-feature semantic-token routes decode VSBuffer replies", async () => {
+		const Calls: Call[] = [];
+
+		const Full = new Uint32Array([5, 1, 3, 11, 22, 33]);
+
+		const Range = new Uint32Array([0, 1, 2, 7, 8]);
+
+		const RPC = {
+			getProxy: () => ({
+				$provideDocumentRangeSemanticTokens: async (...Args: any[]) => {
+					Calls.push({
+						Args,
+
+						Method: "$provideDocumentRangeSemanticTokens",
+
+						Shape: "ExtHostLanguageFeatures",
+					});
+
+					return { buffer: new Uint8Array(Range.buffer) };
+				},
+
+				$provideDocumentSemanticTokens: async (...Args: any[]) => {
+					Calls.push({
+						Args,
+
+						Method: "$provideDocumentSemanticTokens",
+
+						Shape: "ExtHostLanguageFeatures",
+					});
+
+					return { buffer: new Uint8Array(Full.buffer) };
+				},
+			}),
+		};
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const FullResult = await Reverse.Request(
+			"$provideDocumentSemanticTokens",
+
+			JSON.stringify([5, { $mid: 1, external: "file:///s.ts" }]),
+		);
+
+		expect(JSON.parse(FullResult)).toEqual({
+			data: [11, 22, 33],
+
+			id: 5,
+
+			type: "full",
+		});
+
+		expect(Calls[0]!.Args[2]).toBe(0);
+
+		expect(Calls[0]!.Args[3]).toBe(CancellationTokenStub);
+
+		const RangeResult = await Reverse.Request(
+			"$provideDocumentRangeSemanticTokens",
+
+			JSON.stringify([
+				5,
+
+				{ $mid: 1, external: "file:///s.ts" },
+
+				{
+					endColumn: 2,
+
+					endLineNumber: 1,
+
+					startColumn: 1,
+
+					startLineNumber: 1,
+				},
+			]),
+		);
+
+		expect(JSON.parse(RangeResult)).toEqual({
+			data: [7, 8],
+
+			id: 0,
+
+			type: "full",
+		});
+
+		expect(Calls[1]!.Args[2]).toEqual({
+			endColumn: 2,
+
+			endLineNumber: 1,
+
+			startColumn: 1,
+
+			startLineNumber: 1,
+		});
+
+		expect(Calls[1]!.Args[3]).toBe(CancellationTokenStub);
+	});
+
+	it("language-feature file decoration batches and unwraps the reply", async () => {
+		const Calls: Call[] = [];
+
+		const RPC = {
+			getProxy: () => ({
+				$provideDecorations: async (...Args: any[]) => {
+					Calls.push({
+						Args,
+
+						Method: "$provideDecorations",
+
+						Shape: "ExtHostDecorations",
+					});
+
+					return { "0": [true, "tip", "M", "#fff"] };
+				},
+			}),
+		};
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Result = await Reverse.Request(
+			"$provideFileDecoration",
+
+			JSON.stringify([4, { $mid: 1, external: "file:///e.ts" }]),
+		);
+
+		expect(JSON.parse(Result)).toEqual({
+			badge: "M",
+
+			color: "#fff",
+
+			propagate: true,
+
+			tooltip: "tip",
+		});
+
+		expect(Calls[0]!.Shape).toBe("ExtHostDecorations");
+
+		expect(Calls[0]!.Method).toBe("$provideDecorations");
+
+		expect(Calls[0]!.Args).toEqual([
+			4,
+
+			[
+				{
+					id: "0",
+
+					uri: {
+						authority: "",
+
+						fragment: "",
+
+						path: "/e.ts",
+
+						query: "",
+
+						scheme: "file",
+					},
+				},
+			],
+
+			CancellationTokenStub,
+		]);
+	});
+
+	it("language-feature routes reject non-array payloads and missing fields", async () => {
+		const Reverse = CreateReverse(FakeRPC(), ExtHostContext);
+
+		await expect(
+			Reverse.Request("$provideHover", JSON.stringify({ handle: 1 })),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message: "Cocoon:Reverse:InvalidArguments:$provideHover",
+		});
+
+		await expect(
+			Reverse.Request("$provideDocumentColors", JSON.stringify([])),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message: "Cocoon:Reverse:MissingHandle:$provideDocumentColors",
+		});
+
+		await expect(
+			Reverse.Request("$provideDocumentColors", JSON.stringify([1])),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message: "Cocoon:Reverse:MissingUri:$provideDocumentColors",
+		});
 	});
 
 	it("webview.message serializes the message and calls ExtHostWebviews.$onMessage", async () => {

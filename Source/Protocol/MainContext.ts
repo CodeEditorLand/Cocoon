@@ -68,10 +68,34 @@ import {
 /** Classification kind of one `MainContext` method. */
 export type Kind = "Native" | "Relay" | "Discard" | "Upstream";
 
-/** Exact Water surface ID for one `MainContext` identifier. */
+/**
+ * Generated shape name for one runtime `MainContext` key or generated shape.
+ *
+ * The compiled `extHost.protocol.js` keys are interface-free names
+ * (`MainThreadCommands`, `MainThreadChatAgents2`, `MainThreadDialogs`), while
+ * the Water-generated table uses TypeScript interface names
+ * (`MainThreadCommandsShape`, `MainThreadChatAgentsShape2`,
+ * `MainThreadDiaglogsShape`). Normalize both spellings so runtime calls hit
+ * the generated rows instead of classifying as `Discard`.
+ */
+export function ShapeOf(Name: string): string {
+	if (Name.endsWith("Shape") || /Shape\d+$/.test(Name)) return Name;
+
+	// Upstream identifier typo: the runtime key is `MainThreadDialogs` while
+	// the proxy identifier (and generated shape) spells it `Diaglogs`.
+	if (Name === "MainThreadDialogs") return "MainThreadDiaglogsShape";
+
+	const Trailing = /^(.*?)(\d+)$/.exec(Name);
+
+	if (Trailing) return `${Trailing[1]}Shape${Trailing[2]}`;
+
+	return `${Name}Shape`;
+}
+
+/** Exact Water surface ID for one `MainContext` identifier or shape. */
 export function SurfaceOf(Name: string): string {
 
-	return `ExtHostRPC/${Name}`;
+	return `ExtHostRPC/${ShapeOf(Name)}`;
 }
 
 /** Classification of one `MainContext` method. */

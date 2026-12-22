@@ -95,6 +95,7 @@ import {
 	NewLedger,
 	ReasonRules,
 	RegisterMainContext,
+	ShapeOf,
 	Snapshot,
 	SurfaceOf,
 } from "../Source/Protocol/MainContext.js";
@@ -427,6 +428,52 @@ describe("MainContext boundary", () => {
 
 			expect(Classify(Shape, Method).Kind).toBe("Native");
 		}
+	});
+
+	it("ShapeOf normalizes runtime keys to generated shapes", () => {
+		expect(ShapeOf("MainThreadCommands")).toBe(
+			"MainThreadCommandsShape",
+		);
+
+		expect(ShapeOf("MainThreadChatAgents2")).toBe(
+			"MainThreadChatAgentsShape2",
+		);
+
+		expect(ShapeOf("MainThreadDialogs")).toBe(
+			"MainThreadDiaglogsShape",
+		);
+
+		expect(ShapeOf("MainThreadCommandsShape")).toBe(
+			"MainThreadCommandsShape",
+		);
+
+		expect(SurfaceOf("MainThreadCommands")).toBe(
+			"ExtHostRPC/MainThreadCommandsShape",
+		);
+
+		expect(Classify("MainThreadCommands", "$getCommands")).toMatchObject(
+			{
+				Kind: "Native",
+
+				Surface: "ExtHostRPC/MainThreadCommandsShape",
+			},
+		);
+
+		expect(
+			Classify("MainThreadChatAgents2", "$registerAgent"),
+		).toMatchObject({
+			Kind: "Relay",
+
+			Surface: "ExtHostRPC/MainThreadChatAgentsShape2",
+		});
+
+		expect(
+			Classify("MainThreadDialogs", "$showOpenDialog"),
+		).toMatchObject({
+			Kind: "Relay",
+
+			Surface: "ExtHostRPC/MainThreadDiaglogsShape",
+		});
 	});
 
 	it("every MainContext surface is partitioned in the Water route ledger", () => {

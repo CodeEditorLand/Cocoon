@@ -226,11 +226,11 @@ extension host process.
     (default `*`; delay `LAND_DRIVE_DELAY_MS` or 300 ms). `ExtensionDelta` /
     `ApplyExtensionDelta` compute and send the vanilla
     `IExtensionDescriptionDelta` through `$deltaExtensions`.
-    `InitData` propagates `landConfiguration` (configuration data/keys,
-    workspace folders and extension deltas) alongside the workspace seed when
-    Mountain supplies it; `NormalizeInitData` normalizes every configuration
-    scope (`defaults`, `policy`, `user`, `workspace`, `folders`, `overrides`)
-    and leaves an absent `landConfiguration` absent.
+    `InitData` propagates `landConfiguration` (configuration data/keys) along
+    with workspace folders and extension deltas when Mountain supplies it;
+    `NormalizeInitData` normalizes every configuration scope (`defaults`,
+    `policy`, `user`, `workspace`, `folders`, `overrides`) and leaves an absent
+    `landConfiguration` absent.
     `LAND_EXTENSION_DELTA_FILE` applies a JSON next snapshot after activation.
     `ConfigurationInspect(Key, Data?)` returns the vanilla inspect shape
     (`value`/`defaultValue`/`userValue`/`workspaceValue`/

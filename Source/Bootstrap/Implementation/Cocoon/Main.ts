@@ -40,7 +40,31 @@
  *   `scm.provideOriginalResource`, `scm.provideHistoryItems`,
  *   `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`,
  *   `debug.focusStackFrame`, `ExtHostCustomEditors$onSaveCustomDocument`,
- *   `ExtHostCustomEditors$resolveCustomEditor`); unmapped methods answer
+ *   `ExtHostCustomEditors$resolveCustomEditor`, the language-feature routes
+ *   (`$provide*`, `$prepareCallHierarchyItems`, `$prepareTypeHierarchyItems`,
+ *   `$resolveRenameLocation`, `$provideFileDecoration`) and the
+ *   non-language-feature reverse families (`$acceptModelAdded`,
+ *   `$acceptModelChanged`, `$acceptModelSaved`, `$acceptModelRemoved`,
+ *   `document.willSave`, `$acceptDidCreateFiles`, `$acceptDidDeleteFiles`,
+ *   `$acceptDidRenameFiles`, `$onDidReceiveMessage`, `$acceptActiveColorTheme`,
+ *   `$acceptTerminalProcessData`, `$acceptTerminalProcessExit`,
+ *   `$acceptTerminalClosed`, `$acceptTerminalOpened`,
+ *   `$acceptActiveTerminalChanged`, `$acceptTerminalStateChanged`,
+ *   `$acceptTerminalShellIntegrationActivated`, `$acceptTerminalCwdChange`,
+ *   `$acceptTerminalShellExecutionStart`,
+ *   `$acceptTerminalShellExecutionEnd`, `$acceptExecutedTerminalCommand`,
+ *   `ExtHostTaskService$onDidStartTask`,
+ *   `ExtHostTaskService$onDidStartTaskProcess`,
+ *   `ExtHostTaskService$onDidEndTaskProcess`,
+ *   `ExtHostTaskService$onDidEndTask`, `$onDidChangeAuthenticationSessions`,
+ *   `ExtHostAuthentication$getSession`, `ExtHostAuthentication$getAccounts`,
+ *   `ExtHostDebug$onDidStartDebugSession`,
+ *   `ExtHostDebug$onDidTerminateDebugSession`,
+ *   `ExtHostStatusBar$ProvideStatusbarTooltip`,
+ *   `ExtHostCommands$ExecuteContributedCommand`, `$treeView:*`,
+ *   `$provideTreeChildren`, `ExtHostTreeView$getChildren`,
+ *   `$provideTextDocumentContent`, `ExtHostDebug$resolveDebugConfiguration`,
+ *   `ExtHostDebug$createDebugAdapterDescriptor`); unmapped methods answer
  *   `GrpcError(NotFound/Unimplemented, "Cocoon:Reverse:UnmappedRequest/Notification:<method>")`.
  *   Before the handshake the same handlers answer `GrpcStatus.Unimplemented`
  *   (`Cocoon:Server:UnmappedRequest/Notification:<method>`) instead of
@@ -61,12 +85,29 @@
  *   reason that resolves `undefined`.
  * - `ProcessMountainRequest` has no generic `Method` -> `RPCProtocol` mapping:
  *   only the `Protocol/Reverse` table (`webview.*`, `progress.cancel`, `tree.*`,
- *   `scm.*`, `debug.focusStackFrame`, `configuration.*`, `$delta*`,
- *   `$activateByEvent` and the two `ExtHostCustomEditors$*` legacy shim names)
- *   reaches the ext-host proxies; other Mountain legacy shim methods
- *   (`$provideTreeChildren`, other `ExtHost*$*` names), Wind's Node-tier channel
- *   methods and any other method answer explicit `Cocoon:Reverse:Unmapped*`
- *   errors. `extensionHostMessage` and the reverse `extensionHostMessage` relay
+ *   `scm.*`, `debug.focusStackFrame`, `quickInput.*`, `decorations.provide`,
+ *   `uri.handle`, `test.*`, `configuration.*`, `$delta*`, `$activateByEvent`,
+ *   the two `ExtHostCustomEditors$*` legacy shim names, the
+ *   `$provide*`/`$prepare*` language-feature set and the model/document,
+ *   file-operation, terminal, task, debug-session, authentication, status-bar,
+ *   command and tree reverse families listed above) reaches the ext-host
+ *   proxies. Mountain's legacy shim methods with no vanilla ext-host method
+ *   (`$shutdown`, `extensionHost.close`/`reload`, `$fileWatcher:event`,
+ *   `$acceptDiagnosticsChanged`, `$acceptCommandExecuted`,
+ *   `$acceptVisibleEditorsChanged`, `$acceptTabsChanged`,
+ *   `$acceptVisibleRangesChanged`, `$acceptTextEditorOptionsChanged`,
+ *   `$acceptTextEditorDiffInformationChanged`,
+ *   `$acceptTextEditorViewColumnChanged`, `window.didChangeTextEditorSelection`,
+ *   `window.didChangeActiveTextEditor`, `ExtHostTreeView$getTreeItem`,
+ *   `ExtHostWebviewPanels$serializeAllWebviewPanels`/`$deserializeWebviewPanel`,
+ *   `ExtHostTaskService$fetchTasks`/`$executeTask`/`$terminateTask`,
+ *   `ExtHostTesting$runTests`, `ExtHostDebug$sendDAPRequest`, Wind's Node-tier
+ *   channel methods and any other method) answer explicit
+ *   `Cocoon:Reverse:Unmapped*` errors. `$provideTextDocumentContent`,
+ *   `ExtHostDebug$resolveDebugConfiguration` and
+ *   `ExtHostDebug$createDebugAdapterDescriptor` are mapped but answer
+ *   `Cocoon:Reverse:MissingHandle:*` until Mountain sends the provider/factory
+ *   handle; `extensionHostMessage` and the reverse `extensionHostMessage` relay
  *   remain the only raw-frame paths.
  * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
  *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to

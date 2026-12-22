@@ -78,6 +78,18 @@
  *   `Relay:<kind>:<detail>` error; nothing answers a silent success.
  * - `MUST` connect only to addresses allowed by the route policy; non-loopback
  *   is refused before any socket on `Loopback`/`Bridge`/`Disabled` routes.
+ * - Ext-host provider and UI state captured before forwarding:
+ *   `MainThreadDecorationsShape` registrations/unregistrations are recorded in
+ *   `DecorationProviderEntries()`; `MainThreadUrlsShape` registrations in
+ *   `UriHandlerEntries()`; `MainThreadQuickOpenShape` calls (`show`, `setItems`,
+ *   `setError`, `input`, `createOrUpdate`, `dispose`) are answered locally and
+ *   queued for Sky (`WaitForQuickInputEvents`, `ResolveQuickInputShow`,
+ *   `ResolveQuickInputInput`) instead of being forwarded to Mountain;
+ *   `MainThreadTestingShape` controller/diff events are queued for Sky
+ *   (`WaitForTestEvents`). Generated `MainContext` surfaces are accepted both
+ *   with and without the `Shape` suffix so runtime proxy keys
+ *   (`MainThreadQuickOpen`) and generated names (`MainThreadQuickOpenShape`)
+ *   both match.
  *
  * ## Limits
  *
@@ -89,6 +101,11 @@
  *   without a normalization row (`applyEdit`, `getSecret`, ...)
  *   receive the positional array and are left to Mountain's `-32601`
  *   passthrough until their payload shape is unambiguous.
+ * - Quick-open calls answered locally never reach Mountain; a Sky client that
+ *   never calls the `quickInput.poll` reverse route leaves pending `$show` /
+ *   `$input` promises unresolved until their 120 s timeout resolves them as
+ *   cancelled. Provider registrations are still forwarded so Mountain keeps its
+ *   own acknowledgements.
  * - Does not implement the bidirectional `OpenChannelFromMountain` stream or
  *   the unwired generated `ExtHostRPC` service; unary generic requests only.
  * - TLS uses `MOUNTAIN_TLS_CA` when set; without a CA on an `Optional` TLS
@@ -481,6 +498,451 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		default:
 			return Args;
 	}
+}
+
+// ---- Ext-host provider and UI event capture ----
+//
+// The vanilla extension host talks to its "main thread" through
+// `MainThread*Shape` proxies. In Land those calls reach this Relay hook, and
+// some of them are the only source of workbench state that Mountain does not
+// forward to Sky (provider registrations, quick-input sessions and test
+// controller/diff events). Recording them here lets the reverse routes in
+// `Protocol/Reverse` hand them to the Sky bridge without touching Mountain.
+
+/** One decoration provider registration tracked from the ext host. */
+export interface DecorationProviderEntry {
+	readonly Handle: number;
+	readonly Label: string;
+}
+
+/** One URI handler registration tracked from the ext host. */
+export interface UriHandlerEntry {
+	readonly Handle: number;
+	readonly ExtensionId: string;
+	readonly DisplayName: string;
+}
+
+const DecorationProviders = new Map<number, string>();
+
+const UriHandlers = new Map<
+	number,
+	{ ExtensionId: string; DisplayName: string }
+>();
+
+const QuickInputEvents: any[] = [];
+
+const QuickInputWaiters: Array<() => void> = [];
+
+const QuickInputShowPending = new Map<number, (Value: any) => void>();
+
+const QuickInputInputPending = new Map<number, (Value: any) => void>();
+
+let QuickInputInputId = 0;
+
+const TestEvents: any[] = [];
+
+const TestEventWaiters: Array<() => void> = [];
+
+/** Resolve the short `MainThread*` name from either surface spelling. */
+function NormalizeShape(Surface: string): string {
+
+	const Name = Surface.startsWith("ExtHostRPC/")
+		? Surface.slice("ExtHostRPC/".length)
+		: Surface;
+
+	return Name.endsWith("Shape") ? Name.slice(0, -"Shape".length) : Name;
+}
+
+/** Strip the proxy `$` prefix from one method name. */
+function BareMethod(Method: string): string {
+
+	return Method.startsWith("$") ? Method.slice(1) : Method;
+}
+
+/** Push one quick-input event and wake a pending poll. */
+function PushQuickInputEvent(Event: any): void {
+
+	QuickInputEvents.push(Event);
+
+	for (const Wake of QuickInputWaiters.splice(0)) {
+		try {
+			Wake();
+		} catch {}
+	}
+}
+
+/** Push one testing event and wake a pending poll. */
+function PushTestEvent(Event: any): void {
+
+	TestEvents.push(Event);
+
+	for (const Wake of TestEventWaiters.splice(0)) {
+		try {
+			Wake();
+		} catch {}
+	}
+}
+
+/** Return the decoration providers currently registered by the ext host. */
+export function DecorationProviderEntries(): DecorationProviderEntry[] {
+
+	return [...DecorationProviders.entries()].map(([Handle, Label]) => ({
+		Handle,
+		Label,
+	}));
+}
+
+/** Return the URI handlers currently registered by the ext host. */
+export function UriHandlerEntries(): UriHandlerEntry[] {
+
+	return [...UriHandlers.entries()].map(
+		([Handle, Handler]) => ({
+			DisplayName: Handler.DisplayName,
+			ExtensionId: Handler.ExtensionId,
+			Handle,
+		}),
+	);
+}
+
+/**
+ * Wait up to `TimeoutMs` for queued quick-input events and return (and drain)
+ * them. Resolves with an empty array on timeout so Sky can long-poll.
+ */
+export function WaitForQuickInputEvents(TimeoutMs: number): Promise<any[]> {
+
+	if (QuickInputEvents.length > 0) {
+		return Promise.resolve(QuickInputEvents.splice(0));
+	}
+
+	const Wait = Math.max(0, Math.min(TimeoutMs, 20000));
+
+	if (Wait === 0) return Promise.resolve([]);
+
+	return new Promise((Resolve) => {
+		let Settled = false;
+
+		let Timer: ReturnType<typeof setTimeout> | undefined;
+
+		const Finish = () => {
+			if (Settled) return;
+
+			Settled = true;
+
+			if (Timer !== undefined) clearTimeout(Timer);
+
+			Resolve(QuickInputEvents.splice(0));
+		};
+
+		Timer = setTimeout(Finish, Wait);
+
+		QuickInputWaiters.push(Finish);
+	});
+}
+
+/**
+ * Wait up to `TimeoutMs` for queued testing events and return (and drain)
+ * them. Resolves with an empty array on timeout so Sky can long-poll.
+ */
+export function WaitForTestEvents(TimeoutMs: number): Promise<any[]> {
+
+	if (TestEvents.length > 0) {
+		return Promise.resolve(TestEvents.splice(0));
+	}
+
+	const Wait = Math.max(0, Math.min(TimeoutMs, 20000));
+
+	if (Wait === 0) return Promise.resolve([]);
+
+	return new Promise((Resolve) => {
+		let Settled = false;
+
+		let Timer: ReturnType<typeof setTimeout> | undefined;
+
+		const Finish = () => {
+			if (Settled) return;
+
+			Settled = true;
+
+			if (Timer !== undefined) clearTimeout(Timer);
+
+			Resolve(TestEvents.splice(0));
+		};
+
+		Timer = setTimeout(Finish, Wait);
+
+		TestEventWaiters.push(Finish);
+	});
+}
+
+/** Resolve one pending one-shot `$show` promise (`false` when unknown). */
+export function ResolveQuickInputShow(Instance: number, Result: any): boolean {
+
+	const Resolve = QuickInputShowPending.get(Instance);
+
+	if (!Resolve) return false;
+
+	QuickInputShowPending.delete(Instance);
+
+	Resolve(Result);
+
+	return true;
+}
+
+/** Resolve one pending one-shot `$input` promise (`false` when unknown). */
+export function ResolveQuickInputInput(
+	RequestId: number,
+	Value: any,
+): boolean {
+
+	const Resolve = QuickInputInputPending.get(RequestId);
+
+	if (!Resolve) return false;
+
+	QuickInputInputPending.delete(RequestId);
+
+	Resolve(Value);
+
+	return true;
+}
+
+/** Create one pending one-shot `$show` promise with a cancellation timeout. */
+function CreateShowPromise(Instance: number): Promise<any> {
+
+	return new Promise((Resolve) => {
+		let Done = false;
+
+		let Timer: ReturnType<typeof setTimeout> | undefined;
+
+		const Finish = (Value: any) => {
+			if (Done) return;
+
+			Done = true;
+
+			if (Timer !== undefined) clearTimeout(Timer);
+
+			if (QuickInputShowPending.get(Instance) === Finish) {
+				QuickInputShowPending.delete(Instance);
+			}
+
+			Resolve(Value);
+		};
+
+		QuickInputShowPending.set(Instance, Finish);
+
+		Timer = setTimeout(() => Finish(undefined), 120_000);
+	});
+}
+
+/** Create one pending one-shot `$input` promise with a cancellation timeout. */
+function CreateInputPromise(RequestId: number): Promise<any> {
+
+	return new Promise((Resolve) => {
+		let Done = false;
+
+		let Timer: ReturnType<typeof setTimeout> | undefined;
+
+		const Finish = (Value: any) => {
+			if (Done) return;
+
+			Done = true;
+
+			if (Timer !== undefined) clearTimeout(Timer);
+
+			if (QuickInputInputPending.get(RequestId) === Finish) {
+				QuickInputInputPending.delete(RequestId);
+			}
+
+			Resolve(Value);
+		};
+
+		QuickInputInputPending.set(RequestId, Finish);
+
+		Timer = setTimeout(() => Finish(undefined), 120_000);
+	});
+}
+
+/** Result of an intercepted `MainThread*` call that must not be forwarded. */
+export interface LocalCallResult {
+
+	readonly Handled: true;
+
+	readonly Value: any;
+}
+
+/**
+ * Record provider registrations/testing events and answer quick-input calls
+ * locally. Returns `undefined` when the call should be forwarded to Mountain.
+ */
+export function InterceptMainThreadCall(
+	Surface: string,
+	Method: string,
+	Arguments: any[],
+): LocalCallResult | undefined {
+
+	const Shape = NormalizeShape(Surface);
+
+	const Name = BareMethod(Method);
+
+	const Args = Array.isArray(Arguments) ? Arguments : [];
+
+	if (Shape === "MainThreadDecorations") {
+		if (Name === "registerDecorationProvider") {
+			const Handle = Number(Args[0]);
+
+			if (Number.isFinite(Handle)) {
+				DecorationProviders.set(Handle, String(Args[1] ?? ""));
+			}
+		} else if (Name === "unregisterDecorationProvider") {
+			const Handle = Number(Args[0]);
+
+			if (Number.isFinite(Handle)) DecorationProviders.delete(Handle);
+		}
+
+		return undefined;
+	}
+
+	if (Shape === "MainThreadUrls") {
+		if (Name === "registerUriHandler") {
+			const Handle = Number(Args[0]);
+
+			if (Number.isFinite(Handle)) {
+				UriHandlers.set(Handle, {
+					DisplayName: String(Args[2] ?? ""),
+
+					ExtensionId: String(Args[1] ?? ""),
+				});
+			}
+		} else if (Name === "unregisterUriHandler") {
+			const Handle = Number(Args[0]);
+
+			if (Number.isFinite(Handle)) UriHandlers.delete(Handle);
+		}
+
+		return undefined;
+	}
+
+	if (Shape === "MainThreadTesting") {
+		if (Name === "registerTestController") {
+			PushTestEvent({
+				capabilities: typeof Args[2] === "number" ? Args[2] : 0,
+
+				controllerId: String(Args[0] ?? ""),
+
+				kind: "controller",
+
+				label: String(Args[1] ?? ""),
+			});
+		} else if (Name === "unregisterTestController") {
+			PushTestEvent({
+				controllerId: String(Args[0] ?? ""),
+
+				kind: "unregister-controller",
+			});
+		} else if (Name === "publishDiff") {
+			PushTestEvent({
+				controllerId: String(Args[0] ?? ""),
+
+				diff: Array.isArray(Args[1]) ? Args[1] : [],
+
+				kind: "diff",
+			});
+		}
+
+		return undefined;
+	}
+
+	if (Shape === "MainThreadQuickOpen") {
+		switch (Name) {
+			case "show": {
+				const Instance = Number(Args[0]);
+
+				if (!Number.isFinite(Instance)) {
+					return { Handled: true, Value: Promise.resolve(undefined) };
+				}
+
+				const Promise_ = CreateShowPromise(Instance);
+
+				PushQuickInputEvent({
+					instance: Instance,
+
+					kind: "show",
+
+					options: Args[1] ?? {},
+				});
+
+				return { Handled: true, Value: Promise_ };
+			}
+
+			case "setItems": {
+				PushQuickInputEvent({
+					instance: Number(Args[0]),
+
+					items: Array.isArray(Args[1]) ? Args[1] : [],
+
+					kind: "items",
+				});
+
+				return { Handled: true, Value: Promise.resolve(undefined) };
+			}
+
+			case "setError": {
+				PushQuickInputEvent({
+					error: Args[1] ?? null,
+
+					instance: Number(Args[0]),
+
+					kind: "error",
+				});
+
+				return { Handled: true, Value: Promise.resolve(undefined) };
+			}
+
+			case "input": {
+				QuickInputInputId += 1;
+
+				const RequestId = QuickInputInputId;
+
+				const Promise_ = CreateInputPromise(RequestId);
+
+				PushQuickInputEvent({
+					kind: "input",
+
+					options: Args[0] ?? {},
+
+					requestId: RequestId,
+
+					validateInput: Boolean(Args[1]),
+				});
+
+				return { Handled: true, Value: Promise_ };
+			}
+
+			case "createOrUpdate": {
+				PushQuickInputEvent({
+					kind: "createOrUpdate",
+
+					params: Args[0] ?? {},
+				});
+
+				return { Handled: true, Value: Promise.resolve(undefined) };
+			}
+
+			case "dispose": {
+				PushQuickInputEvent({
+					kind: "dispose",
+
+					sessionId: Number(Args[0]),
+				});
+
+				return { Handled: true, Value: Promise.resolve(undefined) };
+			}
+
+			default:
+				return undefined;
+		}
+	}
+
+	return undefined;
 }
 
 /** Wire method whose JSON reply is revived into a vanilla `VSBuffer`. */
@@ -1020,6 +1482,10 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 	const Timeout = Options.Timeout ?? 5000;
 
 	return (Surface: string, Method: string, Arguments: any[]) => {
+		const Local = InterceptMainThreadCall(Surface, Method, Arguments);
+
+		if (Local) return Local.Value;
+
 		const ID = ++Counter;
 
 		const Address = Options.Address ?? RelayAddress();
