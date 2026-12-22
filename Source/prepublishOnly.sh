@@ -47,37 +47,18 @@ esac
 
 # Rest is the one compiler and bundler for Cocoon: OXC compiles the module
 # tree and Rolldown bundles the self-contained Bootstrap entries.
-RestBinary="${RestBinary:-}"
+ScriptDir="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
 
-if [ -z "$RestBinary" ]; then
-	Candidate="$(command -v Rest 2>/dev/null || true)"
+. "$ScriptDir/../../Common/Source/RestBinary.sh"
 
-	if [ -n "$Candidate" ] && [ -f "$Candidate" ]; then
-		RestBinary="Rest"
-	elif [ -x ../../Target/debug/Rest ]; then
-		RestBinary="../../Target/debug/Rest"
-	elif [ -x ../../Target/release/Rest ]; then
-		RestBinary="../../Target/release/Rest"
-	fi
-fi
+RestBinary="$(Resolve_Rest "$ScriptDir")"
 
-if [ -z "$RestBinary" ] || ! command -v "$RestBinary" >/dev/null 2>&1; then
-	printf 'no Rest executable found (cargo build -p Rest, or set RestBinary)\n' >&2
+# The Rust provider owns the build defines; export them for BundlePlan/Rest.
+ProviderOutput="$("$RestBinary" Provider)"
 
-	exit 1
-fi
+eval "$ProviderOutput"
 
-# Prefer the Rust provider's resolved `__DEV__` when the orchestrator supplied
-# it; the fallback mirrors `Common::Build::Dev` for direct script runs.
-On="${__DEV__:-}"
-
-if [ -z "$On" ]; then
-	On=false
-
-	if [ "${NODE_ENV:-}" != "production" ] || [ "${TAURI_ENV_DEBUG:-}" = "true" ]; then
-		On=true
-	fi
-fi
+On="$__DEV__"
 
 # Build configuration files (after variant validation so a refused variant
 # writes nothing). The ESBuild configs are retired; Variants.js/Route.js are
