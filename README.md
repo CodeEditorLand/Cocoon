@@ -112,7 +112,7 @@ extension host process.
   `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
   `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
   `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
-  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`, `Test/ESBuildConfig.test.ts`;
+  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`;
   `vitest.config.ts` runs files sequentially with a 15 s timeout) and
   `tsc --noEmit -p tsconfig.check.json`; standards `Cocoon-Bridge` and Codebase
   Boundary.
@@ -190,7 +190,7 @@ composition root with no handshake logic of its own. `Test/MainContext.test.ts`,
 `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
 `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
 `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
-`Test/Runtime.test.ts` and `Test/ESBuildConfig.test.ts` are the gates (15 files
+`Test/Runtime.test.ts` and `Test/Variants.test.ts` are the gates (15 files
 / 99 tests): 89 identifiers / 565 `$` methods against Water
 `Target/Protocol.json` and the generated table (`MAIN_CONTEXT_ROWS` 89,
 `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 0, `UPSTREAM_COUNT` 565, `DIGEST`
