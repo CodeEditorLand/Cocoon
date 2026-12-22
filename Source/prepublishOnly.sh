@@ -83,12 +83,40 @@ fi
 # written - not that a pre-existing type error was reported. Type errors are a
 # separate signal: `npm run type-check` (tsc --noEmit).
 build_source() {
-	"$RestBinary" Compile \
-		--Input Source \
-		--Output Target \
-		--Module esmodule \
-		--Target esnext \
-		--Exclude "node_modules,.d.ts,/test/"
+	local DefinesVariant="$Variant"
+
+	if [ "$DefinesVariant" = "All" ]; then
+		DefinesVariant="Main"
+	fi
+
+	local DefineFile
+	DefineFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-defines.XXXXXX")"
+
+	local TargetFile
+	TargetFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-target.XXXXXX")"
+
+	node Configuration/BundlePlan.js "$DefinesVariant" "$DefineFile" "$TargetFile" "$On"
+
+	if [ "$On" = "true" ]; then
+		"$RestBinary" Compile \
+			--Input Source \
+			--Output Target \
+			--Module esmodule \
+			--Target esnext \
+			--SourceMaps \
+			--DefineFile "$DefineFile" \
+			--Exclude "node_modules,.d.ts,/test/"
+	else
+		"$RestBinary" Compile \
+			--Input Source \
+			--Output Target \
+			--Module esmodule \
+			--Target esnext \
+			--DefineFile "$DefineFile" \
+			--Exclude "node_modules,.d.ts,/test/"
+	fi
+
+	rm -f "$DefineFile" "$TargetFile"
 }
 
 # Water-owned generated tree: declaration emit follows the imported

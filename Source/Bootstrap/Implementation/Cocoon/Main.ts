@@ -19,6 +19,9 @@
  * - `RunParent() -> Promise<void>`: listens on a named pipe/socket, imports the vanilla extension host in-process (no child spawn), runs the Ready/Initialized/RPC handshake, registers `MainContext` handlers, and drives the workspace, configuration, and extension services.
  * - Single process: the same process that owns the IPC listener sets `_VSCODE_FILE_ROOT` and imports `extensionHostProcess.js`; there is no `--child` respawn.
  * - `MUST` forward `SIGINT`/`SIGTERM` into the listener `Cleanup()` (destroy sockets, close server, remove socket file) and exit 0.
+ * - `MUST` start the Cocoon Vine gRPC server (`Protocol/Server` `Start()`,
+ *   `127.0.0.1:${COCOON_GRPC_PORT || 50052}`) beside the socket listener and
+ *   stop it (`Stop()`) from `Cleanup()`.
  * - Refuses a missing Rest output when no candidate holds the extension-host entry (mechanism: `throw new Error` in `ResolveOut`).
  *
  * ## Limits
@@ -72,6 +75,10 @@ import {
 	type Ledger,
 } from "../../../Protocol/MainContext.js";
 import { ResolveOut } from "../../../Protocol/Rest.js";
+import {
+	Start as StartServer,
+	Stop as StopServer,
+} from "../../../Protocol/Server.js";
 import {
 	Inherited,
 	Listen,
@@ -308,7 +315,19 @@ await (async (): Promise<void> => {
 
 		const Listener = await Listen(Pipe);
 
-		Cleanup = Listener.Cleanup;
+		const ListenerCleanup = Listener.Cleanup;
+
+		try {
+			StartServer();
+		} catch (Error) {
+			console.error("[cocoon] failed to start gRPC server:", Error);
+		}
+
+		Cleanup = () => {
+			void StopServer();
+
+			ListenerCleanup();
+		};
 
 		process.on("SIGTERM", () => {
 			Cleanup();

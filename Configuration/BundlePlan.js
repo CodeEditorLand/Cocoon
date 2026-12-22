@@ -10,11 +10,17 @@ const env = {
 	...process.env,
 	LAND_COCOON_VARIANT: Variant
 };
-const TierDefines = JSON.parse(process.env.CocoonTierDefine || "{}");
+const TierDefines = (() => {
+	try {
+		return JSON.parse(process.env.CocoonTierDefine || "{}");
+	} catch {
+		return {};
+	}
+})();
 const Target = BundleTarget(env);
 const Defines = {
-	...TierDefines,
 	...ResolveDefines(env),
+	...TierDefines,
 	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
 	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
 	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
@@ -23,4 +29,5 @@ const Defines = {
 };
 writeFileSync(DefineFile, Object.entries(Defines).map(([Key, Value]) => `${Key}=${Value}`).join("\n") + "\n");
 const OutFile = join(Target.Outdir, relative(Target.Outbase, Target.Entry).replace(/\.ts$/, ".js"));
-writeFileSync(TargetFile, `ENTRY='${Target.Entry}'\nOUTFILE='${OutFile}'\n`);
+const Quote = (Value) => `'${Value.replaceAll("'", "'\\''")}'`;
+writeFileSync(TargetFile, `ENTRY=${Quote(Target.Entry)}\nOUTFILE=${Quote(OutFile)}\n`);

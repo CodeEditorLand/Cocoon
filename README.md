@@ -89,8 +89,9 @@ extension host process.
 4. **Expose Runtime Introspection** - Optional loopback `DebugServer` (`:9934`)
    and tagged/dev logging for diagnosing the sidecar.
 5. **Keep Telemetry and Builds Lean** - `PostHog` is decommissioned; telemetry
-   is dev-only and opt-in (`OTLP` for research and local development), with an
-   `esbuild` pipeline and a self-contained bootstrap bundle.
+   is dev-only and opt-in (`OTLP` for research and local development), with a
+   `Rest Compile` (OXC) + `Rest Bundle` (Rolldown) pipeline and a self-contained
+   bootstrap bundle.
 
 ---
 
@@ -240,7 +241,8 @@ when `NODE_ENV=production`; `Capture` (master kill switch) and `Emit` gate it.
 **Structured Logging** - `CocoonDevLog` filters `[DEV:<TAG>]` lines through the
 `Trace` environment variable (`all`, `short`, or a comma-separated tag list).
 `LandFixLog` writes `[LandFix:<Tag>]` lines controlled by `Mend` (`off`,
-`short`, `long`, or a tag allowlist) and survives esbuild's `drop: ["console"]`.
+`short`, `long`, or a tag allowlist) and survives the minified production
+bundle.
 
 **Build Variants** - `Source/Configuration/Route.ts` owns the route record and
 Vine policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
@@ -248,9 +250,9 @@ Vine policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
 configuration as a mapping: `Main` (full sidecar composition root), `Child`
 (`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
 `extensionHostProcess.js`), `Bridge` (`Bridge/MainContext.ts`: generated
-`MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks`
-(`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
-(esbuild production single-file) and `Source` (unminified dev files), plus
+`MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks` (`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
+(`Rest Bundle` / Rolldown production single-file) and `Source` (unminified dev
+files), plus
 `HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`, `WebWorker`,
 `WASM`, `None`) and `TransportVariants` (`Pipe`, `InheritedSocket`,
 `MessagePort`, `Bridge`, `Stdio`). Runtime selection is explicit through
@@ -275,11 +277,12 @@ worker `MessageChannel` (`Port.ts` `RunPort`: Ready -> InitData -> Initialized
 MessagePort shim, logs to stderr). Unsupported rows stay as `Supported: false`
 mappings with a reason (`WASM` only among hosting/transport rows).
 `SelectVariant` resolves `LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route
-policy/`NODE_ENV`/ `Bundle`; the ESBuild Bootstrap config selects its
-entry/outbase/outdir through `BundleTarget(process.env)` and both Bootstrap and
-Target configs emit the
+policy/`NODE_ENV`/ `Bundle`; `Configuration/BundlePlan.ts` selects the
+entry/outbase/outdir through `BundleTarget(process.env)` and writes the define
+and target files with the
 `__LAND_COCOON_VARIANT__`/`__LAND_COCOON_BUILD__`/`__LAND_COCOON_HOSTING__`/
-`__LAND_COCOON_TRANSPORT__` defines. `Source/prepublishOnly.sh` selects
+`__LAND_COCOON_TRANSPORT__` defines plus the tier defines from
+`CocoonTierDefine`. `Source/prepublishOnly.sh` selects
 `LAND_COCOON_VARIANT` (`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and
 `LAND_COCOON_BUILD` (`Source`, `Bundle`, `Both` default), builds each bundle
 into its own outdir (so `All` keeps every output) and refuses hosting/transport
@@ -373,7 +376,7 @@ graph LR
     end
 
     subgraph WIND["Wind 🍃 - Build Defines"]
-        Defines["ResolveDefines + ESBuild config"]:::ext
+        Defines["ResolveDefines + BundlePlan"]:::ext
     end
 
     Out --> Resolve
@@ -411,9 +414,9 @@ graph LR
 | Dev Log           | `Source/Services/Dev/Log.ts`                     | `Trace`-filtered `[DEV:<TAG>]` logger mirrored from Mountain's `dev_log!`.                                                                               |
 | LandFix Log       | `Source/Utility/Land/Fix/Log.ts`                 | `Mend`-controlled structured `[LandFix:<Tag>]` logger that survives console dropping.                                                                    |
 | OTLP Bridge       | `Source/Telemetry/OTLPBridge.ts`                 | Dev-only opt-in `resourceSpans` export with `CaptureSpan`, `WithSpan` and `TraceIdentifier`; PostHog is decommissioned.                                  |
-| ESBuild Base      | `Source/ESBuild.ts`, `Source/ESBuild.js`         | Base build options for compiling configuration files into `Configuration/`.                                                                              |
-| ESBuild Configs   | `Source/Configuration/ESBuild/`                  | `Base`, `Bootstrap`, `Compile` and `Target` configs plus `Constant/Environment/Constant.ts`.                                                             |
-| Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: fatal config compilation, optional `Compiler=Rest` pass, then the self-contained bootstrap bundle.                                        |
+| Bundle Plan       | `Source/Configuration/BundlePlan.ts`             | Writes the define (`KEY=VALUE`) and target (`ENTRY`/`OUTFILE`) files from `BundleTarget`, `ResolveDefines` and `CocoonTierDefine` for `Rest Bundle`.      |
+| Build Configs     | `Source/Configuration/`                          | `Route.ts`, `Variants.ts` and `BundlePlan.ts`; compiled to `Configuration/` by `Rest Compile` (OXC).                                                    |
+| Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: `Rest Compile` (OXC) of `Source/Configuration` and `Source`, then the self-contained bootstrap bundle through `Rest Bundle` (Rolldown). |
 | Smoke Script      | `Source/Smoke.mjs`                               | Builds every variant, runs R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes, writes `Target/receipts/Build.json`.                                             |
 | Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
 
@@ -423,29 +426,22 @@ graph LR
 
 ```text
 Element/Cocoon/
-├── Configuration/                  # Compiled ESBuild config output (JS + maps)
-│   └── ESBuild/
-│       ├── Bootstrap.js
-│       ├── Target.js
-│       ├── Config/{Base,Bootstrap,Compile,Target}/Config.js
-│       └── Constant/Environment/Constant.js
+├── Configuration/                  # Compiled config output (Rest Compile / OXC)
+│   ├── BundlePlan.js
+│   ├── Route.js
+│   ├── Variants.js
+│   └── Generated/                  # Water Emit output (MainContext.ts)
 ├── Documentation/                  # Internal GitHub docs (Architecture, DeepDive, plans)
 ├── Model/
 │   └── Changes.md                  # Generated change projection (do not edit)
 ├── Source/
 │   ├── Bootstrap/
 │   │   └── Implementation/Cocoon/Main.ts   # Single-process extension host
-│   ├── Configuration/ESBuild/
-│   │   ├── Bootstrap.ts
-│   │   ├── Target.ts
-│   │   ├── Config/Base/Config.ts
-│   │   ├── Config/Bootstrap/Config.ts
-│   │   ├── Config/Compile/Config.ts
-│   │   ├── Config/Target/Config.ts
-│   │   └── Constant/Environment/Constant.ts
+│   ├── Configuration/
+│   │   ├── BundlePlan.ts           # Bundle define/target plan for Rest Bundle
+│   │   ├── Route.ts                # Route record and Vine policy mirror
+│   │   └── Variants.ts             # Content, hosting and transport variants
 │   ├── Debug/Server.ts             # Loopback DebugServer
-│   ├── ESBuild.ts                  # Base build options
-│   ├── ESBuild.js                  # Compiled base options
 │   ├── Services/Dev/Log.ts         # Tag-filtered dev logger
 │   ├── Telemetry/OTLPBridge.ts     # Dev-only opt-in OTLP bridge (PostHog decommissioned)
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
@@ -479,7 +475,7 @@ host; **Grove** 🌳 is the Rust/WebAssembly extension host for native extensi
 | Consumer        | How Cocoon is Used                                                                                                                                                    |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Rest** 🌊     | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.               |
-| **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by the ESBuild configs.                                                                            |
+| **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by `Configuration/BundlePlan.ts`.                                                                 |
 | **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension host; Cocoon hosts the vanilla extension host in-process and exposes `DebugServer` / telemetry when enabled. |
 | **Common** 🧩   | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                            |
 | **Grove** 🌳    | Rust/WASM extension host (native extensions).                                                                                                                         |
@@ -514,12 +510,13 @@ smoke + `Target/receipts/Build.json`). The shell scripts are
 every `build_source` the build removes declaration artifacts from the
 Water-owned `Configuration/Generated` tree (`clean_generated_declarations`), and
 the Boundary/Smoke gates require that directory to contain only
-`MainContext.ts` + `.Water_Emit.json`: configuration files are compiled with
-`Source/ESBuild.ts`, then either the esbuild pass or the optional
-`Compiler=Rest` per-file pass compiles `Source/**/*.ts`, and finally the
-self-contained bootstrap bundle is written to
-`Target/Bootstrap/Implementation/Cocoon/Main.js`. When `Compiler=Rest` is set,
-`RestBinary` defaults to `../../Target/debug/Rest`.
+`MainContext.ts` + `.Water_Emit.json`: `Rest Compile` (OXC) compiles
+`Source/Configuration` into `Configuration/` and `Source/**/*.ts` into
+`Target/`, `Configuration/BundlePlan.ts` writes the define and target files
+(`BundleTarget`, `ResolveDefines`, `CocoonTierDefine`), and finally
+`Rest Bundle` (Rolldown) writes the self-contained bootstrap bundle to
+`Target/Bootstrap/Implementation/Cocoon/Main.js`. `RestBinary` defaults to a
+`Rest` on `PATH` or `../../Target/debug/Rest`.
 
 ### Test 🧪
 
@@ -558,9 +555,7 @@ Cocoon currently ships no unit-test suite; `vitest` is present in
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `@codeeditorland/rest` (0.0.1)                                                        | Compiled `VS Code` tree: `extensionHostProcess.js`, `product.json` and protocol modules |
 | `@codeeditorland/wind` (0.0.1)                                                        | `ResolveDefines` and shared build configuration helpers                                 |
-| `esbuild` (0.28.2)                                                                    | Bundling and configuration compilation                                                  |
-| `@playform/build` (0.3.6)                                                             | Build wrapper used by the `Build` scripts                                               |
-| `deepmerge-ts` (8.0.2)                                                                | Merging ESBuild configurations                                                          |
+| `deepmerge-ts` (8.0.3)                                                                | Deep-merging configuration objects                                                      |
 | `@types/node` (26.6.12)                                                               | Node.js type definitions                                                                |
 | `cross-env` (10.1.0), `ulid` (3.0.2), `vitest` (5.1.2), `@vitest/coverage-v8` (5.1.2) | Development tooling                                                                     |
 
@@ -613,8 +608,8 @@ Cocoon is designed to be compatible with:
   loopback HTTP inspection endpoints
 - [Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/) -
   dev-only opt-in `OTLP` bridge (PostHog decommissioned)
-- [ESBuild Configuration](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/) -
-  Base, Bootstrap, Compile and Target configs
+- [Build Configuration](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/) -
+  `Route`, `Variants` and `BundlePlan` (`CocoonTierDefine` defines for `Rest Bundle`)
 - [Build Script](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/prepublishOnly.sh) -
   release build pipeline and bootstrap bundle
 - [Element Card](https://github.com/CodeEditorLand/Cocoon/tree/Current/Template.rs) -
