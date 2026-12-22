@@ -13,6 +13,15 @@ process.chdir(Root);
 
 const Tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-smoke-"));
 
+// `LAND_EXTHOST_SOCKET` is a Unix-domain socket file on POSIX and a named pipe
+// (`\\.\pipe\...`) on Windows (see `Source/Protocol/Socket.ts` `PipePath`). The
+// pipe name embeds the unique temp-dir token so concurrent smoke runs do not
+// collide, mirroring the per-run temp directory used on POSIX.
+const SocketPath = (Name) =>
+	process.platform === "win32"
+		? `\\\\.\\pipe\\land-exthost-smoke-${path.basename(Tmp)}-${Name}`
+		: path.join(Tmp, `${Name}.sock`);
+
 const Fail = (Message, Output = "") => {
 	throw new Error(
 		`smoke failed: ${Message}${Output ? `\n${String(Output).trim()}` : ""}`,
@@ -190,6 +199,8 @@ const FullRoute = (Base, Env, Hosting = "CocoonInProcess") => {
 
 	CheckParity(Base.Base);
 
+	// On Windows `Base.Socket` is a named pipe, which has no filesystem entry;
+	// `existsSync` is false whether or not the pipe is still open.
 	if (Base.Socket && fs.existsSync(Base.Socket)) {
 		Fail(`${Base.Route} socket not cleaned: ${Base.Socket}`);
 	}
@@ -252,13 +263,13 @@ try {
 		{
 			Base: path.join(Tmp, "r3"),
 			Route: "R3",
-			Socket: path.join(Tmp, "r3.sock"),
+			Socket: SocketPath("r3"),
 		},
 		{
 			LAND_ACTIVATION_MARKER: path.join(Tmp, "r3-activated.txt"),
 			LAND_DRIVE_DELAY_MS: "0",
 			LAND_EXTENSION_DELTA_FILE: path.join(Tmp, "delta.json"),
-			LAND_EXTHOST_SOCKET: path.join(Tmp, "r3.sock"),
+			LAND_EXTHOST_SOCKET: SocketPath("r3"),
 			LAND_HANDSHAKE_MARKER: path.join(Tmp, "r3-handshake.txt"),
 			LAND_INIT_MARKER: path.join(Tmp, "r3-init.txt"),
 			LAND_PARITY_MARKER: path.join(Tmp, "r3-parity.txt"),
@@ -285,13 +296,13 @@ try {
 		{
 			Base: path.join(Tmp, "r5"),
 			Route: "R5",
-			Socket: path.join(Tmp, "r5.sock"),
+			Socket: SocketPath("r5"),
 		},
 		{
 			LAND_ACTIVATION_MARKER: path.join(Tmp, "r5-activated.txt"),
 			LAND_DRIVE_DELAY_MS: "0",
 			LAND_EXTENSION_DELTA_FILE: path.join(Tmp, "delta.json"),
-			LAND_EXTHOST_SOCKET: path.join(Tmp, "r5.sock"),
+			LAND_EXTHOST_SOCKET: SocketPath("r5"),
 			LAND_HANDSHAKE_MARKER: path.join(Tmp, "r5-handshake.txt"),
 			LAND_INIT_MARKER: path.join(Tmp, "r5-init.txt"),
 			LAND_PARITY_MARKER: path.join(Tmp, "r5-parity.txt"),
@@ -348,13 +359,13 @@ try {
 		{
 			Base: path.join(Tmp, "r30"),
 			Route: "R30",
-			Socket: path.join(Tmp, "r30.sock"),
+			Socket: SocketPath("r30"),
 		},
 		{
 			LAND_ACTIVATION_MARKER: path.join(Tmp, "r30-activated.txt"),
 			LAND_DRIVE_DELAY_MS: "0",
 			LAND_EXTENSION_DELTA_FILE: path.join(Tmp, "delta.json"),
-			LAND_EXTHOST_SOCKET: path.join(Tmp, "r30.sock"),
+			LAND_EXTHOST_SOCKET: SocketPath("r30"),
 			LAND_HANDSHAKE_MARKER: path.join(Tmp, "r30-handshake.txt"),
 			LAND_INIT_MARKER: path.join(Tmp, "r30-init.txt"),
 			LAND_PARITY_MARKER: path.join(Tmp, "r30-parity.txt"),

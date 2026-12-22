@@ -5,9 +5,11 @@
 # bundle could still produce a successful-looking run.
 set -e
 
-CleanupFiles=""
+CleanupDir=""
 
-trap 'rm -f $CleanupFiles' EXIT
+# One quoted temp directory: a space-separated file list would word-split
+# paths when `TMPDIR` contains spaces (common on Windows profiles).
+trap 'if [ -n "$CleanupDir" ]; then rm -rf -- "$CleanupDir"; fi' EXIT
 
 # Variant selection (mirrors Source/Configuration/Variants.ts):
 #   LAND_COCOON_VARIANT = Main (default) | Child | Bridge | Hooks | All
@@ -93,13 +95,13 @@ build_source() {
 		DefinesVariant="Main"
 	fi
 
+	CleanupDir="$(mktemp -d "${TMPDIR:-/tmp}/cocoon-defines.XXXXXX")"
+
 	local DefineFile
-	DefineFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-defines.XXXXXX")"
+	DefineFile="$CleanupDir/defines"
 
 	local TargetFile
-	TargetFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-target.XXXXXX")"
-
-	CleanupFiles="$CleanupFiles $DefineFile $TargetFile"
+	TargetFile="$CleanupDir/target"
 
 	node Configuration/BundlePlan.js "$DefinesVariant" "$DefineFile" "$TargetFile" "$On"
 
@@ -123,7 +125,9 @@ build_source() {
 			--Exclude "node_modules,.d.ts,/test/"
 	fi
 
-	rm -f "$DefineFile" "$TargetFile"
+	rm -rf -- "$CleanupDir"
+
+	CleanupDir=""
 }
 
 # Water-owned generated tree: declaration emit follows the imported
@@ -142,13 +146,13 @@ build_bundle() {
 
 	local TargetEntry="$2"
 
+	CleanupDir="$(mktemp -d "${TMPDIR:-/tmp}/cocoon-bundle.XXXXXX")"
+
 	local DefineFile
-	DefineFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-defines.XXXXXX")"
+	DefineFile="$CleanupDir/defines"
 
 	local TargetFile
-	TargetFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-target.XXXXXX")"
-
-	CleanupFiles="$CleanupFiles $DefineFile $TargetFile"
+	TargetFile="$CleanupDir/target"
 
 	node Configuration/BundlePlan.js "$Name" "$DefineFile" "$TargetFile" "$On"
 
@@ -169,7 +173,9 @@ const require = __cjsRequire(import.meta.url);"
 
 	"$RestBinary" Bundle "$@"
 
-	rm -f "$DefineFile" "$TargetFile"
+	rm -rf -- "$CleanupDir"
+
+	CleanupDir=""
 }
 
 build_all_bundles() {
