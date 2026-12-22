@@ -102,11 +102,11 @@ export const GrpcStatus = {
 
 	Unauthenticated: 16,
 
+	Unavailable: 14,
+
 	Unimplemented: 12,
 
 	Unknown: 2,
-
-	Unavailable: 14,
 } as const;
 
 /** Service path prefix for `Vine.CocoonService`. */
@@ -125,7 +125,8 @@ export const CancelOperationPath = `${CocoonServicePath}/CancelOperation`;
 export const OpenChannelFromMountainPath = `${CocoonServicePath}/OpenChannelFromMountain`;
 
 /** gRPC path for Cocoon -> Mountain notifications (`MountainService`). */
-export const MountainNotificationPath = "/Vine.MountainService/SendCocoonNotification";
+export const MountainNotificationPath =
+	"/Vine.MountainService/SendCocoonNotification";
 
 /** Method name of the extension-host frame relay on both sides of the bridge. */
 export const ExtensionHostMessageMethod = "extensionHostMessage";
@@ -516,9 +517,7 @@ async function RelayNotificationToMountain(
 
 		const Timer = setTimeout(() => {
 			Fail(
-				new Error(
-					`Relay:Timeout:Notification/${Method}:${Timeout}ms`,
-				),
+				new Error(`Relay:Timeout:Notification/${Method}:${Timeout}ms`),
 			);
 		}, Timeout);
 
