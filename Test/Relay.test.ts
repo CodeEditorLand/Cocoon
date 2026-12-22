@@ -7,10 +7,27 @@
  *
  * - `RelayAddress and RelayMethod map the transport contract`: `LAND_MOUNTAIN_GRPC`
  *   overrides the address, otherwise `MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT`
- *   default to `127.0.0.1:50051`; dialog methods map to
- *   `UserInterface.ShowOpenDialog`/`ShowSaveDialog`/`ShowInputBox`, other
- *   methods strip the leading `$`; a non-loopback address is refused before any
- *   socket opens.
+ *   default to `127.0.0.1:50051`; the shape-aware table maps dialogs to
+ *   `UserInterface.Show*`, file system to `fs.*`, commands to
+ *   `executeCommand`/`registerCommand`/`unregisterCommand`/`getCommands`,
+ *   terminal to `$terminal:*`/`Terminal.*`, tree views to `$tree:*`/`tree.*`,
+ *   webviews to `$webview:*`/`webview.*`, SCM/QuickDiff to `$scm:*`, status
+ *   bar to `$statusBar:*`, output to `output.*`, workspace to
+ *   `Workspace.*`/`saveAll`/`findFiles`/`findTextInFiles`, and configuration
+ *   to `Configuration.Update`; ambiguous names fall back to
+ *   `<Shape>.<name>`, and other methods strip the leading `$`.
+ *   `RelayParameters` normalizes positional ext-host arguments into Mountain
+ *   object payloads (`$readFile`/`$stat`/`$readdir`/`$mkdir`/`$delete` ->
+ *   `{path, uri}`, `$writeFile` -> `{content, path, uri}`, `$rename`/`$copy`
+ *   -> `{from, to}`, `$registerCommand` -> `{id}`,
+ *   `$unregisterCommand` -> `{commandId, id}`, `$getCommands` -> `{}`,
+ *   `$showMessage` -> `{severity, message, options, commands}`,
+ *   `$tryShowTextDocument` -> `{uri, options, viewColumn, preserveFocus}`,
+ *   `$startFileSearch` -> `{include, folder, exclude, maxResults}`,
+ *   `$startTextSearch` -> `{pattern, folder, options}`, `$saveAll` ->
+ *   `{includeUntitled}`), while dialogs and `$executeCommand` keep the
+ *   positional array; a non-loopback address is refused before any socket
+ *   opens.
  * - `GenericRequest/GenericResponse wire codec round-trips`: `EncodeRequest` +
  *   `Frame` + `Unframe` + `DecodeResponse` preserve request id, method,
  *   parameter, result and `RPCError {Code, Message, Data}` (including negative
@@ -39,15 +56,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
+
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
+
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
+
 		else process.env[Key] = Value;
 	}
 
@@ -111,8 +131,320 @@ describe("Relay transport", () => {
 		).toBe("executeCommand");
 
 		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadWorkspaceShape",
+
+				"$saveAll",
+			),
+		).toBe("saveAll");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadMessageServiceShape",
+
+				"$showMessage",
+			),
+		).toBe("showMessage");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadTextEditorsShape",
+
+				"$tryShowTextDocument",
+			),
+		).toBe("showTextDocument");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadWorkspaceShape",
+
+				"$startFileSearch",
+			),
+		).toBe("findFiles");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadWorkspaceShape",
+
+				"$startTextSearch",
+			),
+		).toBe("findTextInFiles");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadSCMShape",
+
+				"$registerSourceControl",
+			),
+		).toBe("$scm:registerSourceControl");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadQuickDiffShape",
+
+				"$registerQuickDiffProvider",
+			),
+		).toBe("$scm:registerQuickDiffProvider");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadTerminalServiceShape",
+
+				"$createTerminal",
+			),
+		).toBe("$terminal:create");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadTerminalServiceShape",
+
+				"$show",
+			),
+		).toBe("Terminal.Show");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadTreeViewsShape",
+
+				"$registerTreeViewDataProvider",
+			),
+		).toBe("$tree:register");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadTreeViewsShape",
+
+				"$reveal",
+			),
+		).toBe("tree.reveal");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadWebviewsShape",
+
+				"$postMessage",
+			),
+		).toBe("webview.postMessage");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadWebviewViewsShape",
+
+				"$registerWebviewViewProvider",
+			),
+		).toBe("webview.registerView");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadStatusBarShape",
+
+				"$setEntry",
+			),
+		).toBe("$statusBar:set");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadOutputServiceShape",
+
+				"$register",
+			),
+		).toBe("output.create");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadFileSystemShape",
+
+				"$readFile",
+			),
+		).toBe("fs.readFile");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadWorkspaceShape",
+
+				"$save",
+			),
+		).toBe("Workspace.Save");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadConfigurationShape",
+
+				"$updateConfigurationOption",
+			),
+		).toBe("Configuration.Update");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadQuickOpenShape",
+
+				"$show",
+			),
+		).toBe("MainThreadQuickOpenShape.show");
+
+		expect(
+			Relay.RelayMethod(
+				"ExtHostRPC/MainThreadDiagnosticsShape",
+
+				"$clear",
+			),
+		).toBe("MainThreadDiagnosticsShape.clear");
+
+		expect(
 			Relay.RelayMethod("ExtHostRPC/MainThreadWindowShape", "plain"),
 		).toBe("plain");
+	});
+
+	it("RelayParameters normalizes positional arguments for Mountain", async () => {
+		const Relay = await import("../Source/Protocol/Relay.js");
+
+		expect(Relay.RelayParameters("$readFile", ["file:///a"])).toEqual({
+			path: "file:///a",
+
+			uri: "file:///a",
+		});
+
+		expect(
+			Relay.RelayParameters("$writeFile", ["file:///a", [1, 2]]),
+		).toEqual({
+			content: [1, 2],
+
+			path: "file:///a",
+
+			uri: "file:///a",
+		});
+
+		expect(Relay.RelayParameters("$stat", ["file:///a"])).toEqual({
+			path: "file:///a",
+
+			uri: "file:///a",
+		});
+
+		expect(Relay.RelayParameters("$readdir", ["file:///a"])).toEqual({
+			path: "file:///a",
+
+			uri: "file:///a",
+		});
+
+		expect(Relay.RelayParameters("$mkdir", ["file:///a"])).toEqual({
+			path: "file:///a",
+
+			uri: "file:///a",
+		});
+
+		expect(Relay.RelayParameters("$delete", ["file:///a"])).toEqual({
+			path: "file:///a",
+
+			uri: "file:///a",
+		});
+
+		expect(
+			Relay.RelayParameters("$rename", ["file:///a", "file:///b"]),
+		).toEqual({ from: "file:///a", to: "file:///b" });
+
+		expect(
+			Relay.RelayParameters("$copy", ["file:///a", "file:///b"]),
+		).toEqual({ from: "file:///a", to: "file:///b" });
+
+		expect(Relay.RelayParameters("$registerCommand", ["land.x"])).toEqual({
+			id: "land.x",
+		});
+
+		expect(Relay.RelayParameters("$unregisterCommand", ["land.x"])).toEqual({
+			commandId: "land.x",
+
+			id: "land.x",
+		});
+
+		expect(Relay.RelayParameters("$getCommands", [])).toEqual({});
+
+		expect(
+			Relay.RelayParameters("$showMessage", [
+				2,
+
+				"hello",
+
+				{ modal: true },
+
+				["land.a"],
+			]),
+		).toEqual({
+			commands: ["land.a"],
+
+			message: "hello",
+
+			options: { modal: true },
+
+			severity: 2,
+		});
+
+		expect(
+			Relay.RelayParameters("$tryShowTextDocument", [
+				"file:///a",
+
+				{ preserveFocus: true, viewColumn: 2 },
+			]),
+		).toEqual({
+			options: { preserveFocus: true, viewColumn: 2 },
+
+			preserveFocus: true,
+
+			uri: "file:///a",
+
+			viewColumn: 2,
+		});
+
+		expect(
+			Relay.RelayParameters("$startFileSearch", [
+				"**/*.ts",
+
+				null,
+
+				"**/node_modules/**",
+
+				10,
+			]),
+		).toEqual({
+			exclude: "**/node_modules/**",
+
+			folder: null,
+
+			include: "**/*.ts",
+
+			maxResults: 10,
+		});
+
+		expect(
+			Relay.RelayParameters("$startTextSearch", [
+				{ pattern: "x" },
+
+				null,
+
+				{ isRegExp: false },
+			]),
+		).toEqual({
+			folder: null,
+
+			options: { isRegExp: false },
+
+			pattern: { pattern: "x" },
+		});
+
+		expect(Relay.RelayParameters("$saveAll", [true])).toEqual({
+			includeUntitled: true,
+		});
+
+		expect(
+			Relay.RelayParameters("$showOpenDialog", [{ title: "open" }]),
+		).toEqual([{ title: "open" }]);
+
+		expect(
+			Relay.RelayParameters("$executeCommand", ["id", ["arg"]]),
+		).toEqual(["id", ["arg"]]);
+
+		expect(
+			Relay.RelayParameters("$registerSourceControl", ["id", "label"]),
+		).toEqual(["id", "label"]);
 	});
 
 	it("GenericRequest/GenericResponse wire codec round-trips", async () => {

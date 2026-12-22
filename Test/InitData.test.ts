@@ -7,6 +7,10 @@
  *
  * - `BuildInitData returns LAND_INIT_DATA_FILE verbatim`: an existing override
  *   file wins over synthesis.
+ * - `BuildInitData normalizes landConfiguration from LAND_INIT_DATA_FILE`:
+ *   a present `landConfiguration` gains every vanilla scope, folder URI
+ *   component records and `configurationScopes: []`, while unrelated fields
+ *   stay untouched.
  * - `BuildInitData synthesizes defaults and scans extensions`: product.json
  *   fields, one valid extension (invalid manifest skipped), storage/log
  *   directories created, explicit defaults (`autoStart: false`, `uiKind: 1`,
@@ -19,9 +23,13 @@
  *   environment candidate wins over derived paths.
  * - `Drive calls the declared ExtHostContext methods in order`: fake RPC
  *   records the five `DriveCalls` in order with exact arguments (including the
- *   initial `$acceptConfigurationChanged` with `ConfigurationData()` and an
- *   empty change); empty `LAND_ACTIVATE_EVENT` skips `$activateByEvent`;
- *   `LAND_DRIVE_DELAY_MS` overrides the default delay.
+ *   initial `$acceptConfigurationChanged` with `ConfigurationData(InitData)`
+ *   and an empty change); empty `LAND_ACTIVATE_EVENT` skips
+ *   `$activateByEvent`; `LAND_DRIVE_DELAY_MS` overrides the default delay.
+ * - `Drive initializes configuration from InitData.landConfiguration`: the
+ *   normalized payload with real nested contents is sent to both
+ *   `$initializeConfiguration` and the initial `$acceptConfigurationChanged`
+ *   instead of empty scopes.
  * - `VerifyCommit rejects a commit mismatch and accepts absent commits`:
  *   matching commits pass; differing commits throw
  *   `Cocoon:InitData:VersionMismatch:<init>:<product>`; absent product commit is
@@ -32,7 +40,8 @@
  *   a no-op.
  * - `ConfigurationInspect returns the vanilla inspect shape`: resolves
  *   `value` with memory > workspaceFolder > workspace > user > default
- *   precedence alongside all individual values.
+ *   precedence alongside all individual values; nested `contents` are walked
+ *   by dots while a flat `contents[Key]` still resolves.
  * - `ApplyConfigurationChange sends the vanilla accept call`: forwards
  *   `$acceptConfigurationChanged(data, change)` through the configuration
  *   proxy.
@@ -53,7 +62,9 @@
  */
 
 import fs from "node:fs";
+
 import os from "node:os";
+
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -68,6 +79,7 @@ import {
 	DriveCalls,
 	ExtensionDelta,
 } from "../Source/Protocol/Drive.js";
+
 import {
 	BuildInitData,
 	ResolveProduct,
@@ -76,11 +88,13 @@ import {
 	VerifyCommit,
 	VerifyPackaging,
 } from "../Source/Protocol/InitData.js";
+
 import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
 
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
+
 	if (!Saved.has(Key)) {
 		Saved.set(Key, process.env[Key]);
 	}
@@ -105,10 +119,12 @@ afterEach(() => {
 });
 
 function TempDir(): string {
+
 	return fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-boundary-"));
 }
 
 function Write(File: string, Body: string): void {
+
 	fs.mkdirSync(path.dirname(File), { recursive: true });
 
 	fs.writeFileSync(File, Body, "utf8");
@@ -127,6 +143,96 @@ describe("InitData boundary", () => {
 		expect(BuildInitData(Dir)).toEqual({
 			custom: true,
 			version: "override",
+		});
+	});
+
+	it("BuildInitData normalizes landConfiguration from LAND_INIT_DATA_FILE", () => {
+		const Dir = TempDir();
+
+		const File = path.join(Dir, "init.json");
+
+		Write(
+			File,
+
+			JSON.stringify({
+				custom: true,
+
+				landConfiguration: {
+					defaults: {
+						contents: { editor: { fontSize: 14 } },
+
+						keys: ["editor.fontSize"],
+
+						overrides: [],
+					},
+
+					folders: [
+						[
+							"file:///work",
+
+							{
+								contents: { "editor.tabSize": 2 },
+
+								keys: [],
+
+								overrides: [],
+							},
+						],
+					],
+				},
+			}),
+		);
+
+		SetEnv("LAND_INIT_DATA_FILE", File);
+
+		const Data = BuildInitData(Dir);
+
+		expect(Data.custom).toBe(true);
+
+		const Configuration = Data.landConfiguration;
+
+		expect(Configuration.defaults.contents).toEqual({
+			editor: { fontSize: 14 },
+		});
+
+		expect(Configuration.defaults.keys).toEqual(["editor.fontSize"]);
+
+		for (const Scope of [
+			"policy",
+
+			"application",
+
+			"userLocal",
+
+			"userRemote",
+
+			"workspace",
+		]) {
+			expect(Configuration[Scope]).toEqual({
+				contents: {},
+				keys: [],
+				overrides: [],
+			});
+		}
+
+		expect(Configuration.configurationScopes).toEqual([]);
+
+		expect(Configuration.folders).toHaveLength(1);
+
+		expect(Configuration.folders[0][0]).toEqual({
+			authority: "",
+
+			fragment: "",
+
+			path: "/work",
+
+			query: "",
+
+			scheme: "file",
+		});
+
+		expect(Configuration.folders[0][1].contents).toEqual({
+			"editor.tabSize": 2,
 		});
 	});
 
@@ -458,6 +564,66 @@ describe("Drive boundary", () => {
 		);
 	});
 
+	it("Drive initializes configuration from InitData.landConfiguration", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
+
+		await Drive(
+			RPC,
+
+			ExtHostContext,
+
+			{
+				...InitData,
+
+				landConfiguration: {
+					defaults: {
+						contents: { editor: { fontSize: 14 } },
+
+						keys: ["editor.fontSize"],
+
+						overrides: [],
+					},
+
+					userLocal: {
+						contents: { "editor.tabSize": 2 },
+
+						keys: ["editor.tabSize"],
+
+						overrides: [],
+					},
+				},
+			},
+
+			0,
+		);
+
+		const Data = Calls[1]![2][0];
+
+		expect(Calls[1]![1]).toBe("$initializeConfiguration");
+
+		expect(Data.defaults.contents).toEqual({
+			editor: { fontSize: 14 },
+		});
+
+		expect(Data.userLocal.contents).toEqual({ "editor.tabSize": 2 });
+
+		expect(Data.workspace).toEqual({
+			contents: {},
+			keys: [],
+			overrides: [],
+		});
+
+		expect(Data.configurationScopes).toEqual([]);
+
+		expect(Calls[2]![1]).toBe("$acceptConfigurationChanged");
+
+		expect(Calls[2]![2][0]).toEqual(Data);
+
+		expect(Calls[2]![2][1]).toEqual({ keys: [], overrides: [] });
+	});
+
 	it("Drive uses LAND_DRIVE_DELAY_MS when Delay is omitted", async () => {
 		const { Calls, RPC } = FakeRPC();
 
@@ -606,6 +772,50 @@ describe("Drive boundary", () => {
 
 			workspaceValue: undefined,
 		});
+	});
+
+	it("ConfigurationInspect walks nested contents and keeps flat fallback", () => {
+		const Nested = {
+			...ConfigurationData(),
+
+			defaults: {
+				contents: { editor: { fontSize: 12 } },
+
+				keys: ["editor.fontSize"],
+
+				overrides: [],
+			},
+
+			workspace: {
+				contents: { editor: { fontSize: 16 } },
+
+				keys: ["editor.fontSize"],
+
+				overrides: [],
+			},
+		};
+
+		expect(ConfigurationInspect("editor.fontSize", Nested)).toMatchObject({
+			defaultValue: 12,
+
+			value: 16,
+
+			workspaceValue: 16,
+		});
+
+		expect(
+			ConfigurationInspect("editor.fontSize", {
+				...ConfigurationData(),
+
+				defaults: {
+					contents: { "editor.fontSize": 12 },
+
+					keys: ["editor.fontSize"],
+
+					overrides: [],
+				},
+			}).value,
+		).toBe(12);
 	});
 
 	it("ApplyConfigurationChange sends the vanilla accept call", async () => {

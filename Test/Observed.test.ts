@@ -9,11 +9,12 @@
  *   `Target/Harness/Events.json` through `Test/Support/Observed`; every
  *   observed MainThread shape is a declared `proxyOrder` identifier, every
  *   method of an observed shape is in `shapeMethods[Shape]` and resolves
- *   through `Classify` to `Native`/`Relay`/`Upstream` with non-empty evidence
- *   (non-native kinds carry a non-empty reason), every observed method pair
- *   (`ExtHostRPC/<Shape>/$method`) is a declared method of an observed shape
- *   classified `Native` or `Relay` (observed workbench-owned calls), and no
- *   observed call is dropped.
+ *   through `Classify` to `Native`/`Relay` (every declared method is `Relay`
+ *   by default, `Upstream` is reserved and none is emitted) with non-empty
+ *   evidence (non-native kinds carry a non-empty reason), every observed
+ *   method pair (`ExtHostRPC/<Shape>/$method`) is a declared method of an
+ *   observed shape classified `Native` or `Relay` (observed workbench-owned
+ *   calls), and no observed call is dropped.
  * - `observed shapes are Observed in RouteState with Policy`: every observed
  *   shape has a `RouteState.json` row in `Observed`/`Classified`/
  *   `Corroborated`/`ProductTile` and a non-null `Policy`.
@@ -28,12 +29,15 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { Classify, SurfaceOf } from "../Source/Protocol/MainContext.js";
+
 import { ObservedCalls } from "./Support/Observed.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -127,6 +131,7 @@ describe("Observed MainThread gate", () => {
 					Row.Reason.length > 0
 				) {
 					if (Row.Kind === "Relay") Relay += 1;
+
 					else Upstream += 1;
 				} else {
 					Unclassified.push(`${Shape}/${Method}`);
@@ -158,7 +163,9 @@ describe("Observed MainThread gate", () => {
 
 		expect(Native).toBe(6);
 
-		expect(Relay + Upstream).toBeGreaterThan(0);
+		expect(Upstream).toBe(0);
+
+		expect(Relay).toBeGreaterThan(0);
 
 		expect(Native + Relay + Upstream).toBeGreaterThan(0);
 	});

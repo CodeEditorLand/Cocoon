@@ -17,7 +17,9 @@
  *   a `MessageChannel`, spawns the worker with `WorkerSource()`, transfers
  *   `port2` to the worker (`postMessage(port2, [port2])`), and runs `RunPort`
  *   over `port1` (bytes in `onMessage`, `postMessage` out). Returns cleanup
- *   closing the port and terminating the worker.
+ *   closing the port and terminating the worker. Worker `error`/`exit` and
+ *   MessagePort `messageerror` are logged; transport loss closes the port and
+ *   notifies `RunPort` through `onClose`.
  * - `MUST` refuse a non-MessagePort transport at the caller (`Main.ts` throws
  *   `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`).
  *
@@ -32,10 +34,12 @@
 import { MessageChannel, Worker } from "node:worker_threads";
 
 import { ExitCodeName } from "./Lifecycle.js";
+
 import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the worker hosting path. */
 export interface WorkerRunOptions {
+
 	readonly Out: string;
 
 	readonly InitData: any;
@@ -43,10 +47,14 @@ export interface WorkerRunOptions {
 	readonly Load: (Out: string, Relative: string) => Promise<any>;
 
 	readonly Start: (RPC: any, MainContext: any, ExtHostContext: any) => void;
+
+	/** Handshake timeout in ms; `0` disables (default `DefaultHandshakeTimeoutMs`). */
+	readonly TimeoutMs?: number;
 }
 
 /** Inline worker bootstrap source (ESM). */
 export function WorkerSource(): string {
+
 	return `import { parentPort, workerData } from "node:worker_threads";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -93,7 +101,30 @@ await import(pathToFileURL(path.join(Out, "vs/workbench/api/node/extensionHostPr
 export async function RunWorker(
 	Options: WorkerRunOptions,
 ): Promise<() => void> {
+
 	const Channel = new MessageChannel();
+
+	const CloseListeners = new Set<() => void>();
+
+	let PortClosed = false;
+
+	const NotifyClosed = (): void => {
+		if (PortClosed) return;
+
+		PortClosed = true;
+
+		for (const Listener of CloseListeners) {
+			try {
+				Listener();
+			} catch (Error) {
+				console.error("[cocoon] worker close listener failed:", Error);
+			}
+		}
+
+		CloseListeners.clear();
+	};
+
+	Channel.port1.on("close", NotifyClosed);
 
 	const Environment: Record<string, string> = {};
 
@@ -109,6 +140,8 @@ export async function RunWorker(
 
 	Instance.on("error", (Error: Error) => {
 		console.error("[cocoon] worker hosting error:", Error);
+
+		NotifyClosed();
 	});
 
 	Instance.on("exit", (Code: number) => {
@@ -117,6 +150,8 @@ export async function RunWorker(
 				`[cocoon] worker hosting exited with code ${Code} (${ExitCodeName(Code)})`,
 			);
 		}
+
+		NotifyClosed();
 	});
 
 	Instance.postMessage(Channel.port2, [Channel.port2]);
@@ -130,15 +165,35 @@ export async function RunWorker(
 			try {
 				Instance.terminate();
 			} catch {}
+
+			NotifyClosed();
 		},
 
 		Send: (Bytes) => {
-			Channel.port1.postMessage(Bytes);
+			try {
+				Channel.port1.postMessage(Bytes);
+			} catch (Error) {
+				console.error("[cocoon] worker send failed:", Error);
+			}
+		},
+
+		onClose: (Next) => {
+			if (PortClosed) {
+				Next();
+
+				return;
+			}
+
+			CloseListeners.add(Next);
 		},
 
 		onMessage: (Next) => {
 			Channel.port1.on("message", (Data: any) => {
 				Next(Data instanceof Uint8Array ? Data : new Uint8Array(Data));
+			});
+
+			Channel.port1.on("messageerror", (Error: Error) => {
+				console.error("[cocoon] worker message error:", Error);
 			});
 
 			Channel.port1.start();

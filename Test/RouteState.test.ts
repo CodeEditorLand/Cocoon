@@ -28,7 +28,7 @@
  * - `writes a deterministic MainContext receipt from gate output`: writes
  *   `Target/receipts/MainContext.json` (schema
  *   `CocoonMainContext/0.0.1`) with identifier/method counts and per-kind
- *   classification counts (`native` 6, `relay` 0, `upstream` 559, `discard`
+ *   classification counts (`native` 6, `relay` 559, `upstream` 0, `discard`
  *   0) computed through `Classify`, the generated table summary (`digest`,
  *   `shapes`, `methods`, `relay`, `upstream`), MainContext row counts
  *   (`observed` = rows in `Observed`/`Corroborated`/`ProductTile`,
@@ -59,8 +59,11 @@
  */
 
 import crypto from "node:crypto";
+
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -73,12 +76,15 @@ import {
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
 } from "../Configuration/Generated/MainContext.js";
+
 import { DriveCalls } from "../Source/Protocol/Drive.js";
+
 import {
 	Classify,
 	NativeHandlers,
 	SurfaceOf,
 } from "../Source/Protocol/MainContext.js";
+
 import { ObservedCalls } from "./Support/Observed.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));

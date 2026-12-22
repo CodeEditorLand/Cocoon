@@ -156,13 +156,14 @@ extension host process.
 - **Method Classification and Ledger.**
 
     Every other method uses the Water Emit generated
-    `Configuration/Generated/MainContext.ts` row kind. A method pair observed in
-    Water `Harness/Events.json` is `Relay`. The refreshed table currently has 0
-    observed method pairs because Water `Harness/Events.json` is shape-only (89
-    shape events, 0 method ports). All 565 rows are `Upstream`, and the six
-    native overrides leave 6 `Native`, 0 `Relay`, 559 `Upstream`. When Water
-    records method pairs, the generator marks them `Relay`. An undeclared method
-    gets an explicit `Discard` with a
+    `Configuration/Generated/MainContext.ts` row kind. Every declared method is
+    `Relay` by default; `Upstream` is reserved and no longer emitted. Evidence
+    is `observed:Harness/Events.json:<key>` when Water `Harness/Events.json`
+    records the method pair, else `Rest:extHost.protocol:<key>` (the refreshed
+    table is shape-only: 89 shape events, 0 method ports, so all rows carry the
+    `Rest:` evidence). The table has `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, and
+    the six native overrides leave 6 `Native`, 559 `Relay`, 0 `Upstream`. An
+    undeclared method gets an explicit `Discard` with a
     `Cocoon:MainContext:Unknown:<surface>/$<method>` reason. Calls and per-kind
     counts are recorded in the `Ledger`.
 
@@ -183,7 +184,14 @@ extension host process.
     non-zero `grpc-status`, connect error or timeout rejects with an explicit
     `Relay:<kind>:<detail>` error and records
     `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the
-    ledger.
+    ledger, except Mountain's `-32601`/`Unimplemented`/`Method ... not found`
+    for an unmapped method, which records
+    `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
+    resolves `undefined`. `RelayMethod` maps dialogs to
+    `UserInterface.Show*`, document/search methods to their Mountain route
+    names and SCM/QuickDiff methods to `$scm:<method>`; `RelayParameters`
+    normalizes positional ext-host arguments into Mountain's object payloads
+    (`$readFile` -> `{uri}`, `$writeFile` -> `{content, uri}`, ...).
 
 - **Drive and Extension Deltas.**
 
@@ -336,8 +344,8 @@ extension host process.
     `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts` and
     `Test/Runtime.test.ts` are the gates. They check 89 identifiers / 565 `$`
     methods against Water `Target/Protocol.json` and the generated table
-    (`MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 0,
-    `UPSTREAM_COUNT` 565; classification 6 `Native`, 0 `Relay`, 559 `Upstream`,
+    (`MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 565,
+    `UPSTREAM_COUNT` 0; classification 6 `Native`, 559 `Relay`, 0 `Upstream`,
     0 `Discard`), 89/89 partitioned in Water `Coverage.json` (`route`: all 89/89
     observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
     `Target/RouteState.json` (`RouteState/0.0.1`, product boundary enforced),
@@ -408,12 +416,12 @@ graph LR
 
 | Path                        | Protocol / Mechanism                                      | Use Case                                                                               |
 | --------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Rest 🌊 → Cocoon 🦋         | `Target/Microsoft/VSCode/out` (`vs/**`, `product.json`)   | Vanilla extension host modules and protocol code                                       |
+| Rest 🌊 → Cocoon 🦋           | `Target/Microsoft/VSCode/out` (`vs/**`, `product.json`)   | Vanilla extension host modules and protocol code                                       |
 | Cocoon → extension host     | Private Unix socket / named pipe, in-process import       | Same-process vanilla extension host                                                    |
 | Extension host ↔ Cocoon     | `PersistentProtocol` + `RPCProtocol`                      | `Ready` / `Initialized` handshake and extension activation                             |
 | Cocoon → DebugServer client | HTTP on `127.0.0.1:9934` (`DebugServer=cocoon` or `both`) | `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes` |
 | Cocoon → OTLP collector     | HTTP `POST /v1/traces` to `Pipe`                          | Dev-only opt-in span export (PostHog decommissioned)                                   |
-| Wind 🍃 → Cocoon build      | `ResolveDefines` import at build time                     | Shared bundler define vocabulary                                                       |
+| Wind 🍃 → Cocoon build       | `ResolveDefines` import at build time                     | Shared bundler define vocabulary                                                       |
 
 ---
 
@@ -430,7 +438,7 @@ graph LR
 | Build Configs     | `Source/Configuration/`                          | `Route.ts`, `Variants.ts` and `BundlePlan.ts`; compiled to `Configuration/` by `Rest Compile` (OXC).                                                     |
 | Prepublish Script | `Source/prepublishOnly.sh`                       | Variant build: `Rest Compile` (OXC) of `Source/Configuration` and `Source`, then the self-contained bootstrap bundle through `Rest Bundle` (Rolldown).   |
 | Smoke Script      | `Source/Smoke.mjs`                               | Builds every variant, runs R1/R2/R3/R4/R5/R10/R30/R31/R33 route smokes, writes `Target/receipts/Build.json`.                                             |
-| Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                              |
+| Element Card      | `Template.rs`                                    | Index-card renderer for the Element (`🦋`).                                                                                                               |
 
 ---
 
@@ -477,8 +485,8 @@ in a single process and supplies the initialization data and main-thread
 protocol plumbing. Cocoon hosts the VS Code (JavaScript/TypeScript) extension
 host; **Grove** 🌳 is the Rust/WebAssembly extension host for native extensions:
 
-| Role          | Language                   | Runtime                   | Isolation                            |
-| ------------- | -------------------------- | ------------------------- | ------------------------------------ |
+| Role         | Language                   | Runtime                   | Isolation                            |
+| ------------ | -------------------------- | ------------------------- | ------------------------------------ |
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js`, single process | In-process host + loopback IPC       |
 | **Grove** 🌳  | `Rust`                     | `Wasmtime` sandbox        | Extension host for native extensions |
 
@@ -486,12 +494,12 @@ host; **Grove** 🌳 is the Rust/WebAssembly extension host for native extensi
 
 | Consumer        | How Cocoon is Used                                                                                                                                                    |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Rest** 🌊     | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.               |
-| **Wind** 🍃     | Supplies `ResolveDefines` and build configuration helpers imported by `Configuration/BundlePlan.ts`.                                                                  |
+| **Rest** 🌊      | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that Cocoon hosts.               |
+| **Wind** 🍃      | Supplies `ResolveDefines` and build configuration helpers imported by `Configuration/BundlePlan.ts`.                                                                  |
 | **Mountain** ⛰️ | Native shell that runs Cocoon as its `Node.js` extension host; Cocoon hosts the vanilla extension host in-process and exposes `DebugServer` / telemetry when enabled. |
-| **Common** 🧩   | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                            |
-| **Grove** 🌳    | Rust/WASM extension host (native extensions).                                                                                                                         |
-| **Sky** 🌌      | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                                |
+| **Common** 🧩    | Owns the shared build define vocabulary mirrored into Wind's `Defines.ts`.                                                                                            |
+| **Grove** 🌳     | Rust/WASM extension host (native extensions).                                                                                                                         |
+| **Sky** 🌌       | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                                |
 
 ---
 
@@ -603,12 +611,12 @@ Cocoon is designed to be compatible with:
 | Target          | Integration                                                                            |
 | --------------- | -------------------------------------------------------------------------------------- |
 | **Node.js**     | 24.22.3 or later (as required by `@codeeditorland/rest`)                               |
-| **Rest** 🌊     | Consumes the compiled `VS Code` tree under `Target/Microsoft/VSCode/out`               |
-| **Wind** 🍃     | Imports `ResolveDefines` and build configuration helpers at build time                 |
+| **Rest** 🌊      | Consumes the compiled `VS Code` tree under `Target/Microsoft/VSCode/out`               |
+| **Wind** 🍃      | Imports `ResolveDefines` and build configuration helpers at build time                 |
 | **Mountain** ⛰️ | Runs as the `Node.js` extension host; exposes `DebugServer` and telemetry when enabled |
-| **Common** 🧩   | Shares the build define vocabulary through Wind's `Defines.ts`                         |
-| **Grove** 🌳    | Rust/WASM extension host (native extensions)                                           |
-| **Sky** 🌌      | Workbench whose extensions are served by the hosted vanilla extension host             |
+| **Common** 🧩    | Shares the build define vocabulary through Wind's `Defines.ts`                         |
+| **Grove** 🌳     | Rust/WASM extension host (native extensions)                                           |
+| **Sky** 🌌       | Workbench whose extensions are served by the hosted vanilla extension host             |
 
 ---
 

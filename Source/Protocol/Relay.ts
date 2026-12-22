@@ -15,12 +15,35 @@
  *   them before any socket (`RequireTLS` refuses a `TLS: "Required"` policy
  *   while `MOUNTAIN_ENABLE_TLS` is disabled and a `Remote` policy without a
  *   readable `MOUNTAIN_TLS_CA`).
- * - `RelayMethod(Surface, Method) -> string`: wire method name for one
- *   `MainThread*Shape/$method` call: dialog methods map to the Mountain
- *   `GenericRequest` names (`$showOpenDialog` -> `UserInterface.ShowOpenDialog`,
- *   `$showSaveDialog` -> `UserInterface.ShowSaveDialog`, `$showInputBox` ->
- *   `UserInterface.ShowInputBox`); every other method strips the leading `$`
- *   (`$executeCommand` -> `executeCommand`).
+ * - `RelayMethod(Surface, Method) -> string`: shape-aware wire method name for
+ *   one `MainThread*Shape/$method` call. `MethodTable` maps `<Shape>/$<method>`
+ *   to Mountain's canonical names: dialogs -> `UserInterface.Show*`; file
+ *   system -> `fs.*`; commands -> `executeCommand`/`registerCommand`/
+ *   `unregisterCommand`/`getCommands`; terminal -> `$terminal:*`/`Terminal.*`;
+ *   tree views -> `$tree:*`/`tree.*`; webviews -> `$webview:*`/`webview.*`;
+ *   SCM/QuickDiff -> `$scm:*`; status bar -> `$statusBar:*`; output ->
+ *   `output.*`; workspace -> `Workspace.*`/`saveAll`/`findFiles`/
+ *   `findTextInFiles`; configuration -> `Configuration.Update`. Any other
+ *   `MainThreadSCMShape`/`MainThreadQuickDiffShape` method gets `$scm:` +
+ *   stripped name. An ambiguous stripped name (`show`, `dispose`, `reveal`,
+ *   `register`, `close`, `update`, `clear`, `refresh`, `postMessage`,
+ *   `setHtml`, `setOptions`, `setTitle`, `setMessage`, `setBadge`) falls back
+ *   to `<Shape>.<name>` so Mountain can distinguish it; everything else strips
+ *   the leading `$`.
+ * - `RelayParameters(Method, Arguments) -> any`: normalizes the ext host's
+ *   positional argument array into the object payload Mountain's
+ *   `GenericRequest` atoms expect: `$readFile`/`$stat`/`$readdir`/`$mkdir`/
+ *   `$delete` -> `{path, uri}`, `$writeFile` -> `{content, path, uri}`,
+ *   `$rename`/`$copy` -> `{from, to}`, `$registerCommand` -> `{id}`,
+ *   `$unregisterCommand` -> `{commandId, id}`, `$getCommands` -> `{}`,
+ *   `$showMessage` -> `{severity, message, options, commands}`,
+ *   `$showTextDocument`/`$tryShowTextDocument` ->
+ *   `{uri, options, viewColumn, preserveFocus}`, `$startFileSearch`/`$findFiles`
+ *   -> `{include, folder, exclude, maxResults}`, `$startTextSearch`/
+ *   `$findTextInFiles` -> `{pattern, folder, options}`, `$saveAll` ->
+ *   `{includeUntitled}`. Dialog methods and unlisted methods keep the
+ *   positional array (Mountain's dialog atoms read the first positional
+ *   parameter; `$executeCommand` is handled in array form by its tile).
  * - `EncodeRequest`/`EncodeResponse`/`DecodeResponse`: minimal proto3 codec for
  *   `Vine.GenericRequest { RequestIdentifier, Method, Parameter }` and
  *   `Vine.GenericResponse { RequestIdentifier, Result, error { Code, Message,
@@ -51,7 +74,11 @@
  * - Mountain's `ProcessMountainRequest` generic route table covers a subset of
  *   methods (fs, commands, dialogs, window, workspace, secrets, hierarchy);
  *   an unmapped Relay method receives Mountain's explicit `-32601` error frame
- *   and rejects here - it is not silently dropped.
+ *   and rejects here; `Protocol/MainContext` records a `Passthrough` reason
+ *   and resolves `undefined` instead of failing the extension host. Routes
+ *   without a normalization row (`applyEdit`, `getSecret`, ...)
+ *   receive the positional array and are left to Mountain's `-32601`
+ *   passthrough until their payload shape is unambiguous.
  * - Does not implement the bidirectional `OpenChannelFromMountain` stream or
  *   the unwired generated `ExtHostRPC` service; unary generic requests only.
  * - TLS uses `MOUNTAIN_TLS_CA` when set; without a CA on an `Optional` TLS
@@ -61,6 +88,7 @@
  */
 
 import fs from "node:fs";
+
 import * as http2 from "node:http2";
 
 import {
@@ -83,6 +111,7 @@ export type RelayHook = (
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
 function RequireTLS(Policy: RelayPolicy, Route: string): void {
+
 	if (Policy.TLS !== "Required") return;
 
 	if (!TLSEnabled()) {
@@ -108,6 +137,7 @@ function RequireTLS(Policy: RelayPolicy, Route: string): void {
 
 /** Transport options for `CreateRelay` (defaults read from the environment). */
 export interface RelayOptions {
+
 	readonly Address?: string;
 
 	readonly Token?: string;
@@ -123,8 +153,185 @@ export const RelayTokenHeader = "x-vine-auth-token";
 
 let Counter = 0;
 
+/** Shapes whose methods Mountain's SCM domain matches under `$scm:`. */
+const ScmSurfaces = new Set([
+	"MainThreadSCMShape",
+
+	"MainThreadQuickDiffShape",
+]);
+
+/**
+ * Shape-aware canonical wire names (`<Shape>/$<method>` -> Mountain method).
+ * Kept local to Relay so the mapping is deterministic and JSON-serializable;
+ * the surface is never sent on the wire.
+ */
+const MethodTable: Readonly<Record<string, string>> = {
+
+	"MainThreadCommandsShape/$executeCommand": "executeCommand",
+
+	"MainThreadCommandsShape/$getCommands": "getCommands",
+
+	"MainThreadCommandsShape/$registerCommand": "registerCommand",
+
+	"MainThreadCommandsShape/$unregisterCommand": "unregisterCommand",
+
+	"MainThreadConfigurationShape/$removeConfigurationOption": "Configuration.Update",
+
+	"MainThreadConfigurationShape/$updateConfigurationOption": "Configuration.Update",
+
+	"MainThreadDiaglogsShape/$showOpenDialog": "UserInterface.ShowOpenDialog",
+
+	"MainThreadDiaglogsShape/$showSaveDialog": "UserInterface.ShowSaveDialog",
+
+	"MainThreadFileSystemShape/$copy": "fs.copy",
+
+	"MainThreadFileSystemShape/$delete": "fs.delete",
+
+	"MainThreadFileSystemShape/$mkdir": "fs.createDir",
+
+	"MainThreadFileSystemShape/$readFile": "fs.readFile",
+
+	"MainThreadFileSystemShape/$readdir": "fs.readdir",
+
+	"MainThreadFileSystemShape/$rename": "fs.rename",
+
+	"MainThreadFileSystemShape/$stat": "fs.stat",
+
+	"MainThreadFileSystemShape/$writeFile": "fs.writeFile",
+
+	"MainThreadMessageServiceShape/$showMessage": "showMessage",
+
+	"MainThreadOutputServiceShape/$close": "output.dispose",
+
+	"MainThreadOutputServiceShape/$dispose": "output.dispose",
+
+	"MainThreadOutputServiceShape/$register": "output.create",
+
+	"MainThreadOutputServiceShape/$reveal": "output.show",
+
+	"MainThreadOutputServiceShape/$show": "output.show",
+
+	"MainThreadOutputServiceShape/$update": "output.replace",
+
+	"MainThreadQuickOpenShape/$showInputBox": "UserInterface.ShowInputBox",
+
+	"MainThreadStatusBarShape/$disposeEntry": "$statusBar:dispose",
+
+	"MainThreadStatusBarShape/$setEntry": "$statusBar:set",
+
+	"MainThreadTerminalServiceShape/$createTerminal": "$terminal:create",
+
+	"MainThreadTerminalServiceShape/$dispose": "$terminal:dispose",
+
+	"MainThreadTerminalServiceShape/$hide": "Terminal.Hide",
+
+	"MainThreadTerminalServiceShape/$resize": "Terminal.Resize",
+
+	"MainThreadTerminalServiceShape/$sendText": "$terminal:sendText",
+
+	"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection": "$terminal:setEnvironmentVariableCollection",
+
+	"MainThreadTerminalServiceShape/$show": "Terminal.Show",
+
+	"MainThreadTerminalShellIntegrationShape/$executeCommand": "executeCommand",
+
+	"MainThreadTextEditorsShape/$showTextDocument": "showTextDocument",
+
+	"MainThreadTextEditorsShape/$tryShowTextDocument": "showTextDocument",
+
+	"MainThreadTreeViewsShape/$disposeTree": "tree.dispose",
+
+	"MainThreadTreeViewsShape/$refresh": "$tree:refresh",
+
+	"MainThreadTreeViewsShape/$registerTreeViewDataProvider": "$tree:register",
+
+	"MainThreadTreeViewsShape/$reveal": "tree.reveal",
+
+	"MainThreadTreeViewsShape/$setBadge": "$tree:setBadge",
+
+	"MainThreadTreeViewsShape/$setMessage": "$tree:setMessage",
+
+	"MainThreadTreeViewsShape/$setTitle": "$tree:setTitle",
+
+	"MainThreadWebviewPanelsShape/$createWebviewPanel": "$webview:create",
+
+	"MainThreadWebviewPanelsShape/$disposeWebview": "webview.dispose",
+
+	"MainThreadWebviewPanelsShape/$reveal": "webview.reveal",
+
+	"MainThreadWebviewPanelsShape/$setIconPath": "webview.setIconPath",
+
+	"MainThreadWebviewPanelsShape/$setTitle": "webview.setTitle",
+
+	"MainThreadWebviewViewsShape/$registerWebviewViewProvider": "webview.registerView",
+
+	"MainThreadWebviewViewsShape/$setWebviewViewBadge": "webview.setViewBadge",
+
+	"MainThreadWebviewViewsShape/$setWebviewViewDescription": "webview.setViewDescription",
+
+	"MainThreadWebviewViewsShape/$setWebviewViewTitle": "webview.setViewTitle",
+
+	"MainThreadWebviewViewsShape/$show": "webview.show",
+
+	"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider": "webview.unregisterView",
+
+	"MainThreadWebviewsShape/$postMessage": "webview.postMessage",
+
+	"MainThreadWebviewsShape/$setHtml": "webview.setHtml",
+
+	"MainThreadWebviewsShape/$setOptions": "webview.setOptions",
+
+	"MainThreadWorkspaceShape/$isResourceTrusted": "Workspace.IsResourceTrusted",
+
+	"MainThreadWorkspaceShape/$requestResourceTrust": "Workspace.RequestResourceTrust",
+
+	"MainThreadWorkspaceShape/$save": "Workspace.Save",
+
+	"MainThreadWorkspaceShape/$saveAll": "saveAll",
+
+	"MainThreadWorkspaceShape/$saveAs": "Workspace.SaveAs",
+
+	"MainThreadWorkspaceShape/$startFileSearch": "findFiles",
+
+	"MainThreadWorkspaceShape/$startTextSearch": "findTextInFiles",
+
+	"MainThreadWorkspaceShape/$updateWorkspaceFolders": "$updateWorkspaceFolders",
+};
+
+/** Stripped names that need a shape-qualified fallback when unmapped. */
+const AmbiguousNames = new Set([
+	"show",
+
+	"dispose",
+
+	"reveal",
+
+	"register",
+
+	"close",
+
+	"update",
+
+	"clear",
+
+	"refresh",
+
+	"postMessage",
+
+	"setHtml",
+
+	"setOptions",
+
+	"setTitle",
+
+	"setMessage",
+
+	"setBadge",
+]);
+
 /** Splits `host:port` or `http(s)://host:port` into host and port. */
 function SplitAddress(Address: string): { Host: string; Port: number } {
+
 	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 	const Match = /^\[([^\]]+)\]:(\d+)$/.exec(Clean);
@@ -158,19 +365,100 @@ export function RelayAddress(): string {
 }
 
 /** Wire method name for one `MainThread*Shape/$method` Relay call. */
-export function RelayMethod(_Surface: string, Method: string): string {
+export function RelayMethod(Surface: string, Method: string): string {
+	const Shape = Surface.startsWith("ExtHostRPC/")
+		? Surface.slice("ExtHostRPC/".length)
+		: Surface;
+
+	const Mapped = MethodTable[`${Shape}/${Method}`];
+
+	if (Mapped !== undefined) return Mapped;
+
+	if (ScmSurfaces.has(Shape) && Method.startsWith("$")) {
+		return `$scm:${Method.slice(1)}`;
+	}
+
+	const Stripped = Method.startsWith("$") ? Method.slice(1) : Method;
+
+	if (AmbiguousNames.has(Stripped)) return `${Shape}.${Stripped}`;
+
+	return Stripped;
+}
+
+/**
+ * Normalizes one `MainThread*Shape` positional argument list into the object
+ * payload Mountain's `GenericRequest` atoms expect. Methods without a verified
+ * object mapping keep the positional array.
+ */
+export function RelayParameters(Method: string, Arguments: any[]): any {
+	const Args = Array.isArray(Arguments) ? Arguments : [];
+
 	switch (Method) {
-		case "$showOpenDialog":
-			return "UserInterface.ShowOpenDialog";
+		case "$readFile":
+		case "$stat":
+		case "$readdir":
+		case "$mkdir":
+		case "$delete":
+			return { path: Args[0], uri: Args[0] };
 
-		case "$showSaveDialog":
-			return "UserInterface.ShowSaveDialog";
+		case "$writeFile":
+			return { content: Args[1], path: Args[0], uri: Args[0] };
 
-		case "$showInputBox":
-			return "UserInterface.ShowInputBox";
+		case "$rename":
+		case "$copy":
+			return { from: Args[0], to: Args[1] };
+
+		case "$registerCommand":
+			return { id: Args[0] };
+
+		case "$unregisterCommand":
+			return { commandId: Args[0], id: Args[0] };
+
+		case "$getCommands":
+			return {};
+
+		case "$showMessage":
+			return {
+				commands: Args[3],
+				message: Args[1],
+				options: Args[2],
+				severity: Args[0],
+			};
+
+		case "$showTextDocument":
+		case "$tryShowTextDocument": {
+			const Options = Args[1] ?? {};
+
+			return {
+				options: Args[1],
+				preserveFocus: Options.preserveFocus,
+				uri: Args[0],
+				viewColumn: Options.viewColumn,
+			};
+		}
+
+		case "$startFileSearch":
+		case "$findFiles":
+			return {
+				exclude: Args[2],
+				folder: Args[1],
+				include: Args[0],
+				maxResults: Args[3],
+			};
+
+		case "$startTextSearch":
+		case "$findTextInFiles":
+			return {
+				folder: Args[1],
+				options: Args[2],
+				pattern: Args[0],
+			};
+
+		case "$saveAll":
+			return { includeUntitled: Args[0] };
 
 		default:
-			return Method.startsWith("$") ? Method.slice(1) : Method;
+			return Args;
 	}
 }
 
@@ -611,7 +899,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 				RelayMethod(Surface, Method),
 
 				Buffer.from(
-					JSON.stringify(Arguments ?? []),
+					JSON.stringify(RelayParameters(Method, Arguments)),
 
 					"utf8",
 				),

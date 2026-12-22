@@ -9,9 +9,10 @@
  *   a `MainContext` identifier.
  * - `Generated`: summary of the Water Emit generated table
  *   (`Configuration/Generated/MainContext.ts`): `Shapes` 89, `Methods` 565,
- *   `Relay`/`Upstream` counts and `Digest`; the generated rows are the authority
- *   for the identifier/method set and the Water-owned `Relay`/`Upstream`
- *   classification.
+ *   `Relay` 565, `Upstream` 0 and `Digest`; the generated rows are the
+ *   authority for the identifier/method set and the Water-owned classification
+ *   (every declared method is `Relay` by default; `Upstream` is reserved and
+ *   no longer emitted).
  * - `NativeHandlers`: the six Cocoon-owned bootstrap replies, keyed by exact
  *   `<Surface>/$method`; an explicit authored override on top of the generated
  *   table (`Native` kind), not a classification table.
@@ -27,7 +28,11 @@
  *   override, defaulting to the generated `Classify`); `Native` calls its handler; `Relay` calls the optional `Relay`
  *   hook when supplied (forward to Mountain/Vine; a rejection records
  *   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
- *   propagates) or records its no-transport reason and answers `undefined`;
+ *   propagates, except a Mountain "method not found"/Unimplemented rejection
+ *   (`-32601`, `Unimplemented` or `Method ... not found`), which records
+ *   `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
+ *   resolves `undefined`) or records its no-transport reason and answers
+ *   `undefined`;
  *   `Upstream`/`Discard` record their reason and answer `undefined` (never a
  *   silent default without a reason). `Main.ts` wires `CreateRelay()` from
  *   `Protocol/Relay.ts` as the hook.
@@ -41,8 +46,9 @@
  * ## Limits
  *
  * - Does not implement real `MainThread*Shape` behaviour: only six bootstrap
- *   replies are native; `Relay` methods forward only when a `Relay` hook is
- *   supplied, and `Upstream` methods bridge no transport yet (explicit reason).
+ *   replies are native; `Relay` methods forward when a `Relay` hook is
+ *   supplied, and methods Mountain's `ProcessMountainRequest` routes do not
+ *   map degrade through the `Passthrough` reason to `undefined`.
  */
 
 import {
@@ -59,11 +65,13 @@ export type Kind = "Native" | "Relay" | "Discard" | "Upstream";
 
 /** Exact Water surface ID for one `MainContext` identifier. */
 export function SurfaceOf(Name: string): string {
+
 	return `ExtHostRPC/${Name}`;
 }
 
 /** Classification of one `MainContext` method. */
 export interface Classification {
+
 	readonly Surface: string;
 
 	readonly Method: string;
@@ -101,11 +109,14 @@ export type TelemetryHook = (
 
 /** Reason prefixes for non-native classifications. */
 export const ReasonRules = {
+
 	Discard: "Cocoon:MainContext:Discard:",
 
 	Relay: "Cocoon:MainContext:Relay:",
 
 	RelayFailed: "Cocoon:MainContext:Relay:Failed:",
+
+	RelayPassthrough: "Cocoon:MainContext:Relay:Passthrough:",
 
 	Unknown: "Cocoon:MainContext:Unknown:",
 
@@ -114,6 +125,7 @@ export const ReasonRules = {
 
 /** Summary of the Water Emit generated `MainContext.ts` table. */
 export const Generated = {
+
 	Digest: DIGEST,
 
 	Methods: METHOD_COUNT,
@@ -133,6 +145,7 @@ export const Generated = {
  * other method.
  */
 export const NativeHandlers: Readonly<Record<string, Handler>> = {
+
 	"ExtHostRPC/MainThreadCommandsShape/$getCommands": () =>
 		Promise.resolve([]),
 
@@ -167,6 +180,7 @@ export const NativeHandlers: Readonly<Record<string, Handler>> = {
 
 /** Classifies one `MainContext` method from the generated table. */
 export function Classify(Name: string, Method: string): Classification {
+
 	const Surface = SurfaceOf(Name);
 
 	const Key = `${Surface}/${Method}`;
@@ -218,6 +232,7 @@ export function Classify(Name: string, Method: string): Classification {
 
 /** In-memory call ledger for the MainContext boundary. */
 export interface Ledger {
+
 	Native: number;
 
 	Relay: number;
@@ -228,7 +243,9 @@ export interface Ledger {
 
 	Surfaces: Record<
 		string,
+
 		{ Native: number; Relay: number; Upstream: number; Discard: number }
+
 	>;
 
 	Reasons: Record<string, string>;
@@ -236,6 +253,7 @@ export interface Ledger {
 
 /** Creates an empty ledger. */
 export function NewLedger(): Ledger {
+
 	return {
 		Discard: 0,
 
@@ -253,6 +271,7 @@ export function NewLedger(): Ledger {
 
 /** Plain JSON view of a ledger for the debug server and gates. */
 export function Snapshot(Ledger: Ledger): Record<string, unknown> {
+
 	return {
 		Discard: Ledger.Discard,
 
@@ -268,6 +287,28 @@ export function Snapshot(Ledger: Ledger): Record<string, unknown> {
 
 		Upstream: Ledger.Upstream,
 	};
+}
+
+/** Extracts a human-readable message from a thrown value. */
+function FailureMessage(Failure: unknown): string {
+
+	return Failure instanceof Error ? Failure.message : String(Failure);
+}
+
+/**
+ * Whether a Relay rejection means Mountain has no route for the method
+ * (`-32601`, `Unimplemented` or `Method ... not found`), so the call can
+ * degrade to `undefined` instead of failing the extension host.
+ */
+function IsUnmapped(Failure: unknown): boolean {
+
+	const Message = FailureMessage(Failure);
+
+	return (
+		Message.includes("-32601") ||
+		/unimplemented/i.test(Message) ||
+		/method\b.*\bnot found/i.test(Message)
+	);
 }
 
 /**
@@ -289,6 +330,7 @@ export function RegisterMainContext(
 
 	Classifier: Classifier = Classify,
 ): Ledger {
+
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		RPC.set(
 			Identifier,
@@ -346,12 +388,15 @@ export function RegisterMainContext(
 								Ledger.Relay += 1;
 
 								const Record = (Failure: any) => {
+									if (IsUnmapped(Failure)) {
+										Ledger.Reasons[Key] =
+											`${ReasonRules.RelayPassthrough}${Key}:${FailureMessage(Failure)}`;
+
+										return undefined;
+									}
+
 									Ledger.Reasons[Key] =
-										`${ReasonRules.RelayFailed}${Key}:${
-											Failure instanceof Error
-												? Failure.message
-												: String(Failure)
-										}`;
+										`${ReasonRules.RelayFailed}${Key}:${FailureMessage(Failure)}`;
 
 									throw Failure;
 								};
@@ -374,7 +419,7 @@ export function RegisterMainContext(
 
 									return Result;
 								} catch (Failure: any) {
-									Record(Failure);
+									return Record(Failure);
 								}
 							}
 

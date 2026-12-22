@@ -100,7 +100,7 @@ Source/
 |   +-- Implementation/Cocoon/Main.ts   composition root: wires Protocol boundaries
 |                                       and Debug/Server; imports extensionHostProcess.js
 +-- Protocol/
-|   +-- MainContext.ts                  MainContext classification (generated Relay/Upstream + Native override) + Ledger
+|   +-- MainContext.ts                  MainContext classification (generated Relay, Upstream reserved + Native override) + Ledger
 |   +-- Relay.ts                        CreateRelay (route-aware gRPC to Mountain Vine.CocoonService/ProcessMountainRequest)
 |   +-- Rest.ts                         ResolveOut (Rest output resolution)
 |   +-- InitData.ts                     BuildInitData / ScanExtensions / defaults
@@ -135,7 +135,7 @@ vitest.config.ts                        sequential runner, 15 s timeouts
 | Path                                                | Purpose                                                                                                                                                                                             |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts`    | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext`                                                |
-| `Source/Protocol/MainContext.ts`                    | Classifies every `MainContext` method (generated `Relay`/`Upstream` + authored `Native` 6 bootstrap override, `Discard` for unknown), keeps the `Ledger`, registers handlers                        |
+| `Source/Protocol/MainContext.ts`                    | Classifies every `MainContext` method (generated `Relay` by default, `Upstream` reserved + authored `Native` 6 bootstrap override, `Discard` for unknown), keeps the `Ledger`, registers handlers   |
 | `Source/Protocol/Relay.ts`                          | `CreateRelay` route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` (policy from `LandRoute*`/`LandTransport`, auth token, TLS/CA on Remote, explicit error mapping) |
 | `Source/Configuration/Route.ts`                     | Route record + Vine `Route.rs`/Mountain `Route.rs` policy, profile/overlay, preset and branch mirror shared by Relay and build configs                                                              |
 | `Source/Configuration/Variants.ts`                  | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + retained mappings) and selection                                                                         |

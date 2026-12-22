@@ -19,6 +19,7 @@
 //! - Writes the two plan files only; `Rest Bundle` does the bundling.
 
 import { writeFileSync } from "node:fs";
+
 import { posix, relative } from "node:path";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
@@ -34,6 +35,7 @@ import {
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
 
 if (!Variant || !DefineFile || !TargetFile) {
+
 	throw new Error(
 		"usage: node Configuration/BundlePlan.js <Variant> <DefineFile> <TargetFile> <On>",
 	);

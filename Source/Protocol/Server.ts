@@ -32,7 +32,14 @@
  * - `HandleMountainRequest`/`HandleMountainNotification` are exported handler
  *   boundaries; defaults throw explicit `GrpcError`s (`NOT_FOUND` /
  *   `UNIMPLEMENTED`) so unknown methods never hang. `SetMountainHandlers`
- *   replaces them.
+ *   replaces them. `Main.ts` installs handlers once per ext-host connection:
+ *   `extensionHostMessage` notifications forward raw bytes to the ext-host
+ *   sink, while every other notification/request is dispatched through
+ *   `Protocol/Reverse` once the RPC handshake captured `RPC` and
+ *   `ExtHostContext` (unmapped methods answer
+ *   `Cocoon:Reverse:UnmappedNotification/Request:<method>`); before the
+ *   handshake the same handlers answer
+ *   `Cocoon:Server:UnmappedNotification/Request:<method>`.
  * - `AttachExtHost(Sink)` registers the accepted ext-host connection's
  *   protocol as `{ Send(Bytes), OnData(Next) }`; `DetachExtHost` clears it and
  *   `SendToExtHost` writes one frame to it (returns `false` when detached).
@@ -69,6 +76,7 @@
  */
 
 import fs from "node:fs";
+
 import * as http2 from "node:http2";
 
 import {
@@ -78,6 +86,7 @@ import {
 	TLSEnabled,
 	TlsEnv,
 } from "../Configuration/Route.js";
+
 import {
 	DecodeRequest,
 	EncodeResponse,
@@ -90,6 +99,7 @@ import {
 
 /** gRPC status codes used by the server. */
 export const GrpcStatus = {
+
 	Canceled: 1,
 
 	Internal: 13,
@@ -133,6 +143,7 @@ export const ExtensionHostMessageMethod = "extensionHostMessage";
 
 /** Explicit gRPC error carrying a status code and message. */
 export class GrpcError extends Error {
+
 	readonly Status: number;
 
 	constructor(Status: number, Message: string) {
@@ -162,6 +173,7 @@ export type MountainNotificationHandler = (
 export let HandleMountainRequest: MountainRequestHandler = async (
 	Method: string,
 ) => {
+
 	throw new GrpcError(
 		GrpcStatus.NotFound,
 
@@ -173,6 +185,7 @@ export let HandleMountainRequest: MountainRequestHandler = async (
 export let HandleMountainNotification: MountainNotificationHandler = async (
 	Method: string,
 ) => {
+
 	throw new GrpcError(
 		GrpcStatus.Unimplemented,
 
@@ -186,6 +199,7 @@ export function SetMountainHandlers(Handlers: {
 
 	Notification?: MountainNotificationHandler;
 }): void {
+
 	if (Handlers.Request) {
 		HandleMountainRequest = Handlers.Request;
 	}
@@ -197,6 +211,7 @@ export function SetMountainHandlers(Handlers: {
 
 /** Accepted ext-host connection surface used by the Mountain bridge. */
 export interface ExtHostSink {
+
 	/** Writes one ext-host protocol frame to the accepted socket. */
 	Send(Bytes: Uint8Array): void;
 
@@ -208,6 +223,7 @@ let ExtHost: ExtHostSink | undefined;
 
 /** Registers the ext-host sink and starts forwarding its frames to Mountain. */
 export function AttachExtHost(Sink: ExtHostSink): void {
+
 	ExtHost = Sink;
 
 	Sink.OnData((Bytes: Uint8Array) => {
@@ -219,6 +235,7 @@ export function AttachExtHost(Sink: ExtHostSink): void {
 
 /** Clears the registered ext-host sink (optionally only when it is `Sink`). */
 export function DetachExtHost(Sink?: ExtHostSink): void {
+
 	if (!Sink || ExtHost === Sink) {
 		ExtHost = undefined;
 	}
@@ -226,6 +243,7 @@ export function DetachExtHost(Sink?: ExtHostSink): void {
 
 /** Writes one frame to the registered ext-host sink; `false` when detached. */
 export function SendToExtHost(Bytes: Uint8Array): boolean {
+
 	if (!ExtHost) return false;
 
 	ExtHost.Send(Bytes);
@@ -235,6 +253,7 @@ export function SendToExtHost(Bytes: Uint8Array): boolean {
 
 /** Decodes the JSON payload of an `extensionHostMessage` notification. */
 export function DecodeExtensionHostMessage(Parameter: string): Uint8Array {
+
 	let Payload: any;
 
 	try {
@@ -262,6 +281,7 @@ export function DecodeExtensionHostMessage(Parameter: string): Uint8Array {
 
 /** Encodes `Vine.GenericNotification`. */
 export function EncodeNotification(Method: string, Parameter: Buffer): Buffer {
+
 	return Buffer.concat([
 		LengthField(1, Buffer.from(Method, "utf8")),
 
@@ -271,6 +291,7 @@ export function EncodeNotification(Method: string, Parameter: Buffer): Buffer {
 
 /** Decoded `Vine.GenericNotification`. */
 export interface DecodedNotification {
+
 	readonly Method: string;
 
 	readonly Parameter: Buffer;
@@ -278,11 +299,13 @@ export interface DecodedNotification {
 
 /** Decoded `Vine.CancelOperationRequest`. */
 export interface DecodedCancelOperation {
+
 	readonly RequestIdentifierToCancel: number;
 }
 
 /** Decoded `Vine.Envelope` (raw nested message bytes per arm). */
 export interface DecodedEnvelope {
+
 	readonly Notification?: Buffer;
 
 	readonly Request?: Buffer;
@@ -296,6 +319,7 @@ export interface DecodedEnvelope {
 
 /** Encodes one proto3 varint (unsigned, up to 53-bit safe integers). */
 function Varint(Value: number): Buffer {
+
 	const Bytes: number[] = [];
 
 	let Remaining = BigInt(Math.trunc(Value));
@@ -325,6 +349,7 @@ function ReadVarint(
 
 	Offset: number,
 ): [bigint, number] {
+
 	let Result = 0n;
 
 	let Shift = 0n;
@@ -356,6 +381,7 @@ function ReadVarint(
 
 /** Encodes one length-delimited (wire type 2) field. */
 function LengthField(Field: number, Value: Buffer): Buffer {
+
 	return Buffer.concat([
 		Varint((Field << 3) | 2),
 
@@ -367,11 +393,13 @@ function LengthField(Field: number, Value: Buffer): Buffer {
 
 /** Encodes one varint (wire type 0) field. */
 function VarintField(Field: number, Value: number): Buffer {
+
 	return Buffer.concat([Varint((Field << 3) | 0), Varint(Value)]);
 }
 
 /** Splits `host:port` or `http(s)://host:port` into host and port. */
 function SplitMountainAddress(Address: string): { Host: string; Port: number } {
+
 	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 	const Match = /^\[([^\]]+)\]:(\d+)$/.exec(Clean);
@@ -489,6 +517,7 @@ async function RelayNotificationToMountain(
 
 		Options = Ca
 			? { ca: Ca, rejectUnauthorized: true }
+
 			: { rejectUnauthorized: false };
 
 		URL = `https://${Formatted}:${Port}`;

@@ -24,6 +24,7 @@
  */
 
 import path from "node:path";
+
 import { pathToFileURL } from "node:url";
 
 /** Environment keys applied to the extension-host child process. */
@@ -32,6 +33,7 @@ export function ChildEnvironment(
 
 	ParentPid: number = process.pid,
 ): Record<string, string> {
+
 	return {
 		LAND_VSCODE_OUT: Out,
 
@@ -49,6 +51,7 @@ export async function RunChild(
 
 	ParentPid: number = process.pid,
 ): Promise<void> {
+
 	const Child = ChildEnvironment(Out, ParentPid);
 
 	process.env["LAND_VSCODE_OUT"] = Child["LAND_VSCODE_OUT"]!;

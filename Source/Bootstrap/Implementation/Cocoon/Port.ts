@@ -7,7 +7,8 @@
  *
  * - `MessagePortLike`: `{ onMessage(Next), Send(Bytes), Close?() }` - one
  *   message-oriented byte transport (worker_threads MessagePort, stdio framed
- *   child pipes).
+ *   child pipes). `onClose?` reports transport loss (worker exit/error, child
+ *   exit/spawn error) so `RunPort` can close the host promptly.
  * - `RunPort({ Out, InitData, Load, Port, Start }) -> Promise<() => void>`:
  *   runs the vanilla extension-host handshake over `Port` using the shared
  *   `Protocol/Handshake` `CreateHandshake` state machine:
@@ -18,7 +19,12 @@
  *      wrapped `VSBuffer`s, then calls `Start(RPC, MainContext, ExtHostContext)`;
  *   3. once `Handshake.Phase() === "rpc"`, subsequent messages forward to the
  *      RPC listeners.
- *   Returns a cleanup function closing `Port`.
+ *   A stalled handshake is closed after `TimeoutMs` (default
+ *   `DefaultHandshakeTimeoutMs`, `0` disables) with
+ *   `[cocoon] Cocoon:Handshake:Timeout:<ms>ms`; send/handshake/listener
+ *   failures are logged and close the port instead of escaping the callback.
+ *   Returns an idempotent cleanup function disposing the handshake timer and
+ *   closing `Port`.
  * - `ProtocolEnvironment`: the VS Code MessagePort environment keys
  *   (`VSCODE_WILL_SEND_MESSAGE_PORT=1`) interpolated into the Worker/Stdio
  *   bootstrap sources so the flag is declared once.
@@ -34,10 +40,15 @@
  *   (child_process stdio framing) own process creation.
  */
 
-import { CreateHandshake } from "../../../Protocol/Handshake.js";
+import {
+	CreateHandshake,
+	DefaultHandshakeTimeoutMs,
+	type Handshake,
+} from "../../../Protocol/Handshake.js";
 
 /** VS Code MessagePort environment keys shared by the Worker/Stdio sources. */
 export const ProtocolEnvironment = {
+
 	Enabled: "1",
 
 	WillSendMessagePort: "VSCODE_WILL_SEND_MESSAGE_PORT",
@@ -45,15 +56,20 @@ export const ProtocolEnvironment = {
 
 /** Message-oriented byte transport used by the worker and stdio hosts. */
 export interface MessagePortLike {
+
 	onMessage(Next: (Bytes: Uint8Array) => void): void;
 
 	Send(Bytes: Uint8Array): void;
 
 	Close?(): void;
+
+	/** Subscribes to transport loss; called at most once by the transport. */
+	onClose?(Next: () => void): void;
 }
 
 /** Options for running the extension-host protocol over one port. */
 export interface PortRunOptions {
+
 	readonly Out: string;
 
 	readonly InitData: any;
@@ -63,10 +79,14 @@ export interface PortRunOptions {
 	readonly Port: MessagePortLike;
 
 	readonly Start: (RPC: any, MainContext: any, ExtHostContext: any) => void;
+
+	/** Handshake timeout in ms; `0` disables (default `DefaultHandshakeTimeoutMs`). */
+	readonly TimeoutMs?: number;
 }
 
 /** Runs the Ready/Initialized/RPC handshake over `Port`. */
 export async function RunPort(Options: PortRunOptions): Promise<() => void> {
+
 	const { VSBuffer } = await Options.Load(
 		Options.Out,
 
@@ -105,55 +125,123 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 
 	let Closed = false;
 
+	let HandshakeState: Handshake | undefined;
+
 	const Close = (): void => {
 		if (Closed) return;
 
 		Closed = true;
 
-		Options.Port.Close?.();
+		try {
+			HandshakeState?.Dispose();
+		} catch {}
+
+		try {
+			Options.Port.Close?.();
+		} catch (Error) {
+			console.error("[cocoon] port close failed:", Error);
+		}
 	};
 
-	const Handshake = CreateHandshake({
-		IsInitialized: (Message) =>
-			isMessageOfType(Message, MessageType.Initialized),
+	const TimeoutMs = Options.TimeoutMs ?? DefaultHandshakeTimeoutMs;
 
-		IsReady: (Message) => isMessageOfType(Message, MessageType.Ready),
+	HandshakeState = CreateHandshake(
+		{
+			IsInitialized: (Message) =>
+				isMessageOfType(Message, MessageType.Initialized),
 
-		SendInitData: () => {
-			if (!Closed) {
-				Options.Port.Send(
-					VSBuffer.fromString(JSON.stringify(Options.InitData))
-						.buffer,
+			IsReady: (Message) => isMessageOfType(Message, MessageType.Ready),
+
+			SendInitData: () => {
+				if (Closed) return;
+
+				try {
+					Options.Port.Send(
+						VSBuffer.fromString(JSON.stringify(Options.InitData))
+							.buffer,
+					);
+				} catch (Error) {
+					console.error("[cocoon] failed to send init data:", Error);
+
+					Close();
+				}
+			},
+
+			StartRPC: () => {
+				if (Closed) return;
+
+				try {
+					const RPC = new RPCProtocol(
+						{
+							drain: () => undefined,
+
+							onMessage: OnMessage,
+
+							send: (Value: any) => {
+								if (Closed) return;
+
+								try {
+									Options.Port.Send(Value.buffer);
+								} catch (Error) {
+									console.error(
+										"[cocoon] RPC send failed:",
+
+										Error,
+									);
+
+									Close();
+								}
+							},
+						},
+
+						null,
+					);
+
+					Options.Start(RPC, MainContext, ExtHostContext);
+				} catch (Error) {
+					console.error("[cocoon] failed to start RPC:", Error);
+
+					Close();
+				}
+			},
+		},
+
+		{
+			OnTimeout: () => {
+				console.error(
+					`[cocoon] Cocoon:Handshake:Timeout:${TimeoutMs}ms`,
 				);
-			}
+
+				Close();
+			},
+
+			TimeoutMs,
 		},
-
-		StartRPC: () => {
-			const RPC = new RPCProtocol(
-				{
-					drain: () => undefined,
-
-					onMessage: OnMessage,
-
-					send: (Value: any) => {
-						if (!Closed) Options.Port.Send(Value.buffer);
-					},
-				},
-
-				null,
-			);
-
-			Options.Start(RPC, MainContext, ExtHostContext);
-		},
-	});
+	);
 
 	Options.Port.onMessage((Bytes) => {
 		if (Closed) return;
 
-		const Message = VSBuffer.wrap(Bytes);
+		let Message: any;
 
-		if (Handshake.Phase() !== "rpc") {
-			Handshake.OnMessage(Message);
+		try {
+			Message = VSBuffer.wrap(Bytes);
+		} catch (Error) {
+			console.error("[cocoon] failed to wrap transport message:", Error);
+
+			Close();
+
+			return;
+		}
+
+		if (HandshakeState?.Phase() !== "rpc") {
+			try {
+				HandshakeState?.OnMessage(Message);
+			} catch (Error) {
+				console.error("[cocoon] handshake failed:", Error);
+
+				Close();
+			}
 
 			return;
 		}
@@ -165,6 +253,14 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 				console.error("[cocoon] RPC listener failed:", Error);
 			}
 		}
+	});
+
+	Options.Port.onClose?.(() => {
+		if (Closed) return;
+
+		console.error("[cocoon] extension-host transport closed");
+
+		Close();
 	});
 
 	return Close;

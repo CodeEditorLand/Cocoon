@@ -12,8 +12,9 @@
  *   `Surface = ExtHostRPC/<Shape>`, `Methods` equal to Water
  *   `Target/Protocol.json` `shapeMethods[Shape]`, `State: "ProductTile"`,
  *   `Corroborated`/`Product` true and `Relay`/`Upstream` counts matching its
- *   method rows; every method row has `Kind` in `Relay`/`Upstream` and non-empty
- *   `Evidence`; `RELAY_COUNT`/`UPSTREAM_COUNT` match the rows; `DIGEST` equals
+ *   method rows; every method row is `Kind: "Relay"` (`Upstream` is reserved)
+ *   with `observed:Harness/Events.json:` or `Rest:extHost.protocol:` evidence;
+ *   `RELAY_COUNT`/`UPSTREAM_COUNT` match the rows; `DIGEST` equals
  *   SHA-256 over canonical method rows `Surface\tMethod\tKind\tEvidence\n`;
  *   `Find_Shape`/`Find_Method` resolve declared rows and `undefined` otherwise.
  * - `classifies every MainContext identifier and method`: 89 identifiers / 565
@@ -21,7 +22,7 @@
  *   the generated row kind (`Relay`/`Upstream`) with the generated `Evidence`
  *   and a non-empty `Cocoon:MainContext:<Kind>:` reason otherwise, and
  *   `Discard` with `Cocoon:MainContext:Unknown:` for an undeclared method;
- *   counts are Native 6, Relay 0, Upstream 559, Discard 0.
+ *   counts are Native 6, Relay 559, Upstream 0, Discard 0.
  * - `native handlers are declared protocol methods`: every `NativeHandlers` key
  *   parses as `ExtHostRPC/<Shape>/$method`, the shape is in `proxyOrder`, the
  *   method is in `shapeMethods[Shape]` and in the generated method table (no
@@ -34,9 +35,9 @@
  * - `every MainContext surface has a Water Policy row with evidence`: reads
  *   Water `Target/Policy.json`; all 89 `ExtHostRPC/MainThread*Shape` surfaces
  *   have a row with non-empty `Reason`, `Witness` and `Evidence`.
- * - `RegisterMainContext records native, relay and upstream calls`: registers
+ * - `RegisterMainContext records native and relay calls`: registers
  *   all 89 identifiers against a fake RPC and invokes all 565 methods; every
- *   call is counted in the ledger (`Native` 6, `Relay` 0, `Upstream` 559,
+ *   call is counted in the ledger (`Native` 6, `Relay` 559, `Upstream` 0,
  *   `Discard` 0), non-native calls record their reason, native replies match,
  *   and an undeclared method answers `undefined` with its `Discard` reason.
  * - `Relay hook receives relay calls`: with a `Relay` hook, a `Relay` method
@@ -44,6 +45,11 @@
  * - `Relay hook failure records a reason and propagates`: a rejected `Relay`
  *   hook records `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>`
  *   in the `Ledger` and rethrows the error (no silent success).
+ * - `Relay hook method-not-found rejection records passthrough and resolves
+ *   undefined`: a Mountain `-32601`/`Unimplemented`/`Method ... not found`
+ *   rejection records
+ *   `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
+ *   resolves `undefined` instead of throwing (sync and async hooks).
  * - `Drive calls only declared ExtHostContext methods`: the five declared
  *   `Drive` calls exist in `shapeMethods` of their `ExtHost*Shape`.
  * - `MUST` fail with a clear message when Water's ledger is absent
@@ -59,8 +65,11 @@
  */
 
 import crypto from "node:crypto";
+
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -76,7 +85,9 @@ import {
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
 } from "../Configuration/Generated/MainContext.js";
+
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
+
 import {
 	Classify,
 	Generated,
@@ -131,6 +142,7 @@ const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
 const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 
 function Methods(Shape: string): string[] {
+
 	return (Protocol.shapeMethods[Shape] ?? []) as string[];
 }
 
@@ -143,6 +155,10 @@ describe("MainContext boundary", () => {
 		expect(METHOD_COUNT).toBe(565);
 
 		expect(MethodRows).toHaveLength(565);
+
+		expect(RELAY_COUNT).toBe(565);
+
+		expect(UPSTREAM_COUNT).toBe(0);
 
 		expect(RELAY_COUNT).toBe(
 			MethodRows.filter((Row) => Row.Kind === "Relay").length,
@@ -165,6 +181,7 @@ describe("MainContext boundary", () => {
 		const MethodCounts: Record<
 			string,
 			{ Relay: number; Upstream: number }
+
 		> = {};
 
 		const Keys = new Set<string>();
@@ -172,7 +189,7 @@ describe("MainContext boundary", () => {
 		let Previous = "";
 
 		for (const Row of MethodRows) {
-			expect(["Relay", "Upstream"]).toContain(Row.Kind);
+			expect(Row.Kind).toBe("Relay");
 
 			expect(Row.Evidence.length).toBeGreaterThan(0);
 
@@ -198,13 +215,11 @@ describe("MainContext boundary", () => {
 				Upstream: 0,
 			})[Row.Kind as "Relay" | "Upstream"] += 1;
 
-			if (Row.Kind === "Relay") {
-				expect(Row.Evidence).toBe(
-					`observed:Harness/Events.json:${Key}`,
-				);
-			} else {
-				expect(Row.Evidence).toBe(`Rest:extHost.protocol:${Key}`);
-			}
+			expect([
+				`observed:Harness/Events.json:${Key}`,
+
+				`Rest:extHost.protocol:${Key}`,
+			]).toContain(Row.Evidence);
 		}
 
 		for (const Row of ShapeRows) {
@@ -348,13 +363,19 @@ describe("MainContext boundary", () => {
 					Match[2]!,
 				)!.Kind === "Relay"
 			)
+
 				NativeRelay += 1;
+
 			else NativeUpstream += 1;
 		}
 
 		expect(Kinds["Relay"]).toBe(RELAY_COUNT - NativeRelay);
 
 		expect(Kinds["Upstream"]).toBe(UPSTREAM_COUNT - NativeUpstream);
+
+		expect(Kinds["Relay"]).toBe(559);
+
+		expect(Kinds["Upstream"]).toBe(0);
 
 		expect(Kinds["Discard"]).toBe(0);
 
@@ -484,7 +505,7 @@ describe("MainContext boundary", () => {
 		}
 	});
 
-	it("RegisterMainContext records native, relay and upstream calls", async () => {
+	it("RegisterMainContext records native and relay calls", async () => {
 		const Registered = new Map<string, any>();
 
 		const RPC = {
@@ -709,6 +730,115 @@ describe("MainContext boundary", () => {
 
 		expect(Ledger.Reasons[`${RelayRow.Surface}/${RelayRow.Method}`]).toBe(
 			`${ReasonRules.RelayFailed}${RelayRow.Surface}/${RelayRow.Method}:Relay:Status:14:unavailable`,
+		);
+	});
+
+	it("Relay hook method-not-found rejection records passthrough and resolves undefined", async () => {
+		const Row = MethodRows.find(
+			(Each) =>
+				!Object.hasOwn(
+					NativeHandlers,
+
+					`${Each.Surface}/${Each.Method}`,
+				),
+		)!;
+
+		const Key = `${Row.Surface}/${Row.Method}`;
+
+		const Registered = new Map<string, any>();
+
+		const Ledger = RegisterMainContext(
+			{
+				set: (Identifier: string, Handler: any) =>
+					Registered.set(Identifier, Handler),
+			},
+
+			{ [Row.Shape]: Row.Shape },
+
+			NewLedger(),
+
+			() =>
+				Promise.reject(
+					new Error("Relay:Remote:-32601:Method 'x' not found"),
+				),
+		);
+
+		await expect(
+			Registered.get(Row.Shape)[Row.Method](),
+		).resolves.toBeUndefined();
+
+		expect(Ledger.Relay).toBe(1);
+
+		expect(Ledger.Upstream).toBe(0);
+
+		expect(Ledger.Reasons[Key]).toBe(
+			`${ReasonRules.RelayPassthrough}${Key}:Relay:Remote:-32601:Method 'x' not found`,
+		);
+	});
+
+	it("Relay hook Unimplemented and non-method failures stay distinct", async () => {
+		const Row = MethodRows.find(
+			(Each) =>
+				!Object.hasOwn(
+					NativeHandlers,
+
+					`${Each.Surface}/${Each.Method}`,
+				),
+		)!;
+
+		const Key = `${Row.Surface}/${Row.Method}`;
+
+		const Registered = new Map<string, any>();
+
+		const Ledger = RegisterMainContext(
+			{
+				set: (Identifier: string, Handler: any) =>
+					Registered.set(Identifier, Handler),
+			},
+
+			{ [Row.Shape]: Row.Shape },
+
+			NewLedger(),
+
+			() => {
+				throw new Error(
+					"Relay:Status:12:Unimplemented: Method 'x' not found",
+				);
+			},
+		);
+
+		await expect(
+			Registered.get(Row.Shape)[Row.Method](),
+		).resolves.toBeUndefined();
+
+		expect(Ledger.Reasons[Key]).toBe(
+			`${ReasonRules.RelayPassthrough}${Key}:Relay:Status:12:Unimplemented: Method 'x' not found`,
+		);
+
+		const Other = new Map<string, any>();
+
+		const OtherLedger = RegisterMainContext(
+			{
+				set: (Identifier: string, Handler: any) =>
+					Other.set(Identifier, Handler),
+			},
+
+			{ [Row.Shape]: Row.Shape },
+
+			NewLedger(),
+
+			() =>
+				Promise.reject(
+					new Error("Relay:Remote:-32000:Command 'x' not found"),
+				),
+		);
+
+		await expect(
+			Other.get(Row.Shape)[Row.Method](),
+		).rejects.toThrow("Relay:Remote:-32000:Command 'x' not found");
+
+		expect(OtherLedger.Reasons[Key]).toBe(
+			`${ReasonRules.RelayFailed}${Key}:Relay:Remote:-32000:Command 'x' not found`,
 		);
 	});
 

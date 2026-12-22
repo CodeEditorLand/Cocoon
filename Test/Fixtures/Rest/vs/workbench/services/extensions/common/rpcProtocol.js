@@ -1,5 +1,6 @@
 // Minimal RPCProtocol fixture: JSON requests over MessagePassing with responses.
 export class RPCProtocol {
+
 	constructor(passing) {
 		this.passing = passing;
 

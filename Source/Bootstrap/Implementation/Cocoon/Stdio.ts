@@ -19,6 +19,9 @@
  *   `Send` into child stdin, runs `RunPort`, and returns cleanup that ends child
  *   stdin and waits up to `Lifecycle.TerminationBudgetMs` for exit before
  *   SIGKILL (timer unref'd, cleared on exit).
+ * - Spawn/exit/stdin/stdout errors are logged without escaping as uncaught
+ *   events; child exit or spawn error closes the parent port and notifies
+ *   `RunPort` through `onClose`.
  * - `MUST` use 4-byte big-endian length prefixes on both directions and keep
  *   stdout frame-only in the child.
  *
@@ -31,10 +34,12 @@
 import { spawn } from "node:child_process";
 
 import { ExitCodeName, TerminateChild } from "./Lifecycle.js";
+
 import { ProtocolEnvironment, RunPort, type MessagePortLike } from "./Port.js";
 
 /** Options for the stdio hosting path. */
 export interface StdioRunOptions {
+
 	readonly Out: string;
 
 	readonly InitData: any;
@@ -42,10 +47,14 @@ export interface StdioRunOptions {
 	readonly Load: (Out: string, Relative: string) => Promise<any>;
 
 	readonly Start: (RPC: any, MainContext: any, ExtHostContext: any) => void;
+
+	/** Handshake timeout in ms; `0` disables (default `DefaultHandshakeTimeoutMs`). */
+	readonly TimeoutMs?: number;
 }
 
 /** Inline child bootstrap source (ESM) implementing stdio MessagePort framing. */
 export function StdioChildSource(): string {
+
 	return `import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -111,6 +120,7 @@ await import(pathToFileURL(path.join(Out, "vs/workbench/api/node/extensionHostPr
 
 /** Spawns the extension-host child and runs the handshake over stdio framing. */
 export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
+
 	const Child = spawn(
 		process.execPath,
 
@@ -134,6 +144,26 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 
 	const Pending: Array<(Bytes: Uint8Array) => void> = [];
 
+	const CloseListeners = new Set<() => void>();
+
+	let PortClosed = false;
+
+	const NotifyClosed = (): void => {
+		if (PortClosed) return;
+
+		PortClosed = true;
+
+		for (const Listener of CloseListeners) {
+			try {
+				Listener();
+			} catch (Error) {
+				console.error("[cocoon] stdio close listener failed:", Error);
+			}
+		}
+
+		CloseListeners.clear();
+	};
+
 	let BufferBytes = Buffer.alloc(0);
 
 	Child.stdout.on("data", (Chunk: Buffer) => {
@@ -154,6 +184,8 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 
 	Child.on("error", (Error: Error) => {
 		console.error("[cocoon] stdio hosting error:", Error);
+
+		NotifyClosed();
 	});
 
 	Child.on("exit", (Code: number | null) => {
@@ -162,6 +194,16 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 				`[cocoon] stdio hosting exited with code ${Code} (${ExitCodeName(Code)})`,
 			);
 		}
+
+		NotifyClosed();
+	});
+
+	Child.stdin.on("error", (Error: Error) => {
+		console.error("[cocoon] stdio stdin error:", Error);
+	});
+
+	Child.stdout.on("error", (Error: Error) => {
+		console.error("[cocoon] stdio stdout error:", Error);
 	});
 
 	const Port: MessagePortLike = {
@@ -171,6 +213,8 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 			} catch {}
 
 			TerminateChild(Child);
+
+			NotifyClosed();
 		},
 
 		Send: (Bytes) => {
@@ -183,6 +227,16 @@ export async function RunStdio(Options: StdioRunOptions): Promise<() => void> {
 			} catch (Error) {
 				console.error("[cocoon] stdio write failed:", Error);
 			}
+		},
+
+		onClose: (Next) => {
+			if (PortClosed) {
+				Next();
+
+				return;
+			}
+
+			CloseListeners.add(Next);
 		},
 
 		onMessage: (Next) => {

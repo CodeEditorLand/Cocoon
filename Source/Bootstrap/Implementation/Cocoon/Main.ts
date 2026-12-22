@@ -11,8 +11,9 @@
  *   `Bootstrap/Cocoon/Port` (`RunPort` for the shared Ready/InitData/Initialized
  *   handshake), `Protocol/MainContext`
  *   (`NewLedger`, `Snapshot`), `Bridge/MainContext` (`RegisterBridge`),
- *   `Protocol/Drive` (`Drive`), `Hooks/Debug` (`Register`, `Start`),
- *   `Bootstrap/Cocoon/Hosting` (`HostingPlan`), `Bootstrap/Cocoon/Child`
+ *   `Protocol/Drive` (`Drive`), `Protocol/Reverse` (`CreateReverse`),
+ *   `Hooks/Debug` (`Register`, `Start`), `Bootstrap/Cocoon/Hosting`
+ *   (`HostingPlan`), `Bootstrap/Cocoon/Child`
  *   (`RunChild`), `Bootstrap/Cocoon/Worker` (`RunWorker`),
  *   `Bootstrap/Cocoon/Stdio` (`RunStdio`) and wires `/health`
  *   `bridge.MainContext`.
@@ -25,14 +26,20 @@
  * - `HandleConnection` bridges the accepted ext-host protocol connection to the
  *   Vine gRPC server: it registers the connection as a `Protocol/Server`
  *   `ExtHostSink` (`AttachExtHost`, cleared by `DetachExtHost` on close) and
- *   installs `SetMountainHandlers` so `SendMountainNotification` method
- *   `extensionHostMessage` forwards the `{ data: number[] }` bytes to the
- *   ext-host connection (`SendToExtHost`, `VSBuffer.wrap`), and
- *   `ProcessMountainRequest` methods with no generic ext-host mapping answer
- *   `GrpcStatus.Unimplemented` (`Cocoon:Server:UnmappedRequest:<method>`)
- *   instead of hanging. Ext-host frames are relayed back to Mountain by
- *   `Protocol/Server` as `MountainService/SendCocoonNotification`
- *   `extensionHostMessage` (the `cocoon:extensionHostReply` shape).
+ *   installs `SetMountainHandlers` once. `SendMountainNotification` method
+ *   `extensionHostMessage` always forwards the `{ data: number[] }` bytes to
+ *   the ext-host connection (`SendToExtHost`, `VSBuffer.wrap`). After the RPC
+ *   handshake (`StartHost` captures `RPC`/`ExtHostContext` and creates the
+ *   `Protocol/Reverse` dispatcher) every other request/notification is
+ *   dispatched to the vanilla extension host's `ExtHostContext` proxies
+ *   (`webview.message`, `webview.dispose`, `webview.viewState`,
+ *   `webview.resolveView`, `progress.cancel`); unmapped methods answer
+ *   `GrpcError(NotFound/Unimplemented, "Cocoon:Reverse:UnmappedRequest/Notification:<method>")`.
+ *   Before the handshake the same handlers answer `GrpcStatus.Unimplemented`
+ *   (`Cocoon:Server:UnmappedRequest/Notification:<method>`) instead of
+ *   hanging. Ext-host frames are relayed back to Mountain by `Protocol/Server`
+ *   as `MountainService/SendCocoonNotification` `extensionHostMessage` (the
+ *   `cocoon:extensionHostReply` shape).
  * - Refuses a missing Rest output when no candidate holds the extension-host entry (mechanism: `throw new Error` in `ResolveOut`).
  *
  * ## Limits
@@ -45,10 +52,12 @@
  *   with the `VINE_AUTH_TOKEN` header; route policy from `Configuration/Route`)
  *   or record a no-transport reason, and `Upstream` methods record an explicit
  *   reason that resolves `undefined`.
- * - `ProcessMountainRequest` has no generic `Method` -> `RPCProtocol` mapping
- *   yet, so every method answers `GrpcStatus.Unimplemented`; only
- *   `SendMountainNotification` `extensionHostMessage` and the reverse
- *   `extensionHostMessage` relay are bridged.
+ * - `ProcessMountainRequest` has no generic `Method` -> `RPCProtocol` mapping:
+ *   only the `Protocol/Reverse` table (`webview.*`, `progress.cancel`) reaches
+ *   the ext-host proxies; Mountain's legacy shim methods (`$provideTreeChildren`,
+ *   `ExtHost*$*`), Wind's Node-tier channel methods and any other method answer
+ *   explicit `Cocoon:Reverse:Unmapped*` errors. `extensionHostMessage` and the
+ *   reverse `extensionHostMessage` relay remain the only raw-frame paths.
  * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
  *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to
  *   `RunChild` (or `RunStdio` when the transport is `Stdio`); `WebWorker` runs
@@ -70,26 +79,39 @@
  */
 
 import path from "node:path";
+
 import { pathToFileURL } from "node:url";
 
 import { RegisterBridge } from "../../../Bridge/MainContext.js";
+
 import {
 	Register as RegisterDebug,
 	Start as StartDebug,
 } from "../../../Hooks/Debug.js";
+
 import { LogEvent as TelemetryLogEvent } from "../../../Hooks/Telemetry.js";
+
 import { Drive } from "../../../Protocol/Drive.js";
+
 import {
 	BuildInitData,
 	VerifyCommit,
 	VerifyPackaging,
 } from "../../../Protocol/InitData.js";
+
 import {
 	NewLedger,
 	Snapshot,
 	type Ledger,
 } from "../../../Protocol/MainContext.js";
+
+import {
+	CreateReverse,
+	type ReverseDispatcher,
+} from "../../../Protocol/Reverse.js";
+
 import { ResolveOut } from "../../../Protocol/Rest.js";
+
 import {
 	AttachExtHost,
 	DecodeExtensionHostMessage,
@@ -102,16 +124,22 @@ import {
 	Start as StartServer,
 	Stop as StopServer,
 } from "../../../Protocol/Server.js";
+
 import {
 	Inherited,
 	Listen,
 	SocketSource,
 	TransportPlan,
 } from "../../../Protocol/Socket.js";
+
 import { RunChild } from "./Child.js";
+
 import { HostingPlan } from "./Hosting.js";
+
 import { RunPort } from "./Port.js";
+
 import { RunStdio } from "./Stdio.js";
+
 import { RunWorker } from "./Worker.js";
 
 function RegisterMainHandlers(
@@ -121,6 +149,7 @@ function RegisterMainHandlers(
 
 	Ledger: Ledger,
 ): void {
+
 	RegisterBridge(
 		RPC,
 
@@ -135,6 +164,7 @@ function RegisterMainHandlers(
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
+
 	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
 
@@ -169,7 +199,9 @@ await (async (): Promise<void> => {
 
 	const Transport = TransportPlan();
 
-	const StartRPC = (
+	let Reverse: ReverseDispatcher | undefined;
+
+	const StartHost = (
 		RPC: any,
 
 		MainContext: any,
@@ -177,6 +209,12 @@ await (async (): Promise<void> => {
 		ExtHostContext: any,
 	): void => {
 		RegisterMainHandlers(RPC, MainContext, Ledger);
+
+		try {
+			Reverse = CreateReverse(RPC, ExtHostContext);
+		} catch (Error) {
+			console.error("[cocoon] failed to install reverse bridge:", Error);
+		}
 
 		Drive(RPC, ExtHostContext, InitData).catch((Error) => {
 			console.error(
@@ -232,7 +270,7 @@ await (async (): Promise<void> => {
 
 				Out,
 
-				Start: StartRPC,
+				Start: StartHost,
 			}),
 		);
 
@@ -248,7 +286,7 @@ await (async (): Promise<void> => {
 
 				Out,
 
-				Start: StartRPC,
+				Start: StartHost,
 			}),
 		);
 
@@ -312,7 +350,23 @@ await (async (): Promise<void> => {
 
 		SetMountainHandlers({
 			Notification: async (Method: string, Parameters: string) => {
-				if (Method !== ExtensionHostMessageMethod) {
+				if (Method === ExtensionHostMessageMethod) {
+					const Bytes = DecodeExtensionHostMessage(Parameters);
+
+					if (!SendToExtHost(Bytes)) {
+						throw new GrpcError(
+							GrpcStatus.Unavailable,
+
+							"Cocoon:Server:ExtHost:Unavailable",
+						);
+					}
+
+					return;
+				}
+
+				const Dispatcher = Reverse;
+
+				if (!Dispatcher) {
 					throw new GrpcError(
 						GrpcStatus.Unimplemented,
 
@@ -320,23 +374,21 @@ await (async (): Promise<void> => {
 					);
 				}
 
-				const Bytes = DecodeExtensionHostMessage(Parameters);
-
-				if (!SendToExtHost(Bytes)) {
-					throw new GrpcError(
-						GrpcStatus.Unavailable,
-
-						"Cocoon:Server:ExtHost:Unavailable",
-					);
-				}
+				await Dispatcher.Notification(Method, Parameters);
 			},
 
-			Request: async (Method: string) => {
-				throw new GrpcError(
-					GrpcStatus.Unimplemented,
+			Request: async (Method: string, Parameters: string) => {
+				const Dispatcher = Reverse;
 
-					`Cocoon:Server:UnmappedRequest:${Method}`,
-				);
+				if (!Dispatcher) {
+					throw new GrpcError(
+						GrpcStatus.Unimplemented,
+
+						`Cocoon:Server:UnmappedRequest:${Method}`,
+					);
+				}
+
+				return Dispatcher.Request(Method, Parameters);
 			},
 		});
 
@@ -369,17 +421,7 @@ await (async (): Promise<void> => {
 				},
 			},
 
-			Start: (RPC, MainContext, ExtHostContext) => {
-				RegisterMainHandlers(RPC, MainContext, Ledger);
-
-				Drive(RPC, ExtHostContext, InitData).catch((Error) => {
-					console.error(
-						"[cocoon] failed to drive extension host:",
-
-						Error,
-					);
-				});
-			},
+			Start: StartHost,
 		});
 	};
 

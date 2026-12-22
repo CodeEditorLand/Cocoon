@@ -24,7 +24,8 @@
  *   `net.Socket` (no listener).
  * - `Listen(Pipe?) -> Promise<Listener>`: creates a `net.Server`, listens on
  *   `Pipe` (default `PipePath()`), tracks accepted sockets, and refuses to
- *   resolve when `listen` fails (`error` event rejects).
+ *   resolve when `listen` fails (`error` event rejects). After listening, a
+ *   server `error` is logged instead of escaping as an uncaught event.
  * - `Listener.OnConnection(Next)`: registers the connection handler; a socket
  *   accepted before registration stays open but is not handed to a handler.
  * - `Listener.Cleanup()`: idempotent; destroys tracked sockets, closes the
@@ -41,16 +42,22 @@
  */
 
 import crypto from "node:crypto";
+
 import fs from "node:fs";
+
 import net from "node:net";
+
 import os from "node:os";
+
 import path from "node:path";
 
 import { RouteFromEnv } from "../Configuration/Route.js";
+
 import { TransportFor, TransportVariants } from "../Configuration/Variants.js";
 
 /** Runtime transport selection for the extension-host connection. */
 export interface TransportSelection {
+
 	readonly Name: string;
 
 	readonly Mode:
@@ -67,6 +74,7 @@ export function TransportPlan(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): TransportSelection {
+
 	const Resolved = Name ?? TransportFor(RouteFromEnv(), Env).Name;
 
 	const Reason =
@@ -126,12 +134,14 @@ export function TransportPlan(
 /** Socket source for the selected transport (listener path or inherited fd). */
 export type SocketSelection =
 	| { readonly Mode: "Listen"; readonly Pipe: string }
+
 	| { readonly Mode: "InheritedFd"; readonly Fd: number };
 
 /** Resolves the socket source for the selected transport. */
 export function SocketSource(
 	Env: NodeJS.ProcessEnv = process.env,
 ): SocketSelection {
+
 	const Plan = TransportPlan(undefined, Env);
 
 	if (
@@ -175,6 +185,7 @@ export function SocketSource(
 
 /** Wraps an inherited socket fd as a connected `net.Socket` (no listener). */
 export function Inherited(Fd: number): net.Socket {
+
 	return new net.Socket({ fd: Fd, readable: true, writable: true });
 }
 
@@ -184,6 +195,7 @@ export function PipePath(
 
 	ID: string = crypto.randomUUID(),
 ): string {
+
 	return Platform === "win32"
 		? `\\\\.\\pipe\\land-exthost-${ID}`
 		: path.join(os.tmpdir(), `land-exthost-${ID}.sock`);
@@ -191,6 +203,7 @@ export function PipePath(
 
 /** Active IPC listener with idempotent cleanup. */
 export interface Listener {
+
 	/** Underlying server. */
 	Server: net.Server;
 
@@ -206,12 +219,31 @@ export interface Listener {
 
 /** Listens on `Pipe` and returns a listener with cleanup. */
 export async function Listen(Pipe: string = PipePath()): Promise<Listener> {
+
 	const Server = net.createServer();
 
 	await new Promise<void>((Resolve, Reject) => {
-		Server.once("error", Reject);
+		const OnError = (Error: Error): void => {
+			Server.removeListener("listening", OnListening);
 
-		Server.listen(Pipe, Resolve);
+			Reject(Error);
+		};
+
+		const OnListening = (): void => {
+			Server.removeListener("error", OnError);
+
+			Resolve();
+		};
+
+		Server.once("error", OnError);
+
+		Server.once("listening", OnListening);
+
+		Server.listen(Pipe);
+	});
+
+	Server.on("error", (Error: Error) => {
+		console.error("[cocoon] socket listener error:", Error);
 	});
 
 	const Sockets = new Set<net.Socket>();

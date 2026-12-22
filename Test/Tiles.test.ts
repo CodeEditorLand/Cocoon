@@ -13,7 +13,8 @@
  * - `tile rows match the boundary tables`: `Relay` tiles equal `DriveCalls` (5) + `DeltaCalls` (1)
  *   and `Native` tiles equal `NativeHandlers` keys (6); every `Native` tile
  *   classifies as `Native`; `ReasonRules` carries the `Discard`, `Relay`,
- *   `Unknown` and `Upstream` reason prefixes.
+ *   `RelayFailed`, `RelayPassthrough`, `Unknown` and `Upstream` reason
+ *   prefixes.
  * - `tile surfaces are observed with Policy in RouteState`: every tile surface
  *   has a `RouteState.json` row in `Observed`/`Classified`/`Corroborated`/
  *   `ProductTile` and a non-null `Policy`.
@@ -21,7 +22,8 @@
  *   `product.json` and empty extension roots, `BuildInitData` returns every
  *   `InitDataDefaults` value (`autoStart`, `uiKind`, `workspace`,
  *   `remote.isRemote`, `logLevel`, `version`, `commit`, `quality`,
- *   `environment.appName`, telemetry seeds).
+ *   `environment.appName`, telemetry seeds) and leaves `landConfiguration`
+ *   absent so `Drive` falls back to empty configuration scopes.
  * - `MUST` fail with a clear message when Water's ledgers are absent.
  *
  * ## Limits
@@ -32,19 +34,25 @@
  */
 
 import fs from "node:fs";
+
 import os from "node:os";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
+
 import { BuildInitData } from "../Source/Protocol/InitData.js";
+
 import {
 	Classify,
 	NativeHandlers,
 	ReasonRules,
 } from "../Source/Protocol/MainContext.js";
+
 import {
 	CocoonTiles,
 	Evidence_Errors,
@@ -176,6 +184,8 @@ describe("Cocoon tile rows", () => {
 
 			RelayFailed: "Cocoon:MainContext:Relay:Failed:",
 
+			RelayPassthrough: "Cocoon:MainContext:Relay:Passthrough:",
+
 			Unknown: "Cocoon:MainContext:Unknown:",
 
 			Upstream: "Cocoon:MainContext:Upstream:",
@@ -227,6 +237,7 @@ describe("Cocoon tile rows", () => {
 			if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 			if (Value === undefined) delete process.env[Key];
+
 			else process.env[Key] = Value;
 		};
 
@@ -269,9 +280,12 @@ describe("Cocoon tile rows", () => {
 					Default.Value,
 				);
 			}
+
+			expect(Data.landConfiguration).toBeUndefined();
 		} finally {
 			for (const [Key, Value] of Saved) {
 				if (Value === undefined) delete process.env[Key];
+
 				else process.env[Key] = Value;
 			}
 		}

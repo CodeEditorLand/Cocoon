@@ -20,13 +20,16 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Rest/Target/Microsoft/VSCode/out` paths. Cocoon classifies every
   `MainContext` method (`Source/Protocol/MainContext.ts`: 6 `Native` bootstrap
   replies as an authored override, then the Water Emit generated
-  `Configuration/Generated/MainContext.ts` row kind - `Relay` for observed
-  workbench calls (forwarded to Mountain through `Source/Protocol/Relay.ts`
+  `Configuration/Generated/MainContext.ts` row kind - every declared method is
+  `Relay` by default (`Upstream` reserved; evidence is observed when Water
+  `Harness/Events.json` records the pair, else `Rest:extHost.protocol`),
+  forwarded to Mountain through `Source/Protocol/Relay.ts`
   `CreateRelay()` over route-aware gRPC
   `Vine.CocoonService/ProcessMountainRequest` with policy from
-  `LandRoute*`/`LandTransport`), `Upstream` for the other declared main-thread
-  methods - and explicit `Discard` with a recorded reason for an undeclared
-  method) and calls `ExtHostContext` proxies (`ExtHostWorkspace`,
+  `LandRoute*`/`LandTransport`; unmapped `-32601`/`Unimplemented` replies
+  degrade to `undefined` with a `Passthrough` reason - and explicit `Discard`
+  with a recorded reason for an undeclared method) and calls `ExtHostContext`
+  proxies (`ExtHostWorkspace`,
   `ExtHostConfiguration`, `ExtHostExtensionService`) through
   `Source/Protocol/Drive.ts`.
 - **Telemetry.** OTLP only, dev-opt-in. `Source/Telemetry/OTLPBridge.ts` POSTs

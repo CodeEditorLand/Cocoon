@@ -23,15 +23,18 @@
  */
 
 import Configuration from "../Telemetry/Configuration.js";
+
 import {
 	CaptureSpan,
 	TraceIdentifier as TraceID,
 	type SpanAttributes,
 } from "../Telemetry/OTLPBridge.js";
+
 import { HooksEnabled } from "./Enabled.js";
 
 /** Whether optional telemetry capture is active for this process. */
 export function Active(): boolean {
+
 	if (!HooksEnabled("Telemetry")) return false;
 
 	return Configuration().Emit;
@@ -47,6 +50,7 @@ export function Span(
 
 	Attributes?: SpanAttributes,
 ): void {
+
 	if (!Active()) return;
 
 	CaptureSpan(Name, Start, End, Attributes);
@@ -60,6 +64,7 @@ export function LogEvent(
 
 	Arguments: any[],
 ): void {
+
 	if (!Active()) return;
 
 	const Now = BigInt(Date.now());
@@ -79,5 +84,6 @@ export function LogEvent(
 
 /** Trace identifier forwarded from `OTLPBridge`. */
 export function TraceIdentifier(): string {
+
 	return TraceID();
 }

@@ -15,10 +15,11 @@
  *   polls parent liveness (default `process.kill(pid, 0)`); calls `OnGone` once
  *   when the parent is gone and stops; returns a stop function. A pid `<= 0`
  *   or non-integer is a no-op.
- * - `TerminateChild(Child, BudgetMs?) -> () => void`: schedules `Child.kill()`
- *   after `TerminationBudgetMs` (or `BudgetMs`), unrefs the timer, and clears it
- *   when the child emits `exit`; returns the clear function. Used by
- *   `Stdio.ts` after ending child stdin so the child gets the budget to exit.
+ * - `TerminateChild(Child, BudgetMs?) -> () => void`: schedules
+ *   `Child.kill("SIGKILL")` after `TerminationBudgetMs` (or `BudgetMs`), unrefs
+ *   the timer, and clears it when the child emits `exit`; returns the clear
+ *   function. Used by `Stdio.ts` after ending child stdin so the child gets the
+ *   budget to exit gracefully before being killed.
  * - `MUST` be pure/testable helpers; `Stdio.ts` embeds the equivalent
  *   `VSCODE_PARENT_PID` watchdog in its child source and exits on stdin end.
  *
@@ -34,6 +35,7 @@ export const TerminationBudgetMs = 5000;
 
 /** Maps a vanilla extension-host exit code to a stable name. */
 export function ExitCodeName(Code: number): string {
+
 	if (Code === 55) return "VersionMismatch";
 
 	if (Code === 81) return "UnexpectedError";
@@ -47,6 +49,7 @@ export function ExitCodeName(Code: number): string {
 export function ReconnectionGraceMs(
 	Env: NodeJS.ProcessEnv = process.env,
 ): number {
+
 	const Raw = Env["VSCODE_RECONNECTION_GRACE_TIME"]?.trim();
 
 	if (!Raw) return 0;
@@ -74,6 +77,7 @@ export function WatchParent(
 
 	OnGone: () => void = () => process.exit(0),
 ): () => void {
+
 	if (!Number.isInteger(ParentPid) || ParentPid <= 0) return () => {};
 
 	let Stopped = false;
@@ -104,14 +108,15 @@ export function TerminateChild(
 	Child: {
 		once(Event: string, Listener: () => void): void;
 
-		kill(): void;
+		kill(Signal?: NodeJS.Signals | number): boolean | void;
 	},
 
 	BudgetMs: number = TerminationBudgetMs,
 ): () => void {
+
 	const Timer = setTimeout(() => {
 		try {
-			Child.kill();
+			Child.kill("SIGKILL");
 		} catch {}
 	}, BudgetMs);
 
