@@ -18,7 +18,8 @@
  * - `RelayMethod(Surface, Method) -> string`: shape-aware wire method name for
  *   one `MainThread*Shape/$method` call. `MethodTable` maps `<Shape>/$<method>`
  *   to Mountain's canonical names: dialogs -> `UserInterface.Show*`; file
- *   system -> `fs.*`; commands -> `executeCommand`/`registerCommand`/
+ *   system -> `fs.*` (and `MainThreadFileSystemShape/$unregisterProvider` ->
+ *   `unregisterFileSystemProvider`); commands -> `executeCommand`/`registerCommand`/
  *   `unregisterCommand`/`getCommands`; terminal -> `$terminal:*`/`Terminal.*`;
  *   tree views -> `$tree:*`/`tree.*` (including
  *   `MainThreadTreeViewsShape/$resolveDropFileData` ->
@@ -35,8 +36,9 @@
  * - `RelayParameters(Method, Arguments) -> any`: normalizes the ext host's
  *   positional argument array into the object payload Mountain's
  *   `GenericRequest` atoms expect: `$readFile`/`$stat`/`$readdir`/`$mkdir`/
- *   `$delete` -> `{path, uri}`, `$writeFile` -> `{content, path, uri}`,
- *   `$rename`/`$copy` -> `{from, to}`, `$registerCommand` -> `{id}`,
+ *   `$delete` -> `{path, uri, options}`, `$writeFile` ->
+ *   `{content, path, uri, options}`, `$rename`/`$copy` ->
+ *   `{from, to, options}`, `$registerCommand` -> `{id}`,
  *   `$unregisterCommand` -> `{commandId, id}`, `$getCommands` -> `{}`,
  *   `$showMessage` -> `{severity, message, options, commands}`,
  *   `$showTextDocument`/`$tryShowTextDocument` ->
@@ -81,7 +83,9 @@
  * - Ext-host provider and UI state captured before forwarding:
  *   `MainThreadDecorationsShape` registrations/unregistrations are recorded in
  *   `DecorationProviderEntries()`; `MainThreadUrlsShape` registrations in
- *   `UriHandlerEntries()`; `MainThreadQuickOpenShape` calls (`show`, `setItems`,
+ *   `UriHandlerEntries()`; `MainThreadTaskShape` task provider registrations
+ *   (`registerTaskProvider` / `unregisterTaskProvider`) in
+ *   `TaskProviderEntries()`; `MainThreadQuickOpenShape` calls (`show`, `setItems`,
  *   `setError`, `input`, `createOrUpdate`, `dispose`) are answered locally and
  *   queued for Sky (`WaitForQuickInputEvents`, `ResolveQuickInputShow`,
  *   `ResolveQuickInputInput`) instead of being forwarded to Mountain;
@@ -234,6 +238,8 @@ const MethodTable: Readonly<Record<string, string>> = {
 	"MainThreadFileSystemShape/$stat": "fs.stat",
 
 	"MainThreadFileSystemShape/$writeFile": "fs.writeFile",
+
+	"MainThreadFileSystemShape/$unregisterProvider": "unregisterFileSystemProvider",
 
 	"MainThreadMessageServiceShape/$showMessage": "showMessage",
 
@@ -437,14 +443,19 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		case "$readdir":
 		case "$mkdir":
 		case "$delete":
-			return { path: Args[0], uri: Args[0] };
+			return { options: Args[1], path: Args[0], uri: Args[0] };
 
 		case "$writeFile":
-			return { content: Args[1], path: Args[0], uri: Args[0] };
+			return {
+				content: Args[1],
+				options: Args[2],
+				path: Args[0],
+				uri: Args[0],
+			};
 
 		case "$rename":
 		case "$copy":
-			return { from: Args[0], to: Args[1] };
+			return { from: Args[0], options: Args[2], to: Args[1] };
 
 		case "$registerCommand":
 			return { id: Args[0] };
@@ -522,12 +533,20 @@ export interface UriHandlerEntry {
 	readonly DisplayName: string;
 }
 
+/** One task provider registration tracked from the ext host. */
+export interface TaskProviderEntry {
+	readonly Handle: number;
+	readonly Type: string;
+}
+
 const DecorationProviders = new Map<number, string>();
 
 const UriHandlers = new Map<
 	number,
 	{ ExtensionId: string; DisplayName: string }
 >();
+
+const TaskProviders = new Map<number, string>();
 
 const QuickInputEvents: any[] = [];
 
@@ -602,6 +621,15 @@ export function UriHandlerEntries(): UriHandlerEntry[] {
 			Handle,
 		}),
 	);
+}
+
+/** Return the task providers currently registered by the ext host. */
+export function TaskProviderEntries(): TaskProviderEntry[] {
+
+	return [...TaskProviders.entries()].map(([Handle, Type]) => ({
+		Handle,
+		Type,
+	}));
 }
 
 /**
@@ -828,6 +856,22 @@ export function InterceptMainThreadCall(
 		return undefined;
 	}
 
+	if (Shape === "MainThreadTask") {
+		if (Name === "registerTaskProvider") {
+			const Handle = Number(Args[0]);
+
+			if (Number.isFinite(Handle)) {
+				TaskProviders.set(Handle, String(Args[1] ?? ""));
+			}
+		} else if (Name === "unregisterTaskProvider") {
+			const Handle = Number(Args[0]);
+
+			if (Number.isFinite(Handle)) TaskProviders.delete(Handle);
+		}
+
+		return undefined;
+	}
+
 	if (Shape === "MainThreadTesting") {
 		if (Name === "registerTestController") {
 			PushTestEvent({
@@ -918,7 +962,10 @@ export function InterceptMainThreadCall(
 
 			case "setError": {
 				PushQuickInputEvent({
-					error: Args[1] ?? null,
+					error:
+						Args[1] instanceof Error
+							? Args[1].message
+							: String(Args[1] ?? ""),
 
 					instance: Number(Args[0]),
 
