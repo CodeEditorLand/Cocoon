@@ -33,7 +33,14 @@
  *   `Protocol/Reverse` dispatcher) every other request/notification is
  *   dispatched to the vanilla extension host's `ExtHostContext` proxies
  *   (`webview.message`, `webview.dispose`, `webview.viewState`,
- *   `webview.resolveView`, `progress.cancel`); unmapped methods answer
+ *   `webview.resolveView`, `webview.deserialize`, `progress.cancel`,
+ *   `configuration.changed`, `configuration.change`, `$deltaWorkSpaceFolders`,
+ *   `$deltaExtensions`, `$activateByEvent`, `tree.handleDrag`,
+ *   `tree.handleDrop`, `tree.releaseDragOperation`,
+ *   `scm.provideOriginalResource`, `scm.provideHistoryItems`,
+ *   `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`,
+ *   `debug.focusStackFrame`, `ExtHostCustomEditors$onSaveCustomDocument`,
+ *   `ExtHostCustomEditors$resolveCustomEditor`); unmapped methods answer
  *   `GrpcError(NotFound/Unimplemented, "Cocoon:Reverse:UnmappedRequest/Notification:<method>")`.
  *   Before the handshake the same handlers answer `GrpcStatus.Unimplemented`
  *   (`Cocoon:Server:UnmappedRequest/Notification:<method>`) instead of
@@ -53,11 +60,14 @@
  *   or record a no-transport reason, and `Upstream` methods record an explicit
  *   reason that resolves `undefined`.
  * - `ProcessMountainRequest` has no generic `Method` -> `RPCProtocol` mapping:
- *   only the `Protocol/Reverse` table (`webview.*`, `progress.cancel`) reaches
- *   the ext-host proxies; Mountain's legacy shim methods (`$provideTreeChildren`,
- *   `ExtHost*$*`), Wind's Node-tier channel methods and any other method answer
- *   explicit `Cocoon:Reverse:Unmapped*` errors. `extensionHostMessage` and the
- *   reverse `extensionHostMessage` relay remain the only raw-frame paths.
+ *   only the `Protocol/Reverse` table (`webview.*`, `progress.cancel`, `tree.*`,
+ *   `scm.*`, `debug.focusStackFrame`, `configuration.*`, `$delta*`,
+ *   `$activateByEvent` and the two `ExtHostCustomEditors$*` legacy shim names)
+ *   reaches the ext-host proxies; other Mountain legacy shim methods
+ *   (`$provideTreeChildren`, other `ExtHost*$*` names), Wind's Node-tier channel
+ *   methods and any other method answer explicit `Cocoon:Reverse:Unmapped*`
+ *   errors. `extensionHostMessage` and the reverse `extensionHostMessage` relay
+ *   remain the only raw-frame paths.
  * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
  *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to
  *   `RunChild` (or `RunStdio` when the transport is `Stdio`); `WebWorker` runs

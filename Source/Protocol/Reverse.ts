@@ -45,6 +45,45 @@
  *     are normalized (`NormalizeExtension`), `addActivationEvents` /
  *     `myToAdd` / `myToRemove` are synthesized when absent, and a full vanilla
  *     `IExtensionDescriptionDelta` is passed through.
+ *   - `tree.handleDrag` (request) ->
+ *     `ExtHostTreeViews.$handleDrag(sourceViewId, sourceTreeItemHandles, operationUuid, CancellationTokenStub)`.
+ *     `sourceTreeItemHandles` defaults to `[]`; a missing `sourceViewId` or
+ *     `operationUuid` is an explicit `InvalidArgument` error.
+ *   - `tree.handleDrop` (request) ->
+ *     `ExtHostTreeViews.$handleDrop(destinationViewId, requestId, treeDataTransfer, targetHandle, CancellationTokenStub, operationUuid, sourceViewId, sourceTreeItemHandles)`.
+ *     `treeDataTransfer` defaults to `{ items: [] }`; `targetHandle`,
+ *     `operationUuid`, `sourceViewId` and `sourceTreeItemHandles` are optional
+ *     and forwarded as the ext host's optional trailing arguments.
+ *   - `tree.releaseDragOperation` (notification) ->
+ *     `ExtHostTreeViews.$releaseDragOperation(operationUuid)`.
+ *   - `scm.provideOriginalResource` (request) ->
+ *     `ExtHostSCM.$provideOriginalResource(handle, uri, CancellationTokenStub)`;
+ *     the URI is normalized with `NormalizeUri` so string, `{ external }` and
+ *     URI-component payloads reach `URI.revive` correctly.
+ *   - `scm.provideHistoryItems` (request) ->
+ *     `ExtHostSCM.$provideHistoryItems(handle, options, CancellationTokenStub)`.
+ *   - `scm.provideArtifactGroups` (request) ->
+ *     `ExtHostSCM.$provideArtifactGroups(handle, CancellationTokenStub)`.
+ *   - `scm.provideArtifacts` (request) ->
+ *     `ExtHostSCM.$provideArtifacts(handle, group, CancellationTokenStub)`.
+ *   - `scm.validateInput` (request) ->
+ *     `ExtHostSCM.$validateInput(handle, value, cursorPosition)`.
+ *   - `webview.deserialize` (request) ->
+ *     `ExtHostWebviewPanels.$deserializeWebviewPanel(handle, viewType, initData, position)`
+ *     for restored webview panels; `position` defaults to `0`.
+ *   - `ExtHostCustomEditors$onSaveCustomDocument` (request) ->
+ *     `ExtHostCustomEditors.$onSave(resourceComponents, viewType, CancellationTokenStub)`.
+ *     Mountain's legacy `[identifier, tokenId]` payload is normalized (the
+ *     identifier's `resource` is passed through `NormalizeUri`).
+ *   - `ExtHostCustomEditors$resolveCustomEditor` (notification) ->
+ *     `ExtHostCustomEditors.$resolveCustomEditor(resource, handle, viewType, initData, position, CancellationTokenStub)`.
+ *     Mountain's legacy `[resource, viewType, handle]` payload is reordered to
+ *     the ext-host argument order and a minimal `initData` is synthesized when
+ *     absent.
+ *   - `debug.focusStackFrame` (request) ->
+ *     `ExtHostDebugService.$acceptStackFrameFocus(focusDto)` with `{ focus }`,
+ *     `{ focusDto }` or a bare focus object; a null/absent focus clears the
+ *     active stack item.
  * - `CreateReverse(RPC, ExtHostContext) -> ReverseDispatcher` builds a
  *   stateful dispatcher: `Request(Method, Parameters)` returns the JSON text
  *   for `GenericResponse.Result`, `Notification(Method, Parameters)` resolves
@@ -67,13 +106,16 @@
  * ## Limits
  *
  * - Covers only the methods Sky sends through `cocoon:notify`/`cocoon:request`
- *   (`webview.*`, `progress.cancel`) plus Mountain's configuration and
- *   workspace notifications (`configuration.changed`, `configuration.change`,
- *   `$deltaWorkSpaceFolders`) and the extension-host control requests
- *   (`$activateByEvent`, `$deltaExtensions`). Mountain's legacy shim methods
- *   (`$provideTreeChildren`, `ExtHost*$*`) and Wind's Node-tier channel methods
- *   (`commands:execute`, `localPty:start`) are not ext-host proxies and answer
- *   explicit unmapped errors.
+ *   (`webview.*`, `progress.cancel`, `tree.*`, `scm.*`, `debug.focusStackFrame`)
+ *   plus Mountain's configuration and workspace notifications
+ *   (`configuration.changed`, `configuration.change`, `$deltaWorkSpaceFolders`),
+ *   the extension-host control requests (`$activateByEvent`, `$deltaExtensions`)
+ *   and Mountain's legacy custom-editor shim methods
+ *   (`ExtHostCustomEditors$onSaveCustomDocument`,
+ *   `ExtHostCustomEditors$resolveCustomEditor`). Other Mountain legacy shim
+ *   methods (`$provideTreeChildren`, other `ExtHost*$*` names) and Wind's
+ *   Node-tier channel methods (`commands:execute`, `localPty:start`) are not
+ *   ext-host proxies and answer explicit unmapped errors.
  * - Webview messages are JSON-serialized with an empty buffer list; ArrayBuffer
  *   payloads cannot survive the Tauri JSON boundary.
  * - The `$resolveWebviewView` cancellation token is a minimal stub accepted by
@@ -88,6 +130,20 @@
  * - `$deltaWorkSpaceFolders` without a `workspace` field can only be applied
  *   to a workspace seeded from `LAND_INIT_DATA_FILE`; with neither, added
  *   folders create a minimal untitled workspace and an empty delta is a no-op.
+ * - `ExtHostCustomEditors$resolveCustomEditor` receives no `initData` from
+ *   Mountain's legacy notification, so it synthesizes empty `contentOptions`
+ *   and `options` and a `0` editor position; the extension still resolves the
+ *   provider but the webview starts with no panel title/options.
+ * - `tree.handleDrop` carries its cancellation token before the trailing
+ *   optional arguments, so the vanilla RPC protocol does not upgrade the
+ *   `CancellationTokenStub` to a real token; it reaches the ext host as a
+ *   plain `{ isCancellationRequested: false }` object (the same non-final
+ *   position the ext host's own main-thread caller uses).
+ * - Tree drop-file bytes are not resolved here: `Relay.ts` maps
+ *   `MainThreadTreeViewsShape/$resolveDropFileData` to
+ *   `$tree:resolveDropFileData`, but Mountain still answers an empty payload
+ *   until Sky exposes its request-id file cache (and the Relay result can carry
+ *   a vanilla `VSBuffer`).
  * - State is per dispatcher (per ext-host connection); a new `CreateReverse`
  *   forgets pending view state, the cached configuration and the workspace.
  */
@@ -261,6 +317,360 @@ function ViewIdOf(Payload: any, Method: string): string {
 	}
 
 	return String(ViewId);
+}
+
+/** Extracts a required tree-view id (`Primary`, falling back to `viewId`). */
+function TreeViewIdOf(Payload: any, Method: string, Primary: string): string {
+
+	const Raw = Payload?.[Primary] ?? Payload?.viewId;
+
+	if (
+		(typeof Raw === "string" || typeof Raw === "number") &&
+		String(Raw).length > 0
+	) {
+		return String(Raw);
+	}
+
+	throw new GrpcError(
+		GrpcStatus.InvalidArgument,
+
+		`Cocoon:Reverse:MissingViewId:${Method}`,
+	);
+}
+
+/** Extracts a required drag-operation UUID. */
+function OperationUuidOf(Payload: any, Method: string): string {
+
+	const Raw = Payload?.operationUuid ?? Payload?.operationID ?? Payload?.uuid;
+
+	if (typeof Raw === "string" && Raw.length > 0) return Raw;
+
+	throw new GrpcError(
+		GrpcStatus.InvalidArgument,
+
+		`Cocoon:Reverse:MissingOperationUuid:${Method}`,
+	);
+}
+
+/** Normalizes an optional list of tree-item handles. */
+function StringListOf(Value: any): string[] | undefined {
+
+	if (!Array.isArray(Value)) return undefined;
+
+	return Value.map((Each: any) =>
+		typeof Each === "string" ? Each : String(Each ?? ""),
+	).filter((Each: string) => Each.length > 0);
+}
+
+/** Extracts a required SCM handle, coercing numeric strings. */
+function ScmHandleOf(Payload: any, Method: string): string | number {
+
+	const Raw =
+		Payload?.handle ?? Payload?.sourceControlHandle ?? Payload?.scmHandle;
+
+	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
+
+	if (typeof Raw === "string" && Raw.length > 0) {
+		return /^\d+$/.test(Raw) ? Number(Raw) : Raw;
+	}
+
+	throw new GrpcError(
+		GrpcStatus.InvalidArgument,
+
+		`Cocoon:Reverse:MissingHandle:${Method}`,
+	);
+}
+
+/** Extracts and normalizes a URI payload (`uri`, `uriComponents` or `resource`). */
+function UriOf(Payload: any, Method: string): any {
+
+	const Raw = Payload?.uri ?? Payload?.uriComponents ?? Payload?.resource;
+
+	const Uri = NormalizeUri(Raw);
+
+	if (
+		!Uri ||
+		typeof Uri !== "object" ||
+		typeof Uri.scheme !== "string" ||
+		typeof Uri.path !== "string"
+	) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:MissingUri:${Method}`,
+		);
+	}
+
+	return Uri;
+}
+
+/** Extracts a custom-document resource and view type for `$onSave`. */
+function CustomEditorDocumentOf(
+	Payload: any,
+	Method: string,
+): { Resource: any; ViewType: string } {
+
+	const Identifier = Array.isArray(Payload)
+		? Payload[0]
+		: Payload?.document ?? Payload?.identifier ?? Payload;
+
+	const Resource = NormalizeUri(
+		Identifier?.resource ??
+			Identifier?.uri ??
+			Payload?.resource ??
+			Payload?.uri,
+	);
+
+	const ViewTypeRaw = Identifier?.viewType ?? Payload?.viewType;
+
+	const ViewType = typeof ViewTypeRaw === "string" ? ViewTypeRaw : "";
+
+	if (
+		!Resource ||
+		typeof Resource !== "object" ||
+		typeof Resource.scheme !== "string"
+	) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:MissingResource:${Method}`,
+		);
+	}
+
+	if (!ViewType) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:MissingViewType:${Method}`,
+		);
+	}
+
+	return { Resource, ViewType };
+}
+
+/** Builds a minimal vanilla custom-editor `initData`. */
+function CustomEditorInitDataOf(Value: any): any {
+
+	const Raw =
+		Value && typeof Value === "object" && !Array.isArray(Value)
+			? Value
+			: {};
+
+	const ContentOptions = Raw.contentOptions ?? Raw.webviewOptions;
+
+	const Options = Raw.options ?? Raw.panelOptions;
+
+	return {
+		active: Raw.active === true,
+
+		contentOptions:
+			ContentOptions &&
+			typeof ContentOptions === "object" &&
+			!Array.isArray(ContentOptions)
+				? ContentOptions
+				: {},
+
+		options:
+			Options && typeof Options === "object" && !Array.isArray(Options)
+				? Options
+				: {},
+
+		title: typeof Raw.title === "string" ? Raw.title : "",
+	};
+}
+
+/** Extracts the custom-editor resolve arguments from Mountain's payload. */
+function CustomEditorResolveOf(
+	Payload: any,
+	Method: string,
+): {
+	Resource: any;
+	ViewType: string;
+	Handle: string | number;
+	InitData: any;
+	Position: number;
+} {
+
+	let ResourceRaw: any;
+
+	let ViewTypeRaw: any;
+
+	let HandleRaw: any;
+
+	let InitDataRaw: any;
+
+	let PositionRaw: any;
+
+	if (Array.isArray(Payload)) {
+		ResourceRaw = Payload[0];
+
+		ViewTypeRaw = Payload[1];
+
+		HandleRaw = Payload[2];
+
+		InitDataRaw = Payload[3];
+
+		PositionRaw = Payload[4];
+	} else {
+		ResourceRaw = Payload?.resource ?? Payload?.uri;
+
+		ViewTypeRaw = Payload?.viewType;
+
+		HandleRaw =
+			Payload?.handle ??
+			Payload?.webviewHandle ??
+			Payload?.webviewPanelHandle;
+
+		InitDataRaw = Payload?.initData;
+
+		PositionRaw = Payload?.position;
+	}
+
+	const Resource = NormalizeUri(ResourceRaw);
+
+	const ViewType = typeof ViewTypeRaw === "string" ? ViewTypeRaw : "";
+
+	if (
+		!Resource ||
+		typeof Resource !== "object" ||
+		typeof Resource.scheme !== "string"
+	) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:MissingResource:${Method}`,
+		);
+	}
+
+	if (!ViewType) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:MissingViewType:${Method}`,
+		);
+	}
+
+	if (
+		HandleRaw === undefined ||
+		HandleRaw === null ||
+		(typeof HandleRaw === "string" && HandleRaw.length === 0)
+	) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:MissingHandle:${Method}`,
+		);
+	}
+
+	const Handle: string | number =
+		typeof HandleRaw === "number" || typeof HandleRaw === "string"
+			? HandleRaw
+			: String(HandleRaw);
+
+	const Position =
+		typeof PositionRaw === "number" &&
+		Number.isFinite(PositionRaw) &&
+		PositionRaw >= 0
+			? PositionRaw
+			: 0;
+
+	return {
+		Handle,
+		InitData: CustomEditorInitDataOf(InitDataRaw),
+		Position,
+		Resource,
+		ViewType,
+	};
+}
+
+/** Extracts the debug focus DTO (`undefined` clears the active stack item). */
+function FocusDtoOf(Payload: any, Method: string): any {
+
+	const Raw =
+		Payload &&
+		typeof Payload === "object" &&
+		Object.prototype.hasOwnProperty.call(Payload, "focus")
+			? Payload.focus
+			: Payload &&
+				  typeof Payload === "object" &&
+				  Object.prototype.hasOwnProperty.call(Payload, "focusDto")
+				? Payload.focusDto
+				: Payload;
+
+	if (Raw === null || Raw === undefined) return undefined;
+
+	if (typeof Raw !== "object" || Array.isArray(Raw)) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:InvalidFocus:${Method}`,
+		);
+	}
+
+	if (
+		Raw.kind === undefined &&
+		Raw.sessionId === undefined &&
+		Raw.threadId === undefined &&
+		Raw.frameId === undefined
+	) {
+		return undefined;
+	}
+
+	const SessionId =
+		typeof Raw.sessionId === "string"
+			? Raw.sessionId
+			: typeof Raw.sessionId === "number"
+				? String(Raw.sessionId)
+				: "";
+
+	const ThreadId = Number(Raw.threadId);
+
+	const FrameId = Number(Raw.frameId);
+
+	const Kind =
+		Raw.kind === "thread"
+			? "thread"
+			: Raw.kind === "stackFrame"
+				? "stackFrame"
+				: undefined;
+
+	if (!SessionId || !Number.isFinite(ThreadId) || ThreadId < 0) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:InvalidFocus:${Method}`,
+		);
+	}
+
+	if (Kind === "thread") {
+		return { kind: "thread", sessionId: SessionId, threadId: ThreadId };
+	}
+
+	if (
+		Kind === "stackFrame" ||
+		(Kind === undefined && Raw.frameId !== undefined)
+	) {
+		if (!Number.isFinite(FrameId) || FrameId < 0) {
+			throw new GrpcError(
+				GrpcStatus.InvalidArgument,
+
+				`Cocoon:Reverse:InvalidFocus:${Method}`,
+			);
+		}
+
+		return {
+			frameId: FrameId,
+			kind: "stackFrame",
+			sessionId: SessionId,
+			threadId: ThreadId,
+		};
+	}
+
+	throw new GrpcError(
+		GrpcStatus.InvalidArgument,
+
+		`Cocoon:Reverse:InvalidFocus:${Method}`,
+	);
 }
 
 /** Extracts a progress handle, coercing Sky's stringified numeric handles. */
@@ -854,6 +1264,53 @@ export const ReverseNotifications: Readonly<
 		Shape: (Payload: any) =>
 			HasViewId(Payload) ? "ExtHostWebviewViews" : "ExtHostWebviewPanels",
 	},
+
+	"tree.releaseDragOperation": CallRoute(
+		"Notification",
+
+		"ExtHostTreeViews",
+
+		"$releaseDragOperation",
+
+		(Payload: any) => [
+			OperationUuidOf(Payload, "tree.releaseDragOperation"),
+		],
+	),
+
+	"ExtHostCustomEditors$resolveCustomEditor": {
+		Kind: "Notification",
+
+		Proxy: "$resolveCustomEditor",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const { Handle, InitData, Position, Resource, ViewType } =
+				CustomEditorResolveOf(
+					Payload,
+
+					"ExtHostCustomEditors$resolveCustomEditor",
+				);
+
+			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+
+			await CustomEditors.$resolveCustomEditor(
+				Resource,
+
+				Handle,
+
+				ViewType,
+
+				InitData,
+
+				Position,
+
+				CancellationTokenStub,
+			);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostCustomEditors",
+	},
 };
 
 /** Reverse request table keyed by Mountain method name. */
@@ -968,6 +1425,349 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		},
 
 		Shape: "ExtHostWebviewViews",
+	},
+
+	"tree.handleDrag": {
+		Kind: "Request",
+
+		Proxy: "$handleDrag",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "tree.handleDrag";
+
+			const SourceViewId = TreeViewIdOf(Payload, Method, "sourceViewId");
+
+			const Handles = StringListOf(Payload?.sourceTreeItemHandles) ?? [];
+
+			const OperationUuid = OperationUuidOf(Payload, Method);
+
+			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
+
+			return TreeViews.$handleDrag(
+				SourceViewId,
+
+				Handles,
+
+				OperationUuid,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostTreeViews",
+	},
+
+	"tree.handleDrop": {
+		Kind: "Request",
+
+		Proxy: "$handleDrop",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "tree.handleDrop";
+
+			const DestinationViewId = TreeViewIdOf(
+				Payload,
+				Method,
+				"destinationViewId",
+			);
+
+			const RawRequestId = Payload?.requestId ?? Payload?.requestID;
+
+			const RequestId = Number(RawRequestId ?? 0);
+
+			if (!Number.isFinite(RequestId)) {
+				throw new GrpcError(
+					GrpcStatus.InvalidArgument,
+
+					`Cocoon:Reverse:InvalidRequestId:${Method}`,
+				);
+			}
+
+			const TransferRaw =
+				Payload?.treeDataTransfer ??
+				Payload?.treeDataTransferDTO ??
+				Payload?.dataTransfer;
+
+			const TreeDataTransfer =
+				TransferRaw &&
+				typeof TransferRaw === "object" &&
+				!Array.isArray(TransferRaw)
+					? TransferRaw
+					: { items: [] };
+
+			const TargetHandle =
+				Payload?.targetHandle ?? Payload?.targetItemHandle ?? undefined;
+
+			const OperationUuid =
+				typeof Payload?.operationUuid === "string" &&
+				Payload.operationUuid.length > 0
+					? Payload.operationUuid
+					: undefined;
+
+			const SourceViewIdRaw = Payload?.sourceViewId;
+
+			const SourceViewId =
+				(typeof SourceViewIdRaw === "string" ||
+					typeof SourceViewIdRaw === "number") &&
+				String(SourceViewIdRaw).length > 0
+					? String(SourceViewIdRaw)
+					: undefined;
+
+			const SourceTreeItemHandles = StringListOf(
+				Payload?.sourceTreeItemHandles,
+			);
+
+			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
+
+			return TreeViews.$handleDrop(
+				DestinationViewId,
+
+				RequestId,
+
+				TreeDataTransfer,
+
+				TargetHandle,
+
+				CancellationTokenStub,
+
+				OperationUuid,
+
+				SourceViewId,
+
+				SourceTreeItemHandles,
+			);
+		},
+
+		Shape: "ExtHostTreeViews",
+	},
+
+	"scm.provideOriginalResource": {
+		Kind: "Request",
+
+		Proxy: "$provideOriginalResource",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "scm.provideOriginalResource";
+
+			const Handle = ScmHandleOf(Payload, Method);
+
+			const Uri = UriOf(Payload, Method);
+
+			const SCM = ProxyOf(State, "ExtHostSCM");
+
+			return SCM.$provideOriginalResource(
+				Handle,
+
+				Uri,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostSCM",
+	},
+
+	"scm.provideHistoryItems": {
+		Kind: "Request",
+
+		Proxy: "$provideHistoryItems",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "scm.provideHistoryItems";
+
+			const Handle = ScmHandleOf(Payload, Method);
+
+			const Options = Payload?.options ?? Payload?.optionsDto ?? {};
+
+			const SCM = ProxyOf(State, "ExtHostSCM");
+
+			return SCM.$provideHistoryItems(
+				Handle,
+
+				Options,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostSCM",
+	},
+
+	"scm.provideArtifactGroups": {
+		Kind: "Request",
+
+		Proxy: "$provideArtifactGroups",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "scm.provideArtifactGroups";
+
+			const Handle = ScmHandleOf(Payload, Method);
+
+			const SCM = ProxyOf(State, "ExtHostSCM");
+
+			return SCM.$provideArtifactGroups(Handle, CancellationTokenStub);
+		},
+
+		Shape: "ExtHostSCM",
+	},
+
+	"scm.provideArtifacts": {
+		Kind: "Request",
+
+		Proxy: "$provideArtifacts",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "scm.provideArtifacts";
+
+			const Handle = ScmHandleOf(Payload, Method);
+
+			const Group =
+				Payload?.group ?? Payload?.groupId ?? Payload?.groupHandle ?? "";
+
+			const SCM = ProxyOf(State, "ExtHostSCM");
+
+			return SCM.$provideArtifacts(
+				Handle,
+
+				Group,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostSCM",
+	},
+
+	"scm.validateInput": {
+		Kind: "Request",
+
+		Proxy: "$validateInput",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "scm.validateInput";
+
+			const Handle = ScmHandleOf(Payload, Method);
+
+			const Value = typeof Payload?.value === "string" ? Payload.value : "";
+
+			const CursorPosition =
+				typeof Payload?.cursorPosition === "number" &&
+				Number.isFinite(Payload.cursorPosition)
+					? Payload.cursorPosition
+					: typeof Payload?.position === "number" &&
+						  Number.isFinite(Payload.position)
+						? Payload.position
+						: 0;
+
+			const SCM = ProxyOf(State, "ExtHostSCM");
+
+			return SCM.$validateInput(Handle, Value, CursorPosition);
+		},
+
+		Shape: "ExtHostSCM",
+	},
+
+	"webview.deserialize": {
+		Kind: "Request",
+
+		Proxy: "$deserializeWebviewPanel",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "webview.deserialize";
+
+			const Handle = HandleOf(Payload, Method);
+
+			const ViewTypeRaw = Payload?.viewType ?? Payload?.viewId;
+
+			if (
+				typeof ViewTypeRaw !== "string" ||
+				ViewTypeRaw.length === 0
+			) {
+				throw new GrpcError(
+					GrpcStatus.InvalidArgument,
+
+					`Cocoon:Reverse:MissingViewType:${Method}`,
+				);
+			}
+
+			const InitDataRaw = Payload?.initData ?? Payload?.data;
+
+			const InitData =
+				InitDataRaw &&
+				typeof InitDataRaw === "object" &&
+				!Array.isArray(InitDataRaw)
+					? InitDataRaw
+					: {};
+
+			const Position =
+				typeof Payload?.position === "number" &&
+				Number.isFinite(Payload.position) &&
+				Payload.position >= 0
+					? Payload.position
+					: 0;
+
+			const Panels = ProxyOf(State, "ExtHostWebviewPanels");
+
+			await Panels.$deserializeWebviewPanel(
+				Handle,
+
+				ViewTypeRaw,
+
+				InitData,
+
+				Position,
+			);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostWebviewPanels",
+	},
+
+	"ExtHostCustomEditors$onSaveCustomDocument": {
+		Kind: "Request",
+
+		Proxy: "$onSave",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const { Resource, ViewType } = CustomEditorDocumentOf(
+				Payload,
+
+				"ExtHostCustomEditors$onSaveCustomDocument",
+			);
+
+			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+
+			await CustomEditors.$onSave(
+				Resource,
+
+				ViewType,
+
+				CancellationTokenStub,
+			);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostCustomEditors",
+	},
+
+	"debug.focusStackFrame": {
+		Kind: "Request",
+
+		Proxy: "$acceptStackFrameFocus",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Focus = FocusDtoOf(Payload, "debug.focusStackFrame");
+
+			const Debug = ProxyOf(State, "ExtHostDebugService");
+
+			await Debug.$acceptStackFrameFocus(Focus);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostDebugService",
 	},
 };
 

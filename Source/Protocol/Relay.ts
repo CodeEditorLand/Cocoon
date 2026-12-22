@@ -20,7 +20,9 @@
  *   to Mountain's canonical names: dialogs -> `UserInterface.Show*`; file
  *   system -> `fs.*`; commands -> `executeCommand`/`registerCommand`/
  *   `unregisterCommand`/`getCommands`; terminal -> `$terminal:*`/`Terminal.*`;
- *   tree views -> `$tree:*`/`tree.*`; webviews -> `$webview:*`/`webview.*`;
+ *   tree views -> `$tree:*`/`tree.*` (including
+ *   `MainThreadTreeViewsShape/$resolveDropFileData` ->
+ *   `$tree:resolveDropFileData`); webviews -> `$webview:*`/`webview.*`;
  *   SCM/QuickDiff -> `$scm:*`; status bar -> `$statusBar:*`; output ->
  *   `output.*`; workspace -> `Workspace.*`/`saveAll`/`findFiles`/
  *   `findTextInFiles`; configuration -> `Configuration.Update`. Any other
@@ -244,6 +246,8 @@ const MethodTable: Readonly<Record<string, string>> = {
 	"MainThreadTreeViewsShape/$refresh": "$tree:refresh",
 
 	"MainThreadTreeViewsShape/$registerTreeViewDataProvider": "$tree:register",
+
+	"MainThreadTreeViewsShape/$resolveDropFileData": "$tree:resolveDropFileData",
 
 	"MainThreadTreeViewsShape/$reveal": "tree.reveal",
 
