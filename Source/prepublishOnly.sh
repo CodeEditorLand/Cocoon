@@ -39,60 +39,56 @@ Source | Bundle | Both) ;;
 	;;
 esac
 
+# Rest is the one compiler and bundler for Cocoon: OXC compiles the module
+# tree and Rolldown bundles the self-contained Bootstrap entries.
+RestBinary="${RestBinary:-}"
+
+if [ -z "$RestBinary" ]; then
+	Candidate="$(command -v Rest 2>/dev/null || true)"
+
+	if [ -n "$Candidate" ] && [ -f "$Candidate" ]; then
+		RestBinary="Rest"
+	elif [ -x ../../Target/debug/Rest ]; then
+		RestBinary="../../Target/debug/Rest"
+	elif [ -x ../../Target/release/Rest ]; then
+		RestBinary="../../Target/release/Rest"
+	fi
+fi
+
+if [ -z "$RestBinary" ] || ! command -v "$RestBinary" >/dev/null 2>&1; then
+	printf 'no Rest executable found (cargo build -p Rest, or set RestBinary)\n' >&2
+
+	exit 1
+fi
+
+On=false
+
+if [ "${NODE_ENV:-}" = "development" ] || [ "${TAURI_ENV_DEBUG:-}" = "true" ]; then
+	On=true
+fi
+
 # Build configuration files (after variant validation so a refused variant
-# writes nothing).
-Build "Source/Configuration/**/*.{ts,json}" \
-	--ESBuild Source/ESBuild.ts
+# writes nothing). The ESBuild configs are retired; Variants.js/Route.js are
+# what the bundle step reads.
+"$RestBinary" Compile \
+	--Input Source/Configuration \
+	--Output Configuration \
+	--Module esmodule \
+	--Target esnext \
+	--Exclude "node_modules,.d.ts,ESBuild"
 
 # Build TypeScript source files (unminified dev tree).
 #
-# Bundling is fatal. `Build` is @playform/build, an esbuild wrapper; it does not
-# type-check, so a non-zero exit here means the bundle could not be produced -
-# not that a pre-existing type error was reported. Type errors are a separate
-# signal: `npm run type-check` (tsc --noEmit).
-#
-# The previous `|| true` made "a module could not be resolved" indistinguishable
-# from "tsc complained", which is how an unresolvable import in a live module
-# (`Service/Mapping.ts` pointing at `../Effect/index.js`) could ship unnoticed.
-# `Compiler=Rest` compiles the per-file pass with Rest; the bootstrap below stays
-# on the bundler either way, because a single-file bundle is a different output
-# than a module tree and Rest does not produce one.
+# Compiling is fatal: a non-zero exit here means a source could not be parsed or
+# written - not that a pre-existing type error was reported. Type errors are a
+# separate signal: `npm run type-check` (tsc --noEmit).
 build_source() {
-	case "${Compiler:-esbuild}" in
-	Rest)
-		RestBinary="${RestBinary:-}"
-
-		if [ -z "$RestBinary" ]; then
-			Candidate="$(command -v Rest 2>/dev/null || true)"
-
-			if [ -n "$Candidate" ] && [ -f "$Candidate" ]; then
-				RestBinary="Rest"
-			elif [ -x ../../Target/debug/Rest ]; then
-				RestBinary="../../Target/debug/Rest"
-			elif [ -x ../../Target/release/Rest ]; then
-				RestBinary="../../Target/release/Rest"
-			fi
-		fi
-
-		if [ -z "$RestBinary" ] || ! command -v "$RestBinary" >/dev/null 2>&1; then
-			printf 'Compiler=Rest but no Rest executable found (cargo build -p Rest, or set RestBinary)\n' >&2
-
-			exit 1
-		fi
-
-		"$RestBinary" compile \
-			--input Source \
-			--output Target \
-			--module esmodule \
-			--target esnext \
-			--Exclude "node_modules,.d.ts,/test/"
-		;;
-
-	*)
-		Build "Source/**/*.ts" \
-			--ESBuild Configuration/ESBuild/Target.js
-		;;
-	esac
+	"$RestBinary" Compile \
+		--Input Source \
+		--Output Target \
+		--Module esmodule \
+		--Target esnext \
+		--Exclude "node_modules,.d.ts,/test/"
 }
 
 # Water-owned generated tree: declaration emit follows the imported
@@ -103,18 +99,76 @@ clean_generated_declarations() {
 	rm -f Configuration/Generated/*.d.ts Configuration/Generated/*.d.ts.map
 }
 
-# Bootstrap: self-contained single-file bundle for .app distribution.
-# Inlines all npm deps; the default Main entry is required by
-# Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js in the
-# shipped .app. The selected variant entry/outbase/outdir come from
-# `BundleTarget(process.env)` in Configuration/ESBuild/Config/Bootstrap/Config.js.
+# Bootstrap: self-contained single-file bundle for .app distribution, bundled
+# with Rolldown through `Rest Bundle`. Entry/outbase/outdir and the defines
+# come from `BundleTarget`/`ResolveDefines` in the compiled configuration.
 build_bundle() {
 	local Name="$1"
 
 	local TargetEntry="$2"
 
-	LAND_COCOON_VARIANT="$Name" Build "$TargetEntry" \
-		--ESBuild Configuration/ESBuild/Bootstrap.js
+	local DefineFile
+	DefineFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-defines.XXXXXX")"
+
+	local TargetFile
+	TargetFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-target.XXXXXX")"
+
+	LAND_COCOON_VARIANT="$Name" DefineFile="$DefineFile" TargetFile="$TargetFile" On="$On" node --input-type=module -e '
+import { writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { ResolveDefines } from "../Wind/Configuration/Defines.js";
+import {
+	BuildMode,
+	BundleTarget,
+	ContentVariant,
+	HostingFor,
+	TransportFor,
+} from "./Configuration/Variants.js";
+
+const env = process.env;
+const On = env.On === "true";
+const Target = BundleTarget(env);
+const TierDefines = JSON.parse(env.CocoonEsbuildDefine || "{}");
+const Defines = {
+	...TierDefines,
+	...ResolveDefines(env),
+	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
+	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
+	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
+	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
+	"process.env.NODE_ENV": JSON.stringify(
+		env.NODE_ENV || (On ? "development" : "production"),
+	),
+};
+writeFileSync(
+	env.DefineFile,
+	Object.entries(Defines).map(([Key, Value]) => `${Key}=${Value}`).join("\n") + "\n",
+);
+const OutFile = join(
+	Target.Outdir,
+	relative(Target.Outbase, Target.Entry).replace(/\.ts$/, ".js"),
+);
+writeFileSync(env.TargetFile, `ENTRY='"'"'${Target.Entry}'"'"'\nOUTFILE='"'"'${OutFile}'"'"'\n`);
+'
+
+	# shellcheck disable=SC1090
+	. "$TargetFile"
+
+	set -- --Entry "$ENTRY" --Out "$OUTFILE" --Format esm --Platform node \
+		--External "node:*" --External vscode --External electron \
+		--DefineFile "$DefineFile" \
+		--Banner "import { createRequire as __cjsRequire } from 'module';
+const require = __cjsRequire(import.meta.url);"
+
+	if [ "$On" != "true" ]; then
+		set -- "$@" --Minify
+	else
+		set -- "$@" --SourceMaps --KeepNames
+	fi
+
+	"$RestBinary" Bundle "$@"
+
+	rm -f "$DefineFile" "$TargetFile"
 }
 
 build_all_bundles() {

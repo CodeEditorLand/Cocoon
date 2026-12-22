@@ -1,1 +1,405 @@
-const p="MOUNTAIN_ENABLE_TLS",n={LoopbackOnly:!0,RequireToken:!0,TLS:"Optional",Transport:"Disabled"},o={LoopbackOnly:!0,RequireToken:!0,TLS:"Optional",Transport:"Loopback"},s={LoopbackOnly:!0,RequireToken:!0,TLS:"Optional",Transport:"Bridge"},i={LoopbackOnly:!1,RequireToken:!0,TLS:"Required",Transport:"Remote"},d=[["R1",n],["R2",n],["R3",o],["R4",n],["R5",o],["R6",n],["R7",o],["R8",o],["R9",o],["R10",n],["R11",n],["R12",i],["R13",n],["R14",o],["R15",n],["R16",o],["R17",n],["R18",n],["R19",n],["R20",i],["R21",n],["R22",n],["R23",n],["R24",s],["R24-NodeBridge",s],["R24-RustParent",o],["R25",o],["R26",o],["R27",n],["R28",i],["R29",n],["R30",o],["R31",o],["R32",o],["R33",o],["R34",n],["R35",o],["R36",o],["R37",o],["R38",i],["R39",o],["R40",o],["R41",o],["R42",o],["R43",n],["Server",n],["ServerBrowser",n],["ServerNode",n],["Static",n],["Sidecar",o],["Sky",o],["Bundled",o],["Embedded",o],["Electron",o],["Grove",n],["GroveWeb",n],["IPC",o],["Minimal",n],["Worker",n],["WorkerBrowser",n],["Remote",i],["NodeBridge",s],["RustParent",o],["Headless",o],["HeadlessWorker",n],["MultiWindow",o],["MultiWorkspace",o],["MultiHost",o],["Portable",o],["Offline",o],["HotReload",o],["Smoke",o],["WebWorker",n],["GroveWASM",n],["InProcess",o]],S=[["bundler-preparation","Bundled"],["debug","Sidecar"],["debug-bundled-all","Bundled"],["debug-browser-bundled","WorkerBrowser"],["debug-electron","Electron"],["debug-electron-bundled","Electron"],["debug-mountain","Sidecar"],["debug-sessions-bundled","Bundled"],["debug-workbench-bundled","Bundled"],["production","Sidecar"],["release","Sidecar"],["web-browser","ServerBrowser"],["oxc-bundle","Bundled"],["swc-bundle","Bundled"],["debug-bundled","Bundled"],["debug-embedded","Embedded"],["debug-headless","Headless"],["debug-ipc","IPC"],["debug-minimal","Minimal"],["debug-remote","Remote"],["debug-server","Server"],["debug-sidecar","Sidecar"],["debug-sky","Sky"],["debug-static","Static"],["debug-worker","Worker"],["production-bundled","Bundled"],["production-embedded","Embedded"],["production-headless","Headless"],["production-ipc","IPC"],["production-minimal","Minimal"],["production-remote","Remote"],["production-server","Server"],["production-sidecar","Sidecar"],["production-sky","Sky"],["production-worker","Worker"],["release-embedded","Embedded"],["release-ipc","IPC"]],b=[["Bundled","Bundled"],["Diagnostics",null],["Extensions",null],["Full",null],["Node",null],["NodeFirst",null],["PostHog",null],["Production",null],["Production.Node",null],["Production.Shim",null],["RustOnly",null],["Shim",null],["Telemetry",null]],R=[{Compile:["Static","ExtensionHost"],ExtensionHost:"CocoonNode",Name:"Bundled",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Bundled"},{Compile:["Desktop"],ExtensionHost:"ServerNode",Name:"Electron",Shell:"Electron",Transport:"ElectronIPC",Workbench:"Desktop"},{Compile:["Static","ExtensionHost"],ExtensionHost:"CocoonNode",Name:"Embedded",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Embedded"},{Compile:["Static","ExtensionHost"],ExtensionHost:"GroveWASM",Name:"Grove",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Static"},{Compile:["Static","ExtensionHost"],ExtensionHost:"GroveWASM",Name:"GroveWeb",Shell:"Browser",Transport:"WebSocketDirect",Workbench:"Bundled"},{Compile:["ExtensionHost"],ExtensionHost:"CocoonNode",Name:"Headless",Shell:"Node",Transport:"WebSocketDirect",Workbench:"None"},{Compile:["Static","ExtensionHostWorker"],ExtensionHost:"WebWorker",Name:"HeadlessWorker",Shell:"Node",Transport:"WebSocketDirect",Workbench:"None"},{Compile:["IPC"],ExtensionHost:"CocoonNode",Name:"IPC",Shell:"Tauri",Transport:"TauriChannel",Workbench:"Bundled"},{Compile:["Static"],ExtensionHost:"None",Name:"Minimal",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Embedded"},{Compile:["Static"],ExtensionHost:"ServerNode",Name:"Remote",Shell:"Tauri",Transport:"ServerWS",Workbench:"RemoteWeb"},{Compile:["Server"],ExtensionHost:"ServerNode",Name:"Server",Shell:"Tauri",Transport:"ServerWS",Workbench:"Server"},{Compile:["Server"],ExtensionHost:"ServerNode",Name:"ServerBrowser",Shell:"Browser",Transport:"ServerWS",Workbench:"Server"},{Compile:["Server"],ExtensionHost:"ServerNode",Name:"ServerNode",Shell:"Node",Transport:"ServerWS",Workbench:"Server"},{Compile:["Static","ExtensionHost"],ExtensionHost:"CocoonNode",Name:"Sidecar",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Static"},{Compile:["Static","ExtensionHost"],ExtensionHost:"CocoonNode",Name:"Sky",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Sky"},{Compile:["Static"],ExtensionHost:"None",Name:"Static",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Static"},{Compile:["Static","ExtensionHostWorker"],ExtensionHost:"WebWorker",Name:"Worker",Shell:"Tauri",Transport:"TauriIPC",Workbench:"Static"},{Compile:["Static","ExtensionHostWorker"],ExtensionHost:"WebWorker",Name:"WorkerBrowser",Shell:"Browser",Transport:"WebSocketDirect",Workbench:"Bundled"}],m="LandProfile",y="Sidecar";function l(e,r){const t=process.env[e]?.trim();return t&&t.length>0?t:r}function u(e){return S.find(([r])=>r===e)?.[1]}function W(e){const r=u(e);return r?c(r):void 0}function x(e){const r=b.find(([t])=>t===e)?.[1];return r?c(r):void 0}function k(){const e=process.env.LandRoute?.trim(),r=process.env[m]?.trim(),t=e&&e.length>0?e:r&&r.length>0?u(r)??r:y;return{Compile:l("LandCompile","Static,ExtensionHost").split(",").map(a=>a.trim()).filter(a=>a.length>0),ExtensionHost:l("LandExtensionHost","CocoonNode"),Route:t,Shell:l("LandShell","Tauri"),Transport:l("LandTransport","TauriIPC"),Workbench:l("LandWorkbench","Static")}}function T(e){const r=d.find(([t])=>t===e.Route);return r?r[1]:e.Workbench==="Server"||["None","WebWorker","GroveWASM"].includes(e.ExtensionHost)?n:e.Workbench==="RemoteWeb"?i:e.Transport==="Bridge"?s:o}function E(){return T(k())}function c(e){return d.find(([r])=>r===e)?.[1]}function h(e){const r=e.replace(/^\[|\]$/g,"").toLowerCase();return r==="127.0.0.1"||r==="localhost"||r==="::1"||r.startsWith("127.")}function g(e,r){return h(r)?!0:e.Transport==="Remote"&&e.TLS==="Required"&&!e.LoopbackOnly}function P(){return/^(1|true|yes|on)$/i.test(process.env[p]?.trim()??"")}function C(e){const r=R.find(t=>t.Name===e);if(r)return{Compile:r.Compile,ExtensionHost:r.ExtensionHost,Route:r.Name,Shell:r.Shell,Transport:r.Transport,Workbench:r.Workbench}}function N(e){return e.Workbench==="Server"}function f(e){return e.Workbench==="Embedded"}function v(e){return e.ExtensionHost==="CocoonNode"||e.ExtensionHost==="CocoonInProcess"}function H(e){return["Static","Sky","Bundled","Embedded"].includes(e.Workbench)}function B(e){return e.Shell==="Tauri"&&["Static","Sky","Bundled"].includes(e.Workbench)}function L(e){return e.Shell==="Tauri"&&e.Workbench!=="None"}function w(e){return(e.Transport==="TauriChannel"||e.Transport==="TauriIPC")&&e.Workbench!=="Sky"}export{g as AllowsPeer,s as BridgePolicy,n as DisabledPolicy,f as EmbeddedBranch,m as EnvProfile,h as IsLoopback,o as LoopbackPolicy,R as MountainPresets,L as OpensWindow,x as OverlayPolicy,b as Overlays,c as PolicyByName,E as PolicyFromEnv,T as PolicyOf,u as PresetOfProfile,C as PresetRecord,W as ProfilePolicy,S as ProfilePresets,i as RemotePolicy,k as RouteFromEnv,d as RoutePolicies,N as ServerBranch,v as SpawnsCocoon,P as TLSEnabled,p as TlsEnv,w as UsesChannelServer,B as UsesLocalhost,H as UsesShims};
+export const TlsEnv = "MOUNTAIN_ENABLE_TLS";
+export const DisabledPolicy = {
+	LoopbackOnly: true,
+	RequireToken: true,
+	TLS: "Optional",
+	Transport: "Disabled"
+};
+export const LoopbackPolicy = {
+	LoopbackOnly: true,
+	RequireToken: true,
+	TLS: "Optional",
+	Transport: "Loopback"
+};
+export const BridgePolicy = {
+	LoopbackOnly: true,
+	RequireToken: true,
+	TLS: "Optional",
+	Transport: "Bridge"
+};
+export const RemotePolicy = {
+	LoopbackOnly: false,
+	RequireToken: true,
+	TLS: "Required",
+	Transport: "Remote"
+};
+export const RoutePolicies = [
+	["R1", DisabledPolicy],
+	["R2", DisabledPolicy],
+	["R3", LoopbackPolicy],
+	["R4", DisabledPolicy],
+	["R5", LoopbackPolicy],
+	["R6", DisabledPolicy],
+	["R7", LoopbackPolicy],
+	["R8", LoopbackPolicy],
+	["R9", LoopbackPolicy],
+	["R10", DisabledPolicy],
+	["R11", DisabledPolicy],
+	["R12", RemotePolicy],
+	["R13", DisabledPolicy],
+	["R14", LoopbackPolicy],
+	["R15", DisabledPolicy],
+	["R16", LoopbackPolicy],
+	["R17", DisabledPolicy],
+	["R18", DisabledPolicy],
+	["R19", DisabledPolicy],
+	["R20", RemotePolicy],
+	["R21", DisabledPolicy],
+	["R22", DisabledPolicy],
+	["R23", DisabledPolicy],
+	["R24", BridgePolicy],
+	["R24-NodeBridge", BridgePolicy],
+	["R24-RustParent", LoopbackPolicy],
+	["R25", LoopbackPolicy],
+	["R26", LoopbackPolicy],
+	["R27", DisabledPolicy],
+	["R28", RemotePolicy],
+	["R29", DisabledPolicy],
+	["R30", LoopbackPolicy],
+	["R31", LoopbackPolicy],
+	["R32", LoopbackPolicy],
+	["R33", LoopbackPolicy],
+	["R34", DisabledPolicy],
+	["R35", LoopbackPolicy],
+	["R36", LoopbackPolicy],
+	["R37", LoopbackPolicy],
+	["R38", RemotePolicy],
+	["R39", LoopbackPolicy],
+	["R40", LoopbackPolicy],
+	["R41", LoopbackPolicy],
+	["R42", LoopbackPolicy],
+	["R43", DisabledPolicy],
+	["Server", DisabledPolicy],
+	["ServerBrowser", DisabledPolicy],
+	["ServerNode", DisabledPolicy],
+	["Static", DisabledPolicy],
+	["Sidecar", LoopbackPolicy],
+	["Sky", LoopbackPolicy],
+	["Bundled", LoopbackPolicy],
+	["Embedded", LoopbackPolicy],
+	["Electron", LoopbackPolicy],
+	["Grove", DisabledPolicy],
+	["GroveWeb", DisabledPolicy],
+	["IPC", LoopbackPolicy],
+	["Minimal", DisabledPolicy],
+	["Worker", DisabledPolicy],
+	["WorkerBrowser", DisabledPolicy],
+	["Remote", RemotePolicy],
+	["NodeBridge", BridgePolicy],
+	["RustParent", LoopbackPolicy],
+	["Headless", LoopbackPolicy],
+	["HeadlessWorker", DisabledPolicy],
+	["MultiWindow", LoopbackPolicy],
+	["MultiWorkspace", LoopbackPolicy],
+	["MultiHost", LoopbackPolicy],
+	["Portable", LoopbackPolicy],
+	["Offline", LoopbackPolicy],
+	["HotReload", LoopbackPolicy],
+	["Smoke", LoopbackPolicy],
+	["WebWorker", DisabledPolicy],
+	["GroveWASM", DisabledPolicy],
+	["InProcess", LoopbackPolicy]
+];
+export const ProfilePresets = [
+	["bundler-preparation", "Bundled"],
+	["debug", "Sidecar"],
+	["debug-bundled-all", "Bundled"],
+	["debug-browser-bundled", "WorkerBrowser"],
+	["debug-electron", "Electron"],
+	["debug-electron-bundled", "Electron"],
+	["debug-mountain", "Sidecar"],
+	["debug-sessions-bundled", "Bundled"],
+	["debug-workbench-bundled", "Bundled"],
+	["production", "Sidecar"],
+	["release", "Sidecar"],
+	["web-browser", "ServerBrowser"],
+	["oxc-bundle", "Bundled"],
+	["swc-bundle", "Bundled"],
+	["debug-bundled", "Bundled"],
+	["debug-embedded", "Embedded"],
+	["debug-headless", "Headless"],
+	["debug-ipc", "IPC"],
+	["debug-minimal", "Minimal"],
+	["debug-remote", "Remote"],
+	["debug-server", "Server"],
+	["debug-sidecar", "Sidecar"],
+	["debug-sky", "Sky"],
+	["debug-static", "Static"],
+	["debug-worker", "Worker"],
+	["production-bundled", "Bundled"],
+	["production-embedded", "Embedded"],
+	["production-headless", "Headless"],
+	["production-ipc", "IPC"],
+	["production-minimal", "Minimal"],
+	["production-remote", "Remote"],
+	["production-server", "Server"],
+	["production-sidecar", "Sidecar"],
+	["production-sky", "Sky"],
+	["production-worker", "Worker"],
+	["release-embedded", "Embedded"],
+	["release-ipc", "IPC"]
+];
+export const Overlays = [
+	["Bundled", "Bundled"],
+	["Diagnostics", null],
+	["Extensions", null],
+	["Full", null],
+	["Node", null],
+	["NodeFirst", null],
+	["PostHog", null],
+	["Production", null],
+	["Production.Node", null],
+	["Production.Shim", null],
+	["RustOnly", null],
+	["Shim", null],
+	["Telemetry", null]
+];
+export const MountainPresets = [
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Bundled",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Bundled"
+	},
+	{
+		Compile: ["Desktop"],
+		ExtensionHost: "ServerNode",
+		Name: "Electron",
+		Shell: "Electron",
+		Transport: "ElectronIPC",
+		Workbench: "Desktop"
+	},
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Embedded",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Embedded"
+	},
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "GroveWASM",
+		Name: "Grove",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Static"
+	},
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "GroveWASM",
+		Name: "GroveWeb",
+		Shell: "Browser",
+		Transport: "WebSocketDirect",
+		Workbench: "Bundled"
+	},
+	{
+		Compile: ["ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Headless",
+		Shell: "Node",
+		Transport: "WebSocketDirect",
+		Workbench: "None"
+	},
+	{
+		Compile: ["Static", "ExtensionHostWorker"],
+		ExtensionHost: "WebWorker",
+		Name: "HeadlessWorker",
+		Shell: "Node",
+		Transport: "WebSocketDirect",
+		Workbench: "None"
+	},
+	{
+		Compile: ["IPC"],
+		ExtensionHost: "CocoonNode",
+		Name: "IPC",
+		Shell: "Tauri",
+		Transport: "TauriChannel",
+		Workbench: "Bundled"
+	},
+	{
+		Compile: ["Static"],
+		ExtensionHost: "None",
+		Name: "Minimal",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Embedded"
+	},
+	{
+		Compile: ["Static"],
+		ExtensionHost: "ServerNode",
+		Name: "Remote",
+		Shell: "Tauri",
+		Transport: "ServerWS",
+		Workbench: "RemoteWeb"
+	},
+	{
+		Compile: ["Server"],
+		ExtensionHost: "ServerNode",
+		Name: "Server",
+		Shell: "Tauri",
+		Transport: "ServerWS",
+		Workbench: "Server"
+	},
+	{
+		Compile: ["Server"],
+		ExtensionHost: "ServerNode",
+		Name: "ServerBrowser",
+		Shell: "Browser",
+		Transport: "ServerWS",
+		Workbench: "Server"
+	},
+	{
+		Compile: ["Server"],
+		ExtensionHost: "ServerNode",
+		Name: "ServerNode",
+		Shell: "Node",
+		Transport: "ServerWS",
+		Workbench: "Server"
+	},
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Sidecar",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Static"
+	},
+	{
+		Compile: ["Static", "ExtensionHost"],
+		ExtensionHost: "CocoonNode",
+		Name: "Sky",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Sky"
+	},
+	{
+		Compile: ["Static"],
+		ExtensionHost: "None",
+		Name: "Static",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Static"
+	},
+	{
+		Compile: ["Static", "ExtensionHostWorker"],
+		ExtensionHost: "WebWorker",
+		Name: "Worker",
+		Shell: "Tauri",
+		Transport: "TauriIPC",
+		Workbench: "Static"
+	},
+	{
+		Compile: ["Static", "ExtensionHostWorker"],
+		ExtensionHost: "WebWorker",
+		Name: "WorkerBrowser",
+		Shell: "Browser",
+		Transport: "WebSocketDirect",
+		Workbench: "Bundled"
+	}
+];
+export const EnvProfile = "LandProfile";
+const DefaultRoute = "Sidecar";
+function EnvValue(Name, Fallback) {
+	const Value = process.env[Name]?.trim();
+	return Value && Value.length > 0 ? Value : Fallback;
+}
+export function PresetOfProfile(Profile) {
+	return ProfilePresets.find(([Name]) => Name === Profile)?.[1];
+}
+export function ProfilePolicy(Profile) {
+	const Preset = PresetOfProfile(Profile);
+	return Preset ? PolicyByName(Preset) : undefined;
+}
+export function OverlayPolicy(Overlay) {
+	const Preset = Overlays.find(([Name]) => Name === Overlay)?.[1];
+	return Preset ? PolicyByName(Preset) : undefined;
+}
+export function RouteFromEnv() {
+	const RouteEnv = process.env["LandRoute"]?.trim();
+	const ProfileEnv = process.env[EnvProfile]?.trim();
+	const Route = RouteEnv && RouteEnv.length > 0 ? RouteEnv : ProfileEnv && ProfileEnv.length > 0 ? PresetOfProfile(ProfileEnv) ?? ProfileEnv : DefaultRoute;
+	return {
+		Compile: EnvValue("LandCompile", "Static,ExtensionHost").split(",").map((Each) => Each.trim()).filter((Each) => Each.length > 0),
+		ExtensionHost: EnvValue("LandExtensionHost", "CocoonNode"),
+		Route,
+		Shell: EnvValue("LandShell", "Tauri"),
+		Transport: EnvValue("LandTransport", "TauriIPC"),
+		Workbench: EnvValue("LandWorkbench", "Static")
+	};
+}
+export function PolicyOf(Record) {
+	const Named = RoutePolicies.find(([Name]) => Name === Record.Route);
+	if (Named) return Named[1];
+	if (Record.Workbench === "Server" || [
+		"None",
+		"WebWorker",
+		"GroveWASM"
+	].includes(Record.ExtensionHost)) {
+		return DisabledPolicy;
+	}
+	if (Record.Workbench === "RemoteWeb") return RemotePolicy;
+	if (Record.Transport === "Bridge") return BridgePolicy;
+	return LoopbackPolicy;
+}
+export function PolicyFromEnv() {
+	return PolicyOf(RouteFromEnv());
+}
+export function PolicyByName(Name) {
+	return RoutePolicies.find(([Each]) => Each === Name)?.[1];
+}
+export function IsLoopback(Host) {
+	const Bare = Host.replace(/^\[|\]$/g, "").toLowerCase();
+	return Bare === "127.0.0.1" || Bare === "localhost" || Bare === "::1" || Bare.startsWith("127.");
+}
+export function AllowsPeer(Policy, Host) {
+	if (IsLoopback(Host)) return true;
+	return Policy.Transport === "Remote" && Policy.TLS === "Required" && !Policy.LoopbackOnly;
+}
+export function TLSEnabled() {
+	return /^(1|true|yes|on)$/i.test(process.env[TlsEnv]?.trim() ?? "");
+}
+export function PresetRecord(Name) {
+	const Row = MountainPresets.find((Each) => Each.Name === Name);
+	if (!Row) return undefined;
+	return {
+		Compile: Row.Compile,
+		ExtensionHost: Row.ExtensionHost,
+		Route: Row.Name,
+		Shell: Row.Shell,
+		Transport: Row.Transport,
+		Workbench: Row.Workbench
+	};
+}
+export function ServerBranch(Record) {
+	return Record.Workbench === "Server";
+}
+export function EmbeddedBranch(Record) {
+	return Record.Workbench === "Embedded";
+}
+export function SpawnsCocoon(Record) {
+	return Record.ExtensionHost === "CocoonNode" || Record.ExtensionHost === "CocoonInProcess";
+}
+export function UsesShims(Record) {
+	return [
+		"Static",
+		"Sky",
+		"Bundled",
+		"Embedded"
+	].includes(Record.Workbench);
+}
+export function UsesLocalhost(Record) {
+	return Record.Shell === "Tauri" && [
+		"Static",
+		"Sky",
+		"Bundled"
+	].includes(Record.Workbench);
+}
+export function OpensWindow(Record) {
+	return Record.Shell === "Tauri" && Record.Workbench !== "None";
+}
+export function UsesChannelServer(Record) {
+	return (Record.Transport === "TauriChannel" || Record.Transport === "TauriIPC") && Record.Workbench !== "Sky";
+}
