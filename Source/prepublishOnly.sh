@@ -67,10 +67,16 @@ if [ -z "$RestBinary" ] || ! command -v "$RestBinary" >/dev/null 2>&1; then
 	exit 1
 fi
 
-On=false
+# Prefer the Rust provider's resolved `__DEV__` when the orchestrator supplied
+# it; the fallback mirrors `Common::Build::Dev` for direct script runs.
+On="${__DEV__:-}"
 
-if [ "${NODE_ENV:-}" = "development" ] || [ "${TAURI_ENV_DEBUG:-}" = "true" ]; then
-	On=true
+if [ -z "$On" ]; then
+	On=false
+
+	if [ "${NODE_ENV:-}" != "production" ] || [ "${TAURI_ENV_DEBUG:-}" = "true" ]; then
+		On=true
+	fi
 fi
 
 # Build configuration files (after variant validation so a refused variant
