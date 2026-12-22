@@ -33,10 +33,23 @@
  *   boundaries; defaults throw explicit `GrpcError`s (`NOT_FOUND` /
  *   `UNIMPLEMENTED`) so unknown methods never hang. `SetMountainHandlers`
  *   replaces them.
+ * - `AttachExtHost(Sink)` registers the accepted ext-host connection's
+ *   protocol as `{ Send(Bytes), OnData(Next) }`; `DetachExtHost` clears it and
+ *   `SendToExtHost` writes one frame to it (returns `false` when detached).
+ *   `DecodeExtensionHostMessage(Parameter)` parses the
+ *   `extensionHostMessage` notification JSON (`{ data: number[] }`) into bytes.
+ * - With a sink attached, every ext-host frame delivered to `OnData` is relayed
+ *   to Mountain as a `Vine.MountainService/SendCocoonNotification` with method
+ *   `extensionHostMessage` and parameter `{ data: number[] }` (the JSON shape
+ *   Mountain relays to the renderer as `cocoon:extensionHostReply`), over the
+ *   same loopback HTTP/2 + route-policy client pattern as `Protocol/Relay`
+ *   (`RelayAddress`, `VINE_AUTH_TOKEN`, `RouteFromEnv`/`PolicyOf`/`AllowsPeer`
+ *   /`TLSEnabled`); frames are serialized in arrival order and relay failures
+ *   are logged without breaking the local `RunPort` path.
  * - Reuses `Protocol/Relay`'s 5-byte gRPC `Frame`/`Unframe`, `DecodeRequest`,
- *   `EncodeResponse`, and `RelayTokenHeader`; proto3 varint/length-field
- *   helpers are copied locally for the notification/envelope messages Relay
- *   does not encode.
+ *   `EncodeResponse`, `RelayAddress`, and `RelayTokenHeader`; proto3
+ *   varint/length-field helpers are copied locally for the notification/envelope
+ *   messages Relay does not encode.
  * - `MUST` answer every stream with gRPC trailers (`grpc-status`, encoded
  *   `grpc-message`); nothing is left hanging without a status.
  *
@@ -52,12 +65,21 @@
  *   interpretation belongs to the handler boundary.
  */
 
+import fs from "node:fs";
 import * as http2 from "node:http2";
 
+import {
+	AllowsPeer,
+	PolicyOf,
+	RouteFromEnv,
+	TLSEnabled,
+	TlsEnv,
+} from "../Configuration/Route.js";
 import {
 	DecodeRequest,
 	EncodeResponse,
 	Frame,
+	RelayAddress,
 	RelayTokenHeader,
 	Unframe,
 	type DecodedRequest,
@@ -80,6 +102,8 @@ export const GrpcStatus = {
 	Unimplemented: 12,
 
 	Unknown: 2,
+
+	Unavailable: 14,
 } as const;
 
 /** Service path prefix for `Vine.CocoonService`. */
@@ -96,6 +120,12 @@ export const CancelOperationPath = `${CocoonServicePath}/CancelOperation`;
 
 /** gRPC path for Mountain's bidirectional channel. */
 export const OpenChannelFromMountainPath = `${CocoonServicePath}/OpenChannelFromMountain`;
+
+/** gRPC path for Cocoon -> Mountain notifications (`MountainService`). */
+export const MountainNotificationPath = "/Vine.MountainService/SendCocoonNotification";
+
+/** Method name of the extension-host frame relay on both sides of the bridge. */
+export const ExtensionHostMessageMethod = "extensionHostMessage";
 
 /** Explicit gRPC error carrying a status code and message. */
 export class GrpcError extends Error {
@@ -159,6 +189,80 @@ export function SetMountainHandlers(Handlers: {
 	if (Handlers.Notification) {
 		HandleMountainNotification = Handlers.Notification;
 	}
+}
+
+/** Accepted ext-host connection surface used by the Mountain bridge. */
+export interface ExtHostSink {
+	/** Writes one ext-host protocol frame to the accepted socket. */
+	Send(Bytes: Uint8Array): void;
+
+	/** Subscribes to frames received from the ext-host socket. */
+	OnData(Next: (Bytes: Uint8Array) => void): void;
+}
+
+let ExtHost: ExtHostSink | undefined;
+
+/** Registers the ext-host sink and starts forwarding its frames to Mountain. */
+export function AttachExtHost(Sink: ExtHostSink): void {
+	ExtHost = Sink;
+
+	Sink.OnData((Bytes: Uint8Array) => {
+		if (ExtHost !== Sink) return;
+
+		QueueExtHostReply(Bytes);
+	});
+}
+
+/** Clears the registered ext-host sink (optionally only when it is `Sink`). */
+export function DetachExtHost(Sink?: ExtHostSink): void {
+	if (!Sink || ExtHost === Sink) {
+		ExtHost = undefined;
+	}
+}
+
+/** Writes one frame to the registered ext-host sink; `false` when detached. */
+export function SendToExtHost(Bytes: Uint8Array): boolean {
+	if (!ExtHost) return false;
+
+	ExtHost.Send(Bytes);
+
+	return true;
+}
+
+/** Decodes the JSON payload of an `extensionHostMessage` notification. */
+export function DecodeExtensionHostMessage(Parameter: string): Uint8Array {
+	let Payload: any;
+
+	try {
+		Payload = JSON.parse(Parameter);
+	} catch {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			"Cocoon:Server:ExtensionHostMessage:InvalidJson",
+		);
+	}
+
+	const Data = Payload?.data;
+
+	if (!Array.isArray(Data)) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			"Cocoon:Server:ExtensionHostMessage:MissingData",
+		);
+	}
+
+	return Uint8Array.from(Data, (Value: unknown) => Number(Value) & 0xff);
+}
+
+/** Encodes `Vine.GenericNotification`. */
+export function EncodeNotification(Method: string, Parameter: Buffer): Buffer {
+	return Buffer.concat([
+		LengthField(1, Buffer.from(Method, "utf8")),
+
+		LengthField(2, Parameter),
+	]);
 }
 
 /** Decoded `Vine.GenericNotification`. */
@@ -260,6 +364,267 @@ function LengthField(Field: number, Value: Buffer): Buffer {
 /** Encodes one varint (wire type 0) field. */
 function VarintField(Field: number, Value: number): Buffer {
 	return Buffer.concat([Varint((Field << 3) | 0), Varint(Value)]);
+}
+
+/** Splits `host:port` or `http(s)://host:port` into host and port. */
+function SplitMountainAddress(Address: string): { Host: string; Port: number } {
+	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+	const Match = /^\[([^\]]+)\]:(\d+)$/.exec(Clean);
+
+	if (Match) {
+		return { Host: Match[1]!, Port: Number(Match[2]) };
+	}
+
+	const Index = Clean.lastIndexOf(":");
+
+	if (Index < 0) {
+		throw new Error(`Relay:Address:missing_port:${Address}`);
+	}
+
+	return {
+		Host: Clean.slice(0, Index),
+
+		Port: Number(Clean.slice(Index + 1)),
+	};
+}
+
+/** Decodes a percent-encoded gRPC trailer message. */
+function DecodeGrpcMessage(Value: string | undefined): string {
+	if (!Value) return "";
+
+	try {
+		return decodeURIComponent(Value);
+	} catch {
+		return Value;
+	}
+}
+
+/**
+ * Sends one `GenericNotification` to Mountain's
+ * `Vine.MountainService/SendCocoonNotification` using the Relay HTTP/2 client
+ * pattern and route policy.
+ */
+async function RelayNotificationToMountain(
+	Method: string,
+
+	Parameter: Buffer,
+): Promise<void> {
+	const Record = RouteFromEnv();
+
+	const Policy = PolicyOf(Record);
+
+	if (Policy.Transport === "Disabled") {
+		throw new Error(`Relay:Policy:Disabled:${Record.Route}`);
+	}
+
+	const Address = RelayAddress();
+
+	const { Host, Port } = SplitMountainAddress(Address);
+
+	if (!AllowsPeer(Policy, Host)) {
+		throw new Error(`Relay:Address:non_loopback:${Host}`);
+	}
+
+	const Token = process.env["VINE_AUTH_TOKEN"]?.trim();
+
+	if (Policy.RequireToken && !Token) {
+		throw new Error(`Relay:Policy:Token:missing:${Record.Route}`);
+	}
+
+	const Enabled = TLSEnabled();
+
+	if (Policy.TLS === "Required") {
+		if (!Enabled) {
+			throw new Error(
+				`Relay:Policy:TlsRequired:${Record.Route}:set ${TlsEnv} to enable it`,
+			);
+		}
+
+		if (Policy.Transport === "Remote") {
+			const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
+
+			if (!CaPath) {
+				throw new Error(
+					`Relay:Policy:CaMissing:${Record.Route}:MOUNTAIN_TLS_CA`,
+				);
+			}
+
+			try {
+				fs.accessSync(CaPath, fs.constants.R_OK);
+			} catch {
+				throw new Error(`Relay:Policy:CaUnreadable:${CaPath}`);
+			}
+		}
+	}
+
+	const Formatted = Host.includes(":") ? `[${Host}]` : Host;
+
+	let URL = `http://${Formatted}:${Port}`;
+
+	let Options: http2.SecureClientSessionOptions | undefined;
+
+	if (Enabled) {
+		const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
+
+		let Ca: Buffer | undefined;
+
+		if (CaPath) {
+			try {
+				Ca = fs.readFileSync(CaPath);
+			} catch {
+				throw new Error(`Relay:Policy:CaUnreadable:${CaPath}`);
+			}
+		}
+
+		if (Policy.TLS === "Required" && !Ca) {
+			throw new Error(
+				`Relay:Policy:CaMissing:${Policy.Transport}:MOUNTAIN_TLS_CA`,
+			);
+		}
+
+		Options = Ca
+			? { ca: Ca, rejectUnauthorized: true }
+			: { rejectUnauthorized: false };
+
+		URL = `https://${Formatted}:${Port}`;
+	}
+
+	const Body = Frame(EncodeNotification(Method, Parameter));
+
+	const Timeout = 5000;
+
+	await new Promise<void>((Resolve, Reject) => {
+		const Client = http2.connect(URL, Options);
+
+		let Settled = false;
+
+		const Fail = (Failure: Error): void => {
+			if (Settled) return;
+
+			Settled = true;
+
+			try {
+				Client.destroy();
+			} catch {}
+
+			Reject(Failure);
+		};
+
+		const Timer = setTimeout(() => {
+			Fail(
+				new Error(
+					`Relay:Timeout:Notification/${Method}:${Timeout}ms`,
+				),
+			);
+		}, Timeout);
+
+		Client.on("error", (Failure: Error) => {
+			clearTimeout(Timer);
+
+			Fail(new Error(`Relay:Connect:${Failure.message}`));
+		});
+
+		const Headers: Record<string, string> = {
+			":method": "POST",
+
+			":path": MountainNotificationPath,
+
+			"content-type": "application/grpc",
+
+			te: "trailers",
+		};
+
+		if (Token) {
+			Headers[RelayTokenHeader] = Token;
+		}
+
+		const Request = Client.request(Headers);
+
+		let Status = "0";
+
+		let Message = "";
+
+		const ReadStatus = (Source: Record<string, any>): void => {
+			if (Source["grpc-status"] !== undefined) {
+				Status = String(Source["grpc-status"]);
+			}
+
+			if (Source["grpc-message"] !== undefined) {
+				Message = String(Source["grpc-message"]);
+			}
+		};
+
+		Request.on("response", (ResponseHeaders: Record<string, any>) => {
+			ReadStatus(ResponseHeaders);
+		});
+
+		Request.on("data", () => {});
+
+		Request.on("trailers", (Trailers: Record<string, any>) => {
+			ReadStatus(Trailers);
+		});
+
+		Request.on("error", (Failure: Error) => {
+			clearTimeout(Timer);
+
+			Fail(new Error(`Relay:Stream:${Failure.message}`));
+		});
+
+		Request.on("end", () => {
+			clearTimeout(Timer);
+
+			if (Settled) return;
+
+			if (Status !== "0") {
+				Fail(
+					new Error(
+						`Relay:Status:${Status}:${
+							DecodeGrpcMessage(Message) || "unknown"
+						}`,
+					),
+				);
+
+				return;
+			}
+
+			Settled = true;
+
+			try {
+				Client.close();
+			} catch {}
+
+			Resolve();
+		});
+
+		Request.end(Body);
+	});
+}
+
+let ReplyQueue: Promise<void> = Promise.resolve();
+
+let LastReplyError = "";
+
+/** Queues one ext-host frame for relay to Mountain as `extensionHostMessage`. */
+function QueueExtHostReply(Bytes: Uint8Array): void {
+	const Parameter = Buffer.from(
+		JSON.stringify({ data: Array.from(Bytes) }),
+
+		"utf8",
+	);
+
+	ReplyQueue = ReplyQueue.then(() =>
+		RelayNotificationToMountain(ExtensionHostMessageMethod, Parameter),
+	).catch((Failure: unknown) => {
+		const Message =
+			Failure instanceof Error ? Failure.message : String(Failure);
+
+		if (Message !== LastReplyError) {
+			LastReplyError = Message;
+
+			console.error("[cocoon] ext-host reply relay failed:", Message);
+		}
+	});
 }
 
 /** Decodes `Vine.GenericNotification`. */

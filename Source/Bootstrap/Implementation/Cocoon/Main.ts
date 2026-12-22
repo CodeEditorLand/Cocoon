@@ -22,6 +22,17 @@
  * - `MUST` start the Cocoon Vine gRPC server (`Protocol/Server` `Start()`,
  *   `127.0.0.1:${COCOON_GRPC_PORT || 50052}`) beside the socket listener and
  *   stop it (`Stop()`) from `Cleanup()`.
+ * - `HandleConnection` bridges the accepted ext-host protocol connection to the
+ *   Vine gRPC server: it registers the connection as a `Protocol/Server`
+ *   `ExtHostSink` (`AttachExtHost`, cleared by `DetachExtHost` on close) and
+ *   installs `SetMountainHandlers` so `SendMountainNotification` method
+ *   `extensionHostMessage` forwards the `{ data: number[] }` bytes to the
+ *   ext-host connection (`SendToExtHost`, `VSBuffer.wrap`), and
+ *   `ProcessMountainRequest` methods with no generic ext-host mapping answer
+ *   `GrpcStatus.Unimplemented` (`Cocoon:Server:UnmappedRequest:<method>`)
+ *   instead of hanging. Ext-host frames are relayed back to Mountain by
+ *   `Protocol/Server` as `MountainService/SendCocoonNotification`
+ *   `extensionHostMessage` (the `cocoon:extensionHostReply` shape).
  * - Refuses a missing Rest output when no candidate holds the extension-host entry (mechanism: `throw new Error` in `ResolveOut`).
  *
  * ## Limits
@@ -76,6 +87,14 @@ import {
 } from "../../../Protocol/MainContext.js";
 import { ResolveOut } from "../../../Protocol/Rest.js";
 import {
+	AttachExtHost,
+	DecodeExtensionHostMessage,
+	DetachExtHost,
+	ExtensionHostMessageMethod,
+	GrpcError,
+	GrpcStatus,
+	SendToExtHost,
+	SetMountainHandlers,
 	Start as StartServer,
 	Stop as StopServer,
 } from "../../../Protocol/Server.js";
@@ -265,6 +284,58 @@ await (async (): Promise<void> => {
 
 		Protocol.onMessage((Message: any) => OnMessage.fire(Message));
 
+		const Sink = {
+			OnData: (Next: (Bytes: Uint8Array) => void): void => {
+				Protocol.onMessage((Message: any) => {
+					try {
+						Next(Message.buffer);
+					} catch (Error) {
+						console.error(
+							"[cocoon] ext-host sink listener failed:",
+
+							Error,
+						);
+					}
+				});
+			},
+
+			Send: (Bytes: Uint8Array): void => {
+				Protocol.send(VSBuffer.wrap(Bytes));
+			},
+		};
+
+		AttachExtHost(Sink);
+
+		SetMountainHandlers({
+			Notification: async (Method: string, Parameters: string) => {
+				if (Method !== ExtensionHostMessageMethod) {
+					throw new GrpcError(
+						GrpcStatus.Unimplemented,
+
+						`Cocoon:Server:UnmappedNotification:${Method}`,
+					);
+				}
+
+				const Bytes = DecodeExtensionHostMessage(Parameters);
+
+				if (!SendToExtHost(Bytes)) {
+					throw new GrpcError(
+						GrpcStatus.Unavailable,
+
+						"Cocoon:Server:ExtHost:Unavailable",
+					);
+				}
+			},
+
+			Request: async (Method: string) => {
+				throw new GrpcError(
+					GrpcStatus.Unimplemented,
+
+					`Cocoon:Server:UnmappedRequest:${Method}`,
+				);
+			},
+		});
+
 		await RunPort({
 			InitData,
 
@@ -274,6 +345,8 @@ await (async (): Promise<void> => {
 
 			Port: {
 				Close: () => {
+					DetachExtHost(Sink);
+
 					try {
 						Protocol.dispose?.();
 					} catch {}
