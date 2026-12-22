@@ -106,8 +106,9 @@
  *     Request payloads accept `{ requests }`, a bare request array or the single
  *     request object.
  *   - `test.poll` (request) -> `{ events }` from `WaitForTestEvents(timeoutMs)`
- *     (controller registrations, unregistrations and `publishDiff` batches
- *     captured by `Protocol/Relay`), long-polling up to 20 s.
+ *     (controller registrations, unregistrations, run-profile publish/update/
+ *     remove and `publishDiff` batches captured by `Protocol/Relay`),
+ *     long-polling up to 20 s.
  *   - `quickInput.poll` (request) -> `{ events }` from
  *     `WaitForQuickInputEvents(timeoutMs)` (one-shot `show`/`items`/`error`/
  *     `input` and live `createOrUpdate`/`dispose` events captured by
@@ -247,11 +248,17 @@
  *   `ExtHostTaskService$fetchTasks` / `$executeTask` / `$terminateTask`,
  *   `ExtHostTesting$runTests`, `ExtHostDebug$sendDAPRequest`, and Wind's
  *   Node-tier channel methods (`commands:execute`, `localPty:start`,
- *   `url:openExternal`, `scm:*`, `debug:*`, `tasks:*`, `auth:*`). Mountain's
- *   file-system-provider family (`ExtHostFileSystem.$stat`/`$readFile`/
- *   `$writeFile`/`$readdir`/`$delete`/`$rename`/`$copy`/`$mkdir` and
- *   `ExtHostFileSystemInfo.$acceptProviderInfos`) is not called by Mountain in
- *   this tree, so no routes are registered for it.
+ *   `url:openExternal`, `scm:*`, `debug:*`, `tasks:*`, `auth:*`).
+ * - `fs.stat` / `fs.readdir` / `fs.readFile` / `fs.writeFile` / `fs.mkdir` /
+ *   `fs.delete` / `fs.rename` / `fs.copy` (Mountain's remote file-system
+ *   provider bridge) -> `ExtHostFileSystem.$stat`/`$readdir`/`$readFile`/
+ *   `$writeFile`/`$mkdir`/`$delete`/`$rename`/`$copy` with `{ handle,
+ *   resource | oldUri/newUri, options }`. `fs.readFile` encodes the ext host's
+ *   `VSBuffer` reply as `{ buffer: "<base64>" }`; `fs.writeFile` decodes
+ *   `content` base64 into a real `VSBuffer` loaded from the Rest output so the
+ *   ext-host `RPCProtocol` serializes it as an `ArgType.VSBuffer`.
+ *   `ExtHostFileSystemInfo.$acceptProviderInfos` is not called by Mountain, so
+ *   no route is registered for it.
  * - Decoration and URI provider handles are only known after the ext host
  *   relays its registration through `Protocol/Relay`; `decorations.provide`
  *   falls back to probing handles `0..15`, while `uri.handle` without a handle
@@ -315,8 +322,13 @@
  *   until Sky exposes its request-id file cache (and the Relay result can carry
  *   a vanilla `VSBuffer`).
  * - State is per dispatcher (per ext-host connection); a new `CreateReverse`
- *   forgets pending view state, the cached configuration and the workspace.
+ *   forgets pending view state, the cached configuration, the workspace and
+ *   the mirrored document lines.
  */
+
+import path from "node:path";
+
+import { pathToFileURL } from "node:url";
 
 import { GrpcError, GrpcStatus } from "./Server.js";
 
@@ -335,6 +347,8 @@ import {
 	WaitForQuickInputEvents,
 	WaitForTestEvents,
 } from "./Relay.js";
+
+import { ResolveOut } from "./Rest.js";
 
 /**
  * Minimal cancellation token accepted by the vanilla `RPCProtocol`: it is
@@ -2002,6 +2016,182 @@ function TreeChildrenOf(Result: any): any[] {
 	return First.slice(1)
 		.map(TreeItemOf)
 		.filter((Each: any) => Each !== undefined);
+}
+
+/** Extracts a numeric file-system provider handle. */
+function FsHandleOf(Payload: any, Method: string): number {
+
+	const Raw = Array.isArray(Payload)
+		? Payload[0]
+		: (Payload?.handle ?? Payload?.providerHandle);
+
+	const Handle =
+		typeof Raw === "number"
+			? Raw
+			: typeof Raw === "string" && /^\d+$/.test(Raw)
+				? Number(Raw)
+				: NaN;
+
+	if (!Number.isFinite(Handle) || Handle < 0) {
+		throw new GrpcError(
+			GrpcStatus.InvalidArgument,
+
+			`Cocoon:Reverse:MissingHandle:${Method}`,
+		);
+	}
+
+	return Handle;
+}
+
+/** Extracts a URI field (`resource`, `uri`, `oldUri`, `newUri`) from a payload. */
+function FsUriOf(
+	Payload: any,
+
+	Keys: string[],
+
+	Method: string,
+): any {
+
+	const Record =
+		Array.isArray(Payload) && Payload[0] && typeof Payload[0] === "object"
+			? Payload[0]
+			: Payload;
+
+	let Raw: any;
+
+	for (const Key of Keys) {
+		if (Record && typeof Record === "object" && Record[Key] !== undefined) {
+			Raw = Record[Key];
+
+			break;
+		}
+	}
+
+	return RequiredUriOf(Raw, Method);
+}
+
+/** Extracts a plain options object from a file-system request payload. */
+function FsOptionsOf(Payload: any): any {
+
+	const Record =
+		Array.isArray(Payload) && Payload[0] && typeof Payload[0] === "object"
+			? Payload[0]
+			: Payload;
+
+	const Raw =
+		Record && typeof Record === "object"
+			? (Record.options ?? Record.opts)
+			: undefined;
+
+	return Raw && typeof Raw === "object" && !Array.isArray(Raw)
+		? { ...Raw }
+		: {};
+}
+
+/** Decodes a base64 (or byte-array) content field into bytes. */
+function DecodeBase64Bytes(Value: any, Method: string): Uint8Array {
+
+	if (typeof Value === "string") {
+		return new Uint8Array(Buffer.from(Value, "base64"));
+	}
+
+	if (Array.isArray(Value)) {
+		return Uint8Array.from(Value.map((Each: any) => Number(Each) & 0xff));
+	}
+
+	if (Value && typeof Value === "object") {
+		const Raw = Value.buffer ?? Value.data ?? Value.bytes;
+
+		if (typeof Raw === "string") {
+			return new Uint8Array(Buffer.from(Raw, "base64"));
+		}
+
+		if (Array.isArray(Raw)) {
+			return Uint8Array.from(Raw.map((Each: any) => Number(Each) & 0xff));
+		}
+
+		if (Raw instanceof Uint8Array) {
+			return Raw;
+		}
+	}
+
+	throw new GrpcError(
+		GrpcStatus.InvalidArgument,
+
+		`Cocoon:Reverse:MissingContent:${Method}`,
+	);
+}
+
+/** Encodes an ext-host `VSBuffer` / byte reply as `{ buffer: "<base64>" }`. */
+function EncodeBufferReply(Result: any): { buffer: string } {
+
+	let Bytes: Uint8Array | undefined;
+
+	if (Result instanceof Uint8Array) {
+		Bytes = Result;
+	} else if (Result && typeof Result === "object") {
+		const Raw = Result.buffer ?? Result.data;
+
+		if (Raw instanceof Uint8Array) {
+			Bytes = Raw;
+		} else if (Array.isArray(Raw)) {
+			Bytes = Uint8Array.from(Raw);
+		} else if (typeof Raw === "string") {
+			return { buffer: Raw };
+		}
+	} else if (typeof Result === "string") {
+		return { buffer: Result };
+	}
+
+	return {
+		buffer: Bytes
+			? Buffer.from(Bytes).toString("base64")
+			: "",
+	};
+}
+
+/** Cached Rest `VSBuffer` class used by the ext-host `RPCProtocol`. */
+let VSBufferClassPromise: Promise<any> | undefined;
+
+/** Loads the Rest output's `VSBuffer` class (same module URL as the RPC). */
+function LoadVSBufferClass(): Promise<any> {
+
+	if (!VSBufferClassPromise) {
+		VSBufferClassPromise = (async () => {
+			try {
+				const Root =
+					(globalThis as any)._VSCODE_FILE_ROOT ?? ResolveOut();
+
+				if (typeof Root !== "string" || Root.length === 0) {
+					return undefined;
+				}
+
+				const Module = await import(
+					pathToFileURL(
+						path.join(Root, "vs/base/common/buffer.js"),
+					).href
+				);
+
+				return Module?.VSBuffer;
+			} catch {
+				return undefined;
+			}
+		})();
+	}
+
+	return VSBufferClassPromise;
+}
+
+/** Wraps bytes in the ext-host `VSBuffer` class when it is loadable. */
+async function WrapVSBuffer(Bytes: Uint8Array): Promise<any> {
+
+	const Ctor = await LoadVSBufferClass();
+
+	if (Ctor && typeof Ctor.wrap === "function") {
+		return Ctor.wrap(Bytes);
+	}
+
+	return { buffer: Bytes, byteLength: Bytes.byteLength };
 }
 
 /** Reverse notification table keyed by Mountain method name. */
@@ -5645,6 +5835,282 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		},
 
 		Shape: "ExtHostDebugService",
+	},
+
+	// =====================================================================
+	// Mountain remote file-system provider bridge (remote-fs-bridge):
+	// fs.* -> ExtHostFileSystem.$stat/$readdir/$readFile/$writeFile/
+	// $mkdir/$delete/$rename/$copy.
+	// =====================================================================
+
+	"fs.stat": {
+		Kind: "Request",
+
+		Proxy: "$stat",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.stat";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const Resource = FsUriOf(
+				Payload,
+
+				["resource", "uri"],
+
+				Method,
+			);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			return FileSystem.$stat(Handle, Resource);
+		},
+
+		Shape: "ExtHostFileSystem",
+	},
+
+	"fs.readdir": {
+		Kind: "Request",
+
+		Proxy: "$readdir",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.readdir";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const Resource = FsUriOf(
+				Payload,
+
+				["resource", "uri"],
+
+				Method,
+			);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			return FileSystem.$readdir(Handle, Resource);
+		},
+
+		Shape: "ExtHostFileSystem",
+	},
+
+	"fs.readFile": {
+		Kind: "Request",
+
+		Proxy: "$readFile",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.readFile";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const Resource = FsUriOf(
+				Payload,
+
+				["resource", "uri"],
+
+				Method,
+			);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			const Result = await FileSystem.$readFile(Handle, Resource);
+
+			return EncodeBufferReply(Result);
+		},
+
+		Shape: "ExtHostFileSystem",
+	},
+
+	"fs.writeFile": {
+		Kind: "Request",
+
+		Proxy: "$writeFile",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.writeFile";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const Resource = FsUriOf(
+				Payload,
+
+				["resource", "uri"],
+
+				Method,
+			);
+
+			const Record = Array.isArray(Payload) ? undefined : Payload;
+
+			const RawContent = Record
+				? (Record.content ?? Record.data)
+				: Array.isArray(Payload)
+					? Payload[2]
+					: undefined;
+
+			const Bytes = DecodeBase64Bytes(RawContent, Method);
+
+			const Content = await WrapVSBuffer(Bytes);
+
+			const Options = FsOptionsOf(Payload);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			return FileSystem.$writeFile(
+				Handle,
+
+				Resource,
+
+				Content,
+
+				Options,
+			);
+		},
+
+		Shape: "ExtHostFileSystem",
+	},
+
+	"fs.mkdir": {
+		Kind: "Request",
+
+		Proxy: "$mkdir",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.mkdir";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const Resource = FsUriOf(
+				Payload,
+
+				["resource", "uri"],
+
+				Method,
+			);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			return FileSystem.$mkdir(Handle, Resource);
+		},
+
+		Shape: "ExtHostFileSystem",
+	},
+
+	"fs.delete": {
+		Kind: "Request",
+
+		Proxy: "$delete",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.delete";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const Resource = FsUriOf(
+				Payload,
+
+				["resource", "uri"],
+
+				Method,
+			);
+
+			const Options = FsOptionsOf(Payload);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			return FileSystem.$delete(Handle, Resource, Options);
+		},
+
+		Shape: "ExtHostFileSystem",
+	},
+
+	"fs.rename": {
+		Kind: "Request",
+
+		Proxy: "$rename",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.rename";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const OldUri = FsUriOf(
+				Payload,
+
+				["oldUri", "source", "from"],
+
+				Method,
+			);
+
+			const NewUri = FsUriOf(
+				Payload,
+
+				["newUri", "target", "to"],
+
+				Method,
+			);
+
+			const Options = FsOptionsOf(Payload);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			return FileSystem.$rename(
+				Handle,
+
+				OldUri,
+
+				NewUri,
+
+				Options,
+			);
+		},
+
+		Shape: "ExtHostFileSystem",
+	},
+
+	"fs.copy": {
+		Kind: "Request",
+
+		Proxy: "$copy",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "fs.copy";
+
+			const Handle = FsHandleOf(Payload, Method);
+
+			const OldUri = FsUriOf(
+				Payload,
+
+				["oldUri", "source", "from"],
+
+				Method,
+			);
+
+			const NewUri = FsUriOf(
+				Payload,
+
+				["newUri", "target", "to"],
+
+				Method,
+			);
+
+			const Options = FsOptionsOf(Payload);
+
+			const FileSystem = ProxyOf(State, "ExtHostFileSystem");
+
+			return FileSystem.$copy(
+				Handle,
+
+				OldUri,
+
+				NewUri,
+
+				Options,
+			);
+		},
+
+		Shape: "ExtHostFileSystem",
 	},
 
 	...LanguageFeatureRequests(),

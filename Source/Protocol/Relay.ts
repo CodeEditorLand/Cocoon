@@ -806,10 +806,17 @@ export function InterceptMainThreadCall(
 			const Handle = Number(Args[0]);
 
 			if (Number.isFinite(Handle)) {
+				const Extension = Args[1];
+
 				UriHandlers.set(Handle, {
 					DisplayName: String(Args[2] ?? ""),
 
-					ExtensionId: String(Args[1] ?? ""),
+					ExtensionId: String(
+						Extension?.value ??
+							Extension?.Value ??
+							Extension ??
+							"",
+					),
 				});
 			}
 		} else if (Name === "unregisterUriHandler") {
@@ -845,6 +852,30 @@ export function InterceptMainThreadCall(
 				diff: Array.isArray(Args[1]) ? Args[1] : [],
 
 				kind: "diff",
+			});
+		} else if (Name === "publishTestRunProfile") {
+			PushTestEvent({
+				kind: "profile",
+
+				profile: Args[0] ?? {},
+			});
+		} else if (Name === "removeTestProfile") {
+			PushTestEvent({
+				controllerId: String(Args[0] ?? ""),
+
+				kind: "remove-profile",
+
+				profileId: Args[1],
+			});
+		} else if (Name === "updateTestRunConfig") {
+			PushTestEvent({
+				controllerId: String(Args[0] ?? ""),
+
+				kind: "update-profile",
+
+				profileId: Args[1],
+
+				update: Args[2] ?? {},
 			});
 		}
 

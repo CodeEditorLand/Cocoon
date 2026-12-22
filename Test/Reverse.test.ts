@@ -49,6 +49,22 @@
  *   unwraps the reply tuple. Semantic-token VSBuffer replies decode to
  *   `{ id, type: "full", data }`; non-array payloads and missing handles/URIs
  *   are explicit `InvalidArguments` / `MissingHandle` / `MissingUri` errors.
+ * - `non-language-feature reverse families reach their ExtHostContext proxies`:
+ *   model/document notifications reach `ExtHostDocumentsAndEditors` /
+ *   `ExtHostDocuments` (full-content `$acceptModelChanged` becomes a
+ *   full-document change), `document.willSave` reaches
+ *   `ExtHostDocumentSaveParticipant`, file operations reach
+ *   `ExtHostFileSystemEventService.$onDidRunFileOperation`, terminal
+ *   notifications reach `ExtHostTerminalService` /
+ *   `ExtHostTerminalShellIntegration`, task notifications reach `ExtHostTask`,
+ *   debug-session notifications reach `ExtHostDebugService`, authentication
+ *   reaches `ExtHostAuthentication`, tree interaction and child requests reach
+ *   `ExtHostTreeViews`, and `ExtHostStatusBar` / `ExtHostCommands` /
+ *   `ExtHostDocumentContentProviders` / `ExtHostFileSystem` requests reach
+ *   their proxies. `fs.readFile` replies `{ buffer: base64 }` and
+ *   `fs.writeFile` wraps decoded base64 bytes; `$provideTextDocumentContent`
+ *   and the two `ExtHostDebug$*` requests reject the current Mountain payloads
+ *   with `MissingHandle`.
  * - `configuration.changed applies the normalized configuration and change`:
  *   the payload `{ configuration, change }` reaches
  *   `ExtHostConfiguration.$acceptConfigurationChanged(data, change)` with all
@@ -181,6 +197,8 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 
 	ExtHostExtensionService: { nid: 7, sid: "ExtHostExtensionService" },
 
+	ExtHostFileSystem: { nid: 26, sid: "ExtHostFileSystem" },
+
 	ExtHostFileSystemEventService: {
 		nid: 20,
 		sid: "ExtHostFileSystemEventService",
@@ -275,13 +293,77 @@ function RouteProxyOf(Route: any, Payload: any): string {
 describe("Cocoon reverse bridge", () => {
 	it("routes Sky methods to the vanilla ExtHostContext proxies", () => {
 		expect(Object.keys(ReverseNotifications).sort()).toEqual([
+			"$acceptActiveColorTheme",
+
+			"$acceptActiveTerminalChanged",
+
+			"$acceptDidCreateFiles",
+
+			"$acceptDidDeleteFiles",
+
+			"$acceptDidRenameFiles",
+
+			"$acceptExecutedTerminalCommand",
+
+			"$acceptModelAdded",
+
+			"$acceptModelChanged",
+
+			"$acceptModelRemoved",
+
+			"$acceptModelSaved",
+
+			"$acceptTerminalClosed",
+
+			"$acceptTerminalCwdChange",
+
+			"$acceptTerminalOpened",
+
+			"$acceptTerminalProcessData",
+
+			"$acceptTerminalProcessExit",
+
+			"$acceptTerminalShellExecutionEnd",
+
+			"$acceptTerminalShellExecutionStart",
+
+			"$acceptTerminalShellIntegrationActivated",
+
+			"$acceptTerminalStateChanged",
+
 			"$deltaWorkSpaceFolders",
 
+			"$onDidChangeAuthenticationSessions",
+
+			"$onDidReceiveMessage",
+
+			"$treeView:collapseElement",
+
+			"$treeView:expandElement",
+
+			"$treeView:selectionChanged",
+
+			"$treeView:visibilityChanged",
+
 			"ExtHostCustomEditors$resolveCustomEditor",
+
+			"ExtHostDebug$onDidStartDebugSession",
+
+			"ExtHostDebug$onDidTerminateDebugSession",
+
+			"ExtHostTaskService$onDidEndTask",
+
+			"ExtHostTaskService$onDidEndTaskProcess",
+
+			"ExtHostTaskService$onDidStartTask",
+
+			"ExtHostTaskService$onDidStartTaskProcess",
 
 			"configuration.change",
 
 			"configuration.changed",
+
+			"document.willSave",
 
 			"progress.cancel",
 
@@ -387,6 +469,10 @@ describe("Cocoon reverse bridge", () => {
 
 			"$provideStructuralDiff",
 
+			"$provideTextDocumentContent",
+
+			"$provideTreeChildren",
+
 			"$provideTypeDefinition",
 
 			"$provideTypeHierarchySubtypes",
@@ -397,11 +483,41 @@ describe("Cocoon reverse bridge", () => {
 
 			"$resolveRenameLocation",
 
+			"ExtHostAuthentication$getAccounts",
+
+			"ExtHostAuthentication$getSession",
+
+			"ExtHostCommands$ExecuteContributedCommand",
+
 			"ExtHostCustomEditors$onSaveCustomDocument",
+
+			"ExtHostDebug$createDebugAdapterDescriptor",
+
+			"ExtHostDebug$resolveDebugConfiguration",
+
+			"ExtHostStatusBar$ProvideStatusbarTooltip",
+
+			"ExtHostTreeView$getChildren",
 
 			"debug.focusStackFrame",
 
 			"decorations.provide",
+
+			"fs.copy",
+
+			"fs.delete",
+
+			"fs.mkdir",
+
+			"fs.readFile",
+
+			"fs.readdir",
+
+			"fs.rename",
+
+			"fs.stat",
+
+			"fs.writeFile",
 
 			"quickInput.poll",
 
@@ -2265,5 +2381,973 @@ describe("Cocoon reverse bridge", () => {
 				"$resolveDropFileData",
 			),
 		).toBe("$tree:resolveDropFileData");
+	});
+
+	it("model, document, file-operation and theme notifications reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"$acceptModelAdded",
+
+			JSON.stringify([
+				{
+					encoding: "utf8",
+					eol: "\n",
+					isDirty: false,
+					languageId: "typescript",
+					lines: ["const a = 1;", "const b = 2;"],
+					uri: "file:///a.ts",
+					version: 1,
+				},
+			]),
+		);
+
+		await Reverse.Notification(
+			"$acceptModelChanged",
+
+			JSON.stringify([
+				{ $mid: 1, external: "file:///a.ts" },
+				{
+					changes: [
+						{
+							range: {
+								endColumn: 1,
+								endLineNumber: 1,
+								startColumn: 1,
+								startLineNumber: 1,
+							},
+							rangeLength: 0,
+							rangeOffset: 0,
+							text: "x",
+						},
+					],
+					isDirty: true,
+					versionId: 2,
+				},
+			]),
+		);
+
+		await Reverse.Notification(
+			"$acceptModelChanged",
+
+			JSON.stringify([
+				{ $mid: 1, external: "file:///a.ts" },
+				{
+					changes: [],
+					content: "one\ntwo",
+					isDirty: false,
+					versionId: 3,
+				},
+			]),
+		);
+
+		await Reverse.Notification(
+			"$acceptModelSaved",
+			JSON.stringify({ uri: "file:///a.ts" }),
+		);
+
+		await Reverse.Notification(
+			"document.willSave",
+			JSON.stringify({ reason: 1, uri: "file:///a.ts" }),
+		);
+
+		await Reverse.Notification(
+			"$acceptDidCreateFiles",
+			JSON.stringify({ files: [{ uri: "file:///new.ts" }] }),
+		);
+
+		await Reverse.Notification(
+			"$acceptDidDeleteFiles",
+			JSON.stringify({ files: [{ uri: "file:///old.ts" }] }),
+		);
+
+		await Reverse.Notification(
+			"$acceptDidRenameFiles",
+			JSON.stringify({
+				files: [
+					{ newUri: "file:///b.ts", oldUri: "file:///a.ts" },
+				],
+			}),
+		);
+
+		await Reverse.Notification(
+			"$onDidReceiveMessage",
+			JSON.stringify(["panel-1", { type: "ready" }]),
+		);
+
+		await Reverse.Notification(
+			"$acceptActiveColorTheme",
+			JSON.stringify({ id: "hc-light", kind: 4 }),
+		);
+
+		await Reverse.Notification(
+			"$acceptModelRemoved",
+			JSON.stringify([{ $mid: 1, external: "file:///a.ts" }]),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta",
+
+			"ExtHostDocuments.$acceptModelChanged",
+
+			"ExtHostDocuments.$acceptModelChanged",
+
+			"ExtHostDocuments.$acceptModelSaved",
+
+			"ExtHostDocumentSaveParticipant.$participateInSave",
+
+			"ExtHostFileSystemEventService.$onDidRunFileOperation",
+
+			"ExtHostFileSystemEventService.$onDidRunFileOperation",
+
+			"ExtHostFileSystemEventService.$onDidRunFileOperation",
+
+			"ExtHostWebviews.$onMessage",
+
+			"ExtHostTheming.$onColorThemeChange",
+
+			"ExtHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta",
+		]);
+
+		const Added = RPC.Calls[0]!.Args[0].addedDocuments[0];
+
+		expect(Added.uri).toEqual({
+			authority: "",
+			fragment: "",
+			path: "/a.ts",
+			query: "",
+			scheme: "file",
+		});
+
+		expect(Added.lines).toEqual([
+			"const a = 1;",
+			"const b = 2;",
+		]);
+
+		expect(Added.EOL).toBe("\n");
+
+		expect(Added.versionId).toBe(1);
+
+		expect(Added.languageId).toBe("typescript");
+
+		const Delta = RPC.Calls[1]!.Args;
+
+		expect(Delta[0].path).toBe("/a.ts");
+
+		expect(Delta[1].versionId).toBe(2);
+
+		expect(Delta[1].changes).toHaveLength(1);
+
+		expect(Delta[2]).toBe(true);
+
+		const Replaced = RPC.Calls[2]!.Args;
+
+		expect(Replaced[1].changes).toEqual([
+			{
+				range: {
+					endColumn: 14,
+					endLineNumber: 2,
+					startColumn: 1,
+					startLineNumber: 1,
+				},
+				rangeLength: 0,
+				rangeOffset: 0,
+				text: "one\ntwo",
+			},
+		]);
+
+		expect(Replaced[2]).toBe(false);
+
+		expect(RPC.Calls[3]!.Args[0].path).toBe("/a.ts");
+
+		expect(RPC.Calls[4]!.Args[0].path).toBe("/a.ts");
+
+		expect(RPC.Calls[4]!.Args[1]).toBe(1);
+
+		expect(RPC.Calls[5]!.Args[0]).toBe(0);
+
+		expect(RPC.Calls[5]!.Args[1]).toEqual([
+			{
+				target: {
+					authority: "",
+					fragment: "",
+					path: "/new.ts",
+					query: "",
+					scheme: "file",
+				},
+			},
+		]);
+
+		expect(RPC.Calls[6]!.Args[0]).toBe(1);
+
+		expect(RPC.Calls[7]!.Args[0]).toBe(2);
+
+		expect(RPC.Calls[7]!.Args[1][0].source.path).toBe("/a.ts");
+
+		expect(RPC.Calls[7]!.Args[1][0].target.path).toBe("/b.ts");
+
+		expect(RPC.Calls[8]!.Args).toEqual([
+			"panel-1",
+			'{"type":"ready"}',
+			{ value: [] },
+		]);
+
+		expect(RPC.Calls[9]!.Args).toEqual(["hcLight"]);
+
+		expect(RPC.Calls[10]!.Args[0].removedDocuments[0].path).toBe(
+			"/a.ts",
+		);
+	});
+
+	it("terminal, task, authentication, debug and tree notifications reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"$acceptTerminalOpened",
+			JSON.stringify({ id: 1, name: "bash", pid: 42 }),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalProcessData",
+			JSON.stringify([1, "hi"]),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalProcessExit",
+			JSON.stringify([1]),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalClosed",
+			JSON.stringify({ id: 1 }),
+		);
+
+		await Reverse.Notification(
+			"$acceptActiveTerminalChanged",
+			JSON.stringify({ id: null }),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalStateChanged",
+			JSON.stringify([{ id: 2, interactedWith: true }]),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalShellIntegrationActivated",
+			JSON.stringify({ id: 2 }),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalCwdChange",
+			JSON.stringify({ cwd: "/tmp", id: 2 }),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalShellExecutionStart",
+			JSON.stringify({ commandLine: "ls", cwd: "/tmp", id: 2 }),
+		);
+
+		await Reverse.Notification(
+			"$acceptTerminalShellExecutionEnd",
+			JSON.stringify({
+				commandLine: "ls",
+				cwd: "/tmp",
+				exitCode: 0,
+				id: 2,
+			}),
+		);
+
+		await Reverse.Notification(
+			"$acceptExecutedTerminalCommand",
+			JSON.stringify({
+				commandLine: "ls",
+				cwd: "/tmp",
+				exitCode: 0,
+				id: 2,
+			}),
+		);
+
+		await Reverse.Notification(
+			"ExtHostTaskService$onDidStartTask",
+
+			JSON.stringify([
+				{ id: "t1", task: { definition: { type: "shell" } } },
+				0,
+				{ type: "shell" },
+			]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostTaskService$onDidStartTaskProcess",
+			JSON.stringify([{ id: "t1", processId: 42 }]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostTaskService$onDidEndTaskProcess",
+			JSON.stringify([{ exitCode: 0, id: "t1" }]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostTaskService$onDidEndTask",
+			JSON.stringify([{ id: "t1" }]),
+		);
+
+		await Reverse.Notification(
+			"$onDidChangeAuthenticationSessions",
+			JSON.stringify({ providerId: "github" }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostDebug$onDidStartDebugSession",
+
+			JSON.stringify([
+				{
+					configuration: { type: "node" },
+					id: "s1",
+					name: "Run",
+					type: "node",
+				},
+			]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostDebug$onDidTerminateDebugSession",
+			JSON.stringify([{ id: "s1" }]),
+		);
+
+		await Reverse.Notification(
+			"$treeView:selectionChanged",
+
+			JSON.stringify({
+				focus: "a",
+				selectedHandles: ["a"],
+				viewId: "v",
+			}),
+		);
+
+		await Reverse.Notification(
+			"$treeView:expandElement",
+
+			JSON.stringify({
+				elementHandle: "a",
+				expanded: true,
+				viewId: "v",
+			}),
+		);
+
+		await Reverse.Notification(
+			"$treeView:collapseElement",
+
+			JSON.stringify({
+				elementHandle: "a",
+				expanded: false,
+				viewId: "v",
+			}),
+		);
+
+		await Reverse.Notification(
+			"$treeView:visibilityChanged",
+			JSON.stringify({ viewId: "v", visible: true }),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostTerminalService.$acceptTerminalOpened",
+
+			"ExtHostTerminalService.$acceptTerminalProcessId",
+
+			"ExtHostTerminalService.$acceptTerminalProcessData",
+
+			"ExtHostTerminalService.$acceptTerminalClosed",
+
+			"ExtHostTerminalService.$acceptTerminalClosed",
+
+			"ExtHostTerminalService.$acceptActiveTerminalChanged",
+
+			"ExtHostTerminalService.$acceptTerminalInteraction",
+
+			"ExtHostTerminalShellIntegration.$shellIntegrationChange",
+
+			"ExtHostTerminalShellIntegration.$cwdChange",
+
+			"ExtHostTerminalShellIntegration.$shellExecutionStart",
+
+			"ExtHostTerminalShellIntegration.$shellExecutionEnd",
+
+			"ExtHostTerminalService.$acceptDidExecuteCommand",
+
+			"ExtHostTask.$onDidStartTask",
+
+			"ExtHostTask.$onDidStartTaskProcess",
+
+			"ExtHostTask.$onDidEndTaskProcess",
+
+			"ExtHostTask.$OnDidEndTask",
+
+			"ExtHostAuthentication.$onDidChangeAuthenticationSessions",
+
+			"ExtHostDebugService.$acceptDebugSessionStarted",
+
+			"ExtHostDebugService.$acceptDebugSessionTerminated",
+
+			"ExtHostTreeViews.$setSelectionAndFocus",
+
+			"ExtHostTreeViews.$setExpanded",
+
+			"ExtHostTreeViews.$setExpanded",
+
+			"ExtHostTreeViews.$setVisible",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([
+			1,
+			undefined,
+			"bash",
+			{ name: "bash" },
+		]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([1, 42]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([1, "hi"]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([1, undefined, undefined]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([1, undefined, undefined]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([null]);
+
+		expect(RPC.Calls[6]!.Args).toEqual([2]);
+
+		expect(RPC.Calls[7]!.Args).toEqual([2, false]);
+
+		expect(RPC.Calls[8]!.Args).toEqual([2, "/tmp"]);
+
+		expect(RPC.Calls[9]!.Args).toEqual([
+			2,
+			false,
+			"ls",
+			0,
+			false,
+			"/tmp",
+		]);
+
+		expect(RPC.Calls[10]!.Args).toEqual([
+			2,
+			"ls",
+			0,
+			false,
+			0,
+		]);
+
+		expect(RPC.Calls[11]!.Args).toEqual([
+			2,
+			{
+				commandLine: "ls",
+				cwd: "/tmp",
+				exitCode: 0,
+				output: undefined,
+			},
+		]);
+
+		expect(RPC.Calls[12]!.Args.slice(0, 3)).toEqual([
+			{ id: "t1", task: { definition: { type: "shell" } } },
+			0,
+			{ type: "shell" },
+		]);
+
+		expect(RPC.Calls[13]!.Args).toEqual([
+			{ id: "t1", processId: 42 },
+		]);
+
+		expect(RPC.Calls[14]!.Args).toEqual([
+			{ exitCode: 0, id: "t1" },
+		]);
+
+		expect(RPC.Calls[15]!.Args.slice(0, 1)).toEqual([{ id: "t1" }]);
+
+		expect(RPC.Calls[16]!.Args).toEqual([
+			"github",
+			"github",
+			undefined,
+		]);
+
+		expect(RPC.Calls[17]!.Args).toEqual([
+			{
+				configuration: { type: "node" },
+				id: "s1",
+				name: "Run",
+				type: "node",
+			},
+		]);
+
+		expect(RPC.Calls[18]!.Args).toEqual([{ id: "s1" }]);
+
+		expect(RPC.Calls[19]!.Args).toEqual(["v", ["a"], "a"]);
+
+		expect(RPC.Calls[20]!.Args).toEqual(["v", "a", true]);
+
+		expect(RPC.Calls[21]!.Args).toEqual(["v", "a", false]);
+
+		expect(RPC.Calls[22]!.Args).toEqual(["v", true]);
+	});
+
+	it("status-bar, commands, content, tree and debug requests reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Request(
+			"ExtHostStatusBar$ProvideStatusbarTooltip",
+			JSON.stringify(["entry-1"]),
+		);
+
+		await Reverse.Request(
+			"ExtHostCommands$ExecuteContributedCommand",
+			JSON.stringify(["cmd", [1, 2]]),
+		);
+
+		await Reverse.Request(
+			"$provideTextDocumentContent",
+			JSON.stringify([4, "file:///virtual.ts"]),
+		);
+
+		await Reverse.Request(
+			"ExtHostDebug$resolveDebugConfiguration",
+			JSON.stringify([7, "file:///w", { type: "node" }]),
+		);
+
+		await Reverse.Request(
+			"ExtHostDebug$createDebugAdapterDescriptor",
+
+			JSON.stringify([
+				3,
+				{
+					configuration: { type: "node" },
+					id: "s1",
+					name: "Run",
+					type: "node",
+				},
+			]),
+		);
+
+		expect(RPC.Calls[0]!.Shape).toBe("ExtHostStatusBar");
+
+		expect(RPC.Calls[0]!.Method).toBe("$provideTooltip");
+
+		expect(RPC.Calls[0]!.Args[0]).toBe("entry-1");
+
+		expect(RPC.Calls[0]!.Args[1]).toBe(CancellationTokenStub);
+
+		expect(RPC.Calls[1]!.Shape).toBe("ExtHostCommands");
+
+		expect(RPC.Calls[1]!.Method).toBe("$executeContributedCommand");
+
+		expect(RPC.Calls[1]!.Args).toEqual(["cmd", 1, 2]);
+
+		expect(RPC.Calls[2]!.Shape).toBe(
+			"ExtHostDocumentContentProviders",
+		);
+
+		expect(RPC.Calls[2]!.Method).toBe(
+			"$provideTextDocumentContent",
+		);
+
+		expect(RPC.Calls[2]!.Args[0]).toBe(4);
+
+		expect(RPC.Calls[2]!.Args[1].path).toBe("/virtual.ts");
+
+		expect(RPC.Calls[3]!.Shape).toBe("ExtHostDebugService");
+
+		expect(RPC.Calls[3]!.Method).toBe("$resolveDebugConfiguration");
+
+		expect(RPC.Calls[3]!.Args.slice(0, 3)).toEqual([
+			7,
+			{
+				authority: "",
+				fragment: "",
+				path: "/w",
+				query: "",
+				scheme: "file",
+			},
+			{ type: "node" },
+		]);
+
+		expect(RPC.Calls[3]!.Args[3]).toBe(CancellationTokenStub);
+
+		expect(RPC.Calls[4]!.Method).toBe("$provideDebugAdapter");
+
+		expect(RPC.Calls[4]!.Args[0]).toBe(3);
+
+		await expect(
+			Reverse.Request(
+				"$provideTextDocumentContent",
+				JSON.stringify(["file:///virtual.ts"]),
+			),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message:
+				"Cocoon:Reverse:MissingHandle:$provideTextDocumentContent",
+		});
+
+		await expect(
+			Reverse.Request(
+				"ExtHostDebug$resolveDebugConfiguration",
+				JSON.stringify(["node", { type: "node" }]),
+			),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message:
+				"Cocoon:Reverse:MissingHandle:ExtHostDebug$resolveDebugConfiguration",
+		});
+
+		await expect(
+			Reverse.Request(
+				"ExtHostDebug$createDebugAdapterDescriptor",
+				JSON.stringify(["node", {}]),
+			),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message:
+				"Cocoon:Reverse:MissingHandle:ExtHostDebug$createDebugAdapterDescriptor",
+		});
+	});
+
+	it("ExtHostAuthentication$getSession and $getAccounts derive from $getSessions", async () => {
+		const Calls: any[] = [];
+
+		const Sessions = [
+			{
+				accessToken: "token-1",
+				account: { id: "acct-1", label: "Alice" },
+				id: "s1",
+				scopes: ["read"],
+			},
+			{
+				accessToken: "token-2",
+				account: { id: "acct-1", label: "Alice" },
+				id: "s2",
+				scopes: ["read"],
+			},
+			{
+				accessToken: "token-3",
+				account: { id: "acct-2", label: "Bob" },
+				id: "s3",
+				scopes: ["read"],
+			},
+		];
+
+		const RPC = {
+			getProxy: (Identifier: any) =>
+				Identifier.sid === "ExtHostAuthentication"
+					? {
+							$getSessions: async (...Args: any[]) => {
+								Calls.push(Args);
+
+								return Sessions;
+							},
+						}
+					: undefined,
+		};
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		expect(
+			JSON.parse(
+				await Reverse.Request(
+					"ExtHostAuthentication$getSession",
+
+					JSON.stringify([
+						"github",
+
+						["read"],
+
+						{ createIfNone: true },
+					]),
+				),
+			),
+		).toEqual(Sessions[0]);
+
+		expect(
+			JSON.parse(
+				await Reverse.Request(
+					"ExtHostAuthentication$getAccounts",
+					JSON.stringify(["github"]),
+				),
+			),
+		).toEqual([
+			{ id: "acct-1", label: "Alice" },
+
+			{ id: "acct-2", label: "Bob" },
+		]);
+
+		expect(Calls[0]).toEqual([
+			"github",
+
+			["read"],
+
+			{ createIfNone: true },
+		]);
+
+		expect(Calls[1]).toEqual(["github", [], {}]);
+	});
+
+	it("tree child requests adapt ExtHostTreeViews.$getChildren replies", async () => {
+		const Calls: any[] = [];
+
+		const RPC = {
+			getProxy: (Identifier: any) =>
+				Identifier.sid === "ExtHostTreeViews"
+					? {
+							$getChildren: async (...Args: any[]) => {
+								Calls.push(Args);
+
+								return [
+									[
+										0,
+										{
+											collapsibleState: 1,
+
+											handle: "child-1",
+
+											icon: {
+												external:
+													"file:///icon.png",
+											},
+
+											label: { label: "Child" },
+										},
+									],
+								];
+							},
+						}
+					: undefined,
+		};
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Expected = {
+			collapsibleState: 1,
+
+			handle: "child-1",
+
+			icon: "file:///icon.png",
+
+			isCollapsed: true,
+
+			label: "Child",
+		};
+
+		expect(
+			JSON.parse(
+				await Reverse.Request(
+					"$provideTreeChildren",
+					JSON.stringify({ treeItemHandle: "root", viewId: "v" }),
+				),
+			),
+		).toEqual({ items: [Expected] });
+
+		expect(
+			JSON.parse(
+				await Reverse.Request(
+					"ExtHostTreeView$getChildren",
+					JSON.stringify(["v", "root"]),
+				),
+			),
+		).toEqual([Expected]);
+
+		expect(Calls[0]).toEqual(["v", ["root"]]);
+
+		expect(Calls[1]).toEqual(["v", ["root"]]);
+	});
+
+	it("fs.* requests call ExtHostFileSystem and convert base64 buffers", async () => {
+		const Calls: any[] = [];
+
+		const RPC = {
+			getProxy: (Identifier: any) =>
+				Identifier.sid === "ExtHostFileSystem"
+					? new Proxy(
+							{},
+
+							{
+								get: (
+									_Target: any,
+									Name: string | symbol,
+								) => {
+									if (
+										typeof Name !== "string" ||
+										Name.charCodeAt(0) !== 36
+									) {
+										return undefined;
+									}
+
+									return async (...Args: any[]) => {
+										Calls.push({ Args, Method: Name });
+
+										if (Name === "$readFile") {
+											return {
+												buffer: Uint8Array.from([
+													104, 105,
+												]),
+												byteLength: 2,
+											};
+										}
+
+										return undefined;
+									};
+								},
+							},
+						)
+					: undefined,
+		};
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Resource = {
+			authority: "",
+			fragment: "",
+			path: "/a",
+			query: "",
+			scheme: "mem",
+		};
+
+		await Reverse.Request(
+			"fs.stat",
+			JSON.stringify({ handle: 5, resource: Resource }),
+		);
+
+		await Reverse.Request(
+			"fs.readdir",
+			JSON.stringify({ handle: 5, resource: Resource }),
+		);
+
+		expect(
+			JSON.parse(
+				await Reverse.Request(
+					"fs.readFile",
+					JSON.stringify({ handle: 5, resource: Resource }),
+				),
+			),
+		).toEqual({ buffer: "aGk=" });
+
+		await Reverse.Request(
+			"fs.writeFile",
+
+			JSON.stringify({
+				content: "aGk=",
+				handle: 5,
+				options: { create: true, overwrite: true },
+				resource: Resource,
+			}),
+		);
+
+		await Reverse.Request(
+			"fs.mkdir",
+			JSON.stringify({ handle: 5, resource: Resource }),
+		);
+
+		await Reverse.Request(
+			"fs.delete",
+			JSON.stringify({
+				handle: 5,
+				options: { recursive: true },
+				resource: Resource,
+			}),
+		);
+
+		await Reverse.Request(
+			"fs.rename",
+
+			JSON.stringify({
+				handle: 5,
+				newUri: { ...Resource, path: "/b" },
+				oldUri: Resource,
+				options: { overwrite: true },
+			}),
+		);
+
+		await Reverse.Request(
+			"fs.copy",
+
+			JSON.stringify({
+				handle: 5,
+				newUri: { ...Resource, path: "/c" },
+				oldUri: Resource,
+				options: { overwrite: false },
+			}),
+		);
+
+		expect(Calls.map((Call) => Call.Method)).toEqual([
+			"$stat",
+
+			"$readdir",
+
+			"$readFile",
+
+			"$writeFile",
+
+			"$mkdir",
+
+			"$delete",
+
+			"$rename",
+
+			"$copy",
+		]);
+
+		expect(Calls[0]!.Args).toEqual([5, Resource]);
+
+		expect(Calls[1]!.Args).toEqual([5, Resource]);
+
+		expect(Calls[2]!.Args).toEqual([5, Resource]);
+
+		expect(Calls[3]!.Args[0]).toBe(5);
+
+		expect(Calls[3]!.Args[1]).toEqual(Resource);
+
+		expect(
+			Buffer.from(Calls[3]!.Args[2].buffer).toString(),
+		).toBe("hi");
+
+		expect(Calls[3]!.Args[3]).toEqual({
+			create: true,
+			overwrite: true,
+		});
+
+		expect(Calls[4]!.Args).toEqual([5, Resource]);
+
+		expect(Calls[5]!.Args).toEqual([
+			5,
+			Resource,
+			{ recursive: true },
+		]);
+
+		expect(Calls[6]!.Args[0]).toBe(5);
+
+		expect(Calls[6]!.Args[1]).toEqual(Resource);
+
+		expect(Calls[6]!.Args[2]).toEqual({
+			authority: "",
+			fragment: "",
+			path: "/b",
+			query: "",
+			scheme: "mem",
+		});
+
+		expect(Calls[6]!.Args[3]).toEqual({ overwrite: true });
+
+		expect(Calls[7]!.Args[2].path).toBe("/c");
+
+		expect(Calls[7]!.Args[3]).toEqual({ overwrite: false });
 	});
 });

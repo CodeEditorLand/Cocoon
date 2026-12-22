@@ -64,7 +64,9 @@
  *   `ExtHostCommands$ExecuteContributedCommand`, `$treeView:*`,
  *   `$provideTreeChildren`, `ExtHostTreeView$getChildren`,
  *   `$provideTextDocumentContent`, `ExtHostDebug$resolveDebugConfiguration`,
- *   `ExtHostDebug$createDebugAdapterDescriptor`); unmapped methods answer
+ *   `ExtHostDebug$createDebugAdapterDescriptor`, `fs.stat`, `fs.readdir`,
+ *   `fs.readFile`, `fs.writeFile`, `fs.mkdir`, `fs.delete`, `fs.rename`,
+ *   `fs.copy`); unmapped methods answer
  *   `GrpcError(NotFound/Unimplemented, "Cocoon:Reverse:UnmappedRequest/Notification:<method>")`.
  *   Before the handshake the same handlers answer `GrpcStatus.Unimplemented`
  *   (`Cocoon:Server:UnmappedRequest/Notification:<method>`) instead of
