@@ -51,7 +51,7 @@ and let the workbench do the rest."_
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Cocoon/tree/Current/LICENSE)
 [![Node.js Version](https://img.shields.io/badge/Node.js-24.22.3+-blue.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-ESM-blue.svg)](https://www.typescriptlang.org/)
-[![ESBuild](https://img.shields.io/badge/ESBuild-0.28.2-yellow.svg)](https://esbuild.github.io/)
+[![Rolldown](https://img.shields.io/badge/Rolldown-1.5.1-yellow.svg)](https://rolldown.rs/)
 
 **[@codeeditorland/cocoon](https://www.npmjs.com/package/@codeeditorland/cocoon)** 📦
 
@@ -325,14 +325,15 @@ output with cleanup (exit 0), and listens/cleans up on a custom
 `LAND_EXTHOST_SOCKET` (exit 0, socket removed); Source mode emits the unminified
 `Target/**` tree.
 
-**ESBuild Pipeline** - `Source/Configuration/ESBuild/` holds the Base,
-Bootstrap, Compile and Target configs plus environment constants. They import
-the shared `ResolveDefines` from `@codeeditorland/wind`. The shell scripts are
-`Source/prepublishOnly.sh` (variant build) and `Source/Smoke.mjs` (variant/route
-smoke + Build receipt): `prepublishOnly.sh` builds config files, then either
-runs the optional `Compiler=Rest` per-file pass or the esbuild pass, and finally
-produces the self-contained `Target/Bootstrap/Implementation/Cocoon/Main.js`
-bundle.
+**Build Pipeline** - `Source/prepublishOnly.sh` (variant build) and
+`Source/Smoke.mjs` (variant/route smoke + Build receipt). `prepublishOnly.sh`
+compiles `Source/Configuration` with `Rest Compile`, compiles the source tree
+with `Rest Compile` (OXC), and produces the self-contained
+`Target/Bootstrap/Implementation/Cocoon/Main.js` bundle through `Rest Bundle`
+(Rolldown). `Configuration/BundlePlan.ts` reads `BundleTarget`,
+`ResolveDefines` from `@codeeditorland/wind`, `CocoonTierDefine` and the
+Cocoon build/hosting/transport/variant environment to write the bundle's
+define and target files.
 
 ---
 
@@ -344,7 +345,7 @@ bundle.
 | **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the Rest output so the hosted host sees the same wire protocol as `VS Code`.                           | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive` |
 | **Data In, Not Code**       | Initialization data is synthesized JSON from `product.json` and manifests with environment overrides; no extension API is hand-written.                                   | `BuildInitData`, `ScanExtensions`, `LAND_*`                          |
 | **Loopback Only**           | Extension-host IPC uses a private temp socket or named pipe; the optional `DebugServer` binds `127.0.0.1` only.                                                           | `RunParent`, `Debug/Server.ts`                                       |
-| **Production Silence**      | PostHog is decommissioned; only dev-only opt-in OTLP telemetry and the opt-in `DebugServer` remain, gated by `NODE_ENV`, `Capture` and `Emit`; esbuild removes dead code. | `Telemetry/*`, `Debug/Server.ts`, `Configuration/ESBuild/*`          |
+| **Production Silence**      | PostHog is decommissioned; only dev-only opt-in OTLP telemetry and the opt-in `DebugServer` remain, gated by `NODE_ENV`, `Capture` and `Emit`; Rolldown removes dead code. | `Telemetry/*`, `Debug/Server.ts`, `Configuration/BundlePlan.ts`      |
 
 ---
 
