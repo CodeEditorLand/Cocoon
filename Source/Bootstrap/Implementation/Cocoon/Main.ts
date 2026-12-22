@@ -34,8 +34,10 @@
  *   dispatched to the vanilla extension host's `ExtHostContext` proxies
  *   (`webview.message`, `webview.dispose`, `webview.viewState`,
  *   `webview.resolveView`, `webview.deserialize`, `progress.cancel`,
- *   `configuration.changed`, `configuration.change`, `$deltaWorkSpaceFolders`,
- *   `$deltaExtensions`, `$activateByEvent`, `tree.handleDrag`,
+ *   `configuration.changed`, `configuration.change`,
+ *   `$acceptConfigurationChanged`, `$initializeConfiguration`,
+ *   `$deltaWorkSpaceFolders`, `$deltaExtensions`, `$activateByEvent`,
+ *   `tree.handleDrag`,
  *   `tree.handleDrop`, `tree.releaseDragOperation`,
  *   `scm.provideOriginalResource`, `scm.provideHistoryItems`,
  *   `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`,
@@ -53,20 +55,75 @@
  *   `$acceptTerminalShellIntegrationActivated`, `$acceptTerminalCwdChange`,
  *   `$acceptTerminalShellExecutionStart`,
  *   `$acceptTerminalShellExecutionEnd`, `$acceptExecutedTerminalCommand`,
+ *   the extension pseudoterminal input/lifecycle routes
+ *   `$acceptProcessInput`, `$acceptProcessShutdown`,
+ *   `$acceptProcessRequestCwd`, `$acceptProcessRequestInitialCwd`,
+ *   `$acceptProcessResize`, `$acceptProcessAckDataEvent`,
+ *   `$acceptProcessRequestLatency`, `$acceptTerminalSelection`,
+ *   `$acceptDefaultProfile`, `$acceptTerminalShellType`,
+ *   `$acceptTerminalDimensions`, `$acceptTerminalMaximumDimensions`,
+ *   `$acceptTerminalTitleChange`, `$acceptTerminalProcessId`,
+ *   `$activateLink`, `$acceptTerminalInteraction`,
+ *   `$initEnvironmentVariableCollections`, `$startExtensionTerminal`,
+ *   `$provideLinks`, `$provideTerminalCompletions`,
+ *   `$provideTerminalQuickFixes`, `$createContributedProfileTerminal`,
+ *   `$shellIntegrationChange`, `$cwdChange`, `$shellExecutionStart`,
+ *   `$shellExecutionEnd`, `$shellExecutionData`, `$shellEnvChange`,
+ *   `$closeTerminal` and their `ExtHostTerminalService$*` /
+ *   `ExtHostTerminalShellIntegration$*` aliases,
+ *   `ExtHostTaskService$onWillStartTask`,
  *   `ExtHostTaskService$onDidStartTask`,
  *   `ExtHostTaskService$onDidStartTaskProcess`,
  *   `ExtHostTaskService$onDidEndTaskProcess`,
- *   `ExtHostTaskService$onDidEndTask`, `$onDidChangeAuthenticationSessions`,
+ *   `ExtHostTaskService$onDidEndTask`,
+ *   `ExtHostTaskService$fetchTasks`, `ExtHostTaskService$executeTask`,
+ *   `ExtHostTaskService$getTaskExecution`,
+ *   `ExtHostTaskService$terminateTask`,
+ *   `ExtHostTask$*` task aliases, `$onDidChangeAuthenticationSessions`,
  *   `ExtHostAuthentication$getSession`, `ExtHostAuthentication$getAccounts`,
- *   `ExtHostDebug$onDidStartDebugSession`,
- *   `ExtHostDebug$onDidTerminateDebugSession`,
+ *   `ExtHostDebugService$acceptDebugSessionStarted`,
+ *   `ExtHostDebugService$acceptDebugSessionTerminated`,
+ *   `ExtHostDebugService$acceptStackFrameFocus`,
  *   `ExtHostStatusBar$ProvideStatusbarTooltip`,
  *   `ExtHostCommands$ExecuteContributedCommand`, `$treeView:*`,
- *   `$provideTreeChildren`, `ExtHostTreeView$getChildren`,
- *   `$provideTextDocumentContent`, `ExtHostDebug$resolveDebugConfiguration`,
- *   `ExtHostDebug$createDebugAdapterDescriptor`, `fs.stat`, `fs.readdir`,
+ *   `$getChildren`, `$provideTreeChildren`, `ExtHostTreeView$getChildren`,
+ *   `$provideTextDocumentContent`,
+ *   `ExtHostDebugService$resolveDebugConfiguration`,
+ *   `ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables`,
+ *   `ExtHostDebugService$provideDebugConfigurations`,
+ *   `ExtHostDebugService$substituteVariables`,
+ *   `ExtHostDebugService$provideDebugAdapter`,
+ *   `ExtHostDebugService$startDASession`,
+ *   `ExtHostDebugService$stopDASession`,
+ *   `ExtHostDebugService$sendDAMessage`,
+ *   their legacy `ExtHostDebug$*` aliases
+ *   (`$onDidStartDebugSession`/`$onDidTerminateDebugSession`,
+ *   `$resolveDebugConfiguration`, `$createDebugAdapterDescriptor`,
+ *   `$resolveDebugConfigurationWithSubstitutedVariables`,
+ *   `$provideDebugConfigurations`, `$substituteVariables`,
+ *   `$startDASession`, `$stopDASession`, `$sendDAMessage`, `$sendDAPRequest`),
+ *   `$fileWatcher:event`, `$onFileEvent`, `$acceptDiagnosticsChanged`,
+ *   `$acceptMarkersChange`,
+ *   `ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta`,
+ *   `ExtHostEditors$acceptEditorPropertiesChanged`,
+ *   `ExtHostEditors$acceptEditorPositionData`,
+ *   `ExtHostEditors$acceptEditorDiffInformation`,
+ *   `ExtHostEditors$acceptEditorVisibleRangesChanged`,
+ *   `ExtHostEditorTabs$acceptEditorTabModel`,
+ *   `ExtHostEditorTabs$acceptTabGroupUpdate`,
+ *   `ExtHostEditorTabs$acceptTabOperation`,
+ *   `$acceptVisibleEditorsChanged`, `$acceptTabsChanged`,
+ *   `$acceptVisibleRangesChanged`, `$acceptTextEditorOptionsChanged`,
+ *   `$acceptTextEditorDiffInformationChanged`,
+ *   `$acceptTextEditorViewColumnChanged`,
+ *   `window.didChangeTextEditorSelection`, `window.didChangeActiveTextEditor`,
+ *   `$acceptEditorVisibleRangesChanged`,
+ *   `ExtHostTreeView$getTreeItem`, `ExtHostTesting$runTests`,
+ *   `ExtHostTesting$runControllerTests`,
+ *   `ExtHostWebviewPanels$deserializeWebviewPanel`, `fs.stat`, `fs.readdir`,
  *   `fs.readFile`, `fs.writeFile`, `fs.mkdir`, `fs.delete`, `fs.rename`,
- *   `fs.copy`); unmapped methods answer
+ *   `fs.copy`, `fs.watch`, `fs.unwatch`, `fs.open`, `fs.close`, `fs.read`,
+ *   `fs.write`, `fs.acceptProviderInfos`); unmapped methods answer
  *   `GrpcError(NotFound/Unimplemented, "Cocoon:Reverse:UnmappedRequest/Notification:<method>")`.
  *   Before the handshake the same handlers answer `GrpcStatus.Unimplemented`
  *   (`Cocoon:Server:UnmappedRequest/Notification:<method>`) instead of
@@ -88,29 +145,62 @@
  * - `ProcessMountainRequest` has no generic `Method` -> `RPCProtocol` mapping:
  *   only the `Protocol/Reverse` table (`webview.*`, `progress.cancel`, `tree.*`,
  *   `scm.*`, `debug.focusStackFrame`, `quickInput.*`, `decorations.provide`,
- *   `uri.handle`, `test.*`, `configuration.*`, `$delta*`, `$activateByEvent`,
- *   the two `ExtHostCustomEditors$*` legacy shim names, the
+ *   `uri.handle`, `test.*`, `configuration.*`, `$acceptConfigurationChanged`,
+ *   `$initializeConfiguration`, `$delta*`, `$activateByEvent`, the two
+ *   `ExtHostCustomEditors$*` legacy shim names, the
  *   `$provide*`/`$prepare*` language-feature set and the model/document,
  *   file-operation, terminal, task, debug-session, authentication, status-bar,
  *   command and tree reverse families listed above) reaches the ext-host
  *   proxies. Mountain's legacy shim methods with no vanilla ext-host method
- *   (`$shutdown`, `extensionHost.close`/`reload`, `$fileWatcher:event`,
- *   `$acceptDiagnosticsChanged`, `$acceptCommandExecuted`,
+ *   (`$shutdown`, `extensionHost.close`/`reload`, `$acceptCommandExecuted`,
+ *   `ExtHostWebviewPanels$serializeAllWebviewPanels`, Wind's
+ *   Node-tier channel methods and any other method) answer explicit
+ *   `Cocoon:Reverse:Unmapped*` errors. The legacy event/request shims
+ *   (`$fileWatcher:event`, `$acceptDiagnosticsChanged`, `$acceptMarkersChange`,
  *   `$acceptVisibleEditorsChanged`, `$acceptTabsChanged`,
  *   `$acceptVisibleRangesChanged`, `$acceptTextEditorOptionsChanged`,
  *   `$acceptTextEditorDiffInformationChanged`,
  *   `$acceptTextEditorViewColumnChanged`, `window.didChangeTextEditorSelection`,
  *   `window.didChangeActiveTextEditor`, `ExtHostTreeView$getTreeItem`,
- *   `ExtHostWebviewPanels$serializeAllWebviewPanels`/`$deserializeWebviewPanel`,
- *   `ExtHostTaskService$fetchTasks`/`$executeTask`/`$terminateTask`,
- *   `ExtHostTesting$runTests`, `ExtHostDebug$sendDAPRequest`, Wind's Node-tier
- *   channel methods and any other method) answer explicit
- *   `Cocoon:Reverse:Unmapped*` errors. `$provideTextDocumentContent`,
- *   `ExtHostDebug$resolveDebugConfiguration` and
- *   `ExtHostDebug$createDebugAdapterDescriptor` are mapped but answer
- *   `Cocoon:Reverse:MissingHandle:*` until Mountain sends the provider/factory
- *   handle; `extensionHostMessage` and the reverse `extensionHostMessage` relay
- *   remain the only raw-frame paths.
+ *   `ExtHostTesting$runTests`/`$runControllerTests`,
+ *   `ExtHostWebviewPanels$deserializeWebviewPanel`) are mapped by
+ *   `Protocol/Reverse` to their vanilla proxies. `$onFileEvent` accepts the
+ *   vanilla `FileSystemEvents` shape (`{ session?, created, changed, deleted }`
+ *   URI arrays) from the workbench, while `$fileWatcher:event` accepts both
+ *   that shape and Mountain's legacy `{ handle, kind, path }` payload; both
+ *   map to `ExtHostFileSystemEventService.$onFileEvent`, with per-handle
+ *   ignore flags and watcher/session state owned by Mountain's
+ *   `FileWatcherProvider` and the vanilla ext-host `FileSystemWatcher`. The editor/selection/
+ *   active-editor/tab family is implemented by `Protocol/EditorFlow`, which
+ *   keeps one full-state mirror per `ReverseState` (documents, editors keyed
+ *   by id with selections/options/visible ranges/diff info, visible editors,
+ *   active editor, tab groups/tabs) and enforces the DocumentOpened ->
+ *   EditorAttached -> Active -> PropertiesChanged -> EditorDetached
+ *   transitions for both the vanilla `ExtHost*` names and the legacy aliases.
+ *   `$provideTextDocumentContent`
+ *   (and its vanilla `ExtHostDocumentContentProviders$provideTextDocumentContent`
+ *   alias) requires the provider handle Mountain stores from
+ *   `$registerTextContentProvider` and now sends from `OpenDocument`; only a
+ *   legacy handle-less payload answers `Cocoon:Reverse:MissingHandle:*`.
+ *   The debug configuration, adapter and DAP routes (vanilla
+ *   `ExtHostDebugService$*` names plus their `ExtHostDebug$*` aliases) require
+ *   Mountain's stored provider/factory/adapter handles (sent by
+ *   `StartDebugging`/`SendCommand`/`StopDebugging`); they answer
+ *   `MissingHandle` only when a sender omits them. `extensionHostMessage` and
+ *   the reverse `extensionHostMessage` relay remain the only raw-frame paths.
+ * - Extension pseudoterminal input/lifecycle state is per dispatcher: the
+ *   reverse terminal mirror records ids from `$acceptTerminalOpened` and
+ *   retires them on `$acceptTerminalClosed`/`$acceptTerminalProcessExit`, so
+ *   `$acceptProcessInput`, `$acceptProcessResize`, `$acceptProcessShutdown`,
+ *   `$acceptTerminalSelection`, `$acceptTerminalShellType`, `$activateLink` and
+ *   the other id-targeted routes answer
+ *   `Cocoon:Reverse:UnknownTerminalId:<method>` for never-opened or
+ *   already-closed ids. The native PTY path (`localPty:input`/`localPty:resize`
+ *   -> `TerminalProvider`) is not merged with this extension-PTY flow; Sky and
+ *   Mountain must send the extension-terminal methods to Cocoon separately.
+ *   The current Mountain `$acceptTerminalOpened` payload lacks
+ *   `extHostTerminalId` and `Terminal.CreateTerminal` does not forward it, so
+ *   custom-PTY terminal creation still depends on that sender update.
  * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
  *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to
  *   `RunChild` (or `RunStdio` when the transport is `Stdio`); `WebWorker` runs
