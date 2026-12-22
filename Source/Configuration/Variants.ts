@@ -17,8 +17,9 @@
  *   `Reason`; unsupported rows stay in the table as explicit mappings.
  * - `ContentVariant(Env?) -> ContentVariant`: `LAND_COCOON_VARIANT` when it
  *   names `Main`/`Child`/`Bridge`/`Hooks`; else `Child` when
- *   `LAND_EXTHOST_CHILD=1`; else `Bridge` when the route policy is `Bridge`
- *   (`LandTransport=Bridge` / `Route=R24`); else `Main`.
+ *   `LAND_EXTHOST_CHILD=1`; else `Bridge` when the route policy is `Bridge` or
+ *   the route record transport is `Bridge` (`LandTransport=Bridge` /
+ *   `Route=R24`); else `Main`.
  * - `BuildMode(Env?) -> BuildMode`: `LAND_COCOON_BUILD` when it names
  *   `Bundle`/`Source`; else `Bundle` for `NODE_ENV=production` or `Bundle=true`;
  *   else `Source` (unminified dev files).
@@ -34,19 +35,21 @@
  * - `TransportFor(Record?, Env?) -> TransportRow`: transport row from
  *   `LAND_EXTHOST_TRANSPORT` when named, else from the route transport
  *   (`TauriIPC`/`TauriEvents` -> `Pipe`, `Bridge` -> `Bridge`, `ServerWS` ->
- *   `InheritedSocket`, `TauriChannel` -> `MessagePort`, `WsDirect` -> `Stdio`).
+ *   `InheritedSocket`, `TauriChannel` -> `Pipe`, `WsDirect`/`WebSocketDirect`
+ *   -> `Stdio`).
  *
  * ## Limits
  *
  * - Selects and describes variants only; it does not spawn processes or
  *   write bundle options itself (`Configuration/BundlePlan.ts` writes the
  *   plan files `Rest Bundle` reads).
- * - `WebWorker`, `WASM` (Grove), `InheritedSocket`, `MessagePort` and `Stdio`
- *   are retained mappings with `Supported: false` and an explicit reason; the
- *   caller gates them rather than discarding the configuration.
+ * - `WASM` (Grove) is the only retained hosting/transport row with
+ *   `Supported: false`; `WebWorker`, `InheritedSocket`, `MessagePort` and
+ *   `Stdio` are implemented and `Supported: true`. The browser
+ *   `extensionHostWorker.js` DOM variant is not wired.
  */
 
-import { PolicyFromEnv, RouteFromEnv, type RouteRecord } from "./Route.js";
+import { PolicyOf, RouteFromEnv, type RouteRecord } from "./Route.js";
 
 /** Content variant name (what code the entry includes). */
 export type ContentVariantName = "Main" | "Child" | "Bridge" | "Hooks";
@@ -323,7 +326,14 @@ export function ContentVariant(
 
 	if (Env["LAND_EXTHOST_CHILD"] === "1") return "Child";
 
-	if (PolicyFromEnv().Transport === "Bridge") return "Bridge";
+	const Record = RouteFromEnv(Env);
+
+	if (
+		PolicyOf(Record).Transport === "Bridge" ||
+		Record.Transport === "Bridge"
+	) {
+		return "Bridge";
+	}
 
 	return "Main";
 }

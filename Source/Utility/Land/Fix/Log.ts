@@ -9,6 +9,7 @@
  * - `LandFixLog.{DebugOnce,InfoOnce}(Tag, Key, Message, Context?) -> void`: same output, at most once per `<Tag>:<Key>` per process.
  * - `IsEnabled()`, `IsDebugEnabled()`, `Mode() -> "off" | "short" | "long"`.
  * - `Mend` is read once at load: `off` silences all output; `short` (default) formats `HH:MM:SS.mmm`; `long` formats ISO-8601 and enables `Debug`; a comma-separated value acts as an exact tag allowlist while mode stays `short`.
+ *   The mode words `off`/`short`/`long` are never treated as tag allowlists.
  * - `MUST` write via `process.stdout.write`/`process.stderr.write` and `MUST NOT` throw on a failed write (mechanism: try/catch in `Emit`).
  * - `DebugOnce`/`InfoOnce` MUST emit at most once per `<Tag>:<Key>` per process (mechanism: `SeenOnce` set).
  * - Context MUST serialize as JSON with `Error` -> `{ name, message }`, `bigint` -> string, function -> `"[Function]"`, cycles -> `"[Circular]"`, and failures -> `"[Unserializable]"`.
@@ -20,12 +21,11 @@
  * - Does not add levels to `Info`; only `Debug`, `Warn`, and `Error` append ` DEBUG`, ` WARN`, ` ERROR`.
  * - Does not deduplicate `Debug` or `Info` (only the `*Once` variants) and does not truncate context.
  * - `Mode()` collapses any `Mend` value other than `off` or `long` (including a tag list) to `"short"`.
- * - When `Mend` is set to `off`, `short`, or `long`, that word is also parsed as a tag allowlist, so only a tag with that exact name emits.
  */
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 
-const Mode = process.env["Mend"] ?? "short";
+const Mode = (process.env["Mend"] ?? "short").trim();
 
 const Enabled = Mode !== "off";
 
@@ -38,7 +38,13 @@ const AllowList: ReadonlySet<string> | undefined = (() => {
 
 	if (!Raw || Raw.trim().length === 0) return undefined;
 
-	const Tags = Raw.split(",")
+	const Trimmed = Raw.trim();
+
+	if (["off", "short", "long"].includes(Trimmed.toLowerCase())) {
+		return undefined;
+	}
+
+	const Tags = Trimmed.split(",")
 		.map((Entry) => Entry.trim())
 		.filter((Entry) => Entry.length > 0);
 

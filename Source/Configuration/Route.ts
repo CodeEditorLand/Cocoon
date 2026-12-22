@@ -7,27 +7,29 @@
  *
  * - `RouteRecord`/`RelayPolicy`/`RelayTransport`/`RelayTLS`: the same route
  *   record and policy shape as Vine `Configuration/Source/Route.rs`.
- * - `RouteFromEnv()`: reads `LandRoute` (else `LandProfile` mapped through
+ * - `RouteFromEnv(Env?)`: reads `LandRoute` (else `LandProfile` mapped through
  *   `ProfilePresets`, else `Sidecar`), `LandShell`, `LandWorkbench`,
  *   `LandExtensionHost`, `LandTransport` and `LandCompile` (Sidecar defaults:
  *   `Sidecar`, `Tauri`, `Static`, `CocoonNode`, `TauriIPC`,
- *   `Static,ExtensionHost`), mirroring Vine `Route::From_Env`.
+ *   `Static,ExtensionHost`), mirroring Vine `Route::From_Env`; `Env` defaults
+ *   to `process.env`.
  * - `RoutePolicies`: every Vine `Route::ROUTES` row (R1-R43, R24-NodeBridge/
  *   R24-RustParent, canonical presets and profile names) with its policy
  *   (`DisabledPolicy`, `LoopbackPolicy`, `BridgePolicy`, `RemotePolicy`);
  *   none is deleted.
  * - `ProfilePresets`/`Overlays`/`PresetOfProfile`/`ProfilePolicy`/
- *   `OverlayPolicy`: the 35 build profiles and 13 `.env.Land.*` overlays
+ *   `OverlayPolicy`: the 37 build profiles (35 Vine + Mountain's
+ *   `oxc-bundle`/`swc-bundle`) and 13 `.env.Land.*` overlays
  *   mapped onto presets/policies (mirrors Vine `Route::PROFILES`/`OVERLAYS`).
  * - `MountainPresets`/`PresetRecord`/`ServerBranch`/`EmbeddedBranch`/
  *   `SpawnsCocoon`/`UsesShims`/`UsesLocalhost`/`OpensWindow`/
- *   `UsesChannelServer`: the 15 canonical Mountain presets and route branches
+ *   `UsesChannelServer`: the 18 canonical Mountain presets and route branches
  *   (mirrors Mountain `Route::PRESETS` and branches).
  * - `PolicyOf(Record)`: named row first, else dimension inference
  *   (`Workbench=Server` or `ExtensionHost=None|WebWorker|GroveWASM` ->
  *   `Disabled`; `Workbench=RemoteWeb` -> `Remote`; `Transport=Bridge` ->
  *   `Bridge`; else `Loopback`).
- * - `PolicyFromEnv()`/`PolicyByName(Name)`.
+ * - `PolicyFromEnv(Env?)`/`PolicyByName(Name)`.
  * - `AllowsPeer(Policy, Host)`: loopback always; non-loopback only for a
  *   `Remote` policy with `TLS: "Required"` and `!LoopbackOnly`.
  * - `TLSEnabled()`: `MOUNTAIN_ENABLE_TLS` (`1`/`true`/`yes`/`on`).
@@ -710,9 +712,15 @@ export const EnvProfile = "LandProfile";
 const DefaultRoute = "Sidecar";
 
 /** Reads one environment value, trimmed, or `Fallback` when absent/empty. */
-function EnvValue(Name: string, Fallback: string): string {
+function EnvValue(
+	Name: string,
 
-	const Value = process.env[Name]?.trim();
+	Fallback: string,
+
+	Env: NodeJS.ProcessEnv = process.env,
+): string {
+
+	const Value = Env[Name]?.trim();
 
 	return Value && Value.length > 0 ? Value : Fallback;
 }
@@ -740,11 +748,13 @@ export function OverlayPolicy(Overlay: string): RelayPolicy | undefined {
 }
 
 /** Reads the route record from the environment with the Sidecar defaults. */
-export function RouteFromEnv(): RouteRecord {
+export function RouteFromEnv(
+	Env: NodeJS.ProcessEnv = process.env,
+): RouteRecord {
 
-	const RouteEnv = process.env["LandRoute"]?.trim();
+	const RouteEnv = Env["LandRoute"]?.trim();
 
-	const ProfileEnv = process.env[EnvProfile]?.trim();
+	const ProfileEnv = Env["LandProfile"]?.trim();
 
 	const Route =
 		RouteEnv && RouteEnv.length > 0
@@ -755,20 +765,20 @@ export function RouteFromEnv(): RouteRecord {
 				: DefaultRoute;
 
 	return {
-		Compile: EnvValue("LandCompile", "Static,ExtensionHost")
+		Compile: EnvValue("LandCompile", "Static,ExtensionHost", Env)
 			.split(",")
 			.map((Each) => Each.trim())
 			.filter((Each) => Each.length > 0),
 
-		ExtensionHost: EnvValue("LandExtensionHost", "CocoonNode"),
+		ExtensionHost: EnvValue("LandExtensionHost", "CocoonNode", Env),
 
 		Route,
 
-		Shell: EnvValue("LandShell", "Tauri"),
+		Shell: EnvValue("LandShell", "Tauri", Env),
 
-		Transport: EnvValue("LandTransport", "TauriIPC"),
+		Transport: EnvValue("LandTransport", "TauriIPC", Env),
 
-		Workbench: EnvValue("LandWorkbench", "Static"),
+		Workbench: EnvValue("LandWorkbench", "Static", Env),
 	};
 }
 
@@ -794,9 +804,11 @@ export function PolicyOf(Record: RouteRecord): RelayPolicy {
 }
 
 /** Resolves the Relay policy from the environment. */
-export function PolicyFromEnv(): RelayPolicy {
+export function PolicyFromEnv(
+	Env: NodeJS.ProcessEnv = process.env,
+): RelayPolicy {
 
-	return PolicyOf(RouteFromEnv());
+	return PolicyOf(RouteFromEnv(Env));
 }
 
 /** Policy row for a named route, if the table declares one. */

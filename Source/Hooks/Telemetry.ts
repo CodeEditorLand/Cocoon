@@ -67,7 +67,7 @@ export function LogEvent(
 
 	if (!Active()) return;
 
-	const Now = BigInt(Date.now());
+	const Now = BigInt(Date.now()) * 1_000_000n;
 
 	const EventName = typeof Arguments[0] === "string" ? Arguments[0] : Method;
 

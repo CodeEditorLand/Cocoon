@@ -13,9 +13,9 @@
  *   `InfoOnce`/`DebugOnce` emit at most once per `<Tag>:<Key>`, context
  *   serializes `Error` -> `{name,message}`, `bigint` -> string, function ->
  *   `"[Function]"`, cycles -> `"[Circular]"`.
- * - `LandFixLog Mend=off silences and Mend=long enables Debug for allowed tag`:
- *   `Mend=off` writes nothing; `Mend=long` sets `Mode() === "long"` and emits
- *   `Debug` only for the allowlisted tag `long` (documented `Mend` quirk).
+ * - `LandFixLog Mend=off silences and Mend=long enables Debug for every tag`:
+ *   `Mend=off` writes nothing; `Mend=long` sets `Mode() === "long"`, is not
+ *   treated as a tag allowlist, and emits `Debug` for every tag.
  * - `Telemetry Configuration reads Pipe and Emit gates`: defaults
  *   `Pipe=http://127.0.0.1:4318`, `Emit` true; `Capture=false`, `Emit=off`,
  *   `NODE_ENV=production` disable `Emit`; `Emit=no` stays true; custom `Pipe`.
@@ -23,7 +23,8 @@
  *   `node:https` mocked (`vi.doMock`), `CaptureSpan` posts a `resourceSpans`
  *   payload to `<Pipe>/v1/traces` (`127.0.0.1:4318`) with `status.code` 1 and 2
  *   for `:error` names, keeps one `TraceIdentifier` per module instance, and
- *   posts nothing when `NODE_ENV=production`.
+ *   posts nothing when `NODE_ENV=production`; `WithSpan` emits Unix-epoch
+ *   nanosecond timestamps.
  * - `DebugServer health, extensions, execute refusal and unknown route`:
  *   `Start()` returns `null` when `DebugServer` is unset; with
  *   `DebugServer=cocoon` and `DebugServerPortCocoon=0`, `Ready()` resolves the
@@ -216,7 +217,7 @@ describe("Cocoon runtime boundaries", () => {
 		expect(Line).toContain('"Circ":{"A":1,"Self":"[Circular]"}');
 	});
 
-	it("LandFixLog Mend=off silences and Mend=long enables Debug for allowed tag", async () => {
+	it("LandFixLog Mend=off silences and Mend=long enables Debug for every tag", async () => {
 		const Out = vi
 			.spyOn(process.stdout, "write")
 			.mockImplementation(() => true);
@@ -254,7 +255,7 @@ describe("Cocoon runtime boundaries", () => {
 
 		expect(Lines).toContain("[LandFix:long] DEBUG dbg\n");
 
-		expect(Lines).not.toContain("blocked");
+		expect(Lines).toContain("[LandFix:other] DEBUG blocked\n");
 	});
 
 	it("Telemetry Configuration reads Pipe and Emit gates", async () => {
@@ -411,6 +412,21 @@ describe("Cocoon runtime boundaries", () => {
 			expect(Second.name).toBe("span:error");
 
 			expect(Second.status.code).toBe(2);
+
+			const { Result } = await Bridge.WithSpan("wrapped", async () => "ok");
+
+			expect(Result).toBe("ok");
+
+			expect(Requests).toHaveLength(3);
+
+			const Third = JSON.parse(Requests[2]!.Body).resourceSpans[0]
+				.scopeSpans[0].spans[0];
+
+			expect(Third.name).toBe("wrapped");
+
+			expect(
+				BigInt(Third.startTimeUnixNano),
+			).toBeGreaterThan(1_000_000_000_000_000_000n);
 
 			Requests.length = 0;
 

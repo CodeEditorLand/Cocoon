@@ -12,6 +12,10 @@
  *   `Ready`, repeated `Ready`, repeated `Initialized` and messages after `rpc`
  *   call no hook.
  * - `MUST` call `SendInitData` and `StartRPC` exactly once across a full run.
+ * - `optional timeout fires once for a stalled handshake and stops after rpc`:
+ *   `{ TimeoutMs, OnTimeout }` calls `OnTimeout` once at the deadline while
+ *   waiting for `Ready`, and a completed handshake (or `Dispose()`) never
+ *   calls it.
  *
  * ## Limits
  *
@@ -19,7 +23,7 @@
  *   from the Rest output is owned by `Main.ts`.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CreateHandshake } from "../Source/Protocol/Handshake.js";
 
@@ -112,5 +116,67 @@ describe("Handshake boundary", () => {
 		expect(Handshake.Phase()).toBe("rpc");
 
 		expect(Calls).toEqual(["SendInitData", "StartRpc"]);
+	});
+
+	it("optional timeout fires once for a stalled handshake and stops after rpc", () => {
+		vi.useFakeTimers();
+
+		try {
+			const { Hooks } = Recorder();
+
+			let TimedOut = 0;
+
+			const Handshake = CreateHandshake(Hooks, {
+				OnTimeout: () => {
+					TimedOut += 1;
+				},
+
+				TimeoutMs: 100,
+			});
+
+			vi.advanceTimersByTime(99);
+
+			expect(TimedOut).toBe(0);
+
+			vi.advanceTimersByTime(1);
+
+			expect(TimedOut).toBe(1);
+
+			Handshake.OnMessage("ready");
+
+			Handshake.OnMessage("initialized");
+
+			vi.advanceTimersByTime(1000);
+
+			expect(TimedOut).toBe(1);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("Dispose cancels a pending timeout", () => {
+		vi.useFakeTimers();
+
+		try {
+			const { Hooks } = Recorder();
+
+			let TimedOut = 0;
+
+			const Handshake = CreateHandshake(Hooks, {
+				OnTimeout: () => {
+					TimedOut += 1;
+				},
+
+				TimeoutMs: 50,
+			});
+
+			Handshake.Dispose();
+
+			vi.advanceTimersByTime(1000);
+
+			expect(TimedOut).toBe(0);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });

@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: POSTs one `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`.
+ * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: POSTs one `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`; timestamps are Unix-epoch nanoseconds (`Date.now() * 1_000_000`) and a `Pipe` path prefix (for example `http://host/otlp`) is preserved.
  * - `WithSpan(Name, Body, Attributes?) -> Promise<Result>`: times `Body`, emits `<Name>` on success and `<Name>:error` with an `error` attribute on throw, then rethrows.
  * - `TraceIdentifier() -> string`: lazily generates and caches one 32-hex-character trace ID per process.
  * - `MUST NOT` emit when `NODE_ENV === "production"` or the `Emit` configuration flag is false (mechanism: early return folded by esbuild `define`).
@@ -20,6 +20,8 @@
  * - `OTLPAvailable` starts from `Configuration.Emit`; there is no OTLP-specific enable flag.
  */
 
+import { randomBytes } from "node:crypto";
+
 import * as NodeHTTP from "node:http";
 
 import * as NodeHTTPS from "node:https";
@@ -32,20 +34,8 @@ const Configuration = ReadConfiguration();
 // (default http://127.0.0.1:4318).
 let OTLPAvailable = Configuration.Emit;
 
-const RandomHex = (Bytes: number): string => {
-
-	let Output = "";
-
-	for (let Index = 0; Index < Bytes; Index = Index + 1) {
-		Output =
-			Output +
-			Math.floor(Math.random() * 256)
-				.toString(16)
-				.padStart(2, "0");
-	}
-
-	return Output;
-};
+const RandomHex = (Bytes: number): string =>
+	randomBytes(Bytes).toString("hex");
 
 let TraceIdentifierCached: string | undefined;
 
@@ -59,9 +49,7 @@ export const TraceIdentifier = (): string => {
 
 const NowNano = (): bigint => {
 
-	const Hr = process.hrtime();
-
-	return BigInt(Hr[0]) * 1_000_000_000n + BigInt(Hr[1]);
+	return BigInt(Date.now()) * 1_000_000n;
 };
 
 /** String key-value pairs attached to a captured span. */
@@ -136,7 +124,12 @@ export const CaptureSpan = (
 	});
 
 	try {
-		const Address = new URL("/v1/traces", Configuration.Pipe);
+		const Base = Configuration.Pipe.endsWith("/")
+
+			? Configuration.Pipe
+			: `${Configuration.Pipe}/`;
+
+		const Address = new URL("v1/traces", Base);
 
 		const Request = (
 			Address.protocol === "https:" ? NodeHTTPS : NodeHTTP

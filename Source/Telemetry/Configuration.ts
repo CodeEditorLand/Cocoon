@@ -41,7 +41,7 @@ const ReadBoolean = (Key: string, Fallback: boolean): boolean => {
 
 	if (Value === undefined) return Fallback;
 
-	return !["false", "0", "off", ""].includes(Value.toLowerCase());
+	return !["false", "0", "off", ""].includes(Value.trim().toLowerCase());
 };
 
 /** Reads the OTLP configuration from the current `process.env`. */

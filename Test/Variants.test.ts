@@ -294,6 +294,24 @@ describe("Cocoon build variants", () => {
 
 		SetEnv("LandRoute", undefined);
 
+		SetEnv("LandTransport", "Bridge");
+
+		expect(Variants.ContentVariant()).toBe("Bridge");
+
+		SetEnv("LandTransport", undefined);
+
+		expect(
+			Variants.ContentVariant({
+				LAND_EXTHOST_CHILD: "1",
+			} as NodeJS.ProcessEnv),
+		).toBe("Child");
+
+		expect(
+			Variants.ContentVariant({
+				LandTransport: "Bridge",
+			} as NodeJS.ProcessEnv),
+		).toBe("Bridge");
+
 		SetEnv("LAND_COCOON_VARIANT", "Hooks");
 
 		expect(Variants.ContentVariant()).toBe("Hooks");

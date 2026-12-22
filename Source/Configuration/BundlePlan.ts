@@ -12,7 +12,8 @@
 //!   Both paths are serialized with POSIX `/` separators on every platform, so
 //!   the sourced plan is identical on Windows and POSIX hosts.
 //! - Refuses a missing argument or an invalid `CocoonTierDefine` JSON blob
-//!   (mechanism: thrown `Error`, non-zero exit).
+//!   (mechanism: thrown `Error`, non-zero exit; error codes
+//!   `BundlePlan:CocoonTierDefine:InvalidJson` and `...:NotObject`).
 //!
 //! ## Limits
 //!
@@ -44,14 +45,31 @@ if (!Variant || !DefineFile || !TargetFile) {
 const env = { ...process.env, LAND_COCOON_VARIANT: Variant };
 
 const TierDefines = (() => {
+	const Raw = process.env.CocoonTierDefine;
+
+	if (!Raw || Raw.trim().length === 0) return {};
+
+	let Parsed: unknown;
+
 	try {
-		return JSON.parse(process.env.CocoonTierDefine || "{}") as Record<
-			string,
-			string
-		>;
-	} catch {
-		return {};
+		Parsed = JSON.parse(Raw);
+	} catch (Error) {
+		throw new Error(
+			`BundlePlan:CocoonTierDefine:InvalidJson:${
+				(Error as Error).message
+			}`,
+		);
 	}
+
+	if (
+		typeof Parsed !== "object" ||
+		Parsed === null ||
+		Array.isArray(Parsed)
+	) {
+		throw new Error("BundlePlan:CocoonTierDefine:NotObject");
+	}
+
+	return Parsed as Record<string, string>;
 })();
 
 const Target = BundleTarget(env);
@@ -63,9 +81,9 @@ const Defines: Record<string, string> = {
 
 	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
 
-	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
+	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor(undefined, env).Name),
 
-	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
+	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor(undefined, env).Name),
 
 	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
 

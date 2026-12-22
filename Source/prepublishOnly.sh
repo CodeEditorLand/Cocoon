@@ -14,9 +14,9 @@ trap 'if [ -n "$CleanupDir" ]; then rm -rf -- "$CleanupDir"; fi' EXIT
 # Variant selection (mirrors Source/Configuration/Variants.ts):
 #   LAND_COCOON_VARIANT = Main (default) | Child | Bridge | Hooks | All
 #   LAND_COCOON_BUILD   = Source | Bundle | Both (default: Both)
-# Every buildable content variant has an entry row here. Hosting/transport rows
-# marked Supported:false in Source/Configuration/Variants.ts (WebWorker, WASM,
-# InheritedSocket, MessagePort, Stdio) are refused explicitly, never discarded.
+# Every buildable content variant has an entry row here. Hosting/transport names
+# are runtime-selected via Source/Configuration/Variants.ts; passing one as a
+# content variant is refused explicitly, never silently discarded.
 Variant="${LAND_COCOON_VARIANT:-Main}"
 
 Mode="${LAND_COCOON_BUILD:-Both}"
