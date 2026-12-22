@@ -25,6 +25,7 @@ fi
 	--Output Configuration \
 	--Module esmodule \
 	--Target esnext \
+	--Generated \
 	--Exclude "node_modules,.d.ts,ESBuild"
 
 # Build TypeScript source files with watch mode
