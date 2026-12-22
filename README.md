@@ -60,18 +60,33 @@ and let the workbench do the rest."_
 ## Overview 📋
 
 **Cocoon** is the `Node.js` extension host for the **Land** 🏞️ Code Editor. It
-does not reimplement the `VS Code` extension API; it hosts the vanilla extension
-host compiled by **Rest** 🌊
+does not reimplement the `VS Code` extension API. Instead, it hosts the vanilla
+extension host compiled by **Rest** 🌊
 (`out/vs/workbench/api/node/extensionHostProcess.js`) in the same process and
 speaks the vanilla `RPCProtocol` / `MainContext` protocol with it. The entry
 sets `_VSCODE_FILE_ROOT` and imports the compiled extension host directly.
+
+Cocoon is the `JavaScript` and `TypeScript` extension host. **Grove** 🌳 is the
+`Rust`/`WebAssembly` extension host for native extensions.
+
+Existing `VS Code` extensions load from their normal folders and manifests. They
+call the standard `vscode` API and receive the same activation events, workspace
+data, configuration and commands they expect in `VS Code`.
+
+Language servers, formatters, linters and other extensions activate through the
+normal extension model. They work with the editor's documents, diagnostics and
+commands without a Land-specific adapter.
+
+Extensions that contribute debuggers, color themes, icon themes, snippets and
+keybindings are discovered through their manifests. The workbench renders their
+contributions the same way it does in `VS Code`.
 
 Cocoon resolves the Rest output (`LAND_VSCODE_OUT`,
 `@codeeditorland/rest/Target/Microsoft/VSCode/out`, or sibling `Rest/` /
 `Static/Application` paths), builds initialization data from `product.json` and
 installed extension manifests, opens a loopback Unix socket (or `Windows` named
 pipe), sets `VSCODE_EXTHOST_IPC_HOOK` and `VSCODE_PARENT_PID`, and drives the
-handshake: `Ready` → `InitData` → `Initialized` → `RPCProtocol`, then
+handshake: `Ready` → `InitData` → `Initialized` → `RPCProtocol`. Then it runs
 `$initializeWorkspace`, `$initializeConfiguration`, `$startExtensionHost` and
 `$activateByEvent`. There is no parent/child respawn; Cocoon is the sole
 extension host process.
@@ -97,7 +112,7 @@ extension host process.
 
 ## Plane and ownership 🧭
 
-- **Plane: Product** (host of the vanilla VS Code extension host;
+- **Plane: Product** (host of the vanilla `VS Code` extension host;
   Rest-compiled).
 - **Owner:** Cocoon conversion conversation; protocol bridge boundaries under
   `Source/Protocol/`.
@@ -108,232 +123,230 @@ extension host process.
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, Water crate
   dependencies, local classification ledgers.
-- **Gates:** `pnpm test` (15 files / 100 tests: `Test/MainContext.test.ts`,
-  `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
-  `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
-  `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
-  `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
-  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`; `vitest.config.ts` runs files
-  sequentially with a 15 s timeout) and `tsc --noEmit -p tsconfig.check.json`;
-  standards `Cocoon-Bridge` and Codebase Boundary.
+- **Gates:** `pnpm test`, `pnpm run type-check` and `pnpm run smoke`; standards
+  `Cocoon-Bridge` and Codebase Boundary.
 
 ## Key Features 🦋
 
-**Single-Process Sidecar** - `Source/Bootstrap/Implementation/Cocoon/Main.ts` is
-the composition root over
-`Source/Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}.ts`: it
-resolves the Rest output, builds `InitData`, opens a private socket, runs the
-`Ready` -> `Initialized` -> RPC handshake, sets `VSCODE_EXTHOST_IPC_HOOK` and
-imports `vs/workbench/api/node/extensionHostProcess.js` in the same process.
-There is no child spawn and no parent/child relay.
+- **Single-Process Sidecar.**
 
-**Vanilla Protocol Bridge** - The parent loads `PersistentProtocol`,
-`NodeSocket`, `VSBuffer`, `RPCProtocol`, `MainContext` and `ExtHostContext` from
-the Rest output. `RegisterMainHandlers` delegates to
-`Source/Protocol/MainContext.ts`: `RegisterMainContext` registers a proxy for
-every `MainContext` identifier and resolves every method through `Classify` -
-six `Native` bootstrap replies (`$getInitialState`, `$getTools`, `$getCommands`,
-`$getExtension`, `$asBrowserUri`, `$logExtensionHostMessage`, an authored
-override on top of the generated table), then the Water Emit generated
-`Configuration/Generated/MainContext.ts` row kind (`Relay` when the method pair
-is observed in Water `Harness/Events.json` with
-`observed:Harness/Events.json:<Surface>/$<m>` evidence; the refreshed table
-currently has 0 observed method pairs because Water `Harness/Events.json` is
-shape-only - 89 shape events, 0 method ports - so all 565 rows are `Upstream`
-and the six native overrides leave 6 `Native`, 0 `Relay`, 559 `Upstream`; when
-Water records method pairs the generator marks them `Relay`), and an explicit
-`Discard` with a `Cocoon:MainContext:Unknown:<surface>/$<method>` reason for an
-undeclared method (no silent default; calls and per-kind counts are recorded in
-the `Ledger`). `Relay` calls forward through `Source/Protocol/Relay.ts`
-`CreateRelay()` (wired in `Main.ts` via `Bridge/MainContext.ts`): a route-aware
-HTTP/2 gRPC call to Mountain's `Vine.CocoonService/ProcessMountainRequest` with
-the `x-vine-auth-token` metadata from `VINE_AUTH_TOKEN` (address from
-`MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT` or `LAND_MOUNTAIN_GRPC`). The route
-record (`LandRoute`/`LandProfile`/`LandShell`/`LandWorkbench`/
-`LandExtensionHost`/`LandTransport`/`LandCompile`) selects the same policy table
-as Vine `Configuration/Source/Route.rs` (all 75 `ROUTES` rows R1-R43 +
-presets/profile names, 37 `PROFILES` = 35 Vine rows + Mountain's
-`oxc-bundle`/`swc-bundle`, 13 `OVERLAYS` mirrored; `LandProfile` maps through
-`PROFILES`, `LandRoute` wins) and the 17 canonical Mountain presets + branches
-(`ServerBranch`, `SpawnsCocoon`, `UsesShims`, `UsesLocalhost`,
-`UsesChannelServer`, `OpensWindow`) mirror Mountain `Route.rs`: `Disabled`
-rejects `Relay:Policy:Disabled:<route>`; `Loopback`/`Bridge` refuse non-loopback
-before a socket and require the token; `Remote` allows non-loopback but requires
-`MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA`
-(`rejectUnauthorized: true`). A Mountain `RPCError` frame, non-zero
-`grpc-status`, connect error or timeout rejects with an explicit
-`Relay:<kind>:<detail>` error and records
-`Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the ledger.
-`Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
-`$acceptConfigurationChanged` (initial configuration data + empty change, and
-runtime updates through `ApplyConfigurationChange`), `$startExtensionHost` and
-`$activateByEvent` using `LAND_ACTIVATE_EVENT` (default `*`; delay
-`LAND_DRIVE_DELAY_MS` or 300 ms); `ExtensionDelta` / `ApplyExtensionDelta`
-compute and send the vanilla `IExtensionDescriptionDelta` through
-`$deltaExtensions`, and `LAND_EXTENSION_DELTA_FILE` applies a JSON next snapshot
-after activation. `ConfigurationInspect(Key, Data?)` returns the vanilla inspect
-shape (`value`/`defaultValue`/`userValue`/`workspaceValue`/
-`workspaceFolderValue`/`memoryValue`), and `VerifyCommit(InitData, Out)` refuses
-a commit mismatch (`Cocoon:InitData:VersionMismatch:<init>:<product>`) before
-hosting; `VerifyPackaging(Out)` requires the Rest tree `package.json` to be
-`type: "module"` with `main` under `out/` (`Cocoon:Packaging:Esm:`/`:Main:`). A
-`Telemetry` observer on `RegisterMainContext` (forwarded from `Main.ts` to
-`Hooks/Telemetry` `LogEvent`) maps `$publicLog`/`$publicLog2` to
-`maincontext.<Method>` spans without changing their generated classification.
-`Lifecycle.ts` carries `ExitCodeName` (55/81/signal, used in Worker/Stdio exit
-logs), `TerminationBudgetMs`, `ReconnectionGraceMs` and `WatchParent` (also
-embedded in the stdio child with stdin-end exit and `VSCODE_PARENT_PID`
-polling); the `Ready` -> `Initialized` -> RPC switch is shared through
-`Port.RunPort` (socket path, Worker MessagePort and Stdio child); `Main.ts` is a
-composition root with no handshake logic of its own. `Test/MainContext.test.ts`,
-`Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
-`Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
-`Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
-`Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
-`Test/Runtime.test.ts` and `Test/Variants.test.ts` are the gates (15 files / 99
-tests): 89 identifiers / 565 `$` methods against Water `Target/Protocol.json`
-and the generated table (`MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565,
-`RELAY_COUNT` 0, `UPSTREAM_COUNT` 565, `DIGEST` `461581e1...`; classification 6
-`Native`, 0 `Relay`, 559 `Upstream`, 0 `Discard`), 89/89 partitioned in Water
-`Coverage.json` (`route`: all 89/89 observed, gap 0; 89/89 Policy rows with
-evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.0.1`, product
-boundary enforced; after `Water Route --Promote` all 89 `MainContext` rows and
-the 3 `Drive` shapes are `ProductTile`, 402 promoted total), observed MainThread
-shapes in `Target/Harness/Events.json` (89 shape events + 0 method events / 0
-pairs / 89 shapes; `MainThreadChatSkills/$getTools` normalized through the
-`MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
-observed pair classifies `Native` or `Relay`), 12 Cocoon tile rows (6 `Relay`: 5
-`DriveCalls` + 1 `DeltaCalls` Drive calls + 6 `Native` bootstrap replies;
-registry API `Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`)
-plus 12 `InitDataDefaults`, `Target/receipts/MainContext.json` (89 observed / 89
-corroborated / 89 productTile / 89 policyRows; native 6 / relay 0 / upstream 559
-/ discard 0; generated summary) and `Target/receipts/Corroboration.json` (Water
-corroboration row schema) written from gate output, 0 silent; standard
-`Cocoon-Bridge`.
+    `Source/Bootstrap/Implementation/Cocoon/Main.ts` is the composition root
+    over
+    `Source/Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}.ts`. It
+    resolves the Rest output, builds `InitData`, opens a private socket, runs
+    the `Ready` → `Initialized` → RPC handshake, sets `VSCODE_EXTHOST_IPC_HOOK`
+    and imports `vs/workbench/api/node/extensionHostProcess.js` in the same
+    process. There is no child spawn and no parent/child relay.
 
-**Initialization Data Synthesis** - `Source/Protocol/InitData.ts`
-`BuildInitData` honors `LAND_INIT_DATA_FILE`; otherwise it reads `product.json`,
-scans extension roots from `LAND_EXTENSION_DIRS` (or the Rest `extensions/`
-directory), creates storage and log directories (`LAND_STORAGE_HOME`,
-`LAND_LOGS_DIR`), seeds telemetry identifiers and falls back to `ProductVersion`
-or `1.118.0`.
+- **Stock Protocol.**
 
-**Process Lifecycle** - `SIGINT`, `SIGTERM` and timed exit run
-`Source/Protocol/Socket.ts` `Cleanup`, which destroys sockets, closes the
-listener and removes the socket file. `LAND_SHIM_EXIT_AFTER_MS` adds a timed
-smoke-test exit. Because the host runs in-process, an extension-host crash exits
-Cocoon and Mountain's health monitor owns restart.
+    The parent loads `PersistentProtocol`, `NodeSocket`, `VSBuffer`,
+    `RPCProtocol`, `MainContext` and `ExtHostContext` from the Rest output.
+    `RegisterMainHandlers` delegates to `Source/Protocol/MainContext.ts`:
+    `RegisterMainContext` registers a proxy for every `MainContext` identifier
+    and resolves every method through `Classify`.
 
-**Loopback Debug Server** - `Source/Debug/Server.ts` starts only when
-`DebugServer=cocoon` or `both` (default port `9934`, `DebugServerPortCocoon`),
-and `Main.ts` wires it at startup so `/health` carries `bridge.MainContext` (the
-`MainContext` ledger snapshot: `Native`, `Relay`, `Upstream`, `Discard`,
-`Generated` summary, per-surface counts and recorded non-native reasons). It
-exposes `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`
-and `/processes` over `127.0.0.1` only. `RegisterHooks` late-binds extension,
-command and health hooks.
+- **Native Bootstrap Replies.**
 
-**Dev-Only Telemetry** - `PostHog` is decommissioned and no longer an active
-pipe. `OTLP` remains for research and opt-in local development: it POSTs
-`resourceSpans` to `Pipe` (default `http://127.0.0.1:4318`) and returns early
-when `NODE_ENV=production`; `Capture` (master kill switch) and `Emit` gate it.
+    Six methods are answered locally: `$getInitialState`, `$getTools`,
+    `$getCommands`, `$getExtension`, `$asBrowserUri` and
+    `$logExtensionHostMessage`. They are authored overrides on top of the
+    generated table.
 
-**Structured Logging** - `CocoonDevLog` filters `[DEV:<TAG>]` lines through the
-`Trace` environment variable (`all`, `short`, or a comma-separated tag list).
-`LandFixLog` writes `[LandFix:<Tag>]` lines controlled by `Mend` (`off`,
-`short`, `long`, or a tag allowlist) and survives the minified production
-bundle.
+- **Method Classification and Ledger.**
 
-**Build Variants** - `Source/Configuration/Route.ts` owns the route record and
-Vine policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
-`TLSEnabled`); `Source/Configuration/Variants.ts` preserves every Cocoon build
-configuration as a mapping: `Main` (full sidecar composition root), `Child`
-(`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
-`extensionHostProcess.js`), `Bridge` (`Bridge/MainContext.ts`: generated
-`MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks`
-(`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`), `Bundle`
-(`Rest Bundle` / Rolldown production single-file) and `Source` (unminified dev
-files), plus `HostingVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`,
-`WebWorker`, `WASM`, `None`) and `TransportVariants` (`Pipe`, `InheritedSocket`,
-`MessagePort`, `Bridge`, `Stdio`). Runtime selection is explicit through
-`Bootstrap/Cocoon/Hosting.ts` `HostingPlan()` and `Protocol/Socket.ts`
-`TransportPlan()`/`SocketSource()`: `CocoonInProcess` runs in-process,
-`CocoonChild` delegates to `RunChild` (or `RunStdio` for `Stdio`), `WebWorker`
-runs `Worker.ts` `RunWorker` (a `worker_threads` Worker hosting the Node
-`extensionHostProcess.js` entry over MessagePort; requires the `MessagePort`
-transport, else `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`),
-`ServerChild` reports External (vanilla server owns the extension host) and
-returns, `None` logs and returns; `WASM` throws
-`Cocoon:Hosting:WASM:Unsupported` (Grove WASM retirement stays coordinated with
-the Grove owner; row preserved). `Pipe`/`Bridge` listen on
-`LAND_EXTHOST_SOCKET`/`PipePath()`, `InheritedSocket` wraps
-`LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected `net.Socket` with no
-listener (missing/invalid fd refuses explicitly), `MessagePort` runs over the
-worker `MessageChannel` (`Port.ts` `RunPort`: Ready -> InitData -> Initialized
--> `RPCProtocol`; `SocketSource` refuses non-socket plans with
-`Cocoon:Transport:<Name>:NotSocket`; `InProcess` + `MessagePort` refuses
-`IncompatibleHosting`), `Stdio` runs `Stdio.ts` `RunStdio` (child process with
-4-byte big-endian length-prefixed stdin/stdout frames and a `process.parentPort`
-MessagePort shim, logs to stderr). Unsupported rows stay as `Supported: false`
-mappings with a reason (`WASM` only among hosting/transport rows).
-`SelectVariant` resolves `LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route
-policy/`NODE_ENV`/ `Bundle`; `Configuration/BundlePlan.ts` selects the
-entry/outbase/outdir through `BundleTarget(process.env)` and writes the define
-and target files with the
-`__LAND_COCOON_VARIANT__`/`__LAND_COCOON_BUILD__`/`__LAND_COCOON_HOSTING__`/
-`__LAND_COCOON_TRANSPORT__` defines plus the tier defines from
-`CocoonTierDefine`. `Source/prepublishOnly.sh` selects `LAND_COCOON_VARIANT`
-(`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and `LAND_COCOON_BUILD`
-(`Source`, `Bundle`, `Both` default), builds each bundle into its own outdir (so
-`All` keeps every output) and refuses hosting/transport names passed as content
-variants (they are runtime-selected) with exit 1. Smoke: `Source/Smoke.mjs`
-(Node script; `pnpm smoke`; not `.sh`, so Gate::Shell `ShellAllowlist` sees only
-the allowed `Source/Run.sh` and `Source/prepublishOnly.sh`) builds every content
-variant (`Main`/`Child`/`Bridge`/ `Hooks` Bundle + All Bundle + All Source),
-`node --check`s and loads each output, runs the R1/R2/R3/R4/R5/R10/R30/R31/R33
-route smokes against bundled `Main.js`, and writes `Target/receipts/Build.json`
-(`Build/0.0.1`: 4 variant rows, Source 28 files / 42,587 B, 9 route rows all
-exit 0). Variant campaign routes: R33 Node headless
-(`Node`/`None`/`CocoonNode`/`WebSocketDirect`/`ExtensionHost`), R3 sidecar
-(`Tauri`/`Static`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R5 IPC
-(`Tauri`/`Bundled`/`CocoonNode`/`TauriChannel`/`IPC`), R30 embedded
-(`Tauri`/`Embedded`/`CocoonNode`/`TauriIPC`/`Static,ExtensionHost`), R31 minimal
-(`Tauri`/`Embedded`/`None`/`TauriIPC`/`Static` -> hosting `None`), R10 worker
-(`Tauri`/`Static`/`WebWorker`/`TauriIPC`/`Static,ExtensionHostWorker` -> hosting
-`WebWorker`, transport `MessagePort`); R3/R5/R10/R30/R33 use the fixture Rest
-tree `Test/Fixtures/Rest` (minimal `VSBuffer`, `PersistentProtocol`,
-`RPCProtocol`, a fixture `extensionHostProcess.js` and `package.json` with
-`type: "module"`/`main: "./out/main.js"` so `VerifyPackaging` runs on every
-route smoke) to run the full `Ready` -> `InitData` -> `Initialized` -> RPC
-handshake, assert the `$activateByEvent` activation marker and
-`vanilla extension host started`, plus sidecar parity markers:
-`$acceptConfigurationChanged`, `$startExtensionHost`, `$activateByEvent`,
-`$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`) and InitData `commit=dev`
-/ `version=1.118.0` / numeric `parentPid`. Latest receipt:
-`Target/Bootstrap/Implementation/Cocoon/Main.js` 193,623 B, `Child/Child.js` 635
-B, `Target/Bridge/MainContext.js` 167,934 B, `Target/Hooks/Telemetry.js` 1,116
-B; `LAND_COCOON_BUILD=Source` 28 JS files / 42,587 B (`Child/Child.js` 635 B,
-`Target/Bridge/MainContext.js` 206 B, `Target/Hooks/Telemetry.js` 524 B), all
-`node --check` clean and `Configuration/Variants.js`/`Target/Hooks/Telemetry.js`
-load clean; bundled Main.js runs `LandExtensionHost=None`/`ServerNode` (exit 0
-with explicit hosting line), throws `Cocoon:Hosting:WASM:Unsupported` /
-`Cocoon:Hosting:WebWorker:RequiresMessagePort:Stdio` /
-`Cocoon:Transport:MessagePort:IncompatibleHosting:CocoonInProcess` /
-`Cocoon:Transport:InheritedSocket:MissingFd` (exit 1), runs WebWorker
-(worker_threads + MessagePort) and Stdio child hosting against the real Rest
-output with cleanup (exit 0), and listens/cleans up on a custom
-`LAND_EXTHOST_SOCKET` (exit 0, socket removed); Source mode emits the unminified
-`Target/**` tree.
+    Every other method uses the Water Emit generated
+    `Configuration/Generated/MainContext.ts` row kind. A method pair observed in
+    Water `Harness/Events.json` is `Relay`. The refreshed table currently has 0
+    observed method pairs because Water `Harness/Events.json` is shape-only (89
+    shape events, 0 method ports). All 565 rows are `Upstream`, and the six
+    native overrides leave 6 `Native`, 0 `Relay`, 559 `Upstream`. When Water
+    records method pairs, the generator marks them `Relay`. An undeclared method
+    gets an explicit `Discard` with a
+    `Cocoon:MainContext:Unknown:<surface>/$<method>` reason. Calls and per-kind
+    counts are recorded in the `Ledger`.
 
-**Build Pipeline** - `Source/prepublishOnly.sh` (variant build) and
-`Source/Smoke.mjs` (variant/route smoke + Build receipt). `prepublishOnly.sh`
-compiles `Source/Configuration` with `Rest Compile`, compiles the source tree
-with `Rest Compile` (OXC), and produces the self-contained
-`Target/Bootstrap/Implementation/Cocoon/Main.js` bundle through `Rest Bundle`
-(Rolldown). `Configuration/BundlePlan.ts` reads `BundleTarget`, `ResolveDefines`
-from `@codeeditorland/wind`, `CocoonTierDefine` and the Cocoon
-build/hosting/transport/variant environment to write the bundle's define and
-target files.
+- **Route-Aware Relay.**
+
+    `Relay` calls forward through `Source/Protocol/Relay.ts` `CreateRelay()`
+    (wired in `Main.ts` via `Bridge/MainContext.ts`). They use a route-aware
+    HTTP/2 gRPC call to Mountain's `Vine.CocoonService/ProcessMountainRequest`
+    with the `x-vine-auth-token` metadata from `VINE_AUTH_TOKEN`. The address
+    comes from `MOUNTAIN_GRPC_HOST`/`MOUNTAIN_GRPC_PORT` or
+    `LAND_MOUNTAIN_GRPC`. The route record (`LandRoute`/`LandProfile`/
+    `LandShell`/`LandWorkbench`/`LandExtensionHost`/`LandTransport`/`LandCompile`)
+    selects the same policy table as Vine `Configuration/Source/Route.rs`.
+    `Disabled` rejects `Relay:Policy:Disabled:<route>`. `Loopback` and `Bridge`
+    refuse non-loopback before a socket and require the token. `Remote` allows
+    non-loopback but requires `MOUNTAIN_ENABLE_TLS` and a readable
+    `MOUNTAIN_TLS_CA` (`rejectUnauthorized: true`). A Mountain `RPCError` frame,
+    non-zero `grpc-status`, connect error or timeout rejects with an explicit
+    `Relay:<kind>:<detail>` error and records
+    `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the
+    ledger.
+
+- **Drive and Extension Deltas.**
+
+    `Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,
+    `$acceptConfigurationChanged` (initial configuration data + empty change,
+    and runtime updates through `ApplyConfigurationChange`),
+    `$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
+    (default `*`; delay `LAND_DRIVE_DELAY_MS` or 300 ms). `ExtensionDelta` /
+    `ApplyExtensionDelta` compute and send the vanilla
+    `IExtensionDescriptionDelta` through `$deltaExtensions`.
+    `LAND_EXTENSION_DELTA_FILE` applies a JSON next snapshot after activation.
+    `ConfigurationInspect(Key, Data?)` returns the vanilla inspect shape
+    (`value`/`defaultValue`/`userValue`/`workspaceValue`/
+    `workspaceFolderValue`/`memoryValue`). `VerifyCommit(InitData, Out)` refuses
+    a commit mismatch (`Cocoon:InitData:VersionMismatch:<init>:<product>`)
+    before hosting. `VerifyPackaging(Out)` requires the Rest tree `package.json`
+    to be `type: "module"` with `main` under `out/`
+    (`Cocoon:Packaging:Esm:`/`:Main:`).
+
+- **Telemetry Observer.**
+
+    A `Telemetry` observer on `RegisterMainContext` (forwarded from `Main.ts` to
+    `Hooks/Telemetry` `LogEvent`) maps `$publicLog`/`$publicLog2` to
+    `maincontext.<Method>` spans without changing their generated
+    classification.
+
+- **Shared Lifecycle.**
+
+    `Lifecycle.ts` carries `ExitCodeName` (55/81/signal, used in Worker/Stdio
+    exit logs), `TerminationBudgetMs`, `ReconnectionGraceMs` and `WatchParent`
+    (also embedded in the stdio child with stdin-end exit and
+    `VSCODE_PARENT_PID` polling). The `Ready` → `Initialized` → RPC switch is
+    shared through `Port.RunPort` (socket path, Worker MessagePort and Stdio
+    child). `Main.ts` is a composition root with no handshake logic of its own.
+
+- **Initialization Data Synthesis.**
+
+    `Source/Protocol/InitData.ts` `BuildInitData` honors `LAND_INIT_DATA_FILE`.
+    Otherwise it reads `product.json`, scans extension roots from
+    `LAND_EXTENSION_DIRS` (or the Rest `extensions/` directory), creates storage
+    and log directories (`LAND_STORAGE_HOME`, `LAND_LOGS_DIR`), seeds telemetry
+    identifiers and falls back to `ProductVersion` or `1.118.0`.
+
+- **Process Lifecycle.**
+
+    `SIGINT`, `SIGTERM` and timed exit run `Source/Protocol/Socket.ts`
+    `Cleanup`, which destroys sockets, closes the listener and removes the
+    socket file. `LAND_SHIM_EXIT_AFTER_MS` adds a timed smoke-test exit. Because
+    the host runs in-process, an extension-host crash exits Cocoon and
+    Mountain's health monitor owns restart.
+
+- **Loopback Debug Server.**
+
+    `Source/Debug/Server.ts` starts only when `DebugServer=cocoon` or `both`
+    (default port `9934`, `DebugServerPortCocoon`). `Main.ts` wires it at
+    startup so `/health` carries `bridge.MainContext` (the `MainContext` ledger
+    snapshot: `Native`, `Relay`, `Upstream`, `Discard`, `Generated` summary,
+    per-surface counts and recorded non-native reasons). It exposes `/health`,
+    `/layers`, `/execute`, `/extensions`, `/commands`, `/command` and
+    `/processes` over `127.0.0.1` only. `RegisterHooks` late-binds extension,
+    command and health hooks.
+
+- **Dev-Only Telemetry.**
+
+    `PostHog` is decommissioned and no longer an active pipe. `OTLP` remains for
+    research and opt-in local development: it POSTs `resourceSpans` to `Pipe`
+    (default `http://127.0.0.1:4318`) and returns early when
+    `NODE_ENV=production`. `Capture` (master kill switch) and `Emit` gate it.
+
+- **Structured Logging.**
+
+    `CocoonDevLog` filters `[DEV:<TAG>]` lines through the `Trace` environment
+    variable (`all`, `short`, or a comma-separated tag list). `LandFixLog`
+    writes `[LandFix:<Tag>]` lines controlled by `Mend` (`off`, `short`, `long`,
+    or a tag allowlist) and survives the minified production bundle.
+
+- **Build Variants.**
+
+    `Source/Configuration/Route.ts` owns the route record and Vine policy mirror
+    (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`, `TLSEnabled`).
+    `Source/Configuration/Variants.ts` preserves every Cocoon build
+    configuration as a mapping: `Main` (full sidecar composition root), `Child`
+    (`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
+    `extensionHostProcess.js`), `Bridge` (`Bridge/MainContext.ts`: generated
+    `MainContext` handlers forwarding `Relay` calls to Mountain), `Hooks`
+    (`Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`),
+    `Bundle` (`Rest Bundle` / Rolldown production single-file) and `Source`
+    (unminified dev files). It also maps `HostingVariants` (`ServerChild`,
+    `CocoonChild`, `CocoonInProcess`, `WebWorker`, `WASM`, `None`) and
+    `TransportVariants` (`Pipe`, `InheritedSocket`, `MessagePort`, `Bridge`,
+    `Stdio`). Runtime selection is explicit through
+    `Bootstrap/Cocoon/Hosting.ts` `HostingPlan()` and `Protocol/Socket.ts`
+    `TransportPlan()`/`SocketSource()`. `CocoonInProcess` runs in-process.
+    `CocoonChild` delegates to `RunChild` (or `RunStdio` for `Stdio`).
+    `WebWorker` runs `Worker.ts` `RunWorker` (a `worker_threads` Worker hosting
+    the Node `extensionHostProcess.js` entry over MessagePort; requires the
+    `MessagePort` transport, else
+    `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`). `ServerChild`
+    reports External (vanilla server owns the extension host) and returns.
+    `None` logs and returns. `WASM` throws `Cocoon:Hosting:WASM:Unsupported`.
+    `Pipe`/`Bridge` listen on `LAND_EXTHOST_SOCKET`/`PipePath()`.
+    `InheritedSocket` wraps `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected
+    `net.Socket` with no listener (missing/invalid fd refuses explicitly).
+    `MessagePort` runs over the worker `MessageChannel` (`Port.ts` `RunPort`:
+    Ready → InitData → Initialized → `RPCProtocol`; `SocketSource` refuses
+    non-socket plans with `Cocoon:Transport:<Name>:NotSocket`; `InProcess` +
+    `MessagePort` refuses `IncompatibleHosting`). `Stdio` runs `Stdio.ts`
+    `RunStdio` (child process with 4-byte big-endian length-prefixed
+    stdin/stdout frames and a `process.parentPort` MessagePort shim, logs to
+    stderr). Unsupported rows stay as `Supported: false` mappings with a reason
+    (`WASM` only among hosting/transport rows). `SelectVariant` resolves
+    `LAND_COCOON_VARIANT`/`LAND_EXTHOST_CHILD`/route policy/`NODE_ENV`/`Bundle`.
+    `Configuration/BundlePlan.ts` selects the entry/outbase/outdir through
+    `BundleTarget(process.env)` and writes the define and target files with the
+    `__LAND_COCOON_VARIANT__`/`__LAND_COCOON_BUILD__`/`__LAND_COCOON_HOSTING__`/
+    `__LAND_COCOON_TRANSPORT__` defines plus the tier defines from
+    `CocoonTierDefine`.
+
+- **Build Pipeline.**
+
+    `Source/prepublishOnly.sh` selects `LAND_COCOON_VARIANT` (`Main` default,
+    `Child`, `Bridge`, `Hooks`, `All`) and `LAND_COCOON_BUILD` (`Source`,
+    `Bundle`, `Both` default). It builds each bundle into its own outdir (so
+    `All` keeps every output) and refuses hosting/transport names passed as
+    content variants (exit 1). It compiles `Source/Configuration` with
+    `Rest Compile`, compiles the source tree with `Rest Compile` (OXC), and
+    produces the self-contained `Target/Bootstrap/Implementation/Cocoon/Main.js`
+    bundle through `Rest Bundle` (Rolldown). `Configuration/BundlePlan.ts` reads
+    `BundleTarget`, `ResolveDefines` from `@codeeditorland/wind`,
+    `CocoonTierDefine` and the Cocoon build/hosting/transport/variant
+    environment to write the bundle's define and target files.
+    `Source/Smoke.mjs` builds every content variant, `node --check`s and loads
+    each output, runs the route smokes against bundled `Main.js`, and writes
+    `Target/receipts/Build.json`. Variant campaign routes: R33 Node headless, R3
+    sidecar, R5 IPC, R30 embedded, R31 minimal, R10 worker. The route smokes use
+    the fixture Rest tree `Test/Fixtures/Rest` and assert the `$activateByEvent`
+    activation marker, `vanilla extension host started`, and sidecar parity
+    markers: `$acceptConfigurationChanged`, `$startExtensionHost`,
+    `$activateByEvent`, `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`)
+    and InitData `commit=dev` / `version=1.118.0` / numeric `parentPid`.
+
+- **Test Gates.**
+
+    The suite covers protocol handlers, initialization data, handshake, sockets,
+    relay, route parity, variants, boundaries, route state, observed events,
+    tiles and runtime. `Test/MainContext.test.ts`, `Test/InitData.test.ts`,
+    `Test/Handshake.test.ts`, `Test/Socket.test.ts`, `Test/Relay.test.ts`,
+    `Test/RelayIntegration.test.ts`, `Test/RouteParity.test.ts`,
+    `Test/Latency.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
+    `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts` and
+    `Test/Runtime.test.ts` are the gates. They check 89 identifiers / 565 `$`
+    methods against Water `Target/Protocol.json` and the generated table
+    (`MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 0,
+    `UPSTREAM_COUNT` 565; classification 6 `Native`, 0 `Relay`, 559 `Upstream`,
+    0 `Discard`), 89/89 partitioned in Water `Coverage.json` (`route`: all 89/89
+    observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
+    `Target/RouteState.json` (`RouteState/0.0.1`, product boundary enforced),
+    observed MainThread shapes in `Target/Harness/Events.json` (89 shape
+    events + 0 method events / 0 pairs / 89 shapes), 12 Cocoon tile rows (6
+    `Relay`: 5 `DriveCalls` + 1 `DeltaCalls` Drive calls + 6 `Native` bootstrap
+    replies), 12 `InitDataDefaults`, `Target/receipts/MainContext.json` and
+    `Target/receipts/Corroboration.json` written from gate output, 0 silent;
+    standard `Cocoon-Bridge`.
 
 ---
 
@@ -446,7 +459,7 @@ Element/Cocoon/
 │   ├── Utility/Land/Fix/Log.ts     # LandFix structured logger
 │   ├── prepublishOnly.sh           # Variant build script
 │   └── Smoke.mjs                    # Variant/route smoke + Build receipt
-├── Test/                           # Gates (15 files / 100 tests)
+├── Test/                           # Test gates
 ├── Template.rs                     # Element index card
 ├── package.json
 ├── tsconfig.json
@@ -520,6 +533,9 @@ the Boundary/Smoke gates require that directory to contain only
 ### Test 🧪
 
 ```bash
+# Run the test suite
+pnpm test
+
 # Type-check the TypeScript sources
 pnpm run type-check
 
@@ -529,8 +545,9 @@ LAND_SHIM_EXIT_AFTER_MS=5000 \
 node Target/Bootstrap/Implementation/Cocoon/Main.js
 ```
 
-Cocoon currently ships no unit-test suite; `vitest` is present in
-`devDependencies` but `tests/` is not yet populated.
+The suite covers the protocol handlers, initialization data, handshake, sockets,
+relay, route parity, variants, boundaries, route state, observed events, tiles
+and runtime.
 
 ### Runtime Environment ⚙️
 
