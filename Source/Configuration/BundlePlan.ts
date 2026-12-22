@@ -9,6 +9,8 @@
 //!   `process.env.NODE_ENV`).
 //! - Writes `<DefineFile>` as `KEY=VALUE` lines (one per define) and
 //!   `<TargetFile>` as shell assignments `ENTRY='...'` and `OUTFILE='...'`.
+//!   Both paths are serialized with POSIX `/` separators on every platform, so
+//!   the sourced plan is identical on Windows and POSIX hosts.
 //! - Refuses a missing argument or an invalid `CocoonTierDefine` JSON blob
 //!   (mechanism: thrown `Error`, non-zero exit).
 //!
@@ -17,7 +19,7 @@
 //! - Writes the two plan files only; `Rest Bundle` does the bundling.
 
 import { writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { posix, relative } from "node:path";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
@@ -78,10 +80,15 @@ writeFileSync(
 		.join("\n") + "\n",
 );
 
-const OutFile = join(
+// `OUTFILE` is sourced by `Source/prepublishOnly.sh` and passed to `Rest
+// Bundle --Out`. Keep it slash-normalized: `path.join` would emit
+// `Target\Bootstrap\...` on Windows and make the generated plan OS-dependent.
+const OutFile = posix.join(
 	Target.Outdir,
 
-	relative(Target.Outbase, Target.Entry).replace(/\.ts$/, ".js"),
+	relative(Target.Outbase, Target.Entry)
+		.replaceAll("\\", "/")
+		.replace(/\.ts$/, ".js"),
 );
 
 const Quote = (Value: string) => `'${Value.replaceAll("'", "'\\''")}'`;
