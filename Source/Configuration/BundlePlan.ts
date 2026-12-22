@@ -17,7 +17,6 @@
 //! - Writes the two plan files only; `Rest Bundle` does the bundling.
 
 import { writeFileSync } from "node:fs";
-
 import { join, relative } from "node:path";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
@@ -67,6 +66,7 @@ const Defines: Record<string, string> = {
 
 writeFileSync(
 	DefineFile,
+
 	Object.entries(Defines)
 		.map(([Key, Value]) => `${Key}=${Value}`)
 		.join("\n") + "\n",
@@ -74,10 +74,12 @@ writeFileSync(
 
 const OutFile = join(
 	Target.Outdir,
+
 	relative(Target.Outbase, Target.Entry).replace(/\.ts$/, ".js"),
 );
 
 writeFileSync(
 	TargetFile,
+
 	`ENTRY='${Target.Entry}'\nOUTFILE='${OutFile}'\n`,
 );

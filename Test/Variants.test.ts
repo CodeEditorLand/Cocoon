@@ -353,16 +353,20 @@ describe("Cocoon build variants", () => {
 	});
 
 	it("bundle config points at the one BundlePlan owner", async () => {
-		const { Variants } = await import(
-			"../Source/Configuration/Variants.js"
-		);
+		const { Variants } =
+			await import("../Source/Configuration/Variants.js");
 
 		for (const Name of [
 			"Main",
+
 			"Child",
+
 			"Bridge",
+
 			"Hooks",
+
 			"Bundle",
+
 			"Source",
 		] as const) {
 			expect(Variants[Name].Config).toBe("Configuration/BundlePlan.js");

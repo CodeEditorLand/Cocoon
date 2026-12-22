@@ -112,10 +112,9 @@ extension host process.
   `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
   `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
   `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
-  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`;
-  `vitest.config.ts` runs files sequentially with a 15 s timeout) and
-  `tsc --noEmit -p tsconfig.check.json`; standards `Cocoon-Bridge` and Codebase
-  Boundary.
+  `Test/Tiles.test.ts`, `Test/Runtime.test.ts`; `vitest.config.ts` runs files
+  sequentially with a 15 s timeout) and `tsc --noEmit -p tsconfig.check.json`;
+  standards `Cocoon-Bridge` and Codebase Boundary.
 
 ## Key Features 🦋
 
@@ -190,18 +189,17 @@ composition root with no handshake logic of its own. `Test/MainContext.test.ts`,
 `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
 `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, `Test/Boundary.test.ts`,
 `Test/RouteState.test.ts`, `Test/Observed.test.ts`, `Test/Tiles.test.ts`,
-`Test/Runtime.test.ts` and `Test/Variants.test.ts` are the gates (15 files
-/ 99 tests): 89 identifiers / 565 `$` methods against Water
-`Target/Protocol.json` and the generated table (`MAIN_CONTEXT_ROWS` 89,
-`MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 0, `UPSTREAM_COUNT` 565, `DIGEST`
-`461581e1...`; classification 6 `Native`, 0 `Relay`, 559 `Upstream`, 0
-`Discard`), 89/89 partitioned in Water `Coverage.json` (`route`: all 89/89
-observed, gap 0; 89/89 Policy rows with evidence), 89/89 rows in
-`Target/RouteState.json` (`RouteState/0.0.1`, product boundary enforced; after
-`Water Route --Promote` all 89 `MainContext` rows and the 3 `Drive` shapes are
-`ProductTile`, 402 promoted total), observed MainThread shapes in
-`Target/Harness/Events.json` (89 shape events + 0 method events / 0 pairs / 89
-shapes; `MainThreadChatSkills/$getTools` normalized through the
+`Test/Runtime.test.ts` and `Test/Variants.test.ts` are the gates (15 files / 99
+tests): 89 identifiers / 565 `$` methods against Water `Target/Protocol.json`
+and the generated table (`MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565,
+`RELAY_COUNT` 0, `UPSTREAM_COUNT` 565, `DIGEST` `461581e1...`; classification 6
+`Native`, 0 `Relay`, 559 `Upstream`, 0 `Discard`), 89/89 partitioned in Water
+`Coverage.json` (`route`: all 89/89 observed, gap 0; 89/89 Policy rows with
+evidence), 89/89 rows in `Target/RouteState.json` (`RouteState/0.0.1`, product
+boundary enforced; after `Water Route --Promote` all 89 `MainContext` rows and
+the 3 `Drive` shapes are `ProductTile`, 402 promoted total), observed MainThread
+shapes in `Target/Harness/Events.json` (89 shape events + 0 method events / 0
+pairs / 89 shapes; `MainThreadChatSkills/$getTools` normalized through the
 `MainThreadChatSkills -> MainThreadLanguageModelToolsShape` proxy alias; every
 observed pair classifies `Native` or `Relay`), 12 Cocoon tile rows (6 `Relay`: 5
 `DriveCalls` + 1 `DeltaCalls` Drive calls + 6 `Native` bootstrap replies;
@@ -330,21 +328,21 @@ output with cleanup (exit 0), and listens/cleans up on a custom
 compiles `Source/Configuration` with `Rest Compile`, compiles the source tree
 with `Rest Compile` (OXC), and produces the self-contained
 `Target/Bootstrap/Implementation/Cocoon/Main.js` bundle through `Rest Bundle`
-(Rolldown). `Configuration/BundlePlan.ts` reads `BundleTarget`,
-`ResolveDefines` from `@codeeditorland/wind`, `CocoonTierDefine` and the
-Cocoon build/hosting/transport/variant environment to write the bundle's
-define and target files.
+(Rolldown). `Configuration/BundlePlan.ts` reads `BundleTarget`, `ResolveDefines`
+from `@codeeditorland/wind`, `CocoonTierDefine` and the Cocoon
+build/hosting/transport/variant environment to write the bundle's define and
+target files.
 
 ---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                   | Description                                                                                                                                                               | Key Components                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Host, Don't Reimplement** | The vanilla `VS Code` extension host is the runtime. Cocoon owns process supervision, initialization data and protocol plumbing, not a second API shim.                   | `Bootstrap/Implementation/Cocoon/Main.ts`                            |
-| **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the Rest output so the hosted host sees the same wire protocol as `VS Code`.                           | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive` |
-| **Data In, Not Code**       | Initialization data is synthesized JSON from `product.json` and manifests with environment overrides; no extension API is hand-written.                                   | `BuildInitData`, `ScanExtensions`, `LAND_*`                          |
-| **Loopback Only**           | Extension-host IPC uses a private temp socket or named pipe; the optional `DebugServer` binds `127.0.0.1` only.                                                           | `RunParent`, `Debug/Server.ts`                                       |
+| Principle                   | Description                                                                                                                                                                | Key Components                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Host, Don't Reimplement** | The vanilla `VS Code` extension host is the runtime. Cocoon owns process supervision, initialization data and protocol plumbing, not a second API shim.                    | `Bootstrap/Implementation/Cocoon/Main.ts`                            |
+| **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the Rest output so the hosted host sees the same wire protocol as `VS Code`.                            | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive` |
+| **Data In, Not Code**       | Initialization data is synthesized JSON from `product.json` and manifests with environment overrides; no extension API is hand-written.                                    | `BuildInitData`, `ScanExtensions`, `LAND_*`                          |
+| **Loopback Only**           | Extension-host IPC uses a private temp socket or named pipe; the optional `DebugServer` binds `127.0.0.1` only.                                                            | `RunParent`, `Debug/Server.ts`                                       |
 | **Production Silence**      | PostHog is decommissioned; only dev-only opt-in OTLP telemetry and the opt-in `DebugServer` remain, gated by `NODE_ENV`, `Capture` and `Emit`; Rolldown removes dead code. | `Telemetry/*`, `Debug/Server.ts`, `Configuration/BundlePlan.ts`      |
 
 ---
