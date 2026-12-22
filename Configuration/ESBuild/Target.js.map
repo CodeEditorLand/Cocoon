@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../Source/Configuration/ESBuild/Target.ts"],
-  "sourcesContent": ["/**\n * # Cocoon/Source/Configuration/ESBuild/Target.ts: barrel for the ESBuild configs and environment flags.\n *\n * @module Target\n *\n * ## Contract\n *\n * - `Environment` (namespace): the `On`, `Clean`, `Bundle`, `Compile` flags from `Constant/Environment/Constant.ts`.\n * - `BaseConfig`, `TargetConfig`, `CompileConfig`: default exports of `Config/Base/Config.ts`, `Config/Target/Config.ts`, `Config/Compile/Config.ts`.\n * - `default`: `TargetConfig`; `sep`, `posix` re-exported from `node:path`.\n *\n * ## Limits\n *\n * - Nothing at this level: re-export only; each `Config/*` module owns its options and invariants.\n */\n\nimport * as Environment from \"./Constant/Environment/Constant.js\";\n\nexport { Environment };\n\nexport { default as BaseConfig } from \"./Config/Base/Config.js\";\n\nexport { default as TargetConfig } from \"./Config/Target/Config.js\";\n\nexport { default as CompileConfig } from \"./Config/Compile/Config.js\";\n\nexport { sep, posix } from \"node:path\";\n\nexport { default } from \"./Config/Target/Config.js\";\n"],
-  "mappings": "AAgBA,YAAY,iBAAiB;AAI7B,SAAoB,WAAXA,gBAA6B;AAEtC,SAAoB,WAAXA,gBAA+B;AAExC,SAAoB,WAAXA,gBAAgC;AAEzC,SAAS,KAAK,aAAa;AAE3B,SAAS,WAAAA,gBAAe;",
-  "names": ["default"]
-}

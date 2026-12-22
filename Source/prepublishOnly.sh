@@ -113,43 +113,7 @@ build_bundle() {
 	local TargetFile
 	TargetFile="$(mktemp "${TMPDIR:-/tmp}/cocoon-target.XXXXXX")"
 
-	LAND_COCOON_VARIANT="$Name" DefineFile="$DefineFile" TargetFile="$TargetFile" On="$On" node --input-type=module -e '
-import { writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { ResolveDefines } from "../Wind/Configuration/Defines.js";
-import {
-	BuildMode,
-	BundleTarget,
-	ContentVariant,
-	HostingFor,
-	TransportFor,
-} from "./Configuration/Variants.js";
-
-const env = process.env;
-const On = env.On === "true";
-const Target = BundleTarget(env);
-const TierDefines = JSON.parse(env.CocoonEsbuildDefine || "{}");
-const Defines = {
-	...TierDefines,
-	...ResolveDefines(env),
-	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
-	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
-	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
-	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
-	"process.env.NODE_ENV": JSON.stringify(
-		env.NODE_ENV || (On ? "development" : "production"),
-	),
-};
-writeFileSync(
-	env.DefineFile,
-	Object.entries(Defines).map(([Key, Value]) => `${Key}=${Value}`).join("\n") + "\n",
-);
-const OutFile = join(
-	Target.Outdir,
-	relative(Target.Outbase, Target.Entry).replace(/\.ts$/, ".js"),
-);
-writeFileSync(env.TargetFile, `ENTRY='"'"'${Target.Entry}'"'"'\nOUTFILE='"'"'${OutFile}'"'"'\n`);
-'
+	node Configuration/BundlePlan.js "$Name" "$DefineFile" "$TargetFile" "$On"
 
 	# shellcheck disable=SC1090
 	. "$TargetFile"

@@ -23,10 +23,10 @@
  *   `Bundle`/`Source`; else `Bundle` for `NODE_ENV=production` or `Bundle=true`;
  *   else `Source` (unminified dev files).
  * - `SelectVariant(Env?) -> { Content, Build }`: resolved rows from `Variants`.
- * - `BundleTarget(Env?) -> { Entry, Outbase, Outdir }`: the Bootstrap ESBuild
- *   entry and output paths for the selected content variant (`Main`/`Child`
- *   under `Target/Bootstrap/Implementation/Cocoon`, `Bridge` under
- *   `Target/Bridge`, `Hooks` under `Target/Hooks`).
+ * - `BundleTarget(Env?) -> { Entry, Outbase, Outdir }`: the bundle entry and
+ *   output paths for the selected content variant (`Main`/`Child` under
+ *   `Target/Bootstrap/Implementation/Cocoon`, `Bridge` under `Target/Bridge`,
+ *   `Hooks` under `Target/Hooks`).
  * - `HostingFor(Record?, Env?) -> HostingRow`: hosting row for the route record
  *   (`LAND_EXTHOST_CHILD=1` selects `CocoonChild`; `R9`/`R32`/`InProcess` and
  *   `CocoonNode` select `CocoonInProcess`; `ServerNode` selects `ServerChild`;
@@ -39,7 +39,8 @@
  * ## Limits
  *
  * - Selects and describes variants only; it does not spawn processes or
- *   rewrite ESBuild options itself (the ESBuild configs read `BundleTarget`).
+ *   write bundle options itself (`Configuration/BundlePlan.ts` writes the
+ *   plan files `Rest Bundle` reads).
  * - `WebWorker`, `WASM` (Grove), `InheritedSocket`, `MessagePort` and `Stdio`
  *   are retained mappings with `Supported: false` and an explicit reason; the
  *   caller gates them rather than discarding the configuration.
@@ -74,7 +75,7 @@ export interface VariantRow {
 /** Every Cocoon build configuration, preserved as a mapping. */
 export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 	Bridge: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 
 		Entry: "Source/Bridge/MainContext.ts",
 
@@ -88,7 +89,7 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 	},
 
 	Bundle: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 
@@ -96,13 +97,13 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 
 		Name: "Bundle",
 
-		Notes: "esbuild production single-file bundle (minified, npm deps inlined)",
+		Notes: "Rolldown production single-file bundle (minified, npm deps inlined)",
 
 		Output: "Target/Bootstrap/Implementation/Cocoon/Main.js",
 	},
 
 	Child: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Child.ts",
 
@@ -116,7 +117,7 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 	},
 
 	Hooks: {
-		Config: "Configuration/ESBuild/Target.js",
+		Config: "Configuration/BundlePlan.js",
 
 		Entry: "Source/Hooks/Telemetry.ts",
 
@@ -130,7 +131,7 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 	},
 
 	Main: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 
@@ -144,7 +145,7 @@ export const Variants: Readonly<Record<VariantName, VariantRow>> = {
 	},
 
 	Source: {
-		Config: "Configuration/ESBuild/Target.js",
+		Config: "Configuration/BundlePlan.js",
 
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 
@@ -480,7 +481,7 @@ declare const __LAND_COCOON_HOSTING__: string | undefined;
 
 declare const __LAND_COCOON_TRANSPORT__: string | undefined;
 
-/** Build-time defines baked by the ESBuild Bootstrap/Target configs. */
+/** Build-time defines baked by the bundle plan. */
 export function Compiled(): {
 	readonly Variant: string;
 

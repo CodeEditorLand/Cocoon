@@ -1,7 +1,7 @@
 import { PolicyFromEnv, RouteFromEnv } from "./Route.js";
 export const Variants = {
 	Bridge: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 		Entry: "Source/Bridge/MainContext.ts",
 		Kind: "Content",
 		Name: "Bridge",
@@ -9,15 +9,15 @@ export const Variants = {
 		Output: "Target/Bridge/MainContext.js"
 	},
 	Bundle: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 		Kind: "Build",
 		Name: "Bundle",
-		Notes: "esbuild production single-file bundle (minified, npm deps inlined)",
+		Notes: "Rolldown production single-file bundle (minified, npm deps inlined)",
 		Output: "Target/Bootstrap/Implementation/Cocoon/Main.js"
 	},
 	Child: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Child.ts",
 		Kind: "Content",
 		Name: "Child",
@@ -25,7 +25,7 @@ export const Variants = {
 		Output: "Target/Bootstrap/Implementation/Cocoon/Child/Child.js"
 	},
 	Hooks: {
-		Config: "Configuration/ESBuild/Target.js",
+		Config: "Configuration/BundlePlan.js",
 		Entry: "Source/Hooks/Telemetry.ts",
 		Kind: "Content",
 		Name: "Hooks",
@@ -33,7 +33,7 @@ export const Variants = {
 		Output: "Target/Hooks/Telemetry.js"
 	},
 	Main: {
-		Config: "Configuration/ESBuild/Bootstrap.js",
+		Config: "Configuration/BundlePlan.js",
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 		Kind: "Content",
 		Name: "Main",
@@ -41,7 +41,7 @@ export const Variants = {
 		Output: "Target/Bootstrap/Implementation/Cocoon/Main.js"
 	},
 	Source: {
-		Config: "Configuration/ESBuild/Target.js",
+		Config: "Configuration/BundlePlan.js",
 		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 		Kind: "Build",
 		Name: "Source",

@@ -17,12 +17,8 @@
  *   wins; `Bridge` policy (`LandTransport=Bridge`) -> `Bridge`; production or
  *   `Bundle=true` -> `Bundle`; `LAND_COCOON_BUILD` wins; `BundleTarget` returns
  *   the matching entry/outbase/outdir for `Main`/`Child`/`Bridge`/`Hooks`.
- * - `Bootstrap config selects the variant entry`: importing the ESBuild
- *   Bootstrap config with `LAND_COCOON_VARIANT=Child` / `Bridge` selects the
- *   `Child.ts` / `Bridge/MainContext.ts` entry and its output directory, and
- *   both Bootstrap and Target configs carry the variant defines
- *   (`__LAND_COCOON_VARIANT__`, `__LAND_COCOON_BUILD__`,
- *   `__LAND_COCOON_HOSTING__`, `__LAND_COCOON_TRANSPORT__`).
+ * - `bundle config points at the one BundlePlan owner`: every variant row's
+ *   `Config` names `Configuration/BundlePlan.js`.
  * - `prepublishOnly wires every buildable variant entry`: the build script
  *   selects `LAND_COCOON_VARIANT`/`LAND_COCOON_BUILD`, maps every buildable
  *   content entry (`Main`/`Child`/`Bridge`/`Hooks`), builds all bundles for
@@ -356,77 +352,21 @@ describe("Cocoon build variants", () => {
 		});
 	});
 
-	it("Bootstrap config selects the variant entry", async () => {
-		ClearEnv();
-
-		SetEnv("NODE_ENV", "development");
-
-		SetEnv("LAND_COCOON_VARIANT", "Child");
-
-		vi.resetModules();
-
-		const ChildConfig = (
-			await import("../Source/Configuration/ESBuild/Config/Bootstrap/Config.js")
-		).default;
-
-		expect(ChildConfig.entryPoints).toEqual([
-			"Source/Bootstrap/Implementation/Cocoon/Child.ts",
-		]);
-
-		expect(ChildConfig.outdir).toBe(
-			"Target/Bootstrap/Implementation/Cocoon/Child",
+	it("bundle config points at the one BundlePlan owner", async () => {
+		const { Variants } = await import(
+			"../Source/Configuration/Variants.js"
 		);
 
-		SetEnv("LAND_COCOON_VARIANT", "Bridge");
-
-		vi.resetModules();
-
-		const BridgeConfig = (
-			await import("../Source/Configuration/ESBuild/Config/Bootstrap/Config.js")
-		).default;
-
-		expect(BridgeConfig.entryPoints).toEqual([
-			"Source/Bridge/MainContext.ts",
-		]);
-
-		expect(BridgeConfig.outbase).toBe("Source/Bridge");
-
-		expect(BridgeConfig.outdir).toBe("Target/Bridge");
-
-		const BridgeDefine = BridgeConfig.define ?? {};
-
-		expect(BridgeDefine["__LAND_COCOON_VARIANT__"]).toBe('"Bridge"');
-
-		expect(BridgeDefine["__LAND_COCOON_BUILD__"]).toBe('"Source"');
-
-		expect(BridgeDefine["__LAND_COCOON_HOSTING__"]).toBe(
-			'"CocoonInProcess"',
-		);
-
-		expect(BridgeDefine["__LAND_COCOON_TRANSPORT__"]).toBe('"Pipe"');
-
-		SetEnv("LAND_COCOON_VARIANT", "Main");
-
-		SetEnv("NODE_ENV", "production");
-
-		SetEnv("Bundle", "true");
-
-		vi.resetModules();
-
-		const Define =
-			(
-				await (
-					await import("../Source/Configuration/ESBuild/Config/Target/Config.js")
-				).default({ plugins: [] })
-			).define ?? {};
-
-		expect(Define["__LAND_COCOON_VARIANT__"]).toBe('"Main"');
-
-		expect(Define["__LAND_COCOON_BUILD__"]).toBe('"Bundle"');
-
-		expect(Define["__LAND_COCOON_HOSTING__"]).toBe('"CocoonInProcess"');
-
-		expect(Define["__LAND_COCOON_TRANSPORT__"]).toBe('"Pipe"');
+		for (const Name of [
+			"Main",
+			"Child",
+			"Bridge",
+			"Hooks",
+			"Bundle",
+			"Source",
+		] as const) {
+			expect(Variants[Name].Config).toBe("Configuration/BundlePlan.js");
+		}
 	});
 
 	it("prepublishOnly wires every buildable variant entry", async () => {
@@ -443,9 +383,11 @@ describe("Cocoon build variants", () => {
 
 			"LAND_COCOON_BUILD",
 
-			"Configuration/ESBuild/Bootstrap.js",
+			"Configuration/BundlePlan.js",
 
-			"Configuration/ESBuild/Target.js",
+			"RestBinary",
+
+			"Bundle",
 
 			"unsupported variant:",
 
@@ -476,7 +418,7 @@ describe("Cocoon build variants", () => {
 
 		expect(Script).toContain("build_all_bundles");
 
-		expect(Script).toContain('LAND_COCOON_VARIANT="$Name" Build');
+		expect(Script).toContain('node Configuration/BundlePlan.js "$Name"');
 	});
 
 	it("HostingFor and TransportFor map the route record", async () => {

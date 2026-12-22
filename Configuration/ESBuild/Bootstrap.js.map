@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../Source/Configuration/ESBuild/Bootstrap.ts"],
-  "sourcesContent": ["/**\n * # Cocoon/Source/Configuration/ESBuild/Bootstrap.ts: re-export of the self-contained Bootstrap ESBuild config.\n *\n * @module Bootstrap\n *\n * ## Contract\n *\n * - `default` (re-export): the `BuildOptions` object from `Config/Bootstrap/Config.ts` for the Bootstrap bundle.\n *\n * ## Limits\n *\n * - Nothing at this level: re-export only; `Config/Bootstrap/Config.ts` owns the options and their invariants.\n */\n\nexport { default } from \"./Config/Bootstrap/Config.js\";\n"],
-  "mappings": "AAcA,SAAS,WAAAA,gBAAe;",
-  "names": ["default"]
-}

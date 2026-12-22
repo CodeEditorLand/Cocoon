@@ -1,0 +1,83 @@
+//! # Configuration/BundlePlan.ts: bundle inputs and defines for one Cocoon variant
+//!
+//! ## Contract
+//!
+//! - `node Configuration/BundlePlan.js <Variant> <DefineFile> <TargetFile>
+//!   <On>`: computes `BundleTarget(env)` for the selected content variant and
+//!   the define table (tier defines from `CocoonTierDefine`, Wind's
+//!   `ResolveDefines`, the Cocoon build/hosting/transport/variant defines and
+//!   `process.env.NODE_ENV`).
+//! - Writes `<DefineFile>` as `KEY=VALUE` lines (one per define) and
+//!   `<TargetFile>` as shell assignments `ENTRY='...'` and `OUTFILE='...'`.
+//! - Refuses a missing argument or an invalid `CocoonTierDefine` JSON blob
+//!   (mechanism: thrown `Error`, non-zero exit).
+//!
+//! ## Limits
+//!
+//! - Writes the two plan files only; `Rest Bundle` does the bundling.
+
+import { writeFileSync } from "node:fs";
+
+import { join, relative } from "node:path";
+
+import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
+
+import {
+	BuildMode,
+	BundleTarget,
+	ContentVariant,
+	HostingFor,
+	TransportFor,
+} from "./Variants.js";
+
+const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
+
+if (!Variant || !DefineFile || !TargetFile) {
+	throw new Error(
+		"usage: node Configuration/BundlePlan.js <Variant> <DefineFile> <TargetFile> <On>",
+	);
+}
+
+const env = { ...process.env, LAND_COCOON_VARIANT: Variant };
+
+const TierDefines = JSON.parse(process.env.CocoonTierDefine || "{}") as Record<
+	string,
+	string
+>;
+
+const Target = BundleTarget(env);
+
+const Defines: Record<string, string> = {
+	...TierDefines,
+
+	...ResolveDefines(env),
+
+	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
+
+	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
+
+	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
+
+	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
+
+	"process.env.NODE_ENV": JSON.stringify(
+		process.env.NODE_ENV || (On === "true" ? "development" : "production"),
+	),
+};
+
+writeFileSync(
+	DefineFile,
+	Object.entries(Defines)
+		.map(([Key, Value]) => `${Key}=${Value}`)
+		.join("\n") + "\n",
+);
+
+const OutFile = join(
+	Target.Outdir,
+	relative(Target.Outbase, Target.Entry).replace(/\.ts$/, ".js"),
+);
+
+writeFileSync(
+	TargetFile,
+	`ENTRY='${Target.Entry}'\nOUTFILE='${OutFile}'\n`,
+);

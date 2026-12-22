@@ -49,9 +49,8 @@
  *   `METHOD_COUNT`, `RELAY_COUNT`, `UPSTREAM_COUNT`, `DIGEST`, `Find_Shape` and
  *   `Find_Method` and mention all 89 `MainThread*Shape` identifiers (the
  *   generated-table contract in `COCOON-TILE-CONVENTION.md`).
- * - `no facade re-exports outside documented ESBuild barrels`: no non-comment
- *   `Source/**` file outside `Configuration/ESBuild/Bootstrap.ts` and
- *   `Configuration/ESBuild/Target.ts` uses `export * from` or
+ * - `no facade re-exports outside documented barrels`: no non-comment
+ *   `Source/**` file uses `export * from` or
  *   `export { ... } from` (borrowed from the Mountain `pub use` facade check).
  * - `MUST` fail on any violation; no silent skip.
  *
@@ -135,8 +134,6 @@ const Gates = [
 	"Test/Tiles.test.ts",
 
 	"Test/Runtime.test.ts",
-
-	"Test/ESBuildConfig.test.ts",
 ];
 
 function Walk(Dir: string, Extensions: string[]): string[] {
@@ -389,12 +386,8 @@ describe("Cocoon product-plane boundary", () => {
 		}
 	});
 
-	it("no facade re-exports outside documented ESBuild barrels", () => {
-		const Allowed = new Set<string>([
-			"Source/Configuration/ESBuild/Bootstrap.ts",
-
-			"Source/Configuration/ESBuild/Target.ts",
-		]);
+	it("no facade re-exports outside documented barrels", () => {
+		const Allowed = new Set<string>();
 
 		const Files = Walk(path.join(Root, "Source"), [".ts"]);
 
@@ -417,21 +410,11 @@ describe("Cocoon product-plane boundary", () => {
 
 	it("environment gates have one declared owner", () => {
 		const Expected: Record<string, string[]> = {
-			Bundle: [
-				"Configuration/ESBuild/Constant/Environment/Constant.ts",
-
-				"Configuration/Variants.ts",
-			],
+			Bundle: ["Configuration/Variants.ts"],
 
 			Capture: ["Telemetry/Configuration.ts"],
 
-			Clean: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
-
-			CocoonEsbuildDefine: [
-				"Configuration/ESBuild/Config/Target/Config.ts",
-			],
-
-			Compile: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
+			CocoonTierDefine: ["Configuration/BundlePlan.ts"],
 
 			DebugServer: ["Debug/Server.ts"],
 
@@ -513,12 +496,8 @@ describe("Cocoon product-plane boundary", () => {
 
 			Mend: ["Utility/Land/Fix/Log.ts"],
 
-			Meta: ["Configuration/ESBuild/Constant/Environment/Constant.ts"],
-
 			NODE_ENV: [
-				"Configuration/ESBuild/Config/Bootstrap/Config.ts",
-
-				"Configuration/ESBuild/Constant/Environment/Constant.ts",
+				"Configuration/BundlePlan.ts",
 
 				"Configuration/Variants.ts",
 
@@ -534,10 +513,6 @@ describe("Cocoon product-plane boundary", () => {
 			ProductQuality: ["Protocol/InitData.ts"],
 
 			ProductVersion: ["Protocol/InitData.ts"],
-
-			TAURI_ENV_DEBUG: [
-				"Configuration/ESBuild/Constant/Environment/Constant.ts",
-			],
 
 			Trace: ["Services/Dev/Log.ts"],
 
