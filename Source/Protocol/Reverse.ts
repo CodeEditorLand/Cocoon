@@ -414,14 +414,27 @@ function CustomEditorDocumentOf(
 		? Payload[0]
 		: Payload?.document ?? Payload?.identifier ?? Payload;
 
-	const Resource = NormalizeUri(
+	let ResourceRaw =
 		Identifier?.resource ??
-			Identifier?.uri ??
-			Payload?.resource ??
-			Payload?.uri,
-	);
+		Identifier?.uri ??
+		Payload?.resource ??
+		Payload?.uri;
 
-	const ViewTypeRaw = Identifier?.viewType ?? Payload?.viewType;
+	let ViewTypeRaw = Identifier?.viewType ?? Payload?.viewType;
+
+	if (
+		Array.isArray(Payload) &&
+		ResourceRaw === undefined &&
+		Payload[0] &&
+		(typeof Payload[0] === "object" || typeof Payload[0] === "string")
+	) {
+		// Also accept the vanilla `[resourceComponents, viewType]` order.
+		ResourceRaw = Payload[0];
+
+		ViewTypeRaw = ViewTypeRaw ?? Payload[1];
+	}
+
+	const Resource = NormalizeUri(ResourceRaw);
 
 	const ViewType = typeof ViewTypeRaw === "string" ? ViewTypeRaw : "";
 
@@ -476,6 +489,41 @@ function CustomEditorInitDataOf(Value: any): any {
 				: {},
 
 		title: typeof Raw.title === "string" ? Raw.title : "",
+	};
+}
+
+/** Normalizes a restored webview panel's `initData` for `$deserializeWebviewPanel`. */
+function WebviewInitDataOf(Value: any): any {
+
+	const Raw =
+		Value && typeof Value === "object" && !Array.isArray(Value)
+			? Value
+			: {};
+
+	const PanelOptions = Raw.panelOptions ?? Raw.options;
+
+	const WebviewOptions = Raw.webviewOptions ?? Raw.contentOptions;
+
+	return {
+		...Raw,
+
+		active: Raw.active === true,
+
+		panelOptions:
+			PanelOptions &&
+			typeof PanelOptions === "object" &&
+			!Array.isArray(PanelOptions)
+				? PanelOptions
+				: {},
+
+		title: typeof Raw.title === "string" ? Raw.title : "",
+
+		webviewOptions:
+			WebviewOptions &&
+			typeof WebviewOptions === "object" &&
+			!Array.isArray(WebviewOptions)
+				? WebviewOptions
+				: {},
 	};
 }
 
@@ -1690,14 +1738,9 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				);
 			}
 
-			const InitDataRaw = Payload?.initData ?? Payload?.data;
-
-			const InitData =
-				InitDataRaw &&
-				typeof InitDataRaw === "object" &&
-				!Array.isArray(InitDataRaw)
-					? InitDataRaw
-					: {};
+			const InitData = WebviewInitDataOf(
+				Payload?.initData ?? Payload?.data,
+			);
 
 			const Position =
 				typeof Payload?.position === "number" &&

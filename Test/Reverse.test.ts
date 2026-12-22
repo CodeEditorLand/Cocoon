@@ -91,9 +91,14 @@
  *   `Cocoon:Reverse:UnmappedRequest/Notification:<method>`, bad JSON answers
  *   `Cocoon:Reverse:InvalidJson:<method>`, missing handles answer
  *   `Cocoon:Reverse:MissingHandle:<method>`, and ext-host failures are wrapped
- *   as `Cocoon:Reverse:Failed:<method>:<detail>`.
+ *   as `Cocoon:Reverse:Failed:<method>:<detail>`. Route-specific validation
+ *   errors use `MissingOperationUuid`, `MissingUri`, `MissingResource`,
+ *   `MissingViewType`, `InvalidRequestId` and `InvalidFocus` with the method
+ *   suffix.
  * - `extensionHostMessage is not mapped here`: `Main.ts` keeps forwarding it
  *   raw to the ext-host sink.
+ * - `RelayMethod maps tree drop-file data to $tree:resolveDropFileData`: the
+ *   Relay method table keeps Mountain's tree drop-file wire name.
  *
  * ## Limits
  *
@@ -114,6 +119,8 @@ import {
 	ReverseNotifications,
 	ReverseRequests,
 } from "../Source/Protocol/Reverse.js";
+
+import { RelayMethod } from "../Source/Protocol/Relay.js";
 
 import { GrpcStatus } from "../Source/Protocol/Server.js";
 
@@ -1394,6 +1401,30 @@ describe("Cocoon reverse bridge", () => {
 				Shape: "ExtHostWebviewPanels",
 			},
 		]);
+
+		await Reverse.Request(
+			"webview.deserialize",
+
+			JSON.stringify({ handle: "panel-10", viewType: "land.view" }),
+		);
+
+		expect(RPC.Calls[1]!.Args).toEqual([
+			"panel-10",
+
+			"land.view",
+
+			{
+				active: false,
+
+				panelOptions: {},
+
+				title: "",
+
+				webviewOptions: {},
+			},
+
+			0,
+		]);
 	});
 
 	it("custom-editor legacy shims map to ExtHostCustomEditors.$onSave and $resolveCustomEditor", async () => {
@@ -1656,5 +1687,15 @@ describe("Cocoon reverse bridge", () => {
 		expect(() => CreateReverse(undefined, ExtHostContext)).toThrowError(
 			"Cocoon:Reverse:Rpc:Unavailable",
 		);
+	});
+
+	it("RelayMethod maps tree drop-file data to $tree:resolveDropFileData", () => {
+		expect(
+			RelayMethod(
+				"ExtHostRPC/MainThreadTreeViewsShape",
+
+				"$resolveDropFileData",
+			),
+		).toBe("$tree:resolveDropFileData");
 	});
 });
