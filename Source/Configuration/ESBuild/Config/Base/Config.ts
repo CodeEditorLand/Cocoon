@@ -66,13 +66,26 @@ export default {
 					case Environment.Clean === true:
 						onStart(async () => {
 							try {
-								outdir
-									? await (
-											await import("node:fs/promises")
-										).rm(outdir, {
-											recursive: true,
-										})
-									: {};
+								if (!outdir) return;
+
+								const { readdir, rm } =
+									await import("node:fs/promises");
+
+								const { join } = await import("node:path");
+
+								// `Configuration/Generated/` is the Water-owned
+								// tracked tree (`MainContext.ts` + `.Water_Emit.json`),
+								// an input, not build output: clean only the compiled
+								// entries beside it.
+								for (const Entry of await readdir(outdir)) {
+									if (Entry === "Generated") continue;
+
+									await rm(join(outdir, Entry), {
+										force: true,
+
+										recursive: true,
+									});
+								}
 							} catch (_Error) {
 								console.log(_Error);
 							}
