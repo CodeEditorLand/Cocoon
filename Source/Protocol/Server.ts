@@ -63,6 +63,9 @@
  *   the cancellation request.
  * - Does not validate request parameters beyond framing/decoding; JSON
  *   interpretation belongs to the handler boundary.
+ * - The ext-host reply relay sends one unary notification per frame over a
+ *   fresh HTTP/2 session (serialized in arrival order) and does not retry or
+ *   batch; failures are logged and never block the local ext-host connection.
  */
 
 import fs from "node:fs";

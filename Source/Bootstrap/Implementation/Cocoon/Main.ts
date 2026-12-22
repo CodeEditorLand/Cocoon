@@ -45,6 +45,10 @@
  *   with the `VINE_AUTH_TOKEN` header; route policy from `Configuration/Route`)
  *   or record a no-transport reason, and `Upstream` methods record an explicit
  *   reason that resolves `undefined`.
+ * - `ProcessMountainRequest` has no generic `Method` -> `RPCProtocol` mapping
+ *   yet, so every method answers `GrpcStatus.Unimplemented`; only
+ *   `SendMountainNotification` `extensionHostMessage` and the reverse
+ *   `extensionHostMessage` relay are bridged.
  * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
  *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to
  *   `RunChild` (or `RunStdio` when the transport is `Stdio`); `WebWorker` runs
