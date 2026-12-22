@@ -28,7 +28,8 @@
  * - Hosts the Node `extensionHostProcess.js` entry inside a Node worker thread;
  *   the browser `vs/workbench/api/worker/extensionHostWorker.js` DOM variant is
  *   not wired.
- * - No worker restart/reconnect; a worker crash terminates the host.
+ * - No worker restart/reconnect; a worker crash closes the transport and the
+ *   composition root decides whether to exit.
  */
 
 import { MessageChannel, Worker } from "node:worker_threads";
@@ -192,7 +193,7 @@ export async function RunWorker(
 				Next(Data instanceof Uint8Array ? Data : new Uint8Array(Data));
 			});
 
-			Channel.port1.on("messageerror", (Error: Error) => {
+			Channel.port1.on("messageerror", (Error: unknown) => {
 				console.error("[cocoon] worker message error:", Error);
 			});
 

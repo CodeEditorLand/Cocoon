@@ -28,6 +28,7 @@
  *   server `error` is logged instead of escaping as an uncaught event.
  * - `Listener.OnConnection(Next)`: registers the connection handler; a socket
  *   accepted before registration stays open but is not handed to a handler.
+ *   Accepted socket errors are logged without escaping as uncaught events.
  * - `Listener.Cleanup()`: idempotent; destroys tracked sockets, closes the
  *   server and removes the socket file.
  * - `MUST` remove the socket file in `Cleanup()` even when `close()` throws.
@@ -75,7 +76,7 @@ export function TransportPlan(
 	Env: NodeJS.ProcessEnv = process.env,
 ): TransportSelection {
 
-	const Resolved = Name ?? TransportFor(RouteFromEnv(), Env).Name;
+	const Resolved = Name ?? TransportFor(RouteFromEnv(Env), Env).Name;
 
 	const Reason =
 		TransportVariants[Resolved]?.Reason ?? `unknown transport: ${Resolved}`;
@@ -256,6 +257,10 @@ export async function Listen(Pipe: string = PipePath()): Promise<Listener> {
 		Sockets.add(Socket);
 
 		Socket.on("close", () => Sockets.delete(Socket));
+
+		Socket.on("error", (Error: Error) => {
+			console.error("[cocoon] accepted socket error:", Error);
+		});
 
 		Handler?.(Socket);
 	});

@@ -193,6 +193,18 @@ extension host process.
     normalizes positional ext-host arguments into Mountain's object payloads
     (`$readFile` -> `{uri}`, `$writeFile` -> `{content, uri}`, ...).
 
+- **Reverse Bridge.**
+
+    `Source/Protocol/Reverse.ts` dispatches Mountain/Sky calls that arrive
+    through the `cocoon:notify` / `cocoon:request` IPC bridges into the hosted
+    ext-host `ExtHostContext` proxies: `webview.message`, `webview.dispose`,
+    `webview.viewState`, `webview.resolveView`, `progress.cancel`,
+    `configuration.changed`, `configuration.change`, `$deltaWorkSpaceFolders`
+    (workspace seeded from `LAND_INIT_DATA_FILE`), `$activateByEvent` and
+    `$deltaExtensions`. Unmapped methods answer explicit
+    `Cocoon:Reverse:UnmappedRequest/Notification:<method>` errors; known-method
+    failures wrap as `Cocoon:Reverse:Failed:<method>:<detail>`.
+
 - **Drive and Extension Deltas.**
 
     `Drive` calls `$initializeWorkspace`, `$initializeConfiguration`,

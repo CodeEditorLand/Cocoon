@@ -124,6 +124,13 @@ classifies each call through `Classify(Name, Method)`:
   `undefined`); counts: 6 `Native`, 559 `Relay`, 0 `Upstream`, 0 `Discard`.
 - `Discard` (undeclared method): records
   `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`.
+- `Protocol/Reverse.ts` `CreateReverse()` dispatches calls from Mountain/Sky
+  (`cocoon:notify` / `cocoon:request`) into the ext-host proxies:
+  `webview.message`, `webview.dispose`, `webview.viewState`,
+  `webview.resolveView`, `progress.cancel`, `configuration.changed`,
+  `configuration.change`, `$deltaWorkSpaceFolders`, `$activateByEvent` and
+  `$deltaExtensions`. Unmapped methods answer
+  `Cocoon:Reverse:UnmappedRequest/Notification:<method>`.
 - Gate: `Test/MainContext.test.ts` proves the generated table (89 shapes / 565
   methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against Water
   `Target/Protocol.json`, 89/89 route partition and Policy rows,

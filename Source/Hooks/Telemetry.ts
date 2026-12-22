@@ -9,7 +9,8 @@
  *   `Telemetry/Configuration` `Emit` gate (itself `Emit && Capture &&
  *   NODE_ENV !== "production"`).
  * - `Span(Name, Start, End, Attributes?) -> void`: forwards to
- *   `Telemetry/OTLPBridge` `CaptureSpan` only when `Active()` is true.
+ *   `Telemetry/OTLPBridge` `CaptureSpan` only when `Active()` is true; `Start`
+ *   and `End` are Unix-epoch nanoseconds.
  * - `LogEvent(Surface, Method, Arguments) -> void`: maps vanilla
  *   `MainThreadTelemetryShape` `$publicLog`/`$publicLog2` calls to a
  *   `maincontext.<Method>` span (`event`/`surface`/`method`/`args` attributes)

@@ -5,11 +5,11 @@
  *
  * ## Contract
  *
- * - `MessagePortLike`: `{ onMessage(Next), Send(Bytes), Close?() }` - one
+ * - `MessagePortLike`: `{ onMessage(Next), Send(Bytes), Close?(), onClose?() }` - one
  *   message-oriented byte transport (worker_threads MessagePort, stdio framed
  *   child pipes). `onClose?` reports transport loss (worker exit/error, child
  *   exit/spawn error) so `RunPort` can close the host promptly.
- * - `RunPort({ Out, InitData, Load, Port, Start }) -> Promise<() => void>`:
+ * - `RunPort({ Out, InitData, Load, Port, Start, TimeoutMs? }) -> Promise<() => void>`:
  *   runs the vanilla extension-host handshake over `Port` using the shared
  *   `Protocol/Handshake` `CreateHandshake` state machine:
  *   1. `SendInitData` sends `InitData` as JSON (`VSBuffer.fromString` bytes)
@@ -135,6 +135,8 @@ export async function RunPort(Options: PortRunOptions): Promise<() => void> {
 		try {
 			HandshakeState?.Dispose();
 		} catch {}
+
+		Listeners.clear();
 
 		try {
 			Options.Port.Close?.();

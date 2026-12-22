@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `Phase`: `"wait-ready"` -> `"wait-initialized"` -> `"rpc"` (one-way).
- * - `CreateHandshake(Hooks) -> Handshake`: `OnMessage(Message)` advances only on
+ * - `CreateHandshake(Hooks, Options?) -> Handshake`: `OnMessage(Message)` advances only on
  *   the matching message for the current phase:
  *   - `wait-ready` + `Hooks.IsReady(Message)` -> `wait-initialized` and
  *     `Hooks.SendInitData()` once;

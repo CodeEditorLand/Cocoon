@@ -61,7 +61,7 @@ export function HostingPlan(
 	Env: NodeJS.ProcessEnv = process.env,
 ): HostingSelection {
 
-	const Resolved = Name ?? HostingFor(RouteFromEnv(), Env).Name;
+	const Resolved = Name ?? HostingFor(RouteFromEnv(Env), Env).Name;
 
 	const Reason =
 		HostingVariants[Resolved]?.Reason ??

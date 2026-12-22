@@ -61,6 +61,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts`    | Composition root: wires `Protocol/*` boundaries and `Debug/Server`; imports `extensionHostProcess.js`                                              |
 | `Source/Protocol/MainContext.ts`                    | `MainContext` classification (generated `Relay`/`Upstream` + authored `Native` override + `Ledger`) and handler registration                       |
 | `Source/Protocol/Relay.ts`                          | `CreateRelay` - route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest`                                               |
+| `Source/Protocol/Reverse.ts`                        | Reverse dispatcher - `cocoon:notify`/`cocoon:request` methods mapped onto `ExtHostContext` proxies (`webview.*`, `progress.cancel`, configuration/workspace/extension notifications) |
 | `Source/Configuration/Route.ts`                     | Route record + Vine/Mountain `Route.rs` policy mirror (75 `ROUTES` rows, 37 `PROFILES`, 13 `OVERLAYS`, `LandProfile`, Mountain presets + branches) |
 | `Source/Configuration/Variants.ts`                  | `Variants`/`HostingVariants`/`TransportVariants` mapping + `SelectVariant`/`BundleTarget`                                                          |
 | `Source/Bridge/MainContext.ts`                      | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls                                                                       |

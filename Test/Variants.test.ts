@@ -53,6 +53,10 @@
  * - `RunStdio frames a dummy extension host over stdio`: a real spawned child
  *   with the same dummy entry handshakes and round-trips `ping`/`pong` over
  *   4-byte length-prefixed stdin/stdout frames; cleanup kills the child.
+ * - `RunPort closes a stalled handshake after TimeoutMs`: a port that never
+ *   delivers `Ready` is closed once the configured timeout elapses and cleanup
+ *   stays idempotent.
+ * - `TerminateChild sends SIGKILL after the termination budget`.
  * - `MUST` restore `process.env` and the module registry after every test.
  *
  * ## Limits
@@ -1123,9 +1127,13 @@ describe("Cocoon build variants", () => {
 		try {
 			let Kills = 0;
 
+			let Signal: unknown;
+
 			Lifecycle.TerminateChild({
-				kill: () => {
+				kill: (...Args: any[]) => {
 					Kills += 1;
+
+					Signal = Args[0];
 				},
 
 				once: () => {},
@@ -1140,6 +1148,8 @@ describe("Cocoon build variants", () => {
 			vi.advanceTimersByTime(1);
 
 			expect(Kills).toBe(1);
+
+			expect(Signal).toBe("SIGKILL");
 
 			let Exited = false;
 
@@ -1687,5 +1697,77 @@ PortPromise.then((Port) => {
 		(await Running)();
 
 		fs.rmSync(Dir, { force: true, recursive: true });
+	});
+
+	it("RunPort closes a stalled handshake after TimeoutMs", async () => {
+		ClearEnv();
+
+		const Port = await import(
+			"../Source/Bootstrap/Implementation/Cocoon/Port.js"
+		);
+
+		let Closed = 0;
+
+		const StubLoad = async (_Out: string, Relative: string) => {
+			if (Relative.includes("buffer.js")) {
+				return {
+					VSBuffer: {
+						fromString: (Value: string) => ({
+							buffer: Buffer.from(Value),
+						}),
+
+						wrap: (Value: any) => ({ buffer: Buffer.from(Value) }),
+					},
+				};
+			}
+
+			if (Relative.includes("rpcProtocol.js")) {
+				return { RPCProtocol: class {} };
+			}
+
+			if (Relative.includes("extHost.protocol.js")) {
+				return { ExtHostContext: {}, MainContext: {} };
+			}
+
+			if (Relative.includes("extensionHostProtocol.js")) {
+				return {
+					MessageType: { Initialized: 0, Ready: 1 },
+
+					isMessageOfType: () => false,
+				};
+			}
+
+			throw new Error(`unexpected Load: ${Relative}`);
+		};
+
+		const Close = await Port.RunPort({
+			InitData: { commit: "test" },
+
+			Load: StubLoad,
+
+			Out: "/tmp/cocoon-port-timeout",
+
+			Port: {
+				Close: () => {
+					Closed += 1;
+				},
+
+				Send: () => {},
+
+				onMessage: () => {},
+			},
+
+			Start: () => {},
+
+			TimeoutMs: 20,
+		});
+
+		await new Promise((Resolve) => setTimeout(Resolve, 60));
+
+		expect(Closed).toBe(1);
+
+		Close();
+
+		expect(Closed).toBe(1);
 	});
 });

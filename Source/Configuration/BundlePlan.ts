@@ -53,10 +53,10 @@ const TierDefines = (() => {
 
 	try {
 		Parsed = JSON.parse(Raw);
-	} catch (Error) {
+	} catch (Failure) {
 		throw new Error(
 			`BundlePlan:CocoonTierDefine:InvalidJson:${
-				(Error as Error).message
+				(Failure as Error).message
 			}`,
 		);
 	}
