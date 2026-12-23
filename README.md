@@ -316,10 +316,18 @@ extension host process.
     is append-only in `Reverse.ts`; the tables hold 347 notifications and 341
     requests (684 distinct keys). `Reverse.ts` carries a doc correction for AI
     settings-search cancellation. Verification status: these edits are
-    static-only; no build, typecheck or test has exercised them. Unmapped
-    methods answer explicit
-    `Cocoon:Reverse:UnmappedRequest/Notification:<method>` errors; known-method
-    failures wrap as `Cocoon:Reverse:Failed:<method>:<detail>`.
+    static-only; no build, typecheck or test has exercised them. Reverse limits:
+    `test.startContinuousRun` is held open by the per-request token and capped
+    by the 30 s `cocoon:request` timeout; a token in a non-final argument
+    position (e.g. `tree.handleDrop`) serializes as a plain
+    `{ isCancellationRequested: false }` object; a keys-only
+    `configuration.change` is acknowledged without firing
+    `onDidChangeConfiguration` (the provider write already sends the full
+    `configuration.changed`); and `$deltaWorkSpaceFolders` without a `workspace`
+    field needs a workspace seeded from `LAND_INIT_DATA_FILE`. Unmapped methods
+    answer explicit `Cocoon:Reverse:UnmappedRequest/Notification:<method>`
+    errors; known-method failures wrap as
+    `Cocoon:Reverse:Failed:<method>:<detail>`.
 
 - **Drive and Extension Deltas.**
 
