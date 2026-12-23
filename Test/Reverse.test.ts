@@ -9,7 +9,8 @@
  *   contain `$deltaWorkSpaceFolders`, `configuration.change`,
  *   `configuration.changed`, `webview.message`, `webview.dispose`,
  *   `webview.viewState`, `progress.cancel`, `tree.releaseDragOperation`,
- *   `ExtHostCustomEditors$resolveCustomEditor` (notifications) and
+ *   `url:openExternal`, `ExtHostCustomEditors$resolveCustomEditor`
+ *   (notifications) and
  *   `$activateByEvent`, `$deltaExtensions`, `webview.resolveView`,
  *   `webview.deserialize`, `tree.handleDrag`, `tree.handleDrop`,
  *   `scm.provideOriginalResource`, `scm.provideHistoryItems`,
@@ -53,6 +54,30 @@
  *   `0`) and decode VSBuffer replies to `{ id, type: "full", data }`;
  *   non-array payloads and missing handles/URIs
  *   are explicit `InvalidArguments` / `MissingHandle` / `MissingUri` errors.
+ * - `wave-2 language-feature and SCM history routes reach their proxies`:
+ *   `$prepareDocumentPaste`, `$provideColorPresentations` and
+ *   `$provideDocumentRangesFormattingEdits` rebuild Mountain's argument
+ *   arrays, and the six `scm.*` history wires plus their `ExtHostSCM$*`
+ *   aliases call the matching `ExtHostSCM` methods.
+ * - `wave-6 routes reach their ExtHostContext proxies`: language ids and
+ *   syntax-highlighting theme changes reach `ExtHostLanguages`, secret changes
+ *   reach `ExtHostSecretState`, will-file-operation participants reach
+ *   `ExtHostFileSystemEventService`, resolve/release/inline lifecycle routes
+ *   reach `ExtHostLanguageFeatures`, model/access/tool notifications reach
+ *   `ExtHostChatProvider` / `ExtHostLanguageModelTools`, workspace trust and
+ *   MCP routes reach `ExtHostWorkspace` / `ExtHostMcp`, debug-visualizer and
+ *   edit-session routes reach `ExtHostDebugService` / `ExtHostWorkspace`, and
+ *   storage/telemetry/tunnel/browser callbacks reach their proxies; missing
+ *   language ids, secret identities, file-operation kinds and storage keys
+ *   answer the route-specific `Missing*` errors.
+ * - `wave-7 authentication, MCP, notebook and LM buffer routes reach their proxies`:
+ *   dynamic auth-provider and MCP transport routes reach `ExtHostAuthentication`
+ *   / `ExtHostMcp`; notebook serializer/status-bar/delta routes reach
+ *   `ExtHostNotebook`; chat start/response-part routes revive `data` buffers;
+ *   language-feature paste/drop routes accept both positional shapes and the
+ *   hierarchy/semantic-token/lifecycle routes forward their arguments;
+ *   terminal provider completion, quick-fix and contributed-profile callbacks
+ *   reach `ExtHostTerminalService`.
  * - `non-language-feature reverse families reach their ExtHostContext proxies`:
  *   model/document notifications reach `ExtHostDocumentsAndEditors` /
  *   `ExtHostDocuments` (full-content `$acceptModelChanged` becomes a
@@ -130,6 +155,58 @@
  *   errors use `MissingOperationUuid`, `MissingUri`, `MissingResource`,
  *   `MissingViewType`, `InvalidRequestId` and `InvalidFocus` with the method
  *   suffix.
+ * - `wave-10 families are present in both tables`: the notification table
+ *   holds 347 keys and the request table 341 (684 distinct keys), including
+ *   the embedding-model (`$acceptEmbeddingModels`), AI settings-search
+ *   (`$startSearch`), URI-opener (`$canOpenUri`/`$openUri`), `$activate`,
+ *   notebook serializer/kernel/renderer (`$saveNotebook`,
+ *   `$provideKernelSourceActions`, `$provideVariables`,
+ *   `$postRendererMessage`), tree checkbox/`$hasResolve`, comments
+ *   `$updateCommentThread`, quick-diff diff information, data-channel/link-
+ *   presentation, profile-content, custom-editor navigation and LF
+ *   word-definition/unification-state callbacks (with their `notebook.*`,
+ *   `comments.*`, `quickDiff.*`, `dataChannels.*`, `profileContent.*` and
+ *   `ExtHost*$*` aliases). The wave-11 additions are the window focus/active
+ *   routes (`$onDidChangeWindowFocus`/`$onDidChangeWindowActive` and their
+ *   `ExtHostWindow$*` spellings), the editor-inset callbacks
+ *   (`ExtHostEditorInsets$*`/`editorInsets.*`/`$onDidDispose`), the bare
+ *   `$acceptEditorTabModel`/`$acceptTabGroupUpdate`/`$acceptTabOperation`
+ *   aliases, and the extension test-runner requests
+ *   (`$extensionTestsExecute`/`$test_latency`/`$test_up`/`$test_down`).
+ *   Wave 12 adds no route keys: the canonical-URI and edit-session-identity
+ *   senders (`WorkspaceProvider.ProvideCanonicalUri` and
+ *   `AnnounceWorkspaceFolderIdentity`) reach the existing
+ *   `$provideCanonicalUri`/`$getEditSessionIdentifier`/
+ *   `$provideEditSessionIdentityMatch`/`$onWillCreateEditSessionIdentity`
+ *   routes, and `ReverseAudit` narrows the remaining workbench-only families
+ *   per method (`WorkbenchOnlyReasons` empty; 15 files / 77 methods). The
+ *   tables stay at 347 notifications and 341 requests (684 distinct keys).
+ * - `wave-13 tree icon and notebook document changes preserve their wire
+ *   data`: `TreeItemOf` keeps a vanilla `{ light, dark }` icon pair as
+ *   `icon` + `iconDark`; the
+ *   `ExtHostNotebookDocuments$acceptModelChanged` override normalizes kind 8
+ *   (`outputs[].items[]`) and kind 9 (`outputItems[]`) raw events so each
+ *   `valueBytes`/`value` becomes a real `VSBuffer`, wraps
+ *   `{ rawEvents, versionId }` in `SerializableObjectWithBuffers` (plain
+ *   `{ value }` fallback) and forwards dirty/metadata. No route keys are
+ *   added; the tables stay at 347 notifications and 341 requests (684
+ *   distinct keys).
+ * - `wave-14 routing and reply fixes add no route keys`: `url:openExternal`
+ *   remains the URI-opener route (Mountain's `WindowUI` sends external
+ *   `env.openExternal` schemes straight to `NativeHost/OpenExternal` and
+ *   editor schemes through Sky's `EditorOpenDocument`), `showTextDocument`
+ *   replies are mapped to the ext-host editor id by `Protocol/Relay`, message
+ *   actions return the numeric handle/index, and `$onDidChangeBreakpoints`
+ *   carries `{ added, changed: [], removed }`; the tables stay at 347
+ *   notifications and 341 requests (684 distinct keys), and `ReverseAudit`
+ *   keeps 15 files / 77 methods in `WorkbenchOnlyFileMethods`.
+ * - `wave-15 notebook ModelChange outputs revive valueBytes`: the
+ *   `ExtHostNotebookDocuments$acceptModelChanged` override also revives
+ *   kind-1 `ModelChange` `changes[][2][].outputs[].items[]` `valueBytes` into
+ *   real `VSBuffer`s (kinds 8/9 still revive; other kinds pass through), wraps
+ *   `{ rawEvents, versionId }` in `SerializableObjectWithBuffers` and forwards
+ *   `isDirty`/`newMetadata`. No route keys are added: the tables stay at 347
+ *   notifications and 341 requests (684 distinct keys).
  * - `extensionHostMessage is not mapped here`: `Main.ts` keeps forwarding it
  *   raw to the ext-host sink.
  * - `RelayMethod maps tree drop-file data to $tree:resolveDropFileData`: the
@@ -172,6 +249,10 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 
 	ExtHostAuthentication: { nid: 14, sid: "ExtHostAuthentication" },
 
+	ExtHostBrowsers: { nid: 29, sid: "ExtHostBrowsers" },
+
+	ExtHostChatProvider: { nid: 30, sid: "ExtHostChatProvider" },
+
 	ExtHostCommands: { nid: 15, sid: "ExtHostCommands" },
 
 	ExtHostConfiguration: { nid: 5, sid: "ExtHostConfiguration" },
@@ -199,6 +280,10 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 		sid: "ExtHostDocumentsAndEditors",
 	},
 
+	ExtHostEditorTabs: { nid: 27, sid: "ExtHostEditorTabs" },
+
+	ExtHostEditors: { nid: 28, sid: "ExtHostEditors" },
+
 	ExtHostExtensionService: { nid: 7, sid: "ExtHostExtensionService" },
 
 	ExtHostFileSystem: { nid: 26, sid: "ExtHostFileSystem" },
@@ -210,13 +295,36 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 
 	ExtHostLanguageFeatures: { nid: 13, sid: "ExtHostLanguageFeatures" },
 
+	ExtHostLanguageModelTools: {
+		nid: 31,
+		sid: "ExtHostLanguageModelTools",
+	},
+
+	ExtHostLanguages: { nid: 32, sid: "ExtHostLanguages" },
+
+	ExtHostMcp: { nid: 33, sid: "ExtHostMcp" },
+
+	ExtHostNotebook: { nid: 38, sid: "ExtHostNotebook" },
+
+	ExtHostNotebookDocuments: { nid: 39, sid: "ExtHostNotebookDocuments" },
+
+	ExtHostOutputService: { nid: 40, sid: "ExtHostOutputService" },
+
 	ExtHostProgress: { nid: 1, sid: "ExtHostProgress" },
 
 	ExtHostSCM: { nid: 10, sid: "ExtHostSCM" },
 
+	ExtHostSecretState: { nid: 34, sid: "ExtHostSecretState" },
+
+	ExtHostShare: { nid: 41, sid: "ExtHostShare" },
+
 	ExtHostStatusBar: { nid: 21, sid: "ExtHostStatusBar" },
 
+	ExtHostStorage: { nid: 35, sid: "ExtHostStorage" },
+
 	ExtHostTask: { nid: 22, sid: "ExtHostTask" },
+
+	ExtHostTelemetry: { nid: 36, sid: "ExtHostTelemetry" },
 
 	ExtHostTerminalService: { nid: 23, sid: "ExtHostTerminalService" },
 
@@ -229,11 +337,15 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 
 	ExtHostTreeViews: { nid: 11, sid: "ExtHostTreeViews" },
 
+	ExtHostTunnelService: { nid: 37, sid: "ExtHostTunnelService" },
+
 	ExtHostWebviewPanels: { nid: 2, sid: "ExtHostWebviewPanels" },
 
 	ExtHostWebviewViews: { nid: 3, sid: "ExtHostWebviewViews" },
 
 	ExtHostWebviews: { nid: 4, sid: "ExtHostWebviews" },
+
+	ExtHostWindow: { nid: 42, sid: "ExtHostWindow" },
 
 	ExtHostWorkspace: { nid: 6, sid: "ExtHostWorkspace" },
 };
@@ -303,17 +415,45 @@ describe("Cocoon reverse bridge", () => {
 
 			"$acceptConfigurationChanged",
 
+			"$acceptDebugSessionNameChanged",
+
+			"$acceptDefaultProfile",
+
 			"$acceptDiagnosticsChanged",
 
 			"$acceptDidCreateFiles",
 
 			"$acceptDidDeleteFiles",
 
+			"$acceptDidExecuteCommand",
+
 			"$acceptDidRenameFiles",
+
+			"$acceptDirtyStateChanged",
+
+			"$acceptDocumentAndEditorsDelta",
+
+			"$acceptEditorTabModel",
+
+			"$acceptEditorViewColumns",
 
 			"$acceptEditorVisibleRangesChanged",
 
+			"$acceptEmbeddingModels",
+
+			"$acceptEncodingChanged",
+
 			"$acceptExecutedTerminalCommand",
+
+			"$acceptInlineCompletionsUnificationState",
+
+			"$acceptKernelMessageFromRenderer",
+
+			"$acceptLanguageIds",
+
+			"$acceptLinkPresentation",
+
+			"$acceptLinkPresentationRules",
 
 			"$acceptMarkersChange",
 
@@ -321,9 +461,37 @@ describe("Cocoon reverse bridge", () => {
 
 			"$acceptModelChanged",
 
+			"$acceptModelLanguageChanged",
+
 			"$acceptModelRemoved",
 
 			"$acceptModelSaved",
+
+			"$acceptNotebookAssociation",
+
+			"$acceptProcessAckDataEvent",
+
+			"$acceptProcessInput",
+
+			"$acceptProcessRequestCwd",
+
+			"$acceptProcessRequestInitialCwd",
+
+			"$acceptProcessResize",
+
+			"$acceptProcessShutdown",
+
+			"$acceptReadonlyStateChanged",
+
+			"$acceptSourceControlDiffInformation",
+
+			"$acceptStaticEntries",
+
+			"$acceptSyntaxHighlightingThemeChanged",
+
+			"$acceptTabGroupUpdate",
+
+			"$acceptTabOperation",
 
 			"$acceptTabsChanged",
 
@@ -331,11 +499,21 @@ describe("Cocoon reverse bridge", () => {
 
 			"$acceptTerminalCwdChange",
 
+			"$acceptTerminalDimensions",
+
+			"$acceptTerminalInteraction",
+
+			"$acceptTerminalMaximumDimensions",
+
 			"$acceptTerminalOpened",
 
 			"$acceptTerminalProcessData",
 
 			"$acceptTerminalProcessExit",
+
+			"$acceptTerminalProcessId",
+
+			"$acceptTerminalSelection",
 
 			"$acceptTerminalShellExecutionEnd",
 
@@ -343,7 +521,11 @@ describe("Cocoon reverse bridge", () => {
 
 			"$acceptTerminalShellIntegrationActivated",
 
+			"$acceptTerminalShellType",
+
 			"$acceptTerminalStateChanged",
+
+			"$acceptTerminalTitleChange",
 
 			"$acceptTextEditorDiffInformationChanged",
 
@@ -351,21 +533,177 @@ describe("Cocoon reverse bridge", () => {
 
 			"$acceptTextEditorViewColumnChanged",
 
+			"$acceptValue",
+
 			"$acceptVisibleEditorsChanged",
 
 			"$acceptVisibleRangesChanged",
 
+			"$acceptWorkspaceData",
+
+			"$acceptWorkspaceFolderLocations",
+
+			"$activateLink",
+
+			"$changeCheckboxState",
+
+			"$closeTerminal",
+
+			"$closeTunnel",
+
+			"$cwdChange",
+
+			"$deleteCommentThread",
+
 			"$deltaWorkSpaceFolders",
+
+			"$disposeCustomTextEditorNavigation",
+
+			"$disposeLinkPresentationWatcher",
 
 			"$fileWatcher:event",
 
+			"$freeInlineCompletionsList",
+
+			"$handleInlineCompletionDidShow",
+
+			"$handleInlineCompletionEndOfLifetime",
+
+			"$handleInlineCompletionPartialAccept",
+
+			"$handleInlineCompletionRejection",
+
+			"$handleInlineCompletionSetCurrentModelId",
+
+			"$handleInlineCompletionSetProviderOption",
+
+			"$handleTextSearchResult",
+
+			"$initEnvironmentVariableCollections",
+
 			"$initializeConfiguration",
+
+			"$initializeTelemetryLevel",
+
+			"$onDidChangeActiveNativeWindowHandle",
 
 			"$onDidChangeAuthenticationSessions",
 
+			"$onDidChangeBreakpoints",
+
+			"$onDidChangeDynamicAuthProviderTokens",
+
+			"$onDidChangeMcpServerDefinitions",
+
+			"$onDidChangeOnBatteryPower",
+
+			"$onDidChangePassword",
+
+			"$onDidChangeSpeedLimit",
+
+			"$onDidChangeTelemetryLevel",
+
+			"$onDidChangeThermalState",
+
+			"$onDidChangeWindowActive",
+
+			"$onDidChangeWindowFocus",
+
+			"$onDidChangeWorkspaceTrustedFolders",
+
+			"$onDidDispose",
+
+			"$onDidEndTaskProblemMatchers",
+
+			"$onDidGrantWorkspaceTrust",
+
+			"$onDidLockScreen",
+
+			"$onDidReceiveData",
+
 			"$onDidReceiveMessage",
 
+			"$onDidResume",
+
+			"$onDidStartTaskProblemMatchers",
+
+			"$onDidSuspend",
+
+			"$onDidTunnelsChange",
+
+			"$onDidUnlockScreen",
+
+			"$onDidUnregisterAuthenticationProvider",
+
 			"$onFileEvent",
+
+			"$onInputBoxValueChange",
+
+			"$onMessage",
+
+			"$onMissingCsp",
+
+			"$onWillShutdown",
+
+			"$postRendererMessage",
+
+			"$registerCandidateFinder",
+
+			"$releaseCallHierarchy",
+
+			"$releaseCodeActions",
+
+			"$releaseCodeLenses",
+
+			"$releaseCompletionItems",
+
+			"$releaseCustomTextEditorViewState",
+
+			"$releaseDocumentLinks",
+
+			"$releaseDocumentOnDropEdits",
+
+			"$releaseDocumentSemanticTokens",
+
+			"$releaseHover",
+
+			"$releaseInlayHints",
+
+			"$releasePasteEdits",
+
+			"$releaseSignatureHelp",
+
+			"$releaseTypeHierarchy",
+
+			"$releaseWorkspaceSymbols",
+
+			"$sendMessage",
+
+			"$setLogLevel",
+
+			"$setSelectedSourceControl",
+
+			"$setVisibleChannel",
+
+			"$setWordDefinitions",
+
+			"$shellEnvChange",
+
+			"$shellExecutionData",
+
+			"$shellExecutionEnd",
+
+			"$shellExecutionStart",
+
+			"$shellIntegrationChange",
+
+			"$shutdown",
+
+			"$startMcp",
+
+			"$stopMcp",
+
+			"$treeView:checkboxChanged",
 
 			"$treeView:collapseElement",
 
@@ -375,13 +713,69 @@ describe("Cocoon reverse bridge", () => {
 
 			"$treeView:visibilityChanged",
 
-			"configuration.change",
+			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
 
-			"configuration.changed",
+			"ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
 
-			"document.willSave",
+			"ExtHostBrowsers$onCDPSessionClosed",
+
+			"ExtHostBrowsers$onCDPSessionMessage",
+
+			"ExtHostBrowsers$onDidChangeActiveBrowserTab",
+
+			"ExtHostBrowsers$onDidChangeBrowserTabState",
+
+			"ExtHostBrowsers$onDidCloseBrowserTab",
+
+			"ExtHostBrowsers$onDidOpenBrowserTab",
+
+			"ExtHostChatAgents2$onDidChangeCustomAgents",
+
+			"ExtHostChatAgents2$onDidChangeHooks",
+
+			"ExtHostChatAgents2$onDidChangeInstructions",
+
+			"ExtHostChatAgents2$onDidChangePlugins",
+
+			"ExtHostChatAgents2$onDidChangeSkills",
+
+			"ExtHostChatAgents2$onDidChangeSlashCommands",
+
+			"ExtHostChatProvider$acceptResponseDone",
+
+			"ExtHostChatProvider$acceptResponsePart",
+
+			"ExtHostChatProvider$cancelLanguageModelChatRequest",
+
+			"ExtHostChatProvider$onChatModelsChange",
+
+			"ExtHostChatProvider$updateModelAccesslist",
+
+			"ExtHostComments$deleteCommentThread",
+
+			"ExtHostCustomEditors$disposeCustomDocument",
+
+			"ExtHostCustomEditors$disposeCustomTextEditorNavigation",
+
+			"ExtHostCustomEditors$disposeEdits",
+
+			"ExtHostCustomEditors$onMoveCustomEditor",
+
+			"ExtHostCustomEditors$releaseCustomTextEditorViewState",
 
 			"ExtHostCustomEditors$resolveCustomEditor",
+
+			"ExtHostDataChannels$acceptLinkPresentation",
+
+			"ExtHostDataChannels$acceptLinkPresentationRules",
+
+			"ExtHostDataChannels$disposeLinkPresentationWatcher",
+
+			"ExtHostDataChannels$onDidReceiveData",
+
+			"ExtHostDebug$onDidChangeActiveDebugSession",
+
+			"ExtHostDebug$onDidReceiveDebugSessionCustomEvent",
 
 			"ExtHostDebug$onDidStartDebugSession",
 
@@ -389,15 +783,47 @@ describe("Cocoon reverse bridge", () => {
 
 			"ExtHostDebug$sendDAMessage",
 
+			"ExtHostDebugService$acceptBreakpointsDelta",
+
+			"ExtHostDebugService$acceptDebugSessionActiveChanged",
+
+			"ExtHostDebugService$acceptDebugSessionCustomEvent",
+
+			"ExtHostDebugService$acceptDebugSessionNameChanged",
+
 			"ExtHostDebugService$acceptDebugSessionStarted",
 
 			"ExtHostDebugService$acceptDebugSessionTerminated",
 
 			"ExtHostDebugService$acceptStackFrameFocus",
 
+			"ExtHostDebugService$disposeDebugVisualizers",
+
+			"ExtHostDebugService$disposeVisualizedTree",
+
+			"ExtHostDebugService$executeDebugVisualizerCommand",
+
 			"ExtHostDebugService$sendDAMessage",
 
+			"ExtHostDocuments$acceptDirtyStateChanged",
+
+			"ExtHostDocuments$acceptEncodingChanged",
+
+			"ExtHostDocuments$acceptModelLanguageChanged",
+
+			"ExtHostDocuments$acceptReadonlyStateChanged",
+
 			"ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta",
+
+			"ExtHostEditorInsets$onDidDispose",
+
+			"ExtHostEditorInsets$onDidReceiveMessage",
+
+			"ExtHostEditorTabs$acceptEditorTabModel",
+
+			"ExtHostEditorTabs$acceptTabGroupUpdate",
+
+			"ExtHostEditorTabs$acceptTabOperation",
 
 			"ExtHostEditors$acceptEditorDiffInformation",
 
@@ -407,21 +833,233 @@ describe("Cocoon reverse bridge", () => {
 
 			"ExtHostEditors$acceptEditorVisibleRangesChanged",
 
-			"ExtHostEditorTabs$acceptEditorTabModel",
+			"ExtHostEmbeddings$acceptEmbeddingModels",
 
-			"ExtHostEditorTabs$acceptTabGroupUpdate",
+			"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
 
-			"ExtHostEditorTabs$acceptTabOperation",
+			"ExtHostLanguageFeatures$setWordDefinitions",
+
+			"ExtHostLanguageModelTools$onDidChangeTools",
+
+			"ExtHostLanguages$acceptLanguageIds",
+
+			"ExtHostLanguages$acceptSyntaxHighlightingThemeChanged",
+
+			"ExtHostLogLevelServiceShape$setLogLevel",
+
+			"ExtHostLoggerService$setLogLevel",
+
+			"ExtHostMcp$onDidChangeMcpServerDefinitions",
+
+			"ExtHostMcp$sendMessage",
+
+			"ExtHostMcp$startMcp",
+
+			"ExtHostMcp$stopMcp",
+
+			"ExtHostNotebook$acceptDocumentAndEditorsDelta",
+
+			"ExtHostNotebook$releaseNotebookCellStatusBarItems",
+
+			"ExtHostNotebookDocuments$acceptDirtyStateChanged",
+
+			"ExtHostNotebookDocuments$acceptModelChanged",
+
+			"ExtHostNotebookDocuments$acceptModelSaved",
+
+			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
+
+			"ExtHostNotebookEditors$acceptEditorViewColumns",
+
+			"ExtHostNotebookKernels$acceptKernelMessageFromRenderer",
+
+			"ExtHostNotebookKernels$acceptNotebookAssociation",
+
+			"ExtHostNotebookRenderers$postRendererMessage",
+
+			"ExtHostOutputService$setVisibleChannel",
+
+			"ExtHostPower$onDidChangeOnBatteryPower",
+
+			"ExtHostPower$onDidChangeSpeedLimit",
+
+			"ExtHostPower$onDidChangeThermalState",
+
+			"ExtHostPower$onDidLockScreen",
+
+			"ExtHostPower$onDidResume",
+
+			"ExtHostPower$onDidSuspend",
+
+			"ExtHostPower$onDidUnlockScreen",
+
+			"ExtHostPower$onWillShutdown",
+
+			"ExtHostQuickDiff$acceptSourceControlDiffInformation",
+
+			"ExtHostSCM$onInputBoxValueChange",
+
+			"ExtHostSCM$setSelectedSourceControl",
+
+			"ExtHostSecretState$onDidChangePassword",
+
+			"ExtHostStatusBar$acceptStaticEntries",
+
+			"ExtHostStorage$acceptValue",
+
+			"ExtHostTask$OnDidEndTask",
+
+			"ExtHostTask$onDidEndTask",
+
+			"ExtHostTask$onDidEndTaskProblemMatchers",
+
+			"ExtHostTask$onDidEndTaskProcess",
+
+			"ExtHostTask$onDidStartTask",
+
+			"ExtHostTask$onDidStartTaskProblemMatchers",
+
+			"ExtHostTask$onDidStartTaskProcess",
+
+			"ExtHostTask$onWillStartTask",
+
+			"ExtHostTaskService$OnDidEndTask",
 
 			"ExtHostTaskService$onDidEndTask",
+
+			"ExtHostTaskService$onDidEndTaskProblemMatchers",
 
 			"ExtHostTaskService$onDidEndTaskProcess",
 
 			"ExtHostTaskService$onDidStartTask",
 
+			"ExtHostTaskService$onDidStartTaskProblemMatchers",
+
 			"ExtHostTaskService$onDidStartTaskProcess",
 
+			"ExtHostTaskService$onWillStartTask",
+
+			"ExtHostTelemetry$initializeTelemetryLevel",
+
+			"ExtHostTelemetry$onDidChangeTelemetryLevel",
+
+			"ExtHostTerminalService$acceptActiveTerminalChanged",
+
+			"ExtHostTerminalService$acceptDefaultProfile",
+
+			"ExtHostTerminalService$acceptDidExecuteCommand",
+
+			"ExtHostTerminalService$acceptProcessAckDataEvent",
+
+			"ExtHostTerminalService$acceptProcessInput",
+
+			"ExtHostTerminalService$acceptProcessRequestCwd",
+
+			"ExtHostTerminalService$acceptProcessRequestInitialCwd",
+
+			"ExtHostTerminalService$acceptProcessResize",
+
+			"ExtHostTerminalService$acceptProcessShutdown",
+
+			"ExtHostTerminalService$acceptTerminalClosed",
+
+			"ExtHostTerminalService$acceptTerminalDimensions",
+
+			"ExtHostTerminalService$acceptTerminalInteraction",
+
+			"ExtHostTerminalService$acceptTerminalMaximumDimensions",
+
+			"ExtHostTerminalService$acceptTerminalOpened",
+
+			"ExtHostTerminalService$acceptTerminalProcessData",
+
+			"ExtHostTerminalService$acceptTerminalProcessId",
+
+			"ExtHostTerminalService$acceptTerminalSelection",
+
+			"ExtHostTerminalService$acceptTerminalShellType",
+
+			"ExtHostTerminalService$acceptTerminalTitleChange",
+
+			"ExtHostTerminalService$activateLink",
+
+			"ExtHostTerminalService$initEnvironmentVariableCollections",
+
+			"ExtHostTerminalShellIntegration$closeTerminal",
+
+			"ExtHostTerminalShellIntegration$cwdChange",
+
+			"ExtHostTerminalShellIntegration$shellEnvChange",
+
+			"ExtHostTerminalShellIntegration$shellExecutionData",
+
+			"ExtHostTerminalShellIntegration$shellExecutionEnd",
+
+			"ExtHostTerminalShellIntegration$shellExecutionStart",
+
+			"ExtHostTerminalShellIntegration$shellIntegrationChange",
+
+			"ExtHostTesting$acceptDiff",
+
+			"ExtHostTesting$cancelExtensionTestRun",
+
+			"ExtHostTesting$disposeRun",
+
+			"ExtHostTesting$disposeTestFollowups",
+
+			"ExtHostTesting$publishTestResults",
+
+			"ExtHostTesting$setDefaultRunProfiles",
+
+			"ExtHostTreeViews$changeCheckboxState",
+
+			"ExtHostTunnelService$closeTunnel",
+
+			"ExtHostTunnelService$onDidTunnelsChange",
+
+			"ExtHostTunnelService$registerCandidateFinder",
+
+			"ExtHostWebviews$onMissingCsp",
+
+			"ExtHostWindow$onDidChangeActiveNativeWindowHandle",
+
+			"ExtHostWindow$onDidChangeWindowActive",
+
+			"ExtHostWindow$onDidChangeWindowFocus",
+
+			"ExtHostWorkspace$acceptWorkspaceFolderLocations",
+
+			"ExtHostWorkspace$handleTextSearchResult",
+
+			"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
+
+			"ExtHostWorkspace$onDidGrantWorkspaceTrust",
+
+			"comments.deleteCommentThread",
+
+			"configuration.change",
+
+			"configuration.changed",
+
+			"dataChannels.onDidReceiveData",
+
+			"document.willSave",
+
+			"editorInsets.onDidDispose",
+
+			"editorInsets.onDidReceiveMessage",
+
+			"extensionHost.close",
+
+			"extensionHost.reload",
+
+			"notebook.postRendererMessage",
+
+			"notebook.releaseNotebookCellStatusBarItems",
+
 			"progress.cancel",
+
+			"quickDiff.acceptSourceControlDiffInformation",
 
 			"quickInput.onDidAccept",
 
@@ -439,7 +1077,21 @@ describe("Cocoon reverse bridge", () => {
 
 			"quickInput.onItemSelected",
 
+			"test.acceptDiff",
+
+			"test.cancelExtensionTestRun",
+
+			"test.disposeRun",
+
+			"test.disposeTestFollowups",
+
+			"test.publishTestResults",
+
+			"test.setDefaultRunProfiles",
+
 			"tree.releaseDragOperation",
+
+			"url:openExternal",
 
 			"webview.dispose",
 
@@ -454,27 +1106,85 @@ describe("Cocoon reverse bridge", () => {
 		]);
 
 		expect(Object.keys(ReverseRequests).sort()).toEqual([
+			"$acceptProcessRequestLatency",
+
+			"$activate",
+
 			"$activateByEvent",
+
+			"$canOpenUri",
+
+			"$cancelCells",
+
+			"$captureCustomTextEditorViewState",
+
+			"$clearCache",
+
+			"$createCommentThreadTemplate",
+
+			"$createContributedProfileTerminal",
+
+			"$createLinkPresentationWatcher",
+
+			"$createSession",
+
+			"$createSessionFromChallenges",
 
 			"$deltaExtensions",
 
+			"$enableExtensionHostSearch",
+
+			"$executeCells",
+
+			"$executeResourceCommand",
+
+			"$expandEnvironmentVariables",
+
+			"$extensionTestsExecute",
+
+			"$findExecutable",
+
+			"$getAIName",
+
 			"$getChildren",
+
+			"$getSessions",
+
+			"$getSessionsFromChallenges",
+
+			"$hasResolve",
+
+			"$jsonTasksSupported",
+
+			"$onWillRunFileOperation",
+
+			"$openUri",
 
 			"$prepareCallHierarchy",
 
 			"$prepareCallHierarchyItems",
 
+			"$prepareDocumentPaste",
+
 			"$prepareTypeHierarchy",
 
 			"$prepareTypeHierarchyItems",
+
+			"$provideAITextSearchResults",
 
 			"$provideCallHierarchyIncomingCalls",
 
 			"$provideCallHierarchyOutgoingCalls",
 
+			"$provideCanonicalUri",
+
 			"$provideCodeActions",
 
 			"$provideCodeLenses",
+
+			"$provideColorPresentations",
+
+			"$provideCommentingRanges",
 
 			"$provideCompletionItems",
 
@@ -496,6 +1206,8 @@ describe("Cocoon reverse bridge", () => {
 
 			"$provideDocumentRangeSemanticTokens",
 
+			"$provideDocumentRangesFormattingEdits",
+
 			"$provideDocumentSemanticTokens",
 
 			"$provideDocumentSymbols",
@@ -503,6 +1215,8 @@ describe("Cocoon reverse bridge", () => {
 			"$provideEvaluatableExpression",
 
 			"$provideFileDecoration",
+
+			"$provideFileSearchResults",
 
 			"$provideFoldingRanges",
 
@@ -516,7 +1230,11 @@ describe("Cocoon reverse bridge", () => {
 
 			"$provideInlineValues",
 
+			"$provideKernelSourceActions",
+
 			"$provideLinkedEditingRanges",
+
+			"$provideLinks",
 
 			"$provideMultiDocumentHighlights",
 
@@ -532,11 +1250,19 @@ describe("Cocoon reverse bridge", () => {
 
 			"$provideSelectionRanges",
 
+			"$provideShare",
+
 			"$provideSignatureHelp",
 
 			"$provideStructuralDiff",
 
+			"$provideTerminalCompletions",
+
+			"$provideTerminalQuickFixes",
+
 			"$provideTextDocumentContent",
+
+			"$provideTextSearchResults",
 
 			"$provideTreeChildren",
 
@@ -546,21 +1272,167 @@ describe("Cocoon reverse bridge", () => {
 
 			"$provideTypeHierarchySupertypes",
 
+			"$provideVariables",
+
 			"$provideWorkspaceSymbols",
+
+			"$readProfile",
+
+			"$registerDynamicAuthProvider",
+
+			"$registerXaaAuthProvider",
+
+			"$removeSession",
+
+			"$resolveCodeAction",
+
+			"$resolveCodeLens",
+
+			"$resolveCompletionItem",
+
+			"$resolveCustomTextEditorNavigation",
+
+			"$resolveDocumentLink",
+
+			"$resolveDropEdit",
+
+			"$resolveInlayHint",
+
+			"$resolveMcpLaunch",
+
+			"$resolveMcpPolicyVariables",
+
+			"$resolvePasteEdit",
 
 			"$resolveRenameLocation",
 
-			"debug.focusStackFrame",
+			"$resolveTask",
 
-			"decorations.provide",
+			"$resolveVariables",
+
+			"$resolveWorkspaceSymbol",
+
+			"$restoreCustomTextEditorViewState",
+
+			"$revealCustomEditorOutlineSymbol",
+
+			"$revealCustomTextEditorRange",
+
+			"$saveNotebook",
+
+			"$saveProfile",
+
+			"$searchInNotebooks",
+
+			"$setActiveComment",
+
+			"$startExtensionTerminal",
+
+			"$startSearch",
+
+			"$substituteVariables",
+
+			"$supportsAutomaticNewSymbolNamesTriggerKind",
+
+			"$test_down",
+
+			"$test_latency",
+
+			"$test_up",
+
+			"$toggleReaction",
+
+			"$updateCommentThread",
+
+			"$updateCommentThreadTemplate",
+
+			"$waitForInitialCollectionProviders",
+
+			"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
+
+			"ExtHostAiRelatedInformation$provideAiRelatedInformation",
+
+			"ExtHostAiSettingsSearch$startSearch",
+
+			"ExtHostAuthentication$createSession",
+
+			"ExtHostAuthentication$createSessionFromChallenges",
 
 			"ExtHostAuthentication$getAccounts",
 
 			"ExtHostAuthentication$getSession",
 
+			"ExtHostAuthentication$getSessions",
+
+			"ExtHostAuthentication$getSessionsFromChallenges",
+
+			"ExtHostAuthentication$registerDynamicAuthProvider",
+
+			"ExtHostAuthentication$registerXaaAuthProvider",
+
+			"ExtHostAuthentication$removeSession",
+
+			"ExtHostChatAgents2$providePromptFiles",
+
+			"ExtHostChatProvider$isFileIgnored",
+
+			"ExtHostChatProvider$provideLanguageModelChatInfo",
+
+			"ExtHostChatProvider$providePromptFiles",
+
+			"ExtHostChatProvider$provideTokenLength",
+
+			"ExtHostChatProvider$startChatRequest",
+
+			"ExtHostChatSkills$invokeTool",
+
 			"ExtHostCommands$ExecuteContributedCommand",
 
+			"ExtHostComments$createCommentThreadTemplate",
+
+			"ExtHostComments$provideCommentingRanges",
+
+			"ExtHostComments$setActiveComment",
+
+			"ExtHostComments$toggleReaction",
+
+			"ExtHostComments$updateCommentThread",
+
+			"ExtHostComments$updateCommentThreadTemplate",
+
+			"ExtHostCustomEditors$backup",
+
+			"ExtHostCustomEditors$captureCustomTextEditorViewState",
+
+			"ExtHostCustomEditors$createCustomDocument",
+
+			"ExtHostCustomEditors$onSave",
+
+			"ExtHostCustomEditors$onSaveAs",
+
 			"ExtHostCustomEditors$onSaveCustomDocument",
+
+			"ExtHostCustomEditors$redo",
+
+			"ExtHostCustomEditors$resolveCustomEditorInlineDiff",
+
+			"ExtHostCustomEditors$resolveCustomEditorOutline",
+
+			"ExtHostCustomEditors$resolveCustomEditorSideBySideDiff",
+
+			"ExtHostCustomEditors$resolveCustomTextEditorNavigation",
+
+			"ExtHostCustomEditors$restoreCustomTextEditorViewState",
+
+			"ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
+
+			"ExtHostCustomEditors$revealCustomTextEditorRange",
+
+			"ExtHostCustomEditors$revert",
+
+			"ExtHostCustomEditors$undo",
+
+			"ExtHostDataChannels$createLinkPresentationWatcher",
 
 			"ExtHostDebug$createDebugAdapterDescriptor",
 
@@ -578,13 +1450,29 @@ describe("Cocoon reverse bridge", () => {
 
 			"ExtHostDebug$substituteVariables",
 
+			"ExtHostDebugService$acceptDebugSessionStarted",
+
+			"ExtHostDebugService$acceptDebugSessionTerminated",
+
+			"ExtHostDebugService$acceptStackFrameFocus",
+
+			"ExtHostDebugService$editVisualizerTreeItem",
+
+			"ExtHostDebugService$getVisualizerTreeItem",
+
+			"ExtHostDebugService$getVisualizerTreeItemChildren",
+
 			"ExtHostDebugService$provideDebugAdapter",
 
 			"ExtHostDebugService$provideDebugConfigurations",
 
+			"ExtHostDebugService$provideDebugVisualizers",
+
 			"ExtHostDebugService$resolveDebugConfiguration",
 
 			"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+
+			"ExtHostDebugService$resolveDebugVisualizer",
 
 			"ExtHostDebugService$sendDAMessage",
 
@@ -596,7 +1484,129 @@ describe("Cocoon reverse bridge", () => {
 
 			"ExtHostDocumentContentProviders$provideTextDocumentContent",
 
+			"ExtHostEmbeddings$provideEmbeddings",
+
+			"ExtHostFileSystemEventService$onWillRunFileOperation",
+
+			"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind",
+
+			"ExtHostLanguageModelTools$countTokensForInvocation",
+
+			"ExtHostLanguageModelTools$handleToolStream",
+
+			"ExtHostLanguageModelTools$invokeTool",
+
+			"ExtHostLanguageModelTools$prepareToolInvocation",
+
+			"ExtHostMcp$expandEnvironmentVariables",
+
+			"ExtHostMcp$resolveMcpLaunch",
+
+			"ExtHostMcp$resolveMcpPolicyVariables",
+
+			"ExtHostMcp$substituteVariables",
+
+			"ExtHostMcp$waitForInitialCollectionProviders",
+
+			"ExtHostNotebook$dataToNotebook",
+
+			"ExtHostNotebook$notebookToData",
+
+			"ExtHostNotebook$provideNotebookCellStatusBarItems",
+
+			"ExtHostNotebook$saveNotebook",
+
+			"ExtHostNotebook$searchInNotebooks",
+
+			"ExtHostNotebookKernels$cancelCells",
+
+			"ExtHostNotebookKernels$executeCells",
+
+			"ExtHostNotebookKernels$provideKernelSourceActions",
+
+			"ExtHostNotebookKernels$provideVariables",
+
+			"ExtHostProfileContentHandlers$readProfile",
+
+			"ExtHostProfileContentHandlers$saveProfile",
+
+			"ExtHostQuickDiff$provideOriginalResource",
+
+			"ExtHostSCM$executeResourceCommand",
+
+			"ExtHostSCM$provideHistoryItemChanges",
+
+			"ExtHostSCM$provideHistoryItemRefs",
+
+			"ExtHostSCM$provideOriginalResource",
+
+			"ExtHostSCM$provideSecondaryOriginalResource",
+
+			"ExtHostSCM$resolveHistoryItem",
+
+			"ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
+
+			"ExtHostSCM$resolveHistoryItemChatContext",
+
+			"ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
+
+			"ExtHostShare$provideShare",
+
 			"ExtHostStatusBar$ProvideStatusbarTooltip",
+
+			"ExtHostTask$executeTask",
+
+			"ExtHostTask$fetchTasks",
+
+			"ExtHostTask$findExecutable",
+
+			"ExtHostTask$getTaskExecution",
+
+			"ExtHostTask$jsonTasksSupported",
+
+			"ExtHostTask$provideTasks",
+
+			"ExtHostTask$resolveTask",
+
+			"ExtHostTask$resolveVariables",
+
+			"ExtHostTask$terminateTask",
+
+			"ExtHostTaskService$executeTask",
+
+			"ExtHostTaskService$fetchTasks",
+
+			"ExtHostTaskService$findExecutable",
+
+			"ExtHostTaskService$getTaskExecution",
+
+			"ExtHostTaskService$jsonTasksSupported",
+
+			"ExtHostTaskService$resolveTask",
+
+			"ExtHostTaskService$resolveVariables",
+
+			"ExtHostTaskService$terminateTask",
+
+			"ExtHostTerminalService$acceptProcessRequestLatency",
+
+			"ExtHostTerminalService$createContributedProfileTerminal",
+
+			"ExtHostTerminalService$provideLinks",
+
+			"ExtHostTerminalService$provideTerminalCompletions",
+
+			"ExtHostTerminalService$provideTerminalQuickFixes",
+
+			"ExtHostTerminalService$startExtensionTerminal",
+
+			"ExtHostTesting$executeTestFollowup",
+
+			"ExtHostTesting$getCoverageDetails",
+
+			"ExtHostTesting$getTestsRelatedToCode",
+
+			"ExtHostTesting$provideTestFollowups",
 
 			"ExtHostTesting$runControllerTests",
 
@@ -606,7 +1616,43 @@ describe("Cocoon reverse bridge", () => {
 
 			"ExtHostTreeView$getTreeItem",
 
+			"ExtHostTreeViews$hasResolve",
+
+			"ExtHostTunnelService$applyCandidateFilter",
+
+			"ExtHostTunnelService$forwardPort",
+
+			"ExtHostTunnelService$providePortAttributes",
+
+			"ExtHostUriOpeners$canOpenUri",
+
+			"ExtHostUriOpeners$openUri",
+
 			"ExtHostWebviewPanels$deserializeWebviewPanel",
+
+			"ExtHostWorkspace$getEditSessionIdentifier",
+
+			"ExtHostWorkspace$onWillCreateEditSessionIdentity",
+
+			"ExtHostWorkspace$provideCanonicalUri",
+
+			"ExtHostWorkspace$provideEditSessionIdentityMatch",
+
+			"comments.createCommentThreadTemplate",
+
+			"comments.provideCommentingRanges",
+
+			"comments.setActiveComment",
+
+			"comments.toggleReaction",
+
+			"comments.updateCommentThread",
+
+			"comments.updateCommentThreadTemplate",
+
+			"debug.focusStackFrame",
+
+			"decorations.provide",
 
 			"fs.acceptProviderInfos",
 
@@ -622,9 +1668,9 @@ describe("Cocoon reverse bridge", () => {
 
 			"fs.read",
 
-			"fs.readdir",
-
 			"fs.readFile",
+
+			"fs.readdir",
 
 			"fs.rename",
 
@@ -638,6 +1684,30 @@ describe("Cocoon reverse bridge", () => {
 
 			"fs.writeFile",
 
+			"notebook.cancelCells",
+
+			"notebook.dataToNotebook",
+
+			"notebook.executeCells",
+
+			"notebook.notebookToData",
+
+			"notebook.provideKernelSourceActions",
+
+			"notebook.provideNotebookCellStatusBarItems",
+
+			"notebook.provideVariables",
+
+			"notebook.saveNotebook",
+
+			"notebook.searchInNotebooks",
+
+			"profileContent.readProfile",
+
+			"profileContent.saveProfile",
+
+			"quickDiff.provideOriginalResource",
+
 			"quickInput.poll",
 
 			"quickInput.resolveInput",
@@ -650,19 +1720,53 @@ describe("Cocoon reverse bridge", () => {
 
 			"scm.provideArtifacts",
 
+			"scm.provideHistoryItemChanges",
+
+			"scm.provideHistoryItemRefs",
+
 			"scm.provideHistoryItems",
 
 			"scm.provideOriginalResource",
 
+			"scm.provideSecondaryOriginalResource",
+
+			"scm.resolveHistoryItem",
+
+			"scm.resolveHistoryItemChangeRangeChatContext",
+
+			"scm.resolveHistoryItemChatContext",
+
+			"scm.resolveHistoryItemRefsCommonAncestor",
+
 			"scm.validateInput",
+
+			"search.clearCache",
+
+			"search.enableExtensionHostSearch",
+
+			"search.getAIName",
+
+			"search.provideAITextSearchResults",
+
+			"search.provideFileSearchResults",
+
+			"search.provideTextSearchResults",
 
 			"test.configureRunProfile",
 
+			"test.executeTestFollowup",
+
 			"test.expandTest",
+
+			"test.getCoverageDetails",
 
 			"test.getRelatedCode",
 
+			"test.getTestsRelatedToCode",
+
 			"test.poll",
+
+			"test.provideTestFollowups",
 
 			"test.refreshTests",
 
@@ -676,6 +1780,8 @@ describe("Cocoon reverse bridge", () => {
 
 			"tree.handleDrop",
 
+			"tunnel.forwardPort",
+
 			"uri.handle",
 
 			"webview.deserialize",
@@ -683,6 +1789,24 @@ describe("Cocoon reverse bridge", () => {
 			"webview.resolveView",
 
 		]);
+
+		expect(
+			Object.keys(ReverseNotifications).length,
+
+			"notification keys",
+		).toBe(347);
+
+		expect(Object.keys(ReverseRequests).length, "request keys").toBe(341);
+
+		expect(
+			new Set([
+				...Object.keys(ReverseNotifications),
+
+				...Object.keys(ReverseRequests),
+			]).size,
+
+			"distinct reverse keys",
+		).toBe(684);
 
 		expect(
 			ShapeOf(ReverseNotifications["webview.message"], {}),
@@ -2109,6 +3233,76 @@ describe("Cocoon reverse bridge", () => {
 		});
 	});
 
+	it("$activate calls ExtHostExtensionService.$activate with a normalized reason", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		expect(
+			await Reverse.Request(
+				"$activate",
+
+				JSON.stringify({
+					extensionId: "publisher.ext",
+
+					reason: {
+						startup: true,
+
+						activationEvent: "onStartupFinished",
+					},
+				}),
+			),
+		).toBe("null");
+
+		await Reverse.Request("$activate", JSON.stringify("publisher.ext"));
+
+		expect(RPC.Calls).toEqual([
+			{
+				Args: [
+					"publisher.ext",
+
+					{
+						startup: true,
+
+						extensionId: { value: "publisher.ext" },
+
+						activationEvent: "onStartupFinished",
+					},
+				],
+
+				Method: "$activate",
+
+				Shape: "ExtHostExtensionService",
+			},
+
+			{
+				Args: [
+					"publisher.ext",
+
+					{
+						startup: false,
+
+						extensionId: { value: "publisher.ext" },
+
+						activationEvent: "*",
+					},
+				],
+
+				Method: "$activate",
+
+				Shape: "ExtHostExtensionService",
+			},
+		]);
+
+		await expect(
+			Reverse.Request("$activate", JSON.stringify({})),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message: "Cocoon:Reverse:MissingExtensionId:$activate",
+		});
+	});
+
 	it("tree.handleDrag, tree.handleDrop and tree.releaseDragOperation call ExtHostTreeViews", async () => {
 		const RPC = FakeRPC();
 
@@ -2301,6 +3495,139 @@ describe("Cocoon reverse bridge", () => {
 		);
 
 		expect(Result).toBe('[{"value":"bad"},2]');
+	});
+
+	it("wave-2 language-feature and SCM history routes reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Uri = {
+			authority: "",
+			fragment: "",
+			path: "/a.ts",
+			query: "",
+			scheme: "file",
+		};
+
+		await Reverse.Request(
+			"$prepareDocumentPaste",
+			JSON.stringify([
+				5,
+				{ $mid: 1, external: "file:///a.ts" },
+				[{ range: {} }],
+				{ items: [] },
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideColorPresentations",
+			JSON.stringify([
+				5,
+				{ $mid: 1, external: "file:///a.ts" },
+				{ color: { red: 1 } },
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideDocumentRangesFormattingEdits",
+			JSON.stringify([
+				5,
+				{ $mid: 1, external: "file:///a.ts" },
+				[{ range: {} }],
+				{ options: {} },
+			]),
+		);
+
+		await Reverse.Request(
+			"scm.provideHistoryItemChanges",
+			JSON.stringify({ handle: 7, historyItemId: "h1" }),
+		);
+
+		await Reverse.Request(
+			"scm.provideHistoryItemRefs",
+			JSON.stringify({ handle: 7, historyItemRefs: ["r1"] }),
+		);
+
+		await Reverse.Request(
+			"scm.resolveHistoryItem",
+			JSON.stringify({ handle: 7, historyItemId: "h1" }),
+		);
+
+		await Reverse.Request(
+			"scm.resolveHistoryItemChatContext",
+			JSON.stringify({ handle: 7, historyItemId: "h1" }),
+		);
+
+		await Reverse.Request(
+			"scm.resolveHistoryItemChangeRangeChatContext",
+			JSON.stringify({ handle: 7, historyItemId: "h1", path: "a.ts" }),
+		);
+
+		await Reverse.Request(
+			"ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
+			JSON.stringify({ handle: 7, historyItemRefs: ["r1"] }),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostLanguageFeatures.$prepareDocumentPaste",
+			"ExtHostLanguageFeatures.$provideColorPresentations",
+			"ExtHostLanguageFeatures.$provideDocumentRangesFormattingEdits",
+			"ExtHostSCM.$provideHistoryItemChanges",
+			"ExtHostSCM.$provideHistoryItemRefs",
+			"ExtHostSCM.$resolveHistoryItem",
+			"ExtHostSCM.$resolveHistoryItemChatContext",
+			"ExtHostSCM.$resolveHistoryItemChangeRangeChatContext",
+			"ExtHostSCM.$resolveHistoryItemRefsCommonAncestor",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([
+			5,
+			Uri,
+			[{ range: {} }],
+			{ items: [] },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([
+			5,
+			Uri,
+			{ color: { red: 1 } },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([
+			5,
+			Uri,
+			[{ range: {} }],
+			{ options: {} },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([
+			7,
+			"h1",
+			undefined,
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([7, ["r1"], CancellationTokenStub]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([7, "h1", CancellationTokenStub]);
+
+		expect(RPC.Calls[6]!.Args).toEqual([7, "h1", CancellationTokenStub]);
+
+		expect(RPC.Calls[7]!.Args).toEqual([
+			7,
+			"h1",
+			undefined,
+			"a.ts",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[8]!.Args).toEqual([7, ["r1"], CancellationTokenStub]);
 	});
 
 	it("webview.deserialize calls ExtHostWebviewPanels.$deserializeWebviewPanel", async () => {
@@ -3452,6 +4779,55 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[3]).toEqual(["v", ["root"]]);
 	});
 
+	it("preserves a { light, dark } tree icon pair as icon + iconDark", async () => {
+		const RPC = {
+			getProxy: (Identifier: any) =>
+				Identifier.sid === "ExtHostTreeViews"
+					? {
+							$getChildren: async () => [
+								[
+									0,
+									{
+										collapsibleState: 0,
+
+										handle: "child-1",
+
+										icon: {
+											dark: {
+												external:
+													"file:///dark.svg",
+											},
+
+											light: {
+												external:
+													"file:///light.svg",
+											},
+										},
+
+										label: { label: "Child" },
+									},
+								],
+							],
+						}
+					: undefined,
+		};
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Result = JSON.parse(
+			await Reverse.Request(
+				"$provideTreeChildren",
+				JSON.stringify({ treeItemHandle: "root", viewId: "v" }),
+			),
+		);
+
+		expect(Result.items[0].icon).toBe("file:///light.svg");
+
+		expect(Result.items[0].iconDark).toBe("file:///dark.svg");
+
+		expect(Result.items[0].iconName).toBeUndefined();
+	});
+
 	it("fs.* requests call ExtHostFileSystem and convert base64 buffers", async () => {
 		const Calls: any[] = [];
 
@@ -3631,5 +5007,1622 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[7]!.Args[2].path).toBe("/c");
 
 		expect(Calls[7]!.Args[3]).toEqual({ overwrite: false });
+	});
+
+	it("wave-6 language, will-file-operation and secret routes reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"$acceptLanguageIds",
+			JSON.stringify({ ids: ["typescript", 7, "javascript"] }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostLanguages$acceptLanguageIds",
+			JSON.stringify(["rust"]),
+		);
+
+		await Reverse.Notification(
+			"$acceptSyntaxHighlightingThemeChanged",
+			"{}",
+		);
+
+		await Reverse.Notification(
+			"ExtHostSecretState$onDidChangePassword",
+			JSON.stringify({ extensionId: "acme.ext", key: "token" }),
+		);
+
+		await Reverse.Notification(
+			"$onDidChangePassword",
+			JSON.stringify(["acme.ext", "apiKey"]),
+		);
+
+		expect(
+			await Reverse.Request(
+				"$onWillRunFileOperation",
+				JSON.stringify({
+					files: [{ uri: "file:///new.ts" }],
+					operation: "create",
+					timeout: 2500,
+				}),
+			),
+		).toBe("null");
+
+		await Reverse.Request(
+			"ExtHostFileSystemEventService$onWillRunFileOperation",
+			JSON.stringify({
+				files: [
+					{
+						newUri: "file:///b.ts",
+						oldUri: "file:///a.ts",
+					},
+				],
+				operation: "rename",
+			}),
+		);
+
+		const Uri = (Path: string) => ({
+			authority: "",
+			fragment: "",
+			path: Path,
+			query: "",
+			scheme: "file",
+		});
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostLanguages.$acceptLanguageIds",
+			"ExtHostLanguages.$acceptLanguageIds",
+			"ExtHostLanguages.$acceptSyntaxHighlightingThemeChanged",
+			"ExtHostSecretState.$onDidChangePassword",
+			"ExtHostSecretState.$onDidChangePassword",
+			"ExtHostFileSystemEventService.$onWillRunFileOperation",
+			"ExtHostFileSystemEventService.$onWillRunFileOperation",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([
+			["typescript", "javascript"],
+		]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([["rust"]]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([
+			{ extensionId: "acme.ext", key: "token" },
+		]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([
+			{ extensionId: "acme.ext", key: "apiKey" },
+		]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([
+			0,
+			[{ target: Uri("/new.ts") }],
+			2500,
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[6]!.Args).toEqual([
+			2,
+			[{ source: Uri("/a.ts"), target: Uri("/b.ts") }],
+			5000,
+			CancellationTokenStub,
+		]);
+
+		await expect(
+			Reverse.Notification(
+				"$acceptLanguageIds",
+				JSON.stringify({ ids: "nope" }),
+			),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message: "Cocoon:Reverse:MissingLanguageIds:$acceptLanguageIds",
+		});
+
+		await expect(
+			Reverse.Notification(
+				"$onDidChangePassword",
+				JSON.stringify({ key: "token" }),
+			),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message:
+				"Cocoon:Reverse:MissingSecretIdentity:$onDidChangePassword",
+		});
+
+		await expect(
+			Reverse.Request(
+				"$onWillRunFileOperation",
+				JSON.stringify({ files: [] }),
+			),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message:
+				"Cocoon:Reverse:MissingOperation:$onWillRunFileOperation",
+		});
+	});
+
+	it("wave-6 language-feature resolve, release and inline routes reach ExtHostLanguageFeatures", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Request(
+			"$resolveCompletionItem",
+			JSON.stringify([5, 11]),
+		);
+
+		await Reverse.Request(
+			"$resolveCodeAction",
+			JSON.stringify([5, "action-1"]),
+		);
+
+		await Reverse.Notification(
+			"$releaseCompletionItems",
+			JSON.stringify([5, [1, 2]]),
+		);
+
+		await Reverse.Notification(
+			"$releaseHover",
+			JSON.stringify([5, "hover-1"]),
+		);
+
+		await Reverse.Notification(
+			"$handleInlineCompletionDidShow",
+			JSON.stringify([5, 3, { item: true }]),
+		);
+
+		await Reverse.Notification(
+			"$freeInlineCompletionsList",
+			JSON.stringify([5, [1, 2]]),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostLanguageFeatures.$resolveCompletionItem",
+			"ExtHostLanguageFeatures.$resolveCodeAction",
+			"ExtHostLanguageFeatures.$releaseCompletionItems",
+			"ExtHostLanguageFeatures.$releaseHover",
+			"ExtHostLanguageFeatures.$handleInlineCompletionDidShow",
+			"ExtHostLanguageFeatures.$freeInlineCompletionsList",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([5, 11, CancellationTokenStub]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([
+			5,
+			"action-1",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([5, [1, 2]]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([5, "hover-1"]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([5, 3, { item: true }]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([5, [1, 2]]);
+	});
+
+	it("wave-6 language-model model, access-list and tool notifications reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"ExtHostChatProvider$onChatModelsChange",
+			"{}",
+		);
+
+		await Reverse.Notification(
+			"ExtHostChatProvider$updateModelAccesslist",
+			JSON.stringify({
+				data: [
+					{
+						enabled: true,
+						from: "Acme.Ext",
+						to: { value: "Other.Ext" },
+					},
+				],
+			}),
+		);
+
+		await Reverse.Notification(
+			"ExtHostLanguageModelTools$onDidChangeTools",
+			JSON.stringify({
+				tools: [{ displayName: "Tool", id: "tool-1" }],
+			}),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostChatProvider.$onChatModelsChange",
+			"ExtHostChatProvider.$updateModelAccesslist",
+			"ExtHostLanguageModelTools.$onDidChangeTools",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([
+			[
+				{
+					enabled: true,
+					from: { _lower: "acme.ext", value: "Acme.Ext" },
+					to: { _lower: "other.ext", value: "Other.Ext" },
+				},
+			],
+		]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([
+			[{ displayName: "Tool", id: "tool-1" }],
+		]);
+	});
+
+	it("wave-6 workspace trust, MCP, debug-visualizer and edit-session routes reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification("$onDidGrantWorkspaceTrust", "{}");
+
+		await Reverse.Notification(
+			"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
+			"{}",
+		);
+
+		await Reverse.Notification(
+			"$onDidChangeMcpServerDefinitions",
+			JSON.stringify({ servers: [{ id: "s1" }] }),
+		);
+
+		await Reverse.Notification(
+			"$sendMessage",
+			JSON.stringify({
+				id: "s1",
+				message: { jsonrpc: "2.0" },
+			}),
+		);
+
+		await Reverse.Notification(
+			"$stopMcp",
+			JSON.stringify({ id: "s1" }),
+		);
+
+		await Reverse.Request(
+			"$resolveMcpLaunch",
+			JSON.stringify({ collectionId: "c1", label: "Label" }),
+		);
+
+		await Reverse.Request(
+			"ExtHostMcp$resolveMcpLaunch",
+			JSON.stringify(["c2", "Label 2"]),
+		);
+
+		await Reverse.Request(
+			"ExtHostDebugService$provideDebugVisualizers",
+			JSON.stringify(["ext.one", "v1", { x: 1 }]),
+		);
+
+		await Reverse.Request(
+			"ExtHostDebugService$getVisualizerTreeItem",
+			JSON.stringify({ element: { id: 1 }, treeId: "t1" }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostDebugService$executeDebugVisualizerCommand",
+			JSON.stringify({ id: "v1" }),
+		);
+
+		const Uri = {
+			authority: "",
+			fragment: "",
+			path: "/w",
+			query: "",
+			scheme: "file",
+		};
+
+		await Reverse.Request(
+			"ExtHostWorkspace$getEditSessionIdentifier",
+			JSON.stringify({
+				workspaceFolder: { $mid: 1, external: "file:///w" },
+			}),
+		);
+
+		await Reverse.Request(
+			"ExtHostWorkspace$provideEditSessionIdentityMatch",
+			JSON.stringify({
+				identity1: "i1",
+				identity2: "i2",
+				workspaceFolder: { external: "file:///w" },
+			}),
+		);
+
+		await Reverse.Request(
+			"ExtHostWorkspace$onWillCreateEditSessionIdentity",
+			JSON.stringify({
+				timeout: 2500,
+				workspaceFolder: { external: "file:///w" },
+			}),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostWorkspace.$onDidGrantWorkspaceTrust",
+			"ExtHostWorkspace.$onDidChangeWorkspaceTrustedFolders",
+			"ExtHostMcp.$onDidChangeMcpServerDefinitions",
+			"ExtHostMcp.$sendMessage",
+			"ExtHostMcp.$stopMcp",
+			"ExtHostMcp.$resolveMcpLaunch",
+			"ExtHostMcp.$resolveMcpLaunch",
+			"ExtHostDebugService.$provideDebugVisualizers",
+			"ExtHostDebugService.$getVisualizerTreeItem",
+			"ExtHostDebugService.$executeDebugVisualizerCommand",
+			"ExtHostWorkspace.$getEditSessionIdentifier",
+			"ExtHostWorkspace.$provideEditSessionIdentityMatch",
+			"ExtHostWorkspace.$onWillCreateEditSessionIdentity",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([[{ id: "s1" }]]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([
+			"s1",
+			{ jsonrpc: "2.0" },
+		]);
+
+		expect(RPC.Calls[4]!.Args).toEqual(["s1"]);
+
+		expect(RPC.Calls[5]!.Args).toEqual(["c1", "Label"]);
+
+		expect(RPC.Calls[6]!.Args).toEqual(["c2", "Label 2"]);
+
+		expect(RPC.Calls[7]!.Args).toEqual([
+			"ext.one",
+			"v1",
+			{ x: 1 },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[8]!.Args).toEqual(["t1", { id: 1 }]);
+
+		expect(RPC.Calls[9]!.Args).toEqual(["v1"]);
+
+		expect(RPC.Calls[10]!.Args).toEqual([Uri, CancellationTokenStub]);
+
+		expect(RPC.Calls[11]!.Args).toEqual([
+			Uri,
+			"i1",
+			"i2",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[12]!.Args).toEqual([
+			Uri,
+			CancellationTokenStub,
+			2500,
+		]);
+	});
+
+	it("wave-6 storage, telemetry, tunnel and browser callbacks reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"$acceptValue",
+			JSON.stringify({
+				key: "memento",
+				shared: true,
+				value: { a: 1 },
+			}),
+		);
+
+		await Reverse.Notification(
+			"ExtHostTelemetry$initializeTelemetryLevel",
+			JSON.stringify({
+				level: "all",
+				productConfig: { usage: false },
+				supportsTelemetry: true,
+			}),
+		);
+
+		await Reverse.Notification(
+			"$onDidChangeTelemetryLevel",
+			JSON.stringify({ level: "error" }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostTunnelService$closeTunnel",
+			JSON.stringify({
+				remote: { host: "localhost", port: 3000 },
+				silent: true,
+			}),
+		);
+
+		await Reverse.Notification("$onDidTunnelsChange", "{}");
+
+		await Reverse.Notification(
+			"ExtHostTunnelService$registerCandidateFinder",
+			JSON.stringify({ enable: true }),
+		);
+
+		await Reverse.Request(
+			"ExtHostTunnelService$providePortAttributes",
+			JSON.stringify({
+				commandLine: "node",
+				handles: [1],
+				pid: 42,
+				ports: [3000],
+			}),
+		);
+
+		await Reverse.Request(
+			"ExtHostTunnelService$applyCandidateFilter",
+			JSON.stringify({ candidates: [{ port: 3000 }] }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostBrowsers$onDidOpenBrowserTab",
+			JSON.stringify({
+				dto: {
+					id: "b1",
+					title: "Tab",
+					url: "https://example.com",
+				},
+			}),
+		);
+
+		await Reverse.Notification(
+			"ExtHostBrowsers$onDidCloseBrowserTab",
+			JSON.stringify({ browserId: "b1" }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostBrowsers$onCDPSessionMessage",
+			JSON.stringify({
+				message: { method: "Runtime.evaluate" },
+				sessionId: "s1",
+			}),
+		);
+
+		await Reverse.Notification(
+			"ExtHostBrowsers$onCDPSessionClosed",
+			JSON.stringify({ sessionId: "s1" }),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostStorage.$acceptValue",
+			"ExtHostTelemetry.$initializeTelemetryLevel",
+			"ExtHostTelemetry.$onDidChangeTelemetryLevel",
+			"ExtHostTunnelService.$closeTunnel",
+			"ExtHostTunnelService.$onDidTunnelsChange",
+			"ExtHostTunnelService.$registerCandidateFinder",
+			"ExtHostTunnelService.$providePortAttributes",
+			"ExtHostTunnelService.$applyCandidateFilter",
+			"ExtHostBrowsers.$onDidOpenBrowserTab",
+			"ExtHostBrowsers.$onDidCloseBrowserTab",
+			"ExtHostBrowsers.$onCDPSessionMessage",
+			"ExtHostBrowsers.$onCDPSessionClosed",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([
+			true,
+			"memento",
+			'{"a":1}',
+		]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([
+			3,
+			true,
+			{ error: true, usage: false },
+		]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([2]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([
+			{ host: "localhost", port: 3000 },
+			true,
+		]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([true]);
+
+		expect(RPC.Calls[6]!.Args).toEqual([
+			[1],
+			[3000],
+			42,
+			"node",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[7]!.Args).toEqual([[{ port: 3000 }]]);
+
+		expect(RPC.Calls[8]!.Args).toEqual([
+			{
+				favicon: null,
+				id: "b1",
+				title: "Tab",
+				url: "https://example.com",
+			},
+		]);
+
+		expect(RPC.Calls[9]!.Args).toEqual(["b1"]);
+
+		expect(RPC.Calls[10]!.Args).toEqual([
+			"s1",
+			{ method: "Runtime.evaluate" },
+		]);
+
+		expect(RPC.Calls[11]!.Args).toEqual(["s1"]);
+
+		await expect(
+			Reverse.Notification(
+				"$acceptValue",
+				JSON.stringify({ shared: true }),
+			),
+		).rejects.toMatchObject({
+			Status: GrpcStatus.InvalidArgument,
+
+			message: "Cocoon:Reverse:MissingKey:acceptValue",
+		});
+	});
+
+	it("terminal provider callback routes reach ExtHostTerminalService", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Request(
+			"$provideTerminalCompletions",
+			JSON.stringify(["provider-1", { cursor: "x" }]),
+		);
+
+		await Reverse.Request(
+			"ExtHostTerminalService$provideTerminalCompletions",
+			JSON.stringify({ id: "provider-2", options: {} }),
+		);
+
+		await Reverse.Request(
+			"$provideTerminalQuickFixes",
+			JSON.stringify(["provider-1", { command: "x" }]),
+		);
+
+		await Reverse.Request(
+			"$createContributedProfileTerminal",
+			JSON.stringify(["provider-1", { shell: "bash" }]),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostTerminalService.$provideTerminalCompletions",
+			"ExtHostTerminalService.$provideTerminalCompletions",
+			"ExtHostTerminalService.$provideTerminalQuickFixes",
+			"ExtHostTerminalService.$createContributedProfileTerminal",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([
+			"provider-1",
+			{ cursor: "x" },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([
+			"provider-2",
+			{},
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([
+			"provider-1",
+			{ command: "x" },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([
+			"provider-1",
+			{ shell: "bash" },
+		]);
+	});
+
+	it("wave-7 authentication and MCP routes reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"$onDidUnregisterAuthenticationProvider",
+			JSON.stringify(["github"]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
+			JSON.stringify({ providerId: "gitlab" }),
+		);
+
+		await Reverse.Notification(
+			"$onDidChangeDynamicAuthProviderTokens",
+			JSON.stringify(["github", "client-1", [{ accessToken: "a" }]]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
+			JSON.stringify({
+				authProviderId: "gitlab",
+				clientId: "client-2",
+				tokens: [],
+			}),
+		);
+
+		await Reverse.Notification(
+			"$startMcp",
+			JSON.stringify([
+				"s1",
+				{
+					defaultCwd: "/w",
+					errorOnUserInteraction: true,
+					launch: { type: "stdio" },
+				},
+			]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostMcp$startMcp",
+			JSON.stringify({
+				defaultCwd: "/x",
+				id: "s2",
+				launch: { type: "http" },
+			}),
+		);
+
+		await Reverse.Request(
+			"$substituteVariables",
+			JSON.stringify(["file:///w", { command: "node", type: "stdio" }]),
+		);
+
+		await Reverse.Request(
+			"ExtHostMcp$substituteVariables",
+			JSON.stringify({
+				value: { type: "http", uri: "http://x" },
+				workspaceFolder: "file:///w2",
+			}),
+		);
+
+		await Reverse.Request(
+			"$expandEnvironmentVariables",
+			JSON.stringify([{ command: "node", type: "stdio" }, "${env:FOO}"]),
+		);
+
+		await Reverse.Request(
+			"ExtHostMcp$expandEnvironmentVariables",
+			JSON.stringify({
+				environmentVariableExpansion: "${env:BAR}",
+				launch: { type: "stdio" },
+			}),
+		);
+
+		await Reverse.Request(
+			"$resolveMcpPolicyVariables",
+			JSON.stringify(["A", "B"]),
+		);
+
+		await Reverse.Request(
+			"ExtHostMcp$resolveMcpPolicyVariables",
+			JSON.stringify({ values: ["C"] }),
+		);
+
+		await Reverse.Request("$waitForInitialCollectionProviders", "[]");
+
+		await Reverse.Request(
+			"ExtHostMcp$waitForInitialCollectionProviders",
+			"null",
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostAuthentication.$onDidUnregisterAuthenticationProvider",
+			"ExtHostAuthentication.$onDidUnregisterAuthenticationProvider",
+			"ExtHostAuthentication.$onDidChangeDynamicAuthProviderTokens",
+			"ExtHostAuthentication.$onDidChangeDynamicAuthProviderTokens",
+			"ExtHostMcp.$startMcp",
+			"ExtHostMcp.$startMcp",
+			"ExtHostMcp.$substituteVariables",
+			"ExtHostMcp.$substituteVariables",
+			"ExtHostMcp.$expandEnvironmentVariables",
+			"ExtHostMcp.$expandEnvironmentVariables",
+			"ExtHostMcp.$resolveMcpPolicyVariables",
+			"ExtHostMcp.$resolveMcpPolicyVariables",
+			"ExtHostMcp.$waitForInitialCollectionProviders",
+			"ExtHostMcp.$waitForInitialCollectionProviders",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual(["github"]);
+
+		expect(RPC.Calls[1]!.Args).toEqual(["gitlab"]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([
+			"github",
+			"client-1",
+			[{ accessToken: "a" }],
+		]);
+
+		expect(RPC.Calls[3]!.Args).toEqual(["gitlab", "client-2", []]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([
+			"s1",
+			{
+				defaultCwd: "/w",
+				errorOnUserInteraction: true,
+				launch: { type: "stdio" },
+			},
+		]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([
+			"s2",
+			{ defaultCwd: "/x", launch: { type: "http" } },
+		]);
+
+		expect(RPC.Calls[6]!.Args).toEqual([
+			"file:///w",
+			{ command: "node", type: "stdio" },
+		]);
+
+		expect(RPC.Calls[7]!.Args).toEqual([
+			"file:///w2",
+			{ type: "http", uri: "http://x" },
+		]);
+
+		expect(RPC.Calls[8]!.Args).toEqual([
+			{ command: "node", type: "stdio" },
+			"${env:FOO}",
+		]);
+
+		expect(RPC.Calls[9]!.Args).toEqual([
+			{ type: "stdio" },
+			"${env:BAR}",
+		]);
+
+		expect(RPC.Calls[10]!.Args).toEqual([["A", "B"]]);
+
+		expect(RPC.Calls[11]!.Args).toEqual([["C"]]);
+
+		expect(RPC.Calls[12]!.Args).toEqual([]);
+
+		expect(RPC.Calls[13]!.Args).toEqual([]);
+	});
+
+	it("wave-7 notebook serializer, status bar and LM buffer routes reach their proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Uri = (Path: string) => ({
+			authority: "",
+
+			fragment: "",
+
+			path: Path,
+
+			query: "",
+
+			scheme: "file",
+		});
+
+		await Reverse.Notification(
+			"notebook.releaseNotebookCellStatusBarItems",
+			JSON.stringify(["cache-1"]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostNotebook$releaseNotebookCellStatusBarItems",
+			JSON.stringify({ cacheId: "cache-2" }),
+		);
+
+		await Reverse.Request(
+			"ExtHostNotebook$provideNotebookCellStatusBarItems",
+			JSON.stringify([
+				5,
+				{ $mid: 1, external: "file:///n.ipynb" },
+				2,
+			]),
+		);
+
+		await Reverse.Request(
+			"notebook.provideNotebookCellStatusBarItems",
+			JSON.stringify({
+				handle: 6,
+				index: 1,
+				uri: "file:///m.ipynb",
+			}),
+		);
+
+		await Reverse.Request(
+			"ExtHostNotebook$dataToNotebook",
+			JSON.stringify([7, { buffer: "aGk=" }]),
+		);
+
+		await Reverse.Request(
+			"notebook.notebookToData",
+			JSON.stringify([
+				8,
+				{
+					cells: [
+						{
+							outputs: [
+								{
+									items: [
+										{
+											mime: "text/plain",
+											valueBytes: "aGk=",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			]),
+		);
+
+		await Reverse.Notification(
+			"$acceptDocumentAndEditorsDelta",
+			JSON.stringify({
+				addedDocuments: [
+					{
+						cells: [],
+						metadata: {},
+						uri: {},
+						versionId: 1,
+						viewType: "x",
+					},
+				],
+			}),
+		);
+
+		await Reverse.Request(
+			"ExtHostChatProvider$startChatRequest",
+			JSON.stringify([
+				"gpt",
+				3,
+				"ext",
+				[
+					{
+						data: { buffer: "aGk=" },
+						mimeType: "text/plain",
+						type: "data",
+					},
+				],
+				{ temperature: 0.2 },
+			]),
+		);
+
+		await Reverse.Notification(
+			"ExtHostChatProvider$acceptResponsePart",
+			JSON.stringify([
+				3,
+				[
+					{
+						data: { buffer: "aGk=" },
+						mimeType: "text/plain",
+						type: "data",
+					},
+				],
+			]),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostNotebook.$releaseNotebookCellStatusBarItems",
+			"ExtHostNotebook.$releaseNotebookCellStatusBarItems",
+			"ExtHostNotebook.$provideNotebookCellStatusBarItems",
+			"ExtHostNotebook.$provideNotebookCellStatusBarItems",
+			"ExtHostNotebook.$dataToNotebook",
+			"ExtHostNotebook.$notebookToData",
+			"ExtHostNotebook.$acceptDocumentAndEditorsDelta",
+			"ExtHostChatProvider.$startChatRequest",
+			"ExtHostChatProvider.$acceptResponsePart",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual(["cache-1"]);
+
+		expect(RPC.Calls[1]!.Args).toEqual(["cache-2"]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([
+			5,
+			Uri("/n.ipynb"),
+			2,
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([
+			6,
+			Uri("/m.ipynb"),
+			1,
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[4]!.Args[0]).toBe(7);
+
+		expect(RPC.Calls[4]!.Args[1]).toBeDefined();
+
+		expect(RPC.Calls[4]!.Args[1].buffer).toBeInstanceOf(Uint8Array);
+
+		expect(RPC.Calls[4]!.Args[2]).toBe(CancellationTokenStub);
+
+		expect(RPC.Calls[5]!.Args[0]).toBe(8);
+
+		expect(RPC.Calls[5]!.Args[1]).toBeDefined();
+
+		expect(
+			RPC.Calls[5]!.Args[1].value.cells[0].outputs[0].items[0]
+				.valueBytes.buffer,
+		).toBeInstanceOf(Uint8Array);
+
+		expect(RPC.Calls[5]!.Args[2]).toBe(CancellationTokenStub);
+
+		expect(RPC.Calls[6]!.Args[0]).toBeDefined();
+
+		expect(RPC.Calls[7]!.Args[0]).toBe("gpt");
+
+		expect(RPC.Calls[7]!.Args[1]).toBe(3);
+
+		expect(RPC.Calls[7]!.Args[2]).toBe("ext");
+
+		expect(RPC.Calls[7]!.Args[3]).toBeDefined();
+
+		expect(
+			RPC.Calls[7]!.Args[3].value[0].data.buffer,
+		).toBeInstanceOf(Uint8Array);
+
+		expect(RPC.Calls[7]!.Args[4]).toEqual({ temperature: 0.2 });
+
+		expect(RPC.Calls[7]!.Args[5]).toBe(CancellationTokenStub);
+
+		expect(RPC.Calls[8]!.Args[0]).toBe(3);
+
+		expect(RPC.Calls[8]!.Args[1]).toBeDefined();
+
+		expect(
+			RPC.Calls[8]!.Args[1].value[0].data.buffer,
+		).toBeInstanceOf(Uint8Array);
+	});
+
+	it("wave-13 notebook document changes revive output buffers and forward metadata", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"ExtHostNotebookDocuments$acceptModelChanged",
+
+			JSON.stringify([
+				{ $mid: 1, external: "file:///nb.ipynb" },
+				{
+					value: {
+						rawEvents: [
+							{
+								kind: 8,
+								outputs: [
+									{
+										items: [
+											{
+												mime: "text/plain",
+												value: "aGk=",
+											},
+										],
+									},
+								],
+							},
+							{
+								kind: 9,
+								outputItems: [
+									{
+										mime: "text/plain",
+										value: "aGk=",
+									},
+								],
+							},
+							{ cell: { handle: 1 }, kind: 1 },
+						],
+						versionId: 7,
+					},
+				},
+				true,
+				{ metadata: { id: "m" } },
+			]),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual(["ExtHostNotebookDocuments.$acceptModelChanged"]);
+
+		const Call = RPC.Calls[0]!;
+
+		expect(Call.Args[0]).toEqual({
+			authority: "",
+
+			fragment: "",
+
+			path: "/nb.ipynb",
+
+			query: "",
+
+			scheme: "file",
+		});
+
+		expect(Call.Args[1].value.rawEvents).toHaveLength(3);
+
+		expect(Call.Args[1].value.versionId).toBe(7);
+
+		const Kind8 = Call.Args[1].value.rawEvents[0];
+
+		expect(
+			Kind8.outputs[0].items[0].valueBytes.buffer,
+		).toBeInstanceOf(Uint8Array);
+
+		expect(Kind8.outputs[0].items[0].value).toBeUndefined();
+
+		const Kind9 = Call.Args[1].value.rawEvents[1];
+
+		expect(Kind9.outputItems[0].valueBytes.buffer).toBeInstanceOf(
+			Uint8Array,
+		);
+
+		expect(Call.Args[1].value.rawEvents[2]).toEqual({
+			cell: { handle: 1 },
+
+			kind: 1,
+		});
+
+		expect(Call.Args[2]).toBe(true);
+
+		expect(Call.Args[3]).toEqual({ metadata: { id: "m" } });
+	});
+
+	it("wave-15 notebook ModelChange outputs revive valueBytes and forward metadata", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"ExtHostNotebookDocuments$acceptModelChanged",
+
+			JSON.stringify([
+				{ $mid: 1, external: "file:///nb.ipynb" },
+				{
+					value: {
+						rawEvents: [
+							{
+								kind: 1,
+								changes: [
+									[
+										0,
+										0,
+										[
+											{
+												outputs: [
+													{
+														items: [
+															{
+																mime: "text/plain",
+																value: "aGk=",
+															},
+														],
+													},
+												],
+											},
+										],
+									],
+								],
+							},
+							{ kind: 2, changes: [[0, 1]] },
+						],
+						versionId: 9,
+					},
+				},
+				true,
+				{ metadata: { id: "m15" } },
+			]),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual(["ExtHostNotebookDocuments.$acceptModelChanged"]);
+
+		const Call = RPC.Calls[0]!;
+
+		expect(Call.Args[0]).toEqual({
+			authority: "",
+
+			fragment: "",
+
+			path: "/nb.ipynb",
+
+			query: "",
+
+			scheme: "file",
+		});
+
+		expect(Call.Args[1].value.versionId).toBe(9);
+
+		const Kind1 = Call.Args[1].value.rawEvents[0];
+
+		expect(Kind1.kind).toBe(1);
+
+		const Cell = Kind1.changes[0][2][0];
+
+		expect(
+			Cell.outputs[0].items[0].valueBytes.buffer,
+		).toBeInstanceOf(Uint8Array);
+
+		expect(Cell.outputs[0].items[0].value).toBeUndefined();
+
+		expect(Call.Args[1].value.rawEvents[1]).toEqual({
+			kind: 2,
+
+			changes: [[0, 1]],
+		});
+
+		expect(Call.Args[2]).toBe(true);
+
+		expect(Call.Args[3]).toEqual({ metadata: { id: "m15" } });
+	});
+
+	it("wave-7 language-feature paste, drop, hierarchy and lifecycle routes rebuild arguments", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Uri = (Path: string) => ({
+			authority: "",
+
+			fragment: "",
+
+			path: Path,
+
+			query: "",
+
+			scheme: "file",
+		});
+
+		await Reverse.Request(
+			"$providePasteEdits",
+			JSON.stringify([
+				5,
+				9,
+				{ $mid: 1, external: "file:///a.ts" },
+				[{ range: {} }],
+				{ items: [{ id: 1 }] },
+				{ triggerKind: 1 },
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideDocumentOnDropEdits",
+			JSON.stringify([
+				5,
+				4,
+				{ $mid: 1, external: "file:///b.ts" },
+				{ character: 2, line: 1 },
+				{ items: [{ id: 2 }] },
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideCallHierarchyIncomingCalls",
+			JSON.stringify([5, "session-1", "item-1"]),
+		);
+
+		await Reverse.Request(
+			"$provideTypeHierarchySubtypes",
+			JSON.stringify([5, { itemId: "item-2", sessionId: "session-2" }]),
+		);
+
+		await Reverse.Notification(
+			"$releaseDocumentSemanticTokens",
+			JSON.stringify([5, "result-1"]),
+		);
+
+		await Reverse.Request(
+			"$resolvePasteEdit",
+			JSON.stringify([5, "edit-1"]),
+		);
+
+		await Reverse.Notification(
+			"$releasePasteEdits",
+			JSON.stringify([5, "edit-1"]),
+		);
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostLanguageFeatures.$providePasteEdits",
+			"ExtHostLanguageFeatures.$provideDocumentOnDropEdits",
+			"ExtHostLanguageFeatures.$provideCallHierarchyIncomingCalls",
+			"ExtHostLanguageFeatures.$provideTypeHierarchySubtypes",
+			"ExtHostLanguageFeatures.$releaseDocumentSemanticTokens",
+			"ExtHostLanguageFeatures.$resolvePasteEdit",
+			"ExtHostLanguageFeatures.$releasePasteEdits",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual([
+			5,
+			9,
+			Uri("/a.ts"),
+			[{ range: {} }],
+			{ items: [{ id: 1 }] },
+			{ triggerKind: 1 },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([
+			5,
+			4,
+			Uri("/b.ts"),
+			{ column: 2, lineNumber: 1 },
+			{ items: [{ id: 2 }] },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([
+			5,
+			"session-1",
+			"item-1",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[3]!.Args).toEqual([
+			5,
+			"session-2",
+			"item-2",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([5, "result-1"]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([
+			5,
+			"edit-1",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[6]!.Args).toEqual([5, "edit-1"]);
+	});
+
+	it("wave 8 low-frequency callbacks reach the vanilla ExtHost proxies", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"$setVisibleChannel",
+
+			JSON.stringify({ channelId: "out" }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostStatusBar$acceptStaticEntries",
+
+			JSON.stringify([{ entryId: "a" }]),
+		);
+
+		await Reverse.Notification(
+			"$onMissingCsp",
+
+			JSON.stringify([7, "ext.id"]),
+		);
+
+		await Reverse.Notification(
+			"$onDidChangeActiveNativeWindowHandle",
+
+			JSON.stringify("abc"),
+		);
+
+		await Reverse.Notification(
+			"$acceptWorkspaceFolderLocations",
+
+			JSON.stringify([
+				[{ folder: { path: "/w" }, locations: [] }],
+			]),
+		);
+
+		await Reverse.Notification(
+			"$handleTextSearchResult",
+
+			JSON.stringify([
+				{ resource: { path: "/a" }, results: [] },
+				3,
+			]),
+		);
+
+		await Reverse.Notification(
+			"$onDidStartTaskProblemMatchers",
+
+			JSON.stringify({ execution: { id: "t" } }),
+		);
+
+		await Reverse.Notification(
+			"ExtHostTaskService$onDidEndTaskProblemMatchers",
+
+			JSON.stringify([{ execution: { id: "t" }, hasErrors: true }]),
+		);
+
+		await Reverse.Request(
+			"$provideShare",
+
+			JSON.stringify([4, { id: "s" }]),
+		);
+
+		await Reverse.Request(
+			"$provideCanonicalUri",
+
+			JSON.stringify([{ path: "/a" }, "git"]),
+		);
+
+		await Reverse.Request(
+			"$resolveTask",
+
+			JSON.stringify([5, { name: "t" }]),
+		);
+
+		await Reverse.Request(
+			"$resolveVariables",
+
+			JSON.stringify([
+				{ path: "/w" },
+				{ process: { name: "x" }, variables: ["${a}"] },
+			]),
+		);
+
+		await Reverse.Request(
+			"$findExecutable",
+
+			JSON.stringify(["node", "/w", ["/bin"]]),
+		);
+
+		await Reverse.Request("$jsonTasksSupported", JSON.stringify([]));
+
+		expect(
+			RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`),
+		).toEqual([
+			"ExtHostOutputService.$setVisibleChannel",
+			"ExtHostStatusBar.$acceptStaticEntries",
+			"ExtHostWebviews.$onMissingCsp",
+			"ExtHostWindow.$onDidChangeActiveNativeWindowHandle",
+			"ExtHostWorkspace.$acceptWorkspaceFolderLocations",
+			"ExtHostWorkspace.$handleTextSearchResult",
+			"ExtHostTask.$onDidStartTaskProblemMatchers",
+			"ExtHostTask.$onDidEndTaskProblemMatchers",
+			"ExtHostShare.$provideShare",
+			"ExtHostWorkspace.$provideCanonicalUri",
+			"ExtHostTask.$resolveTask",
+			"ExtHostTask.$resolveVariables",
+			"ExtHostTask.$findExecutable",
+			"ExtHostTask.$jsonTasksSupported",
+		]);
+
+		expect(RPC.Calls[0]!.Args).toEqual(["out"]);
+
+		expect(RPC.Calls[1]!.Args).toEqual([[{ entryId: "a" }]]);
+
+		expect(RPC.Calls[2]!.Args).toEqual([7, "ext.id"]);
+
+		expect(RPC.Calls[3]!.Args).toEqual(["abc"]);
+
+		expect(RPC.Calls[4]!.Args).toEqual([
+			[{ folder: { path: "/w" }, locations: [] }],
+		]);
+
+		expect(RPC.Calls[5]!.Args).toEqual([
+			{ resource: { path: "/a" }, results: [] },
+			3,
+		]);
+
+		expect(RPC.Calls[6]!.Args).toEqual([{ execution: { id: "t" } }]);
+
+		expect(RPC.Calls[7]!.Args).toEqual([
+			{ execution: { id: "t" }, hasErrors: true },
+		]);
+
+		expect(RPC.Calls[8]!.Args).toEqual([
+			4,
+			{ id: "s" },
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[9]!.Args).toEqual([
+			{ path: "/a" },
+			"git",
+			CancellationTokenStub,
+		]);
+
+		expect(RPC.Calls[10]!.Args).toEqual([5, { name: "t" }]);
+
+		expect(RPC.Calls[11]!.Args).toEqual([
+			{ path: "/w" },
+			{ process: { name: "x" }, variables: ["${a}"] },
+		]);
+
+		expect(RPC.Calls[12]!.Args).toEqual(["node", "/w", ["/bin"]]);
+
+		expect(RPC.Calls[13]!.Args).toEqual([]);
+	});
+
+	it("maps Sky tab input descriptors to vanilla TabInputKind DTOs", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Tabs = [
+			{
+				id: "g1~diff",
+
+				label: "a.ts <-> b.ts",
+
+				uri: "file:///b.ts",
+
+				input: {
+					kind: 2,
+
+					original: "file:///a.ts",
+
+					modified: "file:///b.ts",
+				},
+
+				isActive: true,
+
+				isDirty: false,
+
+				isPinned: false,
+
+				isPreview: false,
+			},
+
+			{
+				id: "g1~terminal",
+
+				label: "Terminal",
+
+				uri: "",
+
+				input: { kind: 8 },
+
+				isActive: false,
+
+				isDirty: false,
+
+				isPinned: false,
+
+				isPreview: false,
+			},
+
+			{
+				id: "g1~unknown",
+
+				label: "Unknown",
+
+				uri: "file:///u.ts",
+
+				input: { kind: 0 },
+
+				isActive: false,
+
+				isDirty: false,
+
+				isPinned: false,
+
+				isPreview: false,
+			},
+
+			{
+				id: "g1~legacy",
+
+				label: "Legacy",
+
+				uri: "file:///legacy.ts",
+
+				isActive: false,
+
+				isDirty: false,
+
+				isPinned: false,
+
+				isPreview: false,
+			},
+		];
+
+		await Reverse.Notification(
+			"$acceptTabsChanged",
+
+			JSON.stringify({
+				groups: [
+					{
+						groupId: "g1",
+
+						isActive: true,
+
+						viewColumn: 0,
+
+						tabs: Tabs,
+					},
+				],
+			}),
+		);
+
+		expect(RPC.Calls).toHaveLength(1);
+
+		expect(RPC.Calls[0]!.Shape).toBe("ExtHostEditorTabs");
+
+		expect(RPC.Calls[0]!.Method).toBe("$acceptEditorTabModel");
+
+		const Groups = RPC.Calls[0]!.Args[0];
+
+		const Dtos = Groups[0].tabs;
+
+		expect(Dtos[0].input).toEqual({
+			kind: 2,
+
+			modified: {
+				authority: "",
+
+				fragment: "",
+
+				path: "/b.ts",
+
+				query: "",
+
+				scheme: "file",
+			},
+
+			original: {
+				authority: "",
+
+				fragment: "",
+
+				path: "/a.ts",
+
+				query: "",
+
+				scheme: "file",
+			},
+		});
+
+		expect(Dtos[1].input).toEqual({ kind: 8 });
+
+		expect(Dtos[2].input).toEqual({ kind: 0 });
+
+		expect(Dtos[3].input).toEqual({
+			kind: 1,
+
+			uri: {
+				authority: "",
+
+				fragment: "",
+
+				path: "/legacy.ts",
+
+				query: "",
+
+				scheme: "file",
+			},
+		});
 	});
 });

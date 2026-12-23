@@ -151,10 +151,16 @@ extension host process.
 
 - **Native Bootstrap Replies.**
 
-    Six methods are answered locally: `$getInitialState`, `$getTools`,
-    `$getCommands`, `$getExtension`, `$asBrowserUri` and
-    `$logExtensionHostMessage`. They are authored overrides on top of the
-    generated table.
+    Six methods are classified as native overrides on top of the generated
+    table: `$getInitialState`, `$getTools`, `$getCommands`, `$getExtension`,
+    `$asBrowserUri` and `$logExtensionHostMessage`. `$getCommands` and
+    `$getTools` forward through the active Relay hook to Mountain's
+    `getCommands`/`getTools` routes so the ext host sees the real command and
+    language-model tool registries (`$getTools` records are normalized to the
+    ext-host `id`/`modelDescription` DTO shape); they answer `[]` only when no
+    Relay hook is registered or Mountain reports the route unmapped.
+    `$getInitialState`, `$getExtension`, `$asBrowserUri` and
+    `$logExtensionHostMessage` remain local replies.
 
 - **Method Classification and Ledger.**
 
@@ -203,17 +209,107 @@ extension host process.
 
     `Source/Protocol/Reverse.ts` dispatches Mountain/Sky calls that arrive
     through the `cocoon:notify` / `cocoon:request` IPC bridges into the hosted
-    ext-host `ExtHostContext` proxies: `webview.message`, `webview.dispose`,
-    `webview.viewState`, `webview.resolveView`, `webview.deserialize`,
-    `progress.cancel`, `configuration.changed`, `configuration.change`,
+    ext-host `ExtHostContext` proxies: the `webview.*` routes (`message`,
+    `dispose`, `viewState`, `resolveView`, `deserialize`), `progress.cancel`,
+    `configuration.changed`/`configuration.change`,
     `$deltaWorkSpaceFolders` (workspace seeded from `LAND_INIT_DATA_FILE`),
-    `$activateByEvent`, `$deltaExtensions`, `tree.handleDrag`,
-    `tree.handleDrop`, `tree.releaseDragOperation`,
-    `scm.provideOriginalResource`, `scm.provideHistoryItems`,
-    `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`,
-    `ExtHostCustomEditors$onSaveCustomDocument`,
-    `ExtHostCustomEditors$resolveCustomEditor` and `debug.focusStackFrame`.
-    Unmapped methods answer explicit
+    `$activateByEvent`, `$deltaExtensions`, `tree.handleDrag`/`handleDrop`/
+    `releaseDragOperation`, the `scm.*` and quick-diff provider routes,
+    `ExtHostCustomEditors$onSaveCustomDocument`/`resolveCustomEditor`,
+    `debug.focusStackFrame`, the task routes (`ExtHostTask$*` and
+    `TaskFlow`), the `test.*` and `quickInput.*` polling/resolution routes, the
+    `fs.*` file-system routes, terminal routes, the language-feature
+    `$provide*`/`$prepare*` set, and the wave-6 families: language ids,
+    syntax-highlighting theme changes and secret changes; the
+    `$onWillRunFileOperation` participant request; language-feature
+     resolve/release and inline-completion lifecycle routes; language-model
+     model/access/tool notifications; workspace-trust and MCP routes; and the
+     storage, telemetry, tunnel, browser/CDP, debug-visualizer and edit-session
+     callbacks. The wave-7 families add dynamic auth-provider notifications,
+     MCP transport routes (`$startMcp`, `$substituteVariables`,
+     `$expandEnvironmentVariables`, `$resolveMcpPolicyVariables`,
+     `$waitForInitialCollectionProviders`), notebook serializer/status-bar/delta
+     routes (`ExtHostNotebook$dataToNotebook`, `notebookToData`,
+     `provideNotebookCellStatusBarItems`, `releaseNotebookCellStatusBarItems` and
+     their `notebook.*` aliases), binary chat data-part revival for
+     `$startChatRequest`/`$acceptResponsePart`, and the dual-shape paste/drop,
+     hierarchy, semantic-token-release and lifecycle language-feature routes.
+     The wave-8 families add the grouped low-frequency callbacks (status-bar
+     static entries, output `$setVisibleChannel`, share/canonical-URI
+     providers, webview `$onMissingCsp`, native window-handle changes,
+     workspace folder locations and text-search results, task
+     `$resolveTask`/`$resolveVariables`/`$findExecutable`/`$jsonTasksSupported`
+     and problem-matcher start/end notifications, with bare and
+     `ExtHost*$*`/`ExtHostTaskService$*` aliases), comments
+     `provideCommentingRanges`/thread-template/reaction/set-active routes,
+     with wave-9 senders for status-bar startup replay, output
+     reveal/close/dispose visibility, webview `$onMissingCsp`, native
+     window-handle focus changes, workspace folder locations and local-task
+     problem-matcher start/end (share/text-search-result and ext-host
+     task-resolver helpers remain sender-less and documented; wave 12 adds the
+     canonical-URI sender `WorkspaceProvider.ProvideCanonicalUri` and the
+     edit-session-identity senders `$onWillCreateEditSessionIdentity` /
+     `$getEditSessionIdentifier` / `$provideEditSessionIdentityMatch`),
+     authentication session/dynamic-provider routes, notebook
+     search/execute/cancel routes, testing follow-up/result routes, SCM
+     input-box/selected-repository/resource-command routes, power/logger/debug
+     callbacks and the debug session-rename callback. Wave 9 adds the depth
+     senders: power battery/thermal/lock/suspend/resume/shutdown (the
+     speed-limit callback has an exposed sender with no caller yet),
+     logger `$setLogLevel`, debug session rename, comments trait callers,
+     authentication/notebook trait callers and LF registration metadata. Wave
+     10 adds the remaining callback routes: TreeView checkbox/`$hasResolve`,
+     quick-diff diff information, data-channel/link-presentation callbacks,
+     profile-content handlers, custom-editor navigation/view-state, LF word
+     definitions and inline-completion unification state, embedding-model and
+     AI settings-search events, URI opener `$canOpenUri`/`$openUri`,
+     `$activate`, and notebook serializer save/kernel-source-action/variables/
+     renderer-message routes (with `notebook.*`, `comments.*`, `quickDiff.*`,
+     `dataChannels.*`, `profileContent.*`, bare `$` and `ExtHost*$*` aliases).
+     The tables hold 347 notifications and 341 requests (684 distinct keys).
+     Wave 11 adds the window focus/active routes
+     (`$onDidChangeWindowFocus`/`$onDidChangeWindowActive`), the editor-inset
+     callbacks (`ExtHostEditorInsets$*`/`editorInsets.*`), the bare
+     `$acceptEditorTabModel`/`$acceptTabGroupUpdate`/`$acceptTabOperation`
+     aliases and the extension test-runner requests
+     (`$extensionTestsExecute`/`$test_latency`/`$test_up`/`$test_down`);
+     `$resolveAuthority`, `$getCanonicalURI`, `$startExtensionHost`,
+     `$setRemoteEnvironment`, `$updateRemoteConnectionData` and
+     `$initializeWorkspace` remain documented workbench-only callbacks, and
+     `$saveNotebook` has no Mountain caller yet. Wave 12 adds no reverse
+     routes; `ReverseAudit` narrows the remaining workbench-only families per
+     method (`WorkbenchOnlyReasons` is empty; 15 files / 77 methods live in
+     `WorkbenchOnlyFileMethods`), and the wave-12 canonical-URI/edit-session
+     senders reach the existing workspace routes. Wave 13 adds no reverse
+     routes either: `EditorFlow` maps Sky's per-tab `AnyInputDto` descriptors
+     to `TabInputKind`, `TreeItemOf` preserves a `{ light, dark }` icon pair
+     as `icon` + `iconDark`, and the
+     `ExtHostNotebookDocuments$acceptModelChanged` override revives kind 8/9
+     notebook output buffers (`VSBuffer`) and wraps `{ rawEvents, versionId }`
+     in `SerializableObjectWithBuffers` while forwarding dirty/metadata.
+     Wave 14 adds no reverse routes either: `Relay` maps `showTextDocument`
+     replies to the ext-host `land-editor-<n>` id (null/`{success:false}`/error
+     replies resolve `undefined`) and normalizes `$showTextDocument`/
+     `$tryShowTextDocument` options (`position` -> 1-based `viewColumn`,
+     `selection`, `pinned`, `preserveFocus`); `url:openExternal` stays the
+     URI-opener route while Mountain's `WindowUI` sends external
+     `env.openExternal` schemes straight to `NativeHost/OpenExternal`; message
+     actions return the numeric `handle`/index or `null` on dismissal; and
+     `$onDidChangeBreakpoints` carries `{ added, changed: [], removed }`. The
+     tables stay at 347 notifications and 341 requests (684 distinct keys).
+     Wave 15 adds no reverse routes either: the
+     `ExtHostNotebookDocuments$acceptModelChanged` override revives kind-1
+     `ModelChange` cell-output `valueBytes` in addition to the kind 8/9
+     output-item normalization, and the tables stay at 347 notifications and
+     341 requests (684 distinct keys).
+     Wave 16 adds no reverse routes either: the semantic-token
+     `previousResultId` coercion fix is append-only in `Reverse.ts`, so the
+     tables stay at 347 notifications and 341 requests (684 distinct keys).
+     The wave-16 host-stub edit appends only a doc correction for AI
+     settings-search cancellation in `Reverse.ts`.
+     Verification debt: the wave-16 edits are static-only; no build, typecheck
+     or test was run in this wave.
+     Unmapped methods answer explicit
     `Cocoon:Reverse:UnmappedRequest/Notification:<method>` errors; known-method
     failures wrap as `Cocoon:Reverse:Failed:<method>:<detail>`.
 
@@ -254,7 +350,10 @@ extension host process.
     (also embedded in the stdio child with stdin-end exit and
     `VSCODE_PARENT_PID` polling). The `Ready` → `Initialized` → RPC switch is
     shared through `Port.RunPort` (socket path, Worker MessagePort and Stdio
-    child). `Main.ts` is a composition root with no handshake logic of its own.
+    child); closing the port clears the process-wide Relay capture through
+    `ResetRelayState` so provider registrations, queued events and pending
+    quick-input promises do not leak into the next session. `Main.ts` is a
+    composition root with no handshake logic of its own.
 
 - **Initialization Data Synthesis.**
 
@@ -263,6 +362,12 @@ extension host process.
     `LAND_EXTENSION_DIRS` (or the Rest `extensions/` directory), creates storage
     and log directories (`LAND_STORAGE_HOME`, `LAND_LOGS_DIR`), seeds telemetry
     identifiers and falls back to `ProductVersion` or `1.118.0`.
+    `ResolveLanguage` mirrors Mountain's `EnvironmentProvider` precedence
+    (`VSCODE_NLS_CONFIG` → `VSLANG` → `LC_ALL` → `LANG`, default `en`) and
+    `ResolveUriScheme` prefers the runtime `ProductUrlProtocol` over
+    `product.json`; both fill `environment.appLanguage`/`appUriScheme` and the
+    init-data lifecycle advances `InitDataBuilt` → `LanguageResolved` →
+    `UriSchemeResolved` → `Delivered`.
 
 - **Process Lifecycle.**
 
@@ -322,7 +427,11 @@ extension host process.
     `WebWorker` runs `Worker.ts` `RunWorker` (a `worker_threads` Worker hosting
     the Node `extensionHostProcess.js` entry over MessagePort; requires the
     `MessagePort` transport, else
-    `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`). `ServerChild`
+    `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`). The browser DOM
+    variant (`vs/workbench/api/worker/extensionHostWorker.js`, which expects
+    DOM `Worker` globals and the browser ESM bootstrap) is not wired: no
+    browser Worker bundle or DOM `MessagePortLike` host exists, and `Port.ts`
+    documents this as an explicit limit. `ServerChild`
     reports External (vanilla server owns the extension host) and returns.
     `None` logs and returns. `WASM` throws `Cocoon:Hosting:WASM:Unsupported`.
     `Pipe`/`Bridge` listen on `LAND_EXTHOST_SOCKET`/`PipePath()`.

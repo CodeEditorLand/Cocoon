@@ -138,7 +138,7 @@ vitest.config.ts                        sequential runner, 15 s timeouts
 | `Source/Bootstrap/Implementation/Cocoon/Main.ts`    | Composition root: delegates to `Protocol/{Rest,InitData,Socket,Handshake,MainContext,Drive}` and wires `Debug/Server` `/health` `bridge.MainContext`                                                |
 | `Source/Protocol/MainContext.ts`                    | Classifies every `MainContext` method (generated `Relay` by default, `Upstream` reserved + authored `Native` 6 bootstrap override, `Discard` for unknown), keeps the `Ledger`, registers handlers   |
 | `Source/Protocol/Relay.ts`                          | `CreateRelay` route-aware gRPC transport to Mountain's `Vine.CocoonService/ProcessMountainRequest` (policy from `LandRoute*`/`LandTransport`, auth token, TLS/CA on Remote, explicit error mapping) |
-| `Source/Protocol/Reverse.ts`                        | `CreateReverse`/`DispatchRequest`/`DispatchNotification` - maps `cocoon:notify`/`cocoon:request` methods (`webview.*`, `progress.cancel`, configuration/workspace/extension notifications) onto the ext-host proxies |
+| `Source/Protocol/Reverse.ts`                        | `CreateReverse`/`DispatchRequest`/`DispatchNotification` - maps `cocoon:notify`/`cocoon:request` methods (`webview.*`, `progress.cancel`, configuration/workspace/extension notifications, wave-6 callbacks and the wave-7 auth/MCP, notebook serializer/status-bar and LM binary-buffer routes) onto the ext-host proxies |
 | `Source/Configuration/Route.ts`                     | Route record + Vine `Route.rs`/Mountain `Route.rs` policy, profile/overlay, preset and branch mirror shared by Relay and build configs                                                              |
 | `Source/Configuration/Variants.ts`                  | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + retained mappings) and selection                                                                         |
 | `Source/Bridge/MainContext.ts`                      | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to Mountain                                                                                                            |
@@ -218,8 +218,8 @@ sequenceDiagram
 
 | Handler                      | Behaviour                                                                                                                         |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `$getInitialState`           | Reports active and focused (`Native`)                                                                                             |
-| `$getTools` / `$getCommands` | Return `[]` (`Native`)                                                                                                            |
+| `$getInitialState`           | Forwards through the Relay hook to Mountain's `getInitialState` route (real main-window state recorded from Tauri `Focused` events); falls back to `{ isActive: true, isFocused: true }` only without a hook, when unmapped or on a non-object reply (`Native`) |
+| `$getTools` / `$getCommands` | Forward through the Relay hook to Mountain's `getTools`/`getCommands`; `[]` only without a hook or when unmapped (`Native`)       |
 | `$getExtension`              | Returns `null` (`Native`)                                                                                                         |
 | `$asBrowserUri`              | Echoes its argument (`Native`)                                                                                                    |
 | `$logExtensionHostMessage`   | Prints to the console (`Native`)                                                                                                  |

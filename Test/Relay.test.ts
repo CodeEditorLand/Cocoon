@@ -22,7 +22,9 @@
  *   -> `{from, to}`, `$registerCommand` -> `{id}`,
  *   `$unregisterCommand` -> `{commandId, id}`, `$getCommands` -> `{}`,
  *   `$showMessage` -> `{severity, message, options, commands}`,
- *   `$tryShowTextDocument` -> `{uri, options, viewColumn, preserveFocus}`,
+ *   `$showTextDocument`/`$tryShowTextDocument` -> `{uri, options, viewColumn,
+ *   preserveFocus, position?, selection?, pinned?}` (0-based `position` mapped
+ *   to the 1-based `viewColumn`, `-2` kept as `Beside`, active as `null`),
  *   `$startFileSearch` -> `{include, folder, exclude, maxResults}`,
  *   `$startTextSearch` -> `{pattern, folder, options}`, `$saveAll` ->
  *   `{includeUntitled}`), while dialogs and `$executeCommand` keep the
@@ -38,6 +40,9 @@
  *   application/grpc`, `te: trailers` and `x-vine-auth-token` from
  *   `VINE_AUTH_TOKEN`, sends the framed `GenericRequest` (mapped method +
  *   JSON arguments) and resolves the parsed `Result` JSON.
+ * - `CreateRelay maps showTextDocument replies to the ext-host editor id`:
+ *   a registered `RegisterShowTextDocumentResolver` turns the URI reply into
+ *   `land-editor-<n>`; a `{success:false}` reply resolves `undefined`.
  * - `CreateRelay rejects explicit failures`: a Mountain `RPCError` frame
  *   (`Relay:Remote:<code>:<message>`), a non-zero `grpc-status` trailer
  *   (`Relay:Status:<status>:<message>`), a session error
@@ -395,6 +400,114 @@ describe("Relay transport", () => {
 		});
 
 		expect(
+			Relay.RelayParameters("$showTextDocument", [
+				"file:///a",
+
+				{
+					position: 0,
+
+					pinned: true,
+
+					selection: { end: 2, start: 1 },
+				},
+			]),
+		).toEqual({
+			options: {
+				position: 0,
+
+				pinned: true,
+
+				selection: { end: 2, start: 1 },
+			},
+
+			pinned: true,
+
+			position: 0,
+
+			preserveFocus: false,
+
+			selection: { end: 2, start: 1 },
+
+			uri: "file:///a",
+
+			viewColumn: 1,
+		});
+
+		expect(
+			Relay.RelayParameters("$showTextDocument", [
+				"file:///b",
+
+				{ position: 1 },
+			]),
+		).toEqual({
+			options: { position: 1 },
+
+			position: 1,
+
+			preserveFocus: false,
+
+			uri: "file:///b",
+
+			viewColumn: 2,
+		});
+
+		expect(
+			Relay.RelayParameters("$showTextDocument", [
+				"file:///c",
+
+				{ position: -2 },
+			]),
+		).toEqual({
+			options: { position: -2 },
+
+			position: -2,
+
+			preserveFocus: false,
+
+			uri: "file:///c",
+
+			viewColumn: -2,
+		});
+
+		expect(
+			Relay.RelayParameters("$showTextDocument", [
+				"file:///d",
+
+				{ position: -1 },
+			]),
+		).toEqual({
+			options: { position: -1 },
+
+			position: -1,
+
+			preserveFocus: false,
+
+			uri: "file:///d",
+
+			viewColumn: null,
+		});
+
+		expect(
+			Relay.RelayParameters("$showTextDocument", [
+				"file:///e",
+
+				{ position: 2 },
+
+				true,
+			]),
+		).toEqual({
+			options: { position: 2 },
+
+			position: 2,
+
+			preserveFocus: true,
+
+			uri: "file:///e",
+
+			viewColumn: 3,
+		});
+
+		expect(
 			Relay.RelayParameters("$startFileSearch", [
 				"**/*.ts",
 
@@ -637,6 +750,119 @@ describe("Relay transport", () => {
 		expect(JSON.parse(Decoded.Parameter.toString("utf8"))).toEqual([
 			"workbench.action.files.save",
 		]);
+	});
+
+	it("CreateRelay maps showTextDocument replies to the ext-host editor id", async () => {
+		let Relay_Module: any;
+
+		const MountReply = (Value: unknown) => {
+			vi.doMock("node:http2", () => ({
+				connect: () => {
+					return {
+						close: () => {},
+
+						destroy: () => {},
+
+						on: () => {},
+
+						request: () => {
+							const Listeners: Record<
+								string,
+								(Value?: any) => void
+							> = {};
+
+							return {
+								end: () => {
+									queueMicrotask(() => {
+										Listeners["response"]?.({
+											"content-type":
+												"application/grpc",
+										});
+
+										Listeners["data"]?.(
+											Relay_Module.Frame(
+												Relay_Module.EncodeResponse(
+													1,
+
+													Buffer.from(
+														JSON.stringify(Value),
+
+														"utf8",
+													),
+												),
+											),
+										);
+
+										Listeners["trailers"]?.({
+											"grpc-status": "0",
+										});
+
+										Listeners["end"]?.();
+									});
+								},
+
+								on: (
+									Event: string,
+
+									Fn: (Value?: any) => void,
+								) => {
+									Listeners[Event] = Fn;
+								},
+							};
+						},
+					};
+				},
+			}));
+		};
+
+		SetEnv("LAND_MOUNTAIN_GRPC", undefined);
+
+		SetEnv("MOUNTAIN_GRPC_PORT", undefined);
+
+		SetEnv("VINE_AUTH_TOKEN", "session-secret");
+
+		SetEnv("LandRoute", undefined);
+
+		SetEnv("MOUNTAIN_ENABLE_TLS", undefined);
+
+		MountReply({ uri: "file:///a" });
+
+		vi.resetModules();
+
+		Relay_Module = await import("../Source/Protocol/Relay.js");
+
+		Relay_Module.RegisterShowTextDocumentResolver(
+			async (Uri: string) =>
+				Uri === "file:///a" ? "land-editor-7" : undefined,
+		);
+
+		expect(
+			await Relay_Module.CreateRelay({ Timeout: 1000 })(
+				"ExtHostRPC/MainThreadTextEditorsShape",
+
+				"$tryShowTextDocument",
+
+				["file:///a", {}],
+			),
+		).toBe("land-editor-7");
+
+		vi.doUnmock("node:http2");
+
+		MountReply({ success: false });
+
+		vi.resetModules();
+
+		Relay_Module = await import("../Source/Protocol/Relay.js");
+
+		expect(
+			await Relay_Module.CreateRelay({ Timeout: 1000 })(
+				"ExtHostRPC/MainThreadTextEditorsShape",
+
+				"$tryShowTextDocument",
+
+				["file:///a", {}],
+			),
+		).toBeUndefined();
 	});
 
 	it("CreateRelay rejects explicit failures", async () => {

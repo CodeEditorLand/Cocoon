@@ -183,7 +183,14 @@ export function Path_Errors(): string[] {
 	return Errors;
 }
 
-/** Explicit `InitData` defaults with the reason each default is chosen. */
+/**
+ * Explicit `InitData` defaults with the reason each default is chosen.
+ *
+ * `environment.appLanguage` and `environment.appUriScheme` are not listed
+ * here: they are resolved from the host (`Protocol/InitData`'s
+ * `ResolveLanguage` / `ResolveUriScheme`), so their values are
+ * environment-dependent rather than fixed defaults.
+ */
 export const InitDataDefaults: ReadonlyArray<{
 
 	readonly Field: string;

@@ -27,6 +27,9 @@
  *   merged settings, starts
  *   the extension host with `InitData.extensions`, and activates
  *   `LAND_ACTIVATE_EVENT` (default `*`) with kind `0` when non-empty.
+ *   Before the delay it seeds `Protocol/MainContext` with
+ *   `SetExtensionSnapshot(InitData.extensions)` so `$getExtension` answers
+ *   from the real normalized extension descriptions during activation.
  * - `ExtensionDelta(Previous, Next) -> object`: vanilla
  *   `IExtensionDescriptionDelta` (`toAdd`/`toRemove`/`addActivationEvents`/
  *   `myToAdd`/`myToRemove`, incrementing `versionId`) keyed by extension id.
@@ -62,6 +65,8 @@
 import { readFileSync } from "node:fs";
 
 import { NormalizeConfigurationData } from "./InitData.js";
+
+import { SetExtensionSnapshot } from "./MainContext.js";
 
 /** Declared `ExtHost*Shape` methods Cocoon drives. */
 export const DriveCalls: ReadonlyArray<{
@@ -322,6 +327,11 @@ export async function Drive(
 
 	Delay: number = Number(process.env["LAND_DRIVE_DELAY_MS"] ?? 300),
 ): Promise<void> {
+
+	// Seed the `$getExtension` snapshot before the ext host starts activating
+	// extensions, so `ExtHostExtensionService.getExtension` resolves real
+	// descriptions even if Mountain sends `$getExtension` during startup.
+	SetExtensionSnapshot(InitData?.extensions);
 
 	await new Promise((Resolve) => setTimeout(Resolve, Delay));
 

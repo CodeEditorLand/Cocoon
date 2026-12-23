@@ -24,31 +24,60 @@
  *   description: PascalCase aliases become camelCase, `identifier` becomes
  *   `{ _lower, value }`, `extensionLocation` becomes a URI component record,
  *   and `activationEvents` defaults to `[]`.
- * - `NormalizeInitData(Data) -> object`: makes an init-data payload from
+ * - `NormalizeLanguage(Value) -> string`: normalizes a locale identifier to the
+ *   VS Code language-pack spelling used by `environment.appLanguage`
+ *   (`de_DE.UTF-8` -> `de`, `zh_CN.UTF-8` -> `zh-cn`, English variants ->
+ *   `en`, `C`/`POSIX`/empty -> `en`), mirroring Mountain's
+ *   `EnvironmentProvider::NormalizeLanguage`.
+ * - `ResolveLanguage(Configured?) -> string`: an explicit configured `locale`
+ *   wins, then `VSCODE_NLS_CONFIG` (`resolvedLanguage`/`userLocale`/`locale`),
+ *   `VSLANG`, `LC_ALL`, `LANG`, default `en`; mirrors Mountain's
+ *   `EnvironmentProvider::ResolveLanguage` so both sides resolve the same
+ *   input to the same value.
+ * - `NormalizeUriScheme(Value, Fallback?) -> string`: lowercases and validates
+ *   one RFC 3986 scheme, returning `Fallback` (`fiddee`) when invalid.
+ * - `ResolveUriScheme(Product?) -> string`: runtime `ProductUrlProtocol` env,
+ *   else `Product.urlProtocol`, else `fiddee`, lowercased and validated;
+ *   mirrors Mountain's `EnvironmentProvider::ResolveUriScheme`.
+ * - `InitDataPhase` / `CreateInitDataLifecycle() -> InitDataLifecycle`:
+ *   forward-only state machine `InitDataBuilt -> LanguageResolved ->
+ *   UriSchemeResolved -> Delivered`; `BuildInitData` advances it as it resolves
+ *   the environment fields and returns the payload to the bootstrap transport
+ *   boundary (`Bootstrap/Cocoon/Port` owns the actual send).
+ * - `NormalizeInitData(Data, Product?) -> object`: makes an init-data payload from
  *   Mountain compatible with the vanilla extension host: an `extensions`
  *   array becomes `{ allExtensions, myExtensions, activationEvents,
  *   versionId }`, extension identifiers gain `_lower`, extension locations
  *   and environment/workspace/log URI strings become component records,
  *   workspace folder URIs and the configuration URI are normalized, and
- *   `autoStart` is forced off so `Drive` owns the single start call. A
- *   present `landConfiguration` field is normalized through
- *   `NormalizeConfigurationData`; an absent field is not added.
+ *   `autoStart` is forced off so `Drive` owns the single start call.
+ *   `environment.appLanguage` is normalized through `ResolveLanguage` and
+ *   `environment.appUriScheme` through `NormalizeUriScheme` (missing/invalid
+ *   values fall back to the resolved product scheme); a payload without an
+ *   `environment` block is left without one. A present `landConfiguration`
+ *   field is normalized through `NormalizeConfigurationData`; an absent field
+ *   is not added. `Product` supplies the `urlProtocol` fallback for a missing
+ *   `environment.appUriScheme`.
  * - `NormalizeConfigurationData(Data) -> object`: normalizes a vanilla
  *   `IConfigurationInitData` payload: every scope (`defaults`, `policy`,
  *   `application`, `userLocal`, `userRemote`, `workspace`) becomes
  *   `{ contents, keys, overrides }` with explicit defaults, `folders` keeps
  *   only `[uri, model]` pairs with URI components, and
  *   `configurationScopes` defaults to `[]`.
- * - `ReadInitDataFile() -> any`: reads, parses and normalizes
+ * - `ReadInitDataFile(Product?) -> any`: reads, parses and normalizes
  *   `LAND_INIT_DATA_FILE` when that variable is set and the file exists;
- *   otherwise `undefined`.
- * - `BuildInitData(Out) -> object`: returns `LAND_INIT_DATA_FILE` through
- *   `NormalizeInitData` when that file exists; otherwise synthesizes the
- *   init-data payload from
+ *   otherwise `undefined`; `Product` is forwarded to `NormalizeInitData` for the
+ *   URI scheme fallback.
+ * - `BuildInitData(Out, Lifecycle?) -> object`: returns `LAND_INIT_DATA_FILE`
+ *   through `NormalizeInitData` when that file exists; otherwise synthesizes
+ *   the init-data payload from
  *   `ResolveProduct`, `ScanExtensions`, `LAND_STORAGE_HOME` (default
  *   `os.tmpdir()/land-exthost-storage`), `LAND_LOGS_DIR` (default
  *   `os.tmpdir()/land-exthost-logs`), creating `globalStorage`,
- *   `workspaceStorage` and the logs directory.
+ *   `workspaceStorage` and the logs directory. `environment.appLanguage` uses
+ *   `ResolveLanguage()` and `environment.appUriScheme` uses
+ *   `ResolveUriScheme(Product)`; both branches advance the supplied (or a
+ *   fresh) lifecycle to `Delivered`.
  * - `VerifyCommit(InitData, Out) -> void`: reads `ResolveProduct(Out)`; when
  *   both `InitData.commit` and `product.commit` are non-empty and differ,
  *   throws `Cocoon:InitData:VersionMismatch:<init>:<product>` (mirrors vanilla
@@ -62,7 +91,9 @@
  *   false`, `uiKind: 1`, `workspace: null`, `remote.isRemote: false`,
  *   `version` from product/`ProductVersion`/`1.118.0`, `commit` from
  *   product/`ProductCommit`/`dev`, `quality` from product/`ProductQuality`/
- *   `stable`, `appName` from `nameLong`/`nameShort`/`Land`.
+ *   `stable`, `appName` from `nameLong`/`nameShort`/`Land`,
+ *   `environment.appLanguage` from `ResolveLanguage()` and
+ *   `environment.appUriScheme` from `ResolveUriScheme(Product)`.
  *
  * ## Limits
  *
@@ -73,6 +104,9 @@
  *   `land-machine`, `land-sqm`) plus a random session UUID.
  * - `ScanExtensions` does not read extension `main` files; it only records
  *   manifest fields.
+ * - `ResolveLanguage` reads the host environment and does not inspect installed
+ *   language packs; `ResolveUriScheme` prefers the runtime
+ *   `ProductUrlProtocol` override over `product.json`.
  */
 
 import crypto from "node:crypto";
@@ -82,6 +116,219 @@ import fs from "node:fs";
 import os from "node:os";
 
 import path from "node:path";
+
+/** Locale normalization used by `environment.appLanguage`; mirrors Mountain. */
+export function NormalizeLanguage(Value: unknown): string {
+
+	const Raw = typeof Value === "string" ? Value.trim() : "";
+
+	if (Raw.length === 0) return "en";
+
+	const WithoutEncoding = Raw.split(".")[0] ?? "";
+
+	const WithoutModifier = WithoutEncoding.split("@")[0] ?? "";
+
+	const Normalized = WithoutModifier.replace(/_/g, "-").toLowerCase();
+
+	if (Normalized.length === 0 || Normalized === "c" || Normalized === "posix")
+		return "en";
+
+	if (Normalized === "en" || Normalized.startsWith("en-")) return "en";
+
+	if (Normalized === "zh" || Normalized.startsWith("zh-")) {
+		return Normalized.includes("hant") || /-(tw|hk|mo)$/.test(Normalized)
+			? "zh-tw"
+			: "zh-cn";
+	}
+
+	if (Normalized === "pt-br") return "pt-br";
+
+	return Normalized.split("-")[0] || "en";
+}
+
+/** Resolves the UI language; mirrors Mountain's `EnvironmentProvider::ResolveLanguage`. */
+export function ResolveLanguage(Configured?: unknown): string {
+
+	if (typeof Configured === "string" && Configured.trim().length > 0) {
+		return NormalizeLanguage(Configured);
+	}
+
+	const Nls = process.env["VSCODE_NLS_CONFIG"];
+
+	if (Nls) {
+		try {
+			const Parsed = JSON.parse(Nls);
+
+			for (const Key of ["resolvedLanguage", "userLocale", "locale"]) {
+				const Value = Parsed?.[Key];
+
+				if (typeof Value === "string" && Value.trim().length > 0) {
+					return NormalizeLanguage(Value);
+				}
+			}
+		} catch {}
+	}
+
+	const Vslang = process.env["VSLANG"];
+
+	if (typeof Vslang === "string" && Vslang.trim().length > 0) {
+		return NormalizeLanguage(Vslang);
+	}
+
+	const LcAll = process.env["LC_ALL"];
+
+	if (typeof LcAll === "string" && LcAll.trim().length > 0) {
+		return NormalizeLanguage(LcAll);
+	}
+
+	const Lang = process.env["LANG"];
+
+	if (typeof Lang === "string" && Lang.trim().length > 0) {
+		return NormalizeLanguage(Lang);
+	}
+
+	return "en";
+}
+
+/** Normalizes one URI scheme, falling back to `Fallback` when invalid. */
+export function NormalizeUriScheme(
+	Value: unknown,
+	Fallback: string = "fiddee",
+): string {
+
+	const Candidate =
+		typeof Value === "string" ? Value.trim().toLowerCase() : "";
+
+	return /^[a-z][a-z0-9+.-]*$/.test(Candidate) ? Candidate : Fallback;
+}
+
+/** Resolves the product URI scheme; mirrors Mountain's `ResolveUriScheme`. */
+export function ResolveUriScheme(Product?: any): string {
+
+	const FromEnv = process.env["ProductUrlProtocol"];
+
+	const Candidate =
+		typeof FromEnv === "string" && FromEnv.trim().length > 0
+			? FromEnv
+			: Product?.urlProtocol;
+
+	return NormalizeUriScheme(Candidate, "fiddee");
+}
+
+/** Ordered phases of one init-data resolution. */
+export type InitDataPhase =
+	| "InitDataBuilt"
+	| "LanguageResolved"
+	| "UriSchemeResolved"
+	| "Delivered";
+
+/** Forward-only init-data state machine. */
+export interface InitDataLifecycle {
+
+	/** Current phase. */
+	Phase(): InitDataPhase;
+
+	/** Every phase recorded so far, starting at `InitDataBuilt`. */
+	Transitions(): readonly InitDataPhase[];
+
+	/** Advances one phase; throws once `Delivered` is reached. */
+	Advance(): InitDataPhase;
+}
+
+/** Creates a lifecycle at `InitDataBuilt`. */
+export function CreateInitDataLifecycle(): InitDataLifecycle {
+
+	let Phase: InitDataPhase = "InitDataBuilt";
+
+	const Transitions: InitDataPhase[] = [Phase];
+
+	const Next: Readonly<Record<InitDataPhase, InitDataPhase | null>> = {
+		InitDataBuilt: "LanguageResolved",
+
+		LanguageResolved: "UriSchemeResolved",
+
+		UriSchemeResolved: "Delivered",
+
+		Delivered: null,
+	};
+
+	return {
+		Phase: () => Phase,
+
+		Transitions: () => Transitions,
+
+		Advance: () => {
+			const Following = Next[Phase];
+
+			if (Following === null) {
+				throw new Error(`Cocoon:InitData:InvalidTransition:${Phase}`);
+			}
+
+			Phase = Following;
+
+			Transitions.push(Phase);
+
+			return Phase;
+		},
+	};
+}
+
+/** Resolves one `appUriScheme` value, falling back to the product scheme. */
+function ResolveUriSchemeValue(Value: unknown, Product?: any): string {
+
+	if (typeof Value === "string" && Value.trim().length > 0) {
+		return NormalizeUriScheme(Value, ResolveUriScheme(Product));
+	}
+
+	return ResolveUriScheme(Product);
+}
+
+/** Resolves the environment fields and advances the lifecycle to `Delivered`. */
+function ResolveInitDataEnvironment(
+	Data: any,
+	Product: any,
+	Lifecycle: InitDataLifecycle,
+): any {
+
+	if (!Data || typeof Data !== "object") {
+		Lifecycle.Advance();
+
+		Lifecycle.Advance();
+
+		Lifecycle.Advance();
+
+		return Data;
+	}
+
+	if (!Data.environment || typeof Data.environment !== "object") {
+		Lifecycle.Advance();
+
+		Lifecycle.Advance();
+
+		Lifecycle.Advance();
+
+		return Data;
+	}
+
+	const Environment = { ...Data.environment };
+
+	Environment.appLanguage = ResolveLanguage(Environment.appLanguage);
+
+	Lifecycle.Advance();
+
+	Environment.appUriScheme = ResolveUriSchemeValue(
+		Environment.appUriScheme,
+		Product,
+	);
+
+	Lifecycle.Advance();
+
+	Data.environment = Environment;
+
+	Lifecycle.Advance();
+
+	return Data;
+}
 
 /** `file` URI component record. */
 export function URI(Value: string): Record<string, string> {
@@ -290,7 +537,7 @@ export function NormalizeExtension(Extension: any): any {
 }
 
 /** Normalizes a Mountain init-data payload for the vanilla extension host. */
-export function NormalizeInitData(Data: any): any {
+export function NormalizeInitData(Data: any, Product?: any): any {
 
 	if (!Data || typeof Data !== "object") return Data;
 
@@ -433,6 +680,13 @@ export function NormalizeInitData(Data: any): any {
 			}
 		}
 
+		Environment.appLanguage = ResolveLanguage(Environment.appLanguage);
+
+		Environment.appUriScheme = ResolveUriSchemeValue(
+			Environment.appUriScheme,
+			Product,
+		);
+
 		Out.environment = Environment;
 	}
 
@@ -525,13 +779,13 @@ export function NormalizeConfigurationData(Data: any): any {
 }
 
 /** Reads and normalizes `LAND_INIT_DATA_FILE` when it is set and readable. */
-export function ReadInitDataFile(): any {
+export function ReadInitDataFile(Product?: any): any {
 
 	const File = process.env["LAND_INIT_DATA_FILE"];
 
 	if (!File || !fs.existsSync(File)) return undefined;
 
-	return NormalizeInitData(ReadJSON(File));
+	return NormalizeInitData(ReadJSON(File), Product);
 }
 
 /** First readable `product.json` beside `Out`, else `{}`. */
@@ -715,12 +969,21 @@ export function ScanExtensions(Out: string): {
 }
 
 /** Builds the `ExtHostInitData` payload for the hosted extension host. */
-export function BuildInitData(Out: string): any {
+export function BuildInitData(
+	Out: string,
+	Lifecycle: InitDataLifecycle = CreateInitDataLifecycle(),
+): any {
 
 	const File = process.env["LAND_INIT_DATA_FILE"];
 
 	if (File && fs.existsSync(File)) {
-		return ReadInitDataFile();
+		const FileProduct = ResolveProduct(Out);
+
+		return ResolveInitDataEnvironment(
+			ReadInitDataFile(FileProduct),
+			FileProduct,
+			Lifecycle,
+		);
 	}
 
 	const Product = ResolveProduct(Out);
@@ -743,7 +1006,7 @@ export function BuildInitData(Out: string): any {
 
 	fs.mkdirSync(LogsRoot, { recursive: true });
 
-	return {
+	const Payload = {
 		autoStart: false,
 
 		commit: Product.commit ?? process.env["ProductCommit"] ?? "dev",
@@ -753,13 +1016,13 @@ export function BuildInitData(Out: string): any {
 		environment: {
 			appHost: "desktop",
 
-			appLanguage: "en",
+			appLanguage: ResolveLanguage(),
 
 			appName: Product.nameLong ?? Product.nameShort ?? "Land",
 
 			appRoot: URI(path.resolve(Out, "..")),
 
-			appUriScheme: Product.urlProtocol ?? "land",
+			appUriScheme: ResolveUriScheme(Product),
 
 			globalStorageHome: URI(path.join(StorageRoot, "globalStorage")),
 
@@ -816,4 +1079,6 @@ export function BuildInitData(Out: string): any {
 
 		workspace: null,
 	};
+
+	return ResolveInitDataEnvironment(Payload, Product, Lifecycle);
 }

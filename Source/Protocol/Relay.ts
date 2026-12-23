@@ -42,20 +42,47 @@
  *   `$unregisterCommand` -> `{commandId, id}`, `$getCommands` -> `{}`,
  *   `$showMessage` -> `{severity, message, options, commands}`,
  *   `$showTextDocument`/`$tryShowTextDocument` ->
- *   `{uri, options, viewColumn, preserveFocus}`, `$startFileSearch`/`$findFiles`
+ *   `{uri, options, viewColumn, preserveFocus, position?, selection?, pinned?}`
+ *   where `viewColumn` maps the ext-host 0-based `options.position` to
+ *   Mountain's 1-based column (`-2` stays `Beside`, active/absent stays
+ *   `null`), `$startFileSearch`/`$findFiles`
  *   -> `{include, folder, exclude, maxResults}`, `$startTextSearch`/
  *   `$findTextInFiles` -> `{pattern, folder, options}`, `$saveAll` ->
  *   `{includeUntitled}`. Dialog methods and unlisted methods keep the
  *   positional array (Mountain's dialog atoms read the first positional
  *   parameter; `$executeCommand` is handled in array form by its tile).
+ * - `RegisterShowTextDocumentResolver(Resolver)` / `CreateRelay` reply mapping:
+ *   a `showTextDocument` wire reply is turned into the ext-host editor id that
+ *   `ExtHostEditors.showTextDocument` looks up (`land-editor-<n>`) by resolving
+ *   (or attaching) the mirrored editor for the requested URI through the
+ *   `Protocol/EditorFlow` resolver registered by `Protocol/Reverse`. State
+ *   machine: `OpenRequested` (Mountain opened) -> `EditorShown` (URI reply) ->
+ *   `EditorIdReturned` (local editor id). A null reply, `{success:false}` or an
+ *   explicit error resolves `undefined` instead of a stale or foreign id.
+ *   `EncodeWebviewPostMessage(Arguments) -> { handle, message, buffers }`
+ *   base64-encodes the trailing `VSBuffer` arguments of
+ *   `MainThreadWebviewsShape/$postMessage` so extension-to-webview binary
+ *   payloads survive the JSON boundary; `CreateRelay` applies it when the wire
+ *   method is `webview.postMessage`.
+ *   `EncodeChatBuffers(Argument) -> JSON-safe tree` base64-encodes every
+ *   `VSBuffer`/`Uint8Array` (`{ buffer: "<base64>" }`) inside the ext-host
+ *   `SerializableObjectWithBuffers` of `$tryStartChatRequest` (messages) and
+ *   `$reportResponsePart` (chunks), so `LanguageModelDataPart` bytes survive
+ *   the JSON/gRPC boundary to Mountain and back to Cocoon's `Reverse` revival
+ *   routes (`ExtHostChatProvider$startChatRequest`/`$acceptResponsePart`).
  * - `DecodeDropFileData(Value, VSBufferClass?) -> Promise<unknown>`: revives a
- *   `$tree:resolveDropFileData` JSON reply (`{ buffer: base64 }`, `{ data:
+ *   `$tree:resolveDropFileData` (and the two language-feature file-data
+ *   resolvers `resolvePasteFileData` / `resolveDocumentOnDropFileData`, whose
+ *   extHost callbacks read `.buffer` off the reply) JSON reply (`{ buffer: base64 }`, `{ data:
  *   base64 }`, a bare base64 string, or a byte array) into the workbench's
  *   `VSBuffer` class loaded from the same Rest output module
  *   (`vs/base/common/buffer.js`) the ext-host `RPCProtocol` imports. The
  *   `CreateRelay` hook applies it to that method's result so the RPC reply is
  *   serialized as `ReplyOKVSBuffer` and the ext host's
- *   `$resolveDropFileData(...).buffer` is a real `Uint8Array`.
+ *   `$resolveDropFileData(...).buffer` is a real `Uint8Array`. `null`/absent
+ *   data stays unchanged; an undecodable non-empty value or an unavailable
+ *   `VSBuffer` class rejects with an explicit `Relay:DropFileData:*` error
+ *   instead of returning the raw JSON value.
  * - `EncodeRequest`/`EncodeResponse`/`DecodeResponse`: minimal proto3 codec for
  *   `Vine.GenericRequest { RequestIdentifier, Method, Parameter }` and
  *   `Vine.GenericResponse { RequestIdentifier, Result, error { Code, Message,
@@ -78,6 +105,10 @@
  *   `Result` bytes. A Mountain error frame (`RPCError`), a non-zero
  *   `grpc-status` trailer, a connect error or a timeout rejects with an explicit
  *   `Relay:<kind>:<detail>` error; nothing answers a silent success.
+ *   The default timeout is 5 s, except `$showMessage` which uses 300 s (the
+ *   same wait Mountain gives its UI reply) so an action click or dismissal
+ *   completes instead of rejecting; an explicit `Options.Timeout` overrides
+ *   both.
  * - `MUST` connect only to addresses allowed by the route policy; non-loopback
  *   is refused before any socket on `Loopback`/`Bridge`/`Disabled` routes.
  * - Ext-host provider and UI state captured before forwarding:
@@ -88,37 +119,68 @@
  *   `TaskProviderEntries()`; `MainThreadQuickOpenShape` calls (`show`, `setItems`,
  *   `setError`, `input`, `createOrUpdate`, `dispose`) are answered locally and
  *   queued for Sky (`WaitForQuickInputEvents`, `ResolveQuickInputShow`,
- *   `ResolveQuickInputInput`) instead of being forwarded to Mountain;
+ *   `ResolveQuickInputInput`) instead of being forwarded to Mountain. Malformed
+ *   quick-input calls (non-finite instance, missing options/error, non-array
+ *   items, non-object update) reject with explicit `Relay:QuickInput:*` errors
+ *   instead of queueing placeholder values; the ext-host cancellation token on
+ *   `$show` / `$input` resolves the pending promise as dismissed when the
+ *   ext host cancels the request;
  *   `MainThreadTestingShape` controller/profile/diff events are queued for Sky
  *   (`WaitForTestEvents`). Generated `MainContext` surfaces are accepted both
  *   with and without the `Shape` suffix so runtime proxy keys
  *   (`MainThreadQuickOpen`) and generated names (`MainThreadQuickOpenShape`)
  *   both match.
+ * - `ResetRelayState()` clears every process-wide capture owned by this
+ *   module: decoration/URI/task provider registrations, queued quick-input and
+ *   testing events, pending quick-input waiters and pending one-shot
+ *   `$show`/`$input` promises (resolved as dismissed). `Main.ts` calls it when
+ *   a new extension-host protocol session starts so a Cocoon restart or
+ *   reconnect never reuses stale provider handles or pending promises from
+ *   the previous session. The quick-input and testing event queues are bounded
+ *   at `MaxQueuedEvents`: once full, the oldest queued event is dropped so a
+ *   consumer that stops polling cannot grow memory without bound.
+ *   `Bootstrap/Cocoon/Port` also calls it when a port closes (handshake
+ *   timeout, transport loss or session cleanup), so a graceful session close
+ *   releases the same capture before the next session.
  *
  * ## Limits
  *
- * - Mountain's `ProcessMountainRequest` generic route table covers a subset of
- *   methods (fs, commands, dialogs, window, workspace, secrets, hierarchy);
- *   an unmapped Relay method receives Mountain's explicit `-32601` error frame
- *   and rejects here; `Protocol/MainContext` records a `Passthrough` reason
- *   and resolves `undefined` instead of failing the extension host. Routes
- *   without a normalization row (`applyEdit`, `getSecret`, ...)
- *   receive the positional array and are left to Mountain's `-32601`
- *   passthrough until their payload shape is unambiguous.
+ * - Mountain's `ProcessMountainRequest` lane resolves an explicit `Routes`
+ *   table (file-system, commands, secrets, workspace, window/dialogs,
+ *   provider boundaries and more) and otherwise falls back to Track's
+ *   `EffectClaims` router; a method neither path knows receives Mountain's
+ *   explicit `-32601` error frame and rejects here, which `Protocol/MainContext`
+ *   records as a `Passthrough` reason and turns into `undefined` instead of
+ *   failing the extension host. Routes without a normalization row
+ *   (`applyEdit`, `getSecret`, ...) receive the positional array and are left
+ *   to Mountain's explicit atoms/Track fallback until their payload shape is
+ *   unambiguous.
  * - Quick-open calls answered locally never reach Mountain; a Sky client that
  *   never calls the `quickInput.poll` reverse route leaves pending `$show` /
  *   `$input` promises unresolved until their 120 s timeout resolves them as
- *   cancelled. Provider registrations are still forwarded so Mountain keeps its
- *   own acknowledgements.
- * - Does not implement the bidirectional `OpenChannelFromMountain` stream or
- *   the unwired generated `ExtHostRPC` service; unary generic requests only.
+ *   cancelled. Pending quick-input promises and event queues are process-wide
+ *   in `Protocol/Relay`; `Protocol/Reverse` keeps a per-dispatcher
+ *   `ReverseState.QuickInput` mirror of sessions and resolved requests.
+ *   Provider registrations are still forwarded so Mountain keeps its own
+ *   acknowledgements.
+ * - `ResetRelayState()` cancels pending `$show`/`$input` promises with
+ *   `undefined` and wakes long-poll waiters with empty arrays; it does not
+ *   notify the ext host or Mountain. It is called when a new protocol session
+ *   starts and when `Protocol/Port` closes a port; the listener/process
+ *   `Cleanup` on SIGINT/SIGTERM does not call it because the process exits and
+ *   discards the state.
+ * - The inbound bidirectional `OpenChannelFromMountain` stream is implemented
+ *   by `Protocol/Server` (`HandleOpenChannel`); this outbound Relay hook still
+ *   uses unary `ProcessMountainRequest` calls only and does not open the
+ *   generated `ExtHostRPC` service channel.
  * - TLS uses `MOUNTAIN_TLS_CA` when set; without a CA on an `Optional` TLS
  *   loopback route certificates are accepted without verification
  *   (`rejectUnauthorized: false`); a `Remote` route always requires a readable
  *   CA.
  * - If the Rest output cannot be resolved or the `VSBuffer` class cannot be
- *   imported, `$tree:resolveDropFileData` resolves the raw JSON value instead
- *   of a `VSBuffer`; the ext host's `.buffer` access then fails.
+ *   imported, `$tree:resolveDropFileData` rejects with
+ *   `Relay:DropFileData:VSBufferUnavailable` instead of resolving a raw JSON
+ *   value.
  */
 
 import fs from "node:fs";
@@ -140,6 +202,8 @@ import {
 
 import { ResolveOut } from "./Rest.js";
 
+import { EncodeBufferBase64 } from "./ReverseDefaults.js";
+
 /** Hook signature consumed by `RegisterMainContext`. */
 export type RelayHook = (
 	Surface: string,
@@ -148,6 +212,30 @@ export type RelayHook = (
 
 	Arguments: any[],
 ) => any;
+
+/**
+ * Resolves the ext-host editor id for a document URI after Mountain reported
+ * that it opened the document. Registered by `Protocol/Reverse` from
+ * `Protocol/EditorFlow`, so this module does not import the reverse state (or
+ * the `Server` module that imports this one).
+ */
+export type ShowTextDocumentResolver = (
+	Uri: unknown,
+
+	Position: number,
+
+	TimeoutMs?: number,
+) => Promise<string | undefined>;
+
+let ShowTextDocumentResolver: ShowTextDocumentResolver | undefined;
+
+/** Registers the editor-id resolver used for `showTextDocument` replies. */
+export function RegisterShowTextDocumentResolver(
+	Resolver: ShowTextDocumentResolver,
+): void {
+
+	ShowTextDocumentResolver = Resolver;
+}
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
 function RequireTLS(Policy: RelayPolicy, Route: string): void {
@@ -430,6 +518,21 @@ export function RelayMethod(Surface: string, Method: string): string {
 }
 
 /**
+ * Maps the ext-host 0-based `options.position` (`EditorGroupColumn`) to
+ * Mountain's 1-based view column: `>= 0` -> `position + 1`; `-2` (`SIDE_GROUP`
+ * / `ViewColumn.Beside`) stays `-2`; `-1` (`ACTIVE_GROUP`) and anything else
+ * become `null` (active group).
+ */
+function ViewColumnFromPosition(Position: number): number | null {
+
+	if (Position >= 0) return Position + 1;
+
+	if (Position === -2) return -2;
+
+	return null;
+}
+
+/**
  * Normalizes one `MainThread*Shape` positional argument list into the object
  * payload Mountain's `GenericRequest` atoms expect. Methods without a verified
  * object mapping keep the positional array.
@@ -438,6 +541,32 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 	const Args = Array.isArray(Arguments) ? Arguments : [];
 
 	switch (Method) {
+		// Chat streaming binary data parts (`LanguageModelDataPart`) carry
+		// `VSBuffer` values inside the ext-host `SerializableObjectWithBuffers`.
+		// `JSON.stringify` would flatten a `Uint8Array` into a numeric-key
+		// object; encode every buffer as `{ buffer: "<base64>" }` so Mountain
+		// can store/forward the part and Cocoon's `Reverse` routes revive it
+		// into a real `VSBuffer` for the requesting extension.
+		case "$tryStartChatRequest": {
+			const Encoded = [...Args];
+
+			if (Encoded.length > 3) {
+				Encoded[3] = EncodeChatBuffers(Encoded[3]);
+			}
+
+			return Encoded;
+		}
+
+		case "$reportResponsePart": {
+			const Encoded = [...Args];
+
+			if (Encoded.length > 1) {
+				Encoded[1] = EncodeChatBuffers(Encoded[1]);
+			}
+
+			return Encoded;
+		}
+
 		case "$readFile":
 		case "$stat":
 		case "$readdir":
@@ -476,14 +605,43 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 
 		case "$showTextDocument":
 		case "$tryShowTextDocument": {
-			const Options = Args[1] ?? {};
+			const Options =
+				Args[1] && typeof Args[1] === "object" ? Args[1] : {};
 
-			return {
+			const Position =
+				typeof Options.position === "number"
+					? Options.position
+					: undefined;
+
+			const ViewColumn =
+				Position !== undefined
+					? ViewColumnFromPosition(Position)
+					: typeof Options.viewColumn === "number"
+						? Options.viewColumn
+						: undefined;
+
+			const Payload: Record<string, unknown> = {
 				options: Args[1],
-				preserveFocus: Options.preserveFocus,
+
+				preserveFocus:
+					typeof Options.preserveFocus === "boolean"
+						? Options.preserveFocus
+						: Args[2] === true,
+
 				uri: Args[0],
-				viewColumn: Options.viewColumn,
+
+				viewColumn: ViewColumn,
 			};
+
+			if (Position !== undefined) Payload.position = Position;
+
+			if (Options.selection !== undefined) {
+				Payload.selection = Options.selection;
+			}
+
+			if (Options.pinned !== undefined) Payload.pinned = Options.pinned;
+
+			return Payload;
 		}
 
 		case "$startFileSearch":
@@ -509,6 +667,72 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		default:
 			return Args;
 	}
+}
+
+/**
+ * Encodes one chat argument (`SerializableObjectWithBuffers` or plain value)
+ * into a JSON-safe tree: every `VSBuffer`/`Uint8Array` becomes
+ * `{ buffer: "<base64>" }` so binary data parts survive the JSON/gRPC
+ * boundary between Cocoon and Mountain.
+ */
+export function EncodeChatBuffers(Argument: any, Depth = 0): any {
+	if (Argument === null || Argument === undefined || Depth > 24) {
+		return Argument;
+	}
+
+	if (Argument instanceof Uint8Array) {
+		return { buffer: EncodeBufferBase64(Argument) };
+	}
+
+	if (Array.isArray(Argument)) {
+		return Argument.map((Each) => EncodeChatBuffers(Each, Depth + 1));
+	}
+
+	if (typeof Argument !== "object") return Argument;
+
+	if (
+		Argument.buffer instanceof Uint8Array &&
+		typeof Argument.byteLength === "number"
+	) {
+		const Encoded = EncodeBufferBase64(Argument);
+
+		if (Encoded !== undefined) return { buffer: Encoded };
+	}
+
+	if ("value" in Argument && Object.keys(Argument).length === 1) {
+		return { value: EncodeChatBuffers(Argument.value, Depth + 1) };
+	}
+
+	const Out: Record<string, any> = {};
+
+	for (const [Key, Field] of Object.entries(Argument)) {
+		Out[Key] = EncodeChatBuffers(Field, Depth + 1);
+	}
+
+	return Out;
+}
+
+/**
+ * Normalizes `MainThreadWebviewsShape/$postMessage(handle, jsonMessage,
+ * ...buffers)` into `{ handle, message, buffers: [base64...] }` so
+ * extension-to-webview binary payloads survive the JSON/Tauri boundary.
+ */
+export function EncodeWebviewPostMessage(Arguments: any[]): {
+	handle: any;
+	message: any;
+	buffers: string[];
+} {
+	const Args = Array.isArray(Arguments) ? Arguments : [];
+
+	const Buffers: string[] = [];
+
+	for (let Index = 2; Index < Args.length; Index += 1) {
+		const Encoded = EncodeBufferBase64(Args[Index]);
+
+		if (Encoded !== undefined) Buffers.push(Encoded);
+	}
+
+	return { buffers: Buffers, handle: Args[0], message: Args[1] };
 }
 
 // ---- Ext-host provider and UI event capture ----
@@ -548,6 +772,9 @@ const UriHandlers = new Map<
 
 const TaskProviders = new Map<number, string>();
 
+/** Maximum number of quick-input or testing events retained for polling. */
+const MaxQueuedEvents = 1024;
+
 const QuickInputEvents: any[] = [];
 
 const QuickInputWaiters: Array<() => void> = [];
@@ -581,6 +808,10 @@ function BareMethod(Method: string): string {
 /** Push one quick-input event and wake a pending poll. */
 function PushQuickInputEvent(Event: any): void {
 
+	if (QuickInputEvents.length >= MaxQueuedEvents) {
+		QuickInputEvents.shift();
+	}
+
 	QuickInputEvents.push(Event);
 
 	for (const Wake of QuickInputWaiters.splice(0)) {
@@ -592,6 +823,10 @@ function PushQuickInputEvent(Event: any): void {
 
 /** Push one testing event and wake a pending poll. */
 function PushTestEvent(Event: any): void {
+
+	if (TestEvents.length >= MaxQueuedEvents) {
+		TestEvents.shift();
+	}
 
 	TestEvents.push(Event);
 
@@ -731,6 +966,55 @@ export function ResolveQuickInputInput(
 	Resolve(Value);
 
 	return true;
+}
+
+/**
+ * Clears every process-wide ext-host capture recorded by this module. Called
+ * when Cocoon starts a new extension-host protocol session so a restart or
+ * reconnect never inherits provider handles, queued events or pending
+ * quick-input promises from the previous session.
+ */
+export function ResetRelayState(): void {
+
+	DecorationProviders.clear();
+
+	UriHandlers.clear();
+
+	TaskProviders.clear();
+
+	QuickInputEvents.length = 0;
+
+	for (const Wake of QuickInputWaiters.splice(0)) {
+		try {
+			Wake();
+		} catch {}
+	}
+
+	for (const Finish of [...QuickInputShowPending.values()]) {
+		try {
+			Finish(undefined);
+		} catch {}
+	}
+
+	QuickInputShowPending.clear();
+
+	for (const Finish of [...QuickInputInputPending.values()]) {
+		try {
+			Finish(undefined);
+		} catch {}
+	}
+
+	QuickInputInputPending.clear();
+
+	QuickInputInputId = 0;
+
+	TestEvents.length = 0;
+
+	for (const Wake of TestEventWaiters.splice(0)) {
+		try {
+			Wake();
+		} catch {}
+	}
 }
 
 /** Create one pending one-shot `$show` promise with a cancellation timeout. */
@@ -932,10 +1216,43 @@ export function InterceptMainThreadCall(
 				const Instance = Number(Args[0]);
 
 				if (!Number.isFinite(Instance)) {
-					return { Handled: true, Value: Promise.resolve(undefined) };
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error(
+								"Relay:QuickInput:InvalidInstance:show",
+							),
+						),
+					};
+				}
+
+				if (!Args[1] || typeof Args[1] !== "object") {
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error("Relay:QuickInput:MissingOptions:show"),
+						),
+					};
 				}
 
 				const Promise_ = CreateShowPromise(Instance);
+
+				// Honor the ext-host cancellation token: a cancelled `$show`
+				// resolves as dismissed instead of waiting for the 120 s timeout.
+				const ShowToken = Args[2];
+
+				if (
+					ShowToken &&
+					typeof ShowToken.onCancellationRequested === "function"
+				) {
+					try {
+						ShowToken.onCancellationRequested(() => {
+							ResolveQuickInputShow(Instance, undefined);
+						});
+					} catch {}
+				}
 
 				PushQuickInputEvent({
 					instance: Instance,
@@ -949,10 +1266,36 @@ export function InterceptMainThreadCall(
 			}
 
 			case "setItems": {
-				PushQuickInputEvent({
-					instance: Number(Args[0]),
+				const Instance = Number(Args[0]);
 
-					items: Array.isArray(Args[1]) ? Args[1] : [],
+				if (!Number.isFinite(Instance)) {
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error(
+								"Relay:QuickInput:InvalidInstance:setItems",
+							),
+						),
+					};
+				}
+
+				if (!Array.isArray(Args[1])) {
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error(
+								"Relay:QuickInput:InvalidItems:setItems",
+							),
+						),
+					};
+				}
+
+				PushQuickInputEvent({
+					instance: Instance,
+
+					items: Args[1],
 
 					kind: "items",
 				});
@@ -961,13 +1304,39 @@ export function InterceptMainThreadCall(
 			}
 
 			case "setError": {
+				const Instance = Number(Args[0]);
+
+				if (!Number.isFinite(Instance)) {
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error(
+								"Relay:QuickInput:InvalidInstance:setError",
+							),
+						),
+					};
+				}
+
+				if (Args[1] === undefined || Args[1] === null) {
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error(
+								"Relay:QuickInput:MissingError:setError",
+							),
+						),
+					};
+				}
+
 				PushQuickInputEvent({
 					error:
 						Args[1] instanceof Error
 							? Args[1].message
-							: String(Args[1] ?? ""),
+							: String(Args[1]),
 
-					instance: Number(Args[0]),
+					instance: Instance,
 
 					kind: "error",
 				});
@@ -981,6 +1350,20 @@ export function InterceptMainThreadCall(
 				const RequestId = QuickInputInputId;
 
 				const Promise_ = CreateInputPromise(RequestId);
+
+				// Honor the ext-host cancellation token for `$input` as well.
+				const InputToken = Args[2];
+
+				if (
+					InputToken &&
+					typeof InputToken.onCancellationRequested === "function"
+				) {
+					try {
+						InputToken.onCancellationRequested(() => {
+							ResolveQuickInputInput(RequestId, undefined);
+						});
+					} catch {}
+				}
 
 				PushQuickInputEvent({
 					kind: "input",
@@ -996,20 +1379,46 @@ export function InterceptMainThreadCall(
 			}
 
 			case "createOrUpdate": {
+				if (!Args[0] || typeof Args[0] !== "object") {
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error(
+								"Relay:QuickInput:MissingParams:createOrUpdate",
+							),
+						),
+					};
+				}
+
 				PushQuickInputEvent({
 					kind: "createOrUpdate",
 
-					params: Args[0] ?? {},
+					params: Args[0],
 				});
 
 				return { Handled: true, Value: Promise.resolve(undefined) };
 			}
 
 			case "dispose": {
+				const SessionId = Number(Args[0]);
+
+				if (!Number.isFinite(SessionId)) {
+					return {
+						Handled: true,
+
+						Value: Promise.reject(
+							new Error(
+								"Relay:QuickInput:InvalidInstance:dispose",
+							),
+						),
+					};
+				}
+
 				PushQuickInputEvent({
 					kind: "dispose",
 
-					sessionId: Number(Args[0]),
+					sessionId: SessionId,
 				});
 
 				return { Handled: true, Value: Promise.resolve(undefined) };
@@ -1025,6 +1434,19 @@ export function InterceptMainThreadCall(
 
 /** Wire method whose JSON reply is revived into a vanilla `VSBuffer`. */
 const DropFileDataMethod = "$tree:resolveDropFileData";
+
+/**
+ * Language-feature file-data resolver wire methods whose JSON reply is revived
+ * into a vanilla `VSBuffer`. `MainThreadLanguageFeaturesShape/$resolvePasteFileData`
+ * and `/$resolveDocumentOnDropFileData` keep the default stripped wire names
+ * (claimed by Mountain's `MainThread` effect domain), and the extHost reads
+ * `(await proxy.$resolvePasteFileData(...)).buffer`, so the `{ buffer: base64 }`
+ * reply must become a workbench `VSBuffer` exactly like `$tree:resolveDropFileData`.
+ */
+const LanguageFileDataMethods = new Set([
+	"resolvePasteFileData",
+	"resolveDocumentOnDropFileData",
+]);
 
 /** Cached workbench `VSBuffer` class loaded from the Rest output. */
 let VSBufferClassPromise: Promise<any> | undefined;
@@ -1065,8 +1487,9 @@ function LoadVSBufferClass(): Promise<any> {
  * Revive one `$tree:resolveDropFileData` JSON reply into a real `VSBuffer`.
  * Accepts `{ buffer: base64 }` (Sky's shape), `{ data: base64 }`, a bare
  * base64 string, a byte array, or a `{ buffer: number[] }` shape. Returns the
- * value unchanged when it is `null`/`undefined` or no `VSBuffer` class can be
- * loaded.
+ * value unchanged when it is `null`/`undefined`; a non-empty value that cannot
+ * be decoded or revived rejects explicitly (`Relay:DropFileData:*`) instead of
+ * handing the ext host a broken raw JSON value.
  */
 export async function DecodeDropFileData(
 	Value: unknown,
@@ -1077,7 +1500,9 @@ export async function DecodeDropFileData(
 
 	const Ctor = VSBufferClass ?? (await LoadVSBufferClass());
 
-	if (!Ctor) return Value;
+	if (!Ctor) {
+		throw new Error("Relay:DropFileData:VSBufferUnavailable");
+	}
 
 	let Base64: string | undefined;
 
@@ -1122,14 +1547,16 @@ export async function DecodeDropFileData(
 
 				Bytes = Decoded;
 			} catch {
-				return Value;
+				throw new Error("Relay:DropFileData:DecodeFailed");
 			}
 		} else {
-			return Value;
+			throw new Error("Relay:DropFileData:Base64Unavailable");
 		}
 	}
 
-	if (!Bytes) return Value;
+	if (!Bytes) {
+		throw new Error("Relay:DropFileData:InvalidBuffer");
+	}
 
 	if (typeof Ctor.wrap === "function") return Ctor.wrap(Bytes);
 
@@ -1553,11 +1980,92 @@ function gRPCMessage(Value: string | undefined): string {
 }
 
 /**
+ * Extracts an already-local ext-host editor id from Mountain's reply. Only
+ * `land-editor-<n>` ids (the ids `Protocol/EditorFlow` assigns) are accepted;
+ * Sky/Mountain tab ids use a different shape and would make the ext host throw
+ * "another editor opened in the meantime".
+ */
+function ExplicitLocalEditorId(Value: unknown): string | undefined {
+	const Candidate =
+		Value && typeof Value === "object"
+			? (Value as Record<string, unknown>)["editorId"]
+			: Value;
+
+	if (typeof Candidate === "string" && Candidate.startsWith("land-editor-")) {
+		return Candidate;
+	}
+
+	return undefined;
+}
+
+/**
+ * Turns Mountain's `showTextDocument` reply into the editor id the ext host's
+ * `ExtHostEditors.showTextDocument` looks up. Mountain/Sky know the opened
+ * document URI; the ext-host editor id is assigned by `Protocol/EditorFlow`, so
+ * the registered resolver waits for (or attaches) the mirrored editor for that
+ * URI. State machine: `OpenRequested` (Mountain opened) -> `EditorShown` (URI
+ * reply) -> `EditorIdReturned` (local editor id).
+ */
+async function ResolveShowTextDocumentEditor(
+	Arguments: any[],
+
+	Value: unknown,
+): Promise<string | undefined> {
+	if (Value === null || Value === undefined) return undefined;
+
+	if (Value === false) return undefined;
+
+	if (typeof Value === "object") {
+		const Record = Value as Record<string, unknown>;
+
+		if (Record["success"] === false) return undefined;
+
+		if (
+			typeof Record["error"] === "string" &&
+			Record["error"].length > 0
+		) {
+			return undefined;
+		}
+	}
+
+	const Options =
+		Arguments[1] && typeof Arguments[1] === "object" ? Arguments[1] : {};
+
+	const Position =
+		typeof Options.position === "number" && Options.position >= 0
+			? Options.position
+			: 0;
+
+	if (ShowTextDocumentResolver) {
+		try {
+			const EditorId = await ShowTextDocumentResolver(
+				Arguments[0],
+
+				Position,
+
+				4000,
+			);
+
+			if (EditorId !== undefined) return EditorId;
+		} catch {
+			/* fall through to an explicit local id */
+		}
+	}
+
+	return ExplicitLocalEditorId(Value);
+}
+
+/**
  * Creates the Relay hook that forwards `MainThread*Shape` `Relay` calls to
  * Mountain's `Vine.CocoonService/ProcessMountainRequest` over loopback gRPC.
  */
 export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 	const Timeout = Options.Timeout ?? 5000;
+
+	// `$showMessage` with actions waits for the user to click or dismiss a
+	// notification; Mountain waits up to 300 s for that UI reply, so the
+	// default 5 s RPC timeout would reject before the user can choose.
+	const ShowMessageTimeout = Options.Timeout ?? 300_000;
 
 	return (Surface: string, Method: string, Arguments: any[]) => {
 		const Local = InterceptMainThreadCall(Surface, Method, Arguments);
@@ -1572,6 +2080,14 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 
 		const WireMethod = RelayMethod(Surface, Method);
 
+		const MethodTimeout =
+			WireMethod === "showMessage" ? ShowMessageTimeout : Timeout;
+
+		const Parameters =
+			WireMethod === "webview.postMessage"
+				? EncodeWebviewPostMessage(Arguments)
+				: RelayParameters(Method, Arguments);
+
 		const Body = Frame(
 			EncodeRequest(
 				ID,
@@ -1579,7 +2095,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 				WireMethod,
 
 				Buffer.from(
-					JSON.stringify(RelayParameters(Method, Arguments)),
+					JSON.stringify(Parameters),
 
 					"utf8",
 				),
@@ -1642,10 +2158,10 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 			const Timer = setTimeout(() => {
 				Fail(
 					new Error(
-						`Relay:Timeout:${Surface}/${Method}:${Timeout}ms`,
+						`Relay:Timeout:${Surface}/${Method}:${MethodTimeout}ms`,
 					),
 				);
-			}, Timeout);
+			}, MethodTimeout);
 
 			Client.on("error", (Failure: Error) => {
 				clearTimeout(Timer);
@@ -1761,11 +2277,38 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 						Resolve(Final);
 					};
 
-					if (WireMethod === DropFileDataMethod) {
+					if (WireMethod === "showTextDocument") {
+						// Mountain already answered; the editor-id resolver has
+						// its own bounded wait, so the RPC timer must not reject
+						// while the ext-host editor mirror catches up.
+						clearTimeout(Timer);
+
+						void ResolveShowTextDocumentEditor(
+							Arguments,
+
+							Value,
+						).then(
+							(EditorId) => Finish(EditorId),
+
+							() => Finish(undefined),
+						);
+
+						return;
+					}
+
+					if (
+						WireMethod === DropFileDataMethod ||
+						LanguageFileDataMethods.has(WireMethod)
+					) {
 						void DecodeDropFileData(Value).then(
 							(Decoded) => Finish(Decoded),
 
-							() => Finish(Value),
+							(Failure: unknown) =>
+								Fail(
+									Failure instanceof Error
+										? Failure
+										: new Error(String(Failure)),
+								),
 						);
 
 						return;

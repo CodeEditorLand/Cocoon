@@ -5,8 +5,8 @@
  *
  * ## Contract
  *
- * - One `EditorFlowState` is kept per `ReverseState` (stored on
- *   `State.EditorFlow`) and tracks:
+ * - One `EditorFlowState` is kept per `ReverseState` (initialized by
+ *   `CreateState` and stored on `State.EditorFlow`) and tracks:
  *   - `Documents`: document key -> `{ Uri, Version, IsDirty, IsReadonly,
  *     LanguageId, Lines, Phase }`.
  *   - `Editors`: editor id -> `{ Id, Uri, Key, ViewColumn, Selections,
@@ -37,12 +37,16 @@
  *     `ExtHostEditors`.
  *   - `newActiveEditor` is always `null` or an editor present after the
  *     delta's removals and additions.
- *   - Removing a document removes its editors first and clears a removed
- *     active editor with `newActiveEditor: null`.
- *   - Unknown explicit editor ids, tab groups, tabs and documents raise
+ *   - Removing a document detaches its editors in the state, includes them in
+ *     `removedEditors` in the same delta, and clears a removed active editor
+ *     with `newActiveEditor: null`.
+ *   - Unknown explicit editor ids, tab groups, tabs, and editors referencing a
+ *     document that is not present in the delta raise
  *     `GrpcError(InvalidArgument, "Cocoon:Reverse:<Kind>:<method>:<detail>")`.
- *     Legacy URI-keyed events whose document was never announced are ignored
- *     (no editor can be attached without a document).
+ *     Unknown `removedEditors` / `removedDocuments` entries are idempotent
+ *     (matching vanilla `$acceptDocumentsAndEditorsDelta`). Legacy URI-keyed
+ *     events whose document was never announced are ignored (no editor can be
+ *     attached without a document).
  * - Vanilla wire conversion (verified against
  *   `Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/api/common/`):
  *   - `extHostDocumentsAndEditors.js` `addedDocuments` entries:
@@ -70,25 +74,63 @@
  *     `TabInputKind` (1 = TextInput, 2 = TextDiffInput, ...); tab operations
  *     are `{ kind, groupId, index, oldIndex?, tabDto }` with
  *     `TabModelOperationKind` 0 open, 1 close, 2 update, 3 move.
+ *   - `TabInputKind` values (compiled `extHost.protocol.js`): 0 UnknownInput,
+ *     1 TextInput, 2 TextDiffInput, 3 TextMergeInput, 4 NotebookInput,
+ *     5 NotebookDiffInput, 6 CustomEditorInput, 7 WebviewEditorInput,
+ *     8 TerminalEditorInput, 9 InteractiveEditorInput, 10 ChatEditorInput,
+ *     11 MultiDiffEditorInput. Sky's per-tab `input` descriptor is forwarded
+ *     by Mountain verbatim and mapped to these kinds; an explicit `input`
+ *     with an unknown/missing kind becomes `UnknownInput` (it is not guessed
+ *     from `uri`), while a tab with no `input` field at all keeps the legacy
+ *     inference (`uri` -> `TextInput`, otherwise `UnknownInput`).
+ *   - Tab state machine: `TabOpened` (open tab DTO or full model resync) ->
+ *     `InputResolved` (`NormalizeTabInput` maps `input.kind` and its
+ *     per-kind URI/viewType fields) -> `Notified` (`$acceptEditorTabModel` /
+ *     `$acceptTabOperation` carrying the resolved `tabDto.input`).
  *   - URIs are normalized to `{ scheme, authority, path, query, fragment }`.
  * - Routes are notification-only and are registered by `BuildEditorFlowRoutes`
  *   in `Protocol/Reverse.ts`; the primary keys are the vanilla
  *   `ExtHost*$<method>` names and Mountain's legacy names are aliases to the
  *   same handlers.
+ * - `ResolveEditorIdForUri(Uri, Position?, TimeoutMs?) -> Promise<string |
+ *   undefined>`: resolves the ext-host editor id for a document URI after a
+ *   `showTextDocument` request opened it. It first returns an already-mirrored
+ *   editor for the URI, otherwise attaches one to a live flow whose document is
+ *   mirrored and announces it through `$acceptDocumentsAndEditorsDelta`
+ *   (`addedEditors`), waiting up to `TimeoutMs` for the document mirror to
+ *   appear. State machine: `OpenRequested` -> `EditorShown` ->
+ *   `EditorIdReturned`. `Protocol/Reverse` registers it with `Protocol/Relay`
+ *   (`RegisterShowTextDocumentResolver`) so `$tryShowTextDocument` replies with
+ *   an id the ext host's `ExtHostDocumentsAndEditors.getEditor(id)` knows.
  *
  * ## Limits
  *
  * - One editor per document: legacy URI-keyed events cannot address two
  *   editors showing the same document.
- * - Sky's tab snapshot (`{ groups: [{ id, isActive, tabs: [{ label, uri }] }] }`)
- *   carries no active-tab, dirty, pin or preview flags; the active tab is
- *   inferred from the active editor URI and the remaining flags default to
- *   `false`.
+ * - Legacy Sky tab snapshots (`{ groups: [{ id, isActive, tabs: [{ label,
+ *   uri }] }] }`) without per-tab flags fall back to inferring the active tab
+ *   from the active editor URI and default the dirty/pin/preview flags to
+ *   `false`; current Sky sends `id`, `input`, `isActive`, `isDirty`, `isPinned`,
+ *   `isPreview` and group `viewColumn` explicitly.
  * - `$acceptModelChanged` (owned by the model/document family) updates only
  *   the line mirror; document metadata kept here (`IsDirty`, `Version`,
  *   `Lines`) is not refreshed by that route.
  * - `$acceptTabGroupUpdate` / `$acceptTabOperation` require the group (and
  *   tab, for update/close/move) to be present in the mirrored tab model first.
+ * - `$acceptTabGroupUpdate` updates only group-level fields (`groupId`,
+ *   `isActive`, `viewColumn`) and keeps the mirrored tabs, matching vanilla
+ *   `acceptGroupDtoUpdate`; tab membership changes come from
+ *   `$acceptTabOperation` or a full `$acceptEditorTabModel` resync.
+ * - Tab-level changes use `$acceptTabOperation` (`TAB_OPEN` / `TAB_CLOSE` /
+ *   `TAB_UPDATE` / `TAB_MOVE`), group-level changes use
+ *   `$acceptTabGroupUpdate` for the changed group only, and a full
+ *   `$acceptEditorTabModel` resync is reserved for structural group-set
+ *   changes (group added / removed / reordered) or the first snapshot. That
+ *   keeps ext-host `onDidChangeTabGroups` precise (`changed` only names the
+ *   group that actually changed) instead of marking every group changed.
+ * - Both the vanilla `ExtHostEditorTabs$*` names and the bare Mountain names
+ *   (`$acceptEditorTabModel`, `$acceptTabGroupUpdate`, `$acceptTabOperation`)
+ *   map to the same handlers.
  * - Empty `$acceptTabsChanged` snapshots are recorded but not forwarded
  *   because vanilla `$acceptEditorTabModel` asserts an active group.
  */
@@ -208,7 +250,7 @@ export interface EditorFlowState {
 }
 
 /** Creates an empty editor-flow state. */
-function CreateEditorFlowState(): EditorFlowState {
+export function CreateEditorFlowState(): EditorFlowState {
 
 	return {
 		ActiveEditor: null,
@@ -229,16 +271,36 @@ function CreateEditorFlowState(): EditorFlowState {
 	};
 }
 
+/**
+ * Live editor-flow states (most recently registered last) and their reverse
+ * states, used by `ResolveEditorIdForUri` to map a URI to the ext-host editor
+ * id announced through `$acceptDocumentsAndEditorsDelta`.
+ */
+const LiveEditorFlows = new Map<EditorFlowState, ReverseState>();
+
+/** Records one live flow so URI lookups can reach its editors. */
+function TrackLiveFlow(Flow: EditorFlowState, State: ReverseState): void {
+	if (!LiveEditorFlows.has(Flow)) LiveEditorFlows.set(Flow, State);
+}
+
 /** Returns (creating on first use) the editor-flow state attached to `State`. */
 export function EditorFlowStateOf(State: ReverseState): EditorFlowState {
 
 	const Host = State as any;
 
-	if (Host.EditorFlow) return Host.EditorFlow as EditorFlowState;
+	if (Host.EditorFlow) {
+		const Existing = Host.EditorFlow as EditorFlowState;
+
+		TrackLiveFlow(Existing, State);
+
+		return Existing;
+	}
 
 	const Created = CreateEditorFlowState();
 
 	Host.EditorFlow = Created;
+
+	TrackLiveFlow(Created, State);
 
 	return Created;
 }
@@ -1302,6 +1364,74 @@ async function SendDocumentsDelta(
 	await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta(Delta);
 }
 
+/**
+ * Resolves the ext-host editor id for `RawUri` after Mountain opened the
+ * document. Returns the id of an already-mirrored editor, or attaches one to a
+ * live flow whose document is mirrored and announces it through
+ * `$acceptDocumentsAndEditorsDelta` (`addedEditors`). Waits up to `TimeoutMs`
+ * for the document mirror to appear (the ext host usually has it already
+ * because `showTextDocument` receives an open `TextDocument`).
+ *
+ * State machine: `OpenRequested` -> `EditorShown` -> `EditorIdReturned`.
+ */
+export async function ResolveEditorIdForUri(
+	RawUri: any,
+
+	Position = 0,
+
+	TimeoutMs = 4000,
+): Promise<string | undefined> {
+
+	const Uri = NormalizeUri(RawUri);
+
+	if (
+		!Uri ||
+		typeof Uri !== "object" ||
+		typeof Uri.scheme !== "string" ||
+		typeof Uri.path !== "string"
+	) {
+		return undefined;
+	}
+
+	const Key = KeyOf(Uri);
+
+	const Deadline = Date.now() + Math.max(0, TimeoutMs);
+
+	for (;;) {
+		const Entries = [...LiveEditorFlows.entries()].reverse();
+
+		for (const [Flow] of Entries) {
+			const Id = Flow.EditorByKey.get(Key);
+
+			if (Id !== undefined && Flow.Editors.has(Id)) return Id;
+		}
+
+		for (const [Flow, State] of Entries) {
+			if (!Flow.Documents.has(Key)) continue;
+
+			const { Added, Editor } = AttachEditor(Flow, Uri, Position);
+
+			if (Added) {
+				try {
+					await SendDocumentsDelta(State, {
+						addedEditors: [EditorDtoOf(Editor)],
+					});
+				} catch {
+					/* ext host unavailable; the caller falls back */
+				}
+			}
+
+			return Editor.Id;
+		}
+
+		if (Date.now() >= Deadline) return undefined;
+
+		await new Promise<void>((Resolve) => {
+			setTimeout(() => Resolve(), 25);
+		});
+	}
+}
+
 /** Unwraps Mountain's positional or object editor-event payload. */
 function EditorEventRecordOf(Payload: any): any {
 
@@ -2292,6 +2422,8 @@ function NormalizeTabInput(
 					diffEditors: (
 						Array.isArray(Input.diffEditors) ? Input.diffEditors : []
 					).map((Each: any) => ({
+						kind: TabInputKind.TextDiff,
+
 						modified: NormalizeRequiredUri(Each?.modified, Method),
 
 						original: NormalizeRequiredUri(Each?.original, Method),
@@ -2646,20 +2778,30 @@ async function HandleTabGroupUpdate(
 		);
 	}
 
-	const Normalized = NormalizeTabGroup(
-		Raw,
-		Index,
-		Flow,
-		Method,
-		Flow.TabGroups[Index],
-	);
+	const Existing = Flow.TabGroups[Index];
+
+	const Normalized = NormalizeTabGroup(Raw, Index, Flow, Method, Existing);
 
 	Normalized.GroupId = GroupId;
+
+	// Vanilla `$acceptTabGroupUpdate` only replaces the group-level DTO
+	// (`acceptGroupDtoUpdate`); tab membership is owned by tab operations and
+	// full-model resyncs, so keep the mirrored tabs unchanged here.
+	if (Existing) Normalized.Tabs = Existing.Tabs;
 
 	if (Normalized.IsActive) {
 		for (const Group of Flow.TabGroups) {
 			if (Group.GroupId !== GroupId) Group.IsActive = false;
 		}
+	} else if (
+		!Flow.TabGroups.some(
+			(Group) => Group.GroupId !== GroupId && Group.IsActive,
+		)
+	) {
+		// Vanilla `$acceptTabGroupUpdate` only changes `_activeGroupId` when
+		// the update carries `isActive: true`; a `false` update for the active
+		// group therefore leaves it as the active group.
+		Normalized.IsActive = true;
 	}
 
 	Flow.TabGroups[Index] = Normalized;
@@ -3170,6 +3312,31 @@ export function BuildEditorFlowRoutes(): Record<string, ReverseRoute> {
 			"$acceptEditorTabModel",
 			(Payload: any, State: ReverseState) =>
 				HandleEditorTabModel(Payload, State, "$acceptTabsChanged"),
+		),
+
+		$acceptEditorTabModel: Notification(
+			"ExtHostEditorTabs",
+			"$acceptEditorTabModel",
+			(Payload: any, State: ReverseState) =>
+				HandleEditorTabModel(Payload, State, "$acceptEditorTabModel"),
+		),
+
+		$acceptTabGroupUpdate: Notification(
+			"ExtHostEditorTabs",
+			"$acceptTabGroupUpdate",
+			(Payload: any, State: ReverseState) =>
+				HandleTabGroupUpdate(
+					Payload,
+					State,
+					"$acceptTabGroupUpdate",
+				),
+		),
+
+		$acceptTabOperation: Notification(
+			"ExtHostEditorTabs",
+			"$acceptTabOperation",
+			(Payload: any, State: ReverseState) =>
+				HandleTabOperation(Payload, State, "$acceptTabOperation"),
 		),
 
 		$acceptVisibleRangesChanged: Notification(

@@ -414,6 +414,8 @@ describe("Cocoon product-plane boundary", () => {
 
 			Capture: ["Telemetry/Configuration.ts"],
 
+			COCOON_GRPC_PORT: ["Protocol/Server.ts"],
+
 			CocoonTierDefine: ["Configuration/BundlePlan.ts"],
 
 			DebugServer: ["Debug/Server.ts"],
@@ -472,6 +474,10 @@ describe("Cocoon product-plane boundary", () => {
 				"Protocol/Rest.ts",
 			],
 
+			LANG: ["Protocol/InitData.ts"],
+
+			LC_ALL: ["Protocol/InitData.ts"],
+
 			LandCompile: ["Configuration/Route.ts"],
 
 			LandExtensionHost: ["Configuration/Route.ts"],
@@ -512,6 +518,8 @@ describe("Cocoon product-plane boundary", () => {
 
 			ProductQuality: ["Protocol/InitData.ts"],
 
+			ProductUrlProtocol: ["Protocol/InitData.ts"],
+
 			ProductVersion: ["Protocol/InitData.ts"],
 
 			Trace: ["Services/Dev/Log.ts"],
@@ -526,6 +534,8 @@ describe("Cocoon product-plane boundary", () => {
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 			],
 
+			VSCODE_NLS_CONFIG: ["Protocol/InitData.ts"],
+
 			VSCODE_PARENT_PID: [
 				"Bootstrap/Implementation/Cocoon/Child.ts",
 
@@ -537,6 +547,8 @@ describe("Cocoon product-plane boundary", () => {
 			VSCODE_RECONNECTION_GRACE_TIME: [
 				"Bootstrap/Implementation/Cocoon/Lifecycle.ts",
 			],
+
+			VSLANG: ["Protocol/InitData.ts"],
 		};
 
 		const Found: Record<string, Set<string>> = {};

@@ -12,6 +12,8 @@
  *   handshake), `Protocol/MainContext`
  *   (`NewLedger`, `Snapshot`), `Bridge/MainContext` (`RegisterBridge`),
  *   `Protocol/Drive` (`Drive`), `Protocol/Reverse` (`CreateReverse`),
+ *   `Protocol/EditorFlow` (`BuildEditorFlowRoutes`, registered by
+ *   `Protocol/Reverse`),
  *   `Hooks/Debug` (`Register`, `Start`), `Bootstrap/Cocoon/Hosting`
  *   (`HostingPlan`), `Bootstrap/Cocoon/Child`
  *   (`RunChild`), `Bootstrap/Cocoon/Worker` (`RunWorker`),
@@ -28,7 +30,12 @@
  *   `ExtHostSink` (`AttachExtHost`, cleared by `DetachExtHost` on close) and
  *   installs `SetMountainHandlers` once. `SendMountainNotification` method
  *   `extensionHostMessage` always forwards the `{ data: number[] }` bytes to
- *   the ext-host connection (`SendToExtHost`, `VSBuffer.wrap`). After the RPC
+ *   the ext-host connection (`SendToExtHost`, `VSBuffer.wrap`). `StartHost`
+ *   clears the process-wide ext-host capture in `Protocol/Relay`
+ *   (`ResetRelayState`) before registering handlers, so a restarted or
+ *   reconnected extension-host session starts with no decoration / URI / task
+ *   provider registrations, no queued quick-input or testing events, and no
+ *   pending quick-input promises from the previous session. After the RPC
  *   handshake (`StartHost` captures `RPC`/`ExtHostContext` and creates the
  *   `Protocol/Reverse` dispatcher) every other request/notification is
  *   dispatched to the vanilla extension host's `ExtHostContext` proxies
@@ -36,17 +43,38 @@
  *   `webview.resolveView`, `webview.deserialize`, `progress.cancel`,
  *   `configuration.changed`, `configuration.change`,
  *   `$acceptConfigurationChanged`, `$initializeConfiguration`,
- *   `$deltaWorkSpaceFolders`, `$deltaExtensions`, `$activateByEvent`,
+ *   `$acceptWorkspaceData`, `$deltaWorkSpaceFolders`, `$deltaExtensions`,
+ *   `$activateByEvent`,
  *   `tree.handleDrag`,
  *   `tree.handleDrop`, `tree.releaseDragOperation`,
  *   `scm.provideOriginalResource`, `scm.provideHistoryItems`,
+ *   `scm.provideHistoryItemChanges`, `scm.provideHistoryItemRefs`,
+ *   `scm.resolveHistoryItem`, `scm.resolveHistoryItemChatContext`,
+ *   `scm.resolveHistoryItemChangeRangeChatContext`,
+ *   `scm.resolveHistoryItemRefsCommonAncestor`,
  *   `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`,
- *   `debug.focusStackFrame`, `ExtHostCustomEditors$onSaveCustomDocument`,
- *   `ExtHostCustomEditors$resolveCustomEditor`, the language-feature routes
- *   (`$provide*`, `$prepareCallHierarchyItems`, `$prepareTypeHierarchyItems`,
+ *   `debug.focusStackFrame`, the custom-editor reverse family
+ *   (`ExtHostCustomEditors$createCustomDocument`,
+ *   `ExtHostCustomEditors$resolveCustomEditor`,
+ *   `ExtHostCustomEditors$onSave`, `ExtHostCustomEditors$onSaveAs`,
+ *   `ExtHostCustomEditors$undo`, `ExtHostCustomEditors$redo`,
+ *   `ExtHostCustomEditors$revert`,
+ *   `ExtHostCustomEditors$resolveCustomEditorOutline`,
+ *   `ExtHostCustomEditors$resolveCustomEditorInlineDiff`,
+ *   `ExtHostCustomEditors$resolveCustomEditorSideBySideDiff`,
+ *   `ExtHostCustomEditors$disposeCustomDocument`,
+ *   `ExtHostCustomEditors$disposeEdits`,
+ *   `ExtHostCustomEditors$onMoveCustomEditor`,
+ *   `ExtHostCustomEditors$backup` and the legacy
+ *   `ExtHostCustomEditors$onSaveCustomDocument` alias), the language-feature routes
+ *   (`$provide*`, `$prepareCallHierarchy`, `$prepareTypeHierarchy`,
+ *   `$prepareCallHierarchyItems`, `$prepareTypeHierarchyItems`,
  *   `$resolveRenameLocation`, `$provideFileDecoration`) and the
  *   non-language-feature reverse families (`$acceptModelAdded`,
  *   `$acceptModelChanged`, `$acceptModelSaved`, `$acceptModelRemoved`,
+ *   `$acceptModelLanguageChanged`, `$acceptDirtyStateChanged`,
+ *   `$acceptReadonlyStateChanged`, `$acceptEncodingChanged` and their
+ *   `ExtHostDocuments$*` aliases,
  *   `document.willSave`, `$acceptDidCreateFiles`, `$acceptDidDeleteFiles`,
  *   `$acceptDidRenameFiles`, `$onDidReceiveMessage`, `$acceptActiveColorTheme`,
  *   `$acceptTerminalProcessData`, `$acceptTerminalProcessExit`,
@@ -102,6 +130,7 @@
  *   `$resolveDebugConfigurationWithSubstitutedVariables`,
  *   `$provideDebugConfigurations`, `$substituteVariables`,
  *   `$startDASession`, `$stopDASession`, `$sendDAMessage`, `$sendDAPRequest`),
+ *   `$onDidChangeBreakpoints`, `ExtHostDebugService$acceptBreakpointsDelta`,
  *   `$fileWatcher:event`, `$onFileEvent`, `$acceptDiagnosticsChanged`,
  *   `$acceptMarkersChange`,
  *   `ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta`,
@@ -130,14 +159,40 @@
  *   hanging. Ext-host frames are relayed back to Mountain by `Protocol/Server`
  *   as `MountainService/SendCocoonNotification` `extensionHostMessage` (the
  *   `cocoon:extensionHostReply` shape).
+ * - Graceful extension-host lifecycle: `StartHost` resets the
+ *   `Protocol/ReverseDefaults` lifecycle cell to `Running` for each protocol
+ *   session; the `$shutdown` / `extensionHost.close` / `extensionHost.reload`
+ *   routes drive `Running -> ShutdownRequested|Reloading -> Deactivating ->
+ *   Flushed -> Exited` (duplicate requests are idempotent). `Main.ts`'s
+ *   `RegisterMainHandlers` wraps `CreateRelay()` and counts in-flight
+ *   `MainThreadStorageShape` RPCs (`$setValue`,
+ *   `$initializeExtensionStorage`, `$registerExtensionStorageKeysToSync`);
+ *   `InstallExitGate()` replaces `process.exit` before the vanilla
+ *   `extensionHostProcess.js` import so its captured `nativeExit` (called by
+ *   `ExtensionHostMain.terminate` after `_deactivateAll`) first awaits
+ *   `WaitForExtensionHostStorageFlush(1500)` — one event-loop tick for
+ *   zero-delay memento schedulers, then all tracked storage RPCs — marks
+ *   `Flushed`/`Exited` and only then exits. The debug health snapshot exposes
+ *   `Lifecycle` beside `MainContext`.
  * - Refuses a missing Rest output when no candidate holds the extension-host entry (mechanism: `throw new Error` in `ResolveOut`).
  *
  * ## Limits
  *
  * - In-process hosting means an extension-host crash exits the Cocoon process; Mountain's health monitor owns restart.
+ * - The exit gate only covers the in-process `CocoonInProcess` path (where
+ *   `Main.ts` imports `extensionHostProcess.js`); `Stdio`/`Worker` children
+ *   and the `Child` spawn keep their own termination budgets because they
+ *   import `extensionHostProcess.js` from their own entry modules before this
+ *   gate is installed. A storage write whose zero-delay
+ *   scheduler never runs before exit, or a non-terminate exit (crash, renderer
+ *   disconnect), is not flushed by the gate.
  * - `MainContext` handlers are classified by `Protocol/MainContext` and wired
  *   through `Bridge/MainContext` (`RegisterBridge`): the six bootstrap replies
- *   are native, `Relay` methods forward through `Protocol/Relay` (`CreateRelay`,
+ *   are native (`$getExtension` answers from the snapshot `Drive` seeds;
+ *   `$getCommands` forwards through the active Relay hook to Mountain's
+ *   `getCommands` and falls back to `[]` only without a Relay hook or on an
+ *   unmapped Mountain route), `Relay` methods forward
+ *   through `Protocol/Relay` (`CreateRelay`,
  *   loopback gRPC to Mountain's `Vine.CocoonService/ProcessMountainRequest`
  *   with the `VINE_AUTH_TOKEN` header; route policy from `Configuration/Route`)
  *   or record a no-transport reason, and `Upstream` methods record an explicit
@@ -146,16 +201,27 @@
  *   only the `Protocol/Reverse` table (`webview.*`, `progress.cancel`, `tree.*`,
  *   `scm.*`, `debug.focusStackFrame`, `quickInput.*`, `decorations.provide`,
  *   `uri.handle`, `test.*`, `configuration.*`, `$acceptConfigurationChanged`,
- *   `$initializeConfiguration`, `$delta*`, `$activateByEvent`, the two
+ *   `$initializeConfiguration`, `$acceptWorkspaceData`,
+ *   `$deltaWorkSpaceFolders`, `$delta*`, `$activateByEvent`, the two
  *   `ExtHostCustomEditors$*` legacy shim names, the
+ *   `$shutdown` / `extensionHost.close` / `extensionHost.reload` graceful
+ *   terminate routes, the vanilla `$onMessage` webview alias,
  *   `$provide*`/`$prepare*` language-feature set and the model/document,
  *   file-operation, terminal, task, debug-session, authentication, status-bar,
  *   command and tree reverse families listed above) reaches the ext-host
  *   proxies. Mountain's legacy shim methods with no vanilla ext-host method
- *   (`$shutdown`, `extensionHost.close`/`reload`, `$acceptCommandExecuted`,
+ *   (`$acceptCommandExecuted` — this ext host has no executed-command event,
  *   `ExtHostWebviewPanels$serializeAllWebviewPanels`, Wind's
  *   Node-tier channel methods and any other method) answer explicit
- *   `Cocoon:Reverse:Unmapped*` errors. The legacy event/request shims
+ *   `Cocoon:Reverse:Unmapped*` errors. `$shutdown`, `extensionHost.close` and
+ *   `extensionHost.reload` send the vanilla `MessageType.Terminate` frame
+ *   through the Cocoon-side RPC protocol, so `extensionHostProcess` runs
+ *   `ExtensionHostMain.terminate` (drain extension locks, deactivate every
+ *   activated extension, flush storage, exit); a duplicate notification while
+ *   the host is already terminating returns without a second frame, so each
+ *   extension deactivates once. Mountain owns the hard-kill timeout and any
+ *   relaunch after `extensionHost.reload`. The legacy
+ *   event/request shims
  *   (`$fileWatcher:event`, `$acceptDiagnosticsChanged`, `$acceptMarkersChange`,
  *   `$acceptVisibleEditorsChanged`, `$acceptTabsChanged`,
  *   `$acceptVisibleRangesChanged`, `$acceptTextEditorOptionsChanged`,
@@ -177,11 +243,31 @@
  *   active editor, tab groups/tabs) and enforces the DocumentOpened ->
  *   EditorAttached -> Active -> PropertiesChanged -> EditorDetached
  *   transitions for both the vanilla `ExtHost*` names and the legacy aliases.
+ *   Document metadata events (`$acceptModelLanguageChanged` /
+ *   `$acceptDirtyStateChanged` / `$acceptReadonlyStateChanged` /
+ *   `$acceptEncodingChanged`) follow the DocumentOpen -> LanguageChanged /
+ *   ReadonlyChanged / EncodingChanged / DirtyChanged -> DocumentClosed state
+ *   machine: they require the document in the EditorFlow mirror, update its
+ *   `LanguageId` / `IsDirty` / `IsReadonly`, and forward to the matching
+ *   `ExtHostDocuments.$accept*` proxy. Mountain's `DocumentProvider` sends
+ *   language changes from `SetTextDocumentLanguage`, dirty changes from save
+ *   and revert, and exposes read-only/encoding/revert metadata operations.
+ *   Task, webview and quick-input mirrors are kept per `ReverseState`
+ *   (`State.Tasks`, `State.Webviews`, `State.QuickInput`); Relay's
+ *   provider/event capture remains a process-wide fallback.
  *   `$provideTextDocumentContent`
  *   (and its vanilla `ExtHostDocumentContentProviders$provideTextDocumentContent`
  *   alias) requires the provider handle Mountain stores from
  *   `$registerTextContentProvider` and now sends from `OpenDocument`; only a
  *   legacy handle-less payload answers `Cocoon:Reverse:MissingHandle:*`.
+ *   `webview.message` / `$onDidReceiveMessage` / `$onMessage` forward base64
+ *   buffers as real `VSBuffer` entries inside
+ *   `SerializableObjectWithBuffers` (`{ value: [] }` only for an empty list);
+ *   `$provideFileDecoration` batches every URI in its arguments through
+ *   `ExtHostDecorations.$provideDecorations` and returns the single unwrapped
+ *   decoration for one URI or an ordered decoration array for multiple URIs.
+ *   `Protocol/Server` `CancelOperation` aborts a pending Cocoon-side request
+ *   with CANCELED but cannot cancel the already-issued ext-host RPC call.
  *   The debug configuration, adapter and DAP routes (vanilla
  *   `ExtHostDebugService$*` names plus their `ExtHostDebug$*` aliases) require
  *   Mountain's stored provider/factory/adapter handles (sent by
@@ -195,12 +281,26 @@
  *   `$acceptTerminalSelection`, `$acceptTerminalShellType`, `$activateLink` and
  *   the other id-targeted routes answer
  *   `Cocoon:Reverse:UnknownTerminalId:<method>` for never-opened or
- *   already-closed ids. The native PTY path (`localPty:input`/`localPty:resize`
- *   -> `TerminalProvider`) is not merged with this extension-PTY flow; Sky and
- *   Mountain must send the extension-terminal methods to Cocoon separately.
- *   The current Mountain `$acceptTerminalOpened` payload lacks
- *   `extHostTerminalId` and `Terminal.CreateTerminal` does not forward it, so
- *   custom-PTY terminal creation still depends on that sender update.
+ *   already-closed ids. Mountain's `TerminalProvider` keeps extension
+ *   pseudoterminals in a separate registry (no native PTY) and forwards
+ *   `localPty:input`/`localPty:resize`/`localPty:dispose` to
+ *   `$acceptProcessInput`/`$acceptProcessResize`/`$acceptProcessShutdown` for
+ *   them; native PTYs stay on the native path. `Track::Effect::
+ *   CreateEffectForRequest::Terminal` injects `extHostTerminalId` into the
+ *   provider's launch options, and `$acceptTerminalOpened` carries it plus the
+ *   launch config; a `localPty:createProcess` follow-up for the same ext host
+ *   terminal reuses the host id. The Sky bridge forwards selection, title and
+ *   shell-type for extension instances and feeds output to custom-PTY
+ *   instances directly.
+ * - The workspace exit maps the workbench
+ *   `mainThreadWorkspace.$acceptWorkspaceData(workspaceData, mode)` snapshot
+ *   and Mountain's `$deltaWorkSpaceFolders` alias through one `Protocol/Reverse`
+ *   accept: `ExtHostWorkspace.$acceptWorkspaceData(workspace, mode)` with
+ *   normalized folder/configuration URIs, a per-dispatcher mirror
+ *   (`Unloaded -> WorkspaceLoaded -> FolderAdded/FolderRemoved ->
+ *   WorkspaceDataAccepted`), and a canonical folder/configuration/mode
+ *   signature that acknowledges the second sender without a second ext-host
+ *   call. `mode` defaults to the last accepted mode (initially 1).
  * - Hosting is selected by `HostingPlan()` (`Configuration/Variants` row):
  *   `CocoonInProcess` runs this composition root; `CocoonChild` delegates to
  *   `RunChild` (or `RunStdio` when the transport is `Stdio`); `WebWorker` runs
@@ -248,10 +348,22 @@ import {
 	type Ledger,
 } from "../../../Protocol/MainContext.js";
 
+import { CreateRelay, ResetRelayState } from "../../../Protocol/Relay.js";
+
 import {
 	CreateReverse,
 	type ReverseDispatcher,
 } from "../../../Protocol/Reverse.js";
+
+import {
+	ExtensionHostLifecycleSnapshot,
+	IsExtensionHostTerminating,
+	MarkExtensionHostExited,
+	MarkExtensionHostFlushed,
+	ResetExtensionHostLifecycle,
+	TrackExtensionHostStorageCall,
+	WaitForExtensionHostStorageFlush,
+} from "../../../Protocol/ReverseDefaults.js";
 
 import { ResolveOut } from "../../../Protocol/Rest.js";
 
@@ -292,6 +404,24 @@ function RegisterMainHandlers(
 
 	Ledger: Ledger,
 ): void {
+	const Relay = CreateRelay();
+
+	// Count in-flight storage RPCs so the exit gate can flush globalState /
+	// workspaceState before the ext host exits.
+	const TrackedRelay = (Surface: string, Method: string, Args: any[]): any => {
+		const Result = Relay(Surface, Method, Args);
+
+		if (
+			Surface === "ExtHostRPC/MainThreadStorageShape" &&
+			(Method === "$setValue" ||
+				Method === "$initializeExtensionStorage" ||
+				Method === "$registerExtensionStorageKeysToSync")
+		) {
+			return TrackExtensionHostStorageCall(Result);
+		}
+
+		return Result;
+	};
 
 	RegisterBridge(
 		RPC,
@@ -300,10 +430,64 @@ function RegisterMainHandlers(
 
 		Ledger,
 
-		undefined,
+		TrackedRelay,
 
 		(Surface, Method, Args) => TelemetryLogEvent(Surface, Method, Args),
 	);
+}
+
+/** Budget for the exit gate's storage flush before the process exits. */
+const StorageFlushTimeoutMs = 1500;
+
+/**
+ * Installs the graceful exit gate around `process.exit`.
+ *
+ * `extensionHostProcess.js` captures `process.exit.bind(process)` as its
+ * `nativeExit` when it is imported, so installing this wrapper first lets the
+ * ext host's terminate path finish flushing storage before the OS exit. The
+ * gate is bounded by `StorageFlushTimeoutMs`; when the flush does not settle
+ * the process still exits (Mountain owns the hard-kill timeout).
+ */
+function InstallExitGate(): void {
+	const NativeExit = process.exit.bind(process);
+
+	let Draining = false;
+
+	process.exit = ((Code?: number): never => {
+		if (Draining) {
+			return undefined as never;
+		}
+
+		Draining = true;
+
+		if (!IsExtensionHostTerminating()) {
+			return NativeExit(Code as any);
+		}
+
+		void (async () => {
+			try {
+				const Flushed = await WaitForExtensionHostStorageFlush(
+					StorageFlushTimeoutMs,
+				);
+
+				if (Flushed) {
+					MarkExtensionHostFlushed();
+				} else {
+					console.warn(
+						`[cocoon] ext-host storage flush timed out after ${StorageFlushTimeoutMs} ms before exit`,
+					);
+				}
+			} catch (Error) {
+				console.error("[cocoon] ext-host storage flush failed:", Error);
+			}
+
+			MarkExtensionHostExited();
+
+			NativeExit(Code as any);
+		})();
+
+		return undefined as never;
+	}) as typeof process.exit;
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
@@ -335,7 +519,11 @@ await (async (): Promise<void> => {
 	const Ledger = NewLedger();
 
 	RegisterDebug({
-		Health: () => ({ MainContext: Snapshot(Ledger) }),
+		Health: () => ({
+			Lifecycle: ExtensionHostLifecycleSnapshot(),
+
+			MainContext: Snapshot(Ledger),
+		}),
 	});
 
 	StartDebug();
@@ -351,6 +539,10 @@ await (async (): Promise<void> => {
 
 		ExtHostContext: any,
 	): void => {
+		ResetRelayState();
+
+		ResetExtensionHostLifecycle();
+
 		RegisterMainHandlers(RPC, MainContext, Ledger);
 
 		try {
@@ -520,7 +712,16 @@ await (async (): Promise<void> => {
 				await Dispatcher.Notification(Method, Parameters);
 			},
 
-			Request: async (Method: string, Parameters: string) => {
+			Request: async (
+				Method: string,
+				Parameters: string,
+				Token?: {
+					readonly isCancellationRequested: boolean;
+					onCancellationRequested(
+						Listener: () => void,
+					): { dispose(): void };
+				},
+			) => {
 				const Dispatcher = Reverse;
 
 				if (!Dispatcher) {
@@ -531,7 +732,7 @@ await (async (): Promise<void> => {
 					);
 				}
 
-				return Dispatcher.Request(Method, Parameters);
+				return Dispatcher.Request(Method, Parameters, Token);
 			},
 		});
 
@@ -652,6 +853,11 @@ await (async (): Promise<void> => {
 	process.env["VSCODE_PARENT_PID"] = String(process.pid);
 
 	(globalThis as any)._VSCODE_FILE_ROOT = Out;
+
+	// Install before importing the vanilla extension host: its `nativeExit`
+	// binds to `process.exit` at module load, so the terminate path must route
+	// through this gate to flush storage before exiting.
+	InstallExitGate();
 
 	await import(
 		pathToFileURL(

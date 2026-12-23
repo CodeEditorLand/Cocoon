@@ -14,13 +14,17 @@
  *   server is active).
  * - Implements the `Vine.CocoonService` paths Mountain calls:
  *   - `/Vine.CocoonService/ProcessMountainRequest`: unary `GenericRequest` ->
- *     `GenericResponse`; calls `HandleMountainRequest(Method, Parameters)` and
- *     encodes its returned JSON string into `GenericResponse.Result`.
+ *     `GenericResponse`; calls `HandleMountainRequest(Method, Parameters,
+ *     Token)` with the per-request cancellation token and encodes its returned
+ *     JSON string into `GenericResponse.Result`.
  *   - `/Vine.CocoonService/SendMountainNotification`: unary
  *     `GenericNotification` -> `Empty`; calls
  *     `HandleMountainNotification(Method, Parameters)`.
  *   - `/Vine.CocoonService/CancelOperation`: unary `CancelOperationRequest` ->
- *     `Empty`; acknowledged as a no-op.
+ *     `Empty`; cancels the matching in-flight request handler (the unary
+ *     `ProcessMountainRequest` or channel envelope) with `grpc-status 1`
+ *     (CANCELED) when that request identifier is still pending, otherwise
+ *     acknowledged as a no-op.
  *   - `/Vine.CocoonService/OpenChannelFromMountain`: bidirectional `Envelope`
  *     stream; dispatches embedded requests/notifications through the same
  *     exported handler boundaries and replies with response envelopes carrying
@@ -66,8 +70,13 @@
  * - When `VINE_AUTH_TOKEN` is unset or empty, the token check is skipped (the
  *   loopback listener accepts any caller). When set, a missing or mismatched
  *   header is rejected with UNAUTHENTICATED.
- * - `CancelOperation` does not abort in-flight handlers; it only acknowledges
- *   the cancellation request.
+ * - `CancelOperation` aborts the Cocoon-side handler wait (the gRPC caller
+ *   receives CANCELED) and fires the request's cancellation token; the
+ *   vanilla `RPCProtocol` sends a cancel message for any ext-host proxy call
+ *   that received that token in final argument position. A handler that does
+ *   not pass the token to its proxy calls (notifications, or a token in a
+ *   non-final position) keeps its already-issued call running until it settles
+ *   or the ext host exits.
  * - Does not validate request parameters beyond framing/decoding; JSON
  *   interpretation belongs to the handler boundary.
  * - The ext-host reply relay sends one unary notification per frame over a
@@ -155,11 +164,27 @@ export class GrpcError extends Error {
 	}
 }
 
+/**
+ * Per-request cancellation token handed to the reverse dispatcher. It mirrors
+ * the `CancellationToken` duck type the vanilla `RPCProtocol` accepts, and is
+ * fired when `CancelOperation` names the request's identifier.
+ */
+export interface MountainRequestCancellationToken {
+
+	readonly isCancellationRequested: boolean;
+
+	onCancellationRequested(
+		Listener: () => void,
+	): { dispose(): void };
+}
+
 /** Handler boundary for `ProcessMountainRequest` (returns `Result` JSON text). */
 export type MountainRequestHandler = (
 	Method: string,
 
 	Parameters: string,
+
+	Token?: MountainRequestCancellationToken,
 ) => Promise<string>;
 
 /** Handler boundary for `SendMountainNotification`. */
@@ -1073,10 +1098,18 @@ async function HandleProcessRequest(
 	}
 
 	try {
-		const Result = await HandleMountainRequest(
-			Decoded.Method,
+		const Result = await RunCancellableRequest(
+			Decoded.RequestIdentifier,
 
-			Decoded.Parameter.toString("utf8"),
+			(Token) =>
+				HandleMountainRequest(
+					Decoded.Method,
+
+					Decoded.Parameter.toString("utf8"),
+
+					Token,
+				),
+			),
 		);
 
 		const Payload = EncodeResponse(
@@ -1152,7 +1185,19 @@ async function HandleCancelOperation(
 		const Message = Unframe(Body);
 
 		if (Message && Message.length > 0) {
-			DecodeCancelOperation(Message);
+			const Decoded = DecodeCancelOperation(Message);
+
+			const Cancel = PendingRequests.get(
+				Decoded.RequestIdentifierToCancel,
+			);
+
+			if (Cancel) {
+				PendingRequests.delete(Decoded.RequestIdentifierToCancel);
+
+				Cancel(
+					`Cocoon:Server:Canceled:${Decoded.RequestIdentifierToCancel}`,
+				);
+			}
 		}
 
 		SendUnary(Stream, Buffer.alloc(0));
@@ -1189,10 +1234,18 @@ async function DispatchEnvelope(
 		let Remote: { Code: number; Message: string } | undefined;
 
 		try {
-			const Text = await HandleMountainRequest(
-				Request.Method,
+			const Text = await RunCancellableRequest(
+				Request.RequestIdentifier,
 
-				Request.Parameter.toString("utf8"),
+				(Token) =>
+					HandleMountainRequest(
+						Request.Method,
+
+						Request.Parameter.toString("utf8"),
+
+						Token,
+					),
+				),
 			);
 
 			Result = Buffer.from(Text ?? "", "utf8");
@@ -1379,6 +1432,83 @@ async function HandleStream(
 let Active: http2.Http2Server | undefined;
 
 const Sessions = new Set<http2.ServerHttp2Session>();
+
+/** Pending request identifiers that `CancelOperation` can abort. */
+const PendingRequests = new Map<number, (Reason: string) => void>();
+
+/**
+ * Runs one request handler with a per-request cancellation token and races it
+ * against `CancelOperation` for its identifier. Cancellation marks the token
+ * cancelled (notifying listeners such as the vanilla `RPCProtocol`, which
+ * sends an RPC cancel message to the ext host) and rejects the gRPC wait with
+ * `GrpcStatus.Canceled`; the handler promise keeps running but its eventual
+ * settlement is consumed by the race.
+ */
+function RunCancellableRequest<T>(
+	RequestIdentifier: number,
+	Start: (Token: MountainRequestCancellationToken) => Promise<T>,
+): Promise<T> {
+
+	let IsCancelled = false;
+
+	const Listeners = new Set<() => void>();
+
+	const Token: MountainRequestCancellationToken = {
+		get isCancellationRequested(): boolean {
+			return IsCancelled;
+		},
+
+		onCancellationRequested(Listener: () => void): { dispose(): void } {
+			if (IsCancelled) {
+				Listener();
+
+				return { dispose: () => {} };
+			}
+
+			Listeners.add(Listener);
+
+			return {
+				dispose: () => {
+					Listeners.delete(Listener);
+				},
+			};
+		},
+	};
+
+	let Cancel: ((Reason: string) => void) | undefined;
+
+	const Cancelled = new Promise<never>((_Resolve, Reject) => {
+		Cancel = (Reason: string) => {
+			IsCancelled = true;
+
+			for (const Listener of [...Listeners]) {
+				try {
+					Listener();
+				} catch {}
+			}
+
+			Listeners.clear();
+
+			Reject(new GrpcError(GrpcStatus.Canceled, Reason));
+		};
+	});
+
+	if (Cancel) PendingRequests.set(RequestIdentifier, Cancel);
+
+	let Task: Promise<T>;
+
+	try {
+		Task = Start(Token);
+	} catch (Failure: unknown) {
+		Task = Promise.reject(Failure);
+	}
+
+	return Promise.race([Task, Cancelled]).finally(() => {
+		if (PendingRequests.get(RequestIdentifier) === Cancel) {
+			PendingRequests.delete(RequestIdentifier);
+		}
+	});
+}
 
 /**
  * Starts the Cocoon Vine gRPC server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}`.

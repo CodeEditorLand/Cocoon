@@ -50,6 +50,17 @@
  * - `ExtensionDelta computes the vanilla delta and ApplyExtensionDelta sends it`:
  *   `toAdd`/`toRemove`/`myToAdd`/`myToRemove`/`addActivationEvents` and
  *   incremented `versionId` through `$deltaExtensions` (`DeltaCalls`).
+ * - `ResolveLanguage mirrors Mountain's normalization and env precedence`:
+ *   a configured locale wins, then `VSCODE_NLS_CONFIG`
+ *   (`resolvedLanguage`), `VSLANG`, `LC_ALL`, `LANG`, default `en`;
+ *   `zh-TW`/`zh-Hant-HK` normalize to `zh-tw`, `pt_BR` to `pt-br`, `C` to `en`.
+ * - `ResolveUriScheme prefers ProductUrlProtocol and validates the scheme`:
+ *   the environment override wins over `product.json`, invalid schemes fall
+ *   back to `fiddee`.
+ * - `BuildInitData resolves appLanguage/appUriScheme and advances the lifecycle`:
+ *   the synthesized payload carries the resolved environment values and the
+ *   lifecycle transitions `InitDataBuilt -> LanguageResolved ->
+ *   UriSchemeResolved -> Delivered`; advancing past `Delivered` throws.
  * - `MUST` restore every environment variable it changes.
  *
  * ## Limits
@@ -82,7 +93,11 @@ import {
 
 import {
 	BuildInitData,
+	CreateInitDataLifecycle,
+	NormalizeLanguage,
+	ResolveLanguage,
 	ResolveProduct,
+	ResolveUriScheme,
 	ScanExtensions,
 	URI,
 	VerifyCommit,
@@ -949,5 +964,100 @@ describe("Drive boundary", () => {
 		expect(Calls).toEqual([
 			["ExtHostExtensionServiceShape", "$deltaExtensions", [Delta]],
 		]);
+	});
+
+	it("ResolveLanguage mirrors Mountain's normalization and env precedence", () => {
+		SetEnv("VSCODE_NLS_CONFIG", JSON.stringify({ resolvedLanguage: "zh-TW" }));
+
+		SetEnv("VSLANG", "fr");
+
+		SetEnv("LC_ALL", "de_DE.UTF-8");
+
+		SetEnv("LANG", "es_ES.UTF-8");
+
+		expect(ResolveLanguage()).toBe("zh-tw");
+
+		expect(ResolveLanguage("pt_BR")).toBe("pt-br");
+
+		expect(ResolveLanguage("C")).toBe("en");
+
+		expect(NormalizeLanguage("zh-Hant-HK")).toBe("zh-tw");
+
+		SetEnv("VSCODE_NLS_CONFIG", "not-json");
+
+		expect(ResolveLanguage()).toBe("fr");
+
+		SetEnv("VSLANG", undefined);
+
+		expect(ResolveLanguage()).toBe("de");
+
+		SetEnv("LC_ALL", undefined);
+
+		expect(ResolveLanguage()).toBe("es");
+
+		SetEnv("LANG", undefined);
+
+		expect(ResolveLanguage()).toBe("en");
+	});
+
+	it("ResolveUriScheme prefers ProductUrlProtocol and validates the scheme", () => {
+		SetEnv("ProductUrlProtocol", "Land-App");
+
+		expect(ResolveUriScheme({ urlProtocol: "vscode" })).toBe("land-app");
+
+		SetEnv("ProductUrlProtocol", "");
+
+		expect(ResolveUriScheme({ urlProtocol: "vscode" })).toBe("vscode");
+
+		expect(ResolveUriScheme({})).toBe("fiddee");
+
+		expect(ResolveUriScheme({ urlProtocol: "1bad" })).toBe("fiddee");
+	});
+
+	it("BuildInitData resolves appLanguage/appUriScheme and advances the lifecycle", () => {
+		const Root = TempDir();
+
+		const Out = path.join(Root, "out");
+
+		Write(
+			path.join(Out, "product.json"),
+
+			JSON.stringify({
+				nameLong: "Land Test",
+
+				urlProtocol: "land",
+
+				version: "1.0.0",
+			}),
+		);
+
+		SetEnv("LAND_INIT_DATA_FILE", undefined);
+
+		SetEnv("LAND_STORAGE_HOME", path.join(Root, "storage"));
+
+		SetEnv("LAND_LOGS_DIR", path.join(Root, "logs"));
+
+		SetEnv("VSCODE_NLS_CONFIG", JSON.stringify({ resolvedLanguage: "fr" }));
+
+		SetEnv("ProductUrlProtocol", undefined);
+
+		const Lifecycle = CreateInitDataLifecycle();
+
+		const Data = BuildInitData(Out, Lifecycle);
+
+		expect(Data.environment.appLanguage).toBe("fr");
+
+		expect(Data.environment.appUriScheme).toBe("land");
+
+		expect(Lifecycle.Transitions()).toEqual([
+			"InitDataBuilt",
+			"LanguageResolved",
+			"UriSchemeResolved",
+			"Delivered",
+		]);
+
+		expect(() => Lifecycle.Advance()).toThrow(
+			"Cocoon:InitData:InvalidTransition:Delivered",
+		);
 	});
 });

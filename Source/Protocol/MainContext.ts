@@ -16,6 +16,32 @@
  * - `NativeHandlers`: the six Cocoon-owned bootstrap replies, keyed by exact
  *   `<Surface>/$method`; an explicit authored override on top of the generated
  *   table (`Native` kind), not a classification table.
+ *   `MainThreadCommandsShape/$getCommands` forwards through the active Relay
+ *   hook to Mountain's `getCommands` route so
+ *   `vscode.commands.getCommands()` reflects the real command registry; it
+ *   answers `[]` only when no Relay hook is registered or Mountain reports the
+ *   route unmapped.
+ *   `MainThreadLanguageModelToolsShape/$getTools` forwards through the same
+ *   Relay hook to Mountain's `getTools` route so the ext host's
+ *   `ExtHostLanguageModelTools._allTools` map is populated from the registered
+ *   tool registry (`$getTools` in `extHostLanguageModelTools.js` reads
+ *   `tool.id`, `displayName`, `modelDescription`, `inputSchema`, `tags`,
+ *   `fullReferenceName`, `userDescription`, `toolReferenceName`,
+ *   `legacyToolReferenceFullNames` and `source`). Every forwarded record is
+ *   normalized to that DTO shape; it answers `[]` only when no Relay hook is
+ *   registered or Mountain reports the route unmapped.
+ *   `MainThreadWindowShape/$getInitialState` forwards through the same Relay
+ *   hook to Mountain's `getInitialState` route (`WindowUI.rs`), which answers
+ *   the real main-window state recorded from Tauri `WindowEvent::Focused`
+ *   events (`{ isActive, isFocused }`); the reply is normalized to those two
+ *   booleans. It answers the compiled `ExtHostWindow.InitialState`
+ *   `{ isActive: true, isFocused: true }` only when no Relay hook is
+ *   registered, Mountain reports the route unmapped or the reply is not an
+ *   object.
+ * - `SetExtensionSnapshot(Extensions)` seeds the normalized extension
+ *   descriptions `Drive` received in `InitData.extensions`; `$getExtension`
+ *   answers from that snapshot (`ExtensionDescriptionOf`), returning the
+ *   description or `null` when the id is not installed.
  * - `Classify(Name, Method) -> Classification`: `Kind: "Native"` for a
  *   `NativeHandlers` key; else the generated method row kind (`"Relay"` or
  *   `"Upstream"`) with the generated `Evidence` and a non-empty reason
@@ -54,6 +80,15 @@
  *   replies are native; `Relay` methods forward when a `Relay` hook is
  *   supplied, and methods Mountain's `ProcessMountainRequest` routes do not
  *   map degrade through the `Passthrough` reason to `undefined`.
+ * - `$getInitialState` answers the compiled `ExtHostWindow.InitialState`
+ *   `{ isActive: true, isFocused: true }` only when no Relay hook is
+ *   registered, Mountain reports the `getInitialState` route unmapped or its
+ *   reply is not an object; with a Relay hook it answers Mountain's recorded
+ *   `WindowStateDTO` focus/active values. `$getExtension` answers `null` for
+ *   an unknown id or before `Drive` seeds the extension snapshot.
+ * - `$getTools` and `$getCommands` still classify as `Native` (the ext-host
+ *   activation bootstrap path), but their data comes from Mountain through the
+ *   Relay hook; without a Relay hook they degrade to `[]` rather than throwing.
  */
 
 import {
@@ -166,17 +201,39 @@ export const Generated = {
 	Upstream: UPSTREAM_COUNT,
 } as const;
 
+/** Last Relay hook registered by `RegisterMainContext`. */
+let ActiveRelay: RelayHook | undefined;
+
 /**
  * The six bootstrap replies Cocoon owns, keyed by exact `<Surface>/$method`.
  *
  * Every entry is a minimal reply the vanilla extension host needs to finish
  * activation; the generated table supplies the identity/classification of every
- * other method.
+ * other method. `$getCommands` and `$getTools` forward through `ActiveRelay`
+ * when one is registered; `$getExtension` answers from the `Drive` extension
+ * snapshot.
  */
 export const NativeHandlers: Readonly<Record<string, Handler>> = {
 
-	"ExtHostRPC/MainThreadCommandsShape/$getCommands": () =>
-		Promise.resolve([]),
+	"ExtHostRPC/MainThreadCommandsShape/$getCommands": async () => {
+		if (!ActiveRelay) return [];
+
+		try {
+			const Result = await ActiveRelay(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$getCommands",
+
+				[],
+			);
+
+			return Array.isArray(Result) ? Result : [];
+		} catch (Failure: unknown) {
+			if (IsUnmapped(Failure)) return [];
+
+			throw Failure;
+		}
+	},
 
 	"ExtHostRPC/MainThreadConsoleShape/$logExtensionHostMessage": (
 		Message: any,
@@ -197,15 +254,137 @@ export const NativeHandlers: Readonly<Record<string, Handler>> = {
 	"ExtHostRPC/MainThreadExtensionServiceShape/$asBrowserUri": (Value: any) =>
 		Promise.resolve(Value),
 
-	"ExtHostRPC/MainThreadExtensionServiceShape/$getExtension": () =>
-		Promise.resolve(null),
+	"ExtHostRPC/MainThreadExtensionServiceShape/$getExtension": (
+		ExtensionId: any,
+	) => Promise.resolve(ExtensionDescriptionOf(ExtensionId) ?? null),
 
-	"ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools": () =>
-		Promise.resolve([]),
+	"ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools": async () => {
+		if (!ActiveRelay) return [];
 
-	"ExtHostRPC/MainThreadWindowShape/$getInitialState": () =>
-		Promise.resolve({ isActive: true, isFocused: true }),
+		try {
+			const Result = await ActiveRelay(
+				"ExtHostRPC/MainThreadLanguageModelToolsShape",
+
+				"$getTools",
+
+				[],
+			);
+
+			const List = Array.isArray(Result)
+				? Result
+				: Array.isArray(Result?.tools)
+					? Result.tools
+					: [];
+
+			return List.map(NormalizeToolRecord);
+		} catch (Failure: unknown) {
+			if (IsUnmapped(Failure)) return [];
+
+			throw Failure;
+		}
+	},
+
+	"ExtHostRPC/MainThreadWindowShape/$getInitialState": async () => {
+		if (ActiveRelay) {
+			try {
+				const Result = await ActiveRelay(
+					"ExtHostRPC/MainThreadWindowShape",
+
+					"$getInitialState",
+
+					[],
+				);
+
+				if (Result && typeof Result === "object") {
+					return {
+						isActive: Result.isActive === true,
+
+						isFocused: Result.isFocused === true,
+					};
+				}
+			} catch (Failure: unknown) {
+				if (!IsUnmapped(Failure)) throw Failure;
+			}
+		}
+
+		return { isActive: true, isFocused: true };
+	},
 };
+
+/** Normalized extension descriptions seeded from `InitData.extensions`. */
+let ExtensionDescriptions: any[] | undefined;
+
+/** Seeds the extension snapshot used by `$getExtension` (called by `Drive`). */
+export function SetExtensionSnapshot(Extensions: any): void {
+
+	const All = Array.isArray(Extensions)
+		? Extensions
+		: Array.isArray(Extensions?.allExtensions)
+			? Extensions.allExtensions
+			: [];
+
+	ExtensionDescriptions = All;
+}
+
+/** Finds one extension description by identifier value (case-insensitive). */
+export function ExtensionDescriptionOf(ExtensionId: any): any {
+
+	const Id = String(
+		ExtensionId?.value ?? ExtensionId?.Value ?? ExtensionId ?? "",
+	).toLowerCase();
+
+	if (!Id || !Array.isArray(ExtensionDescriptions)) return undefined;
+
+	return ExtensionDescriptions.find((Extension: any) => {
+		const Value = String(
+			Extension?.identifier?.value ??
+				Extension?.identifier?.Value ??
+				Extension?.id ??
+				"",
+		).toLowerCase();
+
+		return Value === Id;
+	});
+}
+
+/**
+ * Normalizes one Mountain `getTools` record into the ext-host `$getTools` DTO
+ * shape (`ExtHostLanguageModelTools` keys tools by `id` and renders
+ * `modelDescription`; Mountain's typed `LanguageModelToolInformation` uses
+ * `name`/`description`).
+ */
+function NormalizeToolRecord(Tool: any): any {
+
+	if (!Tool || typeof Tool !== "object") return Tool;
+
+	const Id = Tool.id ?? Tool.name ?? Tool.Name ?? "";
+
+	const Source: any =
+		Tool.source && typeof Tool.source === "object"
+			? { ...Tool.source }
+			: { label: "", type: "extension" };
+
+	if (Source.type === "extension" && !Source.extensionId) {
+		Source.extensionId = { value: "" };
+	}
+
+	return {
+		...Tool,
+
+		displayName: Tool.displayName ?? Tool.name ?? Id,
+
+		id: Id,
+
+		inputSchema: Tool.inputSchema ?? Tool.InputSchema ?? {},
+
+		modelDescription:
+			Tool.modelDescription ?? Tool.description ?? Tool.Description ?? "",
+
+		source: Source,
+
+		tags: Array.isArray(Tool.tags) ? Tool.tags : [],
+	};
+}
 
 /** Classifies one `MainContext` method from the generated table. */
 export function Classify(Name: string, Method: string): Classification {
@@ -359,6 +538,8 @@ export function RegisterMainContext(
 
 	Classifier: Classifier = Classify,
 ): Ledger {
+
+	ActiveRelay = Relay;
 
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
 		RPC.set(
