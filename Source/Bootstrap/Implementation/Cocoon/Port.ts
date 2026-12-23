@@ -64,7 +64,6 @@ import { ResetRelayState } from "../../../Protocol/Relay.js";
 
 /** VS Code MessagePort environment keys shared by the Worker/Stdio sources. */
 export const ProtocolEnvironment = {
-
 	Enabled: "1",
 
 	WillSendMessagePort: "VSCODE_WILL_SEND_MESSAGE_PORT",
@@ -72,7 +71,6 @@ export const ProtocolEnvironment = {
 
 /** Message-oriented byte transport used by the worker and stdio hosts. */
 export interface MessagePortLike {
-
 	onMessage(Next: (Bytes: Uint8Array) => void): void;
 
 	Send(Bytes: Uint8Array): void;
@@ -85,7 +83,6 @@ export interface MessagePortLike {
 
 /** Options for running the extension-host protocol over one port. */
 export interface PortRunOptions {
-
 	readonly Out: string;
 
 	readonly InitData: any;
@@ -102,7 +99,6 @@ export interface PortRunOptions {
 
 /** Runs the Ready/Initialized/RPC handshake over `Port`. */
 export async function RunPort(Options: PortRunOptions): Promise<() => void> {
-
 	const { VSBuffer } = await Options.Load(
 		Options.Out,
 

@@ -129,13 +129,11 @@ export function ShapeOf(Name: string): string {
 
 /** Exact Water surface ID for one `MainContext` identifier or shape. */
 export function SurfaceOf(Name: string): string {
-
 	return `ExtHostRPC/${ShapeOf(Name)}`;
 }
 
 /** Classification of one `MainContext` method. */
 export interface Classification {
-
 	readonly Surface: string;
 
 	readonly Method: string;
@@ -173,7 +171,6 @@ export type TelemetryHook = (
 
 /** Reason prefixes for non-native classifications. */
 export const ReasonRules = {
-
 	Discard: "Cocoon:MainContext:Discard:",
 
 	Relay: "Cocoon:MainContext:Relay:",
@@ -189,7 +186,6 @@ export const ReasonRules = {
 
 /** Summary of the Water Emit generated `MainContext.ts` table. */
 export const Generated = {
-
 	Digest: DIGEST,
 
 	Methods: METHOD_COUNT,
@@ -214,7 +210,6 @@ let ActiveRelay: RelayHook | undefined;
  * snapshot.
  */
 export const NativeHandlers: Readonly<Record<string, Handler>> = {
-
 	"ExtHostRPC/MainThreadCommandsShape/$getCommands": async () => {
 		if (!ActiveRelay) return [];
 
@@ -316,7 +311,6 @@ let ExtensionDescriptions: any[] | undefined;
 
 /** Seeds the extension snapshot used by `$getExtension` (called by `Drive`). */
 export function SetExtensionSnapshot(Extensions: any): void {
-
 	const All = Array.isArray(Extensions)
 		? Extensions
 		: Array.isArray(Extensions?.allExtensions)
@@ -328,7 +322,6 @@ export function SetExtensionSnapshot(Extensions: any): void {
 
 /** Finds one extension description by identifier value (case-insensitive). */
 export function ExtensionDescriptionOf(ExtensionId: any): any {
-
 	const Id = String(
 		ExtensionId?.value ?? ExtensionId?.Value ?? ExtensionId ?? "",
 	).toLowerCase();
@@ -354,7 +347,6 @@ export function ExtensionDescriptionOf(ExtensionId: any): any {
  * `name`/`description`).
  */
 function NormalizeToolRecord(Tool: any): any {
-
 	if (!Tool || typeof Tool !== "object") return Tool;
 
 	const Id = Tool.id ?? Tool.name ?? Tool.Name ?? "";
@@ -388,7 +380,6 @@ function NormalizeToolRecord(Tool: any): any {
 
 /** Classifies one `MainContext` method from the generated table. */
 export function Classify(Name: string, Method: string): Classification {
-
 	const Surface = SurfaceOf(Name);
 
 	const Key = `${Surface}/${Method}`;
@@ -440,7 +431,6 @@ export function Classify(Name: string, Method: string): Classification {
 
 /** In-memory call ledger for the MainContext boundary. */
 export interface Ledger {
-
 	Native: number;
 
 	Relay: number;
@@ -451,9 +441,7 @@ export interface Ledger {
 
 	Surfaces: Record<
 		string,
-
 		{ Native: number; Relay: number; Upstream: number; Discard: number }
-
 	>;
 
 	Reasons: Record<string, string>;
@@ -461,7 +449,6 @@ export interface Ledger {
 
 /** Creates an empty ledger. */
 export function NewLedger(): Ledger {
-
 	return {
 		Discard: 0,
 
@@ -479,7 +466,6 @@ export function NewLedger(): Ledger {
 
 /** Plain JSON view of a ledger for the debug server and gates. */
 export function Snapshot(Ledger: Ledger): Record<string, unknown> {
-
 	return {
 		Discard: Ledger.Discard,
 
@@ -499,7 +485,6 @@ export function Snapshot(Ledger: Ledger): Record<string, unknown> {
 
 /** Extracts a human-readable message from a thrown value. */
 function FailureMessage(Failure: unknown): string {
-
 	return Failure instanceof Error ? Failure.message : String(Failure);
 }
 
@@ -509,7 +494,6 @@ function FailureMessage(Failure: unknown): string {
  * degrade to `undefined` instead of failing the extension host.
  */
 function IsUnmapped(Failure: unknown): boolean {
-
 	const Message = FailureMessage(Failure);
 
 	return (
@@ -538,7 +522,6 @@ export function RegisterMainContext(
 
 	Classifier: Classifier = Classify,
 ): Ledger {
-
 	ActiveRelay = Relay;
 
 	for (const [Name, Identifier] of Object.entries(MainContext)) {

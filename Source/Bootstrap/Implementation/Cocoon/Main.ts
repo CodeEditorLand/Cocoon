@@ -408,7 +408,13 @@ function RegisterMainHandlers(
 
 	// Count in-flight storage RPCs so the exit gate can flush globalState /
 	// workspaceState before the ext host exits.
-	const TrackedRelay = (Surface: string, Method: string, Args: any[]): any => {
+	const TrackedRelay = (
+		Surface: string,
+
+		Method: string,
+
+		Args: any[],
+	): any => {
 		const Result = Relay(Surface, Method, Args);
 
 		if (
@@ -491,7 +497,6 @@ function InstallExitGate(): void {
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
-
 	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
 
@@ -714,12 +719,15 @@ await (async (): Promise<void> => {
 
 			Request: async (
 				Method: string,
+
 				Parameters: string,
+
 				Token?: {
 					readonly isCancellationRequested: boolean;
-					onCancellationRequested(
-						Listener: () => void,
-					): { dispose(): void };
+
+					onCancellationRequested(Listener: () => void): {
+						dispose(): void;
+					};
 				},
 			) => {
 				const Dispatcher = Reverse;

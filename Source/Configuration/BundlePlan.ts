@@ -36,7 +36,6 @@ import {
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
 
 if (!Variant || !DefineFile || !TargetFile) {
-
 	throw new Error(
 		"usage: node Configuration/BundlePlan.js <Variant> <DefineFile> <TargetFile> <On>",
 	);
@@ -55,9 +54,7 @@ const TierDefines = (() => {
 		Parsed = JSON.parse(Raw);
 	} catch (Failure) {
 		throw new Error(
-			`BundlePlan:CocoonTierDefine:InvalidJson:${
-				(Failure as Error).message
-			}`,
+			`BundlePlan:CocoonTierDefine:InvalidJson:${(Failure as Error).message}`,
 		);
 	}
 
@@ -83,7 +80,9 @@ const Defines: Record<string, string> = {
 
 	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor(undefined, env).Name),
 
-	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor(undefined, env).Name),
+	__LAND_COCOON_TRANSPORT__: JSON.stringify(
+		TransportFor(undefined, env).Name,
+	),
 
 	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
 

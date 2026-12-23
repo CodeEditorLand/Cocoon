@@ -574,7 +574,6 @@ describe("RouteState boundary", () => {
 
 			Sources: [
 				"probe:Harness/Events.json",
-
 				"protocol:Target/Protocol.json",
 			],
 

@@ -47,7 +47,6 @@ export function RegisterBridge(
 
 	Classifier?: Classifier,
 ): Ledger {
-
 	return RegisterMainContext(
 		RPC,
 

@@ -33,10 +33,10 @@
  *   exist in the reverse tables, every function-valued route `Proxy` must be
  *   one of the two webview selectors, and every dynamic sender file must be
  *   listed in `DynamicSenderReasons`.
- * - `wave-7 callers stay classified`: `mainThreadMcp.js` is fully mapped, and
+ * - `authentication, MCP, notebook and language-model callers stay classified`: `mainThreadMcp.js` is fully mapped, and
  *   the auth/MCP, notebook, chat and language-model reverse helpers are listed
  *   as dynamic senders.
- * - `wave-11 extension test-runner, window-state, inset and tab routes stay
+ * - `extension test-runner, window-state, inset and tab routes stay
  *   classified`: the compiled `ExtensionHostProxy` (`this._actual.$*`) calls in
  *   `mainThreadExtensionService.js` are scanned: `$extensionTestsExecute`,
  *   `$test_latency`, `$test_up` and `$test_down` are mapped request routes;
@@ -48,7 +48,7 @@
  *   `$setRemoteEnvironment` and `$updateRemoteConnectionData` stay
  *   workbench-only callbacks with explicit reasons. The live tables hold 684
  *   distinct reverse keys.
- * - `wave-10 callbacks stay classified`: the per-method
+ * - `workbench callbacks stay classified`: the per-method
  *   `WorkbenchOnlyCallbacks` entries are live (the method is still called and
  *   still unmapped), and every `WorkbenchOnlyReasons` file still has an
  *   unmapped caller. Stale file reasons for fully mapped callers
@@ -56,8 +56,8 @@
  *   StatusBar/Webviews/Task/Share, and the other files whose callers all now
  *   have reverse routes) are gone; `mainThreadWorkspace.js` and
  *   `mainThreadCommentThreadsView.js` are narrowed to exact methods (the
- *   window and editor-tab callers are now mapped by wave-11 routes).
- * - `wave-12 per-method tightening`: the 15 remaining file-scoped intentional
+ *   window and editor-tab callers are now mapped by the window/tab routes).
+ * - `per-method allowlist tightening`: the 15 remaining file-scoped intentional
  *   families (BrowserTunnelProxy, ChatAgents2, ChatArtifactIntegrations,
  *   ChatCodeMapper, ChatContext, ChatDebug, ChatOutputRenderer, ChatSessions,
  *   Commands, DebugService, Interactive, ManagedSockets, MeteredConnection,
@@ -67,12 +67,12 @@
  *   unmapped method in one of those files fails until it is mapped or listed.
  *   `WorkbenchOnlyReasons` holds no entries; the allowlist is pinned at 15
  *   files and 77 methods.
- * - `wave-14 routing and reply fixes add no route keys`: the live tables still
+ * - `routing and reply fixes add no route keys`: the live tables still
  *   hold 684 distinct reverse keys and the allowlist stays at 15 files / 77
  *   methods; the `WindowUI`/Sky `env.openExternal` routing, `showTextDocument`
  *   round-trip, numeric message-action handles and debug breakpoint removal
  *   reuse existing routes.
- * - `wave-15 notebook ModelChange revival adds no route keys`: the live tables
+ * - `notebook ModelChange revival adds no route keys`: the live tables
  *   still hold 684 distinct reverse keys and the allowlist stays at 15 files /
  *   77 methods; the `ExtHostNotebookDocuments$acceptModelChanged` override
  *   reuses the existing route key and `MainThreadNotebooks.rs` stays a
@@ -144,7 +144,6 @@ const MainThreadDirs = [
 
 /** Shape of one imported reverse route (only the audited fields). */
 interface AuditedRoute {
-
 	readonly Kind?: string;
 
 	readonly Proxy?: unknown;
@@ -152,7 +151,6 @@ interface AuditedRoute {
 
 /** One `mainThread*.js` call of an ext-host proxy method. */
 interface CallerEvidence {
-
 	readonly Files: string[];
 
 	readonly Method: string;
@@ -160,7 +158,6 @@ interface CallerEvidence {
 
 /** One Rust send call whose method expression is not a static literal. */
 interface DynamicSender {
-
 	readonly Expression: string;
 
 	readonly File: string;
@@ -168,7 +165,6 @@ interface DynamicSender {
 
 /** One parsed Rust call. */
 interface RustCall {
-
 	readonly Args: string[];
 
 	readonly Index: number;
@@ -178,7 +174,6 @@ interface RustCall {
 
 /** One method resolved from a Rust expression. */
 interface ResolvedMethod {
-
 	readonly Kind: "Dynamic" | "Method";
 
 	readonly Value: string;
@@ -202,8 +197,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"$deltaWorkSpaceFolders",
 		],
 
-		Reason:
-			"Mountain legacy configuration/workspace wire names; canonical vanilla routes are $acceptConfigurationChanged/$initializeConfiguration/$acceptWorkspaceData",
+		Reason: "Mountain legacy configuration/workspace wire names; canonical vanilla routes are $acceptConfigurationChanged/$initializeConfiguration/$acceptWorkspaceData",
 	},
 
 	{
@@ -233,15 +227,13 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"window.didChangeActiveTextEditor",
 		],
 
-		Reason:
-			"Mountain/Sky legacy editor-event spellings; canonical vanilla names are ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta, ExtHostEditors$acceptEditorPropertiesChanged/$acceptEditorPositionData/$acceptEditorDiffInformation and ExtHostEditorTabs$acceptEditorTabModel",
+		Reason: "Mountain/Sky legacy editor-event spellings; canonical vanilla names are ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta, ExtHostEditors$acceptEditorPropertiesChanged/$acceptEditorPositionData/$acceptEditorDiffInformation and ExtHostEditorTabs$acceptEditorTabModel",
 	},
 
 	{
 		Methods: ["$fileWatcher:event", "$acceptDiagnosticsChanged"],
 
-		Reason:
-			"Mountain legacy file-watcher/diagnostics wire names; canonical vanilla names are $onFileEvent and $acceptMarkersChange",
+		Reason: "Mountain legacy file-watcher/diagnostics wire names; canonical vanilla names are $onFileEvent and $acceptMarkersChange",
 	},
 
 	{
@@ -253,8 +245,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"$acceptDidRenameFiles",
 		],
 
-		Reason:
-			"Mountain legacy file-operation wire names; they map to ExtHostFileSystemEventService.$onDidRunFileOperation",
+		Reason: "Mountain legacy file-operation wire names; they map to ExtHostFileSystemEventService.$onDidRunFileOperation",
 	},
 
 	{
@@ -274,8 +265,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"ExtHostTreeView$getTreeItem",
 		],
 
-		Reason:
-			"Mountain/Sky legacy tree wire names; canonical vanilla names are ExtHostTreeViews.$setSelectionAndFocus/$setExpanded/$setVisible/$getChildren/$resolve",
+		Reason: "Mountain/Sky legacy tree wire names; canonical vanilla names are ExtHostTreeViews.$setSelectionAndFocus/$setExpanded/$setVisible/$getChildren/$resolve",
 	},
 
 	{
@@ -309,8 +299,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"ExtHostDebug$substituteVariables",
 		],
 
-		Reason:
-			"Mountain legacy debug wire names; canonical vanilla names are ExtHostDebugService.$acceptBreakpointsDelta/$acceptDebugSessionStarted/$acceptDebugSessionTerminated/$resolveDebugConfiguration/$provideDebugAdapter/$startDASession/$stopDASession/$sendDAMessage",
+		Reason: "Mountain legacy debug wire names; canonical vanilla names are ExtHostDebugService.$acceptBreakpointsDelta/$acceptDebugSessionStarted/$acceptDebugSessionTerminated/$resolveDebugConfiguration/$provideDebugAdapter/$startDASession/$stopDASession/$sendDAMessage",
 	},
 
 	{
@@ -358,8 +347,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"ExtHostTaskService$terminateTask",
 		],
 
-		Reason:
-			"Mountain legacy task reverse names; canonical vanilla ExtHostTask methods are $provideTasks/$onWillStartTask/$onDidStartTask/$onDidStartTaskProcess/$onDidEndTaskProcess/$OnDidEndTask, with the task-flow adapters for fetch/execute/terminate",
+		Reason: "Mountain legacy task reverse names; canonical vanilla ExtHostTask methods are $provideTasks/$onWillStartTask/$onDidStartTask/$onDidStartTaskProcess/$onDidEndTaskProcess/$OnDidEndTask, with the task-flow adapters for fetch/execute/terminate",
 	},
 
 	{
@@ -381,8 +369,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
 		],
 
-		Reason:
-			"Mountain/vanilla legacy SCM reverse aliases; canonical wire names are the scm.* history/artifact/validation routes and ExtHostSCM$provideOriginalResource",
+		Reason: "Mountain/vanilla legacy SCM reverse aliases; canonical wire names are the scm.* history/artifact/validation routes and ExtHostSCM$provideOriginalResource",
 	},
 
 	{
@@ -392,8 +379,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"ExtHostWebviewPanels$deserializeWebviewPanel",
 		],
 
-		Reason:
-			"Mountain legacy custom-editor/webview-panel payload names; canonical vanilla names are ExtHostCustomEditors.$onSave and webview.deserialize / ExtHostWebviewPanels$deserializeWebviewPanel",
+		Reason: "Mountain legacy custom-editor/webview-panel payload names; canonical vanilla names are ExtHostCustomEditors.$onSave and webview.deserialize / ExtHostWebviewPanels$deserializeWebviewPanel",
 	},
 
 	{
@@ -411,8 +397,7 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"ExtHostDocumentContentProviders$provideTextDocumentContent",
 		],
 
-		Reason:
-			"Mountain legacy/custom reverse spellings mapped to vanilla ExtHostTesting/ExtHostAuthentication/ExtHostStatusBar/ExtHostCommands/ExtHostDocumentContentProviders methods",
+		Reason: "Mountain legacy/custom reverse spellings mapped to vanilla ExtHostTesting/ExtHostAuthentication/ExtHostStatusBar/ExtHostCommands/ExtHostDocumentContentProviders methods",
 	},
 
 	{
@@ -432,15 +417,13 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"$acceptExecutedTerminalCommand",
 		],
 
-		Reason:
-			"Mountain legacy terminal wire names; canonical vanilla names are ExtHostTerminalService.$acceptTerminalClosed/$acceptDidExecuteCommand and ExtHostTerminalShellIntegration.$cwdChange/$shellExecutionStart/$shellExecutionEnd/$shellIntegrationChange",
+		Reason: "Mountain legacy terminal wire names; canonical vanilla names are ExtHostTerminalService.$acceptTerminalClosed/$acceptDidExecuteCommand and ExtHostTerminalShellIntegration.$cwdChange/$shellExecutionStart/$shellExecutionEnd/$shellIntegrationChange",
 	},
 
 	{
 		Methods: ["$prepareCallHierarchyItems", "$prepareTypeHierarchyItems"],
 
-		Reason:
-			"Mountain legacy hierarchy item spellings; canonical names are $prepareCallHierarchy / $prepareTypeHierarchy",
+		Reason: "Mountain legacy hierarchy item spellings; canonical names are $prepareCallHierarchy / $prepareTypeHierarchy",
 	},
 
 	{
@@ -454,21 +437,18 @@ const LegacyAliasGroups: ReadonlyArray<{
 			"notebook.releaseNotebookCellStatusBarItems",
 		],
 
-		Reason:
-			"Sky/legacy notebook serializer and status-bar wire names; canonical names are ExtHostNotebook$dataToNotebook / $notebookToData / $provideNotebookCellStatusBarItems / $releaseNotebookCellStatusBarItems",
+		Reason: "Sky/legacy notebook serializer and status-bar wire names; canonical names are ExtHostNotebook$dataToNotebook / $notebookToData / $provideNotebookCellStatusBarItems / $releaseNotebookCellStatusBarItems",
 	},
 
 	{
 		Methods: ["$onDidReceiveMessage"],
 
-		Reason:
-			"Mountain legacy webview message wire name; the canonical vanilla ExtHostWebviews method is $onMessage",
+		Reason: "Mountain legacy webview message wire name; the canonical vanilla ExtHostWebviews method is $onMessage",
 	},
 ];
 
 /** Flattens the legacy-alias groups into method -> reason. */
 function BuildLegacyAliasReasons(): Map<string, string> {
-
 	const Reasons = new Map<string, string>();
 
 	for (const Group of LegacyAliasGroups) {
@@ -564,18 +544,20 @@ const WorkbenchOnlyReasons: Readonly<Record<string, string>> = {};
 /**
  * Unmapped compiled `mainThread*.js` callbacks narrowed per method: keyed by
  * compiled file basename, listing the exact workbench-only methods still
- * unmapped in that file. Wave 12 replaced the former file-scoped reasons with
+ * unmapped in that file. The per-method allowlist replaced the former file-scoped reasons with
  * these entries; a new unmapped method in the same file fails until it is
  * mapped in Reverse.ts or added here.
  */
 const WorkbenchOnlyFileMethods: Readonly<
-	Record<string, { readonly Methods: readonly string[]; readonly Reason: string }>
+	Record<
+		string,
+		{ readonly Methods: readonly string[]; readonly Reason: string }
+	>
 > = {
 	"mainThreadBrowserTunnelProxy.js": {
 		Methods: ["$acquireNetworkProxy", "$releaseNetworkProxy"],
 
-		Reason:
-			"Browser tunnel-proxy workbench-only callback; no Mountain reverse sender",
+		Reason: "Browser tunnel-proxy workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadChatAgents2.js": {
@@ -611,8 +593,7 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$setYieldRequested",
 		],
 
-		Reason:
-			"Chat/agent workbench-only callback; no Mountain reverse sender",
+		Reason: "Chat/agent workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadChatArtifactIntegrations.js": {
@@ -648,15 +629,13 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$signIn",
 		],
 
-		Reason:
-			"Chat artifact-integration workbench-only callback; no Mountain reverse sender",
+		Reason: "Chat artifact-integration workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadChatCodeMapper.js": {
 		Methods: ["$mapCode"],
 
-		Reason:
-			"Chat code-mapper workbench-only callback; mapped edits use ExtHostCodeMapper.$mapCode, not a reverse route",
+		Reason: "Chat code-mapper workbench-only callback; mapped edits use ExtHostCodeMapper.$mapCode, not a reverse route",
 	},
 
 	"mainThreadChatContext.js": {
@@ -674,8 +653,7 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$resolveResourceChatContext",
 		],
 
-		Reason:
-			"Chat context workbench-only callback; no Mountain reverse sender",
+		Reason: "Chat context workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadChatDebug.js": {
@@ -693,15 +671,13 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$resolveChatDebugLogEvent",
 		],
 
-		Reason:
-			"Chat debug workbench-only callback; no Mountain reverse sender",
+		Reason: "Chat debug workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadChatOutputRenderer.js": {
 		Methods: ["$renderChatOutput"],
 
-		Reason:
-			"Chat output-renderer workbench-only callback; no Mountain reverse sender",
+		Reason: "Chat output-renderer workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadChatSessions.js": {
@@ -731,22 +707,19 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$resolveChatSessionItem",
 		],
 
-		Reason:
-			"Chat session workbench-only callback; no Mountain reverse sender",
+		Reason: "Chat session workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadCommands.js": {
 		Methods: ["$getContributedCommandMetadata"],
 
-		Reason:
-			"Command metadata workbench-only callback; Mountain sends ExtHostCommands$ExecuteContributedCommand",
+		Reason: "Command metadata workbench-only callback; Mountain sends ExtHostCommands$ExecuteContributedCommand",
 	},
 
 	"mainThreadDebugService.js": {
 		Methods: ["$runInTerminal"],
 
-		Reason:
-			"Debug workbench-only callback; Mountain uses the reverse debug routes (visualizers and session-name changes are mapped)",
+		Reason: "Debug workbench-only callback; Mountain uses the reverse debug routes (visualizers and session-name changes are mapped)",
 	},
 
 	"mainThreadInteractive.js": {
@@ -756,8 +729,7 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$willRemoveInteractiveDocument",
 		],
 
-		Reason:
-			"Interactive-editor workbench-only callback; no Mountain reverse sender",
+		Reason: "Interactive-editor workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadManagedSockets.js": {
@@ -771,8 +743,7 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$remoteSocketWrite",
 		],
 
-		Reason:
-			"Managed-socket workbench-only callback; no Mountain reverse sender",
+		Reason: "Managed-socket workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadMeteredConnection.js": {
@@ -782,8 +753,7 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$onDidChangeIsConnectionMetered",
 		],
 
-		Reason:
-			"Metered-connection workbench-only callback; no Mountain reverse sender",
+		Reason: "Metered-connection workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadSpeech.js": {
@@ -805,17 +775,14 @@ const WorkbenchOnlyFileMethods: Readonly<
 			"$synthesizeSpeech",
 		],
 
-		Reason:
-			"Speech workbench-only callback; no Mountain reverse sender",
+		Reason: "Speech workbench-only callback; no Mountain reverse sender",
 	},
 
 	"mainThreadTimeline.js": {
 		Methods: ["$getTimeline"],
 
-		Reason:
-			"Timeline workbench-only callback; no Mountain reverse sender",
+		Reason: "Timeline workbench-only callback; no Mountain reverse sender",
 	},
-
 };
 
 /**
@@ -825,67 +792,62 @@ const WorkbenchOnlyFileMethods: Readonly<
  * method still fails the audit.
  */
 const WorkbenchOnlyCallbacks: Readonly<
-	Record<string, { readonly Files: readonly string[]; readonly Reason: string }>
+	Record<
+		string,
+		{ readonly Files: readonly string[]; readonly Reason: string }
+	>
 > = {
 	$acceptCommentThreads: {
 		Files: ["mainThreadCommentThreadsView.js"],
 
-		Reason:
-			"Comment-threads-view workbench callback; no compiled ext-host `$acceptCommentThreads` method and no Mountain sender",
-	},
-
-	$revealCommentThread: {
-		Files: ["mainThreadCommentThreadsView.js"],
-
-		Reason:
-			"Comment-threads-view workbench callback; ext host exposes `$setActiveComment`, which Mountain sends through the comments routes",
-	},
-
-	$resolveAuthority: {
-		Files: ["mainThreadExtensionService.js"],
-
-		Reason:
-			"ExtensionHostProxy workbench-only remote-authority resolution; Mountain has no reverse sender for it",
+		Reason: "Comment-threads-view workbench callback; no compiled ext-host `$acceptCommentThreads` method and no Mountain sender",
 	},
 
 	$getCanonicalURI: {
 		Files: ["mainThreadExtensionService.js"],
 
-		Reason:
-			"ExtensionHostProxy workbench-only canonical-URI resolution; Mountain has no reverse sender for it",
-	},
-
-	$startExtensionHost: {
-		Files: ["mainThreadExtensionService.js"],
-
-		Reason:
-			"Cocoon's Drive starts the extension host itself (`$startExtensionHost` is workbench-only); Mountain has no reverse sender",
-	},
-
-	$setRemoteEnvironment: {
-		Files: ["mainThreadExtensionService.js"],
-
-		Reason:
-			"browser ext host has no `$setRemoteEnvironment` method (it exists only in the node/worker ext-host builds); Mountain has no reverse sender",
-	},
-
-	$updateRemoteConnectionData: {
-		Files: [
-			"mainThreadExtensionService.js",
-			"mainThreadRemoteConnectionData.js",
-		],
-
-		Reason:
-			"workbench remote-connection-data callback reached through both the ExtensionHostProxy and the remote-connection service; Mountain has no reverse sender",
+		Reason: "ExtensionHostProxy workbench-only canonical-URI resolution; Mountain has no reverse sender for it",
 	},
 
 	$initializeWorkspace: {
 		Files: ["mainThreadWorkspace.js"],
 
-		Reason:
-			"Workbench startup callback; Mountain initializes the ext-host workspace through `$deltaWorkSpaceFolders` -> `ExtHostWorkspace.$acceptWorkspaceData`, which `$initializeWorkspace` delegates to",
+		Reason: "Workbench startup callback; Mountain initializes the ext-host workspace through `$deltaWorkSpaceFolders` -> `ExtHostWorkspace.$acceptWorkspaceData`, which `$initializeWorkspace` delegates to",
 	},
 
+	$resolveAuthority: {
+		Files: ["mainThreadExtensionService.js"],
+
+		Reason: "ExtensionHostProxy workbench-only remote-authority resolution; Mountain has no reverse sender for it",
+	},
+
+	$revealCommentThread: {
+		Files: ["mainThreadCommentThreadsView.js"],
+
+		Reason: "Comment-threads-view workbench callback; ext host exposes `$setActiveComment`, which Mountain sends through the comments routes",
+	},
+
+	$setRemoteEnvironment: {
+		Files: ["mainThreadExtensionService.js"],
+
+		Reason: "browser ext host has no `$setRemoteEnvironment` method (it exists only in the node/worker ext-host builds); Mountain has no reverse sender",
+	},
+
+	$startExtensionHost: {
+		Files: ["mainThreadExtensionService.js"],
+
+		Reason: "Cocoon's Drive starts the extension host itself (`$startExtensionHost` is workbench-only); Mountain has no reverse sender",
+	},
+
+	$updateRemoteConnectionData: {
+		Files: [
+			"mainThreadExtensionService.js",
+
+			"mainThreadRemoteConnectionData.js",
+		],
+
+		Reason: "workbench remote-connection-data callback reached through both the ExtensionHostProxy and the remote-connection service; Mountain has no reverse sender",
+	},
 };
 
 /**
@@ -905,8 +867,11 @@ const DynamicSenderReasons: Readonly<Record<string, string>> = {
 	"Environment/IPCProvider/Queue.rs":
 		"offline notification queue flush replays the method supplied to Enqueue; concrete senders are extracted at their call sites",
 
-	"Environment/TerminalProvider.rs":
-		"SendCocoonNotification and SendTerminalProviderRequest forward literals from their callers; those literals are extracted as evidence",
+	"Environment/LanguageFeatureProvider/FeatureMethods/InvokeProvider.rs":
+		"ForwardCancellable forwards a method chosen by FallbackMethod/Forward::Request_Method; those literals are extracted as evidence",
+
+	"Environment/LanguageFeatureProvider/FeatureMethods/InvokeProviderMethod.rs":
+		"InvokeProviderMethod forwards the caller-supplied method; literal callers are extracted as evidence",
 
 	"Environment/LanguageModelProvider.rs":
 		"ReverseRequest forwards a caller-supplied method name; its callers pass literals (provideLanguageModelChatInfo, invokeTool, provideEmbeddings, isFileIgnored, ExtHostAiEmbeddingVector$provideAiEmbeddingVector) checked in source",
@@ -916,6 +881,9 @@ const DynamicSenderReasons: Readonly<Record<string, string>> = {
 
 	"Environment/StatusBarProvider/EntryManagement.rs":
 		"SendNotificationToSideCar builds ExtHostStatusBar$acceptStaticEntries from Target::Enum::ExtHostStatusBar plus a literal suffix; the concrete method is extracted as evidence",
+
+	"Environment/TerminalProvider.rs":
+		"SendCocoonNotification and SendTerminalProviderRequest forward literals from their callers; those literals are extracted as evidence",
 
 	"IPC/WindServiceHandlers/Cocoon/Notify.rs":
 		"Sky/Wind generic notification passthrough; the method is supplied by the caller, not a fixed reverse route",
@@ -928,6 +896,9 @@ const DynamicSenderReasons: Readonly<Record<string, string>> = {
 
 	"IPC/WindServiceHandlers/DispatchMatch.rs":
 		"Wind generic dispatch passthrough; literal $treeView:* methods are extracted as evidence, other methods are supplied by the caller",
+
+	"RPC/CocoonService/GenericRequest/Passthrough.rs":
+		"generic request passthrough dispatches the caller-supplied method through Track; literal scm/* routes are handled by Track claims",
 
 	"Track/Effect/CreateEffectForRequest/Commands.rs":
 		"Sky command fallback supplies Fallback_Method; the default ExtHostCommands$ExecuteContributedCommand sender is extracted from CommandProvider",
@@ -952,29 +923,19 @@ const DynamicSenderReasons: Readonly<Record<string, string>> = {
 
 	"Vine/Server/MountainVinegRPCService.rs":
 		"Vine server generic dispatch; literal $activateByEvent senders are extracted as evidence",
-
-	"RPC/CocoonService/GenericRequest/Passthrough.rs":
-		"generic request passthrough dispatches the caller-supplied method through Track; literal scm/* routes are handled by Track claims",
-
-	"Environment/LanguageFeatureProvider/FeatureMethods/InvokeProvider.rs":
-		"ForwardCancellable forwards a method chosen by FallbackMethod/Forward::Request_Method; those literals are extracted as evidence",
-
-	"Environment/LanguageFeatureProvider/FeatureMethods/InvokeProviderMethod.rs":
-		"InvokeProviderMethod forwards the caller-supplied method; literal callers are extracted as evidence",
 };
 
 /** Escapes one literal for use in a regular expression. */
 function EscapeRegex(Text: string): string {
-
 	return Text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** Reads all files under `Dir` whose basename matches `Predicate`. */
 function WalkFiles(
 	Dir: string,
+
 	Predicate: (Name: string) => boolean,
 ): string[] {
-
 	const Out: string[] = [];
 
 	for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
@@ -992,7 +953,6 @@ function WalkFiles(
 
 /** Removes Rust line and block comments without touching string literals. */
 function StripRustComments(Text: string): string {
-
 	let Out = "";
 
 	let Cursor = 0;
@@ -1090,10 +1050,8 @@ function StripRustComments(Text: string): string {
 
 /** Finds calls matching `Pattern` and splits their top-level arguments. */
 function FindCalls(Text: string, Pattern: RegExp): RustCall[] {
-
 	const Flags = Pattern.flags.includes("g")
 		? Pattern.flags
-
 		: `${Pattern.flags}g`;
 
 	const Regex = new RegExp(Pattern.source, Flags);
@@ -1182,10 +1140,11 @@ function FindCalls(Text: string, Pattern: RegExp): RustCall[] {
 /** Finds the last `let <Variable> = <rhs>;` before `Before`. */
 function PrecedingAssignment(
 	Text: string,
+
 	Variable: string,
+
 	Before: number,
 ): { Index: number; RHS: string } | undefined {
-
 	const Pattern = new RegExp(
 		`let\\s+${EscapeRegex(Variable)}\\s*(?::[^=]+)?=\\s*([\\s\\S]*?);`,
 
@@ -1208,13 +1167,12 @@ function PrecedingAssignment(
 /** Resolves a `Target::Enum::<Variant>` prefix expression. */
 function ResolvePrefix(
 	Expr: string,
+
 	Text: string,
+
 	Before: number,
 ): string | undefined {
-
-	const EnumMatch = /(?:Target|IPCTarget)::Enum::([A-Za-z0-9_]+)/.exec(
-		Expr,
-	);
+	const EnumMatch = /(?:Target|IPCTarget)::Enum::([A-Za-z0-9_]+)/.exec(Expr);
 
 	if (EnumMatch) return EnumMatch[1];
 
@@ -1244,10 +1202,11 @@ function ResolvePrefix(
 /** Resolves one `format!("...", ...)` method expression. */
 function ResolveFormat(
 	Expr: string,
+
 	Text: string,
+
 	Before: number,
 ): string | undefined {
-
 	const Calls = FindCalls(Expr, /format!/);
 
 	const Call = Calls[0];
@@ -1281,7 +1240,6 @@ function ResolveDirect(
 	Text: string,
 	Before: number,
 ): ResolvedMethod {
-
 	let Value = Expr.trim();
 
 	Value = Value.replace(/^&/, "");
@@ -1301,7 +1259,6 @@ function ResolveDirect(
 
 		return Formatted
 			? { Kind: "Method", Value: Formatted }
-
 			: { Kind: "Dynamic", Value };
 	}
 
@@ -1315,10 +1272,11 @@ function ResolveDirect(
 /** Resolves a method argument expression at a call position. */
 function ResolveMethodExpr(
 	Expr: string,
+
 	Text: string,
+
 	Before: number,
 ): ResolvedMethod {
-
 	let Value = Expr.trim();
 
 	Value = Value.replace(/^&/, "");
@@ -1372,14 +1330,11 @@ function CollectReverse(): {
 
 	Targets: Set<string>;
 } {
-
 	const Notifications = ReverseNotifications as Readonly<
 		Record<string, AuditedRoute>
 	>;
 
-	const Requests = ReverseRequests as Readonly<
-		Record<string, AuditedRoute>
-	>;
+	const Requests = ReverseRequests as Readonly<Record<string, AuditedRoute>>;
 
 	const Keys = new Set<string>([
 		...Object.keys(Notifications),
@@ -1412,7 +1367,6 @@ function CollectReverse(): {
 
 /** Scans the compiled Rest `mainThread*.js` callers for proxy calls. */
 function CollectWorkbenchCallers(): Map<string, string[]> {
-
 	const Callers = new Map<string, Set<string>>();
 
 	for (const Dir of MainThreadDirs) {
@@ -1454,7 +1408,6 @@ function CollectMountainSenders(): {
 
 	Methods: Map<string, string[]>;
 } {
-
 	const Methods = new Map<string, Set<string>>();
 
 	const Dynamic: DynamicSender[] = [];
@@ -1602,9 +1555,7 @@ function CollectMountainSenders(): {
 			}
 		}
 
-		for (const Match of Text.matchAll(
-			/"(\$treeView:[A-Za-z]+)"/g,
-		)) {
+		for (const Match of Text.matchAll(/"(\$treeView:[A-Za-z]+)"/g)) {
 			AddMethod(Match[1]!, Relative);
 		}
 
@@ -1624,7 +1575,6 @@ function CollectMountainSenders(): {
 
 /** Returns the classification of one reverse key. */
 function ClassifyReverseKey(Method: string): "LegacyAlias" | "Mapped" {
-
 	return LegacyAliasReasons.has(Method) ? "LegacyAlias" : "Mapped";
 }
 
@@ -1702,7 +1652,7 @@ describe("Cocoon reverse audit", () => {
 		).toEqual([]);
 	});
 
-	it("wave-12 per-method allowlist stays pinned", () => {
+	it("per-method allowlist stays pinned", () => {
 		expect(
 			Object.keys(WorkbenchOnlyReasons),
 
@@ -1715,6 +1665,7 @@ describe("Cocoon reverse audit", () => {
 
 		const Methods = Object.values(WorkbenchOnlyFileMethods).reduce(
 			(Total, Entry) => Total + Entry.Methods.length,
+
 			0,
 		);
 
@@ -1740,7 +1691,6 @@ describe("Cocoon reverse audit", () => {
 			Method: string;
 
 			Result: "Allowlisted" | "LegacyAlias" | "Mapped";
-
 		}> = [];
 
 		for (const Evidence of [...Callers.entries()]
@@ -1758,7 +1708,6 @@ describe("Cocoon reverse audit", () => {
 
 					Result: LegacyAliasReasons.has(Method)
 						? "LegacyAlias"
-
 						: "Mapped",
 				});
 
@@ -1770,9 +1719,7 @@ describe("Cocoon reverse audit", () => {
 			const Missing = Files.filter(
 				(File) =>
 					!(Callback && Callback.Files.includes(File)) &&
-					!WorkbenchOnlyFileMethods[File]?.Methods.includes(
-						Method,
-					) &&
+					!WorkbenchOnlyFileMethods[File]?.Methods.includes(Method) &&
 					!WorkbenchOnlyReasons[File],
 			);
 
@@ -1872,7 +1819,6 @@ describe("Cocoon reverse audit", () => {
 			Method: string;
 
 			Result: "Allowlisted" | "LegacyAlias" | "Mapped";
-
 		}> = [];
 
 		for (const Method of [...Methods.keys()].sort()) {

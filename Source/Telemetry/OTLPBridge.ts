@@ -34,21 +34,18 @@ const Configuration = ReadConfiguration();
 // (default http://127.0.0.1:4318).
 let OTLPAvailable = Configuration.Emit;
 
-const RandomHex = (Bytes: number): string =>
-	randomBytes(Bytes).toString("hex");
+const RandomHex = (Bytes: number): string => randomBytes(Bytes).toString("hex");
 
 let TraceIdentifierCached: string | undefined;
 
 /** Returns the process-wide 32-hex-character trace ID, generating it on first call. */
 export const TraceIdentifier = (): string => {
-
 	if (!TraceIdentifierCached) TraceIdentifierCached = RandomHex(16);
 
 	return TraceIdentifierCached;
 };
 
 const NowNano = (): bigint => {
-
 	return BigInt(Date.now()) * 1_000_000n;
 };
 
@@ -65,7 +62,6 @@ export const CaptureSpan = (
 
 	Attributes: SpanAttributes = [],
 ): void => {
-
 	// Build-time gate: esbuild folds `process.env.NODE_ENV` to the
 	// literal `"production"` for prod, this comparison becomes
 	// `"production" !== "production"` → `false` → early-return. Every
@@ -125,7 +121,6 @@ export const CaptureSpan = (
 
 	try {
 		const Base = Configuration.Pipe.endsWith("/")
-
 			? Configuration.Pipe
 			: `${Configuration.Pipe}/`;
 
@@ -186,7 +181,6 @@ export const WithSpan = async <Result>(
 
 	Attributes: SpanAttributes = [],
 ): Promise<Result> => {
-
 	const StartNano = NowNano();
 
 	try {

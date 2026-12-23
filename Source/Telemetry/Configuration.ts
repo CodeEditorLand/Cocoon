@@ -22,21 +22,18 @@
 
 /** OTLP settings read from the environment. */
 export type Configuration = {
-
 	readonly Pipe: string;
 
 	readonly Emit: boolean;
 };
 
 const ReadString = (Key: string, Fallback: string): string => {
-
 	const Value = process.env[Key];
 
 	return Value && Value.length > 0 ? Value : Fallback;
 };
 
 const ReadBoolean = (Key: string, Fallback: boolean): boolean => {
-
 	const Value = process.env[Key];
 
 	if (Value === undefined) return Fallback;

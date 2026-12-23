@@ -36,7 +36,6 @@ export type Phase = "wait-ready" | "wait-initialized" | "rpc";
 
 /** Callbacks the composition root supplies to the handshake. */
 export interface HandshakeHooks {
-
 	/** Whether the message is the extension host `Ready` signal. */
 	IsReady(Message: unknown): boolean;
 
@@ -52,7 +51,6 @@ export interface HandshakeHooks {
 
 /** Handshake state machine. */
 export interface Handshake {
-
 	/** Current phase. */
 	Phase(): Phase;
 
@@ -68,7 +66,6 @@ export const DefaultHandshakeTimeoutMs = 30000;
 
 /** Optional timeout configuration for a handshake. */
 export interface HandshakeOptions {
-
 	/** Milliseconds before a stalled handshake calls `OnTimeout`; `0` disables. */
 	TimeoutMs?: number;
 
@@ -82,7 +79,6 @@ export function CreateHandshake(
 
 	Options: HandshakeOptions = {},
 ): Handshake {
-
 	let Phase: Phase = "wait-ready";
 
 	let Timer: ReturnType<typeof setTimeout> | undefined;
@@ -106,7 +102,11 @@ export function CreateHandshake(
 			try {
 				Options.OnTimeout?.();
 			} catch (Error) {
-				console.error("[cocoon] handshake timeout handler failed:", Error);
+				console.error(
+					"[cocoon] handshake timeout handler failed:",
+
+					Error,
+				);
 			}
 		}, TimeoutMs);
 

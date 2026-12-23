@@ -1,6 +1,5 @@
 // Minimal PersistentProtocol/BufferedEmitter fixture (4-byte length frames).
 export class BufferedEmitter {
-
 	constructor() {
 		this.listeners = new Set();
 	}
@@ -19,7 +18,6 @@ export class BufferedEmitter {
 }
 
 export class PersistentProtocol {
-
 	constructor({ socket }) {
 		this.socket = socket;
 
@@ -40,7 +38,6 @@ export class PersistentProtocol {
 				this.pending = this.pending.subarray(4 + length);
 
 				for (const listener of [...this.listeners])
-
 					listener({ buffer: payload });
 			}
 		});

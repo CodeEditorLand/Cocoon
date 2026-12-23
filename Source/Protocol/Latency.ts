@@ -27,7 +27,6 @@
 
 /** Declared latency budgets in milliseconds. */
 export const LatencyBudgets = {
-
 	DispatchMs: 50,
 
 	DriveDefaultMs: 300,
@@ -43,7 +42,6 @@ export const LatencyBudgets = {
 export async function Measure<T>(
 	Fn: () => T | Promise<T>,
 ): Promise<{ Result: T; Ms: number }> {
-
 	const Start = performance.now();
 
 	const Result = await Fn();

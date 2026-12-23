@@ -61,18 +61,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -349,17 +346,22 @@ describe("Relay transport", () => {
 
 		expect(
 			Relay.RelayParameters("$copy", ["file:///a", "file:///b"]),
-		).toEqual({ from: "file:///a", to: "file:///b" });
+		).toEqual({
+			from: "file:///a",
+			to: "file:///b",
+		});
 
 		expect(Relay.RelayParameters("$registerCommand", ["land.x"])).toEqual({
 			id: "land.x",
 		});
 
-		expect(Relay.RelayParameters("$unregisterCommand", ["land.x"])).toEqual({
-			commandId: "land.x",
+		expect(Relay.RelayParameters("$unregisterCommand", ["land.x"])).toEqual(
+			{
+				commandId: "land.x",
 
-			id: "land.x",
-		});
+				id: "land.x",
+			},
+		);
 
 		expect(Relay.RelayParameters("$getCommands", [])).toEqual({});
 
@@ -404,18 +406,18 @@ describe("Relay transport", () => {
 				"file:///a",
 
 				{
-					position: 0,
-
 					pinned: true,
+
+					position: 0,
 
 					selection: { end: 2, start: 1 },
 				},
 			]),
 		).toEqual({
 			options: {
-				position: 0,
-
 				pinned: true,
+
+				position: 0,
 
 				selection: { end: 2, start: 1 },
 			},
@@ -775,8 +777,7 @@ describe("Relay transport", () => {
 								end: () => {
 									queueMicrotask(() => {
 										Listeners["response"]?.({
-											"content-type":
-												"application/grpc",
+											"content-type": "application/grpc",
 										});
 
 										Listeners["data"]?.(
@@ -831,9 +832,8 @@ describe("Relay transport", () => {
 
 		Relay_Module = await import("../Source/Protocol/Relay.js");
 
-		Relay_Module.RegisterShowTextDocumentResolver(
-			async (Uri: string) =>
-				Uri === "file:///a" ? "land-editor-7" : undefined,
+		Relay_Module.RegisterShowTextDocumentResolver(async (Uri: string) =>
+			Uri === "file:///a" ? "land-editor-7" : undefined,
 		);
 
 		expect(

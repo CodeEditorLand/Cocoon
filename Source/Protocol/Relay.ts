@@ -233,13 +233,11 @@ let ShowTextDocumentResolver: ShowTextDocumentResolver | undefined;
 export function RegisterShowTextDocumentResolver(
 	Resolver: ShowTextDocumentResolver,
 ): void {
-
 	ShowTextDocumentResolver = Resolver;
 }
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
 function RequireTLS(Policy: RelayPolicy, Route: string): void {
-
 	if (Policy.TLS !== "Required") return;
 
 	if (!TLSEnabled()) {
@@ -265,7 +263,6 @@ function RequireTLS(Policy: RelayPolicy, Route: string): void {
 
 /** Transport options for `CreateRelay` (defaults read from the environment). */
 export interface RelayOptions {
-
 	readonly Address?: string;
 
 	readonly Token?: string;
@@ -282,11 +279,7 @@ export const RelayTokenHeader = "x-vine-auth-token";
 let Counter = 0;
 
 /** Shapes whose methods Mountain's SCM domain matches under `$scm:`. */
-const ScmSurfaces = new Set([
-	"MainThreadSCMShape",
-
-	"MainThreadQuickDiffShape",
-]);
+const ScmSurfaces = new Set(["MainThreadSCMShape", "MainThreadQuickDiffShape"]);
 
 /**
  * Shape-aware canonical wire names (`<Shape>/$<method>` -> Mountain method).
@@ -294,7 +287,6 @@ const ScmSurfaces = new Set([
  * the surface is never sent on the wire.
  */
 const MethodTable: Readonly<Record<string, string>> = {
-
 	"MainThreadCommandsShape/$executeCommand": "executeCommand",
 
 	"MainThreadCommandsShape/$getCommands": "getCommands",
@@ -303,9 +295,11 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadCommandsShape/$unregisterCommand": "unregisterCommand",
 
-	"MainThreadConfigurationShape/$removeConfigurationOption": "Configuration.Update",
+	"MainThreadConfigurationShape/$removeConfigurationOption":
+		"Configuration.Update",
 
-	"MainThreadConfigurationShape/$updateConfigurationOption": "Configuration.Update",
+	"MainThreadConfigurationShape/$updateConfigurationOption":
+		"Configuration.Update",
 
 	"MainThreadDiaglogsShape/$showOpenDialog": "UserInterface.ShowOpenDialog",
 
@@ -325,9 +319,10 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadFileSystemShape/$stat": "fs.stat",
 
-	"MainThreadFileSystemShape/$writeFile": "fs.writeFile",
+	"MainThreadFileSystemShape/$unregisterProvider":
+		"unregisterFileSystemProvider",
 
-	"MainThreadFileSystemShape/$unregisterProvider": "unregisterFileSystemProvider",
+	"MainThreadFileSystemShape/$writeFile": "fs.writeFile",
 
 	"MainThreadMessageServiceShape/$showMessage": "showMessage",
 
@@ -359,7 +354,8 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadTerminalServiceShape/$sendText": "$terminal:sendText",
 
-	"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection": "$terminal:setEnvironmentVariableCollection",
+	"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection":
+		"$terminal:setEnvironmentVariableCollection",
 
 	"MainThreadTerminalServiceShape/$show": "Terminal.Show",
 
@@ -375,7 +371,8 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadTreeViewsShape/$registerTreeViewDataProvider": "$tree:register",
 
-	"MainThreadTreeViewsShape/$resolveDropFileData": "$tree:resolveDropFileData",
+	"MainThreadTreeViewsShape/$resolveDropFileData":
+		"$tree:resolveDropFileData",
 
 	"MainThreadTreeViewsShape/$reveal": "tree.reveal",
 
@@ -395,17 +392,20 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadWebviewPanelsShape/$setTitle": "webview.setTitle",
 
-	"MainThreadWebviewViewsShape/$registerWebviewViewProvider": "webview.registerView",
+	"MainThreadWebviewViewsShape/$registerWebviewViewProvider":
+		"webview.registerView",
 
 	"MainThreadWebviewViewsShape/$setWebviewViewBadge": "webview.setViewBadge",
 
-	"MainThreadWebviewViewsShape/$setWebviewViewDescription": "webview.setViewDescription",
+	"MainThreadWebviewViewsShape/$setWebviewViewDescription":
+		"webview.setViewDescription",
 
 	"MainThreadWebviewViewsShape/$setWebviewViewTitle": "webview.setViewTitle",
 
 	"MainThreadWebviewViewsShape/$show": "webview.show",
 
-	"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider": "webview.unregisterView",
+	"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider":
+		"webview.unregisterView",
 
 	"MainThreadWebviewsShape/$postMessage": "webview.postMessage",
 
@@ -413,9 +413,11 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadWebviewsShape/$setOptions": "webview.setOptions",
 
-	"MainThreadWorkspaceShape/$isResourceTrusted": "Workspace.IsResourceTrusted",
+	"MainThreadWorkspaceShape/$isResourceTrusted":
+		"Workspace.IsResourceTrusted",
 
-	"MainThreadWorkspaceShape/$requestResourceTrust": "Workspace.RequestResourceTrust",
+	"MainThreadWorkspaceShape/$requestResourceTrust":
+		"Workspace.RequestResourceTrust",
 
 	"MainThreadWorkspaceShape/$save": "Workspace.Save",
 
@@ -427,7 +429,8 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadWorkspaceShape/$startTextSearch": "findTextInFiles",
 
-	"MainThreadWorkspaceShape/$updateWorkspaceFolders": "$updateWorkspaceFolders",
+	"MainThreadWorkspaceShape/$updateWorkspaceFolders":
+		"$updateWorkspaceFolders",
 };
 
 /** Stripped names that need a shape-qualified fallback when unmapped. */
@@ -463,7 +466,6 @@ const AmbiguousNames = new Set([
 
 /** Splits `host:port` or `http(s)://host:port` into host and port. */
 function SplitAddress(Address: string): { Host: string; Port: number } {
-
 	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 	const Match = /^\[([^\]]+)\]:(\d+)$/.exec(Clean);
@@ -524,7 +526,6 @@ export function RelayMethod(Surface: string, Method: string): string {
  * become `null` (active group).
  */
 function ViewColumnFromPosition(Position: number): number | null {
-
 	if (Position >= 0) return Position + 1;
 
 	if (Position === -2) return -2;
@@ -791,7 +792,6 @@ const TestEventWaiters: Array<() => void> = [];
 
 /** Resolve the short `MainThread*` name from either surface spelling. */
 function NormalizeShape(Surface: string): string {
-
 	const Name = Surface.startsWith("ExtHostRPC/")
 		? Surface.slice("ExtHostRPC/".length)
 		: Surface;
@@ -801,13 +801,11 @@ function NormalizeShape(Surface: string): string {
 
 /** Strip the proxy `$` prefix from one method name. */
 function BareMethod(Method: string): string {
-
 	return Method.startsWith("$") ? Method.slice(1) : Method;
 }
 
 /** Push one quick-input event and wake a pending poll. */
 function PushQuickInputEvent(Event: any): void {
-
 	if (QuickInputEvents.length >= MaxQueuedEvents) {
 		QuickInputEvents.shift();
 	}
@@ -823,7 +821,6 @@ function PushQuickInputEvent(Event: any): void {
 
 /** Push one testing event and wake a pending poll. */
 function PushTestEvent(Event: any): void {
-
 	if (TestEvents.length >= MaxQueuedEvents) {
 		TestEvents.shift();
 	}
@@ -839,7 +836,6 @@ function PushTestEvent(Event: any): void {
 
 /** Return the decoration providers currently registered by the ext host. */
 export function DecorationProviderEntries(): DecorationProviderEntry[] {
-
 	return [...DecorationProviders.entries()].map(([Handle, Label]) => ({
 		Handle,
 		Label,
@@ -848,19 +844,15 @@ export function DecorationProviderEntries(): DecorationProviderEntry[] {
 
 /** Return the URI handlers currently registered by the ext host. */
 export function UriHandlerEntries(): UriHandlerEntry[] {
-
-	return [...UriHandlers.entries()].map(
-		([Handle, Handler]) => ({
-			DisplayName: Handler.DisplayName,
-			ExtensionId: Handler.ExtensionId,
-			Handle,
-		}),
-	);
+	return [...UriHandlers.entries()].map(([Handle, Handler]) => ({
+		DisplayName: Handler.DisplayName,
+		ExtensionId: Handler.ExtensionId,
+		Handle,
+	}));
 }
 
 /** Return the task providers currently registered by the ext host. */
 export function TaskProviderEntries(): TaskProviderEntry[] {
-
 	return [...TaskProviders.entries()].map(([Handle, Type]) => ({
 		Handle,
 		Type,
@@ -872,7 +864,6 @@ export function TaskProviderEntries(): TaskProviderEntry[] {
  * them. Resolves with an empty array on timeout so Sky can long-poll.
  */
 export function WaitForQuickInputEvents(TimeoutMs: number): Promise<any[]> {
-
 	if (QuickInputEvents.length > 0) {
 		return Promise.resolve(QuickInputEvents.splice(0));
 	}
@@ -907,7 +898,6 @@ export function WaitForQuickInputEvents(TimeoutMs: number): Promise<any[]> {
  * them. Resolves with an empty array on timeout so Sky can long-poll.
  */
 export function WaitForTestEvents(TimeoutMs: number): Promise<any[]> {
-
 	if (TestEvents.length > 0) {
 		return Promise.resolve(TestEvents.splice(0));
 	}
@@ -939,7 +929,6 @@ export function WaitForTestEvents(TimeoutMs: number): Promise<any[]> {
 
 /** Resolve one pending one-shot `$show` promise (`false` when unknown). */
 export function ResolveQuickInputShow(Instance: number, Result: any): boolean {
-
 	const Resolve = QuickInputShowPending.get(Instance);
 
 	if (!Resolve) return false;
@@ -954,9 +943,9 @@ export function ResolveQuickInputShow(Instance: number, Result: any): boolean {
 /** Resolve one pending one-shot `$input` promise (`false` when unknown). */
 export function ResolveQuickInputInput(
 	RequestId: number,
+
 	Value: any,
 ): boolean {
-
 	const Resolve = QuickInputInputPending.get(RequestId);
 
 	if (!Resolve) return false;
@@ -975,7 +964,6 @@ export function ResolveQuickInputInput(
  * quick-input promises from the previous session.
  */
 export function ResetRelayState(): void {
-
 	DecorationProviders.clear();
 
 	UriHandlers.clear();
@@ -1019,7 +1007,6 @@ export function ResetRelayState(): void {
 
 /** Create one pending one-shot `$show` promise with a cancellation timeout. */
 function CreateShowPromise(Instance: number): Promise<any> {
-
 	return new Promise((Resolve) => {
 		let Done = false;
 
@@ -1047,7 +1034,6 @@ function CreateShowPromise(Instance: number): Promise<any> {
 
 /** Create one pending one-shot `$input` promise with a cancellation timeout. */
 function CreateInputPromise(RequestId: number): Promise<any> {
-
 	return new Promise((Resolve) => {
 		let Done = false;
 
@@ -1075,7 +1061,6 @@ function CreateInputPromise(RequestId: number): Promise<any> {
 
 /** Result of an intercepted `MainThread*` call that must not be forwarded. */
 export interface LocalCallResult {
-
 	readonly Handled: true;
 
 	readonly Value: any;
@@ -1087,10 +1072,11 @@ export interface LocalCallResult {
  */
 export function InterceptMainThreadCall(
 	Surface: string,
+
 	Method: string,
+
 	Arguments: any[],
 ): LocalCallResult | undefined {
-
 	const Shape = NormalizeShape(Surface);
 
 	const Name = BareMethod(Method);
@@ -1124,10 +1110,7 @@ export function InterceptMainThreadCall(
 					DisplayName: String(Args[2] ?? ""),
 
 					ExtensionId: String(
-						Extension?.value ??
-							Extension?.Value ??
-							Extension ??
-							"",
+						Extension?.value ?? Extension?.Value ?? Extension ?? "",
 					),
 				});
 			}
@@ -1220,9 +1203,7 @@ export function InterceptMainThreadCall(
 						Handled: true,
 
 						Value: Promise.reject(
-							new Error(
-								"Relay:QuickInput:InvalidInstance:show",
-							),
+							new Error("Relay:QuickInput:InvalidInstance:show"),
 						),
 					};
 				}
@@ -1285,9 +1266,7 @@ export function InterceptMainThreadCall(
 						Handled: true,
 
 						Value: Promise.reject(
-							new Error(
-								"Relay:QuickInput:InvalidItems:setItems",
-							),
+							new Error("Relay:QuickInput:InvalidItems:setItems"),
 						),
 					};
 				}
@@ -1323,9 +1302,7 @@ export function InterceptMainThreadCall(
 						Handled: true,
 
 						Value: Promise.reject(
-							new Error(
-								"Relay:QuickInput:MissingError:setError",
-							),
+							new Error("Relay:QuickInput:MissingError:setError"),
 						),
 					};
 				}
@@ -1445,6 +1422,7 @@ const DropFileDataMethod = "$tree:resolveDropFileData";
  */
 const LanguageFileDataMethods = new Set([
 	"resolvePasteFileData",
+
 	"resolveDocumentOnDropFileData",
 ]);
 
@@ -1468,9 +1446,8 @@ function LoadVSBufferClass(): Promise<any> {
 				}
 
 				const Module = await import(
-					pathToFileURL(
-						path.join(Root, "vs/base/common/buffer.js"),
-					).href
+					pathToFileURL(path.join(Root, "vs/base/common/buffer.js"))
+						.href
 				);
 
 				return Module?.VSBuffer;
@@ -2020,10 +1997,7 @@ async function ResolveShowTextDocumentEditor(
 
 		if (Record["success"] === false) return undefined;
 
-		if (
-			typeof Record["error"] === "string" &&
-			Record["error"].length > 0
-		) {
+		if (typeof Record["error"] === "string" && Record["error"].length > 0) {
 			return undefined;
 		}
 	}

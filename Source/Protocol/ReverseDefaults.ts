@@ -87,7 +87,6 @@ import { ResolveOut } from "./Rest.js";
 
 /** Workbench runtime classes loaded from the Rest output. */
 export interface BridgeRuntime {
-
 	readonly VSBuffer?: any;
 
 	readonly SerializableObjectWithBuffers?: any;
@@ -140,14 +139,14 @@ export function LoadBridgeRuntime(): Promise<BridgeRuntime | undefined> {
 				}
 
 				return {
-					createMessageOfType: ProtocolModule?.createMessageOfType,
-
 					MessageType: ProtocolModule?.MessageType,
 
 					SerializableObjectWithBuffers:
 						ProxyModule?.SerializableObjectWithBuffers,
 
 					VSBuffer: BufferModule?.VSBuffer,
+
+					createMessageOfType: ProtocolModule?.createMessageOfType,
 				};
 			} catch {
 				return undefined;
@@ -198,7 +197,9 @@ export function EncodeBytesBase64(Bytes: Uint8Array): string {
 	if (NodeBuffer?.from) {
 		return NodeBuffer.from(
 			Bytes.buffer,
+
 			Bytes.byteOffset,
+
 			Bytes.byteLength,
 		).toString("base64");
 	}
@@ -235,7 +236,9 @@ export function BufferBytes(Value: unknown): Uint8Array | undefined {
 	if (ArrayBuffer.isView(Value)) {
 		return new Uint8Array(
 			Value.buffer,
+
 			Value.byteOffset,
+
 			Value.byteLength,
 		);
 	}
@@ -361,9 +364,7 @@ export async function CreateSerializableBuffers(
 }
 
 /** Sends the vanilla ext-host `Terminate` frame through the RPC protocol. */
-export async function SendExtensionHostTerminate(
-	RPC: any,
-): Promise<boolean> {
+export async function SendExtensionHostTerminate(RPC: any): Promise<boolean> {
 	const Runtime = await LoadBridgeRuntime();
 
 	if (!Runtime) return false;
@@ -407,7 +408,6 @@ export type ExtensionHostLifecycleState =
 
 /** Plain JSON view of the current extension-host lifecycle. */
 export interface ExtensionHostLifecycleSnapshotShape {
-
 	readonly State: ExtensionHostLifecycleState;
 
 	readonly Previous: ExtensionHostLifecycleState | null;
@@ -427,7 +427,6 @@ export interface ExtensionHostLifecycleSnapshotShape {
 
 /** Mutable lifecycle cell behind the snapshot. */
 interface LifecycleCell {
-
 	State: ExtensionHostLifecycleState;
 
 	Previous: ExtensionHostLifecycleState | null;
@@ -447,7 +446,6 @@ interface LifecycleCell {
 const LifecycleTransitions: Readonly<
 	Record<ExtensionHostLifecycleState, readonly ExtensionHostLifecycleState[]>
 > = {
-
 	Deactivating: ["Flushed", "Exited"],
 
 	Exited: ["Reattached", "Running"],
@@ -465,7 +463,6 @@ const LifecycleTransitions: Readonly<
 
 /** Builds a fresh `Running` lifecycle cell. */
 function NewLifecycleCell(): LifecycleCell {
-
 	return {
 		Method: null,
 
@@ -493,7 +490,6 @@ const StorageFlushWaiters: Array<() => void> = [];
 
 /** Moves the lifecycle cell to `Next` when the transition is legal. */
 function TransitionLifecycle(Next: ExtensionHostLifecycleState): boolean {
-
 	const Current = LifecycleCell.State;
 
 	if (Current === Next) return true;
@@ -521,13 +517,11 @@ function TransitionLifecycle(Next: ExtensionHostLifecycleState): boolean {
 
 /** Resets the lifecycle cell to `Running` for a new protocol session. */
 export function ResetExtensionHostLifecycle(): void {
-
 	LifecycleCell = NewLifecycleCell();
 }
 
 /** Whether a terminate frame was requested and the exit is still pending. */
 export function IsExtensionHostTerminating(): boolean {
-
 	const State = LifecycleCell.State;
 
 	return (
@@ -546,9 +540,9 @@ export function IsExtensionHostTerminating(): boolean {
  */
 export function BeginExtensionHostTermination(
 	Method: string,
+
 	SessionId?: string,
 ): boolean {
-
 	if (LifecycleCell.State === "Exited") return false;
 
 	if (IsExtensionHostTerminating()) return false;
@@ -572,7 +566,6 @@ export function BeginExtensionHostTermination(
 
 /** Reverts a shutdown/reload request whose terminate frame was not sent. */
 export function AbortExtensionHostTermination(): void {
-
 	LifecycleCell.Previous = LifecycleCell.State;
 
 	LifecycleCell.State = "Running";
@@ -590,7 +583,6 @@ export function AbortExtensionHostTermination(): void {
 
 /** Records that the terminate frame was accepted by the RPC protocol. */
 export function MarkExtensionHostDeactivating(): void {
-
 	LifecycleCell.TerminateSent = true;
 
 	TransitionLifecycle("Deactivating");
@@ -598,25 +590,21 @@ export function MarkExtensionHostDeactivating(): void {
 
 /** Records that deactivation finished and storage was flushed. */
 export function MarkExtensionHostFlushed(): void {
-
 	TransitionLifecycle("Flushed");
 }
 
 /** Records that the extension-host process is exiting. */
 export function MarkExtensionHostExited(): void {
-
 	TransitionLifecycle("Exited");
 }
 
 /** Records that a fresh session reattached after a reload. */
 export function MarkExtensionHostReattached(): void {
-
 	TransitionLifecycle("Reattached");
 }
 
 /** Returns the plain JSON lifecycle view (for the debug health snapshot). */
 export function ExtensionHostLifecycleSnapshot(): ExtensionHostLifecycleSnapshotShape {
-
 	return {
 		Method: LifecycleCell.Method,
 
@@ -643,13 +631,11 @@ export function ExtensionHostLifecycleSnapshot(): ExtensionHostLifecycleSnapshot
  * observes the same reply or rejection.
  */
 export function TrackExtensionHostStorageCall(Result: any): any {
-
 	if (!Result || typeof Result.then !== "function") return Result;
 
 	PendingStorageCalls += 1;
 
 	const Done = (): void => {
-
 		if (PendingStorageCalls > 0) PendingStorageCalls -= 1;
 
 		if (PendingStorageCalls === 0) {
@@ -673,7 +659,6 @@ export function TrackExtensionHostStorageCall(Result: any): any {
 export async function WaitForExtensionHostStorageFlush(
 	TimeoutMilliseconds: number,
 ): Promise<boolean> {
-
 	const Budget = Math.max(
 		0,
 

@@ -53,7 +53,6 @@ export type RelayTLS = "Optional" | "Required";
 
 /** One resolved route record (mirrors Vine `Route::Record`). */
 export interface RouteRecord {
-
 	readonly Route: string;
 
 	readonly Shell: string;
@@ -69,7 +68,6 @@ export interface RouteRecord {
 
 /** Resolved transport and security policy for one route (mirrors `Route::Policy`). */
 export interface RelayPolicy {
-
 	readonly Transport: RelayTransport;
 
 	readonly RequireToken: boolean;
@@ -81,7 +79,6 @@ export interface RelayPolicy {
 
 /** Disabled policy: Vine gRPC is not in the route path. */
 export const DisabledPolicy: RelayPolicy = {
-
 	LoopbackOnly: true,
 
 	RequireToken: true,
@@ -93,7 +90,6 @@ export const DisabledPolicy: RelayPolicy = {
 
 /** Loopback policy: token required, TLS optional, loopback only. */
 export const LoopbackPolicy: RelayPolicy = {
-
 	LoopbackOnly: true,
 
 	RequireToken: true,
@@ -105,7 +101,6 @@ export const LoopbackPolicy: RelayPolicy = {
 
 /** Bridge policy: generic envelope hop on loopback. */
 export const BridgePolicy: RelayPolicy = {
-
 	LoopbackOnly: true,
 
 	RequireToken: true,
@@ -117,7 +112,6 @@ export const BridgePolicy: RelayPolicy = {
 
 /** Remote policy: non-loopback gRPC with token and TLS required. */
 export const RemotePolicy: RelayPolicy = {
-
 	LoopbackOnly: false,
 
 	RequireToken: true,
@@ -421,7 +415,6 @@ export const Overlays: ReadonlyArray<readonly [string, string | null]> = [
 
 /** Canonical Mountain route preset rows (mirrors Mountain `Route::PRESETS`). */
 export const MountainPresets: ReadonlyArray<{
-
 	readonly Name: string;
 
 	readonly Shell: string;
@@ -435,7 +428,6 @@ export const MountainPresets: ReadonlyArray<{
 	readonly Compile: readonly string[];
 }> = [
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -450,7 +442,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Desktop"],
 
 		ExtensionHost: "ServerNode",
@@ -465,7 +456,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -480,7 +470,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "GroveWASM",
@@ -495,7 +484,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "GroveWASM",
@@ -510,7 +498,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -525,7 +512,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHostWorker"],
 
 		ExtensionHost: "WebWorker",
@@ -540,7 +526,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["IPC"],
 
 		ExtensionHost: "CocoonNode",
@@ -555,7 +540,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static"],
 
 		ExtensionHost: "None",
@@ -570,7 +554,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static"],
 
 		ExtensionHost: "ServerNode",
@@ -585,7 +568,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Server"],
 
 		ExtensionHost: "ServerNode",
@@ -600,7 +582,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Server"],
 
 		ExtensionHost: "ServerNode",
@@ -615,7 +596,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Server"],
 
 		ExtensionHost: "ServerNode",
@@ -630,7 +610,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -645,7 +624,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -660,7 +638,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static"],
 
 		ExtensionHost: "None",
@@ -675,7 +652,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHostWorker"],
 
 		ExtensionHost: "WebWorker",
@@ -690,7 +666,6 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHostWorker"],
 
 		ExtensionHost: "WebWorker",
@@ -719,7 +694,6 @@ function EnvValue(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): string {
-
 	const Value = Env[Name]?.trim();
 
 	return Value && Value.length > 0 ? Value : Fallback;
@@ -727,13 +701,11 @@ function EnvValue(
 
 /** Maps a build profile name onto its preset name (mirrors Vine `Preset_Of_Profile`). */
 export function PresetOfProfile(Profile: string): string | undefined {
-
 	return ProfilePresets.find(([Name]) => Name === Profile)?.[1];
 }
 
 /** Maps a build profile name onto its Vine policy. */
 export function ProfilePolicy(Profile: string): RelayPolicy | undefined {
-
 	const Preset = PresetOfProfile(Profile);
 
 	return Preset ? PolicyByName(Preset) : undefined;
@@ -741,7 +713,6 @@ export function ProfilePolicy(Profile: string): RelayPolicy | undefined {
 
 /** Maps an overlay name onto the policy of the route it implies (`undefined` for tier-only). */
 export function OverlayPolicy(Overlay: string): RelayPolicy | undefined {
-
 	const Preset = Overlays.find(([Name]) => Name === Overlay)?.[1];
 
 	return Preset ? PolicyByName(Preset) : undefined;
@@ -751,7 +722,6 @@ export function OverlayPolicy(Overlay: string): RelayPolicy | undefined {
 export function RouteFromEnv(
 	Env: NodeJS.ProcessEnv = process.env,
 ): RouteRecord {
-
 	const RouteEnv = Env["LandRoute"]?.trim();
 
 	const ProfileEnv = Env["LandProfile"]?.trim();
@@ -761,7 +731,6 @@ export function RouteFromEnv(
 			? RouteEnv
 			: ProfileEnv && ProfileEnv.length > 0
 				? (PresetOfProfile(ProfileEnv) ?? ProfileEnv)
-
 				: DefaultRoute;
 
 	return {
@@ -784,7 +753,6 @@ export function RouteFromEnv(
 
 /** Resolves the Relay policy for one route record (Vine `Route::Policy_Of`). */
 export function PolicyOf(Record: RouteRecord): RelayPolicy {
-
 	const Named = RoutePolicies.find(([Name]) => Name === Record.Route);
 
 	if (Named) return Named[1];
@@ -807,19 +775,16 @@ export function PolicyOf(Record: RouteRecord): RelayPolicy {
 export function PolicyFromEnv(
 	Env: NodeJS.ProcessEnv = process.env,
 ): RelayPolicy {
-
 	return PolicyOf(RouteFromEnv(Env));
 }
 
 /** Policy row for a named route, if the table declares one. */
 export function PolicyByName(Name: string): RelayPolicy | undefined {
-
 	return RoutePolicies.find(([Each]) => Each === Name)?.[1];
 }
 
 /** Whether a host is loopback (`127.0.0.1`, `localhost`, `[::1]`, `::1`). */
 export function IsLoopback(Host: string): boolean {
-
 	const Bare = Host.replace(/^\[|\]$/g, "").toLowerCase();
 
 	return (
@@ -832,7 +797,6 @@ export function IsLoopback(Host: string): boolean {
 
 /** Whether `Host` may be connected under `Policy`. */
 export function AllowsPeer(Policy: RelayPolicy, Host: string): boolean {
-
 	if (IsLoopback(Host)) return true;
 
 	return (
@@ -844,13 +808,11 @@ export function AllowsPeer(Policy: RelayPolicy, Host: string): boolean {
 
 /** Whether `MOUNTAIN_ENABLE_TLS` enables TLS on Vine servers/clients. */
 export function TLSEnabled(): boolean {
-
 	return /^(1|true|yes|on)$/i.test(process.env[TlsEnv]?.trim() ?? "");
 }
 
 /** Resolves a canonical Mountain preset name into a route record. */
 export function PresetRecord(Name: string): RouteRecord | undefined {
-
 	const Row = MountainPresets.find((Each) => Each.Name === Name);
 
 	if (!Row) return undefined;
@@ -872,19 +834,16 @@ export function PresetRecord(Name: string): RouteRecord | undefined {
 
 /** Whether the route launches the vanilla Node server (`Workbench=Server`). */
 export function ServerBranch(Record: RouteRecord): boolean {
-
 	return Record.Workbench === "Server";
 }
 
 /** Whether the route loads the embedded Tauri asset protocol (`Workbench=Embedded`). */
 export function EmbeddedBranch(Record: RouteRecord): boolean {
-
 	return Record.Workbench === "Embedded";
 }
 
 /** Whether the route spawns the Cocoon extension-host sidecar. */
 export function SpawnsCocoon(Record: RouteRecord): boolean {
-
 	return (
 		Record.ExtensionHost === "CocoonNode" ||
 		Record.ExtensionHost === "CocoonInProcess"
@@ -893,13 +852,11 @@ export function SpawnsCocoon(Record: RouteRecord): boolean {
 
 /** Whether the route uses the Wind/Sky shims (static/bundled/sky/embedded). */
 export function UsesShims(Record: RouteRecord): boolean {
-
 	return ["Static", "Sky", "Bundled", "Embedded"].includes(Record.Workbench);
 }
 
 /** Whether the route needs Mountain's localhost HTTP plugin (`Shell=Tauri` with Static/Sky/Bundled workbench). */
 export function UsesLocalhost(Record: RouteRecord): boolean {
-
 	return (
 		Record.Shell === "Tauri" &&
 		["Static", "Sky", "Bundled"].includes(Record.Workbench)
@@ -908,13 +865,11 @@ export function UsesLocalhost(Record: RouteRecord): boolean {
 
 /** Whether the route opens a Tauri workbench window (`Shell=Tauri`, workbench not None). */
 export function OpensWindow(Record: RouteRecord): boolean {
-
 	return Record.Shell === "Tauri" && Record.Workbench !== "None";
 }
 
 /** Whether the route serves the vanilla ChannelServer over Tauri IPC (R5). */
 export function UsesChannelServer(Record: RouteRecord): boolean {
-
 	return (
 		(Record.Transport === "TauriChannel" ||
 			Record.Transport === "TauriIPC") &&

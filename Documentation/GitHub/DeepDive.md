@@ -107,29 +107,29 @@ vitest.config.ts                                 (sequential runner, 15 s timeou
 `Protocol/MainContext.ts` registers a proxy for every `MainContext` entry and
 classifies each call through `Classify(Name, Method)`:
 
-- `Native` (6 bootstrap replies, authored override): `$getInitialState`
-  forwards through the active Relay hook to Mountain's `getInitialState` route
+- `Native` (6 bootstrap replies, authored override): `$getInitialState` forwards
+  through the active Relay hook to Mountain's `getInitialState` route
   (`WindowUI.rs`, the real main-window state recorded from Tauri `Focused`
-  events) and answers `{ isActive, isFocused }` from that reply, falling back
-  to `{ isActive: true, isFocused: true }` only when no hook is registered,
-  the route is unmapped or the reply is not an object; `$getTools`/
-  `$getCommands` forward through the active Relay hook to Mountain's
-  `getTools`/`getCommands` routes
-  (returning `[]` only when no hook is registered or the route is unmapped;
-  `$getTools` records are normalized to the ext-host `id`/`modelDescription`
-  DTO shape); `$getExtension` returns `null`; `$asBrowserUri` echoes its first
-  argument; `$logExtensionHostMessage` prints `[exthost:console]`.
+  events) and answers `{ isActive, isFocused }` from that reply, falling back to
+  `{ isActive: true, isFocused: true }` only when no hook is registered, the
+  route is unmapped or the reply is not an object; `$getTools`/ `$getCommands`
+  forward through the active Relay hook to Mountain's `getTools`/`getCommands`
+  routes (returning `[]` only when no hook is registered or the route is
+  unmapped; `$getTools` records are normalized to the ext-host
+  `id`/`modelDescription` DTO shape); `$getExtension` returns `null`;
+  `$asBrowserUri` echoes its first argument; `$logExtensionHostMessage` prints
+  `[exthost:console]`.
 - `Relay` (from the Water Emit generated
-  `Configuration/Generated/MainContext.ts`; every declared method is `Relay`
-  by default and `Upstream` is reserved): forwards through `Protocol/Relay.ts`
+  `Configuration/Generated/MainContext.ts`; every declared method is `Relay` by
+  default and `Upstream` is reserved): forwards through `Protocol/Relay.ts`
   `CreateRelay()` to Mountain's loopback gRPC
   `Vine.CocoonService/ ProcessMountainRequest` with the `VINE_AUTH_TOKEN`
   header; evidence is `observed:Harness/Events.json:<key>` when observed, else
   `Rest:extHost.protocol:<key>`. A rejection records
-  `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
-  propagates, except Mountain's `-32601`/`Unimplemented`/`Method ... not found`
-  (records `Cocoon:MainContext:Relay:Passthrough:...` and resolves
-  `undefined`); counts: 6 `Native`, 559 `Relay`, 0 `Upstream`, 0 `Discard`.
+  `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagates,
+  except Mountain's `-32601`/`Unimplemented`/`Method ... not found` (records
+  `Cocoon:MainContext:Relay:Passthrough:...` and resolves `undefined`); counts:
+  6 `Native`, 559 `Relay`, 0 `Upstream`, 0 `Discard`.
 - `Discard` (undeclared method): records
   `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`.
 - `Protocol/Reverse.ts` `CreateReverse()` dispatches calls from Mountain/Sky
@@ -137,9 +137,9 @@ classifies each call through `Classify(Name, Method)`:
   `webview.message`, `webview.dispose`, `webview.viewState`,
   `webview.resolveView`, `progress.cancel`, `configuration.changed`,
   `configuration.change`, `$deltaWorkSpaceFolders`, `$activateByEvent` and
-  `$deltaExtensions`, plus the wave-6 callback families and the wave-7
-  auth/MCP, notebook serializer/status-bar and LM binary-buffer routes.
-  Unmapped methods answer
+  `$deltaExtensions`, plus the language-id, syntax-highlighting and secret
+  callback families and the auth/MCP, notebook serializer/status-bar and LM
+  binary-buffer routes. Unmapped methods answer
   `Cocoon:Reverse:UnmappedRequest/Notification:<method>`.
 - Gate: `Test/MainContext.test.ts` proves the generated table (89 shapes / 565
   methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against Water

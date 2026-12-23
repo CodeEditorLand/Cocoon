@@ -143,17 +143,13 @@ import type { ReverseRoute, ReverseState } from "./Reverse.js";
 
 /** Lifecycle phases of one mirrored editor. */
 export type EditorLifecyclePhase =
-	| "EditorAttached"
-	| "Active"
-	| "PropertiesChanged"
-	| "EditorDetached";
+	"EditorAttached" | "Active" | "PropertiesChanged" | "EditorDetached";
 
 /** Lifecycle phases of one mirrored document. */
 export type DocumentLifecyclePhase = "DocumentOpened" | "DocumentRemoved";
 
 /** One mirrored document. */
 export interface EditorFlowDocument {
-
 	Uri: any;
 
 	Key: string;
@@ -173,7 +169,6 @@ export interface EditorFlowDocument {
 
 /** One mirrored text editor (`id -> {uri, viewColumn, selections, options, visibleRanges, diffInfo}`). */
 export interface EditorFlowEditor {
-
 	Id: string;
 
 	Uri: any;
@@ -202,7 +197,6 @@ export interface EditorFlowEditor {
 
 /** One mirrored tab. */
 export interface EditorFlowTab {
-
 	Id: string;
 
 	Label: string;
@@ -220,7 +214,6 @@ export interface EditorFlowTab {
 
 /** One mirrored tab group. */
 export interface EditorFlowTabGroup {
-
 	GroupId: string;
 
 	IsActive: boolean;
@@ -233,7 +226,6 @@ export interface EditorFlowTabGroup {
 
 /** Complete editor/tab state for one reverse dispatcher. */
 export interface EditorFlowState {
-
 	Documents: Map<string, EditorFlowDocument>;
 
 	Editors: Map<string, EditorFlowEditor>;
@@ -251,7 +243,6 @@ export interface EditorFlowState {
 
 /** Creates an empty editor-flow state. */
 export function CreateEditorFlowState(): EditorFlowState {
-
 	return {
 		ActiveEditor: null,
 
@@ -285,7 +276,6 @@ function TrackLiveFlow(Flow: EditorFlowState, State: ReverseState): void {
 
 /** Returns (creating on first use) the editor-flow state attached to `State`. */
 export function EditorFlowStateOf(State: ReverseState): EditorFlowState {
-
 	const Host = State as any;
 
 	if (Host.EditorFlow) {
@@ -307,7 +297,6 @@ export function EditorFlowStateOf(State: ReverseState): EditorFlowState {
 
 /** Resolves one `ExtHostContext` shape through `RPC.getProxy`. */
 function ProxyOf(State: ReverseState, Shape: string): any {
-
 	const Identifier = State.ExtHostContext?.[Shape];
 
 	if (!Identifier) {
@@ -323,7 +312,6 @@ function ProxyOf(State: ReverseState, Shape: string): any {
 
 /** Stable map key for one URI component record (matches `Reverse.ts`). */
 function KeyOf(Uri: any): string {
-
 	return JSON.stringify([
 		Uri?.scheme ?? "",
 
@@ -339,13 +327,11 @@ function KeyOf(Uri: any): string {
 
 /** Human-readable URI label used in explicit error messages. */
 function UriLabelOf(Uri: any): string {
-
 	return `${Uri?.scheme ?? ""}://${Uri?.authority ?? ""}${Uri?.path ?? ""}`;
 }
 
 /** Normalizes a URI value and rejects a non-URI value. */
 function NormalizeRequiredUri(Value: any, Method: string): any {
-
 	const Uri = NormalizeUri(Value);
 
 	if (
@@ -366,7 +352,6 @@ function NormalizeRequiredUri(Value: any, Method: string): any {
 
 /** Extracts a required editor id from a string or number value. */
 function EditorIdOf(Value: any, Method: string): string {
-
 	if (typeof Value === "string" && Value.length > 0) return Value;
 
 	if (typeof Value === "number" && Number.isFinite(Value)) {
@@ -382,7 +367,6 @@ function EditorIdOf(Value: any, Method: string): string {
 
 /** Reads a finite positive integer option with a fallback. */
 function PositiveIntOr(Value: any, Fallback: number): number {
-
 	return typeof Value === "number" && Number.isFinite(Value) && Value > 0
 		? Math.floor(Value)
 		: Fallback;
@@ -391,10 +375,11 @@ function PositiveIntOr(Value: any, Fallback: number): number {
 /** Normalizes a vanilla 0-based `EditorGroupColumn` value. */
 function NormalizeEditorPosition(
 	Value: any,
+
 	Method: string,
+
 	Id: string,
 ): number {
-
 	if (Value === undefined || Value === null) return 0;
 
 	if (typeof Value === "number" && Number.isFinite(Value) && Value >= 0) {
@@ -410,7 +395,6 @@ function NormalizeEditorPosition(
 
 /** Converts Mountain's selection list into vanilla 1-based `Selection` DTOs. */
 function SelectionDtosOf(Value: any): any[] {
-
 	const List = Array.isArray(Value) ? Value : Value ? [Value] : [];
 
 	const Out = List.map((Each: any) => {
@@ -510,7 +494,6 @@ function SelectionDtosOf(Value: any): any[] {
 
 /** Converts Mountain's visible-range list into vanilla 1-based `Range` DTOs. */
 function RangeDtosOf(Value: any): any[] {
-
 	const List = Array.isArray(Value) ? Value : Value ? [Value] : [];
 
 	return List.map((Each: any) => {
@@ -577,7 +560,6 @@ function RangeDtosOf(Value: any): any[] {
 
 /** Builds a complete vanilla `TextEditorOptions` DTO, preserving `Fallback` fields. */
 function EditorOptionsDtoOf(Value: any, Fallback?: any): any {
-
 	const Raw =
 		Value && typeof Value === "object" && !Array.isArray(Value)
 			? Value
@@ -588,10 +570,15 @@ function EditorOptionsDtoOf(Value: any, Fallback?: any): any {
 			? Fallback
 			: {};
 
-	const TabSize = PositiveIntOr(Raw.tabSize ?? Raw.TabSize, PositiveIntOr(Base.tabSize, 4));
+	const TabSize = PositiveIntOr(
+		Raw.tabSize ?? Raw.TabSize,
+
+		PositiveIntOr(Base.tabSize, 4),
+	);
 
 	const IndentSize = PositiveIntOr(
 		Raw.indentSize ?? Raw.originalIndentSize ?? Raw.IndentSize,
+
 		PositiveIntOr(Base.indentSize ?? Base.originalIndentSize, TabSize),
 	);
 
@@ -627,10 +614,8 @@ function EditorOptionsDtoOf(Value: any, Fallback?: any): any {
 
 /** Converts one Monaco `ILineChange` or vanilla tuple into an exclusive range tuple. */
 function DiffLineChangeOf(Change: any, Method: string): number[] {
-
 	if (Array.isArray(Change)) {
-		const [OriginalStart, OriginalEnd, ModifiedStart, ModifiedEnd] =
-			Change;
+		const [OriginalStart, OriginalEnd, ModifiedStart, ModifiedEnd] = Change;
 
 		if (
 			typeof OriginalStart === "number" &&
@@ -685,7 +670,6 @@ function DiffLineChangeOf(Change: any, Method: string): number[] {
 
 /** Normalizes vanilla `ITextEditorDiffInformation[] | undefined`. */
 function NormalizeDiffInformation(Value: any, Method: string): any {
-
 	if (Value === undefined || Value === null) return undefined;
 
 	if (!Array.isArray(Value)) {
@@ -707,18 +691,18 @@ function NormalizeDiffInformation(Value: any, Method: string): any {
 
 		const Original = NormalizeRequiredUri(
 			Entry.original ?? Entry.originalUri,
+
 			Method,
 		);
 
 		const Modified = NormalizeRequiredUri(
 			Entry.modified ?? Entry.modifiedUri,
+
 			Method,
 		);
 
 		const Changes = Array.isArray(Entry.changes)
-			? Entry.changes.map((Each: any) =>
-					DiffLineChangeOf(Each, Method),
-				)
+			? Entry.changes.map((Each: any) => DiffLineChangeOf(Each, Method))
 			: [];
 
 		return {
@@ -739,7 +723,6 @@ function NormalizeDiffInformation(Value: any, Method: string): any {
 
 /** Builds the vanilla `addedEditors` DTO for one mirrored editor. */
 function EditorDtoOf(Editor: EditorFlowEditor): any {
-
 	return {
 		documentUri: Editor.Uri,
 
@@ -756,26 +739,25 @@ function EditorDtoOf(Editor: EditorFlowEditor): any {
 }
 
 /** Allowed editor-phase transitions. */
-const EditorTransitions: Record<
-	EditorLifecyclePhase,
-	EditorLifecyclePhase[]
-> = {
-	Active: ["PropertiesChanged", "Active", "EditorDetached"],
+const EditorTransitions: Record<EditorLifecyclePhase, EditorLifecyclePhase[]> =
+	{
+		Active: ["PropertiesChanged", "Active", "EditorDetached"],
 
-	EditorAttached: ["Active", "PropertiesChanged", "EditorDetached"],
+		EditorAttached: ["Active", "PropertiesChanged", "EditorDetached"],
 
-	EditorDetached: [],
+		EditorDetached: [],
 
-	PropertiesChanged: ["Active", "PropertiesChanged", "EditorDetached"],
-};
+		PropertiesChanged: ["Active", "PropertiesChanged", "EditorDetached"],
+	};
 
 /** Applies one state-machine transition to an editor. */
 function TransitionEditor(
 	Editor: EditorFlowEditor,
+
 	To: EditorLifecyclePhase,
+
 	Method: string,
 ): void {
-
 	const From = Editor.Phase;
 
 	if (From === To) return;
@@ -800,10 +782,11 @@ function TransitionEditor(
 /** Looks up an editor by explicit id, raising `UnknownEditor` when absent. */
 function RequireEditor(
 	Flow: EditorFlowState,
+
 	Id: any,
+
 	Method: string,
 ): EditorFlowEditor {
-
 	const Key = EditorIdOf(Id, Method);
 
 	const Editor = Flow.Editors.get(Key);
@@ -822,10 +805,11 @@ function RequireEditor(
 /** Makes `Id` the active editor (or clears it) and updates editor phases. */
 function ActivateEditor(
 	Flow: EditorFlowState,
+
 	Id: string | null,
+
 	Method: string,
 ): void {
-
 	const Previous = Flow.ActiveEditor;
 
 	if (Previous && Previous !== Id) {
@@ -848,10 +832,11 @@ function ActivateEditor(
 /** Detaches one editor from the state and reports whether it was active. */
 function DetachEditor(
 	Flow: EditorFlowState,
+
 	Id: string,
+
 	Method: string,
 ): { ClearedActive: boolean; Detached: boolean } {
-
 	const Editor = Flow.Editors.get(Id);
 
 	if (!Editor) return { ClearedActive: false, Detached: false };
@@ -879,10 +864,11 @@ function DetachEditor(
  */
 function AttachEditor(
 	Flow: EditorFlowState,
+
 	Uri: any,
+
 	Position: number,
 ): { Added: boolean; Editor: EditorFlowEditor } {
-
 	const Key = KeyOf(Uri);
 
 	const ExistingId = Flow.EditorByKey.get(Key);
@@ -930,7 +916,6 @@ function AttachEditor(
 
 /** Normalizes one `$acceptModelAdded` payload into a vanilla `addedDocuments` entry. */
 function NormalizeAddedDocument(Raw: any, Method: string): any {
-
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
 		throw new GrpcError(
 			GrpcStatus.InvalidArgument,
@@ -1019,11 +1004,13 @@ function NormalizeAddedDocument(Raw: any, Method: string): any {
 /** Normalizes one vanilla `addedEditors` entry. */
 function NormalizeAddedEditor(
 	Raw: any,
+
 	Method: string,
+
 	NextEditors: Map<string, EditorFlowEditor>,
+
 	NextDocuments: Map<string, EditorFlowDocument>,
 ): EditorFlowEditor {
-
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
 		throw new GrpcError(
 			GrpcStatus.InvalidArgument,
@@ -1100,11 +1087,13 @@ function NormalizeAddedEditor(
  */
 function ApplyDocumentsAndEditorsDelta(
 	State: ReverseState,
+
 	Flow: EditorFlowState,
+
 	Raw: any,
+
 	Method: string,
 ): any | undefined {
-
 	const RemovedDocumentUris: any[] = [];
 
 	const RemovedDocumentKeys = new Set<string>();
@@ -1258,7 +1247,9 @@ function ApplyDocumentsAndEditorsDelta(
 
 	const AddedEditors: EditorFlowEditor[] = [];
 
-	for (const Each of Array.isArray(Raw.addedEditors) ? Raw.addedEditors : []) {
+	for (const Each of Array.isArray(Raw.addedEditors)
+		? Raw.addedEditors
+		: []) {
 		const Editor = NormalizeAddedEditor(
 			Each,
 
@@ -1356,9 +1347,9 @@ function ApplyDocumentsAndEditorsDelta(
 /** Sends one normalized `$acceptDocumentsAndEditorsDelta`. */
 async function SendDocumentsDelta(
 	State: ReverseState,
+
 	Delta: any,
 ): Promise<void> {
-
 	const DocumentsAndEditors = ProxyOf(State, "ExtHostDocumentsAndEditors");
 
 	await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta(Delta);
@@ -1381,7 +1372,6 @@ export async function ResolveEditorIdForUri(
 
 	TimeoutMs = 4000,
 ): Promise<string | undefined> {
-
 	const Uri = NormalizeUri(RawUri);
 
 	if (
@@ -1434,11 +1424,8 @@ export async function ResolveEditorIdForUri(
 
 /** Unwraps Mountain's positional or object editor-event payload. */
 function EditorEventRecordOf(Payload: any): any {
-
 	if (Array.isArray(Payload)) {
-		return Payload[0] && typeof Payload[0] === "object"
-			? Payload[0]
-			: {};
+		return Payload[0] && typeof Payload[0] === "object" ? Payload[0] : {};
 	}
 
 	return Payload && typeof Payload === "object" ? Payload : {};
@@ -1446,7 +1433,6 @@ function EditorEventRecordOf(Payload: any): any {
 
 /** Extracts the 0-based editor position from a legacy 1-based `viewColumn`. */
 function LegacyViewColumnOf(Record: any): number | undefined {
-
 	const Raw =
 		Record?.viewColumn ?? Record?.position ?? Record?.editorPosition;
 
@@ -1459,7 +1445,6 @@ function LegacyViewColumnOf(Record: any): number | undefined {
 
 /** Extracts a legacy URI from an event record (`uri`, `resource`, `uriComponents`). */
 function LegacyUriOf(Record: any, Method: string): any {
-
 	return NormalizeRequiredUri(
 		Record?.uri ?? Record?.resource ?? Record?.uriComponents,
 
@@ -1469,11 +1454,9 @@ function LegacyUriOf(Record: any, Method: string): any {
 
 /** Extracts the visible URI list from a `$acceptVisibleEditorsChanged` payload. */
 function VisibleUrisOf(Payload: any): any[] {
-
 	if (Array.isArray(Payload)) return Payload;
 
-	const Record =
-		Payload && typeof Payload === "object" ? Payload : {};
+	const Record = Payload && typeof Payload === "object" ? Payload : {};
 
 	if (Array.isArray(Record.uris)) return Record.uris;
 
@@ -1484,7 +1467,6 @@ function VisibleUrisOf(Payload: any): any[] {
 
 /** Extracts a document URI from Mountain's array, object or bare-URI payloads. */
 function DocumentUriFromPayload(Payload: any, Method: string): any {
-
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {
@@ -1492,17 +1474,11 @@ function DocumentUriFromPayload(Payload: any, Method: string): any {
 
 		Raw =
 			First && typeof First === "object" && !Array.isArray(First)
-				? (First.uri ??
-					First.resource ??
-					First.uriComponents ??
-					First)
+				? (First.uri ?? First.resource ?? First.uriComponents ?? First)
 				: First;
 	} else if (Payload && typeof Payload === "object") {
 		Raw =
-			Payload.uri ??
-			Payload.resource ??
-			Payload.uriComponents ??
-			Payload;
+			Payload.uri ?? Payload.resource ?? Payload.uriComponents ?? Payload;
 	} else {
 		Raw = Payload;
 	}
@@ -1517,11 +1493,13 @@ function DocumentUriFromPayload(Payload: any, Method: string): any {
  */
 async function AttachLegacyEditor(
 	State: ReverseState,
+
 	Flow: EditorFlowState,
+
 	Uri: any,
+
 	Position: number,
 ): Promise<EditorFlowEditor | undefined> {
-
 	if (!Flow.Documents.has(KeyOf(Uri))) return undefined;
 
 	const { Added, Editor } = AttachEditor(Flow, Uri, Position);
@@ -1538,12 +1516,15 @@ async function AttachLegacyEditor(
 /** Applies legacy selection properties and optional position update. */
 async function ApplyLegacySelection(
 	State: ReverseState,
+
 	Flow: EditorFlowState,
+
 	Editor: EditorFlowEditor,
+
 	Record: any,
+
 	Method: string,
 ): Promise<void> {
-
 	const Selections = SelectionDtosOf(Record?.selections ?? Record?.selection);
 
 	Editor.Selections = Selections;
@@ -1568,10 +1549,11 @@ async function ApplyLegacySelection(
 /** Handles `$acceptModelAdded` / `$acceptDocumentsAndEditorsDelta`. */
 async function HandleDocumentsAndEditorsDelta(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -1605,17 +1587,20 @@ async function HandleDocumentsAndEditorsDelta(
 /** Handles `$acceptModelRemoved` (removes editors before the document). */
 async function HandleModelRemoved(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Uri = DocumentUriFromPayload(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
 
 	const Delta = ApplyDocumentsAndEditorsDelta(
 		State,
+
 		Flow,
+
 		{ removedDocuments: [Uri] },
 
 		Method,
@@ -1627,10 +1612,11 @@ async function HandleModelRemoved(
 /** Handles `$acceptVisibleEditorsChanged` / visible-editor reconciliation. */
 async function HandleVisibleEditorsChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Flow = EditorFlowStateOf(State);
 
 	const NextIds = new Set<string>();
@@ -1700,10 +1686,11 @@ async function HandleVisibleEditorsChanged(
 /** Handles `$acceptVisibleRangesChanged` and the legacy visible-ranges alias. */
 async function HandleVisibleRangesChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Flow = EditorFlowStateOf(State);
 
 	let Record: any;
@@ -1774,10 +1761,11 @@ async function HandleVisibleRangesChanged(
 /** Handles `$acceptTextEditorOptionsChanged`. */
 async function HandleOptionsChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Record = EditorEventRecordOf(Payload);
 
 	const Uri = LegacyUriOf(Record, Method);
@@ -1792,6 +1780,7 @@ async function HandleOptionsChanged(
 
 	const Options = EditorOptionsDtoOf(
 		Record?.options ?? Record,
+
 		Editor.Options,
 	);
 
@@ -1801,16 +1790,19 @@ async function HandleOptionsChanged(
 
 	const Editors = ProxyOf(State, "ExtHostEditors");
 
-	await Editors.$acceptEditorPropertiesChanged(Editor.Id, { options: Options });
+	await Editors.$acceptEditorPropertiesChanged(Editor.Id, {
+		options: Options,
+	});
 }
 
 /** Handles `$acceptTextEditorDiffInformationChanged`. */
 async function HandleDiffInformationChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Record = EditorEventRecordOf(Payload);
 
 	const Modified = NormalizeUri(
@@ -1877,10 +1869,11 @@ async function HandleDiffInformationChanged(
 /** Handles `$acceptTextEditorViewColumnChanged`. */
 async function HandleViewColumnChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Record = EditorEventRecordOf(Payload);
 
 	const Uri = LegacyUriOf(Record, Method);
@@ -1905,10 +1898,11 @@ async function HandleViewColumnChanged(
 /** Handles `window.didChangeTextEditorSelection`. */
 async function HandleSelectionChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Record = EditorEventRecordOf(Payload);
 
 	const Uri = LegacyUriOf(Record, Method);
@@ -1939,10 +1933,11 @@ async function HandleSelectionChanged(
 /** Handles `window.didChangeActiveTextEditor`. */
 async function HandleActiveEditorChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Record = EditorEventRecordOf(Payload);
 
 	const Flow = EditorFlowStateOf(State);
@@ -1995,10 +1990,7 @@ async function HandleActiveEditorChanged(
 		ActivateEditor(Flow, Editor.Id, Method);
 	}
 
-	if (
-		Record?.selections !== undefined ||
-		Record?.selection !== undefined
-	) {
+	if (Record?.selections !== undefined || Record?.selection !== undefined) {
 		await ApplyLegacySelection(State, Flow, Editor, Record, Method);
 	}
 
@@ -2018,9 +2010,9 @@ async function HandleActiveEditorChanged(
 /** Parses `$acceptEditorPropertiesChanged` arguments. */
 function ParsePropertiesPayload(
 	Payload: any,
+
 	Method: string,
 ): { Id: string; Props: any } {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -2036,7 +2028,9 @@ function ParsePropertiesPayload(
 				Id: EditorIdOf(Raw[0], Method),
 
 				Props:
-					Raw[1] && typeof Raw[1] === "object" && !Array.isArray(Raw[1])
+					Raw[1] &&
+					typeof Raw[1] === "object" &&
+					!Array.isArray(Raw[1])
 						? Raw[1]
 						: {},
 			};
@@ -2068,10 +2062,11 @@ function ParsePropertiesPayload(
 /** Handles vanilla `ExtHostEditors$acceptEditorPropertiesChanged`. */
 async function HandleEditorPropertiesChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const { Id, Props } = ParsePropertiesPayload(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
@@ -2129,9 +2124,9 @@ async function HandleEditorPropertiesChanged(
 /** Parses `$acceptEditorPositionData` into `[id, position]` entries. */
 function ParsePositionEntries(
 	Payload: any,
+
 	Method: string,
 ): Array<[string, any]> {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -2159,11 +2154,7 @@ function ParsePositionEntries(
 		);
 	}
 
-	if (
-		Raw.data &&
-		typeof Raw.data === "object" &&
-		!Array.isArray(Raw.data)
-	) {
+	if (Raw.data && typeof Raw.data === "object" && !Array.isArray(Raw.data)) {
 		return ParsePositionEntries(Raw.data, Method);
 	}
 
@@ -2174,7 +2165,10 @@ function ParsePositionEntries(
 			[
 				EditorIdOf(DirectId, Method),
 
-				Raw.position ?? Raw.viewColumn ?? Raw.editorPosition ?? Raw.value,
+				Raw.position ??
+					Raw.viewColumn ??
+					Raw.editorPosition ??
+					Raw.value,
 			],
 		];
 	}
@@ -2201,10 +2195,11 @@ function ParsePositionEntries(
 /** Handles vanilla `ExtHostEditors$acceptEditorPositionData`. */
 async function HandleEditorPositionData(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Entries = ParsePositionEntries(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
@@ -2231,9 +2226,9 @@ async function HandleEditorPositionData(
 /** Parses `$acceptEditorDiffInformation` arguments. */
 function ParseDiffPayload(
 	Payload: any,
+
 	Method: string,
 ): { Id: string; Diff: any } {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -2246,9 +2241,9 @@ function ParseDiffPayload(
 			Raw = Raw[0];
 		} else {
 			return {
-				Id: EditorIdOf(Raw[0], Method),
-
 				Diff: Raw.length >= 2 ? Raw[1] : undefined,
+
+				Id: EditorIdOf(Raw[0], Method),
 			};
 		}
 	}
@@ -2272,16 +2267,17 @@ function ParseDiffPayload(
 		? (Raw.diffInformation ?? Raw.diffInfo ?? Raw.diff)
 		: Raw.data;
 
-	return { Id, Diff };
+	return { Diff, Id };
 }
 
 /** Handles vanilla `ExtHostEditors$acceptEditorDiffInformation`. */
 async function HandleEditorDiffInformation(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const { Id, Diff } = ParseDiffPayload(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
@@ -2302,34 +2298,49 @@ async function HandleEditorDiffInformation(
 /** Vanilla `TabInputKind` values. */
 const TabInputKind = {
 	ChatEditor: 10,
+
 	CustomEditor: 6,
+
 	InteractiveEditor: 9,
+
 	MultiDiffEditor: 11,
+
 	NotebookDiff: 5,
+
 	NotebookInput: 4,
+
 	TerminalEditor: 8,
+
 	TextDiff: 2,
-	TextMerge: 3,
+
 	TextInput: 1,
+
+	TextMerge: 3,
+
 	Unknown: 0,
+
 	WebviewEditor: 7,
 } as const;
 
 /** Vanilla `TabModelOperationKind` values. */
 const TabOperationKind = {
 	Close: 1,
+
 	Move: 3,
+
 	Open: 0,
+
 	Update: 2,
 } as const;
 
 /** Normalizes one vanilla tab input DTO. */
 function NormalizeTabInput(
 	Input: any,
+
 	FallbackUri: any,
+
 	Method: string,
 ): any {
-
 	if (
 		Input &&
 		typeof Input === "object" &&
@@ -2407,7 +2418,11 @@ function NormalizeTabInput(
 
 			case TabInputKind.InteractiveEditor:
 				return {
-					inputBoxUri: NormalizeRequiredUri(Input.inputBoxUri, Method),
+					inputBoxUri: NormalizeRequiredUri(
+						Input.inputBoxUri,
+
+						Method,
+					),
 
 					kind: TabInputKind.InteractiveEditor,
 
@@ -2419,8 +2434,9 @@ function NormalizeTabInput(
 
 			case TabInputKind.MultiDiffEditor:
 				return {
-					diffEditors: (
-						Array.isArray(Input.diffEditors) ? Input.diffEditors : []
+					diffEditors: (Array.isArray(Input.diffEditors)
+						? Input.diffEditors
+						: []
 					).map((Each: any) => ({
 						kind: TabInputKind.TextDiff,
 
@@ -2445,14 +2461,19 @@ function NormalizeTabInput(
 /** Normalizes one tab DTO (accepts Sky's `{ label, uri }` and vanilla DTOs). */
 function NormalizeTabDto(
 	Tab: any,
+
 	Group: EditorFlowTabGroup,
+
 	Index: number,
+
 	Flow: EditorFlowState,
+
 	Method: string,
+
 	UsedIds: Set<string>,
 ): EditorFlowTab {
-
-	const Raw = Tab && typeof Tab === "object" && !Array.isArray(Tab) ? Tab : {};
+	const Raw =
+		Tab && typeof Tab === "object" && !Array.isArray(Tab) ? Tab : {};
 
 	const Uri = NormalizeUri(Raw.uri ?? Raw.resource);
 
@@ -2521,14 +2542,11 @@ function NormalizeTabDto(
 
 		IsActive,
 
-		IsDirty:
-			Raw.isDirty === true || Raw.IsDirty === true,
+		IsDirty: Raw.isDirty === true || Raw.IsDirty === true,
 
-		IsPinned:
-			Raw.isPinned === true || Raw.IsPinned === true,
+		IsPinned: Raw.isPinned === true || Raw.IsPinned === true,
 
-		IsPreview:
-			Raw.isPreview === true || Raw.IsPreview === true,
+		IsPreview: Raw.isPreview === true || Raw.IsPreview === true,
 
 		Label,
 	};
@@ -2537,13 +2555,19 @@ function NormalizeTabDto(
 /** Normalizes one tab group DTO (accepts Sky's `{ id, tabs }` and vanilla DTOs). */
 function NormalizeTabGroup(
 	Group: any,
+
 	Index: number,
+
 	Flow: EditorFlowState,
+
 	Method: string,
+
 	ExistingGroup?: EditorFlowTabGroup,
 ): EditorFlowTabGroup {
-
-	const Raw = Group && typeof Group === "object" && !Array.isArray(Group) ? Group : {};
+	const Raw =
+		Group && typeof Group === "object" && !Array.isArray(Group)
+			? Group
+			: {};
 
 	const GroupId = String(
 		Raw.groupId ?? Raw.id ?? ExistingGroup?.GroupId ?? Index,
@@ -2595,10 +2619,11 @@ function NormalizeTabGroup(
 /** Normalizes a full tab-model snapshot. */
 function NormalizeTabGroups(
 	Payload: any,
+
 	Flow: EditorFlowState,
+
 	Method: string,
 ): EditorFlowTabGroup[] {
-
 	let RawList: any[];
 
 	if (Array.isArray(Payload)) {
@@ -2640,7 +2665,6 @@ function NormalizeTabGroups(
 		if (!Group.IsActive) continue;
 
 		if (ActiveSeen) Group.IsActive = false;
-
 		else ActiveSeen = true;
 	}
 
@@ -2657,7 +2681,6 @@ function NormalizeTabGroups(
 			if (!Tab.IsActive) continue;
 
 			if (TabActiveSeen) Tab.IsActive = false;
-
 			else TabActiveSeen = true;
 		}
 	}
@@ -2667,7 +2690,6 @@ function NormalizeTabGroups(
 
 /** Converts one internal tab to the vanilla `ITabDto` wire shape. */
 function TabDtoOf(Tab: EditorFlowTab): any {
-
 	return {
 		id: Tab.Id,
 
@@ -2687,7 +2709,6 @@ function TabDtoOf(Tab: EditorFlowTab): any {
 
 /** Converts one internal tab group to the vanilla `IEditorTabGroupDto` wire shape. */
 function TabGroupDtoOf(Group: EditorFlowTabGroup): any {
-
 	return {
 		groupId: Group.GroupId,
 
@@ -2702,10 +2723,11 @@ function TabGroupDtoOf(Group: EditorFlowTabGroup): any {
 /** Handles `$acceptTabsChanged` / `$acceptEditorTabModel`. */
 async function HandleEditorTabModel(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Flow = EditorFlowStateOf(State);
 
 	const Groups = NormalizeTabGroups(Payload, Flow, Method);
@@ -2722,10 +2744,11 @@ async function HandleEditorTabModel(
 /** Handles `$acceptTabGroupUpdate`. */
 async function HandleTabGroupUpdate(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -2813,7 +2836,6 @@ async function HandleTabGroupUpdate(
 
 /** Normalizes a tab-operation kind (number or string). */
 function NormalizeTabOperationKind(Value: any, Method: string): number {
-
 	if (
 		typeof Value === "number" &&
 		Number.isFinite(Value) &&
@@ -2826,7 +2848,8 @@ function NormalizeTabOperationKind(Value: any, Method: string): number {
 	if (typeof Value === "string") {
 		const Text = Value.toUpperCase();
 
-		if (Text === "TAB_OPEN" || Text === "OPEN") return TabOperationKind.Open;
+		if (Text === "TAB_OPEN" || Text === "OPEN")
+			return TabOperationKind.Open;
 
 		if (Text === "TAB_CLOSE" || Text === "CLOSE") {
 			return TabOperationKind.Close;
@@ -2836,7 +2859,8 @@ function NormalizeTabOperationKind(Value: any, Method: string): number {
 			return TabOperationKind.Update;
 		}
 
-		if (Text === "TAB_MOVE" || Text === "MOVE") return TabOperationKind.Move;
+		if (Text === "TAB_MOVE" || Text === "MOVE")
+			return TabOperationKind.Move;
 	}
 
 	throw new GrpcError(
@@ -2848,8 +2872,10 @@ function NormalizeTabOperationKind(Value: any, Method: string): number {
 
 /** Merges a partial tab DTO with the existing mirrored tab. */
 function MergeTabRaw(TabRaw: any, Base: EditorFlowTab): any {
-
-	const Raw = TabRaw && typeof TabRaw === "object" && !Array.isArray(TabRaw) ? TabRaw : {};
+	const Raw =
+		TabRaw && typeof TabRaw === "object" && !Array.isArray(TabRaw)
+			? TabRaw
+			: {};
 
 	return {
 		...Raw,
@@ -2876,10 +2902,11 @@ function MergeTabRaw(TabRaw: any, Base: EditorFlowTab): any {
 /** Handles `$acceptTabOperation`. */
 async function HandleTabOperation(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -2988,9 +3015,7 @@ async function HandleTabOperation(
 		const TabIdRaw = TabRaw?.id;
 
 		if (TabIdRaw !== undefined) {
-			ExistingTab = Group.Tabs.find(
-				(Tab) => Tab.Id === String(TabIdRaw),
-			);
+			ExistingTab = Group.Tabs.find((Tab) => Tab.Id === String(TabIdRaw));
 		}
 
 		if (!ExistingTab && Index < Group.Tabs.length) {
@@ -3082,10 +3107,15 @@ async function HandleTabOperation(
 			Kind === TabOperationKind.Update && ExistingTab
 				? MergeTabRaw(TabRaw, ExistingTab)
 				: TabRaw,
+
 			Group,
+
 			Index,
+
 			Flow,
+
 			Method,
+
 			UsedIds,
 		);
 
@@ -3165,10 +3195,11 @@ async function HandleTabOperation(
 
 /** Builds the notification routes for the full-state editor/tab flow. */
 export function BuildEditorFlowRoutes(): Record<string, ReverseRoute> {
-
 	const Notification = (
 		Shape: string,
+
 		Proxy: string,
+
 		Run: (Payload: any, State: ReverseState) => Promise<unknown> | unknown,
 	): ReverseRoute => ({
 		Kind: "Notification",
@@ -3181,94 +3212,27 @@ export function BuildEditorFlowRoutes(): Record<string, ReverseRoute> {
 	});
 
 	return {
-		// -----------------------------------------------------------------
-		// Vanilla workbench names (`ExtHost<Proxy>$<method>`).
-		// -----------------------------------------------------------------
-		"ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta": Notification(
-			"ExtHostDocumentsAndEditors",
-			"$acceptDocumentsAndEditorsDelta",
+		$acceptEditorTabModel: Notification(
+			"ExtHostEditorTabs",
+
+			"$acceptEditorTabModel",
+
 			(Payload: any, State: ReverseState) =>
-				HandleDocumentsAndEditorsDelta(
-					Payload,
-					State,
-					"ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta",
-				),
+				HandleEditorTabModel(Payload, State, "$acceptEditorTabModel"),
 		),
 
-		"ExtHostEditors$acceptEditorPropertiesChanged": Notification(
+		$acceptEditorVisibleRangesChanged: Notification(
 			"ExtHostEditors",
+
 			"$acceptEditorPropertiesChanged",
-			(Payload: any, State: ReverseState) =>
-				HandleEditorPropertiesChanged(
-					Payload,
-					State,
-					"ExtHostEditors$acceptEditorPropertiesChanged",
-				),
-		),
 
-		"ExtHostEditors$acceptEditorPositionData": Notification(
-			"ExtHostEditors",
-			"$acceptEditorPositionData",
-			(Payload: any, State: ReverseState) =>
-				HandleEditorPositionData(
-					Payload,
-					State,
-					"ExtHostEditors$acceptEditorPositionData",
-				),
-		),
-
-		"ExtHostEditors$acceptEditorDiffInformation": Notification(
-			"ExtHostEditors",
-			"$acceptEditorDiffInformation",
-			(Payload: any, State: ReverseState) =>
-				HandleEditorDiffInformation(
-					Payload,
-					State,
-					"ExtHostEditors$acceptEditorDiffInformation",
-				),
-		),
-
-		"ExtHostEditors$acceptEditorVisibleRangesChanged": Notification(
-			"ExtHostEditors",
-			"$acceptEditorPropertiesChanged",
 			(Payload: any, State: ReverseState) =>
 				HandleVisibleRangesChanged(
 					Payload,
-					State,
-					"ExtHostEditors$acceptEditorVisibleRangesChanged",
-				),
-		),
 
-		"ExtHostEditorTabs$acceptEditorTabModel": Notification(
-			"ExtHostEditorTabs",
-			"$acceptEditorTabModel",
-			(Payload: any, State: ReverseState) =>
-				HandleEditorTabModel(
-					Payload,
 					State,
-					"ExtHostEditorTabs$acceptEditorTabModel",
-				),
-		),
 
-		"ExtHostEditorTabs$acceptTabGroupUpdate": Notification(
-			"ExtHostEditorTabs",
-			"$acceptTabGroupUpdate",
-			(Payload: any, State: ReverseState) =>
-				HandleTabGroupUpdate(
-					Payload,
-					State,
-					"ExtHostEditorTabs$acceptTabGroupUpdate",
-				),
-		),
-
-		"ExtHostEditorTabs$acceptTabOperation": Notification(
-			"ExtHostEditorTabs",
-			"$acceptTabOperation",
-			(Payload: any, State: ReverseState) =>
-				HandleTabOperation(
-					Payload,
-					State,
-					"ExtHostEditorTabs$acceptTabOperation",
+					"$acceptEditorVisibleRangesChanged",
 				),
 		),
 
@@ -3277,13 +3241,17 @@ export function BuildEditorFlowRoutes(): Record<string, ReverseRoute> {
 		// -----------------------------------------------------------------
 		$acceptModelAdded: Notification(
 			"ExtHostDocumentsAndEditors",
+
 			"$acceptDocumentsAndEditorsDelta",
+
 			(Payload: any, State: ReverseState) => {
 				const Raw = Array.isArray(Payload) ? Payload[0] : Payload;
 
 				return HandleDocumentsAndEditorsDelta(
 					{ addedDocuments: [Raw] },
+
 					State,
+
 					"$acceptModelAdded",
 				);
 			},
@@ -3291,128 +3259,271 @@ export function BuildEditorFlowRoutes(): Record<string, ReverseRoute> {
 
 		$acceptModelRemoved: Notification(
 			"ExtHostDocumentsAndEditors",
+
 			"$acceptDocumentsAndEditorsDelta",
+
 			(Payload: any, State: ReverseState) =>
 				HandleModelRemoved(Payload, State, "$acceptModelRemoved"),
 		),
 
-		$acceptVisibleEditorsChanged: Notification(
-			"ExtHostDocumentsAndEditors",
-			"$acceptDocumentsAndEditorsDelta",
-			(Payload: any, State: ReverseState) =>
-				HandleVisibleEditorsChanged(
-					Payload,
-					State,
-					"$acceptVisibleEditorsChanged",
-				),
-		),
-
-		$acceptTabsChanged: Notification(
-			"ExtHostEditorTabs",
-			"$acceptEditorTabModel",
-			(Payload: any, State: ReverseState) =>
-				HandleEditorTabModel(Payload, State, "$acceptTabsChanged"),
-		),
-
-		$acceptEditorTabModel: Notification(
-			"ExtHostEditorTabs",
-			"$acceptEditorTabModel",
-			(Payload: any, State: ReverseState) =>
-				HandleEditorTabModel(Payload, State, "$acceptEditorTabModel"),
-		),
-
 		$acceptTabGroupUpdate: Notification(
 			"ExtHostEditorTabs",
+
 			"$acceptTabGroupUpdate",
+
 			(Payload: any, State: ReverseState) =>
 				HandleTabGroupUpdate(
 					Payload,
+
 					State,
+
 					"$acceptTabGroupUpdate",
 				),
 		),
 
 		$acceptTabOperation: Notification(
 			"ExtHostEditorTabs",
+
 			"$acceptTabOperation",
+
 			(Payload: any, State: ReverseState) =>
 				HandleTabOperation(Payload, State, "$acceptTabOperation"),
 		),
 
-		$acceptVisibleRangesChanged: Notification(
-			"ExtHostEditors",
-			"$acceptEditorPropertiesChanged",
+		$acceptTabsChanged: Notification(
+			"ExtHostEditorTabs",
+
+			"$acceptEditorTabModel",
+
 			(Payload: any, State: ReverseState) =>
-				HandleVisibleRangesChanged(
-					Payload,
-					State,
-					"$acceptVisibleRangesChanged",
-				),
+				HandleEditorTabModel(Payload, State, "$acceptTabsChanged"),
 		),
 
-		$acceptEditorVisibleRangesChanged: Notification(
+		$acceptTextEditorDiffInformationChanged: Notification(
 			"ExtHostEditors",
-			"$acceptEditorPropertiesChanged",
+
+			"$acceptEditorDiffInformation",
+
 			(Payload: any, State: ReverseState) =>
-				HandleVisibleRangesChanged(
+				HandleDiffInformationChanged(
 					Payload,
+
 					State,
-					"$acceptEditorVisibleRangesChanged",
+
+					"$acceptTextEditorDiffInformationChanged",
 				),
 		),
 
 		$acceptTextEditorOptionsChanged: Notification(
 			"ExtHostEditors",
+
 			"$acceptEditorPropertiesChanged",
+
 			(Payload: any, State: ReverseState) =>
 				HandleOptionsChanged(
 					Payload,
-					State,
-					"$acceptTextEditorOptionsChanged",
-				),
-		),
 
-		$acceptTextEditorDiffInformationChanged: Notification(
-			"ExtHostEditors",
-			"$acceptEditorDiffInformation",
-			(Payload: any, State: ReverseState) =>
-				HandleDiffInformationChanged(
-					Payload,
 					State,
-					"$acceptTextEditorDiffInformationChanged",
+
+					"$acceptTextEditorOptionsChanged",
 				),
 		),
 
 		$acceptTextEditorViewColumnChanged: Notification(
 			"ExtHostEditors",
+
 			"$acceptEditorPositionData",
+
 			(Payload: any, State: ReverseState) =>
 				HandleViewColumnChanged(
 					Payload,
+
 					State,
+
 					"$acceptTextEditorViewColumnChanged",
 				),
 		),
 
-		"window.didChangeTextEditorSelection": Notification(
-			"ExtHostEditors",
-			"$acceptEditorPropertiesChanged",
+		$acceptVisibleEditorsChanged: Notification(
+			"ExtHostDocumentsAndEditors",
+
+			"$acceptDocumentsAndEditorsDelta",
+
 			(Payload: any, State: ReverseState) =>
-				HandleSelectionChanged(
+				HandleVisibleEditorsChanged(
 					Payload,
+
 					State,
-					"window.didChangeTextEditorSelection",
+
+					"$acceptVisibleEditorsChanged",
+				),
+		),
+
+		$acceptVisibleRangesChanged: Notification(
+			"ExtHostEditors",
+
+			"$acceptEditorPropertiesChanged",
+
+			(Payload: any, State: ReverseState) =>
+				HandleVisibleRangesChanged(
+					Payload,
+
+					State,
+
+					"$acceptVisibleRangesChanged",
+				),
+		),
+
+		// -----------------------------------------------------------------
+		// Vanilla workbench names (`ExtHost<Proxy>$<method>`).
+		// -----------------------------------------------------------------
+		ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta: Notification(
+			"ExtHostDocumentsAndEditors",
+
+			"$acceptDocumentsAndEditorsDelta",
+
+			(Payload: any, State: ReverseState) =>
+				HandleDocumentsAndEditorsDelta(
+					Payload,
+
+					State,
+
+					"ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta",
+				),
+		),
+
+		ExtHostEditorTabs$acceptEditorTabModel: Notification(
+			"ExtHostEditorTabs",
+
+			"$acceptEditorTabModel",
+
+			(Payload: any, State: ReverseState) =>
+				HandleEditorTabModel(
+					Payload,
+
+					State,
+
+					"ExtHostEditorTabs$acceptEditorTabModel",
+				),
+		),
+
+		ExtHostEditorTabs$acceptTabGroupUpdate: Notification(
+			"ExtHostEditorTabs",
+
+			"$acceptTabGroupUpdate",
+
+			(Payload: any, State: ReverseState) =>
+				HandleTabGroupUpdate(
+					Payload,
+
+					State,
+
+					"ExtHostEditorTabs$acceptTabGroupUpdate",
+				),
+		),
+
+		ExtHostEditorTabs$acceptTabOperation: Notification(
+			"ExtHostEditorTabs",
+
+			"$acceptTabOperation",
+
+			(Payload: any, State: ReverseState) =>
+				HandleTabOperation(
+					Payload,
+
+					State,
+
+					"ExtHostEditorTabs$acceptTabOperation",
+				),
+		),
+
+		ExtHostEditors$acceptEditorDiffInformation: Notification(
+			"ExtHostEditors",
+
+			"$acceptEditorDiffInformation",
+
+			(Payload: any, State: ReverseState) =>
+				HandleEditorDiffInformation(
+					Payload,
+
+					State,
+
+					"ExtHostEditors$acceptEditorDiffInformation",
+				),
+		),
+
+		ExtHostEditors$acceptEditorPositionData: Notification(
+			"ExtHostEditors",
+
+			"$acceptEditorPositionData",
+
+			(Payload: any, State: ReverseState) =>
+				HandleEditorPositionData(
+					Payload,
+
+					State,
+
+					"ExtHostEditors$acceptEditorPositionData",
+				),
+		),
+
+		ExtHostEditors$acceptEditorPropertiesChanged: Notification(
+			"ExtHostEditors",
+
+			"$acceptEditorPropertiesChanged",
+
+			(Payload: any, State: ReverseState) =>
+				HandleEditorPropertiesChanged(
+					Payload,
+
+					State,
+
+					"ExtHostEditors$acceptEditorPropertiesChanged",
+				),
+		),
+
+		ExtHostEditors$acceptEditorVisibleRangesChanged: Notification(
+			"ExtHostEditors",
+
+			"$acceptEditorPropertiesChanged",
+
+			(Payload: any, State: ReverseState) =>
+				HandleVisibleRangesChanged(
+					Payload,
+
+					State,
+
+					"ExtHostEditors$acceptEditorVisibleRangesChanged",
 				),
 		),
 
 		"window.didChangeActiveTextEditor": Notification(
 			"ExtHostDocumentsAndEditors",
+
 			"$acceptDocumentsAndEditorsDelta",
+
 			(Payload: any, State: ReverseState) =>
 				HandleActiveEditorChanged(
 					Payload,
+
 					State,
+
 					"window.didChangeActiveTextEditor",
+				),
+		),
+
+		"window.didChangeTextEditorSelection": Notification(
+			"ExtHostEditors",
+
+			"$acceptEditorPropertiesChanged",
+
+			(Payload: any, State: ReverseState) =>
+				HandleSelectionChanged(
+					Payload,
+
+					State,
+
+					"window.didChangeTextEditorSelection",
 				),
 		),
 	};

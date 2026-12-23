@@ -143,7 +143,6 @@ const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
 const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 
 function Methods(Shape: string): string[] {
-
 	return (Protocol.shapeMethods[Shape] ?? []) as string[];
 }
 
@@ -182,7 +181,6 @@ describe("MainContext boundary", () => {
 		const MethodCounts: Record<
 			string,
 			{ Relay: number; Upstream: number }
-
 		> = {};
 
 		const Keys = new Set<string>();
@@ -364,9 +362,7 @@ describe("MainContext boundary", () => {
 					Match[2]!,
 				)!.Kind === "Relay"
 			)
-
 				NativeRelay += 1;
-
 			else NativeUpstream += 1;
 		}
 
@@ -431,17 +427,13 @@ describe("MainContext boundary", () => {
 	});
 
 	it("ShapeOf normalizes runtime keys to generated shapes", () => {
-		expect(ShapeOf("MainThreadCommands")).toBe(
-			"MainThreadCommandsShape",
-		);
+		expect(ShapeOf("MainThreadCommands")).toBe("MainThreadCommandsShape");
 
 		expect(ShapeOf("MainThreadChatAgents2")).toBe(
 			"MainThreadChatAgentsShape2",
 		);
 
-		expect(ShapeOf("MainThreadDialogs")).toBe(
-			"MainThreadDiaglogsShape",
-		);
+		expect(ShapeOf("MainThreadDialogs")).toBe("MainThreadDiaglogsShape");
 
 		expect(ShapeOf("MainThreadCommandsShape")).toBe(
 			"MainThreadCommandsShape",
@@ -451,13 +443,11 @@ describe("MainContext boundary", () => {
 			"ExtHostRPC/MainThreadCommandsShape",
 		);
 
-		expect(Classify("MainThreadCommands", "$getCommands")).toMatchObject(
-			{
-				Kind: "Native",
+		expect(Classify("MainThreadCommands", "$getCommands")).toMatchObject({
+			Kind: "Native",
 
-				Surface: "ExtHostRPC/MainThreadCommandsShape",
-			},
-		);
+			Surface: "ExtHostRPC/MainThreadCommandsShape",
+		});
 
 		expect(
 			Classify("MainThreadChatAgents2", "$registerAgent"),
@@ -467,9 +457,7 @@ describe("MainContext boundary", () => {
 			Surface: "ExtHostRPC/MainThreadChatAgentsShape2",
 		});
 
-		expect(
-			Classify("MainThreadDialogs", "$showOpenDialog"),
-		).toMatchObject({
+		expect(Classify("MainThreadDialogs", "$showOpenDialog")).toMatchObject({
 			Kind: "Relay",
 
 			Surface: "ExtHostRPC/MainThreadDiaglogsShape",
@@ -880,9 +868,9 @@ describe("MainContext boundary", () => {
 				),
 		);
 
-		await expect(
-			Other.get(Row.Shape)[Row.Method](),
-		).rejects.toThrow("Relay:Remote:-32000:Command 'x' not found");
+		await expect(Other.get(Row.Shape)[Row.Method]()).rejects.toThrow(
+			"Relay:Remote:-32000:Command 'x' not found",
+		);
 
 		expect(OtherLedger.Reasons[Key]).toBe(
 			`${ReasonRules.RelayFailed}${Key}:Relay:Remote:-32000:Command 'x' not found`,

@@ -44,7 +44,6 @@ export type HostingMode =
 
 /** Resolved hosting plan for one run. */
 export interface HostingSelection {
-
 	readonly Name: string;
 
 	readonly Mode: HostingMode;
@@ -60,7 +59,6 @@ export function HostingPlan(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): HostingSelection {
-
 	const Resolved = Name ?? HostingFor(RouteFromEnv(Env), Env).Name;
 
 	const Reason =

@@ -108,7 +108,6 @@ import {
 
 /** gRPC status codes used by the server. */
 export const GrpcStatus = {
-
 	Canceled: 1,
 
 	Internal: 13,
@@ -152,7 +151,6 @@ export const ExtensionHostMessageMethod = "extensionHostMessage";
 
 /** Explicit gRPC error carrying a status code and message. */
 export class GrpcError extends Error {
-
 	readonly Status: number;
 
 	constructor(Status: number, Message: string) {
@@ -170,12 +168,9 @@ export class GrpcError extends Error {
  * fired when `CancelOperation` names the request's identifier.
  */
 export interface MountainRequestCancellationToken {
-
 	readonly isCancellationRequested: boolean;
 
-	onCancellationRequested(
-		Listener: () => void,
-	): { dispose(): void };
+	onCancellationRequested(Listener: () => void): { dispose(): void };
 }
 
 /** Handler boundary for `ProcessMountainRequest` (returns `Result` JSON text). */
@@ -198,7 +193,6 @@ export type MountainNotificationHandler = (
 export let HandleMountainRequest: MountainRequestHandler = async (
 	Method: string,
 ) => {
-
 	throw new GrpcError(
 		GrpcStatus.NotFound,
 
@@ -210,7 +204,6 @@ export let HandleMountainRequest: MountainRequestHandler = async (
 export let HandleMountainNotification: MountainNotificationHandler = async (
 	Method: string,
 ) => {
-
 	throw new GrpcError(
 		GrpcStatus.Unimplemented,
 
@@ -224,7 +217,6 @@ export function SetMountainHandlers(Handlers: {
 
 	Notification?: MountainNotificationHandler;
 }): void {
-
 	if (Handlers.Request) {
 		HandleMountainRequest = Handlers.Request;
 	}
@@ -236,7 +228,6 @@ export function SetMountainHandlers(Handlers: {
 
 /** Accepted ext-host connection surface used by the Mountain bridge. */
 export interface ExtHostSink {
-
 	/** Writes one ext-host protocol frame to the accepted socket. */
 	Send(Bytes: Uint8Array): void;
 
@@ -248,7 +239,6 @@ let ExtHost: ExtHostSink | undefined;
 
 /** Registers the ext-host sink and starts forwarding its frames to Mountain. */
 export function AttachExtHost(Sink: ExtHostSink): void {
-
 	ExtHost = Sink;
 
 	Sink.OnData((Bytes: Uint8Array) => {
@@ -260,7 +250,6 @@ export function AttachExtHost(Sink: ExtHostSink): void {
 
 /** Clears the registered ext-host sink (optionally only when it is `Sink`). */
 export function DetachExtHost(Sink?: ExtHostSink): void {
-
 	if (!Sink || ExtHost === Sink) {
 		ExtHost = undefined;
 	}
@@ -268,7 +257,6 @@ export function DetachExtHost(Sink?: ExtHostSink): void {
 
 /** Writes one frame to the registered ext-host sink; `false` when detached. */
 export function SendToExtHost(Bytes: Uint8Array): boolean {
-
 	if (!ExtHost) return false;
 
 	ExtHost.Send(Bytes);
@@ -278,7 +266,6 @@ export function SendToExtHost(Bytes: Uint8Array): boolean {
 
 /** Decodes the JSON payload of an `extensionHostMessage` notification. */
 export function DecodeExtensionHostMessage(Parameter: string): Uint8Array {
-
 	let Payload: any;
 
 	try {
@@ -306,7 +293,6 @@ export function DecodeExtensionHostMessage(Parameter: string): Uint8Array {
 
 /** Encodes `Vine.GenericNotification`. */
 export function EncodeNotification(Method: string, Parameter: Buffer): Buffer {
-
 	return Buffer.concat([
 		LengthField(1, Buffer.from(Method, "utf8")),
 
@@ -316,7 +302,6 @@ export function EncodeNotification(Method: string, Parameter: Buffer): Buffer {
 
 /** Decoded `Vine.GenericNotification`. */
 export interface DecodedNotification {
-
 	readonly Method: string;
 
 	readonly Parameter: Buffer;
@@ -324,13 +309,11 @@ export interface DecodedNotification {
 
 /** Decoded `Vine.CancelOperationRequest`. */
 export interface DecodedCancelOperation {
-
 	readonly RequestIdentifierToCancel: number;
 }
 
 /** Decoded `Vine.Envelope` (raw nested message bytes per arm). */
 export interface DecodedEnvelope {
-
 	readonly Notification?: Buffer;
 
 	readonly Request?: Buffer;
@@ -344,7 +327,6 @@ export interface DecodedEnvelope {
 
 /** Encodes one proto3 varint (unsigned, up to 53-bit safe integers). */
 function Varint(Value: number): Buffer {
-
 	const Bytes: number[] = [];
 
 	let Remaining = BigInt(Math.trunc(Value));
@@ -374,7 +356,6 @@ function ReadVarint(
 
 	Offset: number,
 ): [bigint, number] {
-
 	let Result = 0n;
 
 	let Shift = 0n;
@@ -406,7 +387,6 @@ function ReadVarint(
 
 /** Encodes one length-delimited (wire type 2) field. */
 function LengthField(Field: number, Value: Buffer): Buffer {
-
 	return Buffer.concat([
 		Varint((Field << 3) | 2),
 
@@ -418,13 +398,11 @@ function LengthField(Field: number, Value: Buffer): Buffer {
 
 /** Encodes one varint (wire type 0) field. */
 function VarintField(Field: number, Value: number): Buffer {
-
 	return Buffer.concat([Varint((Field << 3) | 0), Varint(Value)]);
 }
 
 /** Splits `host:port` or `http(s)://host:port` into host and port. */
 function SplitMountainAddress(Address: string): { Host: string; Port: number } {
-
 	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 	const Match = /^\[([^\]]+)\]:(\d+)$/.exec(Clean);
@@ -542,7 +520,6 @@ async function RelayNotificationToMountain(
 
 		Options = Ca
 			? { ca: Ca, rejectUnauthorized: true }
-
 			: { rejectUnauthorized: false };
 
 		URL = `https://${Formatted}:${Port}`;
@@ -1109,7 +1086,6 @@ async function HandleProcessRequest(
 
 					Token,
 				),
-			),
 		);
 
 		const Payload = EncodeResponse(
@@ -1245,7 +1221,6 @@ async function DispatchEnvelope(
 
 						Token,
 					),
-				),
 			);
 
 			Result = Buffer.from(Text ?? "", "utf8");
@@ -1446,9 +1421,9 @@ const PendingRequests = new Map<number, (Reason: string) => void>();
  */
 function RunCancellableRequest<T>(
 	RequestIdentifier: number,
+
 	Start: (Token: MountainRequestCancellationToken) => Promise<T>,
 ): Promise<T> {
-
 	let IsCancelled = false;
 
 	const Listeners = new Set<() => void>();

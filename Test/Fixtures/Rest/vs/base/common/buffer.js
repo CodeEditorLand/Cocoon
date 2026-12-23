@@ -1,6 +1,5 @@
 // Minimal VSBuffer fixture for Cocoon full-handshake smoke tests.
 export class VSBuffer {
-
 	constructor(buffer) {
 		this.buffer = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
 	}

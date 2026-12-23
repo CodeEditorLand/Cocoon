@@ -70,7 +70,6 @@ import { SetExtensionSnapshot } from "./MainContext.js";
 
 /** Declared `ExtHost*Shape` methods Cocoon drives. */
 export const DriveCalls: ReadonlyArray<{
-
 	readonly Shape: string;
 
 	readonly Method: string;
@@ -80,7 +79,6 @@ export const DriveCalls: ReadonlyArray<{
 	{ Method: "$initializeConfiguration", Shape: "ExtHostConfigurationShape" },
 
 	{
-
 		Method: "$acceptConfigurationChanged",
 
 		Shape: "ExtHostConfigurationShape",
@@ -93,7 +91,6 @@ export const DriveCalls: ReadonlyArray<{
 
 /** Declared snapshot-delta call used by `ApplyExtensionDelta`. */
 export const DeltaCalls: ReadonlyArray<{
-
 	readonly Shape: string;
 
 	readonly Method: string;
@@ -101,7 +98,6 @@ export const DeltaCalls: ReadonlyArray<{
 
 /** Empty vanilla configuration data shape. */
 function EmptyConfigurationData(): Record<string, unknown> {
-
 	const Empty = { contents: {}, keys: [], overrides: [] };
 
 	return {
@@ -124,10 +120,7 @@ function EmptyConfigurationData(): Record<string, unknown> {
 }
 
 /** Vanilla configuration data shape sent to the extension host. */
-export function ConfigurationData(
-	InitData?: any,
-): Record<string, unknown> {
-
+export function ConfigurationData(InitData?: any): Record<string, unknown> {
 	if (
 		InitData &&
 		typeof InitData === "object" &&
@@ -146,7 +139,6 @@ export function ConfigurationInspect(
 
 	Data: Record<string, any> = ConfigurationData(),
 ): {
-
 	value: unknown;
 
 	defaultValue: unknown;
@@ -159,7 +151,6 @@ export function ConfigurationInspect(
 
 	memoryValue: unknown;
 } {
-
 	const Read = (Section: string): unknown => {
 		const Contents = Data?.[Section]?.contents;
 
@@ -219,7 +210,6 @@ export const EmptyConfigurationChange = { keys: [], overrides: [] };
 
 /** Key used to compare extension descriptions across snapshots. */
 function ExtensionKey(Extension: any): string {
-
 	return String(
 		Extension?.identifier?.id ??
 			Extension?.id ??
@@ -235,7 +225,6 @@ export function ExtensionDelta(
 
 	Next: any,
 ): {
-
 	addActivationEvents: Record<string, string[]>;
 
 	myToAdd: any[];
@@ -248,7 +237,6 @@ export function ExtensionDelta(
 
 	versionId: number;
 } {
-
 	const PreviousAll: any[] = Previous?.allExtensions ?? [];
 
 	const NextAll: any[] = Next?.allExtensions ?? [];
@@ -296,7 +284,6 @@ export async function ApplyConfigurationChange(
 
 	Change: any = EmptyConfigurationChange,
 ): Promise<void> {
-
 	await RPC.getProxy(
 		ExtHostContext.ExtHostConfiguration,
 	).$acceptConfigurationChanged(Data, Change);
@@ -311,7 +298,6 @@ export async function ApplyExtensionDelta(
 
 	Next: any,
 ): Promise<void> {
-
 	await RPC.getProxy(ExtHostContext.ExtHostExtensionService).$deltaExtensions(
 		ExtensionDelta(Previous, Next),
 	);
@@ -327,7 +313,6 @@ export async function Drive(
 
 	Delay: number = Number(process.env["LAND_DRIVE_DELAY_MS"] ?? 300),
 ): Promise<void> {
-
 	// Seed the `$getExtension` snapshot before the ext host starts activating
 	// extensions, so `ExtHostExtensionService.getExtension` resolves real
 	// descriptions even if Mountain sends `$getExtension` during startup.

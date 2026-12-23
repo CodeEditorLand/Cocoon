@@ -35,7 +35,6 @@ export const Entry = "vs/workbench/api/node/extensionHostProcess.js";
 
 /** Returns the first candidate containing `Entry`, or throws. */
 export function ResolveOut(): string {
-
 	const Candidates: string[] = [];
 
 	if (process.env["LAND_VSCODE_OUT"]) {

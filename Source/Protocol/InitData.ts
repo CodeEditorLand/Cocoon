@@ -119,7 +119,6 @@ import path from "node:path";
 
 /** Locale normalization used by `environment.appLanguage`; mirrors Mountain. */
 export function NormalizeLanguage(Value: unknown): string {
-
 	const Raw = typeof Value === "string" ? Value.trim() : "";
 
 	if (Raw.length === 0) return "en";
@@ -148,7 +147,6 @@ export function NormalizeLanguage(Value: unknown): string {
 
 /** Resolves the UI language; mirrors Mountain's `EnvironmentProvider::ResolveLanguage`. */
 export function ResolveLanguage(Configured?: unknown): string {
-
 	if (typeof Configured === "string" && Configured.trim().length > 0) {
 		return NormalizeLanguage(Configured);
 	}
@@ -193,9 +191,9 @@ export function ResolveLanguage(Configured?: unknown): string {
 /** Normalizes one URI scheme, falling back to `Fallback` when invalid. */
 export function NormalizeUriScheme(
 	Value: unknown,
+
 	Fallback: string = "fiddee",
 ): string {
-
 	const Candidate =
 		typeof Value === "string" ? Value.trim().toLowerCase() : "";
 
@@ -204,7 +202,6 @@ export function NormalizeUriScheme(
 
 /** Resolves the product URI scheme; mirrors Mountain's `ResolveUriScheme`. */
 export function ResolveUriScheme(Product?: any): string {
-
 	const FromEnv = process.env["ProductUrlProtocol"];
 
 	const Candidate =
@@ -217,14 +214,10 @@ export function ResolveUriScheme(Product?: any): string {
 
 /** Ordered phases of one init-data resolution. */
 export type InitDataPhase =
-	| "InitDataBuilt"
-	| "LanguageResolved"
-	| "UriSchemeResolved"
-	| "Delivered";
+	"InitDataBuilt" | "LanguageResolved" | "UriSchemeResolved" | "Delivered";
 
 /** Forward-only init-data state machine. */
 export interface InitDataLifecycle {
-
 	/** Current phase. */
 	Phase(): InitDataPhase;
 
@@ -237,26 +230,21 @@ export interface InitDataLifecycle {
 
 /** Creates a lifecycle at `InitDataBuilt`. */
 export function CreateInitDataLifecycle(): InitDataLifecycle {
-
 	let Phase: InitDataPhase = "InitDataBuilt";
 
 	const Transitions: InitDataPhase[] = [Phase];
 
 	const Next: Readonly<Record<InitDataPhase, InitDataPhase | null>> = {
+		Delivered: null,
+
 		InitDataBuilt: "LanguageResolved",
 
 		LanguageResolved: "UriSchemeResolved",
 
 		UriSchemeResolved: "Delivered",
-
-		Delivered: null,
 	};
 
 	return {
-		Phase: () => Phase,
-
-		Transitions: () => Transitions,
-
 		Advance: () => {
 			const Following = Next[Phase];
 
@@ -270,12 +258,15 @@ export function CreateInitDataLifecycle(): InitDataLifecycle {
 
 			return Phase;
 		},
+
+		Phase: () => Phase,
+
+		Transitions: () => Transitions,
 	};
 }
 
 /** Resolves one `appUriScheme` value, falling back to the product scheme. */
 function ResolveUriSchemeValue(Value: unknown, Product?: any): string {
-
 	if (typeof Value === "string" && Value.trim().length > 0) {
 		return NormalizeUriScheme(Value, ResolveUriScheme(Product));
 	}
@@ -286,10 +277,11 @@ function ResolveUriSchemeValue(Value: unknown, Product?: any): string {
 /** Resolves the environment fields and advances the lifecycle to `Delivered`. */
 function ResolveInitDataEnvironment(
 	Data: any,
+
 	Product: any,
+
 	Lifecycle: InitDataLifecycle,
 ): any {
-
 	if (!Data || typeof Data !== "object") {
 		Lifecycle.Advance();
 
@@ -318,6 +310,7 @@ function ResolveInitDataEnvironment(
 
 	Environment.appUriScheme = ResolveUriSchemeValue(
 		Environment.appUriScheme,
+
 		Product,
 	);
 
@@ -332,7 +325,6 @@ function ResolveInitDataEnvironment(
 
 /** `file` URI component record. */
 export function URI(Value: string): Record<string, string> {
-
 	return {
 		authority: "",
 
@@ -348,7 +340,6 @@ export function URI(Value: string): Record<string, string> {
 
 /** Parses a JSON file or returns `undefined`. */
 export function ReadJSON(File: string): any {
-
 	try {
 		return JSON.parse(fs.readFileSync(File, "utf8"));
 	} catch {
@@ -358,7 +349,6 @@ export function ReadJSON(File: string): any {
 
 /** Converts a URI string or component record into URI components. */
 export function NormalizeUri(Value: any): any {
-
 	if (Value === null || Value === undefined) return Value;
 
 	if (
@@ -409,7 +399,8 @@ export function NormalizeUri(Value: any): any {
 
 				query: "",
 
-				scheme: typeof Value.scheme === "string" ? Value.scheme : "file",
+				scheme:
+					typeof Value.scheme === "string" ? Value.scheme : "file",
 			};
 		}
 	}
@@ -443,7 +434,6 @@ export function NormalizeUri(Value: any): any {
 
 /** Normalizes one extension description for the vanilla extension host. */
 export function NormalizeExtension(Extension: any): any {
-
 	if (!Extension || typeof Extension !== "object") return Extension;
 
 	const Out: any = { ...Extension };
@@ -538,7 +528,6 @@ export function NormalizeExtension(Extension: any): any {
 
 /** Normalizes a Mountain init-data payload for the vanilla extension host. */
 export function NormalizeInitData(Data: any, Product?: any): any {
-
 	if (!Data || typeof Data !== "object") return Data;
 
 	const Out: any = { ...Data };
@@ -553,7 +542,9 @@ export function NormalizeInitData(Data: any, Product?: any): any {
 		const ActivationEvents: Record<string, string[]> = {};
 
 		for (const Extension of All) {
-			const Key = String(Extension?.identifier?.value ?? "").toLowerCase();
+			const Key = String(
+				Extension?.identifier?.value ?? "",
+			).toLowerCase();
 
 			if (Key) ActivationEvents[Key] = Extension.activationEvents ?? [];
 		}
@@ -563,9 +554,9 @@ export function NormalizeInitData(Data: any, Product?: any): any {
 
 			allExtensions: All,
 
-			myExtensions: All.map((Extension: any) => Extension.identifier).filter(
-				Boolean,
-			),
+			myExtensions: All.map(
+				(Extension: any) => Extension.identifier,
+			).filter(Boolean),
 
 			versionId: 1,
 		};
@@ -573,13 +564,10 @@ export function NormalizeInitData(Data: any, Product?: any): any {
 		const Extensions = Out.extensions;
 
 		const All = Array.isArray(Extensions.allExtensions)
-
 			? Extensions.allExtensions.map(NormalizeExtension)
-
 			: [];
 
 		const RawMy = Array.isArray(Extensions.myExtensions)
-
 			? Extensions.myExtensions
 			: All.map((Extension: any) => Extension.identifier);
 
@@ -609,13 +597,13 @@ export function NormalizeInitData(Data: any, Product?: any): any {
 			Extensions.activationEvents &&
 			typeof Extensions.activationEvents === "object" &&
 			!Array.isArray(Extensions.activationEvents)
-
 				? { ...Extensions.activationEvents }
-
 				: {};
 
 		for (const Extension of All) {
-			const Key = String(Extension?.identifier?.value ?? "").toLowerCase();
+			const Key = String(
+				Extension?.identifier?.value ?? "",
+			).toLowerCase();
 
 			if (Key && !Array.isArray(ActivationEvents[Key])) {
 				ActivationEvents[Key] = Extension.activationEvents ?? [];
@@ -684,6 +672,7 @@ export function NormalizeInitData(Data: any, Product?: any): any {
 
 		Environment.appUriScheme = ResolveUriSchemeValue(
 			Environment.appUriScheme,
+
 			Product,
 		);
 
@@ -707,7 +696,6 @@ export function NormalizeInitData(Data: any, Product?: any): any {
 
 /** Normalizes one vanilla `ConfigurationModel` scope. */
 function NormalizeConfigurationModel(Value: any): any {
-
 	if (!Value || typeof Value !== "object" || Array.isArray(Value)) {
 		return { contents: {}, keys: [], overrides: [] };
 	}
@@ -731,12 +719,9 @@ function NormalizeConfigurationModel(Value: any): any {
 
 /** Normalizes a vanilla `IConfigurationInitData` payload. */
 export function NormalizeConfigurationData(Data: any): any {
-
 	const Out: any =
 		Data && typeof Data === "object" && !Array.isArray(Data)
-
 			? { ...Data }
-
 			: {};
 
 	for (const Scope of [
@@ -780,7 +765,6 @@ export function NormalizeConfigurationData(Data: any): any {
 
 /** Reads and normalizes `LAND_INIT_DATA_FILE` when it is set and readable. */
 export function ReadInitDataFile(Product?: any): any {
-
 	const File = process.env["LAND_INIT_DATA_FILE"];
 
 	if (!File || !fs.existsSync(File)) return undefined;
@@ -790,7 +774,6 @@ export function ReadInitDataFile(Product?: any): any {
 
 /** First readable `product.json` beside `Out`, else `{}`. */
 export function ResolveProduct(Out: string): any {
-
 	for (const Candidate of [
 		path.join(Out, "product.json"),
 
@@ -808,7 +791,6 @@ export function ResolveProduct(Out: string): any {
 
 /** Refuses a commit mismatch between init data and the Rest product tree. */
 export function VerifyCommit(InitData: any, Out: string): void {
-
 	const Product = ResolveProduct(Out);
 
 	const RendererCommit = String(InitData?.commit ?? "").trim();
@@ -828,7 +810,6 @@ export function VerifyCommit(InitData: any, Out: string): void {
 
 /** Refuses a non-ESM Rest tree or a `main` outside `out/`. */
 export function VerifyPackaging(Out: string): void {
-
 	for (const Candidate of [
 		path.join(Out, "package.json"),
 
@@ -860,7 +841,6 @@ export function VerifyPackaging(Out: string): void {
 
 /** `Out/extensions` when present, else `Out/../extensions`. */
 export function ResolveExtensionsRoot(Out: string): string {
-
 	const Direct = path.join(Out, "extensions");
 
 	if (fs.existsSync(Direct)) return Direct;
@@ -870,14 +850,12 @@ export function ResolveExtensionsRoot(Out: string): string {
 
 /** Scans configured extension roots into the init-data extension payload. */
 export function ScanExtensions(Out: string): {
-
 	all: any[];
 
 	activationEvents: Record<string, string[]>;
 
 	my: any[];
 } {
-
 	const Roots = (
 		process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out)
 	)
@@ -930,7 +908,6 @@ export function ScanExtensions(Out: string): {
 			const Identifier = { _lower: ID.toLowerCase(), value: ID };
 
 			const Events: string[] = Array.isArray(Manifest.activationEvents)
-
 				? Manifest.activationEvents
 				: [];
 
@@ -971,9 +948,9 @@ export function ScanExtensions(Out: string): {
 /** Builds the `ExtHostInitData` payload for the hosted extension host. */
 export function BuildInitData(
 	Out: string,
+
 	Lifecycle: InitDataLifecycle = CreateInitDataLifecycle(),
 ): any {
-
 	const File = process.env["LAND_INIT_DATA_FILE"];
 
 	if (File && fs.existsSync(File)) {
@@ -981,7 +958,9 @@ export function BuildInitData(
 
 		return ResolveInitDataEnvironment(
 			ReadInitDataFile(FileProduct),
+
 			FileProduct,
+
 			Lifecycle,
 		);
 	}

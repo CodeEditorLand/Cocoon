@@ -116,7 +116,7 @@
  *     `ExtHostSCM.$provideArtifacts(handle, group, CancellationTokenStub)`.
  *   - `scm.validateInput` (request) ->
  *     `ExtHostSCM.$validateInput(handle, value, cursorPosition)`.
- *   - Wave 8 SCM workbench callbacks (appended at the end of this file):
+ *   - SCM workbench callbacks (appended at the end of this file):
  *     `$onInputBoxValueChange` / `ExtHostSCM$onInputBoxValueChange`
  *     (notification) -> `ExtHostSCM.$onInputBoxValueChange(handle, value)`;
  *     `$setSelectedSourceControl` / `ExtHostSCM$setSelectedSourceControl`
@@ -256,19 +256,19 @@
  *     `ExtHostFileSystemEventService$onWillRunFileOperation`) ->
  *     `ExtHostFileSystemEventService.$onWillRunFileOperation(operation, files,
  *     timeout, CancellationTokenStub)` and returns the ext host's
- *     `{ edit, extensionNames }` participant result; see the Wave 6 section
+ *     `{ edit, extensionNames }` participant result; see the will-file-operation section
  *     at the end of this file.
  *   - `$onDidReceiveMessage` -> `ExtHostWebviews.$onMessage(handle, JSON, buffers)` (same base64/VSBuffer forwarding as `webview.message`);
  *     `$acceptActiveColorTheme` -> `ExtHostTheming.$onColorThemeChange(type)`
  *     (kind 1/3/4 -> `light`/`hcDark`/`hcLight`, else `dark`).
- *   - Language lifecycle notifications (wave 6) -> `ExtHostLanguages`:
+ *   - Language lifecycle notifications -> `ExtHostLanguages`:
  *     `$acceptLanguageIds` (alias `ExtHostLanguages$acceptLanguageIds`) ->
  *     `$acceptLanguageIds(ids)` for `vscode.languages.getLanguages()` and
  *     `$acceptSyntaxHighlightingThemeChanged` (alias
  *     `ExtHostLanguages$acceptSyntaxHighlightingThemeChanged`) ->
  *     `$acceptSyntaxHighlightingThemeChanged()` for
  *     `onDidChangeSyntaxHighlighting`.
- *   - Secret-change notification (wave 6) -> `ExtHostSecretState`:
+ *   - Secret-change notification -> `ExtHostSecretState`:
  *     `$onDidChangePassword` (alias `ExtHostSecretState$onDidChangePassword`)
  *     -> `$onDidChangePassword({ extensionId, key })` for
  *     `context.secrets.onDidChange`.
@@ -279,7 +279,7 @@
  *     `ExtHostTerminalShellIntegration` (`$shellIntegrationChange`, `$cwdChange`,
  *     `$shellExecutionStart`, `$shellExecutionEnd`); `$acceptTerminalProcessExit`
  *     maps to `$acceptTerminalClosed(id, undefined, undefined)`.
- *   - Extension pseudoterminal input/lifecycle (wave 3) -> the full workbench
+ *   - Extension pseudoterminal input/lifecycle -> the full workbench
  *     terminal reverse surface, appended as `TerminalNotifications()` /
  *     `TerminalRequests()` and accepted under both the wire name and the
  *     `ExtHostTerminalService$<method>` /
@@ -445,7 +445,7 @@
  *     `ExtHostWebviewPanels$deserializeWebviewPanel` accepts the legacy
  *     `[viewType, null, state]` / `[handle, viewType, initData, position]`
  *     shapes and mints a UUID handle when absent.
- *   - Wave 3 editor/selection/active-editor/tab flow (`Protocol/EditorFlow.ts`)
+ *   - Editor/selection/active-editor/tab flow (`Protocol/EditorFlow.ts`)
  *     registers the vanilla workbench names
  *     `ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta`,
  *     `ExtHostEditors$acceptEditorPropertiesChanged`,
@@ -507,7 +507,7 @@
  *   extension-host control requests (`$activate`, `$activateByEvent`,
  *   `$deltaExtensions`)
  *   and the `$provide*`/`$prepare*` language-feature families.
- * - Wave 8 SCM callback routes (`$onInputBoxValueChange`,
+ * - SCM callback routes (`$onInputBoxValueChange`,
  *   `$setSelectedSourceControl`, `$executeResourceCommand` and their
  *   `ExtHostSCM$*` aliases) call the ext host's `ExtHostSCM` methods directly.
  *   The two notifications are fire-and-forget (the ext host's `Promise<void>`
@@ -608,7 +608,7 @@
  * - `$deltaWorkSpaceFolders` without a `workspace` field can only be applied
  *   to a workspace seeded from `LAND_INIT_DATA_FILE`; with neither, added
  *   folders create a minimal untitled workspace and an empty delta is a no-op.
- * - `$onWillRunFileOperation` (wave 6) forwards text-edit participants only:
+ * - `$onWillRunFileOperation` forwards text-edit participants only:
  *   file-operation edits (`oldResource`/`newResource`) in a participant
  *   `WorkspaceEdit` are dropped because Mountain's `ApplyWorkSpaceEdit`
  *   accepts text edits only. The route has no per-request cancellation token
@@ -667,7 +667,7 @@
  *   `$acceptModelAdded` is skipped; a later `$acceptModelAdded` does not
  *   replay it into the visible-editor set until the next visible-editor
  *   snapshot.
- * - Wave 3 editor flow: explicit-id vanilla routes raise
+ * - Editor flow: explicit-id vanilla routes raise
  *   `Cocoon:Reverse:UnknownEditor` / `UnknownDocument` / `UnknownTabGroup` /
  *   `UnknownTab` for ids that were not announced first; legacy URI-keyed
  *   events for documents never announced with `$acceptModelAdded` (and
@@ -835,7 +835,7 @@
  *   (`__CEL_SERVICES__.Terminal.createTerminal` with `extHostTerminalId` and a
  *   `customPtyImplementation` for extension PTYs) because the workbench
  *   `MainThreadTerminalService` is an ext-host shim with dead RPC.
- * - Additional terminal senders wired in wave 4: the Sky bridge sends
+ * - Additional terminal senders: the Sky bridge sends
  *   `$shellExecutionData` for data between OSC 633 `C` and `D`,
  *   `$shellEnvChange` from `EnvJson`/`EnvSingle*` sequences (Sky sets
  *   `isTrusted` from the per-terminal `shellIntegrationNonce` Mountain passes
@@ -875,7 +875,7 @@
  *   `ExtHostCodeMapper.$mapCode`), so neither method is a reverse table key
  *   nor an audit allowlist entry. The audit reads the compiled Rest output
  *   and Rust source statically, without RPC or an extension host.
- * - Wave 14 adds no reverse route keys: the tables stay at 347 notifications,
+ * - The tables stay at 347 notifications,
  *   341 requests and 684 distinct keys, and `ReverseAudit` keeps 15 files /
  *   77 methods in `WorkbenchOnlyFileMethods`. `url:openExternal` stays the
  *   URI-opener route; Mountain's `WindowUI` routes external `env.openExternal`
@@ -951,12 +951,9 @@ RegisterShowTextDocumentResolver(ResolveEditorIdForUri);
  * it through the `AsyncLocalStorage` scope installed by `DispatchRequest`.
  */
 export interface ReverseCancellationToken {
-
 	readonly isCancellationRequested: boolean;
 
-	onCancellationRequested(
-		Listener: () => void,
-	): { dispose(): void };
+	onCancellationRequested(Listener: () => void): { dispose(): void };
 }
 
 /** Request-scoped cancellation token for the currently running reverse route. */
@@ -987,7 +984,6 @@ export const CancellationTokenStub = Object.freeze({
 
 /** Per-dispatcher reverse state (views, documents, editors/tabs, terminals, tasks, webviews, quick input). */
 export interface ReverseState {
-
 	readonly RPC: any;
 
 	readonly ExtHostContext: any;
@@ -1031,7 +1027,6 @@ export interface ReverseState {
 
 /** One reverse route from a Mountain method to an ext-host proxy call. */
 export interface ReverseRoute {
-
 	readonly Kind: "Notification" | "Request";
 
 	/** `ExtHostContext` key or a selector for panel/view payloads. */
@@ -1041,12 +1036,15 @@ export interface ReverseRoute {
 	readonly Proxy: string | ((Payload: any) => string);
 
 	/** Performs the proxy call and returns its result (ignored for notifications). */
-	readonly Run: (Payload: any, State: ReverseState) => Promise<unknown> | unknown;
+	readonly Run: (
+		Payload: any,
+
+		State: ReverseState,
+	) => Promise<unknown> | unknown;
 }
 
 /** Resolves one `ExtHostContext` shape through `RPC.getProxy`. */
 function ProxyOf(State: ReverseState, Shape: string): any {
-
 	const Identifier = State.ExtHostContext?.[Shape];
 
 	if (!Identifier) {
@@ -1070,7 +1068,6 @@ function CallRoute(
 
 	Build: (Payload: any, State: ReverseState) => unknown[],
 ): ReverseRoute {
-
 	return {
 		Kind,
 
@@ -1088,7 +1085,6 @@ function CallRoute(
 
 /** Parses the gRPC handler's JSON parameter text. */
 export function ParseParameters(Parameters: string, Method: string): any {
-
 	if (typeof Parameters !== "string" || Parameters.trim().length === 0) {
 		return undefined;
 	}
@@ -1106,7 +1102,6 @@ export function ParseParameters(Parameters: string, Method: string): any {
 
 /** Extracts a non-empty webview handle from a payload. */
 function HandleOf(Payload: any, Method: string): string | number {
-
 	const Handle = Payload?.handle;
 
 	if (
@@ -1126,7 +1121,6 @@ function HandleOf(Payload: any, Method: string): string | number {
 
 /** Whether a payload addresses a webview view (it carries `viewId`). */
 function HasViewId(Payload: any): boolean {
-
 	const ViewId = Payload?.viewId;
 
 	return (
@@ -1137,7 +1131,6 @@ function HasViewId(Payload: any): boolean {
 
 /** Extracts the view id from a payload (`viewId`, falling back to `viewType`). */
 function ViewIdOf(Payload: any, Method: string): string {
-
 	const ViewId = Payload?.viewId ?? Payload?.viewType;
 
 	if (
@@ -1156,7 +1149,6 @@ function ViewIdOf(Payload: any, Method: string): string {
 
 /** Extracts a required tree-view id (`Primary`, falling back to `viewId`). */
 function TreeViewIdOf(Payload: any, Method: string, Primary: string): string {
-
 	const Raw = Payload?.[Primary] ?? Payload?.viewId;
 
 	if (
@@ -1175,7 +1167,6 @@ function TreeViewIdOf(Payload: any, Method: string, Primary: string): string {
 
 /** Extracts a required drag-operation UUID. */
 function OperationUuidOf(Payload: any, Method: string): string {
-
 	const Raw = Payload?.operationUuid ?? Payload?.operationID ?? Payload?.uuid;
 
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
@@ -1189,7 +1180,6 @@ function OperationUuidOf(Payload: any, Method: string): string {
 
 /** Normalizes an optional list of tree-item handles. */
 function StringListOf(Value: any): string[] | undefined {
-
 	if (!Array.isArray(Value)) return undefined;
 
 	return Value.map((Each: any) =>
@@ -1199,7 +1189,6 @@ function StringListOf(Value: any): string[] | undefined {
 
 /** Extracts a required SCM handle, coercing numeric strings. */
 function ScmHandleOf(Payload: any, Method: string): string | number {
-
 	const Raw =
 		Payload?.handle ?? Payload?.sourceControlHandle ?? Payload?.scmHandle;
 
@@ -1218,7 +1207,6 @@ function ScmHandleOf(Payload: any, Method: string): string | number {
 
 /** Extracts and normalizes a URI payload (`uri`, `uriComponents` or `resource`). */
 function UriOf(Payload: any, Method: string): any {
-
 	const Raw = Payload?.uri ?? Payload?.uriComponents ?? Payload?.resource;
 
 	const Uri = NormalizeUri(Raw);
@@ -1242,12 +1230,12 @@ function UriOf(Payload: any, Method: string): any {
 /** Extracts a custom-document resource and view type for `$onSave`. */
 function CustomEditorDocumentOf(
 	Payload: any,
+
 	Method: string,
 ): { Resource: any; ViewType: string } {
-
 	const Identifier = Array.isArray(Payload)
 		? Payload[0]
-		: Payload?.document ?? Payload?.identifier ?? Payload;
+		: (Payload?.document ?? Payload?.identifier ?? Payload);
 
 	let ResourceRaw =
 		Identifier?.resource ??
@@ -1298,7 +1286,6 @@ function CustomEditorDocumentOf(
 
 /** Builds a minimal vanilla custom-editor `initData`. */
 function CustomEditorInitDataOf(Value: any): any {
-
 	const Raw =
 		Value && typeof Value === "object" && !Array.isArray(Value)
 			? Value
@@ -1329,7 +1316,6 @@ function CustomEditorInitDataOf(Value: any): any {
 
 /** Normalizes a restored webview panel's `initData` for `$deserializeWebviewPanel`. */
 function WebviewInitDataOf(Value: any): any {
-
 	const Raw =
 		Value && typeof Value === "object" && !Array.isArray(Value)
 			? Value
@@ -1365,15 +1351,19 @@ function WebviewInitDataOf(Value: any): any {
 /** Extracts the custom-editor resolve arguments from Mountain's payload. */
 function CustomEditorResolveOf(
 	Payload: any,
+
 	Method: string,
 ): {
 	Resource: any;
+
 	ViewType: string;
+
 	Handle: string | number;
+
 	InitData: any;
+
 	Position: number;
 } {
-
 	let ResourceRaw: any;
 
 	let ViewTypeRaw: any;
@@ -1459,16 +1449,19 @@ function CustomEditorResolveOf(
 
 	return {
 		Handle,
+
 		InitData: CustomEditorInitDataOf(InitDataRaw),
+
 		Position,
+
 		Resource,
+
 		ViewType,
 	};
 }
 
 /** Extracts the debug focus DTO (`undefined` clears the active stack item). */
 function FocusDtoOf(Payload: any, Method: string): any {
-
 	const Raw =
 		Payload &&
 		typeof Payload === "object" &&
@@ -1543,8 +1536,11 @@ function FocusDtoOf(Payload: any, Method: string): any {
 
 		return {
 			frameId: FrameId,
+
 			kind: "stackFrame",
+
 			sessionId: SessionId,
+
 			threadId: ThreadId,
 		};
 	}
@@ -1558,7 +1554,6 @@ function FocusDtoOf(Payload: any, Method: string): any {
 
 /** Extracts a progress handle, coercing Sky's stringified numeric handles. */
 function ProgressHandleOf(Payload: any, Method: string): string | number {
-
 	const Raw = Payload?.handle ?? Payload?.id;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) {
@@ -1578,7 +1573,6 @@ function ProgressHandleOf(Payload: any, Method: string): string | number {
 
 /** Serializes one webview message for `$onMessage`'s JSON argument. */
 function SerializeMessage(Message: unknown): string {
-
 	try {
 		const Text = JSON.stringify(Message);
 
@@ -1594,7 +1588,6 @@ function SerializeMessage(Message: unknown): string {
 
 /** Computes the 0-based `EditorGroupColumn` for a panel view state. */
 function PanelPosition(Payload: any): number {
-
 	if (typeof Payload?.position === "number" && Payload.position >= 0) {
 		return Payload.position;
 	}
@@ -1611,7 +1604,6 @@ const WorkspaceMode = 1;
 
 /** Extracts a full, normalized `IConfigurationInitData` from a payload. */
 function ConfigurationDataOf(Payload: any): any {
-
 	const Candidate =
 		Payload?.configuration ??
 		Payload?.data ??
@@ -1637,27 +1629,21 @@ function ConfigurationDataOf(Payload: any): any {
 
 /** Extracts a vanilla `IConfigurationChange` (`{ keys, overrides }`). */
 function ConfigurationChangeOf(Payload: any): {
-
 	keys: any[];
 
 	overrides: any[];
 } {
-
 	const Change = Payload?.change;
 
 	const Keys = Array.isArray(Change?.keys)
-
 		? Change.keys
 		: Array.isArray(Payload?.keys)
-
 			? Payload.keys
 			: [];
 
 	const Overrides = Array.isArray(Change?.overrides)
-
 		? Change.overrides
 		: Array.isArray(Payload?.overrides)
-
 			? Payload.overrides
 			: [];
 
@@ -1665,7 +1651,7 @@ function ConfigurationChangeOf(Payload: any): {
 }
 
 // =========================================================================
-// Configuration state machine (wave 3 configuration exit).
+// Configuration state machine (configuration exit).
 // =========================================================================
 
 /**
@@ -1674,7 +1660,6 @@ function ConfigurationChangeOf(Payload: any): {
  * accepted full snapshot); `Signature` suppresses duplicate senders.
  */
 interface ReverseConfigurationMirror {
-
 	/** Whether Reverse forwarded an initial `$initializeConfiguration`. */
 	Initialized: boolean;
 
@@ -1688,8 +1673,9 @@ const ConfigurationMirrors = new WeakMap<
 >();
 
 /** Returns (creating on first use) the configuration mirror for `State`. */
-function ConfigurationMirrorOf(State: ReverseState): ReverseConfigurationMirror {
-
+function ConfigurationMirrorOf(
+	State: ReverseState,
+): ReverseConfigurationMirror {
 	let Mirror = ConfigurationMirrors.get(State);
 
 	if (!Mirror) {
@@ -1707,7 +1693,6 @@ function ConfigurationMirrorOf(State: ReverseState): ReverseConfigurationMirror 
 
 /** Canonical JSON text for configuration signatures (sorted object keys). */
 function StableConfigurationJson(Value: any): string {
-
 	if (Array.isArray(Value)) {
 		return `[${Value.map(StableConfigurationJson).join(",")}]`;
 	}
@@ -1719,9 +1704,7 @@ function StableConfigurationJson(Value: any): string {
 
 		return `{${Keys.map(
 			(Key) =>
-				`${JSON.stringify(Key)}:${StableConfigurationJson(
-					Value[Key],
-				)}`,
+				`${JSON.stringify(Key)}:${StableConfigurationJson(Value[Key])}`,
 		).join(",")}}`;
 	}
 
@@ -1732,14 +1715,11 @@ function StableConfigurationJson(Value: any): string {
 
 /** Signature of one `(configuration, change)` accept. */
 function ConfigurationSignatureOf(Data: any, Change: any): string {
-
 	return StableConfigurationJson({
 		change: {
 			keys: Array.isArray(Change?.keys) ? Change.keys : [],
 
-			overrides: Array.isArray(Change?.overrides)
-				? Change.overrides
-				: [],
+			overrides: Array.isArray(Change?.overrides) ? Change.overrides : [],
 		},
 
 		configuration: Data,
@@ -1748,7 +1728,6 @@ function ConfigurationSignatureOf(Data: any, Change: any): string {
 
 /** Extracts a full configuration from object or positional payloads. */
 function ConfigurationDataPayloadOf(Payload: any): any {
-
 	if (Array.isArray(Payload)) {
 		for (const Candidate of Payload) {
 			const Data = ConfigurationDataOf(Candidate);
@@ -1775,9 +1754,9 @@ function ConfigurationDataPayloadOf(Payload: any): any {
 /** Extracts a change from object or positional payloads. */
 function ConfigurationChangePayloadOf(Payload: any): {
 	keys: any[];
+
 	overrides: any[];
 } {
-
 	if (Array.isArray(Payload)) {
 		const Change = Payload[1];
 
@@ -1810,10 +1789,11 @@ function ConfigurationChangePayloadOf(Payload: any): {
 /** Applies one full configuration + change, suppressing duplicate senders. */
 async function ApplyAcceptedConfiguration(
 	State: ReverseState,
+
 	Data: any,
+
 	Change: { keys: any[]; overrides: any[] },
 ): Promise<void> {
-
 	const Mirror = ConfigurationMirrorOf(State);
 
 	const Signature = ConfigurationSignatureOf(Data, Change);
@@ -1844,9 +1824,9 @@ async function ApplyAcceptedConfiguration(
 /** Applies `$initializeConfiguration` once per identical snapshot. */
 async function ApplyInitializedConfiguration(
 	State: ReverseState,
+
 	Data: any,
 ): Promise<void> {
-
 	const Mirror = ConfigurationMirrorOf(State);
 
 	const EmptyChange = { keys: [], overrides: [] };
@@ -1884,7 +1864,6 @@ async function ApplyInitializedConfiguration(
 
 /** Normalizes one workspace folder wire entry (`{ index, name, uri }`). */
 function NormalizeWorkspaceFolder(Folder: any): any {
-
 	if (!Folder || typeof Folder !== "object") return Folder;
 
 	return {
@@ -1900,15 +1879,12 @@ function NormalizeWorkspaceFolder(Folder: any): any {
 
 /** Normalizes a vanilla `IWorkspaceData` payload (`null` when absent). */
 function NormalizeWorkspaceData(Data: any): any {
-
 	if (!Data || typeof Data !== "object" || Array.isArray(Data)) return null;
 
 	const Workspace: any = { ...Data };
 
 	Workspace.folders = Array.isArray(Workspace.folders)
-
 		? Workspace.folders.map(NormalizeWorkspaceFolder)
-
 		: [];
 
 	if (typeof Workspace.configuration === "string") {
@@ -1920,7 +1896,6 @@ function NormalizeWorkspaceData(Data: any): any {
 
 /** Stable comparison key for a URI component record or string. */
 function UriKey(Value: any): string {
-
 	const Uri = NormalizeUri(Value);
 
 	if (!Uri || typeof Uri !== "object") return String(Uri);
@@ -1930,7 +1905,6 @@ function UriKey(Value: any): string {
 
 /** Returns the workspace cached on `State`, seeding it once from init data. */
 function SeededWorkspace(State: ReverseState): any {
-
 	if (!State.WorkspaceSeeded) {
 		State.WorkspaceSeeded = true;
 
@@ -1950,11 +1924,7 @@ function SeededWorkspace(State: ReverseState): any {
 
 /** Computes the full `IWorkspaceData` for a `$deltaWorkSpaceFolders` payload. */
 function WorkspaceDataOf(Payload: any, State: ReverseState): any {
-
-	if (
-		Payload &&
-		Object.prototype.hasOwnProperty.call(Payload, "workspace")
-	) {
+	if (Payload && Object.prototype.hasOwnProperty.call(Payload, "workspace")) {
 		return NormalizeWorkspaceData(Payload.workspace);
 	}
 
@@ -1966,9 +1936,8 @@ function WorkspaceDataOf(Payload: any, State: ReverseState): any {
 		),
 	);
 
-	const Folders: any[] = (Array.isArray(Current?.folders)
-		? Current.folders
-		: []
+	const Folders: any[] = (
+		Array.isArray(Current?.folders) ? Current.folders : []
 	)
 		.filter((Folder: any) => !Removed.has(UriKey(Folder?.uri)))
 		.map((Folder: any) => ({ ...Folder }));
@@ -1977,9 +1946,7 @@ function WorkspaceDataOf(Payload: any, State: ReverseState): any {
 		Folders.map((Folder: any) => UriKey(Folder.uri)),
 	);
 
-	for (const Added of Array.isArray(Payload?.added)
-		? Payload.added
-		: []) {
+	for (const Added of Array.isArray(Payload?.added) ? Payload.added : []) {
 		const Folder = NormalizeWorkspaceFolder(Added);
 
 		const Key = UriKey(Folder?.uri);
@@ -2018,7 +1985,6 @@ function WorkspaceDataOf(Payload: any, State: ReverseState): any {
 
 /** Normalizes one extension identifier to `{ _lower, value }`. */
 function NormalizeIdentifier(Each: any): any {
-
 	if (typeof Each === "string") {
 		return { _lower: Each.toLowerCase(), value: Each };
 	}
@@ -2029,9 +1995,7 @@ function NormalizeIdentifier(Each: any): any {
 		return {
 			...Each,
 
-			_lower: String(
-				Each._lower ?? Each.Lower ?? Value.toLowerCase(),
-			),
+			_lower: String(Each._lower ?? Each.Lower ?? Value.toLowerCase()),
 
 			value: Value,
 		};
@@ -2042,55 +2006,41 @@ function NormalizeIdentifier(Each: any): any {
 
 /** Builds the vanilla `IExtensionDescriptionDelta` for `$deltaExtensions`. */
 function ExtensionDeltaOf(Payload: any): any {
+	const ToAdd = (Array.isArray(Payload?.toAdd) ? Payload.toAdd : []).map(
+		NormalizeExtension,
+	);
 
-	const ToAdd = (Array.isArray(Payload?.toAdd)
-		? Payload.toAdd
-		: []
-	).map(NormalizeExtension);
-
-	const ToRemove = (Array.isArray(Payload?.toRemove)
-		? Payload.toRemove
-		: []
+	const ToRemove = (
+		Array.isArray(Payload?.toRemove) ? Payload.toRemove : []
 	).map(NormalizeExtension);
 
 	const AddActivationEvents: Record<string, string[]> =
 		Payload?.addActivationEvents &&
 		typeof Payload.addActivationEvents === "object" &&
 		!Array.isArray(Payload.addActivationEvents)
-
 			? { ...Payload.addActivationEvents }
-
 			: {};
 
 	for (const Extension of ToAdd) {
 		const Key = String(
-			Extension?.identifier?._lower ??
-				Extension?.identifier?.value ??
-				"",
+			Extension?.identifier?._lower ?? Extension?.identifier?.value ?? "",
 		).toLowerCase();
 
 		if (Key && !Array.isArray(AddActivationEvents[Key])) {
 			AddActivationEvents[Key] = Array.isArray(
 				Extension?.activationEvents,
 			)
-
 				? Extension.activationEvents
 				: [];
 		}
 	}
 
 	const MyToAdd = Array.isArray(Payload?.myToAdd)
-
 		? Payload.myToAdd.map(NormalizeIdentifier).filter(Boolean)
-
-		: ToAdd.map((Extension: any) => Extension?.identifier).filter(
-				Boolean,
-			);
+		: ToAdd.map((Extension: any) => Extension?.identifier).filter(Boolean);
 
 	const MyToRemove = Array.isArray(Payload?.myToRemove)
-
 		? Payload.myToRemove.map(NormalizeIdentifier).filter(Boolean)
-
 		: ToRemove.map((Extension: any) => Extension?.identifier).filter(
 				Boolean,
 			);
@@ -2106,16 +2056,12 @@ function ExtensionDeltaOf(Payload: any): any {
 
 		toRemove: ToRemove,
 
-		versionId: Number.isFinite(Payload?.versionId)
-
-			? Payload.versionId
-			: 0,
+		versionId: Number.isFinite(Payload?.versionId) ? Payload.versionId : 0,
 	};
 }
 
 /** Extracts the activation event from a `$activateByEvent` payload. */
 function ActivationEventOf(Payload: any): string {
-
 	const Event =
 		typeof Payload === "string"
 			? Payload
@@ -2138,7 +2084,6 @@ function ActivationEventOf(Payload: any): string {
 
 /** Extracts the activation kind (`0` Normal, `1` Immediate; default `0`). */
 function ActivationKindOf(Payload: any): number {
-
 	const Kind =
 		Payload && typeof Payload === "object"
 			? Payload.activationKind
@@ -2150,9 +2095,9 @@ function ActivationKindOf(Payload: any): number {
 /** Extracts a decoration-provider batch from a `decorations.provide` payload. */
 function DecorationRequestsOf(Payload: any): {
 	Handles: number[];
+
 	Requests: Array<{ id: number; uri: any }>;
 } {
-
 	const RawList: any[] = Array.isArray(Payload)
 		? Payload
 		: Array.isArray(Payload?.requests)
@@ -2185,9 +2130,7 @@ function DecorationRequestsOf(Payload: any): {
 			typeof Request.uri.scheme === "string",
 	);
 
-	const Handles = (
-		Array.isArray(Payload?.handles) ? Payload.handles : []
-	)
+	const Handles = (Array.isArray(Payload?.handles) ? Payload.handles : [])
 		.map((Handle: any) =>
 			typeof Handle === "number" ? Handle : Number(Handle),
 		)
@@ -2198,7 +2141,6 @@ function DecorationRequestsOf(Payload: any): {
 
 /** Extracts the long-poll timeout from a poll payload (capped at 20 s). */
 function TimeoutOf(Payload: any): number {
-
 	const Raw = Payload?.timeoutMs ?? Payload?.timeout ?? Payload?.timeoutMS;
 
 	return typeof Raw === "number" && Number.isFinite(Raw)
@@ -2208,7 +2150,6 @@ function TimeoutOf(Payload: any): number {
 
 /** Extracts a numeric quick-input session id. */
 function SessionIdOf(Payload: any, Method: string): number {
-
 	const Raw =
 		Payload?.sessionId ??
 		Payload?.sessionID ??
@@ -2238,7 +2179,6 @@ function SessionIdOf(Payload: any, Method: string): number {
 
 /** Extracts a quick-input handle (numeric, `-1` is the back button). */
 function QuickInputHandleOf(Payload: any, Method: string): number {
-
 	const Raw =
 		Payload?.handle ??
 		Payload?.buttonHandle ??
@@ -2264,7 +2204,6 @@ function QuickInputHandleOf(Payload: any, Method: string): number {
 
 /** Extracts a quick-input item handle. */
 function QuickInputItemHandleOf(Payload: any, Method: string): number {
-
 	const Raw =
 		Payload?.itemHandle ??
 		Payload?.item ??
@@ -2290,7 +2229,6 @@ function QuickInputItemHandleOf(Payload: any, Method: string): number {
 
 /** Extracts the item-handle list from an active/selection change payload. */
 function QuickInputHandlesOf(Payload: any): number[] {
-
 	const Raw = Array.isArray(Payload)
 		? Payload
 		: (Payload?.handles ??
@@ -2306,7 +2244,6 @@ function QuickInputHandlesOf(Payload: any): number[] {
 
 /** Extracts a quick-input text value (bare string or `{ value }`). */
 function QuickInputValueOf(Payload: any): string {
-
 	if (typeof Payload === "string") return Payload;
 
 	const Raw = Payload?.value ?? Payload?.input ?? Payload?.[0];
@@ -2316,13 +2253,11 @@ function QuickInputValueOf(Payload: any): string {
 
 /** Extracts the optional toggle checked state of a quick-input button. */
 function QuickInputCheckedOf(Payload: any): boolean | undefined {
-
 	return typeof Payload?.checked === "boolean" ? Payload.checked : undefined;
 }
 
 /** Normalizes a testing request payload into the ext-host request array. */
 function TestRequestsOf(Payload: any): any[] {
-
 	if (Array.isArray(Payload)) return Payload;
 
 	if (Array.isArray(Payload?.requests)) return Payload.requests;
@@ -2336,7 +2271,6 @@ function TestRequestsOf(Payload: any): any[] {
 
 /** Extracts a required test-controller id. */
 function ControllerIdOf(Payload: any, Method: string): string {
-
 	const Raw =
 		Payload?.controllerId ??
 		Payload?.controllerIdentifier ??
@@ -2361,14 +2295,16 @@ function ControllerIdOf(Payload: any, Method: string): string {
 
 /** Extracts a required test-profile id. */
 function ProfileIdOf(Payload: any, Method: string): string | number {
-
 	const Raw =
 		Payload?.profileId ??
 		Payload?.profileID ??
 		Payload?.profile ??
 		(Array.isArray(Payload) ? Payload[1] : undefined);
 
-	if (typeof Raw === "string" || (typeof Raw === "number" && Number.isFinite(Raw))) {
+	if (
+		typeof Raw === "string" ||
+		(typeof Raw === "number" && Number.isFinite(Raw))
+	) {
 		return Raw;
 	}
 
@@ -2381,7 +2317,6 @@ function ProfileIdOf(Payload: any, Method: string): string | number {
 
 /** Extracts a required test id. */
 function TestIdOf(Payload: any, Method: string): string {
-
 	const Raw =
 		Payload?.testId ??
 		Payload?.testID ??
@@ -2406,7 +2341,6 @@ function TestIdOf(Payload: any, Method: string): string {
 
 /** Extracts an optional test-expansion depth (`-1` means infinite). */
 function LevelsOf(Payload: any): number {
-
 	const Raw =
 		Payload?.levels ??
 		Payload?.level ??
@@ -2417,7 +2351,6 @@ function LevelsOf(Payload: any): number {
 
 /** Unwraps a one-element positional payload (`[value]` -> `value`). */
 function UnwrapValue(Payload: any): any {
-
 	return Array.isArray(Payload) && Payload.length === 1
 		? Payload[0]
 		: Payload;
@@ -2425,7 +2358,6 @@ function UnwrapValue(Payload: any): any {
 
 /** Normalizes a URI value and rejects a non-URI value. */
 function RequiredUriOf(Value: any, Method: string): any {
-
 	const Uri = NormalizeUri(Value);
 
 	if (
@@ -2446,7 +2378,6 @@ function RequiredUriOf(Value: any, Method: string): any {
 
 /** Stable map key for one URI component record. */
 function DocumentKeyOf(Uri: any): string {
-
 	return JSON.stringify([
 		Uri?.scheme ?? "",
 
@@ -2462,7 +2393,6 @@ function DocumentKeyOf(Uri: any): string {
 
 /** Extracts a document URI from Mountain's array, object or bare-URI payloads. */
 function DocumentUriOf(Payload: any, Method: string): any {
-
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {
@@ -2470,10 +2400,7 @@ function DocumentUriOf(Payload: any, Method: string): any {
 
 		Raw =
 			First && typeof First === "object" && !Array.isArray(First)
-				? (First.uri ??
-					First.resource ??
-					First.uriComponents ??
-					First)
+				? (First.uri ?? First.resource ?? First.uriComponents ?? First)
 				: First;
 	} else if (Payload && typeof Payload === "object") {
 		Raw =
@@ -2495,7 +2422,6 @@ function ModelChangedOf(
 
 	Method: string,
 ): { Uri: any; Event: any } {
-
 	let UriRaw: any;
 
 	let Event: any;
@@ -2526,7 +2452,6 @@ function ModelChangedOf(
 
 /** Normalizes one `$acceptModelAdded` payload into a vanilla `addedDocuments` entry. */
 function AddedDocumentOf(Payload: any, Method: string): any {
-
 	const Raw = Array.isArray(Payload) ? Payload[0] : Payload;
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
@@ -2593,7 +2518,6 @@ function ApplyDocumentChanges(
 
 	Content: any,
 ): string[] {
-
 	if (typeof Content === "string" && Changes.length === 0) {
 		return Content.split(/\r\n|\r|\n/);
 	}
@@ -2651,7 +2575,6 @@ function ApplyDocumentChanges(
 
 /** Extracts the `{ files }` list from a file-operation notification. */
 function FileOperationFilesOf(Payload: any, Method: string): any[] {
-
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
 		: (Payload?.files ?? Payload);
@@ -2669,7 +2592,6 @@ function FileOperationFilesOf(Payload: any, Method: string): any[] {
 
 /** Builds vanilla `{ target }` entries for create/delete file operations. */
 function FileTargetsOf(Payload: any, Method: string): any[] {
-
 	return FileOperationFilesOf(Payload, Method).map((Each: any) => ({
 		target: RequiredUriOf(
 			Each && typeof Each === "object"
@@ -2683,7 +2605,6 @@ function FileTargetsOf(Payload: any, Method: string): any[] {
 
 /** Builds vanilla `{ source, target }` entries for move/rename file operations. */
 function RenamedFilesOf(Payload: any, Method: string): any[] {
-
 	return FileOperationFilesOf(Payload, Method).map((Each: any) => ({
 		source: RequiredUriOf(
 			Each && typeof Each === "object"
@@ -2705,7 +2626,6 @@ function RenamedFilesOf(Payload: any, Method: string): any[] {
 
 /** Unwraps Mountain's `[record]` or bare record for terminal payloads. */
 function TerminalRecordOf(Payload: any): any {
-
 	if (Array.isArray(Payload) && Payload.length > 0) {
 		return Payload[0];
 	}
@@ -2715,7 +2635,6 @@ function TerminalRecordOf(Payload: any): any {
 
 /** Extracts a required terminal id from a terminal payload. */
 function TerminalIdOf(Payload: any, Method: string): string | number {
-
 	const Record = TerminalRecordOf(Payload);
 
 	const Raw =
@@ -2741,7 +2660,6 @@ function TerminalIdOf(Payload: any, Method: string): string | number {
  * converted to URI components here.
  */
 function DebugSessionDtoOf(Payload: any, Method: string): any {
-
 	const Raw = UnwrapValue(Payload);
 
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
@@ -2781,7 +2699,6 @@ function DebugSessionDtoOf(Payload: any, Method: string): any {
 
 /** Extracts a numeric debug provider/factory handle. */
 function DebugHandleOf(Value: any, Method: string): number {
-
 	const Handle =
 		typeof Value === "number"
 			? Value
@@ -2802,7 +2719,6 @@ function DebugHandleOf(Value: any, Method: string): number {
 
 /** Extracts the item handle from a tree-child payload. */
 function TreeItemHandleOf(Payload: any): string | undefined {
-
 	const Raw = Array.isArray(Payload)
 		? Payload[1]
 		: (Payload?.treeItemHandle ?? Payload?.elementHandle);
@@ -2816,7 +2732,6 @@ function TreeItemHandleOf(Payload: any): string | undefined {
 
 /** Converts one ext-host `TreeItem` DTO into Mountain's tree-item wire shape. */
 function TreeItemOf(Item: any): any {
-
 	if (!Item || typeof Item !== "object" || Array.isArray(Item)) {
 		return undefined;
 	}
@@ -2843,7 +2758,9 @@ function TreeItemOf(Item: any): any {
 
 		if (Raw && typeof Raw === "object") {
 			if (typeof Raw.id === "string") return Raw.id;
+
 			if (typeof Raw.external === "string") return Raw.external;
+
 			if (typeof Raw.path === "string") return Raw.path;
 		}
 
@@ -2899,7 +2816,6 @@ function TreeItemOf(Item: any): any {
 
 /** Extracts the children from an `ExtHostTreeViews.$getChildren` reply. */
 function TreeChildrenOf(Result: any): any[] {
-
 	if (!Array.isArray(Result) || Result.length === 0) return [];
 
 	const First = Result[0];
@@ -2913,7 +2829,6 @@ function TreeChildrenOf(Result: any): any[] {
 
 /** Extracts a numeric file-system provider handle. */
 function FsHandleOf(Payload: any, Method: string): number {
-
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
 		: (Payload?.handle ?? Payload?.providerHandle);
@@ -2944,7 +2859,6 @@ function FsUriOf(
 
 	Method: string,
 ): any {
-
 	const Record =
 		Array.isArray(Payload) && Payload[0] && typeof Payload[0] === "object"
 			? Payload[0]
@@ -2965,7 +2879,6 @@ function FsUriOf(
 
 /** Extracts a plain options object from a file-system request payload. */
 function FsOptionsOf(Payload: any): any {
-
 	const Record =
 		Array.isArray(Payload) && Payload[0] && typeof Payload[0] === "object"
 			? Payload[0]
@@ -2983,7 +2896,6 @@ function FsOptionsOf(Payload: any): any {
 
 /** Decodes a base64 (or byte-array) content field into bytes. */
 function DecodeBase64Bytes(Value: any, Method: string): Uint8Array {
-
 	if (typeof Value === "string") {
 		return new Uint8Array(Buffer.from(Value, "base64"));
 	}
@@ -3017,7 +2929,6 @@ function DecodeBase64Bytes(Value: any, Method: string): Uint8Array {
 
 /** Encodes an ext-host `VSBuffer` / byte reply as `{ buffer: "<base64>" }`. */
 function EncodeBufferReply(Result: any): { buffer: string } {
-
 	let Bytes: Uint8Array | undefined;
 
 	if (Result instanceof Uint8Array) {
@@ -3037,9 +2948,7 @@ function EncodeBufferReply(Result: any): { buffer: string } {
 	}
 
 	return {
-		buffer: Bytes
-			? Buffer.from(Bytes).toString("base64")
-			: "",
+		buffer: Bytes ? Buffer.from(Bytes).toString("base64") : "",
 	};
 }
 
@@ -3048,7 +2957,6 @@ let VSBufferClassPromise: Promise<any> | undefined;
 
 /** Loads the Rest output's `VSBuffer` class (same module URL as the RPC). */
 function LoadVSBufferClass(): Promise<any> {
-
 	if (!VSBufferClassPromise) {
 		VSBufferClassPromise = (async () => {
 			try {
@@ -3060,9 +2968,8 @@ function LoadVSBufferClass(): Promise<any> {
 				}
 
 				const Module = await import(
-					pathToFileURL(
-						path.join(Root, "vs/base/common/buffer.js"),
-					).href
+					pathToFileURL(path.join(Root, "vs/base/common/buffer.js"))
+						.href
 				);
 
 				return Module?.VSBuffer;
@@ -3077,7 +2984,6 @@ function LoadVSBufferClass(): Promise<any> {
 
 /** Wraps bytes in the ext-host `VSBuffer` class when it is loadable. */
 async function WrapVSBuffer(Bytes: Uint8Array): Promise<any> {
-
 	const Ctor = await LoadVSBufferClass();
 
 	if (Ctor && typeof Ctor.wrap === "function") {
@@ -3088,11 +2994,8 @@ async function WrapVSBuffer(Bytes: Uint8Array): Promise<any> {
 }
 
 /** Reverse notification table keyed by Mountain method name. */
-export const ReverseNotifications: Readonly<
-	Record<string, ReverseRoute>
-> = {
-
-	"$deltaWorkSpaceFolders": {
+export const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
+	$deltaWorkSpaceFolders: {
 		Kind: "Notification",
 
 		Proxy: "$acceptWorkspaceData",
@@ -3179,14 +3082,14 @@ export const ReverseNotifications: Readonly<
 	},
 
 	// =====================================================================
-	// Configuration aliases (wave 3): vanilla workbench ExtHostConfiguration
+	// Configuration aliases: vanilla workbench ExtHostConfiguration
 	// notification names. Mountain's legacy `configuration.changed` /
 	// `configuration.change` routes remain above; these accept the vanilla
 	// `$acceptConfigurationChanged` / `$initializeConfiguration` spellings and
 	// share the same duplicate-suppressing state machine.
 	// =====================================================================
 
-	"$acceptConfigurationChanged": {
+	$acceptConfigurationChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptConfigurationChanged",
@@ -3217,7 +3120,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostConfiguration",
 	},
 
-	"$initializeConfiguration": {
+	$initializeConfiguration: {
 		Kind: "Notification",
 
 		Proxy: "$initializeConfiguration",
@@ -3257,7 +3160,6 @@ export const ReverseNotifications: Readonly<
 
 		Proxy: (Payload: any) =>
 			HasViewId(Payload)
-
 				? "$disposeWebviewView"
 				: "$onDidDisposeWebviewPanel",
 
@@ -3319,7 +3221,6 @@ export const ReverseNotifications: Readonly<
 
 		Proxy: (Payload: any) =>
 			HasViewId(Payload)
-
 				? "$onDidChangeWebviewViewVisibility"
 				: "$onDidChangeWebviewPanelViewStates",
 
@@ -3389,7 +3290,7 @@ export const ReverseNotifications: Readonly<
 		],
 	),
 
-	"ExtHostCustomEditors$resolveCustomEditor": {
+	ExtHostCustomEditors$resolveCustomEditor: {
 		Kind: "Notification",
 
 		Proxy: "$resolveCustomEditor",
@@ -3536,8 +3437,7 @@ export const ReverseNotifications: Readonly<
 
 			const Handles = QuickInputHandlesOf(Payload);
 
-			QuickInputSessionOf(State, SessionId).SelectedHandles =
-				Handles;
+			QuickInputSessionOf(State, SessionId).SelectedHandles = Handles;
 
 			return [SessionId, Handles];
 		},
@@ -3553,7 +3453,11 @@ export const ReverseNotifications: Readonly<
 		(Payload: any) => [
 			SessionIdOf(Payload, "quickInput.onDidTriggerItemButton"),
 
-			QuickInputItemHandleOf(Payload, "quickInput.onDidTriggerItemButton"),
+			QuickInputItemHandleOf(
+				Payload,
+
+				"quickInput.onDidTriggerItemButton",
+			),
 
 			QuickInputHandleOf(Payload, "quickInput.onDidTriggerItemButton"),
 
@@ -3568,7 +3472,9 @@ export const ReverseNotifications: Readonly<
 
 		"$onItemSelected",
 
-		(Payload: any) => [QuickInputHandleOf(Payload, "quickInput.onItemSelected")],
+		(Payload: any) => [
+			QuickInputHandleOf(Payload, "quickInput.onItemSelected"),
+		],
 	),
 
 	// =====================================================================
@@ -3576,7 +3482,7 @@ export const ReverseNotifications: Readonly<
 	// reverse notifications (non-language-feature families).
 	// =====================================================================
 
-	"$acceptModelAdded": {
+	$acceptModelAdded: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDocumentsAndEditorsDelta",
@@ -3608,7 +3514,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDocumentsAndEditors",
 	},
 
-	"$acceptModelChanged": {
+	$acceptModelChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptModelChanged",
@@ -3678,7 +3584,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDocuments",
 	},
 
-	"$acceptModelSaved": {
+	$acceptModelSaved: {
 		Kind: "Notification",
 
 		Proxy: "$acceptModelSaved",
@@ -3696,7 +3602,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDocuments",
 	},
 
-	"$acceptModelRemoved": {
+	$acceptModelRemoved: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDocumentsAndEditorsDelta",
@@ -3752,7 +3658,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDocumentSaveParticipant",
 	},
 
-	"$acceptDidCreateFiles": {
+	$acceptDidCreateFiles: {
 		Kind: "Notification",
 
 		Proxy: "$onDidRunFileOperation",
@@ -3779,7 +3685,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostFileSystemEventService",
 	},
 
-	"$acceptDidDeleteFiles": {
+	$acceptDidDeleteFiles: {
 		Kind: "Notification",
 
 		Proxy: "$onDidRunFileOperation",
@@ -3806,7 +3712,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostFileSystemEventService",
 	},
 
-	"$acceptDidRenameFiles": {
+	$acceptDidRenameFiles: {
 		Kind: "Notification",
 
 		Proxy: "$onDidRunFileOperation",
@@ -3833,7 +3739,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostFileSystemEventService",
 	},
 
-	"$onDidReceiveMessage": {
+	$onDidReceiveMessage: {
 		Kind: "Notification",
 
 		Proxy: "$onMessage",
@@ -3844,14 +3750,13 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostWebviews",
 	},
 
-	"$acceptActiveColorTheme": {
+	$acceptActiveColorTheme: {
 		Kind: "Notification",
 
 		Proxy: "$onColorThemeChange",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Kind =
-				typeof Payload?.kind === "number" ? Payload.kind : 0;
+			const Kind = typeof Payload?.kind === "number" ? Payload.kind : 0;
 
 			const Type =
 				Kind === 1
@@ -3872,7 +3777,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTheming",
 	},
 
-	"$acceptTerminalProcessData": {
+	$acceptTerminalProcessData: {
 		Kind: "Notification",
 
 		Proxy: "$acceptTerminalProcessData",
@@ -3882,9 +3787,7 @@ export const ReverseNotifications: Readonly<
 
 			const Id = TerminalIdOf(Payload, Method);
 
-			const Data = Array.isArray(Payload)
-				? Payload[1]
-				: Payload?.data;
+			const Data = Array.isArray(Payload) ? Payload[1] : Payload?.data;
 
 			const Terminal = ProxyOf(State, "ExtHostTerminalService");
 
@@ -3900,7 +3803,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalService",
 	},
 
-	"$acceptTerminalProcessExit": {
+	$acceptTerminalProcessExit: {
 		Kind: "Notification",
 
 		Proxy: "$acceptTerminalClosed",
@@ -3930,7 +3833,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalService",
 	},
 
-	"$acceptTerminalClosed": {
+	$acceptTerminalClosed: {
 		Kind: "Notification",
 
 		Proxy: "$acceptTerminalClosed",
@@ -3966,7 +3869,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalService",
 	},
 
-	"$acceptTerminalOpened": {
+	$acceptTerminalOpened: {
 		Kind: "Notification",
 
 		Proxy: "$acceptTerminalOpened",
@@ -4004,7 +3907,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalService",
 	},
 
-	"$acceptActiveTerminalChanged": {
+	$acceptActiveTerminalChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptActiveTerminalChanged",
@@ -4032,7 +3935,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalService",
 	},
 
-	"$acceptTerminalStateChanged": {
+	$acceptTerminalStateChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptTerminalInteraction",
@@ -4066,7 +3969,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalService",
 	},
 
-	"$acceptTerminalShellIntegrationActivated": {
+	$acceptTerminalShellIntegrationActivated: {
 		Kind: "Notification",
 
 		Proxy: "$shellIntegrationChange",
@@ -4092,7 +3995,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalShellIntegration",
 	},
 
-	"$acceptTerminalCwdChange": {
+	$acceptTerminalCwdChange: {
 		Kind: "Notification",
 
 		Proxy: "$cwdChange",
@@ -4122,7 +4025,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalShellIntegration",
 	},
 
-	"$acceptTerminalShellExecutionStart": {
+	$acceptTerminalShellExecutionStart: {
 		Kind: "Notification",
 
 		Proxy: "$shellExecutionStart",
@@ -4180,7 +4083,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalShellIntegration",
 	},
 
-	"$acceptTerminalShellExecutionEnd": {
+	$acceptTerminalShellExecutionEnd: {
 		Kind: "Notification",
 
 		Proxy: "$shellExecutionEnd",
@@ -4239,7 +4142,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalShellIntegration",
 	},
 
-	"$acceptExecutedTerminalCommand": {
+	$acceptExecutedTerminalCommand: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDidExecuteCommand",
@@ -4261,10 +4164,7 @@ export const ReverseNotifications: Readonly<
 							? Record.command
 							: "",
 
-				cwd:
-					typeof Record?.cwd === "string"
-						? Record.cwd
-						: undefined,
+				cwd: typeof Record?.cwd === "string" ? Record.cwd : undefined,
 
 				exitCode:
 					typeof Record?.exitCode === "number" &&
@@ -4288,7 +4188,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTerminalService",
 	},
 
-	"ExtHostTaskService$onDidStartTask": {
+	ExtHostTaskService$onDidStartTask: {
 		Kind: "Notification",
 
 		Proxy: "$onDidStartTask",
@@ -4314,7 +4214,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTask",
 	},
 
-	"ExtHostTaskService$onDidStartTaskProcess": {
+	ExtHostTaskService$onDidStartTaskProcess: {
 		Kind: "Notification",
 
 		Proxy: "$onDidStartTaskProcess",
@@ -4332,7 +4232,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTask",
 	},
 
-	"ExtHostTaskService$onDidEndTaskProcess": {
+	ExtHostTaskService$onDidEndTaskProcess: {
 		Kind: "Notification",
 
 		Proxy: "$onDidEndTaskProcess",
@@ -4350,7 +4250,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTask",
 	},
 
-	"ExtHostTaskService$onDidEndTask": {
+	ExtHostTaskService$onDidEndTask: {
 		Kind: "Notification",
 
 		Proxy: "$OnDidEndTask",
@@ -4368,7 +4268,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostTask",
 	},
 
-	"$onDidChangeAuthenticationSessions": {
+	$onDidChangeAuthenticationSessions: {
 		Kind: "Notification",
 
 		Proxy: "$onDidChangeAuthenticationSessions",
@@ -4377,8 +4277,7 @@ export const ReverseNotifications: Readonly<
 			const Record =
 				Payload && typeof Payload === "object" ? Payload : {};
 
-			const RawId =
-				Record.providerId ?? Record.id ?? Record.provider?.id;
+			const RawId = Record.providerId ?? Record.id ?? Record.provider?.id;
 
 			if (typeof RawId !== "string" || RawId.length === 0) {
 				throw new GrpcError(
@@ -4396,9 +4295,7 @@ export const ReverseNotifications: Readonly<
 						: RawId;
 
 			const Filter = Array.isArray(Record.extensionIdFilter)
-				? Record.extensionIdFilter.map((Each: any) =>
-						String(Each),
-					)
+				? Record.extensionIdFilter.map((Each: any) => String(Each))
 				: undefined;
 
 			const Authentication = ProxyOf(
@@ -4421,7 +4318,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostAuthentication",
 	},
 
-	"ExtHostDebug$onDidStartDebugSession": {
+	ExtHostDebug$onDidStartDebugSession: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDebugSessionStarted",
@@ -4443,7 +4340,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebug$onDidTerminateDebugSession": {
+	ExtHostDebug$onDidTerminateDebugSession: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDebugSessionTerminated",
@@ -4608,6 +4505,7 @@ export const ReverseNotifications: Readonly<
 
 			const FileSystemEvents = ProxyOf(
 				State,
+
 				"ExtHostFileSystemEventService",
 			);
 
@@ -4619,7 +4517,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostFileSystemEventService",
 	},
 
-	"$acceptDiagnosticsChanged": {
+	$acceptDiagnosticsChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptMarkersChange",
@@ -4640,7 +4538,7 @@ export const ReverseNotifications: Readonly<
 	},
 
 	// =====================================================================
-	// Wave 3 diagnostics: vanilla `$acceptMarkersChange` alias.
+	// Diagnostics: vanilla `$acceptMarkersChange` alias.
 	// State machine (Mountain-owned): OwnerMarkersSet -> MarkersChanged ->
 	// MarkersCleared. Invariants: each changed URI is forwarded once with its
 	// exact full marker DTOs (an empty array on clear), so the ext-host
@@ -4654,7 +4552,7 @@ export const ReverseNotifications: Readonly<
 	// full marker DTOs, and emits one deduplicated pair per changed URI.
 	// =====================================================================
 
-	"$acceptMarkersChange": {
+	$acceptMarkersChange: {
 		Kind: "Notification",
 
 		Proxy: "$acceptMarkersChange",
@@ -4674,7 +4572,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDiagnostics",
 	},
 
-	"$acceptVisibleEditorsChanged": {
+	$acceptVisibleEditorsChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDocumentsAndEditorsDelta",
@@ -4690,7 +4588,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDocumentsAndEditors",
 	},
 
-	"$acceptTabsChanged": {
+	$acceptTabsChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptEditorTabModel",
@@ -4710,7 +4608,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostEditorTabs",
 	},
 
-	"$acceptVisibleRangesChanged": {
+	$acceptVisibleRangesChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptEditorPropertiesChanged",
@@ -4720,12 +4618,15 @@ export const ReverseNotifications: Readonly<
 
 			const Uri = EditorEventUriOf(
 				Record,
+
 				"$acceptVisibleRangesChanged",
 			);
 
 			const EditorId = await EnsureEditorForUri(
 				State,
+
 				Uri,
+
 				EditorPositionOf(Record),
 			);
 
@@ -4745,7 +4646,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostEditors",
 	},
 
-	"$acceptTextEditorOptionsChanged": {
+	$acceptTextEditorOptionsChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptEditorPropertiesChanged",
@@ -4755,12 +4656,15 @@ export const ReverseNotifications: Readonly<
 
 			const Uri = EditorEventUriOf(
 				Record,
+
 				"$acceptTextEditorOptionsChanged",
 			);
 
 			const EditorId = await EnsureEditorForUri(
 				State,
+
 				Uri,
+
 				EditorPositionOf(Record),
 			);
 
@@ -4778,7 +4682,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostEditors",
 	},
 
-	"$acceptTextEditorDiffInformationChanged": {
+	$acceptTextEditorDiffInformationChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptEditorDiffInformation",
@@ -4841,7 +4745,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostEditors",
 	},
 
-	"$acceptTextEditorViewColumnChanged": {
+	$acceptTextEditorViewColumnChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptEditorPositionData",
@@ -4851,12 +4755,15 @@ export const ReverseNotifications: Readonly<
 
 			const Uri = EditorEventUriOf(
 				Record,
+
 				"$acceptTextEditorViewColumnChanged",
 			);
 
 			const EditorId = await EnsureEditorForUri(
 				State,
+
 				Uri,
+
 				EditorPositionOf(Record),
 			);
 
@@ -4884,12 +4791,15 @@ export const ReverseNotifications: Readonly<
 
 			const Uri = EditorEventUriOf(
 				Record,
+
 				"window.didChangeTextEditorSelection",
 			);
 
 			const EditorId = await EnsureEditorForUri(
 				State,
+
 				Uri,
+
 				EditorPositionOf(Record),
 			);
 
@@ -4929,6 +4839,7 @@ export const ReverseNotifications: Readonly<
 
 			const DocumentsAndEditors = ProxyOf(
 				State,
+
 				"ExtHostDocumentsAndEditors",
 			);
 
@@ -4942,7 +4853,9 @@ export const ReverseNotifications: Readonly<
 
 			const EditorId = await EnsureEditorForUri(
 				State,
+
 				Uri,
+
 				EditorPositionOf(Record),
 			);
 
@@ -4968,7 +4881,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDocumentsAndEditors",
 	},
 
-	"ExtHostDebug$sendDAMessage": {
+	ExtHostDebug$sendDAMessage: {
 		Kind: "Notification",
 
 		Proxy: "$sendDAMessage",
@@ -4976,6 +4889,7 @@ export const ReverseNotifications: Readonly<
 		Run: async (Payload: any, State: ReverseState) => {
 			const { Handle, Message } = DebugAdapterMessageOf(
 				Payload,
+
 				"ExtHostDebug$sendDAMessage",
 			);
 
@@ -4990,12 +4904,12 @@ export const ReverseNotifications: Readonly<
 	},
 
 	// =====================================================================
-	// Vanilla ExtHostDebugService notification names (wave 3 debug flow).
+	// Vanilla ExtHostDebugService notification names (debug flow).
 	// The workbench-originated `ExtHostDebugService$*` names are primary;
 	// Mountain's legacy `ExtHostDebug$*` names above stay as aliases.
 	// =====================================================================
 
-	"ExtHostDebugService$acceptDebugSessionStarted": {
+	ExtHostDebugService$acceptDebugSessionStarted: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDebugSessionStarted",
@@ -5017,7 +4931,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$acceptDebugSessionTerminated": {
+	ExtHostDebugService$acceptDebugSessionTerminated: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDebugSessionTerminated",
@@ -5039,7 +4953,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$sendDAMessage": {
+	ExtHostDebugService$sendDAMessage: {
 		Kind: "Notification",
 
 		Proxy: "$sendDAMessage",
@@ -5061,7 +4975,7 @@ export const ReverseNotifications: Readonly<
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$acceptStackFrameFocus": {
+	ExtHostDebugService$acceptStackFrameFocus: {
 		Kind: "Notification",
 
 		Proxy: "$acceptStackFrameFocus",
@@ -5084,12 +4998,12 @@ export const ReverseNotifications: Readonly<
 	},
 
 	// =====================================================================
-	// Vanilla workbench file-event route (wave3-filewatcher): accepts the
+	// Vanilla workbench file-event route: accepts the
 	// ext-host `$onFileEvent` method name directly. Mountain's legacy
 	// `$fileWatcher:event` route remains the alias for the same normalizer.
 	// =====================================================================
 
-	"$onFileEvent": {
+	$onFileEvent: {
 		Kind: "Notification",
 
 		Proxy: "$onFileEvent",
@@ -5099,6 +5013,7 @@ export const ReverseNotifications: Readonly<
 
 			const FileSystemEvents = ProxyOf(
 				State,
+
 				"ExtHostFileSystemEventService",
 			);
 
@@ -5115,7 +5030,6 @@ export const ReverseNotifications: Readonly<
 
 /** Extracts Mountain's positional language-feature argument array. */
 function LanguageArgumentsOf(Payload: any, Method: string): any[] {
-
 	if (Array.isArray(Payload)) return Payload;
 
 	if (Payload && typeof Payload === "object") {
@@ -5133,7 +5047,6 @@ function LanguageArgumentsOf(Payload: any, Method: string): any[] {
 
 /** Reads `[handle, resource]` from Mountain's language-feature arguments. */
 function LanguagePair(Args: any[], Method: string): [any, any] {
-
 	return [
 		HandleOf({ handle: Args[0] }, Method),
 
@@ -5143,7 +5056,6 @@ function LanguagePair(Args: any[], Method: string): [any, any] {
 
 /** Rewrites Mountain's position spellings to vanilla `IPosition` keys. */
 function LanguagePositionOf(Value: any): any {
-
 	if (!Value || typeof Value !== "object") return Value;
 
 	if (
@@ -5174,7 +5086,6 @@ function LanguagePositionOf(Value: any): any {
 
 /** Coerces a missing context argument to an empty object. */
 function LanguageContextOf(Value: any): any {
-
 	return Value && typeof Value === "object" && !Array.isArray(Value)
 		? Value
 		: {};
@@ -5183,9 +5094,9 @@ function LanguageContextOf(Value: any): any {
 /** Reads `[handle, sessionId, itemId]` from a hierarchy request. */
 function HierarchyArgsOf(
 	Args: any[],
+
 	Method: string,
 ): [any, string, string] {
-
 	const Handle = HandleOf({ handle: Args[0] }, Method);
 
 	let SessionId = Args[1];
@@ -5214,7 +5125,6 @@ function HierarchyArgsOf(
 
 /** Reads an optional semantic-token previous result id (number or DTO field). */
 function SemanticTokensPreviousResultOf(Value: any): number {
-
 	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
 
 	if (
@@ -5246,7 +5156,6 @@ function SemanticTokensPreviousResultOf(Value: any): number {
 
 /** Reads the raw bytes of a semantic-token reply (`VSBuffer`, view or array). */
 function SemanticTokenBytes(Value: any): Uint8Array | undefined {
-
 	if (!Value) return undefined;
 
 	if (Value instanceof Uint8Array) return Value;
@@ -5272,7 +5181,6 @@ function SemanticTokenBytes(Value: any): Uint8Array | undefined {
 
 /** Decodes the vanilla little-endian `encodeSemanticTokensDto` payload. */
 function DecodeSemanticTokens(Value: any): any {
-
 	const Bytes = SemanticTokenBytes(Value);
 
 	if (!Bytes) return Value ?? null;
@@ -5348,7 +5256,6 @@ function DecodeSemanticTokens(Value: any): any {
 
 /** Extracts every URI from a `$provideFileDecoration` argument list. */
 function DecorationResourcesOf(Args: any[], Method: string): any[] {
-
 	const Resources: any[] = [];
 
 	const Add = (Value: any): void => {
@@ -5378,11 +5285,7 @@ function DecorationResourcesOf(Args: any[], Method: string): any[] {
 			for (const Each of Raw) {
 				Resources.push(UriOf({ uri: Each }, Method));
 			}
-		} else if (
-			Raw &&
-			typeof Raw === "object" &&
-			Array.isArray(Raw.uris)
-		) {
+		} else if (Raw && typeof Raw === "object" && Array.isArray(Raw.uris)) {
 			for (const Each of Raw.uris) {
 				Resources.push(UriOf({ uri: Each }, Method));
 			}
@@ -5406,7 +5309,6 @@ function DecorationResourcesOf(Args: any[], Method: string): any[] {
 
 /** Unwraps the single or batched `DecorationReply` tuples into `FileDecoration` shapes. */
 function DecorationResultOf(Result: any, Args?: any[]): any {
-
 	if (!Result || typeof Result !== "object") return undefined;
 
 	const Unwrap = (Entry: any) =>
@@ -5445,7 +5347,6 @@ function DecorationResultOf(Result: any, Args?: any[]): any {
 
 /** One language-feature reverse route: proxy method, shape and argument builder. */
 interface LanguageFeatureRoute {
-
 	readonly Shape?: string;
 
 	readonly Proxy: string;
@@ -5461,11 +5362,8 @@ interface LanguageFeatureRoute {
  * `ExtHostLanguageFeatures` argument list, including the trailing
  * `CancellationTokenStub`.
  */
-const LanguageFeatureRoutes: Readonly<
-	Record<string, LanguageFeatureRoute>
-> = {
-
-	"$prepareCallHierarchy": {
+const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
+	$prepareCallHierarchy: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5483,7 +5381,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$prepareCallHierarchy",
 	},
 
-	"$prepareCallHierarchyItems": {
+	$prepareCallHierarchyItems: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5501,7 +5399,27 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$prepareCallHierarchy",
 	},
 
-	"$prepareTypeHierarchy": {
+	$prepareDocumentPaste: {
+		Build: (Args: any[], Method: string) => {
+			const [Handle, Resource] = LanguagePair(Args, Method);
+
+			return [
+				Handle,
+
+				Resource,
+
+				Array.isArray(Args[2]) ? Args[2] : [],
+
+				Args[3] ?? { items: [] },
+
+				CancellationTokenStub,
+			];
+		},
+
+		Proxy: "$prepareDocumentPaste",
+	},
+
+	$prepareTypeHierarchy: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5519,7 +5437,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$prepareTypeHierarchy",
 	},
 
-	"$prepareTypeHierarchyItems": {
+	$prepareTypeHierarchyItems: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5537,7 +5455,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$prepareTypeHierarchy",
 	},
 
-	"$provideCallHierarchyIncomingCalls": {
+	$provideCallHierarchyIncomingCalls: {
 		Build: (Args: any[], Method: string) => [
 			...HierarchyArgsOf(Args, Method),
 
@@ -5547,7 +5465,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideCallHierarchyIncomingCalls",
 	},
 
-	"$provideCallHierarchyOutgoingCalls": {
+	$provideCallHierarchyOutgoingCalls: {
 		Build: (Args: any[], Method: string) => [
 			...HierarchyArgsOf(Args, Method),
 
@@ -5557,7 +5475,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideCallHierarchyOutgoingCalls",
 	},
 
-	"$provideCodeActions": {
+	$provideCodeActions: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5577,7 +5495,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideCodeActions",
 	},
 
-	"$provideCodeLenses": {
+	$provideCodeLenses: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5587,7 +5505,25 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideCodeLenses",
 	},
 
-	"$provideCompletionItems": {
+	$provideColorPresentations: {
+		Build: (Args: any[], Method: string) => {
+			const [Handle, Resource] = LanguagePair(Args, Method);
+
+			return [
+				Handle,
+
+				Resource,
+
+				LanguageContextOf(Args[2]),
+
+				CancellationTokenStub,
+			];
+		},
+
+		Proxy: "$provideColorPresentations",
+	},
+
+	$provideCompletionItems: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5607,7 +5543,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideCompletionItems",
 	},
 
-	"$provideDeclaration": {
+	$provideDeclaration: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5625,7 +5561,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDeclaration",
 	},
 
-	"$provideDefinition": {
+	$provideDefinition: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5643,7 +5579,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDefinition",
 	},
 
-	"$provideDocumentColors": {
+	$provideDocumentColors: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5653,7 +5589,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentColors",
 	},
 
-	"$provideDocumentFormattingEdits": {
+	$provideDocumentFormattingEdits: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5671,7 +5607,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentFormattingEdits",
 	},
 
-	"$provideDocumentHighlights": {
+	$provideDocumentHighlights: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5689,7 +5625,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentHighlights",
 	},
 
-	"$provideDocumentLinks": {
+	$provideDocumentLinks: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5699,7 +5635,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentLinks",
 	},
 
-	"$provideDocumentOnDropEdits": {
+	$provideDocumentOnDropEdits: {
 		Build: (Args: any[], Method: string) => {
 			const Handle = HandleOf({ handle: Args[0] }, Method);
 
@@ -5737,7 +5673,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentOnDropEdits",
 	},
 
-	"$provideDocumentRangeFormattingEdits": {
+	$provideDocumentRangeFormattingEdits: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5757,7 +5693,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentRangeFormattingEdits",
 	},
 
-	"$provideDocumentRangeSemanticTokens": {
+	$provideDocumentRangeSemanticTokens: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5769,7 +5705,27 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentRangeSemanticTokens",
 	},
 
-	"$provideDocumentSemanticTokens": {
+	$provideDocumentRangesFormattingEdits: {
+		Build: (Args: any[], Method: string) => {
+			const [Handle, Resource] = LanguagePair(Args, Method);
+
+			return [
+				Handle,
+
+				Resource,
+
+				Array.isArray(Args[2]) ? Args[2] : [],
+
+				LanguageContextOf(Args[3]),
+
+				CancellationTokenStub,
+			];
+		},
+
+		Proxy: "$provideDocumentRangesFormattingEdits",
+	},
+
+	$provideDocumentSemanticTokens: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5789,7 +5745,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentSemanticTokens",
 	},
 
-	"$provideDocumentSymbols": {
+	$provideDocumentSymbols: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5799,7 +5755,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideDocumentSymbols",
 	},
 
-	"$provideEvaluatableExpression": {
+	$provideEvaluatableExpression: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5817,7 +5773,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideEvaluatableExpression",
 	},
 
-	"$provideFileDecoration": {
+	$provideFileDecoration: {
 		Build: (Args: any[], Method: string) => {
 			const Handle = HandleOf({ handle: Args[0] }, Method);
 
@@ -5843,7 +5799,7 @@ const LanguageFeatureRoutes: Readonly<
 		Shape: "ExtHostDecorations",
 	},
 
-	"$provideFoldingRanges": {
+	$provideFoldingRanges: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5853,7 +5809,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideFoldingRanges",
 	},
 
-	"$provideHover": {
+	$provideHover: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5873,7 +5829,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideHover",
 	},
 
-	"$provideImplementation": {
+	$provideImplementation: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5891,7 +5847,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideImplementation",
 	},
 
-	"$provideInlayHints": {
+	$provideInlayHints: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5901,7 +5857,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideInlayHints",
 	},
 
-	"$provideInlineCompletions": {
+	$provideInlineCompletions: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5921,7 +5877,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideInlineCompletions",
 	},
 
-	"$provideInlineValues": {
+	$provideInlineValues: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5941,7 +5897,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideInlineValues",
 	},
 
-	"$provideLinkedEditingRanges": {
+	$provideLinkedEditingRanges: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5959,7 +5915,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideLinkedEditingRanges",
 	},
 
-	"$provideMultiDocumentHighlights": {
+	$provideMultiDocumentHighlights: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -5983,27 +5939,17 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideMultiDocumentHighlights",
 	},
 
-	"$provideNewSymbolNames": {
+	$provideNewSymbolNames: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
-			return [
-				Handle,
-
-				Resource,
-
-				Args[2],
-
-				Args[3],
-
-				CancellationTokenStub,
-			];
+			return [Handle, Resource, Args[2], Args[3], CancellationTokenStub];
 		},
 
 		Proxy: "$provideNewSymbolNames",
 	},
 
-	"$provideOnTypeFormattingEdits": {
+	$provideOnTypeFormattingEdits: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -6025,7 +5971,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideOnTypeFormattingEdits",
 	},
 
-	"$providePasteEdits": {
+	$providePasteEdits: {
 		Build: (Args: any[], Method: string) => {
 			const Handle = HandleOf({ handle: Args[0] }, Method);
 
@@ -6067,7 +6013,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$providePasteEdits",
 	},
 
-	"$provideReferences": {
+	$provideReferences: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -6087,7 +6033,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideReferences",
 	},
 
-	"$provideRenameEdits": {
+	$provideRenameEdits: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -6107,7 +6053,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideRenameEdits",
 	},
 
-	"$provideSelectionRanges": {
+	$provideSelectionRanges: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -6125,7 +6071,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideSelectionRanges",
 	},
 
-	"$provideSignatureHelp": {
+	$provideSignatureHelp: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -6145,7 +6091,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideSignatureHelp",
 	},
 
-	"$provideStructuralDiff": {
+	$provideStructuralDiff: {
 		Build: (Args: any[], Method: string) => {
 			const Handle = HandleOf({ handle: Args[0] }, Method);
 
@@ -6175,7 +6121,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideStructuralDiff",
 	},
 
-	"$provideTypeDefinition": {
+	$provideTypeDefinition: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -6193,7 +6139,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideTypeDefinition",
 	},
 
-	"$provideTypeHierarchySubtypes": {
+	$provideTypeHierarchySubtypes: {
 		Build: (Args: any[], Method: string) => [
 			...HierarchyArgsOf(Args, Method),
 
@@ -6203,7 +6149,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideTypeHierarchySubtypes",
 	},
 
-	"$provideTypeHierarchySupertypes": {
+	$provideTypeHierarchySupertypes: {
 		Build: (Args: any[], Method: string) => [
 			...HierarchyArgsOf(Args, Method),
 
@@ -6213,7 +6159,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideTypeHierarchySupertypes",
 	},
 
-	"$provideWorkspaceSymbols": {
+	$provideWorkspaceSymbols: {
 		Build: (Args: any[], Method: string) => {
 			const Handle = HandleOf({ handle: Args[0] }, Method);
 
@@ -6230,7 +6176,7 @@ const LanguageFeatureRoutes: Readonly<
 		Proxy: "$provideWorkspaceSymbols",
 	},
 
-	"$resolveRenameLocation": {
+	$resolveRenameLocation: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
@@ -6247,69 +6193,10 @@ const LanguageFeatureRoutes: Readonly<
 
 		Proxy: "$resolveRenameLocation",
 	},
-
-	"$prepareDocumentPaste": {
-		Build: (Args: any[], Method: string) => {
-			const [Handle, Resource] = LanguagePair(Args, Method);
-
-			return [
-				Handle,
-
-				Resource,
-
-				Array.isArray(Args[2]) ? Args[2] : [],
-
-				Args[3] ?? { items: [] },
-
-				CancellationTokenStub,
-			];
-		},
-
-		Proxy: "$prepareDocumentPaste",
-	},
-
-	"$provideColorPresentations": {
-		Build: (Args: any[], Method: string) => {
-			const [Handle, Resource] = LanguagePair(Args, Method);
-
-			return [
-				Handle,
-
-				Resource,
-
-				LanguageContextOf(Args[2]),
-
-				CancellationTokenStub,
-			];
-		},
-
-		Proxy: "$provideColorPresentations",
-	},
-
-	"$provideDocumentRangesFormattingEdits": {
-		Build: (Args: any[], Method: string) => {
-			const [Handle, Resource] = LanguagePair(Args, Method);
-
-			return [
-				Handle,
-
-				Resource,
-
-				Array.isArray(Args[2]) ? Args[2] : [],
-
-				LanguageContextOf(Args[3]),
-
-				CancellationTokenStub,
-			];
-		},
-
-		Proxy: "$provideDocumentRangesFormattingEdits",
-	},
 };
 
 /** Expands `LanguageFeatureRoutes` into reverse request routes. */
 function LanguageFeatureRequests(): Record<string, ReverseRoute> {
-
 	const Out: Record<string, ReverseRoute> = {};
 
 	for (const [Method, Spec] of Object.entries(LanguageFeatureRoutes)) {
@@ -6395,6 +6282,7 @@ function SearchRequests(): Record<string, ReverseRoute> {
 	/** Requires the session id the ext host echoes in result batches. */
 	const SearchSessionOf = (
 		Payload: any,
+
 		Method: string,
 	): number | string => {
 		const Session = FieldOf(Payload, "session", 1);
@@ -6430,7 +6318,9 @@ function SearchRequests(): Record<string, ReverseRoute> {
 
 	const AddProvider = (
 		Method: string,
+
 		Alias: string,
+
 		Proxy: string,
 	): void => {
 		const Route: ReverseRoute = {
@@ -6599,8 +6489,7 @@ function SearchRequests(): Record<string, ReverseRoute> {
 
 /** Reverse request table keyed by Mountain method name. */
 export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
-
-	"$activateByEvent": {
+	$activateByEvent: {
 		Kind: "Request",
 
 		Proxy: "$activateByEvent",
@@ -6626,7 +6515,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostExtensionService",
 	},
 
-	"$deltaExtensions": {
+	$deltaExtensions: {
 		Kind: "Request",
 
 		Proxy: "$deltaExtensions",
@@ -6638,9 +6527,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostExtensionService",
 			);
 
-			await ExtensionService.$deltaExtensions(
-				ExtensionDeltaOf(Payload),
-			);
+			await ExtensionService.$deltaExtensions(ExtensionDeltaOf(Payload));
 
 			return undefined;
 		},
@@ -6767,7 +6654,9 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const DestinationViewId = TreeViewIdOf(
 				Payload,
+
 				Method,
+
 				"destinationViewId",
 			);
 
@@ -6897,14 +6786,13 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostSCM",
 	},
 
-	"ExtHostSCM$provideSecondaryOriginalResource": {
+	ExtHostSCM$provideSecondaryOriginalResource: {
 		Kind: "Request",
 
 		Proxy: "$provideSecondaryOriginalResource",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method =
-				"ExtHostSCM$provideSecondaryOriginalResource";
+			const Method = "ExtHostSCM$provideSecondaryOriginalResource";
 
 			const Handle = ScmHandleOf(Payload, Method);
 
@@ -6924,7 +6812,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostSCM",
 	},
 
-	"ExtHostSCM$provideOriginalResource": {
+	ExtHostSCM$provideOriginalResource: {
 		Kind: "Request",
 
 		Proxy: "$provideOriginalResource",
@@ -6976,7 +6864,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostQuickDiff",
 	},
 
-	"ExtHostQuickDiff$provideOriginalResource": {
+	ExtHostQuickDiff$provideOriginalResource: {
 		Kind: "Request",
 
 		Proxy: "$provideOriginalResource",
@@ -7057,7 +6945,10 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			const Handle = ScmHandleOf(Payload, Method);
 
 			const Group =
-				Payload?.group ?? Payload?.groupId ?? Payload?.groupHandle ?? "";
+				Payload?.group ??
+				Payload?.groupId ??
+				Payload?.groupHandle ??
+				"";
 
 			const SCM = ProxyOf(State, "ExtHostSCM");
 
@@ -7083,7 +6974,8 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Handle = ScmHandleOf(Payload, Method);
 
-			const Value = typeof Payload?.value === "string" ? Payload.value : "";
+			const Value =
+				typeof Payload?.value === "string" ? Payload.value : "";
 
 			const CursorPosition =
 				typeof Payload?.cursorPosition === "number" &&
@@ -7114,10 +7006,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const ViewTypeRaw = Payload?.viewType ?? Payload?.viewId;
 
-			if (
-				typeof ViewTypeRaw !== "string" ||
-				ViewTypeRaw.length === 0
-			) {
+			if (typeof ViewTypeRaw !== "string" || ViewTypeRaw.length === 0) {
 				throw new GrpcError(
 					GrpcStatus.InvalidArgument,
 
@@ -7166,7 +7055,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostWebviewPanels",
 	},
 
-	"ExtHostCustomEditors$onSaveCustomDocument": {
+	ExtHostCustomEditors$onSaveCustomDocument: {
 		Kind: "Request",
 
 		Proxy: "$onSave",
@@ -7239,6 +7128,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			if (Candidates.length === 0) {
 				Candidates = Array.from(
 					{ length: 16 },
+
 					(_Value, Index) => Index,
 				);
 			}
@@ -7348,9 +7238,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 					"";
 
 				const ExtensionId = String(
-					RawExtension?.value ??
-						RawExtension?.Value ??
-						RawExtension,
+					RawExtension?.value ?? RawExtension?.Value ?? RawExtension,
 				).toLowerCase();
 
 				const Match = UriHandlerEntries().find(
@@ -7537,6 +7425,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Result = Object.prototype.hasOwnProperty.call(
 				Payload ?? {},
+
 				"result",
 			)
 				? Payload.result
@@ -7570,6 +7459,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Raw = Object.prototype.hasOwnProperty.call(
 				Payload ?? {},
+
 				"value",
 			)
 				? Payload.value
@@ -7608,7 +7498,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// authentication / debug reverse requests (non-language-feature families).
 	// =====================================================================
 
-	"$provideTextDocumentContent": {
+	$provideTextDocumentContent: {
 		Kind: "Request",
 
 		Proxy: "$provideTextDocumentContent",
@@ -7632,9 +7522,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				HandleRaw = Payload.handle ?? Payload.providerHandle;
 
 				UriRaw =
-					Payload.uri ??
-					Payload.uriComponents ??
-					Payload.resource;
+					Payload.uri ?? Payload.uriComponents ?? Payload.resource;
 			}
 
 			if (HandleRaw === undefined || HandleRaw === null) {
@@ -7661,7 +7549,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDocumentContentProviders",
 	},
 
-	"$provideTreeChildren": {
+	$provideTreeChildren: {
 		Kind: "Request",
 
 		Proxy: "$getChildren",
@@ -7687,7 +7575,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostTreeViews",
 	},
 
-	"$getChildren": {
+	$getChildren: {
 		Kind: "Request",
 
 		Proxy: "$getChildren",
@@ -7746,7 +7634,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostTreeViews",
 	},
 
-	"ExtHostTreeView$getChildren": {
+	ExtHostTreeView$getChildren: {
 		Kind: "Request",
 
 		Proxy: "$getChildren",
@@ -7788,7 +7676,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostTreeViews",
 	},
 
-	"ExtHostStatusBar$ProvideStatusbarTooltip": {
+	ExtHostStatusBar$ProvideStatusbarTooltip: {
 		Kind: "Request",
 
 		Proxy: "$provideTooltip",
@@ -7827,7 +7715,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostStatusBar",
 	},
 
-	"ExtHostCommands$ExecuteContributedCommand": {
+	ExtHostCommands$ExecuteContributedCommand: {
 		Kind: "Request",
 
 		Proxy: "$executeContributedCommand",
@@ -7844,10 +7732,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				ArgsRaw = Payload.length > 1 ? Payload[1] : undefined;
 			} else if (Payload && typeof Payload === "object") {
-				IdRaw =
-					Payload.id ??
-					Payload.commandId ??
-					Payload.command;
+				IdRaw = Payload.id ?? Payload.commandId ?? Payload.command;
 
 				ArgsRaw = Payload.arguments ?? Payload.args;
 			}
@@ -7878,7 +7763,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostCommands",
 	},
 
-	"ExtHostAuthentication$getSession": {
+	ExtHostAuthentication$getSession: {
 		Kind: "Request",
 
 		Proxy: "$getSessions",
@@ -7898,10 +7783,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const ProviderId = Args[0];
 
-			if (
-				typeof ProviderId !== "string" ||
-				ProviderId.length === 0
-			) {
+			if (typeof ProviderId !== "string" || ProviderId.length === 0) {
 				throw new GrpcError(
 					GrpcStatus.InvalidArgument,
 
@@ -7940,7 +7822,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostAuthentication",
 	},
 
-	"ExtHostAuthentication$getAccounts": {
+	ExtHostAuthentication$getAccounts: {
 		Kind: "Request",
 
 		Proxy: "$getSessions",
@@ -7950,14 +7832,9 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const ProviderId = Array.isArray(Payload)
 				? Payload[0]
-				: (Payload?.providerId ??
-					Payload?.provider ??
-					Payload);
+				: (Payload?.providerId ?? Payload?.provider ?? Payload);
 
-			if (
-				typeof ProviderId !== "string" ||
-				ProviderId.length === 0
-			) {
+			if (typeof ProviderId !== "string" || ProviderId.length === 0) {
 				throw new GrpcError(
 					GrpcStatus.InvalidArgument,
 
@@ -8001,7 +7878,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostAuthentication",
 	},
 
-	"ExtHostDebug$resolveDebugConfiguration": {
+	ExtHostDebug$resolveDebugConfiguration: {
 		Kind: "Request",
 
 		Proxy: "$resolveDebugConfiguration",
@@ -8024,8 +7901,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 					Configuration = Payload[2];
 				}
 			} else if (Payload && typeof Payload === "object") {
-				HandleRaw =
-					Payload.configProviderHandle ?? Payload.handle;
+				HandleRaw = Payload.configProviderHandle ?? Payload.handle;
 
 				FolderRaw = Payload.folderUri ?? Payload.folder;
 
@@ -8058,7 +7934,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebug$createDebugAdapterDescriptor": {
+	ExtHostDebug$createDebugAdapterDescriptor: {
 		Kind: "Request",
 
 		Proxy: "$provideDebugAdapter",
@@ -8077,8 +7953,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 					SessionRaw = Payload[1];
 				}
 			} else if (Payload && typeof Payload === "object") {
-				HandleRaw =
-					Payload.adapterFactoryHandle ?? Payload.handle;
+				HandleRaw = Payload.adapterFactoryHandle ?? Payload.handle;
 
 				SessionRaw = Payload.sessionDto ?? Payload.session;
 			}
@@ -8557,8 +8432,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Record = FsRecordOf(Payload);
 
-			const RawData =
-				Record.data ?? Record.content ?? Record.buffer;
+			const RawData = Record.data ?? Record.content ?? Record.buffer;
 
 			const Bytes = DecodeBase64Bytes(RawData, Method);
 
@@ -8590,6 +8464,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Capabilities = Object.prototype.hasOwnProperty.call(
 				Record,
+
 				"capabilities",
 			)
 				? Record.capabilities
@@ -8597,6 +8472,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const FileSystemInfo = ProxyOf(
 				State,
+
 				"ExtHostFileSystemInfo",
 			);
 
@@ -8616,7 +8492,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// tree item resolution and restored webview panels.
 	// =====================================================================
 
-	"ExtHostTesting$runTests": {
+	ExtHostTesting$runTests: {
 		Kind: "Request",
 
 		Proxy: "$runControllerTests",
@@ -8624,14 +8500,16 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) =>
 			RunControllerTestsOf(
 				State,
+
 				Payload,
+
 				"ExtHostTesting$runTests",
 			),
 
 		Shape: "ExtHostTesting",
 	},
 
-	"ExtHostTesting$runControllerTests": {
+	ExtHostTesting$runControllerTests: {
 		Kind: "Request",
 
 		Proxy: "$runControllerTests",
@@ -8639,14 +8517,16 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) =>
 			RunControllerTestsOf(
 				State,
+
 				Payload,
+
 				"ExtHostTesting$runControllerTests",
 			),
 
 		Shape: "ExtHostTesting",
 	},
 
-	"ExtHostDebug$startDASession": {
+	ExtHostDebug$startDASession: {
 		Kind: "Request",
 
 		Proxy: "$startDASession",
@@ -8680,7 +8560,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebug$stopDASession": {
+	ExtHostDebug$stopDASession: {
 		Kind: "Request",
 
 		Proxy: "$stopDASession",
@@ -8690,9 +8570,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const HandleRaw = Array.isArray(Payload)
 				? Payload[0]
-				: (Payload?.debugAdapterHandle ??
-					Payload?.handle ??
-					Payload);
+				: (Payload?.debugAdapterHandle ?? Payload?.handle ?? Payload);
 
 			const Handle = DebugHandleOf(HandleRaw, Method);
 
@@ -8704,7 +8582,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebug$sendDAPRequest": {
+	ExtHostDebug$sendDAPRequest: {
 		Kind: "Request",
 
 		Proxy: "$sendDAMessage",
@@ -8726,7 +8604,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostTreeView$getTreeItem": {
+	ExtHostTreeView$getTreeItem: {
 		Kind: "Request",
 
 		Proxy: "$resolve",
@@ -8778,7 +8656,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostTreeViews",
 	},
 
-	"ExtHostWebviewPanels$deserializeWebviewPanel": {
+	ExtHostWebviewPanels$deserializeWebviewPanel: {
 		Kind: "Request",
 
 		Proxy: "$deserializeWebviewPanel",
@@ -8822,7 +8700,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	},
 
 	// Vanilla workbench-originated alias for the Mountain legacy route above.
-	"ExtHostDocumentContentProviders$provideTextDocumentContent": {
+	ExtHostDocumentContentProviders$provideTextDocumentContent: {
 		Kind: "Request",
 
 		Proxy: "$provideTextDocumentContent",
@@ -8834,22 +8712,25 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	},
 
 	// =====================================================================
-	// Vanilla ExtHostDebugService request names (wave 3 debug flow).
+	// Vanilla ExtHostDebugService request names (debug flow).
 	// `ExtHostDebugService$*` are the vanilla proxy names; Mountain's legacy
 	// `ExtHostDebug$*` names above stay as aliases.
 	// =====================================================================
 
-	"ExtHostDebugService$resolveDebugConfiguration": {
+	ExtHostDebugService$resolveDebugConfiguration: {
 		Kind: "Request",
 
 		Proxy: "$resolveDebugConfiguration",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method =
-				"ExtHostDebugService$resolveDebugConfiguration";
+			const Method = "ExtHostDebugService$resolveDebugConfiguration";
 
 			const { Handle, FolderUri, Configuration } =
-				DebugResolveArgumentsOf(Payload, Method);
+				DebugResolveArgumentsOf(
+					Payload,
+
+					Method,
+				);
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
@@ -8867,46 +8748,21 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables":
-		{
-			Kind: "Request",
-
-			Proxy: "$resolveDebugConfigurationWithSubstitutedVariables",
-
-			Run: async (Payload: any, State: ReverseState) => {
-				const Method =
-					"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables";
-
-				const { Handle, FolderUri, Configuration } =
-					DebugResolveArgumentsOf(Payload, Method);
-
-				const Debug = ProxyOf(State, "ExtHostDebugService");
-
-				return Debug.$resolveDebugConfigurationWithSubstitutedVariables(
-					Handle,
-
-					FolderUri,
-
-					Configuration,
-
-					CancellationTokenStub,
-				);
-			},
-
-			Shape: "ExtHostDebugService",
-		},
-
-	"ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables": {
+	ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables: {
 		Kind: "Request",
 
 		Proxy: "$resolveDebugConfigurationWithSubstitutedVariables",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method =
-				"ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables";
+				"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables";
 
 			const { Handle, FolderUri, Configuration } =
-				DebugResolveArgumentsOf(Payload, Method);
+				DebugResolveArgumentsOf(
+					Payload,
+
+					Method,
+				);
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
@@ -8924,17 +8780,49 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$provideDebugConfigurations": {
+	ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables: {
+		Kind: "Request",
+
+		Proxy: "$resolveDebugConfigurationWithSubstitutedVariables",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method =
+				"ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables";
+
+			const { Handle, FolderUri, Configuration } =
+				DebugResolveArgumentsOf(
+					Payload,
+
+					Method,
+				);
+
+			const Debug = ProxyOf(State, "ExtHostDebugService");
+
+			return Debug.$resolveDebugConfigurationWithSubstitutedVariables(
+				Handle,
+
+				FolderUri,
+
+				Configuration,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostDebugService",
+	},
+
+	ExtHostDebugService$provideDebugConfigurations: {
 		Kind: "Request",
 
 		Proxy: "$provideDebugConfigurations",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method =
-				"ExtHostDebugService$provideDebugConfigurations";
+			const Method = "ExtHostDebugService$provideDebugConfigurations";
 
 			const { Handle, FolderUri } = DebugConfigurationsArgumentsOf(
 				Payload,
+
 				Method,
 			);
 
@@ -8952,7 +8840,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebug$provideDebugConfigurations": {
+	ExtHostDebug$provideDebugConfigurations: {
 		Kind: "Request",
 
 		Proxy: "$provideDebugConfigurations",
@@ -8962,6 +8850,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const { Handle, FolderUri } = DebugConfigurationsArgumentsOf(
 				Payload,
+
 				Method,
 			);
 
@@ -8979,7 +8868,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$provideDebugAdapter": {
+	ExtHostDebugService$provideDebugAdapter: {
 		Kind: "Request",
 
 		Proxy: "$provideDebugAdapter",
@@ -8989,6 +8878,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const { Handle, Session } = DebugSessionArgumentsOf(
 				Payload,
+
 				Method,
 			);
 
@@ -9000,7 +8890,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$startDASession": {
+	ExtHostDebugService$startDASession: {
 		Kind: "Request",
 
 		Proxy: "$startDASession",
@@ -9010,6 +8900,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const { Handle, Session } = DebugSessionArgumentsOf(
 				Payload,
+
 				Method,
 			);
 
@@ -9021,7 +8912,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$stopDASession": {
+	ExtHostDebugService$stopDASession: {
 		Kind: "Request",
 
 		Proxy: "$stopDASession",
@@ -9039,7 +8930,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$sendDAMessage": {
+	ExtHostDebugService$sendDAMessage: {
 		Kind: "Request",
 
 		Proxy: "$sendDAMessage",
@@ -9063,7 +8954,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 	// Void ext-host debug methods may also be sent as `cocoon:request` by the
 	// workbench; accept them under the vanilla name in this table too.
-	"ExtHostDebugService$acceptDebugSessionStarted": {
+	ExtHostDebugService$acceptDebugSessionStarted: {
 		Kind: "Request",
 
 		Proxy: "$acceptDebugSessionStarted",
@@ -9085,7 +8976,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$acceptDebugSessionTerminated": {
+	ExtHostDebugService$acceptDebugSessionTerminated: {
 		Kind: "Request",
 
 		Proxy: "$acceptDebugSessionTerminated",
@@ -9107,7 +8998,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$acceptStackFrameFocus": {
+	ExtHostDebugService$acceptStackFrameFocus: {
 		Kind: "Request",
 
 		Proxy: "$acceptStackFrameFocus",
@@ -9129,7 +9020,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebugService$substituteVariables": {
+	ExtHostDebugService$substituteVariables: {
 		Kind: "Request",
 
 		Proxy: "$substituteVariables",
@@ -9137,8 +9028,11 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "ExtHostDebugService$substituteVariables";
 
-			const { FolderUri, Configuration } =
-				DebugSubstituteArgumentsOf(Payload, Method);
+			const { FolderUri, Configuration } = DebugSubstituteArgumentsOf(
+				Payload,
+
+				Method,
+			);
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
@@ -9148,7 +9042,7 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebug$substituteVariables": {
+	ExtHostDebug$substituteVariables: {
 		Kind: "Request",
 
 		Proxy: "$substituteVariables",
@@ -9156,8 +9050,11 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "ExtHostDebug$substituteVariables";
 
-			const { FolderUri, Configuration } =
-				DebugSubstituteArgumentsOf(Payload, Method);
+			const { FolderUri, Configuration } = DebugSubstituteArgumentsOf(
+				Payload,
+
+				Method,
+			);
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
@@ -9176,10 +9073,11 @@ export const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 /** Bound reverse dispatcher for one ext-host RPC connection. */
 export interface ReverseDispatcher {
-
 	Request(
 		Method: string,
+
 		Parameters: string,
+
 		Token?: ReverseCancellationToken,
 	): Promise<string>;
 
@@ -9188,13 +9086,11 @@ export interface ReverseDispatcher {
 
 /** Wraps a handler failure while preserving explicit `GrpcError`s. */
 function WrapFailure(Method: string, Failure: unknown): GrpcError {
-
 	if (Failure instanceof GrpcError) {
 		return Failure;
 	}
 
-	const Detail =
-		Failure instanceof Error ? Failure.message : String(Failure);
+	const Detail = Failure instanceof Error ? Failure.message : String(Failure);
 
 	return new GrpcError(
 		GrpcStatus.Internal,
@@ -9205,7 +9101,6 @@ function WrapFailure(Method: string, Failure: unknown): GrpcError {
 
 /** Creates the state used by the reverse dispatcher. */
 function CreateState(RPC: any, ExtHostContext: any): ReverseState {
-
 	return {
 		Configuration: undefined,
 
@@ -9247,7 +9142,6 @@ export async function DispatchRequest(
 
 	Token?: ReverseCancellationToken,
 ): Promise<string> {
-
 	const Route = ReverseRequests[Method];
 
 	if (!Route) {
@@ -9281,7 +9175,6 @@ export async function DispatchNotification(
 
 	Parameters: string,
 ): Promise<void> {
-
 	const Route = ReverseNotifications[Method];
 
 	if (!Route) {
@@ -9307,7 +9200,6 @@ export function CreateReverse(
 
 	ExtHostContext: any,
 ): ReverseDispatcher {
-
 	if (!RPC || typeof RPC.getProxy !== "function") {
 		throw new GrpcError(
 			GrpcStatus.Unavailable,
@@ -9324,7 +9216,9 @@ export function CreateReverse(
 
 		Request: (
 			Method: string,
+
 			Parameters: string,
+
 			Token?: ReverseCancellationToken,
 		) => DispatchRequest(State, Method, Parameters, Token),
 	};
@@ -9336,7 +9230,6 @@ export function CreateReverse(
 
 /** Per-dispatcher synthetic ext-host editor mirror. */
 interface ReverseEditorMirror {
-
 	/** Document key -> synthetic ext-host editor id. */
 	readonly Editors: Map<string, string>;
 
@@ -9354,7 +9247,6 @@ const EditorMirrors = new WeakMap<ReverseState, ReverseEditorMirror>();
 
 /** Returns (creating on first use) the synthetic editor mirror for `State`. */
 function EditorMirrorOf(State: ReverseState): ReverseEditorMirror {
-
 	let Mirror = EditorMirrors.get(State);
 
 	if (!Mirror) {
@@ -9365,8 +9257,7 @@ function EditorMirrorOf(State: ReverseState): ReverseEditorMirror {
 
 			// Start high so a synthetic id cannot collide with ext-host editor
 			// ids that survived a reconnect.
-			NextEditorId:
-				1_000_000 + Math.floor(Math.random() * 1_000_000),
+			NextEditorId: 1_000_000 + Math.floor(Math.random() * 1_000_000),
 
 			Visible: new Set<string>(),
 		};
@@ -9379,11 +9270,8 @@ function EditorMirrorOf(State: ReverseState): ReverseEditorMirror {
 
 /** Unwraps Mountain's positional or object editor-event payload. */
 function EditorEventRecordOf(Payload: any): any {
-
 	if (Array.isArray(Payload)) {
-		return Payload[0] && typeof Payload[0] === "object"
-			? Payload[0]
-			: {};
+		return Payload[0] && typeof Payload[0] === "object" ? Payload[0] : {};
 	}
 
 	return Payload && typeof Payload === "object" ? Payload : {};
@@ -9391,7 +9279,6 @@ function EditorEventRecordOf(Payload: any): any {
 
 /** Extracts and normalizes the URI of an editor event. */
 function EditorEventUriOf(Record: any, Method: string): any {
-
 	const Raw = Record?.uri ?? Record?.resource ?? Record?.uriComponents;
 
 	const Uri = NormalizeUri(Raw);
@@ -9413,7 +9300,6 @@ function EditorEventUriOf(Record: any, Method: string): any {
 
 /** Converts Mountain's 1-based `viewColumn` into a 0-based editor position. */
 function EditorPositionOf(Record: any): number {
-
 	const Raw =
 		Record?.viewColumn ?? Record?.position ?? Record?.editorPosition;
 
@@ -9426,7 +9312,6 @@ function EditorPositionOf(Record: any): number {
 
 /** Converts Mountain's selection list into vanilla `Selection` DTOs. */
 function SelectionDtosOf(Value: any): any[] {
-
 	const List = Array.isArray(Value) ? Value : Value ? [Value] : [];
 
 	const Out = List.map((Each: any) => {
@@ -9509,7 +9394,6 @@ function SelectionDtosOf(Value: any): any[] {
 
 /** Converts Mountain's visible-range list into vanilla `Range` DTOs. */
 function RangeDtosOf(Value: any): any[] {
-
 	const List = Array.isArray(Value) ? Value : Value ? [Value] : [];
 
 	return List.map((Each: any) => {
@@ -9557,7 +9441,6 @@ function RangeDtosOf(Value: any): any[] {
 
 /** Builds a complete vanilla `TextEditorOptions` DTO from Mountain's options. */
 function EditorOptionsDtoOf(Value: any): any {
-
 	const Raw =
 		Value && typeof Value === "object" && !Array.isArray(Value)
 			? Value
@@ -9580,16 +9463,14 @@ function EditorOptionsDtoOf(Value: any): any {
 			: TabSize;
 
 	return {
-		cursorStyle:
-			typeof Raw.cursorStyle === "number" ? Raw.cursorStyle : 1,
+		cursorStyle: typeof Raw.cursorStyle === "number" ? Raw.cursorStyle : 1,
 
 		indentSize: IndentSize,
 
 		insertSpaces:
 			typeof Raw.insertSpaces === "boolean" ? Raw.insertSpaces : true,
 
-		lineNumbers:
-			typeof Raw.lineNumbers === "number" ? Raw.lineNumbers : 1,
+		lineNumbers: typeof Raw.lineNumbers === "number" ? Raw.lineNumbers : 1,
 
 		originalIndentSize: IndentSize,
 
@@ -9599,7 +9480,6 @@ function EditorOptionsDtoOf(Value: any): any {
 
 /** Converts one Monaco `ILineChange` into a vanilla exclusive range tuple. */
 function DiffLineChangeOf(Change: any): number[] {
-
 	const OriginalStart =
 		typeof Change?.originalStartLineNumber === "number"
 			? Change.originalStartLineNumber
@@ -9633,7 +9513,6 @@ function DiffLineChangeOf(Change: any): number[] {
 
 /** Builds the vanilla `addedEditors` DTO for one synthetic editor id. */
 function EditorDtoOf(Id: string, Uri: any, Position: number): any {
-
 	return {
 		documentUri: Uri,
 
@@ -9655,10 +9534,11 @@ function EditorDtoOf(Id: string, Uri: any, Position: number): any {
  */
 async function EnsureEditorForUri(
 	State: ReverseState,
+
 	Uri: any,
+
 	Position?: number,
 ): Promise<string | undefined> {
-
 	const Key = DocumentKeyOf(Uri);
 
 	if (!State.Documents.has(Key)) return undefined;
@@ -9686,11 +9566,9 @@ async function EnsureEditorForUri(
 
 /** Extracts the visible URI list from a `$acceptVisibleEditorsChanged` payload. */
 function VisibleEditorUrisOf(Payload: any): any[] {
-
 	if (Array.isArray(Payload)) return Payload;
 
-	const Record =
-		Payload && typeof Payload === "object" ? Payload : {};
+	const Record = Payload && typeof Payload === "object" ? Payload : {};
 
 	if (Array.isArray(Record.uris)) return Record.uris;
 
@@ -9702,9 +9580,9 @@ function VisibleEditorUrisOf(Payload: any): any[] {
 /** Reconciles the ext-host visible-editor set with Mountain's URI snapshot. */
 async function SyncVisibleEditors(
 	State: ReverseState,
+
 	Uris: any[],
 ): Promise<void> {
-
 	const Mirror = EditorMirrorOf(State);
 
 	const NextIds = new Set<string>();
@@ -9770,11 +9648,9 @@ async function SyncVisibleEditors(
 
 /** Builds vanilla `ITabGroup` DTOs from Mountain's `{ groups }` snapshot. */
 function TabGroupsOf(Payload: any): any[] {
-
 	const Record = Array.isArray(Payload) ? { groups: Payload } : Payload;
 
-	const Groups =
-		Record && Array.isArray(Record.groups) ? Record.groups : [];
+	const Groups = Record && Array.isArray(Record.groups) ? Record.groups : [];
 
 	const Out = Groups.map((Group: any, Index: number) => {
 		const GroupId = String(Group?.id ?? Group?.groupId ?? Index);
@@ -9861,6 +9737,7 @@ function FileEventUriOf(Raw: any, Method: string): any {
 /** Parses the numeric session from an `fs-event-<session>` handle. */
 function FileEventSessionOfHandle(
 	Handle: any,
+
 	Method: string,
 ): number | undefined {
 	if (typeof Handle !== "string" || Handle.length === 0) {
@@ -9889,6 +9766,7 @@ function FileEventSessionOfHandle(
 /** Builds vanilla `$onFileEvent` arguments from Mountain's watcher event. */
 function FileWatcherEventsOf(
 	Payload: any,
+
 	Method: string = "$fileWatcher:event",
 ): any {
 	const Record = Array.isArray(Payload) ? Payload[0] : Payload;
@@ -10039,15 +9917,12 @@ function FileWatcherEventsOf(
 
 /** Sanitizes one Mountain marker DTO into the vanilla `IMarkerData` fields. */
 function MarkerDtoOf(Marker: any): any {
-
 	if (!Marker || typeof Marker !== "object" || Array.isArray(Marker)) {
 		return undefined;
 	}
 
 	const NumberOr = (Value: any, Fallback: number): number =>
-		typeof Value === "number" && Number.isFinite(Value)
-			? Value
-			: Fallback;
+		typeof Value === "number" && Number.isFinite(Value) ? Value : Fallback;
 
 	const Message = typeof Marker.message === "string" ? Marker.message : "";
 
@@ -10138,7 +10013,6 @@ function MarkerDtoOf(Marker: any): any {
 
 /** Builds vanilla `$acceptMarkersChange` data from a diagnostics payload. */
 function DiagnosticsMarkerDataOf(Payload: any): any[] {
-
 	let Record: any;
 
 	let RawEntries: any[] | undefined;
@@ -10263,9 +10137,9 @@ function DiagnosticsMarkerDataOf(Payload: any): any[] {
 /** Extracts the numeric handle and DAP message from debug-frame payloads. */
 function DebugAdapterMessageOf(
 	Payload: any,
+
 	Method: string,
 ): { Handle: number; Message: any } {
-
 	let HandleRaw: any;
 
 	let Message: any;
@@ -10302,8 +10176,7 @@ function DebugAdapterMessageOf(
 	return {
 		Handle,
 
-		Message:
-			Message && typeof Message === "object" ? Message : {},
+		Message: Message && typeof Message === "object" ? Message : {},
 	};
 }
 
@@ -10315,9 +10188,9 @@ function DebugAdapterMessageOf(
  */
 function DebugResolveArgumentsOf(
 	Payload: any,
+
 	Method: string,
 ): { Handle: number; FolderUri: any; Configuration: any } {
-
 	let HandleRaw: any;
 
 	let FolderRaw: any;
@@ -10350,7 +10223,7 @@ function DebugResolveArgumentsOf(
 			? undefined
 			: RequiredUriOf(FolderRaw, Method);
 
-	return { Configuration:Configuration ?? {}, FolderUri, Handle };
+	return { Configuration: Configuration ?? {}, FolderUri, Handle };
 }
 
 /**
@@ -10359,9 +10232,9 @@ function DebugResolveArgumentsOf(
  */
 function DebugSessionArgumentsOf(
 	Payload: any,
+
 	Method: string,
 ): { Handle: number; Session: any } {
-
 	let HandleRaw: any;
 
 	let SessionRaw: any;
@@ -10388,7 +10261,6 @@ function DebugSessionArgumentsOf(
 
 /** Extracts the numeric adapter handle for `$stopDASession`. */
 function DebugStopHandleOf(Payload: any, Method: string): number {
-
 	const HandleRaw = Array.isArray(Payload)
 		? Payload[0]
 		: (Payload?.debugAdapterHandle ?? Payload?.handle ?? Payload);
@@ -10399,9 +10271,9 @@ function DebugStopHandleOf(Payload: any, Method: string): number {
 /** Extracts `[folderUri, config]` for `$substituteVariables`. */
 function DebugSubstituteArgumentsOf(
 	Payload: any,
+
 	Method: string,
 ): { FolderUri: any; Configuration: any } {
-
 	let FolderRaw: any;
 
 	let Configuration: any;
@@ -10421,15 +10293,15 @@ function DebugSubstituteArgumentsOf(
 			? undefined
 			: RequiredUriOf(FolderRaw, Method);
 
-	return { Configuration:Configuration ?? {}, FolderUri };
+	return { Configuration: Configuration ?? {}, FolderUri };
 }
 
 /** Extracts `[handle, folderUri]` for `$provideDebugConfigurations`. */
 function DebugConfigurationsArgumentsOf(
 	Payload: any,
+
 	Method: string,
 ): { Handle: number; FolderUri: any } {
-
 	let HandleRaw: any;
 
 	let FolderRaw: any;
@@ -10456,7 +10328,6 @@ function DebugConfigurationsArgumentsOf(
 
 /** Normalizes one test id value (string, number or `{ id }`). */
 function TestIdValueOf(Each: any): string {
-
 	if (typeof Each === "string") return Each;
 
 	if (typeof Each === "number" && Number.isFinite(Each)) {
@@ -10476,10 +10347,11 @@ function TestIdValueOf(Each: any): string {
  */
 async function RunControllerTestsOf(
 	State: ReverseState,
+
 	Payload: any,
+
 	Method: string,
 ): Promise<any[]> {
-
 	const Record =
 		Payload && typeof Payload === "object" && !Array.isArray(Payload)
 			? Payload
@@ -10549,8 +10421,7 @@ async function RunControllerTestsOf(
 			? Request.exclude.map(TestIdValueOf)
 			: [];
 
-		const RunIdRaw =
-			Record.RunIdentifier ?? Record.runId ?? Request?.runId;
+		const RunIdRaw = Record.RunIdentifier ?? Record.runId ?? Request?.runId;
 
 		Reqs = [
 			{
@@ -10566,10 +10437,7 @@ async function RunControllerTestsOf(
 					? { runId: String(RunIdRaw) }
 					: {}),
 
-				testIds:
-					Include.length > 0
-						? Include
-						: [String(ControllerRaw)],
+				testIds: Include.length > 0 ? Include : [String(ControllerRaw)],
 			},
 		];
 	}
@@ -10612,29 +10480,29 @@ async function RunControllerTestsOf(
 
 /** Generates a fresh webview panel handle for legacy restore payloads. */
 function NewWebviewHandle(): string {
-
 	const Crypto = (globalThis as any).crypto;
 
 	if (Crypto && typeof Crypto.randomUUID === "function") {
 		return Crypto.randomUUID();
 	}
 
-	return `land-webview-${Date.now()}-${Math.random()
-		.toString(16)
-		.slice(2)}`;
+	return `land-webview-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 /** Normalizes a `deserializeWebviewPanel` payload into vanilla arguments. */
 function DeserializeWebviewPanelOf(
 	Payload: any,
+
 	Method: string,
 ): {
 	Handle: string | number;
+
 	InitData: any;
+
 	Position: number;
+
 	ViewType: string;
 } {
-
 	let HandleRaw: any;
 
 	let ViewTypeRaw: any;
@@ -10730,7 +10598,7 @@ function DeserializeWebviewPanelOf(
 }
 
 // =========================================================================
-// Wave 3: extension pseudoterminal input/lifecycle reverse flow.
+// Extension pseudoterminal input/lifecycle reverse flow.
 // =========================================================================
 //
 // State machine for one extension-owned pseudoterminal:
@@ -10774,7 +10642,6 @@ type ReverseTerminalPhase =
 
 /** Per-dispatcher mirror of the terminal ids announced by the workbench. */
 interface ReverseTerminalMirror {
-
 	/** Live terminal ids keyed by their string form. */
 	readonly Live: Map<string, string | number>;
 
@@ -10796,7 +10663,6 @@ const TerminalMirrors = new WeakMap<ReverseState, ReverseTerminalMirror>();
 
 /** Creates an empty per-dispatcher terminal mirror. */
 function NewTerminalMirror(): ReverseTerminalMirror {
-
 	return {
 		AutomationProfile: undefined,
 
@@ -10812,7 +10678,6 @@ function NewTerminalMirror(): ReverseTerminalMirror {
 
 /** Returns (creating on first use) the terminal mirror for `State`. */
 function TerminalMirrorOf(State: ReverseState): ReverseTerminalMirror {
-
 	if (State.Terminals) return State.Terminals;
 
 	let Mirror = TerminalMirrors.get(State);
@@ -10828,16 +10693,15 @@ function TerminalMirrorOf(State: ReverseState): ReverseTerminalMirror {
 
 /** Stable map key for one terminal id. */
 function TerminalKeyOf(Id: string | number): string {
-
 	return String(Id);
 }
 
 /** Records a terminal announced by `$acceptTerminalOpened`. */
 function NoteTerminalOpened(
 	State: ReverseState,
+
 	Id: string | number,
 ): void {
-
 	const Mirror = TerminalMirrorOf(State);
 
 	const Key = TerminalKeyOf(Id);
@@ -10852,9 +10716,9 @@ function NoteTerminalOpened(
 /** Records a terminal closed by the workbench or by process exit. */
 function NoteTerminalClosed(
 	State: ReverseState,
+
 	Id: string | number,
 ): void {
-
 	const Mirror = TerminalMirrorOf(State);
 
 	const Key = TerminalKeyOf(Id);
@@ -10869,20 +10733,22 @@ function NoteTerminalClosed(
 /** Records the current lifecycle phase of one terminal. */
 function NoteTerminalPhase(
 	State: ReverseState,
+
 	Id: string | number,
+
 	Phase: ReverseTerminalPhase,
 ): void {
-
 	TerminalMirrorOf(State).Phases.set(TerminalKeyOf(Id), Phase);
 }
 
 /** Extracts a terminal id and rejects ids never opened or already closed. */
 function RequireLiveTerminal(
 	State: ReverseState,
+
 	Payload: any,
+
 	Method: string,
 ): string | number {
-
 	const Id = TerminalIdOf(Payload, Method);
 
 	const Mirror = TerminalMirrorOf(State);
@@ -10901,10 +10767,10 @@ function RequireLiveTerminal(
 /** Reads a terminal reverse argument from a positional array or object payload. */
 function TerminalArgumentOf(
 	Payload: any,
+
 	Index: number,
 	...Keys: string[]
 ): any {
-
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object") {
@@ -10919,10 +10785,11 @@ function TerminalArgumentOf(
 /** Extracts a finite numeric terminal argument (numeric strings coerced). */
 function TerminalNumberOf(
 	Value: any,
+
 	Method: string,
+
 	Field: string,
 ): number {
-
 	const Parsed =
 		typeof Value === "number"
 			? Value
@@ -10944,10 +10811,11 @@ function TerminalNumberOf(
 /** Extracts a required string terminal argument (empty string is valid). */
 function TerminalStringOf(
 	Value: any,
+
 	Method: string,
+
 	Field: string,
 ): string {
-
 	if (typeof Value === "string") return Value;
 
 	throw new GrpcError(
@@ -10992,7 +10860,6 @@ const TerminalShellTypeValues: Record<string, number> = {
 
 /** Normalizes a shell type name or enum value to `TerminalShellType`. */
 function ShellTypeOf(Value: any): number | undefined {
-
 	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
 
 	if (typeof Value === "string") {
@@ -11013,9 +10880,9 @@ function ShellTypeOf(Value: any): number | undefined {
 /** Extracts the default and automation profiles from a payload. */
 function DefaultProfilesOf(
 	Payload: any,
+
 	Method: string,
 ): { Profile: any; AutomationProfile: any } {
-
 	let Profile: any;
 
 	let AutomationProfile: any;
@@ -11030,8 +10897,7 @@ function DefaultProfilesOf(
 			Payload.defaultProfile ??
 			(Payload.path !== undefined ? Payload : undefined);
 
-		AutomationProfile =
-			Payload.automationProfile ?? Payload.automation;
+		AutomationProfile = Payload.automationProfile ?? Payload.automation;
 	}
 
 	if (!Profile || typeof Profile !== "object" || Array.isArray(Profile)) {
@@ -11057,15 +10923,19 @@ function DefaultProfilesOf(
 /** Extracts the `$acceptTerminalOpened` arguments from object or positional payloads. */
 function TerminalOpenedOf(
 	Payload: any,
+
 	Method: string,
 ): {
 	Id: string | number;
+
 	ExtHostTerminalId: string | undefined;
+
 	Name: string;
+
 	LaunchConfig: any;
+
 	Pid: any;
 } {
-
 	const Positional =
 		Array.isArray(Payload) &&
 		Payload.length >= 3 &&
@@ -11083,8 +10953,7 @@ function TerminalOpenedOf(
 				? {
 						...Raw,
 
-						name:
-							typeof Raw.name === "string" ? Raw.name : Name,
+						name: typeof Raw.name === "string" ? Raw.name : Name,
 					}
 				: { name: Name };
 
@@ -11128,10 +10997,15 @@ function TerminalOpenedOf(
 	if (Record && typeof Record === "object") {
 		for (const Field of [
 			"executable",
+
 			"args",
+
 			"cwd",
+
 			"env",
+
 			"hideFromUser",
+
 			"titleTemplate",
 		]) {
 			if (Record[Field] !== undefined) {
@@ -11159,7 +11033,6 @@ function TerminalOpenedOf(
 
 /** Builds the `ExtHost<Shape>$<method>` alias accepted alongside the wire name. */
 function TerminalAliasOf(Shape: string, Method: string): string {
-
 	const Stripped = Method.startsWith("$") ? Method.slice(1) : Method;
 
 	return `${Shape}$${Stripped}`;
@@ -11172,9 +11045,9 @@ function TerminalAliasOf(Shape: string, Method: string): string {
  */
 function TerminalAliasNotification(
 	Canonical: string,
+
 	Proxy: string,
 ): ReverseRoute {
-
 	return {
 		Kind: "Notification",
 
@@ -11189,13 +11062,15 @@ function TerminalAliasNotification(
 
 /** Builds the terminal reverse notification routes (canonical and aliases). */
 function TerminalNotifications(): Record<string, ReverseRoute> {
-
 	const Routes: Record<string, ReverseRoute> = {};
 
 	const Add = (
 		Shape: string,
+
 		Method: string,
+
 		Proxy: string,
+
 		Build: (Payload: any, State: ReverseState) => unknown[],
 	): void => {
 		const Route = CallRoute("Notification", Shape, Proxy, Build);
@@ -11207,13 +11082,17 @@ function TerminalNotifications(): Record<string, ReverseRoute> {
 
 	const AddTerminal = (
 		Method: string,
+
 		Proxy: string,
+
 		Build: (Payload: any, State: ReverseState) => unknown[],
 	): void => Add("ExtHostTerminalService", Method, Proxy, Build);
 
 	const AddShell = (
 		Method: string,
+
 		Proxy: string,
+
 		Build: (Payload: any, State: ReverseState) => unknown[],
 	): void => Add("ExtHostTerminalShellIntegration", Method, Proxy, Build);
 
@@ -11747,8 +11626,7 @@ function TerminalNotifications(): Record<string, ReverseRoute> {
 			);
 
 			const ExitCode =
-				typeof ExitCodeRaw === "number" &&
-				Number.isFinite(ExitCodeRaw)
+				typeof ExitCodeRaw === "number" && Number.isFinite(ExitCodeRaw)
 					? ExitCodeRaw
 					: undefined;
 
@@ -11859,8 +11737,7 @@ function TerminalNotifications(): Record<string, ReverseRoute> {
 							? Record.command
 							: "",
 
-				cwd:
-					typeof Record.cwd === "string" ? Record.cwd : undefined,
+				cwd: typeof Record.cwd === "string" ? Record.cwd : undefined,
 
 				exitCode:
 					typeof Record.exitCode === "number" &&
@@ -11895,18 +11772,25 @@ function TerminalNotifications(): Record<string, ReverseRoute> {
 	for (const [Alias, Canonical] of [
 		[
 			"ExtHostTerminalService$acceptTerminalOpened",
+
 			"$acceptTerminalOpened",
 		],
+
 		[
 			"ExtHostTerminalService$acceptTerminalClosed",
+
 			"$acceptTerminalClosed",
 		],
+
 		[
 			"ExtHostTerminalService$acceptActiveTerminalChanged",
+
 			"$acceptActiveTerminalChanged",
 		],
+
 		[
 			"ExtHostTerminalService$acceptTerminalProcessData",
+
 			"$acceptTerminalProcessData",
 		],
 	] as const) {
@@ -11917,7 +11801,7 @@ function TerminalNotifications(): Record<string, ReverseRoute> {
 }
 
 // =========================================================================
-// Task provider flow (wave 3 / C6 item 6).
+// Task provider flow.
 //
 // The vanilla `ExtHostTask` proxy owns `$provideTasks`, `$resolveTask`,
 // `$onWillStartTask`, `$onDidStartTask`, `$onDidStartTaskProcess`,
@@ -11934,12 +11818,12 @@ function TerminalNotifications(): Record<string, ReverseRoute> {
 /** One task provider reference carried by a reverse payload or Relay. */
 interface TaskFlowProviderRef {
 	readonly Handle: number;
+
 	readonly Type: string;
 }
 
 /** Normalizes one provider reference (`{handle,type}`, `[handle,type]`). */
 function TaskFlowProviderOf(Raw: any): TaskFlowProviderRef | undefined {
-
 	if (Array.isArray(Raw)) {
 		const Handle = Number(Raw[0]);
 
@@ -11949,12 +11833,11 @@ function TaskFlowProviderOf(Raw: any): TaskFlowProviderRef | undefined {
 	}
 
 	if (Raw && typeof Raw === "object") {
-		const HandleRaw =
-			Raw.handle ?? Raw.Handle ?? Raw.providerHandle;
+		const HandleRaw = Raw.handle ?? Raw.Handle ?? Raw.providerHandle;
 
 		const Handle = Number(
 			HandleRaw && typeof HandleRaw === "object"
-				? HandleRaw.value ?? HandleRaw.Value
+				? (HandleRaw.value ?? HandleRaw.Value)
 				: HandleRaw,
 		);
 
@@ -11972,7 +11855,6 @@ function TaskFlowProviderOf(Raw: any): TaskFlowProviderRef | undefined {
 
 /** Resolves the provider list from a payload, then from Relay capture. */
 function TaskFlowProvidersOf(Payload: any): TaskFlowProviderRef[] {
-
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {
@@ -11991,11 +11873,13 @@ function TaskFlowProvidersOf(Payload: any): TaskFlowProviderRef[] {
 		.map(TaskFlowProviderOf)
 		.filter(Boolean) as TaskFlowProviderRef[];
 
-	const Captured: TaskFlowProviderRef[] = TaskProviderEntries().map((Entry) => ({
-		Handle: Entry.Handle,
+	const Captured: TaskFlowProviderRef[] = TaskProviderEntries().map(
+		(Entry) => ({
+			Handle: Entry.Handle,
 
-		Type: Entry.Type,
-	}));
+			Type: Entry.Type,
+		}),
+	);
 
 	if (Listed.length === 0) return Captured;
 
@@ -12010,7 +11894,6 @@ function TaskFlowProvidersOf(Payload: any): TaskFlowProviderRef[] {
 
 /** Returns the filter of a fetch payload. */
 function TaskFlowFilterOf(Payload: any): any {
-
 	if (Array.isArray(Payload)) return Payload[0];
 
 	if (Payload && typeof Payload === "object") {
@@ -12022,7 +11905,6 @@ function TaskFlowFilterOf(Payload: any): any {
 
 /** Unwraps the task DTO from `[task, options]` or `{ task, ... }`. */
 function TaskFlowTaskOf(Payload: any): any {
-
 	if (Array.isArray(Payload)) {
 		const First = Payload[0];
 
@@ -12046,13 +11928,10 @@ function TaskFlowTaskOf(Payload: any): any {
 
 /** Returns the options object of an execute/terminate payload. */
 function TaskFlowOptionsOf(Payload: any): any {
-
 	if (Array.isArray(Payload)) {
 		const Second = Payload[1];
 
-		return Second &&
-			typeof Second === "object" &&
-			!Array.isArray(Second)
+		return Second && typeof Second === "object" && !Array.isArray(Second)
 			? Second
 			: {};
 	}
@@ -12062,13 +11941,8 @@ function TaskFlowOptionsOf(Payload: any): any {
 
 /** Extracts a stable task/execution id as a string. */
 function TaskFlowIdOf(Task: any, Fallback?: any): string {
-
 	const Raw =
-		Task?._id ??
-		Task?.id ??
-		Task?.taskId ??
-		Task?.executionId ??
-		Fallback;
+		Task?._id ?? Task?.id ?? Task?.taskId ?? Task?.executionId ?? Fallback;
 
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
 
@@ -12081,11 +11955,8 @@ function TaskFlowIdOf(Task: any, Fallback?: any): string {
 
 /** Returns the task type from a task or handle DTO. */
 function TaskFlowTypeOf(Task: any): string {
-
 	const Type =
-		Task?.definition?.type ??
-		Task?.type ??
-		Task?.task?.definition?.type;
+		Task?.definition?.type ?? Task?.type ?? Task?.task?.definition?.type;
 
 	return typeof Type === "string" ? Type : "";
 }
@@ -12094,7 +11965,6 @@ function TaskFlowTypeOf(Task: any): string {
 function TaskFlowValidTypesOf(
 	Providers: TaskFlowProviderRef[],
 ): Record<string, boolean> {
-
 	const Valid: Record<string, boolean> = {
 		process: true,
 
@@ -12111,13 +11981,11 @@ function TaskFlowValidTypesOf(
 /** Finds the provider that owns a task type. */
 function TaskFlowProviderForType(
 	Providers: TaskFlowProviderRef[],
+
 	Type: string,
 ): TaskFlowProviderRef | undefined {
-
 	if (Type) {
-		const Match = Providers.find(
-			(Provider) => Provider.Type === Type,
-		);
+		const Match = Providers.find((Provider) => Provider.Type === Type);
 
 		if (Match) return Match;
 	}
@@ -12127,7 +11995,6 @@ function TaskFlowProviderForType(
 
 /** Extracts task DTOs from `$provideTasks`'s `{tasks, extension}` reply. */
 function TaskFlowDtosOf(Result: any): any[] {
-
 	if (Array.isArray(Result)) return Result;
 
 	if (Result && Array.isArray(Result.tasks)) return Result.tasks;
@@ -12141,7 +12008,6 @@ function TaskFlowDtosOf(Result: any): any[] {
 
 /** Normalizes one error-like failure into a short detail string. */
 function TaskFlowFailureText(Failure: unknown): string {
-
 	if (Failure instanceof Error) return Failure.message;
 
 	return String(Failure ?? "unknown");
@@ -12150,14 +12016,14 @@ function TaskFlowFailureText(Failure: unknown): string {
 /** Invokes `$provideTasks` for every selected provider and merges the DTOs. */
 async function TaskFlowProvideTasks(
 	State: ReverseState,
+
 	Providers: TaskFlowProviderRef[],
+
 	FilterType?: string,
 ): Promise<any[]> {
-
 	const Selected = FilterType
 		? Providers.filter(
-				(Provider) =>
-					!Provider.Type || Provider.Type === FilterType,
+				(Provider) => !Provider.Type || Provider.Type === FilterType,
 			)
 		: Providers;
 
@@ -12201,13 +12067,17 @@ async function TaskFlowProvideTasks(
 /** Emits the ext-host task start lifecycle for one execution. */
 async function TaskFlowStart(
 	State: ReverseState,
+
 	Task: any,
+
 	ExecutionId: string,
+
 	StartId: string,
+
 	TerminalId: number,
+
 	ProcessId: number,
 ): Promise<void> {
-
 	const ExtHostTask = ProxyOf(State, "ExtHostTask");
 
 	const Definition =
@@ -12229,9 +12099,13 @@ async function TaskFlowStart(
 
 	NoteTaskExecutionStarted(
 		State,
+
 		ExecutionId,
+
 		Task,
+
 		StartId,
+
 		TerminalId,
 	);
 
@@ -12247,11 +12121,13 @@ async function TaskFlowStart(
 /** Emits the ext-host task end lifecycle for one execution. */
 async function TaskFlowEnd(
 	State: ReverseState,
+
 	ExecutionId: string,
+
 	ExitCode?: number,
+
 	StartId?: string,
 ): Promise<void> {
-
 	const ExtHostTask = ProxyOf(State, "ExtHostTask");
 
 	if (typeof ExitCode === "number" && Number.isFinite(ExitCode)) {
@@ -12270,13 +12146,12 @@ async function TaskFlowEnd(
 /** Handles `ExtHostTaskService$fetchTasks` and its vanilla aliases. */
 async function TaskFlowFetch(
 	State: ReverseState,
+
 	Payload: any,
+
 	_Method: string,
 ): Promise<any[]> {
-
-	const DirectHandle = Array.isArray(Payload)
-		? Payload[0]
-		: Payload?.handle;
+	const DirectHandle = Array.isArray(Payload) ? Payload[0] : Payload?.handle;
 
 	const DirectValidTypes = Array.isArray(Payload)
 		? Payload[1]
@@ -12332,10 +12207,11 @@ async function TaskFlowFetch(
 /** Handles `ExtHostTaskService$executeTask` and its vanilla aliases. */
 async function TaskFlowExecute(
 	State: ReverseState,
+
 	Payload: any,
+
 	Method: string,
 ): Promise<any> {
-
 	const Task = TaskFlowTaskOf(Payload);
 
 	if (!Task || typeof Task !== "object") {
@@ -12393,8 +12269,7 @@ async function TaskFlowExecute(
 		typeof Options.processId === "number" &&
 		Number.isFinite(Options.processId)
 			? Options.processId
-			: typeof Options.pid === "number" &&
-				  Number.isFinite(Options.pid)
+			: typeof Options.pid === "number" && Number.isFinite(Options.pid)
 				? Options.pid
 				: typeof Task.processId === "number" &&
 					  Number.isFinite(Task.processId)
@@ -12417,6 +12292,7 @@ async function TaskFlowExecute(
 				ResolvedTask = {
 					...Task,
 					...Resolved,
+
 					_id: Resolved._id ?? Task._id ?? ExecutionId,
 				};
 
@@ -12434,10 +12310,15 @@ async function TaskFlowExecute(
 
 	await TaskFlowStart(
 		State,
+
 		Resolved,
+
 		ExecutionId,
+
 		StartId,
+
 		TerminalId,
+
 		ProcessId,
 	);
 
@@ -12447,10 +12328,11 @@ async function TaskFlowExecute(
 /** Handles `ExtHostTaskService$getTaskExecution` and its aliases. */
 async function TaskFlowGetExecution(
 	State: ReverseState,
+
 	Payload: any,
+
 	Method: string,
 ): Promise<any> {
-
 	const Task = TaskFlowTaskOf(Payload);
 
 	if (!Task || typeof Task !== "object") {
@@ -12536,13 +12418,14 @@ async function TaskFlowGetExecution(
 /** Handles `ExtHostTaskService$terminateTask` and its vanilla aliases. */
 async function TaskFlowTerminate(
 	State: ReverseState,
+
 	Payload: any,
+
 	Method: string,
 ): Promise<any> {
-
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
-		: Payload?.execution ?? Payload;
+		: (Payload?.execution ?? Payload);
 
 	const Options = TaskFlowOptionsOf(Payload);
 
@@ -12553,7 +12436,7 @@ async function TaskFlowTerminate(
 
 		typeof Raw === "string" || typeof Raw === "number"
 			? Raw
-			: Options.runId ?? Options.RunId,
+			: (Options.runId ?? Options.RunId),
 	);
 
 	if (!ExecutionId) {
@@ -12571,8 +12454,7 @@ async function TaskFlowTerminate(
 			: undefined;
 
 	const StartId =
-		typeof Options.startId === "string" &&
-		Options.startId.length > 0
+		typeof Options.startId === "string" && Options.startId.length > 0
 			? Options.startId
 			: State.Tasks.Executions.get(ExecutionId)?.StartId;
 
@@ -12582,10 +12464,7 @@ async function TaskFlowTerminate(
 }
 
 /** Builds the vanilla task notifications (start/process/end). */
-function TaskFlowNotificationRoutes(): Readonly<
-	Record<string, ReverseRoute>
-> {
-
+function TaskFlowNotificationRoutes(): Readonly<Record<string, ReverseRoute>> {
 	const OnWillStartTask: ReverseRoute = {
 		Kind: "Notification",
 
@@ -12702,27 +12581,26 @@ function TaskFlowNotificationRoutes(): Readonly<
 	};
 
 	return {
-		"ExtHostTask$OnDidEndTask": OnDidEndTask,
+		ExtHostTask$OnDidEndTask: OnDidEndTask,
 
-		"ExtHostTask$onDidEndTask": OnDidEndTask,
+		ExtHostTask$onDidEndTask: OnDidEndTask,
 
-		"ExtHostTask$onDidEndTaskProcess": OnDidEndTaskProcess,
+		ExtHostTask$onDidEndTaskProcess: OnDidEndTaskProcess,
 
-		"ExtHostTask$onDidStartTask": OnDidStartTask,
+		ExtHostTask$onDidStartTask: OnDidStartTask,
 
-		"ExtHostTask$onDidStartTaskProcess": OnDidStartTaskProcess,
+		ExtHostTask$onDidStartTaskProcess: OnDidStartTaskProcess,
 
-		"ExtHostTask$onWillStartTask": OnWillStartTask,
+		ExtHostTask$onWillStartTask: OnWillStartTask,
 
-		"ExtHostTaskService$OnDidEndTask": OnDidEndTask,
+		ExtHostTaskService$OnDidEndTask: OnDidEndTask,
 
-		"ExtHostTaskService$onWillStartTask": OnWillStartTask,
+		ExtHostTaskService$onWillStartTask: OnWillStartTask,
 	};
 }
 
 /** Builds the task fetch/execute/get/terminate reverse requests. */
 function TaskFlowRequestRoutes(): Readonly<Record<string, ReverseRoute>> {
-
 	const Fetch: ReverseRoute = {
 		Kind: "Request",
 
@@ -12768,44 +12646,47 @@ function TaskFlowRequestRoutes(): Readonly<Record<string, ReverseRoute>> {
 	};
 
 	return {
-		"ExtHostTask$executeTask": Execute,
+		ExtHostTask$executeTask: Execute,
 
-		"ExtHostTask$fetchTasks": Fetch,
+		ExtHostTask$fetchTasks: Fetch,
 
-		"ExtHostTask$getTaskExecution": GetExecution,
+		ExtHostTask$getTaskExecution: GetExecution,
 
-		"ExtHostTask$provideTasks": Fetch,
+		ExtHostTask$provideTasks: Fetch,
 
-		"ExtHostTask$terminateTask": Terminate,
+		ExtHostTask$terminateTask: Terminate,
 
-		"ExtHostTaskService$executeTask": Execute,
+		ExtHostTaskService$executeTask: Execute,
 
-		"ExtHostTaskService$fetchTasks": Fetch,
+		ExtHostTaskService$fetchTasks: Fetch,
 
-		"ExtHostTaskService$getTaskExecution": GetExecution,
+		ExtHostTaskService$getTaskExecution: GetExecution,
 
-		"ExtHostTaskService$terminateTask": Terminate,
+		ExtHostTaskService$terminateTask: Terminate,
 	};
 }
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	TaskFlowNotificationRoutes(),
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
+
 	TaskFlowRequestRoutes(),
 );
 
 /** Builds the terminal reverse request routes (canonical and aliases). */
 function TerminalRequests(): Record<string, ReverseRoute> {
-
 	const Routes: Record<string, ReverseRoute> = {};
 
 	const Add = (
 		Method: string,
+
 		Proxy: string,
+
 		Build: (Payload: any, State: ReverseState) => unknown[],
 	): void => {
 		const Route = CallRoute(
@@ -12914,8 +12795,7 @@ function TerminalRequests(): Record<string, ReverseRoute> {
 				"ProviderId",
 			);
 
-			const Options =
-				TerminalArgumentOf(Payload, 1, "options") ?? {};
+			const Options = TerminalArgumentOf(Payload, 1, "options") ?? {};
 
 			return [Id, Options, CancellationTokenStub];
 		},
@@ -12960,8 +12840,7 @@ function TerminalRequests(): Record<string, ReverseRoute> {
 				"ProviderId",
 			);
 
-			const Options =
-				TerminalArgumentOf(Payload, 1, "options") ?? {};
+			const Options = TerminalArgumentOf(Payload, 1, "options") ?? {};
 
 			return [Id, Options];
 		},
@@ -12972,7 +12851,6 @@ function TerminalRequests(): Record<string, ReverseRoute> {
 
 /** Unwraps a file-system request payload object. */
 function FsRecordOf(Payload: any): any {
-
 	if (
 		Array.isArray(Payload) &&
 		Payload[0] &&
@@ -12989,14 +12867,10 @@ function FsRecordOf(Payload: any): any {
 
 /** Extracts a file-system watch session (number or string key). */
 function FsSessionOf(Payload: any, Method: string): number | string {
-
 	const Record = FsRecordOf(Payload);
 
 	const Raw =
-		Record.session ??
-		Record.sessionId ??
-		Record.sessionID ??
-		Record.id;
+		Record.session ?? Record.sessionId ?? Record.sessionID ?? Record.id;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
 
@@ -13013,7 +12887,6 @@ function FsSessionOf(Payload: any, Method: string): number | string {
 
 /** Extracts a numeric file descriptor from a file-system request. */
 function FsFdOf(Payload: any, Method: string): number {
-
 	const Record = FsRecordOf(Payload);
 
 	const Raw =
@@ -13043,11 +12916,13 @@ function FsFdOf(Payload: any, Method: string): number {
 /** Extracts a numeric field (`pos`, `length`) from a file-system request. */
 function FsNumberFieldOf(
 	Payload: any,
+
 	Keys: string[],
+
 	Method: string,
+
 	Required: boolean,
 ): number {
-
 	const Record = FsRecordOf(Payload);
 
 	let Raw: any;
@@ -13081,8 +12956,7 @@ function FsNumberFieldOf(
 }
 
 // =========================================================================
-// Wave 3 editor / selection / active-editor / tab event flow
-// (wave3-editor-events).
+// Editor / selection / active-editor / tab event flow
 //
 // `Protocol/EditorFlow.ts` owns the full state machine (documents, editors
 // keyed by id, visible editors, active editor, tab groups/tabs) and the
@@ -13096,11 +12970,12 @@ function FsNumberFieldOf(
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	BuildEditorFlowRoutes(),
 );
 
 // =========================================================================
-// Wave 1/2 defaults (cocoon-defaults-impl, task-26).
+// Defaults.
 //
 // Per-dispatcher mirrors for tasks, webviews and quick input; webview
 // message buffer forwarding (base64/VSBuffer both ways); the graceful
@@ -13111,7 +12986,6 @@ Object.assign(
 
 /** Per-dispatcher task mirror (providers, fetched tasks, active executions). */
 interface ReverseTaskMirror {
-
 	/** Providers learned from payloads or Relay capture, keyed by handle. */
 	readonly Providers: Map<number, { Handle: number; Type: string }>;
 
@@ -13123,8 +12997,11 @@ interface ReverseTaskMirror {
 		string,
 		{
 			Task: any;
+
 			StartId: string;
+
 			TerminalId: number;
+
 			Phase: "Started" | "Ended";
 		}
 	>;
@@ -13135,7 +13012,6 @@ interface ReverseTaskMirror {
 
 /** Creates an empty per-dispatcher task mirror. */
 function NewTaskMirror(): ReverseTaskMirror {
-
 	return {
 		Executions: new Map(),
 
@@ -13149,7 +13025,6 @@ function NewTaskMirror(): ReverseTaskMirror {
 
 /** One mirrored webview panel or view. */
 interface ReverseWebviewRecord {
-
 	readonly Handle: string | number;
 
 	readonly Kind: "panel" | "view";
@@ -13175,7 +13050,6 @@ interface ReverseWebviewRecord {
 
 /** Per-dispatcher webview mirror (panels, views and their state). */
 interface ReverseWebviewMirror {
-
 	/** Records keyed by `<kind>:<handle>`. */
 	readonly Records: Map<string, ReverseWebviewRecord>;
 
@@ -13188,7 +13062,6 @@ interface ReverseWebviewMirror {
 
 /** Creates an empty per-dispatcher webview mirror. */
 function NewWebviewMirror(): ReverseWebviewMirror {
-
 	return {
 		Disposed: 0,
 
@@ -13200,7 +13073,6 @@ function NewWebviewMirror(): ReverseWebviewMirror {
 
 /** One mirrored quick-input session. */
 interface ReverseQuickInputSession {
-
 	readonly SessionId: number;
 
 	Visible: boolean;
@@ -13216,7 +13088,6 @@ interface ReverseQuickInputSession {
 
 /** Per-dispatcher quick-input mirror (sessions and resolved requests). */
 interface ReverseQuickInputMirror {
-
 	/** Sessions keyed by numeric session id string. */
 	readonly Sessions: Map<string, ReverseQuickInputSession>;
 
@@ -13232,7 +13103,6 @@ interface ReverseQuickInputMirror {
 
 /** Creates an empty per-dispatcher quick-input mirror. */
 function NewQuickInputMirror(): ReverseQuickInputMirror {
-
 	return {
 		ResolvedInputs: 0,
 
@@ -13246,17 +13116,17 @@ function NewQuickInputMirror(): ReverseQuickInputMirror {
 
 /** Stable webview mirror key (`<kind>:<handle>`). */
 function WebviewKeyOf(Kind: "panel" | "view", Handle: string | number): string {
-
 	return `${Kind}:${String(Handle)}`;
 }
 
 /** Returns (creating on first use) the webview record for a handle. */
 function EnsureWebviewRecord(
 	State: ReverseState,
+
 	Handle: string | number,
+
 	Kind: "panel" | "view",
 ): ReverseWebviewRecord {
-
 	const Key = WebviewKeyOf(Kind, Handle);
 
 	let Record = State.Webviews.Records.get(Key);
@@ -13287,17 +13157,23 @@ function EnsureWebviewRecord(
 /** Records a resolved view or deserialized panel. */
 function NoteWebviewResolved(
 	State: ReverseState,
+
 	Input: {
 		Handle: string | number;
+
 		Kind: "panel" | "view";
+
 		ViewId?: string;
+
 		ViewType?: string;
+
 		Title?: string;
+
 		State?: any;
+
 		Position?: number;
 	},
 ): void {
-
 	const Record = EnsureWebviewRecord(State, Input.Handle, Input.Kind);
 
 	if (Input.ViewId !== undefined) Record.ViewId = Input.ViewId;
@@ -13320,16 +13196,21 @@ function NoteWebviewResolved(
 /** Records a view-state/visibility update for a panel or view. */
 function NoteWebviewViewState(
 	State: ReverseState,
+
 	Handle: string | number,
+
 	Input: {
 		Kind: "panel" | "view";
+
 		ViewId?: string;
+
 		Visible: boolean;
+
 		Active: boolean;
+
 		Position: number;
 	},
 ): void {
-
 	const Record = EnsureWebviewRecord(State, Handle, Input.Kind);
 
 	Record.Visible = Input.Visible;
@@ -13344,10 +13225,11 @@ function NoteWebviewViewState(
 /** Marks a panel or view disposed (idempotent). */
 function NoteWebviewDisposed(
 	State: ReverseState,
+
 	Handle: string | number,
+
 	IsView: boolean,
 ): void {
-
 	const Record = EnsureWebviewRecord(
 		State,
 
@@ -13366,13 +13248,11 @@ function NoteWebviewDisposed(
 /** Records one delivered webview message on any matching mirror record. */
 function NoteWebviewMessage(
 	State: ReverseState,
+
 	Handle: string | number,
 ): void {
-
 	for (const Kind of ["panel", "view"] as const) {
-		const Record = State.Webviews.Records.get(
-			WebviewKeyOf(Kind, Handle),
-		);
+		const Record = State.Webviews.Records.get(WebviewKeyOf(Kind, Handle));
 
 		if (Record) Record.Messages += 1;
 	}
@@ -13381,9 +13261,9 @@ function NoteWebviewMessage(
 /** Returns (creating on first use) a quick-input session mirror entry. */
 function QuickInputSessionOf(
 	State: ReverseState,
+
 	SessionId: number,
 ): ReverseQuickInputSession {
-
 	const Key = String(SessionId);
 
 	let Session = State.QuickInput.Sessions.get(Key);
@@ -13412,9 +13292,9 @@ function QuickInputSessionOf(
 /** Records one task provider learned from a payload or Relay capture. */
 function NoteTaskProvider(
 	State: ReverseState,
+
 	Provider: TaskFlowProviderRef,
 ): void {
-
 	State.Tasks.Providers.set(Provider.Handle, {
 		Handle: Provider.Handle,
 
@@ -13424,7 +13304,6 @@ function NoteTaskProvider(
 
 /** Records task DTOs captured from provider replies. */
 function NoteTaskDtos(State: ReverseState, Tasks: any[]): void {
-
 	for (const Task of Tasks) {
 		const Id = TaskFlowIdOf(Task);
 
@@ -13437,12 +13316,15 @@ function NoteTaskDtos(State: ReverseState, Tasks: any[]): void {
 /** Records one started task execution. */
 function NoteTaskExecutionStarted(
 	State: ReverseState,
+
 	ExecutionId: string,
+
 	Task: any,
+
 	StartId: string,
+
 	TerminalId: number,
 ): void {
-
 	State.Tasks.Executions.set(ExecutionId, {
 		Phase: "Started",
 
@@ -13459,9 +13341,9 @@ function NoteTaskExecutionStarted(
 /** Marks one task execution ended. */
 function NoteTaskExecutionEnded(
 	State: ReverseState,
+
 	ExecutionId: string,
 ): void {
-
 	const Execution = State.Tasks.Executions.get(ExecutionId);
 
 	if (Execution) Execution.Phase = "Ended";
@@ -13469,7 +13351,6 @@ function NoteTaskExecutionEnded(
 
 /** Finds a mirrored task by its display name. */
 function TaskMirrorFindByName(State: ReverseState, Name: unknown): any {
-
 	if (typeof Name !== "string" || Name.length === 0) return undefined;
 
 	for (const Task of State.Tasks.Tasks.values()) {
@@ -13492,10 +13373,11 @@ function TaskMirrorFindByName(State: ReverseState, Name: unknown): any {
  */
 async function DeliverWebviewMessage(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Handle = Array.isArray(Payload)
 		? HandleOf({ handle: Payload[0] }, Method)
 		: HandleOf(Payload, Method);
@@ -13515,6 +13397,7 @@ async function DeliverWebviewMessage(
 	) {
 		const HasMessage = Object.prototype.hasOwnProperty.call(
 			RawMessage,
+
 			"message",
 		);
 
@@ -13558,9 +13441,9 @@ async function DeliverWebviewMessage(
 /** Sends the vanilla ext-host terminate frame for a lifecycle notification. */
 async function TerminateExtensionHost(
 	State: ReverseState,
+
 	Method: string,
 ): Promise<void> {
-
 	const Sent = await SendExtensionHostTerminate(State.RPC);
 
 	if (!Sent) {
@@ -13576,8 +13459,9 @@ async function TerminateExtensionHost(
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	{
-		"$onMessage": {
+		$onMessage: {
 			Kind: "Notification",
 
 			Proxy: "$onMessage",
@@ -13588,7 +13472,7 @@ Object.assign(
 			Shape: "ExtHostWebviews",
 		},
 
-		"$shutdown": {
+		$shutdown: {
 			Kind: "Notification",
 
 			Proxy: "$drainExtensionLocks",
@@ -13624,7 +13508,7 @@ Object.assign(
 );
 
 // =========================================================================
-// Wave 2 reverse coverage: debug breakpoint deltas (task-18).
+// Reverse coverage: debug breakpoint deltas.
 //
 // Mountain's `$onDidChangeBreakpoints` (fanned back by Vine/Mountain
 // `DebugLifecycle` for `debug.addBreakpoints` / `debug.removeBreakpoints`)
@@ -13637,7 +13521,6 @@ Object.assign(
 
 /** Extracts one breakpoint id (string, number or `{ id }`). */
 function BreakpointIdOf(Raw: any): string | undefined {
-
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return String(Raw);
@@ -13655,7 +13538,6 @@ function BreakpointIdOf(Raw: any): string | undefined {
 
 /** Normalizes one breakpoint record to the vanilla `IBreakpointDTO` shape. */
 function BreakpointDtoOf(Raw: any): any {
-
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) return undefined;
 
 	const Id = BreakpointIdOf(Raw);
@@ -13742,10 +13624,7 @@ function BreakpointDtoOf(Raw: any): any {
 	}
 
 	const Uri = NormalizeUri(
-		Raw.uri ??
-			Raw.resource ??
-			Raw.location?.uri ??
-			Raw.source?.uri,
+		Raw.uri ?? Raw.resource ?? Raw.location?.uri ?? Raw.source?.uri,
 	);
 
 	if (
@@ -13777,10 +13656,7 @@ function BreakpointDtoOf(Raw: any): any {
 
 	if (typeof Raw.character === "number" && Number.isFinite(Raw.character)) {
 		Character = Math.max(0, Math.floor(Raw.character));
-	} else if (
-		typeof Raw.column === "number" &&
-		Number.isFinite(Raw.column)
-	) {
+	} else if (typeof Raw.column === "number" && Number.isFinite(Raw.column)) {
 		Character = Math.max(0, Math.floor(Raw.column) - 1);
 	} else if (
 		typeof Raw.location?.range?.start?.character === "number" &&
@@ -13788,6 +13664,7 @@ function BreakpointDtoOf(Raw: any): any {
 	) {
 		Character = Math.max(
 			0,
+
 			Math.floor(Raw.location.range.start.character),
 		);
 	}
@@ -13805,7 +13682,6 @@ function BreakpointDtoOf(Raw: any): any {
 
 /** Normalizes a breakpoint list, expanding `sourceMulti` entries. */
 function BreakpointDtosOf(Value: any): any[] {
-
 	const List = Array.isArray(Value) ? Value : Value ? [Value] : [];
 
 	const Out: any[] = [];
@@ -13846,7 +13722,6 @@ function BreakpointDtosOf(Value: any): any[] {
 
 /** Builds the vanilla `IBreakpointsDelta` for `$acceptBreakpointsDelta`. */
 function BreakpointDeltaOf(Payload: any, Method: string): any {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -13874,11 +13749,12 @@ function BreakpointDeltaOf(Payload: any, Method: string): any {
 
 	const Changed = BreakpointDtosOf(Raw.changed ?? Raw.Changed);
 
-	const Removed = (Array.isArray(Raw.removed)
-		? Raw.removed
-		: Array.isArray(Raw.Removed)
-			? Raw.Removed
-			: []
+	const Removed = (
+		Array.isArray(Raw.removed)
+			? Raw.removed
+			: Array.isArray(Raw.Removed)
+				? Raw.Removed
+				: []
 	)
 		.map(BreakpointIdOf)
 		.filter(Boolean);
@@ -13907,10 +13783,11 @@ function BreakpointDeltaOf(Payload: any, Method: string): any {
 /** Applies one normalized debug breakpoint delta to the ext host. */
 async function ApplyBreakpointDelta(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ): Promise<undefined> {
-
 	const Delta = BreakpointDeltaOf(Payload, Method);
 
 	if (!Delta) return undefined;
@@ -13924,8 +13801,9 @@ async function ApplyBreakpointDelta(
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	{
-		"$onDidChangeBreakpoints": {
+		$onDidChangeBreakpoints: {
 			Kind: "Notification",
 
 			Proxy: "$acceptBreakpointsDelta",
@@ -13933,14 +13811,16 @@ Object.assign(
 			Run: (Payload: any, State: ReverseState) =>
 				ApplyBreakpointDelta(
 					Payload,
+
 					State,
+
 					"$onDidChangeBreakpoints",
 				),
 
 			Shape: "ExtHostDebugService",
 		},
 
-		"ExtHostDebugService$acceptBreakpointsDelta": {
+		ExtHostDebugService$acceptBreakpointsDelta: {
 			Kind: "Notification",
 
 			Proxy: "$acceptBreakpointsDelta",
@@ -13948,7 +13828,9 @@ Object.assign(
 			Run: (Payload: any, State: ReverseState) =>
 				ApplyBreakpointDelta(
 					Payload,
+
 					State,
+
 					"ExtHostDebugService$acceptBreakpointsDelta",
 				),
 
@@ -13960,10 +13842,11 @@ Object.assign(
 /** Extracts a required SCM history-item id from a payload. */
 function ScmHistoryItemIdOf(
 	Payload: any,
+
 	Method: string,
+
 	Field: string,
 ): string {
-
 	const Raw = Payload?.[Field] ?? Payload?.historyItemId ?? Payload?.id;
 
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
@@ -13979,7 +13862,6 @@ function ScmHistoryItemIdOf(
 
 /** Extracts an optional SCM history-item parent id from a payload. */
 function ScmHistoryParentIdOf(Payload: any): string | undefined {
-
 	const Raw = Payload?.historyItemParentId ?? Payload?.parentId;
 
 	if (typeof Raw === "string") return Raw;
@@ -13991,7 +13873,6 @@ function ScmHistoryParentIdOf(Payload: any): string | undefined {
 
 /** Extracts an SCM history-item-ref list, defaulting to an empty array. */
 function ScmHistoryRefsOf(Payload: any): any[] {
-
 	const Raw = Payload?.historyItemRefs ?? Payload?.refs;
 
 	return Array.isArray(Raw) ? Raw : [];
@@ -14005,7 +13886,6 @@ function ScmHistoryRequestRoute(
 
 	Build: (Payload: any, Method: string) => any[],
 ): ReverseRoute {
-
 	return {
 		Kind: "Request",
 
@@ -14032,50 +13912,72 @@ const ScmHistoryRoutes: Record<string, ReverseRoute> = {};
 
 const ScmHistoryMethodTable: ReadonlyArray<{
 	Wire: string;
+
 	Proxy: string;
+
 	Build: (Payload: any, Method: string) => any[];
 }> = [
 	{
 		Build: (Payload, Method) => [
 			ScmHandleOf(Payload, Method),
+
 			ScmHistoryItemIdOf(Payload, Method, "historyItemId"),
+
 			ScmHistoryParentIdOf(Payload),
+
 			CancellationTokenStub,
 		],
+
 		Proxy: "$provideHistoryItemChanges",
+
 		Wire: "scm.provideHistoryItemChanges",
 	},
+
 	{
 		Build: (Payload, Method) => [
 			ScmHandleOf(Payload, Method),
+
 			ScmHistoryRefsOf(Payload),
+
 			CancellationTokenStub,
 		],
+
 		Proxy: "$provideHistoryItemRefs",
+
 		Wire: "scm.provideHistoryItemRefs",
 	},
+
 	{
 		Build: (Payload, Method) => [
 			ScmHandleOf(Payload, Method),
+
 			ScmHistoryItemIdOf(Payload, Method, "historyItemId"),
+
 			CancellationTokenStub,
 		],
+
 		Proxy: "$resolveHistoryItem",
+
 		Wire: "scm.resolveHistoryItem",
 	},
+
 	{
 		Build: (Payload, Method) => [
 			ScmHandleOf(Payload, Method),
+
 			ScmHistoryItemIdOf(Payload, Method, "historyItemId"),
+
 			CancellationTokenStub,
 		],
+
 		Proxy: "$resolveHistoryItemChatContext",
+
 		Wire: "scm.resolveHistoryItemChatContext",
 	},
+
 	{
 		Build: (Payload, Method) => {
-			const Path =
-				typeof Payload?.path === "string" ? Payload.path : "";
+			const Path = typeof Payload?.path === "string" ? Payload.path : "";
 
 			if (Path.length === 0) {
 				throw new GrpcError(
@@ -14087,22 +13989,33 @@ const ScmHistoryMethodTable: ReadonlyArray<{
 
 			return [
 				ScmHandleOf(Payload, Method),
+
 				ScmHistoryItemIdOf(Payload, Method, "historyItemId"),
+
 				ScmHistoryParentIdOf(Payload),
+
 				Path,
+
 				CancellationTokenStub,
 			];
 		},
+
 		Proxy: "$resolveHistoryItemChangeRangeChatContext",
+
 		Wire: "scm.resolveHistoryItemChangeRangeChatContext",
 	},
+
 	{
 		Build: (Payload, Method) => [
 			ScmHandleOf(Payload, Method),
+
 			ScmHistoryRefsOf(Payload),
+
 			CancellationTokenStub,
 		],
+
 		Proxy: "$resolveHistoryItemRefsCommonAncestor",
+
 		Wire: "scm.resolveHistoryItemRefsCommonAncestor",
 	},
 ];
@@ -14123,11 +14036,12 @@ for (const Entry of ScmHistoryMethodTable) {
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
+
 	ScmHistoryRoutes,
 );
 
 // =====================================================================
-// Wave 2 residual: debug session active/custom-event notifications.
+// Debug session active/custom-event notifications.
 //
 // ## Contract
 //
@@ -14154,7 +14068,6 @@ Object.assign(
 
 /** Extracts the optional active debug-session DTO (`null` clears it). */
 function DebugActiveSessionOf(Payload: any, Method: string): any {
-
 	let Raw = UnwrapValue(Payload);
 
 	if (Raw && typeof Raw === "object" && !Array.isArray(Raw)) {
@@ -14179,9 +14092,9 @@ function DebugActiveSessionOf(Payload: any, Method: string): any {
 /** Extracts `[sessionDto, { event, body }]` for a custom debug-session event. */
 function DebugCustomEventOf(
 	Payload: any,
+
 	Method: string,
 ): { Event: any; Session: any } {
-
 	let SessionRaw: any;
 
 	let EventRaw: any;
@@ -14227,9 +14140,49 @@ function DebugCustomEventOf(
 	};
 }
 
-/** Appended debug-session notification routes (wave 2 residual). */
+/** Appended debug-session notification routes. */
 const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
-	"ExtHostDebugService$acceptDebugSessionActiveChanged": {
+	ExtHostDebug$onDidChangeActiveDebugSession: {
+		Kind: "Notification",
+
+		Proxy: "$acceptDebugSessionActiveChanged",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "ExtHostDebug$onDidChangeActiveDebugSession";
+
+			const Session = DebugActiveSessionOf(Payload, Method);
+
+			const Debug = ProxyOf(State, "ExtHostDebugService");
+
+			await Debug.$acceptDebugSessionActiveChanged(Session);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostDebugService",
+	},
+
+	ExtHostDebug$onDidReceiveDebugSessionCustomEvent: {
+		Kind: "Notification",
+
+		Proxy: "$acceptDebugSessionCustomEvent",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Method = "ExtHostDebug$onDidReceiveDebugSessionCustomEvent";
+
+			const { Event, Session } = DebugCustomEventOf(Payload, Method);
+
+			const Debug = ProxyOf(State, "ExtHostDebugService");
+
+			await Debug.$acceptDebugSessionCustomEvent(Session, Event);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostDebugService",
+	},
+
+	ExtHostDebugService$acceptDebugSessionActiveChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDebugSessionActiveChanged",
@@ -14250,55 +14203,13 @@ const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
 		Shape: "ExtHostDebugService",
 	},
 
-	"ExtHostDebug$onDidChangeActiveDebugSession": {
-		Kind: "Notification",
-
-		Proxy: "$acceptDebugSessionActiveChanged",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostDebug$onDidChangeActiveDebugSession";
-
-			const Session = DebugActiveSessionOf(Payload, Method);
-
-			const Debug = ProxyOf(State, "ExtHostDebugService");
-
-			await Debug.$acceptDebugSessionActiveChanged(Session);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	"ExtHostDebugService$acceptDebugSessionCustomEvent": {
+	ExtHostDebugService$acceptDebugSessionCustomEvent: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDebugSessionCustomEvent",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method =
-				"ExtHostDebugService$acceptDebugSessionCustomEvent";
-
-			const { Event, Session } = DebugCustomEventOf(Payload, Method);
-
-			const Debug = ProxyOf(State, "ExtHostDebugService");
-
-			await Debug.$acceptDebugSessionCustomEvent(Session, Event);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	"ExtHostDebug$onDidReceiveDebugSessionCustomEvent": {
-		Kind: "Notification",
-
-		Proxy: "$acceptDebugSessionCustomEvent",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method =
-				"ExtHostDebug$onDidReceiveDebugSessionCustomEvent";
+			const Method = "ExtHostDebugService$acceptDebugSessionCustomEvent";
 
 			const { Event, Session } = DebugCustomEventOf(Payload, Method);
 
@@ -14315,11 +14226,12 @@ const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	DebugSessionActivityRoutes,
 );
 
 // =========================================================================
-// Wave 3 document metadata events (wave3-document-metadata, task-38).
+// Document metadata events.
 //
 // ## Contract
 //
@@ -14393,8 +14305,11 @@ function DocumentMetadataValueOf(Payload: any, Keys: string[]): any {
 /** Extracts a required boolean document-metadata argument. */
 function DocumentBooleanMetadataOf(
 	Payload: any,
+
 	Method: string,
+
 	Keys: string[],
+
 	Label: string,
 ): boolean {
 	const Raw = DocumentMetadataValueOf(Payload, Keys);
@@ -14417,8 +14332,11 @@ function DocumentBooleanMetadataOf(
 /** Extracts a required non-empty string document-metadata argument. */
 function DocumentStringMetadataOf(
 	Payload: any,
+
 	Method: string,
+
 	Keys: string[],
+
 	Label: string,
 ): string {
 	const Raw = DocumentMetadataValueOf(Payload, Keys);
@@ -14435,7 +14353,9 @@ function DocumentStringMetadataOf(
 /** Resolves the mirrored document for a metadata notification. */
 function DocumentMirrorOf(
 	State: ReverseState,
+
 	Uri: any,
+
 	Method: string,
 ): any {
 	const Mirror = State.EditorFlow?.Documents.get(DocumentKeyOf(Uri));
@@ -14454,15 +14374,20 @@ function DocumentMirrorOf(
 /** Handles `$acceptModelLanguageChanged` and its ext-host alias. */
 async function AcceptModelLanguageChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ) {
 	const Uri = DocumentUriOf(Payload, Method);
 
 	const LanguageId = DocumentStringMetadataOf(
 		Payload,
+
 		Method,
+
 		["languageId", "newLanguageId", "languageIdentifier", "language"],
+
 		"languageId",
 	);
 
@@ -14482,15 +14407,20 @@ async function AcceptModelLanguageChanged(
 /** Handles `$acceptDirtyStateChanged` and its ext-host alias. */
 async function AcceptDirtyStateChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ) {
 	const Uri = DocumentUriOf(Payload, Method);
 
 	const IsDirty = DocumentBooleanMetadataOf(
 		Payload,
+
 		Method,
+
 		["isDirty", "dirty"],
+
 		"isDirty",
 	);
 
@@ -14508,15 +14438,20 @@ async function AcceptDirtyStateChanged(
 /** Handles `$acceptReadonlyStateChanged` and its ext-host alias. */
 async function AcceptReadonlyStateChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ) {
 	const Uri = DocumentUriOf(Payload, Method);
 
 	const IsReadonly = DocumentBooleanMetadataOf(
 		Payload,
+
 		Method,
+
 		["isReadonly", "isReadOnly", "readonly"],
+
 		"isReadonly",
 	);
 
@@ -14534,15 +14469,20 @@ async function AcceptReadonlyStateChanged(
 /** Handles `$acceptEncodingChanged` and its ext-host alias. */
 async function AcceptEncodingChanged(
 	Payload: any,
+
 	State: ReverseState,
+
 	Method: string,
 ) {
 	const Uri = DocumentUriOf(Payload, Method);
 
 	const Encoding = DocumentStringMetadataOf(
 		Payload,
+
 		Method,
+
 		["encoding", "encodingId"],
+
 		"encoding",
 	);
 
@@ -14561,10 +14501,14 @@ function DocumentMetadataRoutes(): Record<string, ReverseRoute> {
 
 	const Add = (
 		Method: string,
+
 		Proxy: string,
+
 		Run: (
 			Payload: any,
+
 			State: ReverseState,
+
 			Method: string,
 		) => Promise<unknown>,
 	): void => {
@@ -14586,25 +14530,33 @@ function DocumentMetadataRoutes(): Record<string, ReverseRoute> {
 
 	Add(
 		"$acceptModelLanguageChanged",
+
 		"$acceptModelLanguageChanged",
+
 		AcceptModelLanguageChanged,
 	);
 
 	Add(
 		"$acceptDirtyStateChanged",
+
 		"$acceptDirtyStateChanged",
+
 		AcceptDirtyStateChanged,
 	);
 
 	Add(
 		"$acceptReadonlyStateChanged",
+
 		"$acceptReadonlyStateChanged",
+
 		AcceptReadonlyStateChanged,
 	);
 
 	Add(
 		"$acceptEncodingChanged",
+
 		"$acceptEncodingChanged",
+
 		AcceptEncodingChanged,
 	);
 
@@ -14613,11 +14565,12 @@ function DocumentMetadataRoutes(): Record<string, ReverseRoute> {
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	DocumentMetadataRoutes(),
 );
 
 // =========================================================================
-// Wave 3 custom editor resolve/save/undo/redo flow (wave3-custom-editors).
+// Custom editor resolve/save/undo/redo flow.
 //
 // The workbench sends the vanilla `ExtHostCustomEditorsShape` calls through
 // Mountain's reverse bridge as `ExtHostCustomEditors$<method>`; each route
@@ -14767,12 +14720,17 @@ function LooksLikeCustomEditorHandle(Value: any): boolean {
 /** Extracts resolve arguments from either the legacy or the vanilla order. */
 function CustomEditorResolveArgumentsOf(
 	Payload: any,
+
 	Method: string,
 ): {
 	Resource: any;
+
 	ViewType: string;
+
 	Handle: string | number;
+
 	InitData: any;
+
 	Position: number;
 } {
 	if (!Array.isArray(Payload) && Array.isArray(Payload?.args)) {
@@ -14853,11 +14811,15 @@ function CustomEditorResolveArgumentsOf(
 /** Extracts `$createCustomDocument` arguments. */
 function CustomEditorCreateDocumentArgumentsOf(
 	Payload: any,
+
 	Method: string,
 ): {
 	Resource: any;
+
 	ViewType: string;
+
 	BackupId: string | undefined;
+
 	UntitledDocumentData: any;
 } {
 	if (!Array.isArray(Payload) && Array.isArray(Payload?.args)) {
@@ -14866,35 +14828,32 @@ function CustomEditorCreateDocumentArgumentsOf(
 
 	const ResourceRaw = Array.isArray(Payload)
 		? Payload[0]
-		: Payload?.resource ??
+		: (Payload?.resource ??
 			Payload?.uri ??
 			Payload?.document?.resource ??
-			Payload?.identifier?.resource;
+			Payload?.identifier?.resource);
 
 	const ViewTypeRaw = Array.isArray(Payload)
 		? Payload[1]
-		: Payload?.viewType ??
+		: (Payload?.viewType ??
 			Payload?.document?.viewType ??
-			Payload?.identifier?.viewType;
+			Payload?.identifier?.viewType);
 
 	const BackupIdRaw = Array.isArray(Payload)
 		? Payload[2]
-		: Payload?.backupId ??
+		: (Payload?.backupId ??
 			Payload?.backupIdentifier ??
-			Payload?.document?.backupId;
+			Payload?.document?.backupId);
 
 	const UntitledRaw = Array.isArray(Payload)
 		? Payload[3]
-		: Payload?.untitledDocumentData ?? Payload?.untitledData;
+		: (Payload?.untitledDocumentData ?? Payload?.untitledData);
 
 	let UntitledDocumentData: any;
 
 	if (UntitledRaw === undefined || UntitledRaw === null) {
 		UntitledDocumentData = undefined;
-	} else if (
-		typeof UntitledRaw === "string" ||
-		Array.isArray(UntitledRaw)
-	) {
+	} else if (typeof UntitledRaw === "string" || Array.isArray(UntitledRaw)) {
 		UntitledDocumentData = { buffer: UntitledRaw };
 	} else if (typeof UntitledRaw === "object") {
 		UntitledDocumentData =
@@ -14920,6 +14879,7 @@ function CustomEditorCreateDocumentArgumentsOf(
 /** Extracts `(resource, viewType, editId, isDirty)` for `$undo`/`$redo`. */
 function CustomEditorEditStateOf(
 	Payload: any,
+
 	Method: string,
 ): { Resource: any; ViewType: string; EditId: number; IsDirty: boolean } {
 	const { Resource, ViewType } = CustomEditorDocumentOf(Payload, Method);
@@ -14933,8 +14893,7 @@ function CustomEditorEditStateOf(
 
 	const DirtyRaw = CustomEditorArgumentOf(Payload, 3, "isDirty");
 
-	const IsDirty =
-		DirtyRaw === true || DirtyRaw === "true" || DirtyRaw === 1;
+	const IsDirty = DirtyRaw === true || DirtyRaw === "true" || DirtyRaw === 1;
 
 	return { EditId, IsDirty, Resource, ViewType };
 }
@@ -14942,42 +14901,7 @@ function CustomEditorEditStateOf(
 /** Builds the custom-editor notification routes. */
 function CustomEditorNotificationRoutes(): Record<string, ReverseRoute> {
 	return {
-		"ExtHostCustomEditors$resolveCustomEditor": {
-			Kind: "Notification",
-
-			Proxy: "$resolveCustomEditor",
-
-			Run: async (Payload: any, State: ReverseState) => {
-				const { Handle, InitData, Position, Resource, ViewType } =
-					CustomEditorResolveArgumentsOf(
-						Payload,
-
-						"ExtHostCustomEditors$resolveCustomEditor",
-					);
-
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				await CustomEditors.$resolveCustomEditor(
-					Resource,
-
-					Handle,
-
-					ViewType,
-
-					InitData,
-
-					Position,
-
-					CancellationTokenStub,
-				);
-
-				return undefined;
-			},
-
-			Shape: "ExtHostCustomEditors",
-		},
-
-		"ExtHostCustomEditors$disposeCustomDocument": {
+		ExtHostCustomEditors$disposeCustomDocument: {
 			Kind: "Notification",
 
 			Proxy: "$disposeCustomDocument",
@@ -15003,7 +14927,7 @@ function CustomEditorNotificationRoutes(): Record<string, ReverseRoute> {
 			Shape: "ExtHostCustomEditors",
 		},
 
-		"ExtHostCustomEditors$disposeEdits": {
+		ExtHostCustomEditors$disposeEdits: {
 			Kind: "Notification",
 
 			Proxy: "$disposeEdits",
@@ -15017,7 +14941,9 @@ function CustomEditorNotificationRoutes(): Record<string, ReverseRoute> {
 
 				const EditIdsRaw = CustomEditorArgumentOf(
 					Payload,
+
 					2,
+
 					"editIds",
 				);
 
@@ -15039,7 +14965,7 @@ function CustomEditorNotificationRoutes(): Record<string, ReverseRoute> {
 			Shape: "ExtHostCustomEditors",
 		},
 
-		"ExtHostCustomEditors$onMoveCustomEditor": {
+		ExtHostCustomEditors$onMoveCustomEditor: {
 			Kind: "Notification",
 
 			Proxy: "$onMoveCustomEditor",
@@ -15081,13 +15007,74 @@ function CustomEditorNotificationRoutes(): Record<string, ReverseRoute> {
 
 			Shape: "ExtHostCustomEditors",
 		},
+
+		ExtHostCustomEditors$resolveCustomEditor: {
+			Kind: "Notification",
+
+			Proxy: "$resolveCustomEditor",
+
+			Run: async (Payload: any, State: ReverseState) => {
+				const { Handle, InitData, Position, Resource, ViewType } =
+					CustomEditorResolveArgumentsOf(
+						Payload,
+
+						"ExtHostCustomEditors$resolveCustomEditor",
+					);
+
+				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+
+				await CustomEditors.$resolveCustomEditor(
+					Resource,
+
+					Handle,
+
+					ViewType,
+
+					InitData,
+
+					Position,
+
+					CancellationTokenStub,
+				);
+
+				return undefined;
+			},
+
+			Shape: "ExtHostCustomEditors",
+		},
 	};
 }
 
 /** Builds the custom-editor request routes. */
 function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 	return {
-		"ExtHostCustomEditors$createCustomDocument": {
+		ExtHostCustomEditors$backup: {
+			Kind: "Request",
+
+			Proxy: "$backup",
+
+			Run: async (Payload: any, State: ReverseState) => {
+				const { Resource, ViewType } = CustomEditorDocumentOf(
+					Payload,
+
+					"ExtHostCustomEditors$backup",
+				);
+
+				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+
+				return CustomEditors.$backup(
+					Resource,
+
+					ViewType,
+
+					CancellationTokenStub,
+				);
+			},
+
+			Shape: "ExtHostCustomEditors",
+		},
+
+		ExtHostCustomEditors$createCustomDocument: {
 			Kind: "Request",
 
 			Proxy: "$createCustomDocument",
@@ -15118,7 +15105,7 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 			Shape: "ExtHostCustomEditors",
 		},
 
-		"ExtHostCustomEditors$onSave": {
+		ExtHostCustomEditors$onSave: {
 			Kind: "Request",
 
 			Proxy: "$onSave",
@@ -15144,7 +15131,7 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 			Shape: "ExtHostCustomEditors",
 		},
 
-		"ExtHostCustomEditors$onSaveAs": {
+		ExtHostCustomEditors$onSaveAs: {
 			Kind: "Request",
 
 			Proxy: "$onSaveAs",
@@ -15181,36 +15168,7 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 			Shape: "ExtHostCustomEditors",
 		},
 
-		"ExtHostCustomEditors$undo": {
-			Kind: "Request",
-
-			Proxy: "$undo",
-
-			Run: async (Payload: any, State: ReverseState) => {
-				const { EditId, IsDirty, Resource, ViewType } =
-					CustomEditorEditStateOf(
-						Payload,
-
-						"ExtHostCustomEditors$undo",
-					);
-
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$undo(
-					Resource,
-
-					ViewType,
-
-					EditId,
-
-					IsDirty,
-				);
-			},
-
-			Shape: "ExtHostCustomEditors",
-		},
-
-		"ExtHostCustomEditors$redo": {
+		ExtHostCustomEditors$redo: {
 			Kind: "Request",
 
 			Proxy: "$redo",
@@ -15239,102 +15197,7 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 			Shape: "ExtHostCustomEditors",
 		},
 
-		"ExtHostCustomEditors$revert": {
-			Kind: "Request",
-
-			Proxy: "$revert",
-
-			Run: async (Payload: any, State: ReverseState) => {
-				const { Resource, ViewType } = CustomEditorDocumentOf(
-					Payload,
-
-					"ExtHostCustomEditors$revert",
-				);
-
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$revert(
-					Resource,
-
-					ViewType,
-
-					CancellationTokenStub,
-				);
-			},
-
-			Shape: "ExtHostCustomEditors",
-		},
-
-		"ExtHostCustomEditors$backup": {
-			Kind: "Request",
-
-			Proxy: "$backup",
-
-			Run: async (Payload: any, State: ReverseState) => {
-				const { Resource, ViewType } = CustomEditorDocumentOf(
-					Payload,
-
-					"ExtHostCustomEditors$backup",
-				);
-
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$backup(
-					Resource,
-
-					ViewType,
-
-					CancellationTokenStub,
-				);
-			},
-
-			Shape: "ExtHostCustomEditors",
-		},
-
-		"ExtHostCustomEditors$resolveCustomEditorOutline": {
-			Kind: "Request",
-
-			Proxy: "$resolveCustomEditorOutline",
-
-			Run: async (Payload: any, State: ReverseState) => {
-				const Method = "ExtHostCustomEditors$resolveCustomEditorOutline";
-
-				const Handle = CustomEditorHandleOf(
-					CustomEditorArgumentOf(Payload, 0, "handle"),
-
-					Method,
-				);
-
-				const ViewType = CustomEditorViewTypeOf(
-					CustomEditorArgumentOf(Payload, 1, "viewType"),
-
-					Method,
-				);
-
-				const Resource = CustomEditorResourceOf(
-					CustomEditorArgumentOf(Payload, 2, "resource") ??
-						CustomEditorArgumentOf(Payload, 2, "uri"),
-
-					Method,
-				);
-
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$resolveCustomEditorOutline(
-					Handle,
-
-					ViewType,
-
-					Resource,
-
-					CancellationTokenStub,
-				);
-			},
-
-			Shape: "ExtHostCustomEditors",
-		},
-
-		"ExtHostCustomEditors$resolveCustomEditorInlineDiff": {
+		ExtHostCustomEditors$resolveCustomEditorInlineDiff: {
 			Kind: "Request",
 
 			Proxy: "$resolveCustomEditorInlineDiff",
@@ -15399,7 +15262,51 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 			Shape: "ExtHostCustomEditors",
 		},
 
-		"ExtHostCustomEditors$resolveCustomEditorSideBySideDiff": {
+		ExtHostCustomEditors$resolveCustomEditorOutline: {
+			Kind: "Request",
+
+			Proxy: "$resolveCustomEditorOutline",
+
+			Run: async (Payload: any, State: ReverseState) => {
+				const Method =
+					"ExtHostCustomEditors$resolveCustomEditorOutline";
+
+				const Handle = CustomEditorHandleOf(
+					CustomEditorArgumentOf(Payload, 0, "handle"),
+
+					Method,
+				);
+
+				const ViewType = CustomEditorViewTypeOf(
+					CustomEditorArgumentOf(Payload, 1, "viewType"),
+
+					Method,
+				);
+
+				const Resource = CustomEditorResourceOf(
+					CustomEditorArgumentOf(Payload, 2, "resource") ??
+						CustomEditorArgumentOf(Payload, 2, "uri"),
+
+					Method,
+				);
+
+				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+
+				return CustomEditors.$resolveCustomEditorOutline(
+					Handle,
+
+					ViewType,
+
+					Resource,
+
+					CancellationTokenStub,
+				);
+			},
+
+			Shape: "ExtHostCustomEditors",
+		},
+
+		ExtHostCustomEditors$resolveCustomEditorSideBySideDiff: {
 			Kind: "Request",
 
 			Proxy: "$resolveCustomEditorSideBySideDiff",
@@ -15424,7 +15331,9 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 
 				const WebviewHandlesRaw = CustomEditorArgumentOf(
 					Payload,
+
 					2,
+
 					"webviewHandles",
 				);
 
@@ -15443,7 +15352,9 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 
 				const InitDataRaw = CustomEditorArgumentOf(
 					Payload,
+
 					4,
+
 					"initData",
 				);
 
@@ -15482,21 +15393,78 @@ function CustomEditorRequestRoutes(): Record<string, ReverseRoute> {
 
 			Shape: "ExtHostCustomEditors",
 		},
+
+		ExtHostCustomEditors$revert: {
+			Kind: "Request",
+
+			Proxy: "$revert",
+
+			Run: async (Payload: any, State: ReverseState) => {
+				const { Resource, ViewType } = CustomEditorDocumentOf(
+					Payload,
+
+					"ExtHostCustomEditors$revert",
+				);
+
+				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+
+				return CustomEditors.$revert(
+					Resource,
+
+					ViewType,
+
+					CancellationTokenStub,
+				);
+			},
+
+			Shape: "ExtHostCustomEditors",
+		},
+
+		ExtHostCustomEditors$undo: {
+			Kind: "Request",
+
+			Proxy: "$undo",
+
+			Run: async (Payload: any, State: ReverseState) => {
+				const { EditId, IsDirty, Resource, ViewType } =
+					CustomEditorEditStateOf(
+						Payload,
+
+						"ExtHostCustomEditors$undo",
+					);
+
+				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+
+				return CustomEditors.$undo(
+					Resource,
+
+					ViewType,
+
+					EditId,
+
+					IsDirty,
+				);
+			},
+
+			Shape: "ExtHostCustomEditors",
+		},
 	};
 }
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	CustomEditorNotificationRoutes(),
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
+
 	CustomEditorRequestRoutes(),
 );
 
 // =========================================================================
-// Wave 3 workspace exit (wave3-workspace-data, task-37): workbench
+// Workspace exit: workbench
 // `mainThreadWorkspace.$acceptWorkspaceData(workspaceData, mode)` snapshot and
 // Mountain's `$deltaWorkSpaceFolders` alias share one accept/state machine.
 //
@@ -15626,6 +15594,7 @@ function WorkspaceMirrorOf(State: ReverseState): ReverseWorkspaceMirror {
 
 				Mirror.Signature = WorkspaceAcceptSignature(
 					Initial,
+
 					Mirror.Mode,
 				);
 			}
@@ -15709,6 +15678,7 @@ function NormalizeWorkspaceConfiguration(Value: any): any {
 /** Normalizes one workspace folder entry (`undefined` when its URI is invalid). */
 function NormalizeAcceptedWorkspaceFolder(
 	Folder: any,
+
 	Position: number,
 ): any {
 	if (!Folder || typeof Folder !== "object") return undefined;
@@ -15726,8 +15696,7 @@ function NormalizeAcceptedWorkspaceFolder(
 
 	return {
 		index:
-			typeof Folder.index === "number" &&
-			Number.isFinite(Folder.index)
+			typeof Folder.index === "number" && Number.isFinite(Folder.index)
 				? Folder.index
 				: Position,
 
@@ -15789,14 +15758,10 @@ function WorkspaceUriKey(Value: any): string {
 function WorkspaceAcceptSignature(Workspace: any, Mode: number): string {
 	const Configuration = Workspace?.configuration ?? null;
 
-	const Folders = Array.isArray(Workspace?.folders)
-		? Workspace.folders
-		: [];
+	const Folders = Array.isArray(Workspace?.folders) ? Workspace.folders : [];
 
 	const Key: any = {
-		configuration: Configuration
-			? WorkspaceUriKey(Configuration)
-			: null,
+		configuration: Configuration ? WorkspaceUriKey(Configuration) : null,
 
 		folders: Folders.map((Folder: any) => ({
 			index: typeof Folder?.index === "number" ? Folder.index : 0,
@@ -15835,6 +15800,7 @@ function WorkspaceModeOf(Raw: any, Fallback: number): number {
 /** Extracts the snapshot workspace and mode for `$acceptWorkspaceData`. */
 function WorkspaceAcceptPayloadOf(
 	Payload: any,
+
 	State: ReverseState,
 ): { Workspace: any; Mode: number } {
 	let Raw = Payload;
@@ -15847,7 +15813,8 @@ function WorkspaceAcceptPayloadOf(
 			!Array.isArray(Raw) &&
 			(Raw.arguments !== undefined || Raw.args !== undefined)
 		) {
-			const Inner = Raw.arguments !== undefined ? Raw.arguments : Raw.args;
+			const Inner =
+				Raw.arguments !== undefined ? Raw.arguments : Raw.args;
 
 			if (Inner && (Array.isArray(Inner) || typeof Inner === "object")) {
 				Raw = Inner;
@@ -15912,6 +15879,7 @@ function WorkspaceAcceptPayloadOf(
 /** Extracts the full workspace, mode and phase for `$deltaWorkSpaceFolders`. */
 function DeltaWorkspaceAcceptOf(
 	Payload: any,
+
 	State: ReverseState,
 ): { Workspace: any; Mode: number; Phase: ReverseWorkspacePhase } {
 	const Mirror = WorkspaceMirrorOf(State);
@@ -15922,8 +15890,7 @@ function DeltaWorkspaceAcceptOf(
 		WorkspaceDataOf(Payload, State),
 	);
 
-	const Added =
-		Array.isArray(Payload?.added) && Payload.added.length > 0;
+	const Added = Array.isArray(Payload?.added) && Payload.added.length > 0;
 
 	const Removed =
 		Array.isArray(Payload?.removed) && Payload.removed.length > 0;
@@ -15949,8 +15916,11 @@ function DeltaWorkspaceAcceptOf(
 /** Applies one normalized workspace snapshot, suppressing duplicate accepts. */
 async function ApplyAcceptedWorkspace(
 	State: ReverseState,
+
 	Workspace: any,
+
 	Mode: number,
+
 	Phase: ReverseWorkspacePhase,
 ): Promise<void> {
 	const Mirror = WorkspaceMirrorOf(State);
@@ -16011,9 +15981,9 @@ async function ApplyAcceptedWorkspace(
 	}
 }
 
-/** Appended workspace notification routes (wave 3 workspace exit). */
+/** Appended workspace notification routes. */
 const WorkspaceAcceptanceRoutes: Record<string, ReverseRoute> = {
-	"$acceptWorkspaceData": {
+	$acceptWorkspaceData: {
 		Kind: "Notification",
 
 		Proxy: "$acceptWorkspaceData",
@@ -16021,13 +15991,17 @@ const WorkspaceAcceptanceRoutes: Record<string, ReverseRoute> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const { Workspace, Mode } = WorkspaceAcceptPayloadOf(
 				Payload,
+
 				State,
 			);
 
 			await ApplyAcceptedWorkspace(
 				State,
+
 				Workspace,
+
 				Mode,
+
 				"WorkspaceDataAccepted",
 			);
 
@@ -16037,7 +16011,7 @@ const WorkspaceAcceptanceRoutes: Record<string, ReverseRoute> = {
 		Shape: "ExtHostWorkspace",
 	},
 
-	"$deltaWorkSpaceFolders": {
+	$deltaWorkSpaceFolders: {
 		Kind: "Notification",
 
 		Proxy: "$acceptWorkspaceData",
@@ -16045,6 +16019,7 @@ const WorkspaceAcceptanceRoutes: Record<string, ReverseRoute> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const { Workspace, Mode, Phase } = DeltaWorkspaceAcceptOf(
 				Payload,
+
 				State,
 			);
 
@@ -16059,13 +16034,14 @@ const WorkspaceAcceptanceRoutes: Record<string, ReverseRoute> = {
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	WorkspaceAcceptanceRoutes,
 );
 
 // =========================================================================
-// Wave 3 graceful extension-host shutdown/reload (wave3-graceful-shutdown).
+// Graceful extension-host shutdown/reload.
 //
-// Replaces the Wave 1/2 terminate routes with lifecycle-aware ones. The
+// Replaces the earlier terminate routes with lifecycle-aware ones. The
 // lifecycle cell lives in `Protocol/ReverseDefaults` and is reset to `Running`
 // by `Main.ts` for each protocol session:
 //   Running -> ShutdownRequested -> Deactivating -> Flushed -> Exited
@@ -16078,7 +16054,7 @@ Object.assign(
 // deactivated at most once by the vanilla `terminate` guard). When the frame
 // cannot be sent (runtime classes or `RPC._protocol` unavailable) the state
 // is reverted to Running and the notification rejects with
-// `Cocoon:Reverse:Shutdown:Unavailable:<method>`, matching the Wave 1/2
+// `Cocoon:Reverse:Shutdown:Unavailable:<method>`, matching the earlier
 // contract. The payload may carry `{ sessionId }` for correlation; Cocoon
 // only records it in the lifecycle snapshot because the vanilla ext host
 // hosts one session. Storage flush and process exit are owned by `Main.ts`
@@ -16088,7 +16064,6 @@ Object.assign(
 
 /** Extracts the optional debug-session id from a lifecycle payload. */
 function LifecycleSessionIdOf(Payload: any): string | undefined {
-
 	const Raw =
 		Payload?.sessionId ??
 		Payload?.SessionId ??
@@ -16101,13 +16076,16 @@ function LifecycleSessionIdOf(Payload: any): string | undefined {
 /** Sends one terminate frame and records the lifecycle transition. */
 async function RequestExtensionHostTermination(
 	State: ReverseState,
+
 	Method: string,
+
 	Payload: any,
 ): Promise<void> {
-
 	const {
 		AbortExtensionHostTermination,
+
 		BeginExtensionHostTermination,
+
 		MarkExtensionHostDeactivating,
 	} = await import("./ReverseDefaults.js");
 
@@ -16145,8 +16123,9 @@ async function RequestExtensionHostTermination(
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	{
-		"$shutdown": {
+		$shutdown: {
 			Kind: "Notification",
 
 			Proxy: "$drainExtensionLocks",
@@ -16165,7 +16144,9 @@ Object.assign(
 			Run: (Payload: any, State: ReverseState) =>
 				RequestExtensionHostTermination(
 					State,
+
 					"extensionHost.close",
+
 					Payload,
 				),
 
@@ -16180,7 +16161,9 @@ Object.assign(
 			Run: (Payload: any, State: ReverseState) =>
 				RequestExtensionHostTermination(
 					State,
+
 					"extensionHost.reload",
+
 					Payload,
 				),
 
@@ -16190,7 +16173,7 @@ Object.assign(
 );
 
 // =========================================================================
-// Wave 3: webview binary messages and state round-trip (task-39).
+// Webview binary messages and state round-trip.
 //
 // End-to-end wire contract for the Sky bridge <-> Mountain <-> Cocoon path:
 //
@@ -16225,7 +16208,7 @@ Object.assign(
 // =========================================================================
 
 // =========================================================================
-// Wave 4: reverse-audit residuals (task-45).
+// Reverse-audit residuals.
 //
 // `url:openExternal` was previously allowlisted as a Wind Node-tier channel
 // that never reached the ext host. Mountain's `NativeHost/OpenExternal` does
@@ -16261,6 +16244,7 @@ Object.assign(
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	{
 		"url:openExternal": {
 			Kind: "Notification",
@@ -16289,11 +16273,7 @@ Object.assign(
 				const UriRaw =
 					Payload?.uri ?? Payload?.url ?? Payload?.resolvedUri;
 
-				if (
-					UriRaw === undefined ||
-					UriRaw === null ||
-					UriRaw === ""
-				) {
+				if (UriRaw === undefined || UriRaw === null || UriRaw === "") {
 					throw new GrpcError(
 						GrpcStatus.InvalidArgument,
 
@@ -16322,7 +16302,7 @@ Object.assign(
 );
 
 // =========================================================================
-// Wave 5: chat/LM/testing/notebook provider pulls and callbacks (task-65).
+// Chat/LM/testing/notebook provider pulls and callbacks.
 //
 // Chat resource pulls:
 //   Mountain `MainThreadChat` (registerPromptFileProvider/onDidChangePromptFiles
@@ -16400,7 +16380,7 @@ Object.assign(
 // =========================================================================
 
 /** Unwraps a `{ value: [...] }` serializable-buffer envelope or a bare array. */
-function Wave5ArrayOf(Value: any): any[] {
+function ProviderArrayOf(Value: any): any[] {
 	if (Array.isArray(Value)) {
 		return Value;
 	}
@@ -16413,7 +16393,7 @@ function Wave5ArrayOf(Value: any): any[] {
 }
 
 /** Reads a required ext-host handle (number or numeric/string key). */
-function Wave5HandleOf(Value: any, Method: string): any {
+function ProviderHandleOf(Value: any, Method: string): any {
 	if (typeof Value === "number" && Number.isFinite(Value)) {
 		return Value;
 	}
@@ -16434,7 +16414,7 @@ function Wave5HandleOf(Value: any, Method: string): any {
 }
 
 /** Reads one positional or named payload argument. */
-function Wave5ArgumentOf(Payload: any, Index: number, Key: string): any {
+function ProviderArgumentOf(Payload: any, Index: number, Key: string): any {
 	if (Array.isArray(Payload)) {
 		return Payload[Index];
 	}
@@ -16447,45 +16427,46 @@ function Wave5ArgumentOf(Payload: any, Index: number, Key: string): any {
 }
 
 /** Builds the shared chat prompt-file pull route. */
-function Wave5ProvidePromptFilesRoute(): ReverseRoute {
+function ProvidePromptFilesRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$providePromptFiles",
 
-		Shape: "ExtHostChatAgents2",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"providePromptFiles",
 			);
 
-			const Type = Wave5ArgumentOf(Payload, 1, "type") ?? "";
+			const Type = ProviderArgumentOf(Payload, 1, "type") ?? "";
 
-			const Context = Wave5ArgumentOf(Payload, 2, "context") ?? {};
+			const Context = ProviderArgumentOf(Payload, 2, "context") ?? {};
 
 			const ChatAgents = ProxyOf(State, "ExtHostChatAgents2");
 
 			return ChatAgents.$providePromptFiles(
 				Handle,
+
 				Type,
+
 				Context,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostChatAgents2",
 	};
 }
 
 /** Builds one `ExtHostChatAgents2.$onDidChange*` cache-clearing notification. */
-function Wave5ChatChangeRoute(Method: string): ReverseRoute {
+function ChatChangeRoute(Method: string): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: Method,
-
-		Shape: "ExtHostChatAgents2",
 
 		Run: async (_Payload: any, State: ReverseState) => {
 			const ChatAgents = ProxyOf(State, "ExtHostChatAgents2");
@@ -16494,22 +16475,22 @@ function Wave5ChatChangeRoute(Method: string): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatAgents2",
 	};
 }
 
 /** Builds the shared coverage-details pull route. */
-function Wave5CoverageDetailsRoute(): ReverseRoute {
+function CoverageDetailsRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$getCoverageDetails",
 
-		Shape: "ExtHostTesting",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const CoverageId =
-				Wave5ArgumentOf(Payload, 0, "coverageId") ??
-				Wave5ArgumentOf(Payload, 0, "id");
+				ProviderArgumentOf(Payload, 0, "coverageId") ??
+				ProviderArgumentOf(Payload, 0, "id");
 
 			if (typeof CoverageId !== "string" || CoverageId.length === 0) {
 				throw new GrpcError(
@@ -16519,7 +16500,7 @@ function Wave5CoverageDetailsRoute(): ReverseRoute {
 				);
 			}
 
-			const TestId = Wave5ArgumentOf(Payload, 1, "testId");
+			const TestId = ProviderArgumentOf(Payload, 1, "testId");
 
 			const Testing = ProxyOf(State, "ExtHostTesting");
 
@@ -16531,17 +16512,17 @@ function Wave5CoverageDetailsRoute(): ReverseRoute {
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the shared notebook document/editor delta notification route. */
-function Wave5NotebookDeltaRoute(): ReverseRoute {
+function NotebookDeltaRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptDocumentAndEditorsDelta",
-
-		Shape: "ExtHostNotebook",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Delta = Payload?.value ?? Payload;
@@ -16552,263 +16533,86 @@ function Wave5NotebookDeltaRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebook",
 	};
 }
 
-/** Wave 5 reverse requests for chat, language-model, testing and notebook pulls. */
-const Wave5RequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostChatProvider$providePromptFiles": Wave5ProvidePromptFilesRoute(),
-
-	"ExtHostChatAgents2$providePromptFiles": Wave5ProvidePromptFilesRoute(),
-
-	"ExtHostEmbeddings$provideEmbeddings": {
-		Kind: "Request",
-
-		Proxy: "$provideEmbeddings",
-
-		Shape: "ExtHostEmbeddings",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
-
-				"ExtHostEmbeddings$provideEmbeddings",
-			);
-
-			const Raw = Wave5ArgumentOf(Payload, 1, "input");
-
-			const Input =
-				Raw === undefined
-					? []
-					: Array.isArray(Raw)
-						? Raw
-						: [Raw];
-
-			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
-
-			return Embeddings.$provideEmbeddings(
-				Handle,
-				Input,
-				CancellationTokenStub,
-			);
-		},
-	},
-
-	"ExtHostAiEmbeddingVector$provideAiEmbeddingVector": {
+/** Reverse requests for chat, language-model, testing and notebook pulls. */
+const ProviderRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostAiEmbeddingVector$provideAiEmbeddingVector: {
 		Kind: "Request",
 
 		Proxy: "$provideAiEmbeddingVector",
 
-		Shape: "ExtHostAiEmbeddingVector",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
 			);
 
-			const Strings = Wave5ArrayOf(
-				Wave5ArgumentOf(Payload, 1, "strings"),
+			const Strings = ProviderArrayOf(
+				ProviderArgumentOf(Payload, 1, "strings"),
 			);
 
 			const Vectors = ProxyOf(State, "ExtHostAiEmbeddingVector");
 
 			return Vectors.$provideAiEmbeddingVector(
 				Handle,
+
 				Strings,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostAiEmbeddingVector",
 	},
 
-	"ExtHostAiRelatedInformation$provideAiRelatedInformation": {
+	ExtHostAiRelatedInformation$provideAiRelatedInformation: {
 		Kind: "Request",
 
 		Proxy: "$provideAiRelatedInformation",
 
-		Shape: "ExtHostAiRelatedInformation",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostAiRelatedInformation$provideAiRelatedInformation",
 			);
 
-			const Query = Wave5ArgumentOf(Payload, 1, "query") ?? {};
+			const Query = ProviderArgumentOf(Payload, 1, "query") ?? {};
 
 			const Related = ProxyOf(State, "ExtHostAiRelatedInformation");
 
 			return Related.$provideAiRelatedInformation(
 				Handle,
+
 				Query,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostAiRelatedInformation",
 	},
 
-	"ExtHostLanguageModelTools$invokeTool": {
-		Kind: "Request",
+	ExtHostChatAgents2$providePromptFiles: ProvidePromptFilesRoute(),
 
-		Proxy: "$invokeTool",
-
-		Shape: "ExtHostLanguageModelTools",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Dto = Array.isArray(Payload)
-				? Payload[0]
-				: Payload?.dto ?? Payload;
-
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
-
-			return Tools.$invokeTool(Dto, CancellationTokenStub);
-		},
-	},
-
-	"ExtHostChatSkills$invokeTool": {
-		Kind: "Request",
-
-		Proxy: "$invokeTool",
-
-		Shape: "ExtHostLanguageModelTools",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Dto = Array.isArray(Payload)
-				? Payload[0]
-				: Payload?.dto ?? Payload;
-
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
-
-			return Tools.$invokeTool(Dto, CancellationTokenStub);
-		},
-	},
-
-	"ExtHostLanguageModelTools$handleToolStream": {
-		Kind: "Request",
-
-		Proxy: "$handleToolStream",
-
-		Shape: "ExtHostLanguageModelTools",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const ToolId = Wave5ArgumentOf(Payload, 0, "toolId") ?? "";
-
-			const Context = Wave5ArgumentOf(Payload, 1, "context") ?? {};
-
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
-
-			return Tools.$handleToolStream(
-				ToolId,
-				Context,
-				CancellationTokenStub,
-			);
-		},
-	},
-
-	"ExtHostLanguageModelTools$prepareToolInvocation": {
-		Kind: "Request",
-
-		Proxy: "$prepareToolInvocation",
-
-		Shape: "ExtHostLanguageModelTools",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const ToolId = Wave5ArgumentOf(Payload, 0, "toolId") ?? "";
-
-			const Context = Wave5ArgumentOf(Payload, 1, "context") ?? {};
-
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
-
-			return Tools.$prepareToolInvocation(
-				ToolId,
-				Context,
-				CancellationTokenStub,
-			);
-		},
-	},
-
-	"ExtHostLanguageModelTools$countTokensForInvocation": {
-		Kind: "Request",
-
-		Proxy: "$countTokensForInvocation",
-
-		Shape: "ExtHostLanguageModelTools",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const CallId = Wave5ArgumentOf(Payload, 0, "callId") ?? "";
-
-			const Input = Wave5ArgumentOf(Payload, 1, "input") ?? "";
-
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
-
-			return Tools.$countTokensForInvocation(
-				CallId,
-				Input,
-				CancellationTokenStub,
-			);
-		},
-	},
-
-	"ExtHostChatProvider$provideLanguageModelChatInfo": {
-		Kind: "Request",
-
-		Proxy: "$provideLanguageModelChatInfo",
-
-		Shape: "ExtHostChatProvider",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Vendor = Wave5ArgumentOf(Payload, 0, "vendor") ?? "";
-
-			const Options = Wave5ArgumentOf(Payload, 1, "options") ?? {};
-
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			return ChatProvider.$provideLanguageModelChatInfo(
-				Vendor,
-				Options,
-				CancellationTokenStub,
-			);
-		},
-	},
-
-	"ExtHostChatProvider$provideTokenLength": {
-		Kind: "Request",
-
-		Proxy: "$provideTokenLength",
-
-		Shape: "ExtHostChatProvider",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const ModelId = Wave5ArgumentOf(Payload, 0, "modelId") ?? "";
-
-			const Value = Wave5ArgumentOf(Payload, 1, "value") ?? "";
-
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			return ChatProvider.$provideTokenLength(
-				ModelId,
-				Value,
-				CancellationTokenStub,
-			);
-		},
-	},
-
-	"ExtHostChatProvider$isFileIgnored": {
+	ExtHostChatProvider$isFileIgnored: {
 		Kind: "Request",
 
 		Proxy: "$isFileIgnored",
 
-		Shape: "ExtHostChatProvider",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostChatProvider$isFileIgnored",
 			);
 
-			const UriRaw = Wave5ArgumentOf(Payload, 1, "uri");
+			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
 
 			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
 
@@ -16820,132 +16624,346 @@ const Wave5RequestRoutes: Record<string, ReverseRoute> = {
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostChatProvider$startChatRequest": {
+	ExtHostChatProvider$provideLanguageModelChatInfo: {
+		Kind: "Request",
+
+		Proxy: "$provideLanguageModelChatInfo",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Vendor = ProviderArgumentOf(Payload, 0, "vendor") ?? "";
+
+			const Options = ProviderArgumentOf(Payload, 1, "options") ?? {};
+
+			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+
+			return ChatProvider.$provideLanguageModelChatInfo(
+				Vendor,
+
+				Options,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostChatProvider",
+	},
+
+	ExtHostChatProvider$providePromptFiles: ProvidePromptFilesRoute(),
+
+	ExtHostChatProvider$provideTokenLength: {
+		Kind: "Request",
+
+		Proxy: "$provideTokenLength",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const ModelId = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
+
+			const Value = ProviderArgumentOf(Payload, 1, "value") ?? "";
+
+			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+
+			return ChatProvider.$provideTokenLength(
+				ModelId,
+
+				Value,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostChatProvider",
+	},
+
+	ExtHostChatProvider$startChatRequest: {
 		Kind: "Request",
 
 		Proxy: "$startChatRequest",
 
-		Shape: "ExtHostChatProvider",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const ModelId = Wave5ArgumentOf(Payload, 0, "modelId") ?? "";
+			const ModelId = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
 
-			const RequestId = Wave5ArgumentOf(Payload, 1, "requestId") ?? 0;
+			const RequestId = ProviderArgumentOf(Payload, 1, "requestId") ?? 0;
 
-			const From = Wave5ArgumentOf(Payload, 2, "from");
+			const From = ProviderArgumentOf(Payload, 2, "from");
 
-			const MessagesRaw = Wave5ArgumentOf(Payload, 3, "messages");
+			const MessagesRaw = ProviderArgumentOf(Payload, 3, "messages");
 
 			const Messages =
 				MessagesRaw &&
 				typeof MessagesRaw === "object" &&
 				"value" in MessagesRaw
 					? MessagesRaw
-					: { value: Wave5ArrayOf(MessagesRaw) };
+					: { value: ProviderArrayOf(MessagesRaw) };
 
-			const Options = Wave5ArgumentOf(Payload, 4, "options") ?? {};
+			const Options = ProviderArgumentOf(Payload, 4, "options") ?? {};
 
 			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
 
 			await ChatProvider.$startChatRequest(
 				ModelId,
+
 				RequestId,
+
 				From,
+
 				Messages,
+
 				Options,
+
 				CancellationTokenStub,
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"test.getCoverageDetails": Wave5CoverageDetailsRoute(),
+	ExtHostChatSkills$invokeTool: {
+		Kind: "Request",
 
-	"ExtHostTesting$getCoverageDetails": Wave5CoverageDetailsRoute(),
+		Proxy: "$invokeTool",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Dto = Array.isArray(Payload)
+				? Payload[0]
+				: (Payload?.dto ?? Payload);
+
+			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+
+			return Tools.$invokeTool(Dto, CancellationTokenStub);
+		},
+
+		Shape: "ExtHostLanguageModelTools",
+	},
+
+	ExtHostEmbeddings$provideEmbeddings: {
+		Kind: "Request",
+
+		Proxy: "$provideEmbeddings",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
+
+				"ExtHostEmbeddings$provideEmbeddings",
+			);
+
+			const Raw = ProviderArgumentOf(Payload, 1, "input");
+
+			const Input =
+				Raw === undefined ? [] : Array.isArray(Raw) ? Raw : [Raw];
+
+			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
+
+			return Embeddings.$provideEmbeddings(
+				Handle,
+
+				Input,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostEmbeddings",
+	},
+
+	ExtHostLanguageModelTools$countTokensForInvocation: {
+		Kind: "Request",
+
+		Proxy: "$countTokensForInvocation",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const CallId = ProviderArgumentOf(Payload, 0, "callId") ?? "";
+
+			const Input = ProviderArgumentOf(Payload, 1, "input") ?? "";
+
+			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+
+			return Tools.$countTokensForInvocation(
+				CallId,
+
+				Input,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostLanguageModelTools",
+	},
+
+	ExtHostLanguageModelTools$handleToolStream: {
+		Kind: "Request",
+
+		Proxy: "$handleToolStream",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const ToolId = ProviderArgumentOf(Payload, 0, "toolId") ?? "";
+
+			const Context = ProviderArgumentOf(Payload, 1, "context") ?? {};
+
+			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+
+			return Tools.$handleToolStream(
+				ToolId,
+
+				Context,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostLanguageModelTools",
+	},
+
+	ExtHostLanguageModelTools$invokeTool: {
+		Kind: "Request",
+
+		Proxy: "$invokeTool",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Dto = Array.isArray(Payload)
+				? Payload[0]
+				: (Payload?.dto ?? Payload);
+
+			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+
+			return Tools.$invokeTool(Dto, CancellationTokenStub);
+		},
+
+		Shape: "ExtHostLanguageModelTools",
+	},
+
+	ExtHostLanguageModelTools$prepareToolInvocation: {
+		Kind: "Request",
+
+		Proxy: "$prepareToolInvocation",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const ToolId = ProviderArgumentOf(Payload, 0, "toolId") ?? "";
+
+			const Context = ProviderArgumentOf(Payload, 1, "context") ?? {};
+
+			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+
+			return Tools.$prepareToolInvocation(
+				ToolId,
+
+				Context,
+
+				CancellationTokenStub,
+			);
+		},
+
+		Shape: "ExtHostLanguageModelTools",
+	},
+
+	ExtHostTesting$getCoverageDetails: CoverageDetailsRoute(),
+
+	"test.getCoverageDetails": CoverageDetailsRoute(),
 };
 
-/** Wave 5 reverse notifications for chat change, LM stream and notebook acceptance. */
-const Wave5NotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostChatAgents2$onDidChangeCustomAgents":
-		Wave5ChatChangeRoute("$onDidChangeCustomAgents"),
+/** Reverse notifications for chat change, LM stream and notebook acceptance. */
+const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
+	$acceptDocumentAndEditorsDelta: NotebookDeltaRoute(),
 
-	"ExtHostChatAgents2$onDidChangeInstructions":
-		Wave5ChatChangeRoute("$onDidChangeInstructions"),
-
-	"ExtHostChatAgents2$onDidChangeSkills":
-		Wave5ChatChangeRoute("$onDidChangeSkills"),
-
-	"ExtHostChatAgents2$onDidChangeSlashCommands":
-		Wave5ChatChangeRoute("$onDidChangeSlashCommands"),
-
-	"ExtHostChatAgents2$onDidChangeHooks":
-		Wave5ChatChangeRoute("$onDidChangeHooks"),
-
-	"ExtHostChatAgents2$onDidChangePlugins":
-		Wave5ChatChangeRoute("$onDidChangePlugins"),
-
-	"ExtHostChatProvider$cancelLanguageModelChatRequest": {
+	$acceptKernelMessageFromRenderer: {
 		Kind: "Notification",
 
-		Proxy: "$cancelLanguageModelChatRequest",
-
-		Shape: "ExtHostChatProvider",
+		Proxy: "$acceptKernelMessageFromRenderer",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const RequestId =
-				Wave5ArgumentOf(Payload, 0, "requestId") ?? 0;
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+				"$acceptKernelMessageFromRenderer",
+			);
 
-			ChatProvider.$cancelLanguageModelChatRequest(RequestId);
+			const EditorId = ProviderArgumentOf(Payload, 1, "editorId") ?? "";
+
+			const Message = ProviderArgumentOf(Payload, 2, "message");
+
+			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
+
+			Kernels.$acceptKernelMessageFromRenderer(
+				Handle,
+
+				EditorId,
+
+				Message,
+			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookKernels",
 	},
 
-	"ExtHostChatProvider$acceptResponsePart": {
+	$acceptNotebookAssociation: {
 		Kind: "Notification",
 
-		Proxy: "$acceptResponsePart",
-
-		Shape: "ExtHostChatProvider",
+		Proxy: "$acceptNotebookAssociation",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const RequestId =
-				Wave5ArgumentOf(Payload, 0, "requestId") ?? 0;
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
-			const ChunkRaw = Wave5ArgumentOf(Payload, 1, "chunk");
+				"$acceptNotebookAssociation",
+			);
 
-			const Chunk =
-				ChunkRaw &&
-				typeof ChunkRaw === "object" &&
-				"value" in ChunkRaw
-					? ChunkRaw
-					: { value: Wave5ArrayOf(ChunkRaw) };
+			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+			const Value = ProviderArgumentOf(Payload, 2, "value") ?? false;
 
-			await ChatProvider.$acceptResponsePart(RequestId, Chunk);
+			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
+
+			Kernels.$acceptNotebookAssociation(
+				Handle,
+
+				NormalizeUri(UriRaw),
+
+				Value,
+			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookKernels",
 	},
 
-	"ExtHostChatProvider$acceptResponseDone": {
+	ExtHostChatAgents2$onDidChangeCustomAgents: ChatChangeRoute(
+		"$onDidChangeCustomAgents",
+	),
+
+	ExtHostChatAgents2$onDidChangeHooks: ChatChangeRoute("$onDidChangeHooks"),
+
+	ExtHostChatAgents2$onDidChangeInstructions: ChatChangeRoute(
+		"$onDidChangeInstructions",
+	),
+
+	ExtHostChatAgents2$onDidChangePlugins: ChatChangeRoute(
+		"$onDidChangePlugins",
+	),
+
+	ExtHostChatAgents2$onDidChangeSkills: ChatChangeRoute("$onDidChangeSkills"),
+
+	ExtHostChatAgents2$onDidChangeSlashCommands: ChatChangeRoute(
+		"$onDidChangeSlashCommands",
+	),
+
+	ExtHostChatProvider$acceptResponseDone: {
 		Kind: "Notification",
 
 		Proxy: "$acceptResponseDone",
 
-		Shape: "ExtHostChatProvider",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const RequestId =
-				Wave5ArgumentOf(Payload, 0, "requestId") ?? 0;
+			const RequestId = ProviderArgumentOf(Payload, 0, "requestId") ?? 0;
 
-			const Error = Wave5ArgumentOf(Payload, 1, "error");
+			const Error = ProviderArgumentOf(Payload, 1, "error");
 
 			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
 
@@ -16957,100 +16975,64 @@ const Wave5NotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostNotebook$acceptDocumentAndEditorsDelta":
-		Wave5NotebookDeltaRoute(),
-
-	"$acceptDocumentAndEditorsDelta": Wave5NotebookDeltaRoute(),
-
-	"ExtHostNotebookEditors$acceptEditorPropertiesChanged": {
+	ExtHostChatProvider$acceptResponsePart: {
 		Kind: "Notification",
 
-		Proxy: "$acceptEditorPropertiesChanged",
-
-		Shape: "ExtHostNotebookEditors",
+		Proxy: "$acceptResponsePart",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = Wave5ArgumentOf(Payload, 0, "id") ?? "";
+			const RequestId = ProviderArgumentOf(Payload, 0, "requestId") ?? 0;
 
-			const Data = Wave5ArgumentOf(Payload, 1, "data") ?? {};
+			const ChunkRaw = ProviderArgumentOf(Payload, 1, "chunk");
 
-			const Editors = ProxyOf(State, "ExtHostNotebookEditors");
+			const Chunk =
+				ChunkRaw && typeof ChunkRaw === "object" && "value" in ChunkRaw
+					? ChunkRaw
+					: { value: ProviderArrayOf(ChunkRaw) };
 
-			Editors.$acceptEditorPropertiesChanged(Id, Data);
+			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+
+			await ChatProvider.$acceptResponsePart(RequestId, Chunk);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostNotebookEditors$acceptEditorViewColumns": {
+	ExtHostChatProvider$cancelLanguageModelChatRequest: {
 		Kind: "Notification",
 
-		Proxy: "$acceptEditorViewColumns",
-
-		Shape: "ExtHostNotebookEditors",
+		Proxy: "$cancelLanguageModelChatRequest",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Data = Array.isArray(Payload)
-				? Payload[0]
-				: Payload?.data ?? Payload ?? {};
+			const RequestId = ProviderArgumentOf(Payload, 0, "requestId") ?? 0;
 
-			const Editors = ProxyOf(State, "ExtHostNotebookEditors");
+			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
 
-			Editors.$acceptEditorViewColumns(Data);
+			ChatProvider.$cancelLanguageModelChatRequest(RequestId);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostNotebookDocuments$acceptModelChanged": {
-		Kind: "Notification",
+	ExtHostNotebook$acceptDocumentAndEditorsDelta: NotebookDeltaRoute(),
 
-		Proxy: "$acceptModelChanged",
-
-		Shape: "ExtHostNotebookDocuments",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = Wave5ArgumentOf(Payload, 0, "uri");
-
-			const EventRaw = Wave5ArgumentOf(Payload, 1, "event") ?? {};
-
-			const Event =
-				EventRaw &&
-				typeof EventRaw === "object" &&
-				"value" in EventRaw
-					? EventRaw
-					: { value: EventRaw };
-
-			const IsDirty = Wave5ArgumentOf(Payload, 2, "isDirty") ?? false;
-
-			const NewMetadata = Wave5ArgumentOf(Payload, 3, "newMetadata");
-
-			const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
-
-			Documents.$acceptModelChanged(
-				NormalizeUri(UriRaw),
-				Event,
-				IsDirty,
-				NewMetadata,
-			);
-
-			return undefined;
-		},
-	},
-
-	"ExtHostNotebookDocuments$acceptDirtyStateChanged": {
+	ExtHostNotebookDocuments$acceptDirtyStateChanged: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDirtyStateChanged",
 
-		Shape: "ExtHostNotebookDocuments",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = Wave5ArgumentOf(Payload, 0, "uri");
+			const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
 
-			const IsDirty = Wave5ArgumentOf(Payload, 1, "isDirty") ?? false;
+			const IsDirty = ProviderArgumentOf(Payload, 1, "isDirty") ?? false;
 
 			const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
 
@@ -17058,17 +17040,54 @@ const Wave5NotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookDocuments",
 	},
 
-	"ExtHostNotebookDocuments$acceptModelSaved": {
+	ExtHostNotebookDocuments$acceptModelChanged: {
+		Kind: "Notification",
+
+		Proxy: "$acceptModelChanged",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
+
+			const EventRaw = ProviderArgumentOf(Payload, 1, "event") ?? {};
+
+			const Event =
+				EventRaw && typeof EventRaw === "object" && "value" in EventRaw
+					? EventRaw
+					: { value: EventRaw };
+
+			const IsDirty = ProviderArgumentOf(Payload, 2, "isDirty") ?? false;
+
+			const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
+
+			const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
+
+			Documents.$acceptModelChanged(
+				NormalizeUri(UriRaw),
+
+				Event,
+
+				IsDirty,
+
+				NewMetadata,
+			);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostNotebookDocuments",
+	},
+
+	ExtHostNotebookDocuments$acceptModelSaved: {
 		Kind: "Notification",
 
 		Proxy: "$acceptModelSaved",
 
-		Shape: "ExtHostNotebookDocuments",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = Wave5ArgumentOf(Payload, 0, "uri");
+			const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
 
 			const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
 
@@ -17076,142 +17095,130 @@ const Wave5NotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookDocuments",
 	},
 
-	"ExtHostNotebookKernels$acceptNotebookAssociation": {
+	ExtHostNotebookEditors$acceptEditorPropertiesChanged: {
 		Kind: "Notification",
 
-		Proxy: "$acceptNotebookAssociation",
-
-		Shape: "ExtHostNotebookKernels",
+		Proxy: "$acceptEditorPropertiesChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Id = ProviderArgumentOf(Payload, 0, "id") ?? "";
 
-				"ExtHostNotebookKernels$acceptNotebookAssociation",
-			);
+			const Data = ProviderArgumentOf(Payload, 1, "data") ?? {};
 
-			const UriRaw = Wave5ArgumentOf(Payload, 1, "uri");
+			const Editors = ProxyOf(State, "ExtHostNotebookEditors");
 
-			const Value = Wave5ArgumentOf(Payload, 2, "value") ?? false;
-
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
-
-			Kernels.$acceptNotebookAssociation(
-				Handle,
-				NormalizeUri(UriRaw),
-				Value,
-			);
+			Editors.$acceptEditorPropertiesChanged(Id, Data);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookEditors",
 	},
 
-	"$acceptNotebookAssociation": {
+	ExtHostNotebookEditors$acceptEditorViewColumns: {
 		Kind: "Notification",
 
-		Proxy: "$acceptNotebookAssociation",
-
-		Shape: "ExtHostNotebookKernels",
+		Proxy: "$acceptEditorViewColumns",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Data = Array.isArray(Payload)
+				? Payload[0]
+				: (Payload?.data ?? Payload ?? {});
 
-				"$acceptNotebookAssociation",
-			);
+			const Editors = ProxyOf(State, "ExtHostNotebookEditors");
 
-			const UriRaw = Wave5ArgumentOf(Payload, 1, "uri");
-
-			const Value = Wave5ArgumentOf(Payload, 2, "value") ?? false;
-
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
-
-			Kernels.$acceptNotebookAssociation(
-				Handle,
-				NormalizeUri(UriRaw),
-				Value,
-			);
+			Editors.$acceptEditorViewColumns(Data);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookEditors",
 	},
 
-	"ExtHostNotebookKernels$acceptKernelMessageFromRenderer": {
+	ExtHostNotebookKernels$acceptKernelMessageFromRenderer: {
 		Kind: "Notification",
 
 		Proxy: "$acceptKernelMessageFromRenderer",
 
-		Shape: "ExtHostNotebookKernels",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostNotebookKernels$acceptKernelMessageFromRenderer",
 			);
 
-			const EditorId = Wave5ArgumentOf(Payload, 1, "editorId") ?? "";
+			const EditorId = ProviderArgumentOf(Payload, 1, "editorId") ?? "";
 
-			const Message = Wave5ArgumentOf(Payload, 2, "message");
+			const Message = ProviderArgumentOf(Payload, 2, "message");
 
 			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
 
 			Kernels.$acceptKernelMessageFromRenderer(
 				Handle,
+
 				EditorId,
+
 				Message,
 			);
 
 			return undefined;
 		},
-	},
-
-	"$acceptKernelMessageFromRenderer": {
-		Kind: "Notification",
-
-		Proxy: "$acceptKernelMessageFromRenderer",
 
 		Shape: "ExtHostNotebookKernels",
+	},
+
+	ExtHostNotebookKernels$acceptNotebookAssociation: {
+		Kind: "Notification",
+
+		Proxy: "$acceptNotebookAssociation",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
-				"$acceptKernelMessageFromRenderer",
+				"ExtHostNotebookKernels$acceptNotebookAssociation",
 			);
 
-			const EditorId = Wave5ArgumentOf(Payload, 1, "editorId") ?? "";
+			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
 
-			const Message = Wave5ArgumentOf(Payload, 2, "message");
+			const Value = ProviderArgumentOf(Payload, 2, "value") ?? false;
 
 			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
 
-			Kernels.$acceptKernelMessageFromRenderer(
+			Kernels.$acceptNotebookAssociation(
 				Handle,
-				EditorId,
-				Message,
+
+				NormalizeUri(UriRaw),
+
+				Value,
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookKernels",
 	},
 };
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave5RequestRoutes,
+
+	ProviderRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave5NotificationRoutes,
+
+	ProviderNotificationRoutes,
 );
 
 // =========================================================================
-// Wave 6: language registry / syntax highlighting theme, workspace
-// will-file-operation and secret-change routes (task-72).
+// Language registry / syntax highlighting theme, workspace
+// will-file-operation and secret-change routes.
 //
 // Language registry and syntax highlighting:
 //   `$acceptLanguageIds` (alias `ExtHostLanguages$acceptLanguageIds`) ->
@@ -17261,7 +17268,7 @@ Object.assign(
 // =========================================================================
 
 /** Normalizes the `$acceptLanguageIds` payload into the vanilla string list. */
-function Wave6LanguageIdsOf(Payload: any, Method: string): string[] {
+function LanguageIdsOf(Payload: any, Method: string): string[] {
 	const Raw = Array.isArray(Payload)
 		? Payload
 		: (Payload?.ids ?? Payload?.languageIds ?? Payload?.value);
@@ -17278,16 +17285,14 @@ function Wave6LanguageIdsOf(Payload: any, Method: string): string[] {
 }
 
 /** Builds the shared `$acceptLanguageIds` notification route. */
-function Wave6AcceptLanguageIdsRoute(): ReverseRoute {
+function AcceptLanguageIdsRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptLanguageIds",
 
-		Shape: "ExtHostLanguages",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Ids = Wave6LanguageIdsOf(Payload, "$acceptLanguageIds");
+			const Ids = LanguageIdsOf(Payload, "$acceptLanguageIds");
 
 			const Languages = ProxyOf(State, "ExtHostLanguages");
 
@@ -17295,17 +17300,17 @@ function Wave6AcceptLanguageIdsRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostLanguages",
 	};
 }
 
 /** Builds the shared `$acceptSyntaxHighlightingThemeChanged` route. */
-function Wave6SyntaxHighlightingThemeChangedRoute(): ReverseRoute {
+function SyntaxHighlightingThemeChangedRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptSyntaxHighlightingThemeChanged",
-
-		Shape: "ExtHostLanguages",
 
 		Run: async (_Payload: any, State: ReverseState) => {
 			const Languages = ProxyOf(State, "ExtHostLanguages");
@@ -17314,21 +17319,28 @@ function Wave6SyntaxHighlightingThemeChangedRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostLanguages",
 	};
 }
 
 /** Normalizes the FileOperation discriminant (number, numeric or name). */
-function Wave6FileOperationOf(Payload: any): number {
+function FileOperationOf(Payload: any): number {
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
 		: (Payload?.operation ?? Payload?.kind);
 
 	const Named: Record<string, number> = {
 		copy: 3,
+
 		create: 0,
+
 		delete: 1,
+
 		move: 2,
+
 		rename: 2,
+
 		write: 4,
 	};
 
@@ -17350,7 +17362,12 @@ function Wave6FileOperationOf(Payload: any): number {
 		}
 	}
 
-	if (typeof Raw === "number" && Number.isInteger(Raw) && Raw >= 0 && Raw <= 4) {
+	if (
+		typeof Raw === "number" &&
+		Number.isInteger(Raw) &&
+		Raw >= 0 &&
+		Raw <= 4
+	) {
 		return Raw;
 	}
 
@@ -17362,7 +17379,7 @@ function Wave6FileOperationOf(Payload: any): number {
 }
 
 /** Reads the participant timeout from the will-operation payload. */
-function Wave6ParticipantTimeoutOf(Payload: any): number {
+function ParticipantTimeoutOf(Payload: any): number {
 	const Raw = Array.isArray(Payload)
 		? Payload[2]
 		: (Payload?.timeout ?? Payload?.timeoutMs);
@@ -17373,16 +17390,14 @@ function Wave6ParticipantTimeoutOf(Payload: any): number {
 }
 
 /** Builds the shared `$onWillRunFileOperation` request route. */
-function Wave6WillRunFileOperationRoute(): ReverseRoute {
+function WillRunFileOperationRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$onWillRunFileOperation",
 
-		Shape: "ExtHostFileSystemEventService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Operation = Wave6FileOperationOf(Payload);
+			const Operation = FileOperationOf(Payload);
 
 			const FilesPayload = Array.isArray(Payload)
 				? { files: Payload[1] }
@@ -17401,7 +17416,7 @@ function Wave6WillRunFileOperationRoute(): ReverseRoute {
 							"$onWillRunFileOperation",
 						);
 
-			const Timeout = Wave6ParticipantTimeoutOf(Payload);
+			const Timeout = ParticipantTimeoutOf(Payload);
 
 			const Events = ProxyOf(State, "ExtHostFileSystemEventService");
 
@@ -17415,17 +17430,17 @@ function Wave6WillRunFileOperationRoute(): ReverseRoute {
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostFileSystemEventService",
 	};
 }
 
 /** Builds the shared `$onDidChangePassword` notification route. */
-function Wave6SecretChangedRoute(): ReverseRoute {
+function SecretChangedRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$onDidChangePassword",
-
-		Shape: "ExtHostSecretState",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = Array.isArray(Payload)
@@ -17459,46 +17474,50 @@ function Wave6SecretChangedRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostSecretState",
 	};
 }
 
-/** Wave 6 reverse requests for workspace will-file-operation participants. */
-const Wave6RequestRoutes: Record<string, ReverseRoute> = {
-	"$onWillRunFileOperation": Wave6WillRunFileOperationRoute(),
+/** Reverse requests for workspace will-file-operation participants. */
+const WillFileOperationRequestRoutes: Record<string, ReverseRoute> = {
+	$onWillRunFileOperation: WillRunFileOperationRoute(),
 
-	"ExtHostFileSystemEventService$onWillRunFileOperation":
-		Wave6WillRunFileOperationRoute(),
+	ExtHostFileSystemEventService$onWillRunFileOperation:
+		WillRunFileOperationRoute(),
 };
 
-/** Wave 6 reverse notifications for languages, syntax highlighting and secrets. */
-const Wave6NotificationRoutes: Record<string, ReverseRoute> = {
-	"$acceptLanguageIds": Wave6AcceptLanguageIdsRoute(),
+/** Reverse notifications for languages, syntax highlighting and secrets. */
+const LanguageSecretNotificationRoutes: Record<string, ReverseRoute> = {
+	$acceptLanguageIds: AcceptLanguageIdsRoute(),
 
-	"ExtHostLanguages$acceptLanguageIds": Wave6AcceptLanguageIdsRoute(),
+	$acceptSyntaxHighlightingThemeChanged:
+		SyntaxHighlightingThemeChangedRoute(),
 
-	"$acceptSyntaxHighlightingThemeChanged":
-		Wave6SyntaxHighlightingThemeChangedRoute(),
+	$onDidChangePassword: SecretChangedRoute(),
 
-	"ExtHostLanguages$acceptSyntaxHighlightingThemeChanged":
-		Wave6SyntaxHighlightingThemeChangedRoute(),
+	ExtHostLanguages$acceptLanguageIds: AcceptLanguageIdsRoute(),
 
-	"$onDidChangePassword": Wave6SecretChangedRoute(),
+	ExtHostLanguages$acceptSyntaxHighlightingThemeChanged:
+		SyntaxHighlightingThemeChangedRoute(),
 
-	"ExtHostSecretState$onDidChangePassword": Wave6SecretChangedRoute(),
+	ExtHostSecretState$onDidChangePassword: SecretChangedRoute(),
 };
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave6RequestRoutes,
+
+	WillFileOperationRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave6NotificationRoutes,
+
+	LanguageSecretNotificationRoutes,
 );
 
 // =========================================================================
-// Wave 6 callbacks: storage value broadcast, telemetry level init/change,
+// Ext-host callbacks: storage value broadcast, telemetry level init/change,
 // tunnel/port callbacks, browser/CDP callbacks, debug-visualizer callbacks
 // and edit-session callbacks.
 //
@@ -17571,7 +17590,7 @@ Object.assign(
 //   populated, but no Mountain or Sky UI flow calls the visualizer pull
 //   routes yet; the routes exist so a caller can drive them without adding
 //   new reverse names. `EditSessionIdentityProviders` now has real Mountain
-//   senders (see Wave 12 below):
+//   senders (see the canonical-URI/edit-session section below):
 //   `WorkspaceProvider.AnnounceWorkspaceFolderIdentity` sends
 //   `$onWillCreateEditSessionIdentity`, `$getEditSessionIdentifier` and
 //   `$provideEditSessionIdentityMatch` when workspace folders are added.
@@ -17594,9 +17613,11 @@ Object.assign(
 // =========================================================================
 
 /** Reads one positional or named payload argument. */
-function Wave6CallbacksArgumentOf(
+function ExtHostCallbackArgumentOf(
 	Payload: any,
+
 	Index: number,
+
 	Key: string,
 ): any {
 	if (Array.isArray(Payload)) {
@@ -17611,7 +17632,7 @@ function Wave6CallbacksArgumentOf(
 }
 
 /** Unwraps a `{ value: [...] }` envelope or a bare array into an array. */
-function Wave6CallbacksArrayOf(Value: any): any[] {
+function ExtHostCallbackArrayOf(Value: any): any[] {
 	if (Array.isArray(Value)) {
 		return Value;
 	}
@@ -17624,7 +17645,7 @@ function Wave6CallbacksArrayOf(Value: any): any[] {
 }
 
 /** Coerces a boolean-ish payload value. */
-function Wave6CallbacksBoolOf(Value: any, Fallback: boolean): boolean {
+function ExtHostCallbackBoolOf(Value: any, Fallback: boolean): boolean {
 	if (typeof Value === "boolean") {
 		return Value;
 	}
@@ -17641,7 +17662,7 @@ function Wave6CallbacksBoolOf(Value: any, Fallback: boolean): boolean {
 }
 
 /** Coerces a string-ish payload value (URI objects included). */
-function Wave6CallbacksTextOf(Value: any): string {
+function ExtHostCallbackTextOf(Value: any): string {
 	if (typeof Value === "string") {
 		return Value;
 	}
@@ -17651,7 +17672,19 @@ function Wave6CallbacksTextOf(Value: any): string {
 	}
 
 	if (Value && typeof Value === "object") {
-		for (const Key of ["external", "value", "path", "fsPath", "id", "handle"]) {
+		for (const Key of [
+			"external",
+
+			"value",
+
+			"path",
+
+			"fsPath",
+
+			"id",
+
+			"handle",
+		]) {
 			if (typeof Value[Key] === "string") {
 				return Value[Key];
 			}
@@ -17662,7 +17695,7 @@ function Wave6CallbacksTextOf(Value: any): string {
 }
 
 /** Serializes the raw memento state text `$acceptValue` expects. */
-function Wave6CallbacksRawStateOf(Value: any): string {
+function ExtHostCallbackRawStateOf(Value: any): string {
 	if (typeof Value === "string") {
 		return Value;
 	}
@@ -17681,12 +17714,12 @@ function Wave6CallbacksRawStateOf(Value: any): string {
 }
 
 /** Maps a telemetry level number or setting string to `TelemetryLevel`. */
-function Wave6CallbacksLevelOf(Value: any): number {
+function ExtHostCallbackLevelOf(Value: any): number {
 	if (typeof Value === "number" && Number.isFinite(Value)) {
 		return Math.max(0, Math.min(3, Math.trunc(Value)));
 	}
 
-	const Text = Wave6CallbacksTextOf(Value).toLowerCase();
+	const Text = ExtHostCallbackTextOf(Value).toLowerCase();
 
 	switch (Text) {
 		case "crash":
@@ -17707,23 +17740,21 @@ function Wave6CallbacksLevelOf(Value: any): number {
 }
 
 /** Builds the shared `ExtHostStorage.$acceptValue` notification route. */
-function Wave6CallbacksAcceptValueRoute(): ReverseRoute {
+function ExtHostCallbackAcceptValueRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptValue",
 
-		Shape: "ExtHostStorage",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Shared = Wave6CallbacksBoolOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "shared"),
+			const Shared = ExtHostCallbackBoolOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "shared"),
 
 				false,
 			);
 
-			const Key = Wave6CallbacksTextOf(
-				Wave6CallbacksArgumentOf(Payload, 1, "key"),
+			const Key = ExtHostCallbackTextOf(
+				ExtHostCallbackArgumentOf(Payload, 1, "key"),
 			);
 
 			if (Key.length === 0) {
@@ -17734,44 +17765,48 @@ function Wave6CallbacksAcceptValueRoute(): ReverseRoute {
 				);
 			}
 
-			const Raw = Wave6CallbacksArgumentOf(Payload, 2, "value");
+			const Raw = ExtHostCallbackArgumentOf(Payload, 2, "value");
 
 			const Storage = ProxyOf(State, "ExtHostStorage");
 
 			Storage.$acceptValue(
 				Shared,
+
 				Key,
-				Wave6CallbacksRawStateOf(Raw),
+
+				ExtHostCallbackRawStateOf(Raw),
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostStorage",
 	};
 }
 
 /** Builds the `ExtHostTelemetry.$initializeTelemetryLevel` notification route. */
-function Wave6CallbacksInitializeTelemetryRoute(): ReverseRoute {
+function ExtHostCallbackInitializeTelemetryRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$initializeTelemetryLevel",
 
-		Shape: "ExtHostTelemetry",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Level = Wave6CallbacksLevelOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "level"),
+			const Level = ExtHostCallbackLevelOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "level"),
 			);
 
-			const Supports = Wave6CallbacksBoolOf(
-				Wave6CallbacksArgumentOf(Payload, 1, "supportsTelemetry"),
+			const Supports = ExtHostCallbackBoolOf(
+				ExtHostCallbackArgumentOf(Payload, 1, "supportsTelemetry"),
 
 				false,
 			);
 
-			const RawConfig = Wave6CallbacksArgumentOf(
+			const RawConfig = ExtHostCallbackArgumentOf(
 				Payload,
+
 				2,
+
 				"productConfig",
 			);
 
@@ -17788,27 +17823,29 @@ function Wave6CallbacksInitializeTelemetryRoute(): ReverseRoute {
 
 			Telemetry.$initializeTelemetryLevel(
 				Level,
+
 				Supports,
+
 				ProductConfig,
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTelemetry",
 	};
 }
 
 /** Builds the `ExtHostTelemetry.$onDidChangeTelemetryLevel` route. */
-function Wave6CallbacksTelemetryLevelRoute(): ReverseRoute {
+function ExtHostCallbackTelemetryLevelRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$onDidChangeTelemetryLevel",
 
-		Shape: "ExtHostTelemetry",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Level = Wave6CallbacksLevelOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "level"),
+			const Level = ExtHostCallbackLevelOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "level"),
 			);
 
 			const Telemetry = ProxyOf(State, "ExtHostTelemetry");
@@ -17817,20 +17854,20 @@ function Wave6CallbacksTelemetryLevelRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTelemetry",
 	};
 }
 
 /** Builds the `ExtHostTunnelService.$closeTunnel(remote, silent)` route. */
-function Wave6CallbacksCloseTunnelRoute(): ReverseRoute {
+function ExtHostCallbackCloseTunnelRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$closeTunnel",
 
-		Shape: "ExtHostTunnelService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const RawRemote = Wave6CallbacksArgumentOf(Payload, 0, "remote");
+			const RawRemote = ExtHostCallbackArgumentOf(Payload, 0, "remote");
 
 			const Remote =
 				RawRemote && typeof RawRemote === "object"
@@ -17841,8 +17878,8 @@ function Wave6CallbacksCloseTunnelRoute(): ReverseRoute {
 						? Payload
 						: {};
 
-			const Silent = Wave6CallbacksBoolOf(
-				Wave6CallbacksArgumentOf(Payload, 1, "silent"),
+			const Silent = ExtHostCallbackBoolOf(
+				ExtHostCallbackArgumentOf(Payload, 1, "silent"),
 
 				false,
 			);
@@ -17853,17 +17890,17 @@ function Wave6CallbacksCloseTunnelRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTunnelService",
 	};
 }
 
 /** Builds the `ExtHostTunnelService.$onDidTunnelsChange()` route. */
-function Wave6CallbacksTunnelsChangedRoute(): ReverseRoute {
+function ExtHostCallbackTunnelsChangedRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$onDidTunnelsChange",
-
-		Shape: "ExtHostTunnelService",
 
 		Run: async (_Payload: any, State: ReverseState) => {
 			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
@@ -17872,21 +17909,21 @@ function Wave6CallbacksTunnelsChangedRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTunnelService",
 	};
 }
 
 /** Builds the `ExtHostTunnelService.$registerCandidateFinder(enable)` route. */
-function Wave6CallbacksCandidateFinderRoute(): ReverseRoute {
+function ExtHostCallbackCandidateFinderRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$registerCandidateFinder",
 
-		Shape: "ExtHostTunnelService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Enable = Wave6CallbacksBoolOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "enable"),
+			const Enable = ExtHostCallbackBoolOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "enable"),
 
 				false,
 			);
@@ -17897,45 +17934,45 @@ function Wave6CallbacksCandidateFinderRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTunnelService",
 	};
 }
 
 /** Normalizes a browser-tab DTO for `ExtHostBrowsers`. */
-function Wave6CallbacksTabDtoOf(Payload: any): any {
+function ExtHostCallbackTabDtoOf(Payload: any): any {
 	const Raw =
-		Wave6CallbacksArgumentOf(Payload, 0, "dto") ??
-		Wave6CallbacksArgumentOf(Payload, 0, "tab") ??
+		ExtHostCallbackArgumentOf(Payload, 0, "dto") ??
+		ExtHostCallbackArgumentOf(Payload, 0, "tab") ??
 		(Array.isArray(Payload) ? Payload[0] : Payload);
 
 	const Source = Raw && typeof Raw === "object" ? Raw : {};
 
 	return {
-		favicon:
-			Source.favicon ?? Source.Favicon ?? Source.icon ?? null,
+		favicon: Source.favicon ?? Source.Favicon ?? Source.icon ?? null,
 
-		id: Wave6CallbacksTextOf(
+		id: ExtHostCallbackTextOf(
 			Source.id ?? Source.ID ?? Source.browserId ?? Source.handle,
 		),
 
-		title: Wave6CallbacksTextOf(Source.title ?? Source.Title),
+		title: ExtHostCallbackTextOf(Source.title ?? Source.Title),
 
 		url:
-			Wave6CallbacksTextOf(Source.url ?? Source.URL ?? Source.uri) ||
+			ExtHostCallbackTextOf(Source.url ?? Source.URL ?? Source.uri) ||
 			"about:blank",
 	};
 }
 
 /** Builds one `ExtHostBrowsers.$onDid*` notification route. */
-function Wave6CallbacksBrowserTabRoute(
+function ExtHostCallbackBrowserTabRoute(
 	Method: string,
+
 	Read: (Payload: any) => any,
 ): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: Method,
-
-		Shape: "ExtHostBrowsers",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Browsers = ProxyOf(State, "ExtHostBrowsers");
@@ -17944,29 +17981,31 @@ function Wave6CallbacksBrowserTabRoute(
 
 			return undefined;
 		},
+
+		Shape: "ExtHostBrowsers",
 	};
 }
 
 /** Builds one `ExtHostBrowsers.$onCDP*` notification route. */
-function Wave6CallbacksCdpRoute(Method: string): ReverseRoute {
+function ExtHostCallbackCdpRoute(Method: string): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: Method,
 
-		Shape: "ExtHostBrowsers",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const SessionId = Wave6CallbacksTextOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "sessionId"),
+			const SessionId = ExtHostCallbackTextOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "sessionId"),
 			);
 
 			const Browsers = ProxyOf(State, "ExtHostBrowsers");
 
 			if (Method === "$onCDPSessionMessage") {
-				const Message = Wave6CallbacksArgumentOf(
+				const Message = ExtHostCallbackArgumentOf(
 					Payload,
+
 					1,
+
 					"message",
 				);
 
@@ -17977,20 +18016,21 @@ function Wave6CallbacksCdpRoute(Method: string): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostBrowsers",
 	};
 }
 
 /** Builds one debug-visualizer notification route. */
-function Wave6CallbacksVisualizerNotificationRoute(
+function ExtHostCallbackVisualizerNotificationRoute(
 	Method: string,
+
 	Read: (Payload: any) => any,
 ): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: Method,
-
-		Shape: "ExtHostDebugService",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Debug = ProxyOf(State, "ExtHostDebugService");
@@ -17999,64 +18039,70 @@ function Wave6CallbacksVisualizerNotificationRoute(
 
 			return undefined;
 		},
+
+		Shape: "ExtHostDebugService",
 	};
 }
 
 /** Builds the `ExtHostDebugService.$provideDebugVisualizers` request route. */
-function Wave6CallbacksProvideVisualizersRoute(): ReverseRoute {
+function ExtHostCallbackProvideVisualizersRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$provideDebugVisualizers",
 
-		Shape: "ExtHostDebugService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const ExtensionId = Wave6CallbacksTextOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "extensionId"),
+			const ExtensionId = ExtHostCallbackTextOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "extensionId"),
 			);
 
-			const Id = Wave6CallbacksTextOf(
-				Wave6CallbacksArgumentOf(Payload, 1, "id"),
+			const Id = ExtHostCallbackTextOf(
+				ExtHostCallbackArgumentOf(Payload, 1, "id"),
 			);
 
 			const Context =
-				Wave6CallbacksArgumentOf(Payload, 2, "context") ?? {};
+				ExtHostCallbackArgumentOf(Payload, 2, "context") ?? {};
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
 			return Debug.$provideDebugVisualizers(
 				ExtensionId,
+
 				Id,
+
 				Context,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostDebugService",
 	};
 }
 
 /** Builds the `ExtHostDebugService.$resolveDebugVisualizer` request route. */
-function Wave6CallbacksResolveVisualizerRoute(): ReverseRoute {
+function ExtHostCallbackResolveVisualizerRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$resolveDebugVisualizer",
 
-		Shape: "ExtHostDebugService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = Wave6CallbacksArgumentOf(Payload, 0, "id");
+			const Id = ExtHostCallbackArgumentOf(Payload, 0, "id");
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
 			return Debug.$resolveDebugVisualizer(Id, CancellationTokenStub);
 		},
+
+		Shape: "ExtHostDebugService",
 	};
 }
 
 /** Builds a two-argument visualizer tree request route. */
-function Wave6CallbacksVisualizerTreeRoute(
+function ExtHostCallbackVisualizerTreeRoute(
 	Method: string,
+
 	FirstKey: string,
 ): ReverseRoute {
 	return {
@@ -18064,95 +18110,98 @@ function Wave6CallbacksVisualizerTreeRoute(
 
 		Proxy: Method,
 
-		Shape: "ExtHostDebugService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const First = Wave6CallbacksArgumentOf(Payload, 0, FirstKey);
+			const First = ExtHostCallbackArgumentOf(Payload, 0, FirstKey);
 
-			const Second = Wave6CallbacksArgumentOf(Payload, 1, "element");
+			const Second = ExtHostCallbackArgumentOf(Payload, 1, "element");
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
 			return Debug[Method](First, Second);
 		},
+
+		Shape: "ExtHostDebugService",
 	};
 }
 
 /** Builds the `ExtHostDebugService.$editVisualizerTreeItem` request route. */
-function Wave6CallbacksEditVisualizerRoute(): ReverseRoute {
+function ExtHostCallbackEditVisualizerRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$editVisualizerTreeItem",
 
-		Shape: "ExtHostDebugService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Element = Wave6CallbacksArgumentOf(Payload, 0, "element");
+			const Element = ExtHostCallbackArgumentOf(Payload, 0, "element");
 
-			const Value = Wave6CallbacksArgumentOf(Payload, 1, "value");
+			const Value = ExtHostCallbackArgumentOf(Payload, 1, "value");
 
 			const Debug = ProxyOf(State, "ExtHostDebugService");
 
 			return Debug.$editVisualizerTreeItem(Element, Value);
 		},
+
+		Shape: "ExtHostDebugService",
 	};
 }
 
 /** Reads the workspace-folder URI argument for an edit-session route. */
-function Wave6CallbacksWorkspaceFolderOf(Payload: any): any {
+function ExtHostCallbackWorkspaceFolderOf(Payload: any): any {
 	const Raw =
-		Wave6CallbacksArgumentOf(Payload, 0, "workspaceFolder") ??
-		Wave6CallbacksArgumentOf(Payload, 0, "folder") ??
-		Wave6CallbacksArgumentOf(Payload, 0, "uri") ??
+		ExtHostCallbackArgumentOf(Payload, 0, "workspaceFolder") ??
+		ExtHostCallbackArgumentOf(Payload, 0, "folder") ??
+		ExtHostCallbackArgumentOf(Payload, 0, "uri") ??
 		(Array.isArray(Payload) ? Payload[0] : Payload);
 
 	return NormalizeUri(Raw);
 }
 
 /** Builds the `ExtHostWorkspace.$getEditSessionIdentifier` request route. */
-function Wave6CallbacksEditSessionIdentifierRoute(): ReverseRoute {
+function ExtHostCallbackEditSessionIdentifierRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$getEditSessionIdentifier",
 
-		Shape: "ExtHostWorkspace",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Folder = Wave6CallbacksWorkspaceFolderOf(Payload);
+			const Folder = ExtHostCallbackWorkspaceFolderOf(Payload);
 
 			const Workspace = ProxyOf(State, "ExtHostWorkspace");
 
 			return Workspace.$getEditSessionIdentifier(
 				Folder,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostWorkspace",
 	};
 }
 
 /** Builds the `ExtHostWorkspace.$provideEditSessionIdentityMatch` route. */
-function Wave6CallbacksEditSessionMatchRoute(): ReverseRoute {
+function ExtHostCallbackEditSessionMatchRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$provideEditSessionIdentityMatch",
 
-		Shape: "ExtHostWorkspace",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Folder = Wave6CallbacksWorkspaceFolderOf(Payload);
+			const Folder = ExtHostCallbackWorkspaceFolderOf(Payload);
 
-			const Identity1 = Wave6CallbacksArgumentOf(
+			const Identity1 = ExtHostCallbackArgumentOf(
 				Payload,
+
 				1,
+
 				"identity1",
 			);
 
-			const Identity2 = Wave6CallbacksArgumentOf(
+			const Identity2 = ExtHostCallbackArgumentOf(
 				Payload,
+
 				2,
+
 				"identity2",
 			);
 
@@ -18160,29 +18209,34 @@ function Wave6CallbacksEditSessionMatchRoute(): ReverseRoute {
 
 			return Workspace.$provideEditSessionIdentityMatch(
 				Folder,
+
 				Identity1,
+
 				Identity2,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostWorkspace",
 	};
 }
 
 /** Builds the `ExtHostWorkspace.$onWillCreateEditSessionIdentity` route. */
-function Wave6CallbacksWillCreateEditSessionRoute(): ReverseRoute {
+function ExtHostCallbackWillCreateEditSessionRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$onWillCreateEditSessionIdentity",
 
-		Shape: "ExtHostWorkspace",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Folder = Wave6CallbacksWorkspaceFolderOf(Payload);
+			const Folder = ExtHostCallbackWorkspaceFolderOf(Payload);
 
-			const RawTimeout = Wave6CallbacksArgumentOf(
+			const RawTimeout = ExtHostCallbackArgumentOf(
 				Payload,
+
 				1,
+
 				"timeout",
 			);
 
@@ -18195,143 +18249,186 @@ function Wave6CallbacksWillCreateEditSessionRoute(): ReverseRoute {
 
 			return Workspace.$onWillCreateEditSessionIdentity(
 				Folder,
+
 				CancellationTokenStub,
+
 				Timeout,
 			);
 		},
+
+		Shape: "ExtHostWorkspace",
 	};
 }
 
-/** Wave 6 reverse notifications for the grouped ext-host callbacks. */
-const Wave6CallbackNotificationRoutes: Record<string, ReverseRoute> = {
-	"$acceptValue": Wave6CallbacksAcceptValueRoute(),
+/** Reverse notifications for the grouped ext-host callbacks. */
+const ExtHostCallbackNotificationRoutes: Record<string, ReverseRoute> = {
+	$acceptValue: ExtHostCallbackAcceptValueRoute(),
 
-	"ExtHostStorage$acceptValue": Wave6CallbacksAcceptValueRoute(),
+	$closeTunnel: ExtHostCallbackCloseTunnelRoute(),
 
-	"$initializeTelemetryLevel": Wave6CallbacksInitializeTelemetryRoute(),
+	$initializeTelemetryLevel: ExtHostCallbackInitializeTelemetryRoute(),
 
-	"ExtHostTelemetry$initializeTelemetryLevel":
-		Wave6CallbacksInitializeTelemetryRoute(),
+	$onDidChangeTelemetryLevel: ExtHostCallbackTelemetryLevelRoute(),
 
-	"$onDidChangeTelemetryLevel": Wave6CallbacksTelemetryLevelRoute(),
+	$onDidTunnelsChange: ExtHostCallbackTunnelsChangedRoute(),
 
-	"ExtHostTelemetry$onDidChangeTelemetryLevel":
-		Wave6CallbacksTelemetryLevelRoute(),
+	$registerCandidateFinder: ExtHostCallbackCandidateFinderRoute(),
 
-	"$closeTunnel": Wave6CallbacksCloseTunnelRoute(),
-
-	"ExtHostTunnelService$closeTunnel": Wave6CallbacksCloseTunnelRoute(),
-
-	"$onDidTunnelsChange": Wave6CallbacksTunnelsChangedRoute(),
-
-	"ExtHostTunnelService$onDidTunnelsChange":
-		Wave6CallbacksTunnelsChangedRoute(),
-
-	"$registerCandidateFinder": Wave6CallbacksCandidateFinderRoute(),
-
-	"ExtHostTunnelService$registerCandidateFinder":
-		Wave6CallbacksCandidateFinderRoute(),
-
-	"ExtHostBrowsers$onDidOpenBrowserTab": Wave6CallbacksBrowserTabRoute(
-		"$onDidOpenBrowserTab",
-
-		(Payload: any) => Wave6CallbacksTabDtoOf(Payload),
+	ExtHostBrowsers$onCDPSessionClosed: ExtHostCallbackCdpRoute(
+		"$onCDPSessionClosed",
 	),
 
-	"ExtHostBrowsers$onDidChangeBrowserTabState":
-		Wave6CallbacksBrowserTabRoute(
-			"$onDidChangeBrowserTabState",
+	ExtHostBrowsers$onCDPSessionMessage: ExtHostCallbackCdpRoute(
+		"$onCDPSessionMessage",
+	),
 
-			(Payload: any) => Wave6CallbacksTabDtoOf(Payload),
-		),
+	ExtHostBrowsers$onDidChangeActiveBrowserTab: ExtHostCallbackBrowserTabRoute(
+		"$onDidChangeActiveBrowserTab",
 
-	"ExtHostBrowsers$onDidCloseBrowserTab": Wave6CallbacksBrowserTabRoute(
+		(Payload: any) => {
+			const Raw =
+				ExtHostCallbackArgumentOf(Payload, 0, "browserId") ??
+				ExtHostCallbackArgumentOf(Payload, 0, "id") ??
+				(Array.isArray(Payload) ? Payload[0] : Payload);
+
+			if (Raw === null || Raw === undefined || Raw === "") {
+				return undefined;
+			}
+
+			return ExtHostCallbackTextOf(Raw);
+		},
+	),
+
+	ExtHostBrowsers$onDidChangeBrowserTabState: ExtHostCallbackBrowserTabRoute(
+		"$onDidChangeBrowserTabState",
+
+		(Payload: any) => ExtHostCallbackTabDtoOf(Payload),
+	),
+
+	ExtHostBrowsers$onDidCloseBrowserTab: ExtHostCallbackBrowserTabRoute(
 		"$onDidCloseBrowserTab",
 
 		(Payload: any) =>
-			Wave6CallbacksTextOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "browserId") ??
-					Wave6CallbacksArgumentOf(Payload, 0, "id") ??
+			ExtHostCallbackTextOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "browserId") ??
+					ExtHostCallbackArgumentOf(Payload, 0, "id") ??
 					(Array.isArray(Payload) ? Payload[0] : Payload),
 			),
 	),
 
-	"ExtHostBrowsers$onDidChangeActiveBrowserTab":
-		Wave6CallbacksBrowserTabRoute(
-			"$onDidChangeActiveBrowserTab",
+	ExtHostBrowsers$onDidOpenBrowserTab: ExtHostCallbackBrowserTabRoute(
+		"$onDidOpenBrowserTab",
 
-			(Payload: any) => {
-				const Raw =
-					Wave6CallbacksArgumentOf(Payload, 0, "browserId") ??
-					Wave6CallbacksArgumentOf(Payload, 0, "id") ??
-					(Array.isArray(Payload) ? Payload[0] : Payload);
-
-				if (Raw === null || Raw === undefined || Raw === "") {
-					return undefined;
-				}
-
-				return Wave6CallbacksTextOf(Raw);
-			},
-		),
-
-	"ExtHostBrowsers$onCDPSessionMessage": Wave6CallbacksCdpRoute(
-		"$onCDPSessionMessage",
+		(Payload: any) => ExtHostCallbackTabDtoOf(Payload),
 	),
 
-	"ExtHostBrowsers$onCDPSessionClosed": Wave6CallbacksCdpRoute(
-		"$onCDPSessionClosed",
-	),
-
-	"ExtHostDebugService$executeDebugVisualizerCommand":
-		Wave6CallbacksVisualizerNotificationRoute(
-			"$executeDebugVisualizerCommand",
-
-			(Payload: any) =>
-				Wave6CallbacksArgumentOf(Payload, 0, "id"),
-		),
-
-	"ExtHostDebugService$disposeDebugVisualizers":
-		Wave6CallbacksVisualizerNotificationRoute(
+	ExtHostDebugService$disposeDebugVisualizers:
+		ExtHostCallbackVisualizerNotificationRoute(
 			"$disposeDebugVisualizers",
 
 			(Payload: any) =>
-				Wave6CallbacksArrayOf(
-					Wave6CallbacksArgumentOf(Payload, 0, "ids"),
+				ExtHostCallbackArrayOf(
+					ExtHostCallbackArgumentOf(Payload, 0, "ids"),
 				),
 		),
 
-	"ExtHostDebugService$disposeVisualizedTree":
-		Wave6CallbacksVisualizerNotificationRoute(
+	ExtHostDebugService$disposeVisualizedTree:
+		ExtHostCallbackVisualizerNotificationRoute(
 			"$disposeVisualizedTree",
 
-			(Payload: any) =>
-				Wave6CallbacksArgumentOf(Payload, 0, "element"),
+			(Payload: any) => ExtHostCallbackArgumentOf(Payload, 0, "element"),
 		),
+
+	ExtHostDebugService$executeDebugVisualizerCommand:
+		ExtHostCallbackVisualizerNotificationRoute(
+			"$executeDebugVisualizerCommand",
+
+			(Payload: any) => ExtHostCallbackArgumentOf(Payload, 0, "id"),
+		),
+
+	ExtHostStorage$acceptValue: ExtHostCallbackAcceptValueRoute(),
+
+	ExtHostTelemetry$initializeTelemetryLevel:
+		ExtHostCallbackInitializeTelemetryRoute(),
+
+	ExtHostTelemetry$onDidChangeTelemetryLevel:
+		ExtHostCallbackTelemetryLevelRoute(),
+
+	ExtHostTunnelService$closeTunnel: ExtHostCallbackCloseTunnelRoute(),
+
+	ExtHostTunnelService$onDidTunnelsChange:
+		ExtHostCallbackTunnelsChangedRoute(),
+
+	ExtHostTunnelService$registerCandidateFinder:
+		ExtHostCallbackCandidateFinderRoute(),
 };
 
-/** Wave 6 reverse requests for the grouped ext-host callbacks. */
-const Wave6CallbackRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostTunnelService$providePortAttributes": {
+/** Reverse requests for the grouped ext-host callbacks. */
+const ExtHostCallbackRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostDebugService$editVisualizerTreeItem:
+		ExtHostCallbackEditVisualizerRoute(),
+
+	ExtHostDebugService$getVisualizerTreeItem:
+		ExtHostCallbackVisualizerTreeRoute(
+			"$getVisualizerTreeItem",
+
+			"treeId",
+		),
+
+	ExtHostDebugService$getVisualizerTreeItemChildren:
+		ExtHostCallbackVisualizerTreeRoute(
+			"$getVisualizerTreeItemChildren",
+
+			"treeId",
+		),
+
+	ExtHostDebugService$provideDebugVisualizers:
+		ExtHostCallbackProvideVisualizersRoute(),
+
+	ExtHostDebugService$resolveDebugVisualizer:
+		ExtHostCallbackResolveVisualizerRoute(),
+
+	ExtHostTunnelService$applyCandidateFilter: {
+		Kind: "Request",
+
+		Proxy: "$applyCandidateFilter",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Raw = ExtHostCallbackArgumentOf(Payload, 0, "candidates");
+
+			const Candidates = Array.isArray(Payload)
+				? Payload
+				: ExtHostCallbackArrayOf(Raw ?? Payload);
+
+			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
+
+			return Tunnels.$applyCandidateFilter(Candidates);
+		},
+
+		Shape: "ExtHostTunnelService",
+	},
+
+	ExtHostTunnelService$providePortAttributes: {
 		Kind: "Request",
 
 		Proxy: "$providePortAttributes",
 
-		Shape: "ExtHostTunnelService",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handles = Wave6CallbacksArrayOf(
-				Wave6CallbacksArgumentOf(Payload, 0, "handles"),
+			const Handles = ExtHostCallbackArrayOf(
+				ExtHostCallbackArgumentOf(Payload, 0, "handles"),
 			);
 
-			const Ports = Wave6CallbacksArrayOf(
-				Wave6CallbacksArgumentOf(Payload, 1, "ports"),
+			const Ports = ExtHostCallbackArrayOf(
+				ExtHostCallbackArgumentOf(Payload, 1, "ports"),
 			);
 
-			const Pid = Wave6CallbacksArgumentOf(Payload, 2, "pid");
+			const Pid = ExtHostCallbackArgumentOf(Payload, 2, "pid");
 
-			const CommandLine = Wave6CallbacksArgumentOf(
+			const CommandLine = ExtHostCallbackArgumentOf(
 				Payload,
+
 				3,
+
 				"commandLine",
 			);
 
@@ -18339,76 +18436,45 @@ const Wave6CallbackRequestRoutes: Record<string, ReverseRoute> = {
 
 			return Tunnels.$providePortAttributes(
 				Handles,
+
 				Ports,
+
 				Pid,
+
 				CommandLine,
+
 				CancellationTokenStub,
 			);
 		},
-	},
-
-	"ExtHostTunnelService$applyCandidateFilter": {
-		Kind: "Request",
-
-		Proxy: "$applyCandidateFilter",
 
 		Shape: "ExtHostTunnelService",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Raw = Wave6CallbacksArgumentOf(Payload, 0, "candidates");
-
-			const Candidates = Array.isArray(Payload)
-				? Payload
-				: Wave6CallbacksArrayOf(Raw ?? Payload);
-
-			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
-
-			return Tunnels.$applyCandidateFilter(Candidates);
-		},
 	},
 
-	"ExtHostDebugService$provideDebugVisualizers":
-		Wave6CallbacksProvideVisualizersRoute(),
+	ExtHostWorkspace$getEditSessionIdentifier:
+		ExtHostCallbackEditSessionIdentifierRoute(),
 
-	"ExtHostDebugService$resolveDebugVisualizer":
-		Wave6CallbacksResolveVisualizerRoute(),
+	ExtHostWorkspace$onWillCreateEditSessionIdentity:
+		ExtHostCallbackWillCreateEditSessionRoute(),
 
-	"ExtHostDebugService$getVisualizerTreeItem":
-		Wave6CallbacksVisualizerTreeRoute("$getVisualizerTreeItem", "treeId"),
-
-	"ExtHostDebugService$getVisualizerTreeItemChildren":
-		Wave6CallbacksVisualizerTreeRoute(
-			"$getVisualizerTreeItemChildren",
-
-			"treeId",
-		),
-
-	"ExtHostDebugService$editVisualizerTreeItem":
-		Wave6CallbacksEditVisualizerRoute(),
-
-	"ExtHostWorkspace$getEditSessionIdentifier":
-		Wave6CallbacksEditSessionIdentifierRoute(),
-
-	"ExtHostWorkspace$provideEditSessionIdentityMatch":
-		Wave6CallbacksEditSessionMatchRoute(),
-
-	"ExtHostWorkspace$onWillCreateEditSessionIdentity":
-		Wave6CallbacksWillCreateEditSessionRoute(),
+	ExtHostWorkspace$provideEditSessionIdentityMatch:
+		ExtHostCallbackEditSessionMatchRoute(),
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave6CallbackNotificationRoutes,
+
+	ExtHostCallbackNotificationRoutes,
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave6CallbackRequestRoutes,
+
+	ExtHostCallbackRequestRoutes,
 );
 
 // =========================================================================
-// Wave 6: language-model chat model/access notifications and tool-list
-// notifications (task-74).
+// Language-model chat model/access notifications and tool-list
+// notifications.
 //
 // Contract:
 // - `ExtHostChatProvider$onChatModelsChange` (notification) ->
@@ -18434,7 +18500,7 @@ Object.assign(
 // - The chat streaming routes (`$startChatRequest`, `$acceptResponsePart`,
 //   `$acceptResponseDone`, `$provideLanguageModelChatInfo`,
 //   `$provideTokenLength`, `$isFileIgnored`, `$cancelLanguageModelChatRequest`)
-//   already exist in the Wave 5 section; the chat request state machine is
+//   already exist in the provider-pull section; the chat request state machine is
 //   `started -> streaming -> done | errored | cancelled`.
 //
 // Limits:
@@ -18445,8 +18511,14 @@ Object.assign(
 //   reverse source yet.
 // =========================================================================
 
-/** Reads one positional or named Wave 6 LM argument. */
-function Wave6LMArgumentOf(Payload: any, Index: number, Key: string): any {
+/** Reads one positional or named language-model argument. */
+function LanguageModelArgumentOf(
+	Payload: any,
+
+	Index: number,
+
+	Key: string,
+): any {
 	if (Array.isArray(Payload)) {
 		return Payload[Index];
 	}
@@ -18459,7 +18531,7 @@ function Wave6LMArgumentOf(Payload: any, Index: number, Key: string): any {
 }
 
 /** Normalizes an extension identifier to the ext-host `{ value, _lower }` record. */
-function Wave6LMIdentifierOf(Value: any): any {
+function LanguageModelIdentifierOf(Value: any): any {
 	if (typeof Value === "string") {
 		return { _lower: Value.toLowerCase(), value: Value };
 	}
@@ -18486,7 +18558,7 @@ function Wave6LMIdentifierOf(Value: any): any {
 }
 
 /** Normalizes one `{ from, to, enabled }` access-list entry. */
-function Wave6LMAccessEntryOf(Entry: any): any {
+function LanguageModelAccessEntryOf(Entry: any): any {
 	if (!Entry || typeof Entry !== "object") return Entry;
 
 	return {
@@ -18494,33 +18566,31 @@ function Wave6LMAccessEntryOf(Entry: any): any {
 
 		enabled: Entry.enabled ?? Entry.Enabled ?? false,
 
-		from: Wave6LMIdentifierOf(Entry.from ?? Entry.From),
+		from: LanguageModelIdentifierOf(Entry.from ?? Entry.From),
 
-		to: Wave6LMIdentifierOf(Entry.to ?? Entry.To),
+		to: LanguageModelIdentifierOf(Entry.to ?? Entry.To),
 	};
 }
 
 /** Normalizes the `$updateModelAccesslist` payload into the entry array. */
-function Wave6LMAccessListOf(Payload: any): any[] {
+function LanguageModelAccessListOf(Payload: any): any[] {
 	if (Array.isArray(Payload)) {
 		return Payload.length === 1 && Array.isArray(Payload[0])
 			? Payload[0]
 			: Payload;
 	}
 
-	const Raw = Wave6LMArgumentOf(Payload, 0, "data") ?? Payload?.value;
+	const Raw = LanguageModelArgumentOf(Payload, 0, "data") ?? Payload?.value;
 
 	return Array.isArray(Raw) ? Raw : [];
 }
 
-/** Wave 6 LM notification routes (model list, access list, tool list). */
-const Wave6LMNotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostChatProvider$onChatModelsChange": {
+/** Language-model notification routes (model list, access list, tool list). */
+const LanguageModelNotificationRoutes: Record<string, ReverseRoute> = {
+	ExtHostChatProvider$onChatModelsChange: {
 		Kind: "Notification",
 
 		Proxy: "$onChatModelsChange",
-
-		Shape: "ExtHostChatProvider",
 
 		Run: async (_Payload: any, State: ReverseState) => {
 			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
@@ -18529,18 +18599,18 @@ const Wave6LMNotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostChatProvider$updateModelAccesslist": {
+	ExtHostChatProvider$updateModelAccesslist: {
 		Kind: "Notification",
 
 		Proxy: "$updateModelAccesslist",
 
-		Shape: "ExtHostChatProvider",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Entries = Wave6LMAccessListOf(Payload).map(
-				Wave6LMAccessEntryOf,
+			const Entries = LanguageModelAccessListOf(Payload).map(
+				LanguageModelAccessEntryOf,
 			);
 
 			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
@@ -18549,14 +18619,14 @@ const Wave6LMNotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostLanguageModelTools$onDidChangeTools": {
+	ExtHostLanguageModelTools$onDidChangeTools: {
 		Kind: "Notification",
 
 		Proxy: "$onDidChangeTools",
-
-		Shape: "ExtHostLanguageModelTools",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const ToolsRaw = Array.isArray(Payload)
@@ -18569,6 +18639,7 @@ const Wave6LMNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const ToolService = ProxyOf(
 				State,
+
 				"ExtHostLanguageModelTools",
 			);
 
@@ -18576,16 +18647,19 @@ const Wave6LMNotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostLanguageModelTools",
 	},
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave6LMNotificationRoutes,
+
+	LanguageModelNotificationRoutes,
 );
 
 // ============================================================================
-// BEGIN Wave6 language-feature resolve/release and inline-completion lifecycle
+// BEGIN language-feature resolve/release and inline-completion lifecycle
 // ============================================================================
 
 /**
@@ -18593,13 +18667,11 @@ Object.assign(
  * sends `[handle, idOrSymbol]`; the extHost method is
  * `$resolve*(handle, idOrSymbol, token)`.
  */
-function Wave6LifecycleResolveRoute(Method: string): ReverseRoute {
+function LanguageFeatureResolveRoute(Method: string): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: Method,
-
-		Shape: "ExtHostLanguageFeatures",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = LanguageArgumentsOf(Payload, Method);
@@ -18616,6 +18688,8 @@ function Wave6LifecycleResolveRoute(Method: string): ReverseRoute {
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostLanguageFeatures",
 	};
 }
 
@@ -18623,13 +18697,11 @@ function Wave6LifecycleResolveRoute(Method: string): ReverseRoute {
  * Forwards one `$release*` notification to `ExtHostLanguageFeatures`. Mountain
  * sends `[handle, id]`; the extHost method is `$release*(handle, id)`.
  */
-function Wave6LifecycleReleaseRoute(Method: string): ReverseRoute {
+function LanguageFeatureReleaseRoute(Method: string): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: Method,
-
-		Shape: "ExtHostLanguageFeatures",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = LanguageArgumentsOf(Payload, Method);
@@ -18642,6 +18714,8 @@ function Wave6LifecycleReleaseRoute(Method: string): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostLanguageFeatures",
 	};
 }
 
@@ -18650,13 +18724,11 @@ function Wave6LifecycleReleaseRoute(Method: string): ReverseRoute {
  * notification to `ExtHostLanguageFeatures`. Mountain sends the exact
  * positional arguments after the handle, which the route splices through.
  */
-function Wave6LifecycleInlineRoute(Method: string): ReverseRoute {
+function LanguageFeatureInlineRoute(Method: string): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: Method,
-
-		Shape: "ExtHostLanguageFeatures",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = LanguageArgumentsOf(Payload, Method);
@@ -18669,122 +18741,126 @@ function Wave6LifecycleInlineRoute(Method: string): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostLanguageFeatures",
 	};
 }
 
-/** Wave 6 resolve requests, keyed by the extHost method name. */
-const Wave6LifecycleRequestRoutes: Record<string, ReverseRoute> = {
-	"$resolveCompletionItem": Wave6LifecycleResolveRoute(
+/** Resolve requests, keyed by the extHost method name. */
+const LanguageFeatureLifecycleRequestRoutes: Record<string, ReverseRoute> = {
+	$resolveCodeAction: LanguageFeatureResolveRoute("$resolveCodeAction"),
+
+	$resolveCodeLens: LanguageFeatureResolveRoute("$resolveCodeLens"),
+
+	$resolveCompletionItem: LanguageFeatureResolveRoute(
 		"$resolveCompletionItem",
 	),
 
-	"$resolveCodeAction": Wave6LifecycleResolveRoute("$resolveCodeAction"),
+	$resolveDocumentLink: LanguageFeatureResolveRoute("$resolveDocumentLink"),
 
-	"$resolveInlayHint": Wave6LifecycleResolveRoute("$resolveInlayHint"),
+	$resolveDropEdit: LanguageFeatureResolveRoute("$resolveDropEdit"),
 
-	"$resolveDocumentLink": Wave6LifecycleResolveRoute("$resolveDocumentLink"),
+	$resolveInlayHint: LanguageFeatureResolveRoute("$resolveInlayHint"),
 
-	"$resolveWorkspaceSymbol": Wave6LifecycleResolveRoute(
+	$resolvePasteEdit: LanguageFeatureResolveRoute("$resolvePasteEdit"),
+
+	$resolveWorkspaceSymbol: LanguageFeatureResolveRoute(
 		"$resolveWorkspaceSymbol",
 	),
-
-	"$resolvePasteEdit": Wave6LifecycleResolveRoute("$resolvePasteEdit"),
-
-	"$resolveDropEdit": Wave6LifecycleResolveRoute("$resolveDropEdit"),
-
-	"$resolveCodeLens": Wave6LifecycleResolveRoute("$resolveCodeLens"),
 };
 
-/** Wave 6 release and inline-completion lifecycle notifications. */
-const Wave6LifecycleNotificationRoutes: Record<string, ReverseRoute> = {
-	"$releaseCompletionItems": Wave6LifecycleReleaseRoute(
-		"$releaseCompletionItems",
-	),
+/** Release and inline-completion lifecycle notifications. */
+const LanguageFeatureLifecycleNotificationRoutes: Record<string, ReverseRoute> =
+	{
+		$freeInlineCompletionsList: LanguageFeatureInlineRoute(
+			"$freeInlineCompletionsList",
+		),
 
-	"$releaseCodeActions": Wave6LifecycleReleaseRoute("$releaseCodeActions"),
+		$handleInlineCompletionDidShow: LanguageFeatureInlineRoute(
+			"$handleInlineCompletionDidShow",
+		),
 
-	"$releaseInlayHints": Wave6LifecycleReleaseRoute("$releaseInlayHints"),
+		$handleInlineCompletionEndOfLifetime: LanguageFeatureInlineRoute(
+			"$handleInlineCompletionEndOfLifetime",
+		),
 
-	"$releaseDocumentLinks": Wave6LifecycleReleaseRoute(
-		"$releaseDocumentLinks",
-	),
+		$handleInlineCompletionPartialAccept: LanguageFeatureInlineRoute(
+			"$handleInlineCompletionPartialAccept",
+		),
 
-	"$releaseWorkspaceSymbols": Wave6LifecycleReleaseRoute(
-		"$releaseWorkspaceSymbols",
-	),
+		$handleInlineCompletionRejection: LanguageFeatureInlineRoute(
+			"$handleInlineCompletionRejection",
+		),
 
-	"$releasePasteEdits": Wave6LifecycleReleaseRoute("$releasePasteEdits"),
+		$handleInlineCompletionSetCurrentModelId: LanguageFeatureInlineRoute(
+			"$handleInlineCompletionSetCurrentModelId",
+		),
 
-	"$releaseDocumentOnDropEdits": Wave6LifecycleReleaseRoute(
-		"$releaseDocumentOnDropEdits",
-	),
+		$handleInlineCompletionSetProviderOption: LanguageFeatureInlineRoute(
+			"$handleInlineCompletionSetProviderOption",
+		),
 
-	"$releaseCodeLenses": Wave6LifecycleReleaseRoute("$releaseCodeLenses"),
+		$releaseCallHierarchy: LanguageFeatureReleaseRoute(
+			"$releaseCallHierarchy",
+		),
 
-	"$releaseHover": Wave6LifecycleReleaseRoute("$releaseHover"),
+		$releaseCodeActions: LanguageFeatureReleaseRoute("$releaseCodeActions"),
 
-	"$releaseSignatureHelp": Wave6LifecycleReleaseRoute(
-		"$releaseSignatureHelp",
-	),
+		$releaseCodeLenses: LanguageFeatureReleaseRoute("$releaseCodeLenses"),
 
-	"$releaseDocumentSemanticTokens": Wave6LifecycleReleaseRoute(
-		"$releaseDocumentSemanticTokens",
-	),
+		$releaseCompletionItems: LanguageFeatureReleaseRoute(
+			"$releaseCompletionItems",
+		),
 
-	"$releaseCallHierarchy": Wave6LifecycleReleaseRoute(
-		"$releaseCallHierarchy",
-	),
+		$releaseDocumentLinks: LanguageFeatureReleaseRoute(
+			"$releaseDocumentLinks",
+		),
 
-	"$releaseTypeHierarchy": Wave6LifecycleReleaseRoute(
-		"$releaseTypeHierarchy",
-	),
+		$releaseDocumentOnDropEdits: LanguageFeatureReleaseRoute(
+			"$releaseDocumentOnDropEdits",
+		),
 
-	"$handleInlineCompletionDidShow": Wave6LifecycleInlineRoute(
-		"$handleInlineCompletionDidShow",
-	),
+		$releaseDocumentSemanticTokens: LanguageFeatureReleaseRoute(
+			"$releaseDocumentSemanticTokens",
+		),
 
-	"$handleInlineCompletionPartialAccept": Wave6LifecycleInlineRoute(
-		"$handleInlineCompletionPartialAccept",
-	),
+		$releaseHover: LanguageFeatureReleaseRoute("$releaseHover"),
 
-	"$handleInlineCompletionEndOfLifetime": Wave6LifecycleInlineRoute(
-		"$handleInlineCompletionEndOfLifetime",
-	),
+		$releaseInlayHints: LanguageFeatureReleaseRoute("$releaseInlayHints"),
 
-	"$handleInlineCompletionRejection": Wave6LifecycleInlineRoute(
-		"$handleInlineCompletionRejection",
-	),
+		$releasePasteEdits: LanguageFeatureReleaseRoute("$releasePasteEdits"),
 
-	"$freeInlineCompletionsList": Wave6LifecycleInlineRoute(
-		"$freeInlineCompletionsList",
-	),
+		$releaseSignatureHelp: LanguageFeatureReleaseRoute(
+			"$releaseSignatureHelp",
+		),
 
-	"$handleInlineCompletionSetCurrentModelId": Wave6LifecycleInlineRoute(
-		"$handleInlineCompletionSetCurrentModelId",
-	),
+		$releaseTypeHierarchy: LanguageFeatureReleaseRoute(
+			"$releaseTypeHierarchy",
+		),
 
-	"$handleInlineCompletionSetProviderOption": Wave6LifecycleInlineRoute(
-		"$handleInlineCompletionSetProviderOption",
-	),
-};
+		$releaseWorkspaceSymbols: LanguageFeatureReleaseRoute(
+			"$releaseWorkspaceSymbols",
+		),
+	};
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave6LifecycleRequestRoutes,
+
+	LanguageFeatureLifecycleRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave6LifecycleNotificationRoutes,
+
+	LanguageFeatureLifecycleNotificationRoutes,
 );
 
 // ============================================================================
-// END Wave6 language-feature resolve/release and inline-completion lifecycle
+// END language-feature resolve/release and inline-completion lifecycle
 // ============================================================================
 
 // =========================================================================
-// Wave 6: workspace-trust notifications and MCP state routes
-// (wave6-auth-terminal-mcp, task-75).
+// Workspace-trust notifications and MCP state routes
 //
 // - `$onDidGrantWorkspaceTrust` / `$onDidChangeWorkspaceTrustedFolders` map
 //   Mountain's `WorkspaceProvider` trust transitions to
@@ -18805,8 +18881,8 @@ Object.assign(
 //   `ExtHost<Shape>$<method>` aliases mirror the unprefixed keys.
 // =========================================================================
 
-/** Reads a positional or named argument for one Wave 6 route payload. */
-function Wave6AuthArgumentOf(Payload: any, Index: number, Key: string): any {
+/** Reads a positional or named argument for one workspace-trust/MCP route payload. */
+function TrustMcpArgumentOf(Payload: any, Index: number, Key: string): any {
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object" && Key in Payload) {
@@ -18817,7 +18893,7 @@ function Wave6AuthArgumentOf(Payload: any, Index: number, Key: string): any {
 }
 
 /** Normalizes an MCP definition payload to its `servers` array. */
-function Wave6AuthMcpServersOf(Payload: any): any[] {
+function McpServersOf(Payload: any): any[] {
 	if (Array.isArray(Payload)) return Payload;
 
 	if (
@@ -18831,26 +18907,16 @@ function Wave6AuthMcpServersOf(Payload: any): any[] {
 	return [];
 }
 
-/** Wave 6 workspace-trust and MCP notification routes. */
-const Wave6AuthTrustMcpNotificationRoutes: Record<string, ReverseRoute> = {
-	$onDidGrantWorkspaceTrust: CallRoute(
+/** Workspace-trust and MCP notification routes. */
+const TrustMcpNotificationRoutes: Record<string, ReverseRoute> = {
+	$onDidChangeMcpServerDefinitions: CallRoute(
 		"Notification",
 
-		"ExtHostWorkspace",
+		"ExtHostMcp",
 
-		"$onDidGrantWorkspaceTrust",
+		"$onDidChangeMcpServerDefinitions",
 
-		() => [],
-	),
-
-	"ExtHostWorkspace$onDidGrantWorkspaceTrust": CallRoute(
-		"Notification",
-
-		"ExtHostWorkspace",
-
-		"$onDidGrantWorkspaceTrust",
-
-		() => [],
+		(Payload: any) => [McpServersOf(Payload)],
 	),
 
 	$onDidChangeWorkspaceTrustedFolders: CallRoute(
@@ -18863,34 +18929,14 @@ const Wave6AuthTrustMcpNotificationRoutes: Record<string, ReverseRoute> = {
 		() => [],
 	),
 
-	"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders": CallRoute(
+	$onDidGrantWorkspaceTrust: CallRoute(
 		"Notification",
 
 		"ExtHostWorkspace",
 
-		"$onDidChangeWorkspaceTrustedFolders",
+		"$onDidGrantWorkspaceTrust",
 
 		() => [],
-	),
-
-	$onDidChangeMcpServerDefinitions: CallRoute(
-		"Notification",
-
-		"ExtHostMcp",
-
-		"$onDidChangeMcpServerDefinitions",
-
-		(Payload: any) => [Wave6AuthMcpServersOf(Payload)],
-	),
-
-	"ExtHostMcp$onDidChangeMcpServerDefinitions": CallRoute(
-		"Notification",
-
-		"ExtHostMcp",
-
-		"$onDidChangeMcpServerDefinitions",
-
-		(Payload: any) => [Wave6AuthMcpServersOf(Payload)],
 	),
 
 	$sendMessage: CallRoute(
@@ -18901,23 +18947,9 @@ const Wave6AuthTrustMcpNotificationRoutes: Record<string, ReverseRoute> = {
 		"$sendMessage",
 
 		(Payload: any) => [
-			Wave6AuthArgumentOf(Payload, 0, "id"),
+			TrustMcpArgumentOf(Payload, 0, "id"),
 
-			Wave6AuthArgumentOf(Payload, 1, "message"),
-		],
-	),
-
-	"ExtHostMcp$sendMessage": CallRoute(
-		"Notification",
-
-		"ExtHostMcp",
-
-		"$sendMessage",
-
-		(Payload: any) => [
-			Wave6AuthArgumentOf(Payload, 0, "id"),
-
-			Wave6AuthArgumentOf(Payload, 1, "message"),
+			TrustMcpArgumentOf(Payload, 1, "message"),
 		],
 	),
 
@@ -18928,22 +18960,66 @@ const Wave6AuthTrustMcpNotificationRoutes: Record<string, ReverseRoute> = {
 
 		"$stopMcp",
 
-		(Payload: any) => [Wave6AuthArgumentOf(Payload, 0, "id")],
+		(Payload: any) => [TrustMcpArgumentOf(Payload, 0, "id")],
 	),
 
-	"ExtHostMcp$stopMcp": CallRoute(
+	ExtHostMcp$onDidChangeMcpServerDefinitions: CallRoute(
+		"Notification",
+
+		"ExtHostMcp",
+
+		"$onDidChangeMcpServerDefinitions",
+
+		(Payload: any) => [McpServersOf(Payload)],
+	),
+
+	ExtHostMcp$sendMessage: CallRoute(
+		"Notification",
+
+		"ExtHostMcp",
+
+		"$sendMessage",
+
+		(Payload: any) => [
+			TrustMcpArgumentOf(Payload, 0, "id"),
+
+			TrustMcpArgumentOf(Payload, 1, "message"),
+		],
+	),
+
+	ExtHostMcp$stopMcp: CallRoute(
 		"Notification",
 
 		"ExtHostMcp",
 
 		"$stopMcp",
 
-		(Payload: any) => [Wave6AuthArgumentOf(Payload, 0, "id")],
+		(Payload: any) => [TrustMcpArgumentOf(Payload, 0, "id")],
+	),
+
+	ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders: CallRoute(
+		"Notification",
+
+		"ExtHostWorkspace",
+
+		"$onDidChangeWorkspaceTrustedFolders",
+
+		() => [],
+	),
+
+	ExtHostWorkspace$onDidGrantWorkspaceTrust: CallRoute(
+		"Notification",
+
+		"ExtHostWorkspace",
+
+		"$onDidGrantWorkspaceTrust",
+
+		() => [],
 	),
 };
 
-/** Wave 6 MCP launch-resolution request routes. */
-const Wave6AuthTrustMcpRequestRoutes: Record<string, ReverseRoute> = {
+/** MCP launch-resolution request routes. */
+const TrustMcpRequestRoutes: Record<string, ReverseRoute> = {
 	$resolveMcpLaunch: CallRoute(
 		"Request",
 
@@ -18952,13 +19028,13 @@ const Wave6AuthTrustMcpRequestRoutes: Record<string, ReverseRoute> = {
 		"$resolveMcpLaunch",
 
 		(Payload: any) => [
-			Wave6AuthArgumentOf(Payload, 0, "collectionId"),
+			TrustMcpArgumentOf(Payload, 0, "collectionId"),
 
-			Wave6AuthArgumentOf(Payload, 1, "label"),
+			TrustMcpArgumentOf(Payload, 1, "label"),
 		],
 	),
 
-	"ExtHostMcp$resolveMcpLaunch": CallRoute(
+	ExtHostMcp$resolveMcpLaunch: CallRoute(
 		"Request",
 
 		"ExtHostMcp",
@@ -18966,26 +19042,28 @@ const Wave6AuthTrustMcpRequestRoutes: Record<string, ReverseRoute> = {
 		"$resolveMcpLaunch",
 
 		(Payload: any) => [
-			Wave6AuthArgumentOf(Payload, 0, "collectionId"),
+			TrustMcpArgumentOf(Payload, 0, "collectionId"),
 
-			Wave6AuthArgumentOf(Payload, 1, "label"),
+			TrustMcpArgumentOf(Payload, 1, "label"),
 		],
 	),
 };
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave6AuthTrustMcpRequestRoutes,
+
+	TrustMcpRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave6AuthTrustMcpNotificationRoutes,
+
+	TrustMcpNotificationRoutes,
 );
 
 // =========================================================================
-// Wave 7: LM binary data-part buffers and notebook serializer/status-bar
-// reverse routes (wave7-lm-notebook, task-85).
+// LM binary data-part buffers and notebook serializer/status-bar
+// reverse routes.
 //
 // Contract:
 // - Chat streaming (`ExtHostChatProvider$startChatRequest`,
@@ -19040,12 +19118,11 @@ Object.assign(
 // =========================================================================
 
 /** Loads the Rest output's `SerializableObjectWithBuffers` wrapper class. */
-let Wave7SerializableWrapperPromise: Promise<any> | undefined;
+let SerializableWrapperPromise: Promise<any> | undefined;
 
-function Wave7LoadSerializableWrapper(): Promise<any> {
-
-	if (!Wave7SerializableWrapperPromise) {
-		Wave7SerializableWrapperPromise = (async () => {
+function LoadSerializableWrapper(): Promise<any> {
+	if (!SerializableWrapperPromise) {
+		SerializableWrapperPromise = (async () => {
 			try {
 				const Root =
 					(globalThis as any)._VSCODE_FILE_ROOT ?? ResolveOut();
@@ -19071,13 +19148,12 @@ function Wave7LoadSerializableWrapper(): Promise<any> {
 		})();
 	}
 
-	return Wave7SerializableWrapperPromise;
+	return SerializableWrapperPromise;
 }
 
 /** Wraps `Value` in the ext-host `SerializableObjectWithBuffers` when loadable. */
-async function Wave7WrapSerializable(Value: any): Promise<any> {
-
-	const Ctor = await Wave7LoadSerializableWrapper();
+async function WrapSerializable(Value: any): Promise<any> {
+	const Ctor = await LoadSerializableWrapper();
 
 	if (Ctor) {
 		try {
@@ -19094,7 +19170,7 @@ async function Wave7WrapSerializable(Value: any): Promise<any> {
  * Decodes one base64 / byte-array / VSBuffer-like value into bytes.
  * Strings that are not valid padded base64 are treated as UTF-8 text.
  */
-function Wave7BytesOf(Value: any): Uint8Array | undefined {
+function BytesOf(Value: any): Uint8Array | undefined {
 	if (Value === null || Value === undefined) return undefined;
 
 	if (typeof Value === "string") {
@@ -19117,10 +19193,7 @@ function Wave7BytesOf(Value: any): Uint8Array | undefined {
 
 	if (Value instanceof Uint8Array) return Value;
 
-	if (
-		typeof ArrayBuffer !== "undefined" &&
-		Value instanceof ArrayBuffer
-	) {
+	if (typeof ArrayBuffer !== "undefined" && Value instanceof ArrayBuffer) {
 		return new Uint8Array(Value);
 	}
 
@@ -19151,8 +19224,7 @@ function Wave7BytesOf(Value: any): Uint8Array | undefined {
 		if (
 			Keys.length > 0 &&
 			Keys.every(
-				(Key) =>
-					/^\d+$/.test(Key) && typeof Value[Key] === "number",
+				(Key) => /^\d+$/.test(Key) && typeof Value[Key] === "number",
 			)
 		) {
 			const Length = Math.max(...Keys.map(Number)) + 1;
@@ -19168,10 +19240,15 @@ function Wave7BytesOf(Value: any): Uint8Array | undefined {
 
 		for (const Field of [
 			"buffer",
+
 			"valueBytes",
+
 			"ValueBytes",
+
 			"bytes",
+
 			"base64",
+
 			"data",
 		]) {
 			if (
@@ -19179,7 +19256,7 @@ function Wave7BytesOf(Value: any): Uint8Array | undefined {
 				Value[Field] !== Value &&
 				typeof Value[Field] !== "function"
 			) {
-				const Bytes = Wave7BytesOf(Value[Field]);
+				const Bytes = BytesOf(Value[Field]);
 
 				if (Bytes) return Bytes;
 			}
@@ -19190,9 +19267,8 @@ function Wave7BytesOf(Value: any): Uint8Array | undefined {
 }
 
 /** Wraps one buffer-shaped value in a real ext-host `VSBuffer`. */
-async function Wave7VSBufferOf(Value: any): Promise<any | undefined> {
-
-	const Bytes = Wave7BytesOf(Value);
+async function VSBufferOf(Value: any): Promise<any | undefined> {
+	const Bytes = BytesOf(Value);
 
 	if (!Bytes) return undefined;
 
@@ -19203,14 +19279,14 @@ async function Wave7VSBufferOf(Value: any): Promise<any | undefined> {
  * Recursively revives chat part buffers: a data part's `data` field (and an
  * image-url value's `data` field) becomes a `VSBuffer`.
  */
-async function Wave7ReviveChatTree(Value: any): Promise<any> {
+async function ReviveChatTree(Value: any): Promise<any> {
 	if (Value === null || Value === undefined) return Value;
 
 	if (Array.isArray(Value)) {
 		const Out: any[] = [];
 
 		for (const Each of Value) {
-			Out.push(await Wave7ReviveChatTree(Each));
+			Out.push(await ReviveChatTree(Each));
 		}
 
 		return Out;
@@ -19225,7 +19301,7 @@ async function Wave7ReviveChatTree(Value: any): Promise<any> {
 		typeof Value.byteLength === "number" &&
 		Object.keys(Value).length <= 2
 	) {
-		const Buffer = await Wave7VSBufferOf(Value);
+		const Buffer = await VSBufferOf(Value);
 
 		return Buffer ?? Value;
 	}
@@ -19236,14 +19312,13 @@ async function Wave7ReviveChatTree(Value: any): Promise<any> {
 		if (
 			Key === "data" &&
 			(Value.type === "data" ||
-				(Value.mimeType !== undefined &&
-					Value.mimeType !== null))
+				(Value.mimeType !== undefined && Value.mimeType !== null))
 		) {
-			const Buffer = await Wave7VSBufferOf(Field);
+			const Buffer = await VSBufferOf(Field);
 
 			Out[Key] = Buffer ?? Field;
 		} else {
-			Out[Key] = await Wave7ReviveChatTree(Field);
+			Out[Key] = await ReviveChatTree(Field);
 		}
 	}
 
@@ -19255,19 +19330,16 @@ async function Wave7ReviveChatTree(Value: any): Promise<any> {
  * `VSBuffer` under `valueBytes` (the ext-host `NotebookCellOutputItem.to`
  * shape), dropping the textual `value` alias.
  */
-async function Wave7NormalizeNotebookItem(Item: any): Promise<any> {
+async function NormalizeNotebookItem(Item: any): Promise<any> {
 	if (!Item || typeof Item !== "object") return Item;
 
 	const Out: Record<string, any> = { ...Item };
 
 	const Source =
-		Item.valueBytes ??
-		Item.ValueBytes ??
-		Item.value ??
-		Item.Value;
+		Item.valueBytes ?? Item.ValueBytes ?? Item.value ?? Item.Value;
 
 	if (Source !== undefined) {
-		const Buffer = await Wave7VSBufferOf(Source);
+		const Buffer = await VSBufferOf(Source);
 
 		if (Buffer) {
 			Out.valueBytes = Buffer;
@@ -19284,7 +19356,7 @@ async function Wave7NormalizeNotebookItem(Item: any): Promise<any> {
 }
 
 /** Normalizes a `NotebookData` payload's cells/output items in place-safe copies. */
-async function Wave7NormalizeNotebookData(Data: any): Promise<any> {
+async function NormalizeNotebookData(Data: any): Promise<any> {
 	if (!Data || typeof Data !== "object") return Data;
 
 	const Raw =
@@ -19327,7 +19399,7 @@ async function Wave7NormalizeNotebookData(Data: any): Promise<any> {
 
 						for (const Item of Output.items) {
 							OutputOut.items.push(
-								await Wave7NormalizeNotebookItem(Item),
+								await NormalizeNotebookItem(Item),
 							);
 						}
 					}
@@ -19344,7 +19416,7 @@ async function Wave7NormalizeNotebookData(Data: any): Promise<any> {
 }
 
 /** Normalizes the `addedDocuments` cells of a document/editors delta. */
-async function Wave7NormalizeNotebookDelta(Delta: any): Promise<any> {
+async function NormalizeNotebookDelta(Delta: any): Promise<any> {
 	if (!Delta || typeof Delta !== "object") return Delta;
 
 	if (Array.isArray(Delta.addedDocuments)) {
@@ -19353,23 +19425,21 @@ async function Wave7NormalizeNotebookDelta(Delta: any): Promise<any> {
 		Out.addedDocuments = [];
 
 		for (const Document of Delta.addedDocuments) {
-			Out.addedDocuments.push(
-				await Wave7NormalizeNotebookData(Document),
-			);
+			Out.addedDocuments.push(await NormalizeNotebookData(Document));
 		}
 
 		return Out;
 	}
 
 	if (Array.isArray(Delta.cells)) {
-		return Wave7NormalizeNotebookData(Delta);
+		return NormalizeNotebookData(Delta);
 	}
 
 	return Delta;
 }
 
 /** Converts a reply containing `VSBuffer` instances into JSON-safe records. */
-function Wave7JsonSafe(Value: any, Depth = 0): any {
+function JsonSafe(Value: any, Depth = 0): any {
 	if (Value === null || Value === undefined) return Value;
 
 	if (typeof Value !== "object") return Value;
@@ -19386,7 +19456,7 @@ function Wave7JsonSafe(Value: any, Depth = 0): any {
 	}
 
 	if (Array.isArray(Value)) {
-		return Value.map((Each) => Wave7JsonSafe(Each, Depth + 1));
+		return Value.map((Each) => JsonSafe(Each, Depth + 1));
 	}
 
 	if (Depth > 24) return Value;
@@ -19394,42 +19464,40 @@ function Wave7JsonSafe(Value: any, Depth = 0): any {
 	const Out: Record<string, any> = {};
 
 	for (const [Key, Field] of Object.entries(Value)) {
-		Out[Key] = Wave7JsonSafe(Field, Depth + 1);
+		Out[Key] = JsonSafe(Field, Depth + 1);
 	}
 
 	return Out;
 }
 
-/** Wave 7 LM binary-buffer and notebook serializer request routes. */
-const Wave7LMNotebookRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostChatProvider$startChatRequest": {
+/** LM binary-buffer and notebook serializer request routes. */
+const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostChatProvider$startChatRequest: {
 		Kind: "Request",
 
 		Proxy: "$startChatRequest",
 
-		Shape: "ExtHostChatProvider",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const ModelId = Wave5ArgumentOf(Payload, 0, "modelId") ?? "";
+			const ModelId = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
 
-			const RequestId = Wave5ArgumentOf(Payload, 1, "requestId") ?? 0;
+			const RequestId = ProviderArgumentOf(Payload, 1, "requestId") ?? 0;
 
-			const From = Wave5ArgumentOf(Payload, 2, "from");
+			const From = ProviderArgumentOf(Payload, 2, "from");
 
-			const MessagesRaw = Wave5ArgumentOf(Payload, 3, "messages");
+			const MessagesRaw = ProviderArgumentOf(Payload, 3, "messages");
 
 			const RawValue =
 				MessagesRaw &&
 				typeof MessagesRaw === "object" &&
 				"value" in MessagesRaw
 					? MessagesRaw.value
-					: Wave5ArrayOf(MessagesRaw);
+					: ProviderArrayOf(MessagesRaw);
 
-			const Revived = await Wave7ReviveChatTree(RawValue);
+			const Revived = await ReviveChatTree(RawValue);
 
-			const Messages = await Wave7WrapSerializable(Revived);
+			const Messages = await WrapSerializable(Revived);
 
-			const Options = Wave5ArgumentOf(Payload, 4, "options") ?? {};
+			const Options = ProviderArgumentOf(Payload, 4, "options") ?? {};
 
 			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
 
@@ -19449,27 +19517,27 @@ const Wave7LMNotebookRequestRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostNotebook$dataToNotebook": {
+	ExtHostNotebook$dataToNotebook: {
 		Kind: "Request",
 
 		Proxy: "$dataToNotebook",
 
-		Shape: "ExtHostNotebook",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostNotebook$dataToNotebook",
 			);
 
 			const RawBytes =
-				Wave5ArgumentOf(Payload, 1, "bytes") ??
-				Wave5ArgumentOf(Payload, 1, "data");
+				ProviderArgumentOf(Payload, 1, "bytes") ??
+				ProviderArgumentOf(Payload, 1, "data");
 
-			const Bytes = Wave7BytesOf(RawBytes) ?? new Uint8Array(0);
+			const Bytes = BytesOf(RawBytes) ?? new Uint8Array(0);
 
 			const Buffer = await WrapVSBuffer(Bytes);
 
@@ -19491,31 +19559,31 @@ const Wave7LMNotebookRequestRoutes: Record<string, ReverseRoute> = {
 					? Answer.value
 					: Answer;
 
-			return Wave7JsonSafe(Reply);
+			return JsonSafe(Reply);
 		},
+
+		Shape: "ExtHostNotebook",
 	},
 
-	"ExtHostNotebook$notebookToData": {
+	ExtHostNotebook$notebookToData: {
 		Kind: "Request",
 
 		Proxy: "$notebookToData",
 
-		Shape: "ExtHostNotebook",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostNotebook$notebookToData",
 			);
 
 			const RawData =
-				Wave5ArgumentOf(Payload, 1, "data") ??
-				Wave5ArgumentOf(Payload, 1, "notebookData");
+				ProviderArgumentOf(Payload, 1, "data") ??
+				ProviderArgumentOf(Payload, 1, "notebookData");
 
-			const Normalized = await Wave7NormalizeNotebookData(RawData);
+			const Normalized = await NormalizeNotebookData(RawData);
 
-			const Wrapped = await Wave7WrapSerializable(Normalized);
+			const Wrapped = await WrapSerializable(Normalized);
 
 			const Notebook = ProxyOf(State, "ExtHostNotebook");
 
@@ -19527,27 +19595,27 @@ const Wave7LMNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				CancellationTokenStub,
 			);
 
-			return Wave7JsonSafe(Answer);
+			return JsonSafe(Answer);
 		},
+
+		Shape: "ExtHostNotebook",
 	},
 
-	"ExtHostNotebook$provideNotebookCellStatusBarItems": {
+	ExtHostNotebook$provideNotebookCellStatusBarItems: {
 		Kind: "Request",
 
 		Proxy: "$provideNotebookCellStatusBarItems",
 
-		Shape: "ExtHostNotebook",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostNotebook$provideNotebookCellStatusBarItems",
 			);
 
-			const UriRaw = Wave5ArgumentOf(Payload, 1, "uri");
+			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
 
-			const Index = Wave5ArgumentOf(Payload, 2, "index") ?? 0;
+			const Index = ProviderArgumentOf(Payload, 2, "index") ?? 0;
 
 			const Notebook = ProxyOf(State, "ExtHostNotebook");
 
@@ -19561,34 +19629,53 @@ const Wave7LMNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostNotebook",
 	},
 };
 
-/** Wave 7 LM binary-buffer and notebook delta notification routes. */
-const Wave7LMNotebookNotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostChatProvider$acceptResponsePart": {
+/** LM binary-buffer and notebook delta notification routes. */
+const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
+	$acceptDocumentAndEditorsDelta: {
+		Kind: "Notification",
+
+		Proxy: "$acceptDocumentAndEditorsDelta",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Delta = Payload?.value ?? Payload;
+
+			const Normalized = await NormalizeNotebookDelta(Delta);
+
+			const Wrapped = await WrapSerializable(Normalized);
+
+			const Notebook = ProxyOf(State, "ExtHostNotebook");
+
+			await Notebook.$acceptDocumentAndEditorsDelta(Wrapped);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostNotebook",
+	},
+
+	ExtHostChatProvider$acceptResponsePart: {
 		Kind: "Notification",
 
 		Proxy: "$acceptResponsePart",
 
-		Shape: "ExtHostChatProvider",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const RequestId =
-				Wave5ArgumentOf(Payload, 0, "requestId") ?? 0;
+			const RequestId = ProviderArgumentOf(Payload, 0, "requestId") ?? 0;
 
-			const ChunkRaw = Wave5ArgumentOf(Payload, 1, "chunk");
+			const ChunkRaw = ProviderArgumentOf(Payload, 1, "chunk");
 
 			const RawValue =
-				ChunkRaw &&
-				typeof ChunkRaw === "object" &&
-				"value" in ChunkRaw
+				ChunkRaw && typeof ChunkRaw === "object" && "value" in ChunkRaw
 					? ChunkRaw.value
-					: Wave5ArrayOf(ChunkRaw);
+					: ProviderArrayOf(ChunkRaw);
 
-			const Revived = await Wave7ReviveChatTree(RawValue);
+			const Revived = await ReviveChatTree(RawValue);
 
-			const Chunk = await Wave7WrapSerializable(Revived);
+			const Chunk = await WrapSerializable(Revived);
 
 			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
 
@@ -19596,21 +19683,21 @@ const Wave7LMNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostChatProvider",
 	},
 
-	"ExtHostNotebook$acceptDocumentAndEditorsDelta": {
+	ExtHostNotebook$acceptDocumentAndEditorsDelta: {
 		Kind: "Notification",
 
 		Proxy: "$acceptDocumentAndEditorsDelta",
 
-		Shape: "ExtHostNotebook",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Delta = Payload?.value ?? Payload;
 
-			const Normalized = await Wave7NormalizeNotebookDelta(Delta);
+			const Normalized = await NormalizeNotebookDelta(Delta);
 
-			const Wrapped = await Wave7WrapSerializable(Normalized);
+			const Wrapped = await WrapSerializable(Normalized);
 
 			const Notebook = ProxyOf(State, "ExtHostNotebook");
 
@@ -19618,40 +19705,18 @@ const Wave7LMNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
-	},
-
-	"$acceptDocumentAndEditorsDelta": {
-		Kind: "Notification",
-
-		Proxy: "$acceptDocumentAndEditorsDelta",
 
 		Shape: "ExtHostNotebook",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Delta = Payload?.value ?? Payload;
-
-			const Normalized = await Wave7NormalizeNotebookDelta(Delta);
-
-			const Wrapped = await Wave7WrapSerializable(Normalized);
-
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
-
-			await Notebook.$acceptDocumentAndEditorsDelta(Wrapped);
-
-			return undefined;
-		},
 	},
 
-	"ExtHostNotebook$releaseNotebookCellStatusBarItems": {
+	ExtHostNotebook$releaseNotebookCellStatusBarItems: {
 		Kind: "Notification",
 
 		Proxy: "$releaseNotebookCellStatusBarItems",
 
-		Shape: "ExtHostNotebook",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const CacheId =
-				Wave5ArgumentOf(Payload, 0, "cacheId") ??
+				ProviderArgumentOf(Payload, 0, "cacheId") ??
 				Payload?.cacheId ??
 				"";
 
@@ -19661,48 +19726,52 @@ const Wave7LMNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebook",
 	},
 };
 
 // Sky/legacy aliases for the notebook serializer and status-bar routes.
-Wave7LMNotebookRequestRoutes["notebook.dataToNotebook"] =
-	Wave7LMNotebookRequestRoutes["ExtHostNotebook$dataToNotebook"];
+LanguageModelNotebookRequestRoutes["notebook.dataToNotebook"] =
+	LanguageModelNotebookRequestRoutes["ExtHostNotebook$dataToNotebook"];
 
-Wave7LMNotebookRequestRoutes["notebook.notebookToData"] =
-	Wave7LMNotebookRequestRoutes["ExtHostNotebook$notebookToData"];
+LanguageModelNotebookRequestRoutes["notebook.notebookToData"] =
+	LanguageModelNotebookRequestRoutes["ExtHostNotebook$notebookToData"];
 
-Wave7LMNotebookRequestRoutes[
+LanguageModelNotebookRequestRoutes[
 	"notebook.provideNotebookCellStatusBarItems"
 ] =
-	Wave7LMNotebookRequestRoutes[
+	LanguageModelNotebookRequestRoutes[
 		"ExtHostNotebook$provideNotebookCellStatusBarItems"
 	];
 
-Wave7LMNotebookNotificationRoutes[
+LanguageModelNotebookNotificationRoutes[
 	"notebook.releaseNotebookCellStatusBarItems"
 ] =
-	Wave7LMNotebookNotificationRoutes[
+	LanguageModelNotebookNotificationRoutes[
 		"ExtHostNotebook$releaseNotebookCellStatusBarItems"
 	];
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave7LMNotebookRequestRoutes,
+
+	LanguageModelNotebookRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave7LMNotebookNotificationRoutes,
+
+	LanguageModelNotebookNotificationRoutes,
 );
 
 // ============================================================================
-// END Wave 7 LM binary data-part buffers and notebook serializer/status-bar
-// reverse routes (wave7-lm-notebook, task-85)
+// END LM binary data-part buffers and notebook serializer/status-bar
+// reverse routes
 // ============================================================================
 
 // =========================================================================
-// Wave 7: authentication dynamic-provider notifications and MCP transport
-// routes (wave7-auth-mcp-comments, task-84).
+// Authentication dynamic-provider notifications and MCP transport
+// routes.
 //
 // - `$onDidUnregisterAuthenticationProvider` -> ExtHostAuthentication
 //   `$onDidUnregisterAuthenticationProvider(id)`; positional `[id]` or
@@ -19723,10 +19792,12 @@ Object.assign(
 //   `ExtHost<Shape>$<method>` alias.
 // =========================================================================
 
-/** Reads a positional or named argument for one Wave 7 auth/MCP route. */
-function Wave7AuthMcpArgumentOf(
+/** Reads a positional or named argument for one auth/MCP route. */
+function AuthMcpArgumentOf(
 	Payload: any,
+
 	Index: number,
+
 	Key: string,
 ): any {
 	if (Array.isArray(Payload)) return Payload[Index];
@@ -19739,10 +19810,10 @@ function Wave7AuthMcpArgumentOf(
 }
 
 /** Normalizes `$startMcp` options from `opts`/`options` or flat fields. */
-function Wave7AuthMcpStartOptionsOf(Payload: any): any {
+function AuthMcpStartOptionsOf(Payload: any): any {
 	const Explicit =
-		Wave7AuthMcpArgumentOf(Payload, 1, "opts") ??
-		Wave7AuthMcpArgumentOf(Payload, 1, "options");
+		AuthMcpArgumentOf(Payload, 1, "opts") ??
+		AuthMcpArgumentOf(Payload, 1, "options");
 
 	if (Explicit && typeof Explicit === "object" && !Array.isArray(Explicit)) {
 		return Explicit;
@@ -19751,11 +19822,7 @@ function Wave7AuthMcpStartOptionsOf(Payload: any): any {
 	if (Payload && typeof Payload === "object" && !Array.isArray(Payload)) {
 		const Options: Record<string, any> = {};
 
-		for (const Key of [
-			"launch",
-			"defaultCwd",
-			"errorOnUserInteraction",
-		]) {
+		for (const Key of ["launch", "defaultCwd", "errorOnUserInteraction"]) {
 			if (Key in Payload) Options[Key] = Payload[Key];
 		}
 
@@ -19765,34 +19832,8 @@ function Wave7AuthMcpStartOptionsOf(Payload: any): any {
 	return {};
 }
 
-/** Wave 7 authentication and MCP transport notification routes. */
-const Wave7AuthMcpNotificationRoutes: Record<string, ReverseRoute> = {
-	$onDidUnregisterAuthenticationProvider: CallRoute(
-		"Notification",
-
-		"ExtHostAuthentication",
-
-		"$onDidUnregisterAuthenticationProvider",
-
-		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "id") ??
-				Wave7AuthMcpArgumentOf(Payload, 0, "providerId"),
-		],
-	),
-
-	"ExtHostAuthentication$onDidUnregisterAuthenticationProvider": CallRoute(
-		"Notification",
-
-		"ExtHostAuthentication",
-
-		"$onDidUnregisterAuthenticationProvider",
-
-		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "id") ??
-				Wave7AuthMcpArgumentOf(Payload, 0, "providerId"),
-		],
-	),
-
+/** Authentication and MCP transport notification routes. */
+const AuthMcpNotificationRoutes: Record<string, ReverseRoute> = {
 	$onDidChangeDynamicAuthProviderTokens: CallRoute(
 		"Notification",
 
@@ -19801,29 +19842,25 @@ const Wave7AuthMcpNotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidChangeDynamicAuthProviderTokens",
 
 		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "authProviderId") ??
-				Wave7AuthMcpArgumentOf(Payload, 0, "providerId"),
+			AuthMcpArgumentOf(Payload, 0, "authProviderId") ??
+				AuthMcpArgumentOf(Payload, 0, "providerId"),
 
-			Wave7AuthMcpArgumentOf(Payload, 1, "clientId"),
+			AuthMcpArgumentOf(Payload, 1, "clientId"),
 
-			Wave7AuthMcpArgumentOf(Payload, 2, "tokens") ?? [],
+			AuthMcpArgumentOf(Payload, 2, "tokens") ?? [],
 		],
 	),
 
-	"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens": CallRoute(
+	$onDidUnregisterAuthenticationProvider: CallRoute(
 		"Notification",
 
 		"ExtHostAuthentication",
 
-		"$onDidChangeDynamicAuthProviderTokens",
+		"$onDidUnregisterAuthenticationProvider",
 
 		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "authProviderId") ??
-				Wave7AuthMcpArgumentOf(Payload, 0, "providerId"),
-
-			Wave7AuthMcpArgumentOf(Payload, 1, "clientId"),
-
-			Wave7AuthMcpArgumentOf(Payload, 2, "tokens") ?? [],
+			AuthMcpArgumentOf(Payload, 0, "id") ??
+				AuthMcpArgumentOf(Payload, 0, "providerId"),
 		],
 	),
 
@@ -19835,13 +19872,43 @@ const Wave7AuthMcpNotificationRoutes: Record<string, ReverseRoute> = {
 		"$startMcp",
 
 		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "id"),
+			AuthMcpArgumentOf(Payload, 0, "id"),
 
-			Wave7AuthMcpStartOptionsOf(Payload),
+			AuthMcpStartOptionsOf(Payload),
 		],
 	),
 
-	"ExtHostMcp$startMcp": CallRoute(
+	ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens: CallRoute(
+		"Notification",
+
+		"ExtHostAuthentication",
+
+		"$onDidChangeDynamicAuthProviderTokens",
+
+		(Payload: any) => [
+			AuthMcpArgumentOf(Payload, 0, "authProviderId") ??
+				AuthMcpArgumentOf(Payload, 0, "providerId"),
+
+			AuthMcpArgumentOf(Payload, 1, "clientId"),
+
+			AuthMcpArgumentOf(Payload, 2, "tokens") ?? [],
+		],
+	),
+
+	ExtHostAuthentication$onDidUnregisterAuthenticationProvider: CallRoute(
+		"Notification",
+
+		"ExtHostAuthentication",
+
+		"$onDidUnregisterAuthenticationProvider",
+
+		(Payload: any) => [
+			AuthMcpArgumentOf(Payload, 0, "id") ??
+				AuthMcpArgumentOf(Payload, 0, "providerId"),
+		],
+	),
+
+	ExtHostMcp$startMcp: CallRoute(
 		"Notification",
 
 		"ExtHostMcp",
@@ -19849,47 +19916,15 @@ const Wave7AuthMcpNotificationRoutes: Record<string, ReverseRoute> = {
 		"$startMcp",
 
 		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "id"),
+			AuthMcpArgumentOf(Payload, 0, "id"),
 
-			Wave7AuthMcpStartOptionsOf(Payload),
+			AuthMcpStartOptionsOf(Payload),
 		],
 	),
 };
 
-/** Wave 7 MCP transport request routes. */
-const Wave7AuthMcpRequestRoutes: Record<string, ReverseRoute> = {
-	$substituteVariables: CallRoute(
-		"Request",
-
-		"ExtHostMcp",
-
-		"$substituteVariables",
-
-		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "workspaceFolder") ??
-				Wave7AuthMcpArgumentOf(Payload, 0, "folder"),
-
-			Wave7AuthMcpArgumentOf(Payload, 1, "value") ??
-				Wave7AuthMcpArgumentOf(Payload, 1, "launch"),
-		],
-	),
-
-	"ExtHostMcp$substituteVariables": CallRoute(
-		"Request",
-
-		"ExtHostMcp",
-
-		"$substituteVariables",
-
-		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "workspaceFolder") ??
-				Wave7AuthMcpArgumentOf(Payload, 0, "folder"),
-
-			Wave7AuthMcpArgumentOf(Payload, 1, "value") ??
-				Wave7AuthMcpArgumentOf(Payload, 1, "launch"),
-		],
-	),
-
+/** MCP transport request routes. */
+const AuthMcpRequestRoutes: Record<string, ReverseRoute> = {
 	$expandEnvironmentVariables: CallRoute(
 		"Request",
 
@@ -19898,31 +19933,14 @@ const Wave7AuthMcpRequestRoutes: Record<string, ReverseRoute> = {
 		"$expandEnvironmentVariables",
 
 		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "launch"),
+			AuthMcpArgumentOf(Payload, 0, "launch"),
 
-			Wave7AuthMcpArgumentOf(Payload, 1, "expansion") ??
-				Wave7AuthMcpArgumentOf(
+			AuthMcpArgumentOf(Payload, 1, "expansion") ??
+				AuthMcpArgumentOf(
 					Payload,
+
 					1,
-					"environmentVariableExpansion",
-				),
-		],
-	),
 
-	"ExtHostMcp$expandEnvironmentVariables": CallRoute(
-		"Request",
-
-		"ExtHostMcp",
-
-		"$expandEnvironmentVariables",
-
-		(Payload: any) => [
-			Wave7AuthMcpArgumentOf(Payload, 0, "launch"),
-
-			Wave7AuthMcpArgumentOf(Payload, 1, "expansion") ??
-				Wave7AuthMcpArgumentOf(
-					Payload,
-					1,
 					"environmentVariableExpansion",
 				),
 		],
@@ -19940,15 +19958,19 @@ const Wave7AuthMcpRequestRoutes: Record<string, ReverseRoute> = {
 		],
 	),
 
-	"ExtHostMcp$resolveMcpPolicyVariables": CallRoute(
+	$substituteVariables: CallRoute(
 		"Request",
 
 		"ExtHostMcp",
 
-		"$resolveMcpPolicyVariables",
+		"$substituteVariables",
 
 		(Payload: any) => [
-			Array.isArray(Payload) ? Payload : (Payload?.values ?? []),
+			AuthMcpArgumentOf(Payload, 0, "workspaceFolder") ??
+				AuthMcpArgumentOf(Payload, 0, "folder"),
+
+			AuthMcpArgumentOf(Payload, 1, "value") ??
+				AuthMcpArgumentOf(Payload, 1, "launch"),
 		],
 	),
 
@@ -19962,7 +19984,56 @@ const Wave7AuthMcpRequestRoutes: Record<string, ReverseRoute> = {
 		() => [],
 	),
 
-	"ExtHostMcp$waitForInitialCollectionProviders": CallRoute(
+	ExtHostMcp$expandEnvironmentVariables: CallRoute(
+		"Request",
+
+		"ExtHostMcp",
+
+		"$expandEnvironmentVariables",
+
+		(Payload: any) => [
+			AuthMcpArgumentOf(Payload, 0, "launch"),
+
+			AuthMcpArgumentOf(Payload, 1, "expansion") ??
+				AuthMcpArgumentOf(
+					Payload,
+
+					1,
+
+					"environmentVariableExpansion",
+				),
+		],
+	),
+
+	ExtHostMcp$resolveMcpPolicyVariables: CallRoute(
+		"Request",
+
+		"ExtHostMcp",
+
+		"$resolveMcpPolicyVariables",
+
+		(Payload: any) => [
+			Array.isArray(Payload) ? Payload : (Payload?.values ?? []),
+		],
+	),
+
+	ExtHostMcp$substituteVariables: CallRoute(
+		"Request",
+
+		"ExtHostMcp",
+
+		"$substituteVariables",
+
+		(Payload: any) => [
+			AuthMcpArgumentOf(Payload, 0, "workspaceFolder") ??
+				AuthMcpArgumentOf(Payload, 0, "folder"),
+
+			AuthMcpArgumentOf(Payload, 1, "value") ??
+				AuthMcpArgumentOf(Payload, 1, "launch"),
+		],
+	),
+
+	ExtHostMcp$waitForInitialCollectionProviders: CallRoute(
 		"Request",
 
 		"ExtHostMcp",
@@ -19975,16 +20046,18 @@ const Wave7AuthMcpRequestRoutes: Record<string, ReverseRoute> = {
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave7AuthMcpRequestRoutes,
+
+	AuthMcpRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave7AuthMcpNotificationRoutes,
+
+	AuthMcpNotificationRoutes,
 );
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Wave 7 task-82: terminal provider callback senders (append-only note).
+ * Terminal provider callback senders (append-only note).
  *
  * The terminal provider routes above (`$provideLinks`, `$activateLink`,
  * `$provideTerminalCompletions`, `$provideTerminalQuickFixes`,
@@ -20017,7 +20090,7 @@ Object.assign(
  * ────────────────────────────────────────────────────────────────────────── */
 
 // =========================================================================
-// Wave 8: testing callbacks and result notifications (wave8-testing, task-91).
+// Testing callbacks and result notifications.
 //
 // The ext-host `ExtHostTestingShape` callbacks that the compiled
 // `mainThreadTesting.js` issues are now reachable from Mountain/Sky:
@@ -20102,8 +20175,8 @@ Object.assign(
 //     finalized when the ext host reports `$finishedExtensionTestRun`.
 // =========================================================================
 
-/** Reads a positional or named argument for one Wave 8 testing route. */
-function Wave8TestingArgumentOf(Payload: any, Index: number, Key: string): any {
+/** Reads a positional or named argument for one testing route. */
+function TestingArgumentOf(Payload: any, Index: number, Key: string): any {
 	if (Array.isArray(Payload)) {
 		return Payload[Index];
 	}
@@ -20116,18 +20189,16 @@ function Wave8TestingArgumentOf(Payload: any, Index: number, Key: string): any {
 }
 
 /** Builds the `$provideTestFollowups` pull route. */
-function Wave8TestingProvideFollowupsRoute(): ReverseRoute {
+function TestingProvideFollowupsRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$provideTestFollowups",
 
-		Shape: "ExtHostTesting",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Req =
-				Wave8TestingArgumentOf(Payload, 0, "req") ??
-				Wave8TestingArgumentOf(Payload, 0, "request") ??
+				TestingArgumentOf(Payload, 0, "req") ??
+				TestingArgumentOf(Payload, 0, "request") ??
 				(Array.isArray(Payload) ? undefined : Payload);
 
 			if (!Req || typeof Req !== "object") {
@@ -20142,20 +20213,20 @@ function Wave8TestingProvideFollowupsRoute(): ReverseRoute {
 
 			return Testing.$provideTestFollowups(Req, CancellationTokenStub);
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$executeTestFollowup` request route. */
-function Wave8TestingExecuteFollowupRoute(): ReverseRoute {
+function TestingExecuteFollowupRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$executeTestFollowup",
 
-		Shape: "ExtHostTesting",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = Wave8TestingArgumentOf(Payload, 0, "id");
+			const Id = TestingArgumentOf(Payload, 0, "id");
 
 			if (typeof Id !== "number" || !Number.isFinite(Id)) {
 				throw new GrpcError(
@@ -20169,20 +20240,20 @@ function Wave8TestingExecuteFollowupRoute(): ReverseRoute {
 
 			return Testing.$executeTestFollowup(Id);
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$getTestsRelatedToCode` request route. */
-function Wave8TestingGetTestsRelatedToCodeRoute(): ReverseRoute {
+function TestingGetTestsRelatedToCodeRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$getTestsRelatedToCode",
 
-		Shape: "ExtHostTesting",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = Wave8TestingArgumentOf(Payload, 0, "uri");
+			const UriRaw = TestingArgumentOf(Payload, 0, "uri");
 
 			if (UriRaw === undefined || UriRaw === null || UriRaw === "") {
 				throw new GrpcError(
@@ -20192,8 +20263,7 @@ function Wave8TestingGetTestsRelatedToCodeRoute(): ReverseRoute {
 				);
 			}
 
-			const PositionRaw =
-				Wave8TestingArgumentOf(Payload, 1, "position") ?? {};
+			const PositionRaw = TestingArgumentOf(Payload, 1, "position") ?? {};
 
 			const Line = Number(
 				PositionRaw?.lineNumber ?? PositionRaw?.line ?? 1,
@@ -20217,17 +20287,17 @@ function Wave8TestingGetTestsRelatedToCodeRoute(): ReverseRoute {
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$publishTestResults` notification route. */
-function Wave8TestingPublishResultsRoute(): ReverseRoute {
+function TestingPublishResultsRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$publishTestResults",
-
-		Shape: "ExtHostTesting",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			let Results: any[] = [];
@@ -20248,17 +20318,17 @@ function Wave8TestingPublishResultsRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$acceptDiff` notification route. */
-function Wave8TestingAcceptDiffRoute(): ReverseRoute {
+function TestingAcceptDiffRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptDiff",
-
-		Shape: "ExtHostTesting",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Raw =
@@ -20276,20 +20346,20 @@ function Wave8TestingAcceptDiffRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$disposeRun` notification route. */
-function Wave8TestingDisposeRunRoute(): ReverseRoute {
+function TestingDisposeRunRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$disposeRun",
 
-		Shape: "ExtHostTesting",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const RunId = Wave8TestingArgumentOf(Payload, 0, "runId");
+			const RunId = TestingArgumentOf(Payload, 0, "runId");
 
 			if (typeof RunId !== "string" || RunId.length === 0) {
 				throw new GrpcError(
@@ -20305,20 +20375,20 @@ function Wave8TestingDisposeRunRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$setDefaultRunProfiles` notification route. */
-function Wave8TestingSetDefaultRunProfilesRoute(): ReverseRoute {
+function TestingSetDefaultRunProfilesRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$setDefaultRunProfiles",
 
-		Shape: "ExtHostTesting",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Raw = Wave8TestingArgumentOf(Payload, 0, "profiles");
+			const Raw = TestingArgumentOf(Payload, 0, "profiles");
 
 			const Profiles =
 				Raw && typeof Raw === "object" && !Array.isArray(Raw)
@@ -20335,22 +20405,22 @@ function Wave8TestingSetDefaultRunProfilesRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$cancelExtensionTestRun` notification route. */
-function Wave8TestingCancelRunRoute(): ReverseRoute {
+function TestingCancelRunRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$cancelExtensionTestRun",
 
-		Shape: "ExtHostTesting",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const RunRaw = Wave8TestingArgumentOf(Payload, 0, "runId");
+			const RunRaw = TestingArgumentOf(Payload, 0, "runId");
 
-			const TaskRaw = Wave8TestingArgumentOf(Payload, 1, "taskId");
+			const TaskRaw = TestingArgumentOf(Payload, 1, "taskId");
 
 			const RunId =
 				RunRaw === null || RunRaw === undefined || RunRaw === ""
@@ -20368,17 +20438,17 @@ function Wave8TestingCancelRunRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
 /** Builds the `$disposeTestFollowups` notification route. */
-function Wave8TestingDisposeFollowupsRoute(): ReverseRoute {
+function TestingDisposeFollowupsRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$disposeTestFollowups",
-
-		Shape: "ExtHostTesting",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			let Ids: any[] = [];
@@ -20401,65 +20471,67 @@ function Wave8TestingDisposeFollowupsRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostTesting",
 	};
 }
 
-/** Wave 8 testing request routes (followup pulls and related tests). */
-const Wave8TestingRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostTesting$provideTestFollowups": Wave8TestingProvideFollowupsRoute(),
+/** Testing request routes (followup pulls and related tests). */
+const TestingRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostTesting$executeTestFollowup: TestingExecuteFollowupRoute(),
 
-	"test.provideTestFollowups": Wave8TestingProvideFollowupsRoute(),
+	ExtHostTesting$getTestsRelatedToCode: TestingGetTestsRelatedToCodeRoute(),
 
-	"ExtHostTesting$executeTestFollowup": Wave8TestingExecuteFollowupRoute(),
+	ExtHostTesting$provideTestFollowups: TestingProvideFollowupsRoute(),
 
-	"test.executeTestFollowup": Wave8TestingExecuteFollowupRoute(),
+	"test.executeTestFollowup": TestingExecuteFollowupRoute(),
 
-	"ExtHostTesting$getTestsRelatedToCode":
-		Wave8TestingGetTestsRelatedToCodeRoute(),
+	"test.getTestsRelatedToCode": TestingGetTestsRelatedToCodeRoute(),
 
-	"test.getTestsRelatedToCode": Wave8TestingGetTestsRelatedToCodeRoute(),
+	"test.provideTestFollowups": TestingProvideFollowupsRoute(),
 };
 
-/** Wave 8 testing callback notification routes. */
-const Wave8TestingNotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostTesting$publishTestResults": Wave8TestingPublishResultsRoute(),
+/** Testing callback notification routes. */
+const TestingNotificationRoutes: Record<string, ReverseRoute> = {
+	ExtHostTesting$acceptDiff: TestingAcceptDiffRoute(),
 
-	"test.publishTestResults": Wave8TestingPublishResultsRoute(),
+	ExtHostTesting$cancelExtensionTestRun: TestingCancelRunRoute(),
 
-	"ExtHostTesting$acceptDiff": Wave8TestingAcceptDiffRoute(),
+	ExtHostTesting$disposeRun: TestingDisposeRunRoute(),
 
-	"test.acceptDiff": Wave8TestingAcceptDiffRoute(),
+	ExtHostTesting$disposeTestFollowups: TestingDisposeFollowupsRoute(),
 
-	"ExtHostTesting$disposeRun": Wave8TestingDisposeRunRoute(),
+	ExtHostTesting$publishTestResults: TestingPublishResultsRoute(),
 
-	"test.disposeRun": Wave8TestingDisposeRunRoute(),
+	ExtHostTesting$setDefaultRunProfiles: TestingSetDefaultRunProfilesRoute(),
 
-	"ExtHostTesting$setDefaultRunProfiles":
-		Wave8TestingSetDefaultRunProfilesRoute(),
+	"test.acceptDiff": TestingAcceptDiffRoute(),
 
-	"test.setDefaultRunProfiles": Wave8TestingSetDefaultRunProfilesRoute(),
+	"test.cancelExtensionTestRun": TestingCancelRunRoute(),
 
-	"ExtHostTesting$cancelExtensionTestRun": Wave8TestingCancelRunRoute(),
+	"test.disposeRun": TestingDisposeRunRoute(),
 
-	"test.cancelExtensionTestRun": Wave8TestingCancelRunRoute(),
+	"test.disposeTestFollowups": TestingDisposeFollowupsRoute(),
 
-	"ExtHostTesting$disposeTestFollowups": Wave8TestingDisposeFollowupsRoute(),
+	"test.publishTestResults": TestingPublishResultsRoute(),
 
-	"test.disposeTestFollowups": Wave8TestingDisposeFollowupsRoute(),
+	"test.setDefaultRunProfiles": TestingSetDefaultRunProfilesRoute(),
 };
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave8TestingRequestRoutes,
+
+	TestingRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave8TestingNotificationRoutes,
+
+	TestingNotificationRoutes,
 );
 
 // ============================================================================
-// Wave 8: power events and logger level (task-92)
+// Power events and logger level.
 //
 // ## Contract
 //
@@ -20491,10 +20563,12 @@ Object.assign(
 //   `[level]` with no resource (the global level).
 // ============================================================================
 
-/** Reads one positional or named argument for a Wave 8 power/logger route. */
-function Wave8PowerArgumentOf(
+/** Reads one positional or named argument for a power/logger route. */
+function PowerArgumentOf(
 	Payload: any,
+
 	Index: number,
+
 	Key: string,
 ): any {
 	if (Array.isArray(Payload)) return Payload[Index];
@@ -20513,8 +20587,8 @@ function Wave8PowerArgumentOf(
 }
 
 /** Normalizes a boolean power flag (`isOnBattery`) from a payload. */
-function Wave8PowerBooleanOf(Payload: any, Key: string): boolean {
-	const Raw = Wave8PowerArgumentOf(Payload, 0, Key);
+function PowerBooleanOf(Payload: any, Key: string): boolean {
+	const Raw = PowerArgumentOf(Payload, 0, Key);
 
 	if (typeof Raw === "boolean") return Raw;
 
@@ -20526,19 +20600,23 @@ function Wave8PowerBooleanOf(Payload: any, Key: string): boolean {
 }
 
 /** Normalizes the thermal-state string from a payload. */
-function Wave8PowerStateOf(Payload: any): string {
-	const Raw = Wave8PowerArgumentOf(Payload, 0, "state");
+function PowerStateOf(Payload: any): string {
+	const Raw = PowerArgumentOf(Payload, 0, "state");
 
 	return typeof Raw === "string" ? Raw : String(Raw ?? "");
 }
 
 /** Normalizes a numeric speed limit from a payload (default `0`). */
-function Wave8PowerNumberArgOf(Payload: any, Key: string): number {
-	const Raw = Wave8PowerArgumentOf(Payload, 0, Key);
+function PowerNumberArgOf(Payload: any, Key: string): number {
+	const Raw = PowerArgumentOf(Payload, 0, Key);
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
 
-	if (typeof Raw === "string" && Raw.length > 0 && Number.isFinite(Number(Raw))) {
+	if (
+		typeof Raw === "string" &&
+		Raw.length > 0 &&
+		Number.isFinite(Number(Raw))
+	) {
 		return Number(Raw);
 	}
 
@@ -20546,10 +20624,10 @@ function Wave8PowerNumberArgOf(Payload: any, Key: string): number {
 }
 
 /** Extracts the numeric VS Code `LogLevel` for `$setLogLevel`. */
-function Wave8LogLevelOf(Payload: any): number {
+function LogLevelOf(Payload: any): number {
 	const Raw =
-		Wave8PowerArgumentOf(Payload, 0, "logLevel") ??
-		Wave8PowerArgumentOf(Payload, 0, "level");
+		PowerArgumentOf(Payload, 0, "logLevel") ??
+		PowerArgumentOf(Payload, 0, "level");
 
 	const Level =
 		typeof Raw === "number"
@@ -20570,10 +20648,10 @@ function Wave8LogLevelOf(Payload: any): number {
 }
 
 /** Builds `$setLogLevel(logLevel, resource?)` arguments. */
-function Wave8SetLogLevelArgsOf(Payload: any): unknown[] {
-	const Level = Wave8LogLevelOf(Payload);
+function SetLogLevelArgsOf(Payload: any): unknown[] {
+	const Level = LogLevelOf(Payload);
 
-	const ResourceRaw = Wave8PowerArgumentOf(Payload, 1, "resource");
+	const ResourceRaw = PowerArgumentOf(Payload, 1, "resource");
 
 	if (ResourceRaw === undefined || ResourceRaw === null) return [Level];
 
@@ -20582,24 +20660,44 @@ function Wave8SetLogLevelArgsOf(Payload: any): unknown[] {
 	return Resource ? [Level, Resource] : [Level];
 }
 
-/** Wave 8 power-event and logger-level notification routes. */
-const Wave8PowerNotificationRoutes: Record<string, ReverseRoute> = {
-	$onDidSuspend: CallRoute(
+/** Power-event and logger-level notification routes. */
+const PowerNotificationRoutes: Record<string, ReverseRoute> = {
+	$onDidChangeOnBatteryPower: CallRoute(
 		"Notification",
 
 		"ExtHostPower",
 
-		"$onDidSuspend",
+		"$onDidChangeOnBatteryPower",
 
-		() => [],
+		(Payload: any) => [PowerBooleanOf(Payload, "isOnBattery")],
 	),
 
-	"ExtHostPower$onDidSuspend": CallRoute(
+	$onDidChangeSpeedLimit: CallRoute(
 		"Notification",
 
 		"ExtHostPower",
 
-		"$onDidSuspend",
+		"$onDidChangeSpeedLimit",
+
+		(Payload: any) => [PowerNumberArgOf(Payload, "limit")],
+	),
+
+	$onDidChangeThermalState: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidChangeThermalState",
+
+		(Payload: any) => [PowerStateOf(Payload)],
+	),
+
+	$onDidLockScreen: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidLockScreen",
 
 		() => [],
 	),
@@ -20614,112 +20712,12 @@ const Wave8PowerNotificationRoutes: Record<string, ReverseRoute> = {
 		() => [],
 	),
 
-	"ExtHostPower$onDidResume": CallRoute(
+	$onDidSuspend: CallRoute(
 		"Notification",
 
 		"ExtHostPower",
 
-		"$onDidResume",
-
-		() => [],
-	),
-
-	$onDidChangeOnBatteryPower: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidChangeOnBatteryPower",
-
-		(Payload: any) => [Wave8PowerBooleanOf(Payload, "isOnBattery")],
-	),
-
-	"ExtHostPower$onDidChangeOnBatteryPower": CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidChangeOnBatteryPower",
-
-		(Payload: any) => [Wave8PowerBooleanOf(Payload, "isOnBattery")],
-	),
-
-	$onDidChangeThermalState: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidChangeThermalState",
-
-		(Payload: any) => [Wave8PowerStateOf(Payload)],
-	),
-
-	"ExtHostPower$onDidChangeThermalState": CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidChangeThermalState",
-
-		(Payload: any) => [Wave8PowerStateOf(Payload)],
-	),
-
-	$onDidChangeSpeedLimit: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidChangeSpeedLimit",
-
-		(Payload: any) => [Wave8PowerNumberArgOf(Payload, "limit")],
-	),
-
-	"ExtHostPower$onDidChangeSpeedLimit": CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidChangeSpeedLimit",
-
-		(Payload: any) => [Wave8PowerNumberArgOf(Payload, "limit")],
-	),
-
-	$onWillShutdown: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onWillShutdown",
-
-		() => [],
-	),
-
-	"ExtHostPower$onWillShutdown": CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onWillShutdown",
-
-		() => [],
-	),
-
-	$onDidLockScreen: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidLockScreen",
-
-		() => [],
-	),
-
-	"ExtHostPower$onDidLockScreen": CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidLockScreen",
+		"$onDidSuspend",
 
 		() => [],
 	),
@@ -20734,12 +20732,12 @@ const Wave8PowerNotificationRoutes: Record<string, ReverseRoute> = {
 		() => [],
 	),
 
-	"ExtHostPower$onDidUnlockScreen": CallRoute(
+	$onWillShutdown: CallRoute(
 		"Notification",
 
 		"ExtHostPower",
 
-		"$onDidUnlockScreen",
+		"$onWillShutdown",
 
 		() => [],
 	),
@@ -20751,37 +20749,118 @@ const Wave8PowerNotificationRoutes: Record<string, ReverseRoute> = {
 
 		"$setLogLevel",
 
-		(Payload: any) => Wave8SetLogLevelArgsOf(Payload),
+		(Payload: any) => SetLogLevelArgsOf(Payload),
 	),
 
-	"ExtHostLoggerService$setLogLevel": CallRoute(
+	ExtHostLogLevelServiceShape$setLogLevel: CallRoute(
 		"Notification",
 
 		"ExtHostLogLevelServiceShape",
 
 		"$setLogLevel",
 
-		(Payload: any) => Wave8SetLogLevelArgsOf(Payload),
+		(Payload: any) => SetLogLevelArgsOf(Payload),
 	),
 
-	"ExtHostLogLevelServiceShape$setLogLevel": CallRoute(
+	ExtHostLoggerService$setLogLevel: CallRoute(
 		"Notification",
 
 		"ExtHostLogLevelServiceShape",
 
 		"$setLogLevel",
 
-		(Payload: any) => Wave8SetLogLevelArgsOf(Payload),
+		(Payload: any) => SetLogLevelArgsOf(Payload),
+	),
+
+	ExtHostPower$onDidChangeOnBatteryPower: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidChangeOnBatteryPower",
+
+		(Payload: any) => [PowerBooleanOf(Payload, "isOnBattery")],
+	),
+
+	ExtHostPower$onDidChangeSpeedLimit: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidChangeSpeedLimit",
+
+		(Payload: any) => [PowerNumberArgOf(Payload, "limit")],
+	),
+
+	ExtHostPower$onDidChangeThermalState: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidChangeThermalState",
+
+		(Payload: any) => [PowerStateOf(Payload)],
+	),
+
+	ExtHostPower$onDidLockScreen: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidLockScreen",
+
+		() => [],
+	),
+
+	ExtHostPower$onDidResume: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidResume",
+
+		() => [],
+	),
+
+	ExtHostPower$onDidSuspend: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidSuspend",
+
+		() => [],
+	),
+
+	ExtHostPower$onDidUnlockScreen: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onDidUnlockScreen",
+
+		() => [],
+	),
+
+	ExtHostPower$onWillShutdown: CallRoute(
+		"Notification",
+
+		"ExtHostPower",
+
+		"$onWillShutdown",
+
+		() => [],
 	),
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave8PowerNotificationRoutes,
+
+	PowerNotificationRoutes,
 );
 
 // ============================================================================
-// Wave 8: grouped low-frequency ext-host callbacks (task-94)
+// Grouped low-frequency ext-host callbacks.
 //
 // ## Contract
 //
@@ -20835,20 +20914,20 @@ Object.assign(
 //   not replay existing entries at startup and a markdown tooltip or non-string
 //   command is omitted from the DTO. Disposing an entry does not remove the
 //   ext-host row because this protocol has no static-entry removal method.
-// - `$onMissingCsp` has a Mountain sender (see the Wave 9 P2 note below):
+// - `$onMissingCsp` has a Mountain sender (see the low-frequency callback note below):
 //   `WebviewProvider::SetWebviewHTMLImpl` scans the HTML for a
 //   `content-security-policy` token and sends `ExtHostWebviews$onMissingCsp`
 //   best-effort on each set; the scan is a substring check, not an HTML parser.
-// - `$onDidChangeActiveNativeWindowHandle` has a Mountain sender (Wave 9):
+// - `$onDidChangeActiveNativeWindowHandle` has a Mountain sender:
 //   `Binary/Main/AppLifecycle/Close.rs` sends it on `WindowEvent::Focused`
 //   with the base64 Windows `HWND` bytes (or `null` on blur and on
 //   non-Windows); there is no startup send, so the ext host learns the handle
 //   on the first focus event.
-// - `$acceptWorkspaceFolderLocations` has a Mountain sender (Wave 9): the
+// - `$acceptWorkspaceFolderLocations` has a Mountain sender: the
 //   `getWorkspaceFolderLocations` Track effect and workspace-folder updates
 //   send one `{ folder, locations }` row per folder with the folder URI as
 //   its only location (`FolderLocationService` has no Land counterpart).
-// - `$provideCanonicalUri` has a Mountain sender in wave 12:
+// - `$provideCanonicalUri` has a Mountain sender in the canonical-URI section:
 //   `WorkspaceProvider.ProvideCanonicalUri` sends
 //   `ExtHostWorkspace$provideCanonicalUri` for the provider registered under
 //   the URI scheme, and `IsResourceTrusted` invokes it for non-`file` schemes
@@ -20859,7 +20938,7 @@ Object.assign(
 //   not wired.
 // - `$provideShare` has no Mountain sender: there is no share service or
 //   provider registry in Mountain yet.
-// - Task problem matchers have a Mountain sender (Wave 9): a local task whose
+// - Task problem matchers have a Mountain sender: a local task whose
 //   definition declares a non-empty `problemMatchers` list reports
 //   `hasDefinedMatchers: true` and sends `$onDidStartTaskProblemMatchers` /
 //   `$onDidEndTaskProblemMatchers` around the process lifetime; `hasErrors` is
@@ -20871,10 +20950,12 @@ Object.assign(
 //   executable helpers yet.
 // ============================================================================
 
-/** Reads a positional or named argument for one Wave 8 P2 callback route. */
-function Wave8P2ArgumentOf(
+/** Reads a positional or named argument for one low-frequency callback route. */
+function LowFrequencyArgumentOf(
 	Payload: any,
+
 	Index: number,
+
 	Key: string,
 ): any {
 	if (Array.isArray(Payload)) return Payload[Index];
@@ -20887,29 +20968,29 @@ function Wave8P2ArgumentOf(
 }
 
 /** Normalizes the `$acceptStaticEntries` added list. */
-function Wave8P2StaticEntriesOf(Payload: any): any[] {
+function StaticEntriesOf(Payload: any): any[] {
 	if (Array.isArray(Payload)) {
 		return Array.isArray(Payload[0]) ? Payload[0] : Payload;
 	}
 
 	const Raw =
-		Wave8P2ArgumentOf(Payload, 0, "added") ??
-		Wave8P2ArgumentOf(Payload, 0, "entries") ??
+		LowFrequencyArgumentOf(Payload, 0, "added") ??
+		LowFrequencyArgumentOf(Payload, 0, "entries") ??
 		Payload?.items;
 
 	return Array.isArray(Raw) ? Raw : [];
 }
 
 /** Normalizes the `$acceptWorkspaceFolderLocations` data list. */
-function Wave8P2FolderLocationsOf(Payload: any): any[] {
+function FolderLocationsOf(Payload: any): any[] {
 	if (Array.isArray(Payload)) {
 		return Array.isArray(Payload[0]) ? Payload[0] : Payload;
 	}
 
 	const Raw =
-		Wave8P2ArgumentOf(Payload, 0, "data") ??
-		Wave8P2ArgumentOf(Payload, 0, "locations") ??
-		Wave8P2ArgumentOf(Payload, 0, "folders") ??
+		LowFrequencyArgumentOf(Payload, 0, "data") ??
+		LowFrequencyArgumentOf(Payload, 0, "locations") ??
+		LowFrequencyArgumentOf(Payload, 0, "folders") ??
 		Payload?.items;
 
 	if (Array.isArray(Raw)) return Raw;
@@ -20918,15 +20999,15 @@ function Wave8P2FolderLocationsOf(Payload: any): any[] {
 }
 
 /** Normalizes the `$setVisibleChannel` channel id. */
-function Wave8P2VisibleChannelOf(Payload: any): string | null {
+function VisibleChannelOf(Payload: any): string | null {
 	if (Payload === null || Payload === undefined) return null;
 
 	if (typeof Payload === "string") return Payload;
 
 	const Raw =
-		Wave8P2ArgumentOf(Payload, 0, "channelId") ??
-		Wave8P2ArgumentOf(Payload, 0, "channel") ??
-		Wave8P2ArgumentOf(Payload, 0, "id");
+		LowFrequencyArgumentOf(Payload, 0, "channelId") ??
+		LowFrequencyArgumentOf(Payload, 0, "channel") ??
+		LowFrequencyArgumentOf(Payload, 0, "id");
 
 	if (Raw === null || Raw === undefined) return null;
 
@@ -20934,7 +21015,7 @@ function Wave8P2VisibleChannelOf(Payload: any): string | null {
 }
 
 /** Normalizes the `$onDidChangeActiveNativeWindowHandle` handle. */
-function Wave8P2ActiveWindowHandleOf(Payload: any): string | undefined {
+function ActiveWindowHandleOf(Payload: any): string | undefined {
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
 		: Payload && typeof Payload === "object"
@@ -20949,23 +21030,23 @@ function Wave8P2ActiveWindowHandleOf(Payload: any): string | undefined {
 }
 
 /** Normalizes the `$handleTextSearchResult` result and request id. */
-function Wave8P2TextSearchResultOf(Payload: any): any[] {
+function TextSearchResultOf(Payload: any): any[] {
 	const Result =
-		Wave8P2ArgumentOf(Payload, 0, "result") ??
-		Wave8P2ArgumentOf(Payload, 0, "match") ??
+		LowFrequencyArgumentOf(Payload, 0, "result") ??
+		LowFrequencyArgumentOf(Payload, 0, "match") ??
 		(Payload && typeof Payload === "object" && !Array.isArray(Payload)
 			? Payload
 			: undefined);
 
 	const RequestId =
-		Wave8P2ArgumentOf(Payload, 1, "requestId") ??
-		Wave8P2ArgumentOf(Payload, 1, "id");
+		LowFrequencyArgumentOf(Payload, 1, "requestId") ??
+		LowFrequencyArgumentOf(Payload, 1, "id");
 
 	return [Result, RequestId];
 }
 
 /** Normalizes a provider handle that may arrive as a DTO or a number. */
-function Wave8P2HandleOf(Raw: any): number {
+function LowFrequencyHandleOf(Raw: any): number {
 	const Value =
 		Raw && typeof Raw === "object"
 			? (Raw.value ?? Raw.Value ?? Raw.handle ?? Raw.Handle)
@@ -20977,29 +21058,29 @@ function Wave8P2HandleOf(Raw: any): number {
 }
 
 /** Normalizes the `$resolveTask` handle and task DTO. */
-function Wave8P2ResolveTaskArgsOf(Payload: any): any[] {
-	const Handle = Wave8P2HandleOf(
-		Wave8P2ArgumentOf(Payload, 0, "handle") ??
-			Wave8P2ArgumentOf(Payload, 0, "providerHandle"),
+function ResolveTaskArgsOf(Payload: any): any[] {
+	const Handle = LowFrequencyHandleOf(
+		LowFrequencyArgumentOf(Payload, 0, "handle") ??
+			LowFrequencyArgumentOf(Payload, 0, "providerHandle"),
 	);
 
 	const Task =
-		Wave8P2ArgumentOf(Payload, 1, "task") ??
-		Wave8P2ArgumentOf(Payload, 1, "taskDTO") ??
+		LowFrequencyArgumentOf(Payload, 1, "task") ??
+		LowFrequencyArgumentOf(Payload, 1, "taskDTO") ??
 		(Array.isArray(Payload) ? Payload[1] : Payload?.task);
 
 	return [Handle, Task];
 }
 
 /** Normalizes the `$resolveVariables` workspace folder and resolve set. */
-function Wave8P2ResolveVariablesArgsOf(Payload: any): any[] {
+function ResolveVariablesArgsOf(Payload: any): any[] {
 	const WorkspaceFolder =
-		Wave8P2ArgumentOf(Payload, 0, "workspaceFolder") ??
-		Wave8P2ArgumentOf(Payload, 0, "folder");
+		LowFrequencyArgumentOf(Payload, 0, "workspaceFolder") ??
+		LowFrequencyArgumentOf(Payload, 0, "folder");
 
 	const ToResolve =
-		Wave8P2ArgumentOf(Payload, 1, "toResolve") ??
-		Wave8P2ArgumentOf(Payload, 1, "resolve") ??
+		LowFrequencyArgumentOf(Payload, 1, "toResolve") ??
+		LowFrequencyArgumentOf(Payload, 1, "resolve") ??
 		(Payload && typeof Payload === "object" && !Array.isArray(Payload)
 			? (Payload.toResolve ?? Payload.resolve)
 			: undefined);
@@ -21007,8 +21088,8 @@ function Wave8P2ResolveVariablesArgsOf(Payload: any): any[] {
 	return [WorkspaceFolder, ToResolve];
 }
 
-/** Wave 8 low-frequency ext-host notification routes. */
-const Wave8P2NotificationRoutes: Record<string, ReverseRoute> = {
+/** Low-frequency ext-host notification routes. */
+const LowFrequencyCallbackNotificationRoutes: Record<string, ReverseRoute> = {
 	$acceptStaticEntries: CallRoute(
 		"Notification",
 
@@ -21016,89 +21097,7 @@ const Wave8P2NotificationRoutes: Record<string, ReverseRoute> = {
 
 		"$acceptStaticEntries",
 
-		(Payload: any) => [Wave8P2StaticEntriesOf(Payload)],
-	),
-
-	"ExtHostStatusBar$acceptStaticEntries": CallRoute(
-		"Notification",
-
-		"ExtHostStatusBar",
-
-		"$acceptStaticEntries",
-
-		(Payload: any) => [Wave8P2StaticEntriesOf(Payload)],
-	),
-
-	$setVisibleChannel: CallRoute(
-		"Notification",
-
-		"ExtHostOutputService",
-
-		"$setVisibleChannel",
-
-		(Payload: any) => [Wave8P2VisibleChannelOf(Payload)],
-	),
-
-	"ExtHostOutputService$setVisibleChannel": CallRoute(
-		"Notification",
-
-		"ExtHostOutputService",
-
-		"$setVisibleChannel",
-
-		(Payload: any) => [Wave8P2VisibleChannelOf(Payload)],
-	),
-
-	$onMissingCsp: CallRoute(
-		"Notification",
-
-		"ExtHostWebviews",
-
-		"$onMissingCsp",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "handle") ??
-				Wave8P2ArgumentOf(Payload, 0, "webviewHandle"),
-
-			Wave8P2ArgumentOf(Payload, 1, "extensionId") ??
-				Wave8P2ArgumentOf(Payload, 1, "extension"),
-		],
-	),
-
-	"ExtHostWebviews$onMissingCsp": CallRoute(
-		"Notification",
-
-		"ExtHostWebviews",
-
-		"$onMissingCsp",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "handle") ??
-				Wave8P2ArgumentOf(Payload, 0, "webviewHandle"),
-
-			Wave8P2ArgumentOf(Payload, 1, "extensionId") ??
-				Wave8P2ArgumentOf(Payload, 1, "extension"),
-		],
-	),
-
-	$onDidChangeActiveNativeWindowHandle: CallRoute(
-		"Notification",
-
-		"ExtHostWindow",
-
-		"$onDidChangeActiveNativeWindowHandle",
-
-		(Payload: any) => [Wave8P2ActiveWindowHandleOf(Payload)],
-	),
-
-	"ExtHostWindow$onDidChangeActiveNativeWindowHandle": CallRoute(
-		"Notification",
-
-		"ExtHostWindow",
-
-		"$onDidChangeActiveNativeWindowHandle",
-
-		(Payload: any) => [Wave8P2ActiveWindowHandleOf(Payload)],
+		(Payload: any) => [StaticEntriesOf(Payload)],
 	),
 
 	$acceptWorkspaceFolderLocations: CallRoute(
@@ -21108,17 +21107,7 @@ const Wave8P2NotificationRoutes: Record<string, ReverseRoute> = {
 
 		"$acceptWorkspaceFolderLocations",
 
-		(Payload: any) => [Wave8P2FolderLocationsOf(Payload)],
-	),
-
-	"ExtHostWorkspace$acceptWorkspaceFolderLocations": CallRoute(
-		"Notification",
-
-		"ExtHostWorkspace",
-
-		"$acceptWorkspaceFolderLocations",
-
-		(Payload: any) => [Wave8P2FolderLocationsOf(Payload)],
+		(Payload: any) => [FolderLocationsOf(Payload)],
 	),
 
 	$handleTextSearchResult: CallRoute(
@@ -21128,56 +21117,17 @@ const Wave8P2NotificationRoutes: Record<string, ReverseRoute> = {
 
 		"$handleTextSearchResult",
 
-		(Payload: any) => Wave8P2TextSearchResultOf(Payload),
+		(Payload: any) => TextSearchResultOf(Payload),
 	),
 
-	"ExtHostWorkspace$handleTextSearchResult": CallRoute(
+	$onDidChangeActiveNativeWindowHandle: CallRoute(
 		"Notification",
 
-		"ExtHostWorkspace",
+		"ExtHostWindow",
 
-		"$handleTextSearchResult",
+		"$onDidChangeActiveNativeWindowHandle",
 
-		(Payload: any) => Wave8P2TextSearchResultOf(Payload),
-	),
-
-	$onDidStartTaskProblemMatchers: CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidStartTaskProblemMatchers",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
-	),
-
-	"ExtHostTask$onDidStartTaskProblemMatchers": CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidStartTaskProblemMatchers",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
-	),
-
-	"ExtHostTaskService$onDidStartTaskProblemMatchers": CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidStartTaskProblemMatchers",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
+		(Payload: any) => [ActiveWindowHandleOf(Payload)],
 	),
 
 	$onDidEndTaskProblemMatchers: CallRoute(
@@ -21188,12 +21138,71 @@ const Wave8P2NotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidEndTaskProblemMatchers",
 
 		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "status") ??
+			LowFrequencyArgumentOf(Payload, 0, "status") ??
 				(Array.isArray(Payload) ? Payload[0] : Payload),
 		],
 	),
 
-	"ExtHostTask$onDidEndTaskProblemMatchers": CallRoute(
+	$onDidStartTaskProblemMatchers: CallRoute(
+		"Notification",
+
+		"ExtHostTask",
+
+		"$onDidStartTaskProblemMatchers",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "status") ??
+				(Array.isArray(Payload) ? Payload[0] : Payload),
+		],
+	),
+
+	$onMissingCsp: CallRoute(
+		"Notification",
+
+		"ExtHostWebviews",
+
+		"$onMissingCsp",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "handle") ??
+				LowFrequencyArgumentOf(Payload, 0, "webviewHandle"),
+
+			LowFrequencyArgumentOf(Payload, 1, "extensionId") ??
+				LowFrequencyArgumentOf(Payload, 1, "extension"),
+		],
+	),
+
+	$setVisibleChannel: CallRoute(
+		"Notification",
+
+		"ExtHostOutputService",
+
+		"$setVisibleChannel",
+
+		(Payload: any) => [VisibleChannelOf(Payload)],
+	),
+
+	ExtHostOutputService$setVisibleChannel: CallRoute(
+		"Notification",
+
+		"ExtHostOutputService",
+
+		"$setVisibleChannel",
+
+		(Payload: any) => [VisibleChannelOf(Payload)],
+	),
+
+	ExtHostStatusBar$acceptStaticEntries: CallRoute(
+		"Notification",
+
+		"ExtHostStatusBar",
+
+		"$acceptStaticEntries",
+
+		(Payload: any) => [StaticEntriesOf(Payload)],
+	),
+
+	ExtHostTask$onDidEndTaskProblemMatchers: CallRoute(
 		"Notification",
 
 		"ExtHostTask",
@@ -21201,12 +21210,25 @@ const Wave8P2NotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidEndTaskProblemMatchers",
 
 		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "status") ??
+			LowFrequencyArgumentOf(Payload, 0, "status") ??
 				(Array.isArray(Payload) ? Payload[0] : Payload),
 		],
 	),
 
-	"ExtHostTaskService$onDidEndTaskProblemMatchers": CallRoute(
+	ExtHostTask$onDidStartTaskProblemMatchers: CallRoute(
+		"Notification",
+
+		"ExtHostTask",
+
+		"$onDidStartTaskProblemMatchers",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "status") ??
+				(Array.isArray(Payload) ? Payload[0] : Payload),
+		],
+	),
+
+	ExtHostTaskService$onDidEndTaskProblemMatchers: CallRoute(
 		"Notification",
 
 		"ExtHostTask",
@@ -21214,142 +21236,73 @@ const Wave8P2NotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidEndTaskProblemMatchers",
 
 		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "status") ??
+			LowFrequencyArgumentOf(Payload, 0, "status") ??
 				(Array.isArray(Payload) ? Payload[0] : Payload),
 		],
+	),
+
+	ExtHostTaskService$onDidStartTaskProblemMatchers: CallRoute(
+		"Notification",
+
+		"ExtHostTask",
+
+		"$onDidStartTaskProblemMatchers",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "status") ??
+				(Array.isArray(Payload) ? Payload[0] : Payload),
+		],
+	),
+
+	ExtHostWebviews$onMissingCsp: CallRoute(
+		"Notification",
+
+		"ExtHostWebviews",
+
+		"$onMissingCsp",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "handle") ??
+				LowFrequencyArgumentOf(Payload, 0, "webviewHandle"),
+
+			LowFrequencyArgumentOf(Payload, 1, "extensionId") ??
+				LowFrequencyArgumentOf(Payload, 1, "extension"),
+		],
+	),
+
+	ExtHostWindow$onDidChangeActiveNativeWindowHandle: CallRoute(
+		"Notification",
+
+		"ExtHostWindow",
+
+		"$onDidChangeActiveNativeWindowHandle",
+
+		(Payload: any) => [ActiveWindowHandleOf(Payload)],
+	),
+
+	ExtHostWorkspace$acceptWorkspaceFolderLocations: CallRoute(
+		"Notification",
+
+		"ExtHostWorkspace",
+
+		"$acceptWorkspaceFolderLocations",
+
+		(Payload: any) => [FolderLocationsOf(Payload)],
+	),
+
+	ExtHostWorkspace$handleTextSearchResult: CallRoute(
+		"Notification",
+
+		"ExtHostWorkspace",
+
+		"$handleTextSearchResult",
+
+		(Payload: any) => TextSearchResultOf(Payload),
 	),
 };
 
-/** Wave 8 low-frequency ext-host request routes. */
-const Wave8P2RequestRoutes: Record<string, ReverseRoute> = {
-	$provideShare: CallRoute(
-		"Request",
-
-		"ExtHostShare",
-
-		"$provideShare",
-
-		(Payload: any) => [
-			Wave8P2HandleOf(Wave8P2ArgumentOf(Payload, 0, "handle")),
-
-			Wave8P2ArgumentOf(Payload, 1, "shareableItem") ??
-				Wave8P2ArgumentOf(Payload, 1, "item"),
-
-			CancellationTokenStub,
-		],
-	),
-
-	"ExtHostShare$provideShare": CallRoute(
-		"Request",
-
-		"ExtHostShare",
-
-		"$provideShare",
-
-		(Payload: any) => [
-			Wave8P2HandleOf(Wave8P2ArgumentOf(Payload, 0, "handle")),
-
-			Wave8P2ArgumentOf(Payload, 1, "shareableItem") ??
-				Wave8P2ArgumentOf(Payload, 1, "item"),
-
-			CancellationTokenStub,
-		],
-	),
-
-	$provideCanonicalUri: CallRoute(
-		"Request",
-
-		"ExtHostWorkspace",
-
-		"$provideCanonicalUri",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "uri") ?? Payload,
-
-			Wave8P2ArgumentOf(Payload, 1, "targetScheme") ??
-				Wave8P2ArgumentOf(Payload, 1, "scheme"),
-
-			CancellationTokenStub,
-		],
-	),
-
-	"ExtHostWorkspace$provideCanonicalUri": CallRoute(
-		"Request",
-
-		"ExtHostWorkspace",
-
-		"$provideCanonicalUri",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "uri") ?? Payload,
-
-			Wave8P2ArgumentOf(Payload, 1, "targetScheme") ??
-				Wave8P2ArgumentOf(Payload, 1, "scheme"),
-
-			CancellationTokenStub,
-		],
-	),
-
-	$resolveTask: CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$resolveTask",
-
-		(Payload: any) => Wave8P2ResolveTaskArgsOf(Payload),
-	),
-
-	"ExtHostTask$resolveTask": CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$resolveTask",
-
-		(Payload: any) => Wave8P2ResolveTaskArgsOf(Payload),
-	),
-
-	"ExtHostTaskService$resolveTask": CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$resolveTask",
-
-		(Payload: any) => Wave8P2ResolveTaskArgsOf(Payload),
-	),
-
-	$resolveVariables: CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$resolveVariables",
-
-		(Payload: any) => Wave8P2ResolveVariablesArgsOf(Payload),
-	),
-
-	"ExtHostTask$resolveVariables": CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$resolveVariables",
-
-		(Payload: any) => Wave8P2ResolveVariablesArgsOf(Payload),
-	),
-
-	"ExtHostTaskService$resolveVariables": CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$resolveVariables",
-
-		(Payload: any) => Wave8P2ResolveVariablesArgsOf(Payload),
-	),
-
+/** Low-frequency ext-host request routes. */
+const LowFrequencyCallbackRequestRoutes: Record<string, ReverseRoute> = {
 	$findExecutable: CallRoute(
 		"Request",
 
@@ -21358,43 +21311,11 @@ const Wave8P2RequestRoutes: Record<string, ReverseRoute> = {
 		"$findExecutable",
 
 		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "command"),
+			LowFrequencyArgumentOf(Payload, 0, "command"),
 
-			Wave8P2ArgumentOf(Payload, 1, "cwd"),
+			LowFrequencyArgumentOf(Payload, 1, "cwd"),
 
-			Wave8P2ArgumentOf(Payload, 2, "paths"),
-		],
-	),
-
-	"ExtHostTask$findExecutable": CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$findExecutable",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "command"),
-
-			Wave8P2ArgumentOf(Payload, 1, "cwd"),
-
-			Wave8P2ArgumentOf(Payload, 2, "paths"),
-		],
-	),
-
-	"ExtHostTaskService$findExecutable": CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$findExecutable",
-
-		(Payload: any) => [
-			Wave8P2ArgumentOf(Payload, 0, "command"),
-
-			Wave8P2ArgumentOf(Payload, 1, "cwd"),
-
-			Wave8P2ArgumentOf(Payload, 2, "paths"),
+			LowFrequencyArgumentOf(Payload, 2, "paths"),
 		],
 	),
 
@@ -21408,7 +21329,94 @@ const Wave8P2RequestRoutes: Record<string, ReverseRoute> = {
 		() => [],
 	),
 
-	"ExtHostTask$jsonTasksSupported": CallRoute(
+	$provideCanonicalUri: CallRoute(
+		"Request",
+
+		"ExtHostWorkspace",
+
+		"$provideCanonicalUri",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "uri") ?? Payload,
+
+			LowFrequencyArgumentOf(Payload, 1, "targetScheme") ??
+				LowFrequencyArgumentOf(Payload, 1, "scheme"),
+
+			CancellationTokenStub,
+		],
+	),
+
+	$provideShare: CallRoute(
+		"Request",
+
+		"ExtHostShare",
+
+		"$provideShare",
+
+		(Payload: any) => [
+			LowFrequencyHandleOf(LowFrequencyArgumentOf(Payload, 0, "handle")),
+
+			LowFrequencyArgumentOf(Payload, 1, "shareableItem") ??
+				LowFrequencyArgumentOf(Payload, 1, "item"),
+
+			CancellationTokenStub,
+		],
+	),
+
+	$resolveTask: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$resolveTask",
+
+		(Payload: any) => ResolveTaskArgsOf(Payload),
+	),
+
+	$resolveVariables: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$resolveVariables",
+
+		(Payload: any) => ResolveVariablesArgsOf(Payload),
+	),
+
+	ExtHostShare$provideShare: CallRoute(
+		"Request",
+
+		"ExtHostShare",
+
+		"$provideShare",
+
+		(Payload: any) => [
+			LowFrequencyHandleOf(LowFrequencyArgumentOf(Payload, 0, "handle")),
+
+			LowFrequencyArgumentOf(Payload, 1, "shareableItem") ??
+				LowFrequencyArgumentOf(Payload, 1, "item"),
+
+			CancellationTokenStub,
+		],
+	),
+
+	ExtHostTask$findExecutable: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$findExecutable",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "command"),
+
+			LowFrequencyArgumentOf(Payload, 1, "cwd"),
+
+			LowFrequencyArgumentOf(Payload, 2, "paths"),
+		],
+	),
+
+	ExtHostTask$jsonTasksSupported: CallRoute(
 		"Request",
 
 		"ExtHostTask",
@@ -21418,7 +21426,43 @@ const Wave8P2RequestRoutes: Record<string, ReverseRoute> = {
 		() => [],
 	),
 
-	"ExtHostTaskService$jsonTasksSupported": CallRoute(
+	ExtHostTask$resolveTask: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$resolveTask",
+
+		(Payload: any) => ResolveTaskArgsOf(Payload),
+	),
+
+	ExtHostTask$resolveVariables: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$resolveVariables",
+
+		(Payload: any) => ResolveVariablesArgsOf(Payload),
+	),
+
+	ExtHostTaskService$findExecutable: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$findExecutable",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "command"),
+
+			LowFrequencyArgumentOf(Payload, 1, "cwd"),
+
+			LowFrequencyArgumentOf(Payload, 2, "paths"),
+		],
+	),
+
+	ExtHostTaskService$jsonTasksSupported: CallRoute(
 		"Request",
 
 		"ExtHostTask",
@@ -21426,22 +21470,61 @@ const Wave8P2RequestRoutes: Record<string, ReverseRoute> = {
 		"$jsonTasksSupported",
 
 		() => [],
+	),
+
+	ExtHostTaskService$resolveTask: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$resolveTask",
+
+		(Payload: any) => ResolveTaskArgsOf(Payload),
+	),
+
+	ExtHostTaskService$resolveVariables: CallRoute(
+		"Request",
+
+		"ExtHostTask",
+
+		"$resolveVariables",
+
+		(Payload: any) => ResolveVariablesArgsOf(Payload),
+	),
+
+	ExtHostWorkspace$provideCanonicalUri: CallRoute(
+		"Request",
+
+		"ExtHostWorkspace",
+
+		"$provideCanonicalUri",
+
+		(Payload: any) => [
+			LowFrequencyArgumentOf(Payload, 0, "uri") ?? Payload,
+
+			LowFrequencyArgumentOf(Payload, 1, "targetScheme") ??
+				LowFrequencyArgumentOf(Payload, 1, "scheme"),
+
+			CancellationTokenStub,
+		],
 	),
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave8P2NotificationRoutes,
+
+	LowFrequencyCallbackNotificationRoutes,
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave8P2RequestRoutes,
+
+	LowFrequencyCallbackRequestRoutes,
 );
 
 // ============================================================================
-// Wave 8 SCM input-box value, selected-repository and resource-command
-// callbacks (wave8-scm, task-90).
+// SCM input-box value, selected-repository and resource-command
+// callbacks.
 //
 // Compiled reference:
 // - `Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/api/common/extHostSCM.js`
@@ -21465,10 +21548,12 @@ Object.assign(
 // Request so the workbench receives the ext-host command result.
 // ============================================================================
 
-/** Reads a positional or named argument for one Wave 8 SCM callback route. */
-function Wave8SCMArgumentOf(
+/** Reads a positional or named argument for one SCM callback route. */
+function ScmArgumentOf(
 	Payload: any,
+
 	Index: number,
+
 	Keys: string[],
 ): any {
 	if (Array.isArray(Payload)) return Payload[Index];
@@ -21483,7 +21568,7 @@ function Wave8SCMArgumentOf(
 }
 
 /** Normalizes a required SCM callback handle (number or numeric string). */
-function Wave8SCMHandleOf(Raw: any, Method: string): number {
+function ScmCallbackHandleOf(Raw: any, Method: string): number {
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
 
 	if (typeof Raw === "string" && /^\d+$/.test(Raw)) return Number(Raw);
@@ -21496,7 +21581,7 @@ function Wave8SCMHandleOf(Raw: any, Method: string): number {
 }
 
 /** Normalizes the optional `$setSelectedSourceControl` handle. */
-function Wave8SCMSelectedHandleOf(Raw: any): number | undefined {
+function ScmSelectedHandleOf(Raw: any): number | undefined {
 	if (Raw === undefined || Raw === null || Raw === "") return undefined;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
@@ -21511,7 +21596,7 @@ function Wave8SCMSelectedHandleOf(Raw: any): number | undefined {
 }
 
 /** Builds the `$onInputBoxValueChange` route. */
-function Wave8SCMInputBoxValueRoute(): ReverseRoute {
+function ScmInputBoxValueRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
@@ -21520,17 +21605,19 @@ function Wave8SCMInputBoxValueRoute(): ReverseRoute {
 		Run: (Payload: any, State: ReverseState) => {
 			const Method = "$onInputBoxValueChange";
 
-			const Handle = Wave8SCMHandleOf(
-				Wave8SCMArgumentOf(Payload, 0, [
+			const Handle = ScmCallbackHandleOf(
+				ScmArgumentOf(Payload, 0, [
 					"handle",
+
 					"sourceControlHandle",
+
 					"scmHandle",
 				]),
 
 				Method,
 			);
 
-			const RawValue = Wave8SCMArgumentOf(Payload, 1, ["value"]);
+			const RawValue = ScmArgumentOf(Payload, 1, ["value"]);
 
 			const Value =
 				typeof RawValue === "string"
@@ -21547,17 +21634,19 @@ function Wave8SCMInputBoxValueRoute(): ReverseRoute {
 }
 
 /** Builds the `$setSelectedSourceControl` route. */
-function Wave8SCMSelectedSourceControlRoute(): ReverseRoute {
+function ScmSelectedSourceControlRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$setSelectedSourceControl",
 
 		Run: (Payload: any, State: ReverseState) => {
-			const Handle = Wave8SCMSelectedHandleOf(
-				Wave8SCMArgumentOf(Payload, 0, [
+			const Handle = ScmSelectedHandleOf(
+				ScmArgumentOf(Payload, 0, [
 					"handle",
+
 					"selectedSourceControlHandle",
+
 					"sourceControlHandle",
 				]),
 			);
@@ -21572,7 +21661,7 @@ function Wave8SCMSelectedSourceControlRoute(): ReverseRoute {
 }
 
 /** Builds the `$executeResourceCommand` request route. */
-function Wave8SCMExecuteResourceCommandRoute(): ReverseRoute {
+function ScmExecuteResourceCommandRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
@@ -21581,37 +21670,31 @@ function Wave8SCMExecuteResourceCommandRoute(): ReverseRoute {
 		Run: (Payload: any, State: ReverseState) => {
 			const Method = "$executeResourceCommand";
 
-			const SourceControlHandle = Wave8SCMHandleOf(
-				Wave8SCMArgumentOf(Payload, 0, [
+			const SourceControlHandle = ScmCallbackHandleOf(
+				ScmArgumentOf(Payload, 0, [
 					"handle",
+
 					"sourceControlHandle",
+
 					"scmHandle",
 				]),
 
 				Method,
 			);
 
-			const GroupHandle = Wave8SCMHandleOf(
-				Wave8SCMArgumentOf(Payload, 1, [
-					"groupHandle",
-					"handleGroup",
-				]),
+			const GroupHandle = ScmCallbackHandleOf(
+				ScmArgumentOf(Payload, 1, ["groupHandle", "handleGroup"]),
 
 				Method,
 			);
 
-			const ResourceHandle = Wave8SCMHandleOf(
-				Wave8SCMArgumentOf(Payload, 2, [
-					"resourceHandle",
-					"resource",
-				]),
+			const ResourceHandle = ScmCallbackHandleOf(
+				ScmArgumentOf(Payload, 2, ["resourceHandle", "resource"]),
 
 				Method,
 			);
 
-			const RawFocus = Wave8SCMArgumentOf(Payload, 3, [
-				"preserveFocus",
-			]);
+			const RawFocus = ScmArgumentOf(Payload, 3, ["preserveFocus"]);
 
 			const PreserveFocus =
 				RawFocus === true || RawFocus === "true" || RawFocus === 1;
@@ -21633,40 +21716,39 @@ function Wave8SCMExecuteResourceCommandRoute(): ReverseRoute {
 	};
 }
 
-/** Wave 8 SCM workbench -> ext-host notification routes. */
-const Wave8SCMNotificationRoutes: Record<string, ReverseRoute> = {
-	$onInputBoxValueChange: Wave8SCMInputBoxValueRoute(),
+/** SCM workbench -> ext-host notification routes. */
+const ScmNotificationRoutes: Record<string, ReverseRoute> = {
+	$onInputBoxValueChange: ScmInputBoxValueRoute(),
 
-	"ExtHostSCM$onInputBoxValueChange": Wave8SCMInputBoxValueRoute(),
+	$setSelectedSourceControl: ScmSelectedSourceControlRoute(),
 
-	$setSelectedSourceControl: Wave8SCMSelectedSourceControlRoute(),
+	ExtHostSCM$onInputBoxValueChange: ScmInputBoxValueRoute(),
 
-	"ExtHostSCM$setSelectedSourceControl":
-		Wave8SCMSelectedSourceControlRoute(),
+	ExtHostSCM$setSelectedSourceControl: ScmSelectedSourceControlRoute(),
 };
 
-/** Wave 8 SCM resource-command request routes. */
-const Wave8SCMRequestRoutes: Record<string, ReverseRoute> = {
-	$executeResourceCommand: Wave8SCMExecuteResourceCommandRoute(),
+/** SCM resource-command request routes. */
+const ScmRequestRoutes: Record<string, ReverseRoute> = {
+	$executeResourceCommand: ScmExecuteResourceCommandRoute(),
 
-	"ExtHostSCM$executeResourceCommand":
-		Wave8SCMExecuteResourceCommandRoute(),
+	ExtHostSCM$executeResourceCommand: ScmExecuteResourceCommandRoute(),
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave8SCMNotificationRoutes,
+
+	ScmNotificationRoutes,
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave8SCMRequestRoutes,
+
+	ScmRequestRoutes,
 );
 
 // =========================================================================
-// Wave 8: comments reverse callbacks, auth session/dynamic-provider
+// Comments reverse callbacks, auth session/dynamic-provider
 // callbacks and notebook search/execution callbacks
-// (wave8-comments-lf-auth, task-93).
 //
 // Contract:
 // - Comments (compiled `extHostComments.js`): `$provideCommentingRanges`,
@@ -21703,10 +21785,12 @@ Object.assign(
 // CellExecutionRequested -> Execute/Cancel.
 // =========================================================================
 
-/** Reads a positional or named argument for one Wave 8 comments/LF/auth route. */
-function Wave8CommentsLfAuthArgumentOf(
+/** Reads a positional or named argument for one comments/LF/auth route. */
+function CommentsLfAuthArgumentOf(
 	Payload: any,
+
 	Index: number,
+
 	Key: string,
 ): any {
 	if (Array.isArray(Payload)) return Payload[Index];
@@ -21719,13 +21803,15 @@ function Wave8CommentsLfAuthArgumentOf(
 }
 
 /** Reads the first defined named argument from a list of aliases. */
-function Wave8CommentsLfAuthFirstOf(
+function CommentsLfAuthFirstOf(
 	Payload: any,
+
 	Index: number,
+
 	Keys: string[],
 ): any {
 	for (const Key of Keys) {
-		const Value = Wave8CommentsLfAuthArgumentOf(Payload, Index, Key);
+		const Value = CommentsLfAuthArgumentOf(Payload, Index, Key);
 
 		if (Value !== undefined) return Value;
 	}
@@ -21734,7 +21820,7 @@ function Wave8CommentsLfAuthFirstOf(
 }
 
 /** Coerces a numeric ext-host comment handle (number or numeric string). */
-function Wave8CommentsLfAuthHandleOf(Value: any, Method: string): number {
+function CommentsLfAuthHandleOf(Value: any, Method: string): number {
 	const Raw =
 		typeof Value === "string" && /^\d+$/.test(Value)
 			? Number(Value)
@@ -21750,7 +21836,7 @@ function Wave8CommentsLfAuthHandleOf(Value: any, Method: string): number {
 }
 
 /** Requires a URI-shaped value and normalizes it to URI components. */
-function Wave8CommentsLfAuthUriOf(Value: any, Method: string): any {
+function CommentsLfAuthUriOf(Value: any, Method: string): any {
 	const Uri = NormalizeUri(Value);
 
 	if (Uri === undefined || Uri === null) {
@@ -21765,13 +21851,16 @@ function Wave8CommentsLfAuthUriOf(Value: any, Method: string): any {
 }
 
 /** Reads a non-empty provider id from a positional or named argument. */
-function Wave8CommentsLfAuthProviderOf(
+function CommentsLfAuthProviderOf(
 	Payload: any,
+
 	Method: string,
 ): string {
-	const Raw = Wave8CommentsLfAuthFirstOf(Payload, 0, [
+	const Raw = CommentsLfAuthFirstOf(Payload, 0, [
 		"providerId",
+
 		"provider",
+
 		"id",
 	]);
 
@@ -21787,44 +21876,44 @@ function Wave8CommentsLfAuthProviderOf(
 }
 
 /** Normalizes a scopes argument to a string array. */
-function Wave8CommentsLfAuthScopesOf(Value: any): string[] {
+function CommentsLfAuthScopesOf(Value: any): string[] {
 	return Array.isArray(Value)
 		? Value.filter((Each: any): Each is string => typeof Each === "string")
 		: [];
 }
 
 /** Normalizes an options argument to a plain object. */
-function Wave8CommentsLfAuthOptionsOf(Value: any): Record<string, any> {
-	return Value &&
-		typeof Value === "object" &&
-		!Array.isArray(Value)
+function CommentsLfAuthOptionsOf(Value: any): Record<string, any> {
+	return Value && typeof Value === "object" && !Array.isArray(Value)
 		? { ...Value }
 		: {};
 }
 
-/** Wave 8 comments callback routes. */
-function Wave8CommentsLfAuthProvideCommentingRangesRoute(): ReverseRoute {
+/** Comments callback routes. */
+function CommentsLfAuthProvideCommentingRangesRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$provideCommentingRanges",
 
-		Shape: "ExtHostComments",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$provideCommentingRanges";
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"handle",
+
 					"commentControllerHandle",
+
 					"controllerHandle",
 				]),
+
 				Method,
 			);
 
-			const Uri = Wave8CommentsLfAuthUriOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 1, ["uri", "resource"]),
+			const Uri = CommentsLfAuthUriOf(
+				CommentsLfAuthFirstOf(Payload, 1, ["uri", "resource"]),
+
 				Method,
 			);
 
@@ -21832,48 +21921,58 @@ function Wave8CommentsLfAuthProvideCommentingRangesRoute(): ReverseRoute {
 
 			return Comments.$provideCommentingRanges(
 				Handle,
+
 				Uri,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostComments",
 	};
 }
 
-/** Wave 8 create-comment-thread-template route. */
-function Wave8CommentsLfAuthCreateTemplateRoute(): ReverseRoute {
+/** Create-comment-thread-template route. */
+function CommentsLfAuthCreateTemplateRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$createCommentThreadTemplate",
 
-		Shape: "ExtHostComments",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$createCommentThreadTemplate";
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"handle",
+
 					"commentControllerHandle",
+
 					"controllerHandle",
 				]),
+
 				Method,
 			);
 
-			const Uri = Wave8CommentsLfAuthUriOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 1, ["uri", "resource"]),
+			const Uri = CommentsLfAuthUriOf(
+				CommentsLfAuthFirstOf(Payload, 1, ["uri", "resource"]),
+
 				Method,
 			);
 
-			const Range = Wave8CommentsLfAuthArgumentOf(
+			const Range = CommentsLfAuthArgumentOf(
 				Payload,
+
 				2,
+
 				"range",
 			);
 
-			const EditorId = Wave8CommentsLfAuthArgumentOf(
+			const EditorId = CommentsLfAuthArgumentOf(
 				Payload,
+
 				3,
+
 				"editorId",
 			);
 
@@ -21881,48 +21980,58 @@ function Wave8CommentsLfAuthCreateTemplateRoute(): ReverseRoute {
 
 			await Comments.$createCommentThreadTemplate(
 				Handle,
+
 				Uri,
+
 				Range ?? null,
+
 				EditorId,
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostComments",
 	};
 }
 
-/** Wave 8 update-comment-thread-template route. */
-function Wave8CommentsLfAuthUpdateTemplateRoute(): ReverseRoute {
+/** Update-comment-thread-template route. */
+function CommentsLfAuthUpdateTemplateRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$updateCommentThreadTemplate",
 
-		Shape: "ExtHostComments",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$updateCommentThreadTemplate";
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"handle",
+
 					"commentControllerHandle",
+
 					"controllerHandle",
 				]),
+
 				Method,
 			);
 
-			const ThreadHandle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 1, [
+			const ThreadHandle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 1, [
 					"threadHandle",
+
 					"commentThreadHandle",
 				]),
+
 				Method,
 			);
 
-			const Range = Wave8CommentsLfAuthArgumentOf(
+			const Range = CommentsLfAuthArgumentOf(
 				Payload,
+
 				2,
+
 				"range",
 			);
 
@@ -21930,41 +22039,48 @@ function Wave8CommentsLfAuthUpdateTemplateRoute(): ReverseRoute {
 
 			await Comments.$updateCommentThreadTemplate(
 				Handle,
+
 				ThreadHandle,
+
 				Range ?? null,
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostComments",
 	};
 }
 
-/** Wave 8 delete-comment-thread route. */
-function Wave8CommentsLfAuthDeleteThreadRoute(): ReverseRoute {
+/** Delete-comment-thread route. */
+function CommentsLfAuthDeleteThreadRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$deleteCommentThread",
 
-		Shape: "ExtHostComments",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$deleteCommentThread";
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"handle",
+
 					"commentControllerHandle",
+
 					"controllerHandle",
 				]),
+
 				Method,
 			);
 
-			const ThreadHandle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 1, [
+			const ThreadHandle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 1, [
 					"threadHandle",
+
 					"commentThreadHandle",
 				]),
+
 				Method,
 			);
 
@@ -21974,32 +22090,36 @@ function Wave8CommentsLfAuthDeleteThreadRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostComments",
 	};
 }
 
-/** Wave 8 set-active-comment route. */
-function Wave8CommentsLfAuthSetActiveCommentRoute(): ReverseRoute {
+/** Set-active-comment route. */
+function CommentsLfAuthSetActiveCommentRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$setActiveComment",
 
-		Shape: "ExtHostComments",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$setActiveComment";
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"handle",
+
 					"commentControllerHandle",
+
 					"controllerHandle",
 				]),
+
 				Method,
 			);
 
-			const CommentInfo = Wave8CommentsLfAuthFirstOf(Payload, 1, [
+			const CommentInfo = CommentsLfAuthFirstOf(Payload, 1, [
 				"commentInfo",
+
 				"comment",
 			]);
 
@@ -22007,57 +22127,68 @@ function Wave8CommentsLfAuthSetActiveCommentRoute(): ReverseRoute {
 
 			await Comments.$setActiveComment(
 				Handle,
+
 				CommentInfo === null ? undefined : CommentInfo,
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostComments",
 	};
 }
 
-/** Wave 8 toggle-reaction route. */
-function Wave8CommentsLfAuthToggleReactionRoute(): ReverseRoute {
+/** Toggle-reaction route. */
+function CommentsLfAuthToggleReactionRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$toggleReaction",
 
-		Shape: "ExtHostComments",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$toggleReaction";
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"handle",
+
 					"commentControllerHandle",
+
 					"controllerHandle",
 				]),
+
 				Method,
 			);
 
-			const ThreadHandle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 1, [
+			const ThreadHandle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 1, [
 					"threadHandle",
+
 					"commentThreadHandle",
 				]),
+
 				Method,
 			);
 
-			const Uri = Wave8CommentsLfAuthUriOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 2, ["uri", "resource"]),
+			const Uri = CommentsLfAuthUriOf(
+				CommentsLfAuthFirstOf(Payload, 2, ["uri", "resource"]),
+
 				Method,
 			);
 
-			const Comment = Wave8CommentsLfAuthArgumentOf(
+			const Comment = CommentsLfAuthArgumentOf(
 				Payload,
+
 				3,
+
 				"comment",
 			);
 
-			const Reaction = Wave8CommentsLfAuthArgumentOf(
+			const Reaction = CommentsLfAuthArgumentOf(
 				Payload,
+
 				4,
+
 				"reaction",
 			);
 
@@ -22065,180 +22196,168 @@ function Wave8CommentsLfAuthToggleReactionRoute(): ReverseRoute {
 
 			return Comments.$toggleReaction(
 				Handle,
+
 				ThreadHandle,
+
 				Uri,
+
 				Comment,
+
 				Reaction,
 			);
 		},
+
+		Shape: "ExtHostComments",
 	};
 }
 
-/** Wave 8 comments reverse request routes. */
-const Wave8CommentsLfAuthCommentRequestRoutes: Record<
-	string,
-	ReverseRoute
-> = {
-	"ExtHostComments$provideCommentingRanges":
-		Wave8CommentsLfAuthProvideCommentingRangesRoute(),
+/** Comments reverse request routes. */
+const CommentsLfAuthCommentRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostComments$createCommentThreadTemplate:
+		CommentsLfAuthCreateTemplateRoute(),
 
-	"ExtHostComments$createCommentThreadTemplate":
-		Wave8CommentsLfAuthCreateTemplateRoute(),
+	ExtHostComments$provideCommentingRanges:
+		CommentsLfAuthProvideCommentingRangesRoute(),
 
-	"ExtHostComments$updateCommentThreadTemplate":
-		Wave8CommentsLfAuthUpdateTemplateRoute(),
+	ExtHostComments$setActiveComment: CommentsLfAuthSetActiveCommentRoute(),
 
-	"ExtHostComments$setActiveComment":
-		Wave8CommentsLfAuthSetActiveCommentRoute(),
+	ExtHostComments$toggleReaction: CommentsLfAuthToggleReactionRoute(),
 
-	"ExtHostComments$toggleReaction":
-		Wave8CommentsLfAuthToggleReactionRoute(),
+	ExtHostComments$updateCommentThreadTemplate:
+		CommentsLfAuthUpdateTemplateRoute(),
 };
 
-/** Wave 8 comments reverse notification routes. */
-const Wave8CommentsLfAuthCommentNotificationRoutes: Record<
-	string,
-	ReverseRoute
-> = {
-	"ExtHostComments$deleteCommentThread":
-		Wave8CommentsLfAuthDeleteThreadRoute(),
+/** Comments reverse notification routes. */
+const CommentsLfAuthCommentNotificationRoutes: Record<string, ReverseRoute> = {
+	ExtHostComments$deleteCommentThread: CommentsLfAuthDeleteThreadRoute(),
 };
 
 // Workbench `mainThreadComments.js` caller spellings and Sky aliases.
-Wave8CommentsLfAuthCommentRequestRoutes["$provideCommentingRanges"] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
+CommentsLfAuthCommentRequestRoutes["$provideCommentingRanges"] =
+	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$provideCommentingRanges"
 	];
 
-Wave8CommentsLfAuthCommentRequestRoutes["$createCommentThreadTemplate"] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
+CommentsLfAuthCommentRequestRoutes["$createCommentThreadTemplate"] =
+	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$createCommentThreadTemplate"
 	];
 
-Wave8CommentsLfAuthCommentRequestRoutes["$updateCommentThreadTemplate"] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
+CommentsLfAuthCommentRequestRoutes["$updateCommentThreadTemplate"] =
+	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$updateCommentThreadTemplate"
 	];
 
-Wave8CommentsLfAuthCommentRequestRoutes["$toggleReaction"] =
-	Wave8CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"];
+CommentsLfAuthCommentRequestRoutes["$toggleReaction"] =
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"];
 
-Wave8CommentsLfAuthCommentRequestRoutes["$setActiveComment"] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
-		"ExtHostComments$setActiveComment"
-	];
+CommentsLfAuthCommentRequestRoutes["$setActiveComment"] =
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$setActiveComment"];
 
-Wave8CommentsLfAuthCommentRequestRoutes["comments.provideCommentingRanges"] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
+CommentsLfAuthCommentRequestRoutes["comments.provideCommentingRanges"] =
+	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$provideCommentingRanges"
 	];
 
-Wave8CommentsLfAuthCommentRequestRoutes[
-	"comments.createCommentThreadTemplate"
-] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
+CommentsLfAuthCommentRequestRoutes["comments.createCommentThreadTemplate"] =
+	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$createCommentThreadTemplate"
 	];
 
-Wave8CommentsLfAuthCommentRequestRoutes[
-	"comments.updateCommentThreadTemplate"
-] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
+CommentsLfAuthCommentRequestRoutes["comments.updateCommentThreadTemplate"] =
+	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$updateCommentThreadTemplate"
 	];
 
-Wave8CommentsLfAuthCommentRequestRoutes["comments.toggleReaction"] =
-	Wave8CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"];
+CommentsLfAuthCommentRequestRoutes["comments.toggleReaction"] =
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"];
 
-Wave8CommentsLfAuthCommentRequestRoutes["comments.setActiveComment"] =
-	Wave8CommentsLfAuthCommentRequestRoutes[
-		"ExtHostComments$setActiveComment"
-	];
+CommentsLfAuthCommentRequestRoutes["comments.setActiveComment"] =
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$setActiveComment"];
 
-Wave8CommentsLfAuthCommentNotificationRoutes["$deleteCommentThread"] =
-	Wave8CommentsLfAuthCommentNotificationRoutes[
+CommentsLfAuthCommentNotificationRoutes["$deleteCommentThread"] =
+	CommentsLfAuthCommentNotificationRoutes[
 		"ExtHostComments$deleteCommentThread"
 	];
 
-Wave8CommentsLfAuthCommentNotificationRoutes["comments.deleteCommentThread"] =
-	Wave8CommentsLfAuthCommentNotificationRoutes[
+CommentsLfAuthCommentNotificationRoutes["comments.deleteCommentThread"] =
+	CommentsLfAuthCommentNotificationRoutes[
 		"ExtHostComments$deleteCommentThread"
 	];
 
-/** Wave 8 auth `$getSessions` route. */
-function Wave8CommentsLfAuthGetSessionsRoute(): ReverseRoute {
+/** Auth `$getSessions` route. */
+function CommentsLfAuthGetSessionsRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$getSessions",
 
-		Shape: "ExtHostAuthentication",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$getSessions";
 
-			const ProviderId = Wave8CommentsLfAuthProviderOf(Payload, Method);
+			const ProviderId = CommentsLfAuthProviderOf(Payload, Method);
 
-			const Scopes = Wave8CommentsLfAuthScopesOf(
-				Wave8CommentsLfAuthArgumentOf(Payload, 1, "scopes"),
+			const Scopes = CommentsLfAuthScopesOf(
+				CommentsLfAuthArgumentOf(Payload, 1, "scopes"),
 			);
 
-			const Options = Wave8CommentsLfAuthOptionsOf(
-				Wave8CommentsLfAuthArgumentOf(Payload, 2, "options"),
+			const Options = CommentsLfAuthOptionsOf(
+				CommentsLfAuthArgumentOf(Payload, 2, "options"),
 			);
 
 			const Authentication = ProxyOf(State, "ExtHostAuthentication");
 
 			return Authentication.$getSessions(ProviderId, Scopes, Options);
 		},
+
+		Shape: "ExtHostAuthentication",
 	};
 }
 
-/** Wave 8 auth `$createSession` route. */
-function Wave8CommentsLfAuthCreateSessionRoute(): ReverseRoute {
+/** Auth `$createSession` route. */
+function CommentsLfAuthCreateSessionRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$createSession",
 
-		Shape: "ExtHostAuthentication",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$createSession";
 
-			const ProviderId = Wave8CommentsLfAuthProviderOf(Payload, Method);
+			const ProviderId = CommentsLfAuthProviderOf(Payload, Method);
 
-			const Scopes = Wave8CommentsLfAuthScopesOf(
-				Wave8CommentsLfAuthArgumentOf(Payload, 1, "scopes"),
+			const Scopes = CommentsLfAuthScopesOf(
+				CommentsLfAuthArgumentOf(Payload, 1, "scopes"),
 			);
 
-			const Options = Wave8CommentsLfAuthOptionsOf(
-				Wave8CommentsLfAuthArgumentOf(Payload, 2, "options"),
+			const Options = CommentsLfAuthOptionsOf(
+				CommentsLfAuthArgumentOf(Payload, 2, "options"),
 			);
 
 			const Authentication = ProxyOf(State, "ExtHostAuthentication");
 
 			return Authentication.$createSession(ProviderId, Scopes, Options);
 		},
+
+		Shape: "ExtHostAuthentication",
 	};
 }
 
-/** Wave 8 auth `$removeSession` route. */
-function Wave8CommentsLfAuthRemoveSessionRoute(): ReverseRoute {
+/** Auth `$removeSession` route. */
+function CommentsLfAuthRemoveSessionRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$removeSession",
 
-		Shape: "ExtHostAuthentication",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$removeSession";
 
-			const ProviderId = Wave8CommentsLfAuthProviderOf(Payload, Method);
+			const ProviderId = CommentsLfAuthProviderOf(Payload, Method);
 
-			const SessionId = Wave8CommentsLfAuthFirstOf(Payload, 1, [
+			const SessionId = CommentsLfAuthFirstOf(Payload, 1, [
 				"sessionId",
+
 				"id",
 			]);
 
@@ -22256,92 +22375,101 @@ function Wave8CommentsLfAuthRemoveSessionRoute(): ReverseRoute {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostAuthentication",
 	};
 }
 
-/** Wave 8 auth `$getSessionsFromChallenges` route. */
-function Wave8CommentsLfAuthGetSessionsFromChallengesRoute(): ReverseRoute {
+/** Auth `$getSessionsFromChallenges` route. */
+function CommentsLfAuthGetSessionsFromChallengesRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$getSessionsFromChallenges",
 
-		Shape: "ExtHostAuthentication",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$getSessionsFromChallenges";
 
-			const ProviderId = Wave8CommentsLfAuthProviderOf(Payload, Method);
+			const ProviderId = CommentsLfAuthProviderOf(Payload, Method);
 
-			const Constraint = Wave8CommentsLfAuthArgumentOf(
+			const Constraint = CommentsLfAuthArgumentOf(
 				Payload,
+
 				1,
+
 				"constraint",
 			);
 
-			const Options = Wave8CommentsLfAuthOptionsOf(
-				Wave8CommentsLfAuthArgumentOf(Payload, 2, "options"),
+			const Options = CommentsLfAuthOptionsOf(
+				CommentsLfAuthArgumentOf(Payload, 2, "options"),
 			);
 
 			const Authentication = ProxyOf(State, "ExtHostAuthentication");
 
 			return Authentication.$getSessionsFromChallenges(
 				ProviderId,
+
 				Constraint,
+
 				Options,
 			);
 		},
+
+		Shape: "ExtHostAuthentication",
 	};
 }
 
-/** Wave 8 auth `$createSessionFromChallenges` route. */
-function Wave8CommentsLfAuthCreateSessionFromChallengesRoute(): ReverseRoute {
+/** Auth `$createSessionFromChallenges` route. */
+function CommentsLfAuthCreateSessionFromChallengesRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$createSessionFromChallenges",
 
-		Shape: "ExtHostAuthentication",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$createSessionFromChallenges";
 
-			const ProviderId = Wave8CommentsLfAuthProviderOf(Payload, Method);
+			const ProviderId = CommentsLfAuthProviderOf(Payload, Method);
 
-			const Constraint = Wave8CommentsLfAuthArgumentOf(
+			const Constraint = CommentsLfAuthArgumentOf(
 				Payload,
+
 				1,
+
 				"constraint",
 			);
 
-			const Options = Wave8CommentsLfAuthOptionsOf(
-				Wave8CommentsLfAuthArgumentOf(Payload, 2, "options"),
+			const Options = CommentsLfAuthOptionsOf(
+				CommentsLfAuthArgumentOf(Payload, 2, "options"),
 			);
 
 			const Authentication = ProxyOf(State, "ExtHostAuthentication");
 
 			return Authentication.$createSessionFromChallenges(
 				ProviderId,
+
 				Constraint,
+
 				Options,
 			);
 		},
+
+		Shape: "ExtHostAuthentication",
 	};
 }
 
-/** Wave 8 auth `$registerDynamicAuthProvider` route. */
-function Wave8CommentsLfAuthRegisterDynamicRoute(): ReverseRoute {
+/** Auth `$registerDynamicAuthProvider` route. */
+function CommentsLfAuthRegisterDynamicRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$registerDynamicAuthProvider",
 
-		Shape: "ExtHostAuthentication",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const AuthorizationServer = NormalizeUri(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"authorizationServer",
+
 					"authorizationServerComponents",
 				]),
 			);
@@ -22357,37 +22485,47 @@ function Wave8CommentsLfAuthRegisterDynamicRoute(): ReverseRoute {
 				);
 			}
 
-			const ServerMetadata = Wave8CommentsLfAuthArgumentOf(
+			const ServerMetadata = CommentsLfAuthArgumentOf(
 				Payload,
+
 				1,
+
 				"serverMetadata",
 			);
 
-			const ResourceMetadata = Wave8CommentsLfAuthFirstOf(Payload, 2, [
+			const ResourceMetadata = CommentsLfAuthFirstOf(Payload, 2, [
 				"resourceMetadata",
+
 				"resource",
 			]);
 
-			const ClientId = Wave8CommentsLfAuthArgumentOf(
+			const ClientId = CommentsLfAuthArgumentOf(
 				Payload,
+
 				3,
+
 				"clientId",
 			);
 
-			const ClientSecret = Wave8CommentsLfAuthArgumentOf(
+			const ClientSecret = CommentsLfAuthArgumentOf(
 				Payload,
+
 				4,
+
 				"clientSecret",
 			);
 
-			const InitialTokens = Wave8CommentsLfAuthArgumentOf(
+			const InitialTokens = CommentsLfAuthArgumentOf(
 				Payload,
+
 				5,
+
 				"initialTokens",
 			);
 
-			const ProviderId = Wave8CommentsLfAuthFirstOf(Payload, 6, [
+			const ProviderId = CommentsLfAuthFirstOf(Payload, 6, [
 				"providerId",
+
 				"id",
 			]);
 
@@ -22395,30 +22533,37 @@ function Wave8CommentsLfAuthRegisterDynamicRoute(): ReverseRoute {
 
 			return Authentication.$registerDynamicAuthProvider(
 				AuthorizationServer,
+
 				ServerMetadata ?? {},
+
 				ResourceMetadata,
+
 				ClientId,
+
 				ClientSecret,
+
 				InitialTokens,
+
 				ProviderId,
 			);
 		},
+
+		Shape: "ExtHostAuthentication",
 	};
 }
 
-/** Wave 8 auth `$registerXaaAuthProvider` route. */
-function Wave8CommentsLfAuthRegisterXaaRoute(): ReverseRoute {
+/** Auth `$registerXaaAuthProvider` route. */
+function CommentsLfAuthRegisterXaaRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$registerXaaAuthProvider",
 
-		Shape: "ExtHostAuthentication",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Issuer = NormalizeUri(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
+				CommentsLfAuthFirstOf(Payload, 0, [
 					"issuer",
+
 					"issuerComponents",
 				]),
 			);
@@ -22431,27 +22576,35 @@ function Wave8CommentsLfAuthRegisterXaaRoute(): ReverseRoute {
 				);
 			}
 
-			const ServerMetadata = Wave8CommentsLfAuthArgumentOf(
+			const ServerMetadata = CommentsLfAuthArgumentOf(
 				Payload,
+
 				1,
+
 				"serverMetadata",
 			);
 
-			const ClientId = Wave8CommentsLfAuthArgumentOf(
+			const ClientId = CommentsLfAuthArgumentOf(
 				Payload,
+
 				2,
+
 				"clientId",
 			);
 
-			const ClientSecret = Wave8CommentsLfAuthArgumentOf(
+			const ClientSecret = CommentsLfAuthArgumentOf(
 				Payload,
+
 				3,
+
 				"clientSecret",
 			);
 
-			const InitialTokens = Wave8CommentsLfAuthArgumentOf(
+			const InitialTokens = CommentsLfAuthArgumentOf(
 				Payload,
+
 				4,
+
 				"initialTokens",
 			);
 
@@ -22459,104 +22612,109 @@ function Wave8CommentsLfAuthRegisterXaaRoute(): ReverseRoute {
 
 			return Authentication.$registerXaaAuthProvider(
 				Issuer,
+
 				ServerMetadata ?? {},
+
 				ClientId,
+
 				ClientSecret,
+
 				InitialTokens,
 			);
 		},
+
+		Shape: "ExtHostAuthentication",
 	};
 }
 
-/** Wave 8 auth reverse request routes. */
-const Wave8CommentsLfAuthAuthRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostAuthentication$getSessions":
-		Wave8CommentsLfAuthGetSessionsRoute(),
+/** Auth reverse request routes. */
+const CommentsLfAuthAuthRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostAuthentication$createSession: CommentsLfAuthCreateSessionRoute(),
 
-	"ExtHostAuthentication$createSession":
-		Wave8CommentsLfAuthCreateSessionRoute(),
+	ExtHostAuthentication$createSessionFromChallenges:
+		CommentsLfAuthCreateSessionFromChallengesRoute(),
 
-	"ExtHostAuthentication$removeSession":
-		Wave8CommentsLfAuthRemoveSessionRoute(),
+	ExtHostAuthentication$getSessions: CommentsLfAuthGetSessionsRoute(),
 
-	"ExtHostAuthentication$getSessionsFromChallenges":
-		Wave8CommentsLfAuthGetSessionsFromChallengesRoute(),
+	ExtHostAuthentication$getSessionsFromChallenges:
+		CommentsLfAuthGetSessionsFromChallengesRoute(),
 
-	"ExtHostAuthentication$createSessionFromChallenges":
-		Wave8CommentsLfAuthCreateSessionFromChallengesRoute(),
+	ExtHostAuthentication$registerDynamicAuthProvider:
+		CommentsLfAuthRegisterDynamicRoute(),
 
-	"ExtHostAuthentication$registerDynamicAuthProvider":
-		Wave8CommentsLfAuthRegisterDynamicRoute(),
+	ExtHostAuthentication$registerXaaAuthProvider:
+		CommentsLfAuthRegisterXaaRoute(),
 
-	"ExtHostAuthentication$registerXaaAuthProvider":
-		Wave8CommentsLfAuthRegisterXaaRoute(),
+	ExtHostAuthentication$removeSession: CommentsLfAuthRemoveSessionRoute(),
 };
 
 // Workbench `mainThreadAuthentication.js` caller spellings.
-Wave8CommentsLfAuthAuthRequestRoutes["$getSessions"] =
-	Wave8CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$getSessions"];
+CommentsLfAuthAuthRequestRoutes["$getSessions"] =
+	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$getSessions"];
 
-Wave8CommentsLfAuthAuthRequestRoutes["$createSession"] =
-	Wave8CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$createSession"];
+CommentsLfAuthAuthRequestRoutes["$createSession"] =
+	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$createSession"];
 
-Wave8CommentsLfAuthAuthRequestRoutes["$removeSession"] =
-	Wave8CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$removeSession"];
+CommentsLfAuthAuthRequestRoutes["$removeSession"] =
+	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$removeSession"];
 
-Wave8CommentsLfAuthAuthRequestRoutes["$getSessionsFromChallenges"] =
-	Wave8CommentsLfAuthAuthRequestRoutes[
+CommentsLfAuthAuthRequestRoutes["$getSessionsFromChallenges"] =
+	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$getSessionsFromChallenges"
 	];
 
-Wave8CommentsLfAuthAuthRequestRoutes["$createSessionFromChallenges"] =
-	Wave8CommentsLfAuthAuthRequestRoutes[
+CommentsLfAuthAuthRequestRoutes["$createSessionFromChallenges"] =
+	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$createSessionFromChallenges"
 	];
 
-Wave8CommentsLfAuthAuthRequestRoutes["$registerDynamicAuthProvider"] =
-	Wave8CommentsLfAuthAuthRequestRoutes[
+CommentsLfAuthAuthRequestRoutes["$registerDynamicAuthProvider"] =
+	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$registerDynamicAuthProvider"
 	];
 
-Wave8CommentsLfAuthAuthRequestRoutes["$registerXaaAuthProvider"] =
-	Wave8CommentsLfAuthAuthRequestRoutes[
+CommentsLfAuthAuthRequestRoutes["$registerXaaAuthProvider"] =
+	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$registerXaaAuthProvider"
 	];
 
-/** Wave 8 notebook `$searchInNotebooks` route. */
-function Wave8CommentsLfAuthSearchInNotebooksRoute(): ReverseRoute {
+/** Notebook `$searchInNotebooks` route. */
+function CommentsLfAuthSearchInNotebooksRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$searchInNotebooks",
 
-		Shape: "ExtHostNotebook",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "ExtHostNotebook$searchInNotebooks";
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
-					"handle",
-					"providerHandle",
-				]),
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, ["handle", "providerHandle"]),
+
 				Method,
 			);
 
-			const TextQuery = Wave8CommentsLfAuthArgumentOf(
+			const TextQuery = CommentsLfAuthArgumentOf(
 				Payload,
+
 				1,
+
 				"textQuery",
 			);
 
-			const ViewTypeFileTargets = Wave8CommentsLfAuthArgumentOf(
+			const ViewTypeFileTargets = CommentsLfAuthArgumentOf(
 				Payload,
+
 				2,
+
 				"viewTypeFileTargets",
 			);
 
-			const OtherViewTypeFileTargets = Wave8CommentsLfAuthArgumentOf(
+			const OtherViewTypeFileTargets = CommentsLfAuthArgumentOf(
 				Payload,
+
 				3,
+
 				"otherViewTypeFileTargets",
 			);
 
@@ -22564,21 +22722,25 @@ function Wave8CommentsLfAuthSearchInNotebooksRoute(): ReverseRoute {
 
 			return Notebook.$searchInNotebooks(
 				Handle,
+
 				TextQuery,
-				Array.isArray(ViewTypeFileTargets)
-					? ViewTypeFileTargets
-					: [],
+
+				Array.isArray(ViewTypeFileTargets) ? ViewTypeFileTargets : [],
+
 				Array.isArray(OtherViewTypeFileTargets)
 					? OtherViewTypeFileTargets
 					: [],
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostNotebook",
 	};
 }
 
-/** Wave 8 notebook kernel cell-execution route (`$executeCells`/`$cancelCells`). */
-function Wave8CommentsLfAuthKernelCellsRoute(
+/** Notebook kernel cell-execution route (`$executeCells`/`$cancelCells`). */
+function CommentsLfAuthKernelCellsRoute(
 	Method: "$executeCells" | "$cancelCells",
 ): ReverseRoute {
 	return {
@@ -22586,27 +22748,26 @@ function Wave8CommentsLfAuthKernelCellsRoute(
 
 		Proxy: Method,
 
-		Shape: "ExtHostNotebookKernels",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const RouteMethod = `ExtHostNotebookKernels${Method}`;
 
-			const Handle = Wave8CommentsLfAuthHandleOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 0, [
-					"handle",
-					"kernelHandle",
-				]),
+			const Handle = CommentsLfAuthHandleOf(
+				CommentsLfAuthFirstOf(Payload, 0, ["handle", "kernelHandle"]),
+
 				RouteMethod,
 			);
 
-			const Uri = Wave8CommentsLfAuthUriOf(
-				Wave8CommentsLfAuthFirstOf(Payload, 1, ["uri", "notebookUri"]),
+			const Uri = CommentsLfAuthUriOf(
+				CommentsLfAuthFirstOf(Payload, 1, ["uri", "notebookUri"]),
+
 				RouteMethod,
 			);
 
-			const Handles = Wave8CommentsLfAuthArgumentOf(
+			const Handles = CommentsLfAuthArgumentOf(
 				Payload,
+
 				2,
+
 				"handles",
 			);
 
@@ -22614,89 +22775,80 @@ function Wave8CommentsLfAuthKernelCellsRoute(
 
 			await Kernels[Method](
 				Handle,
+
 				Uri,
+
 				Array.isArray(Handles) ? Handles : [],
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookKernels",
 	};
 }
 
-/** Wave 8 notebook search/execution reverse request routes. */
-const Wave8CommentsLfAuthNotebookRequestRoutes: Record<
-	string,
-	ReverseRoute
-> = {
-	"ExtHostNotebook$searchInNotebooks":
-		Wave8CommentsLfAuthSearchInNotebooksRoute(),
+/** Notebook search/execution reverse request routes. */
+const CommentsLfAuthNotebookRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostNotebook$searchInNotebooks: CommentsLfAuthSearchInNotebooksRoute(),
 
-	"ExtHostNotebookKernels$executeCells":
-		Wave8CommentsLfAuthKernelCellsRoute("$executeCells"),
+	ExtHostNotebookKernels$cancelCells:
+		CommentsLfAuthKernelCellsRoute("$cancelCells"),
 
-	"ExtHostNotebookKernels$cancelCells":
-		Wave8CommentsLfAuthKernelCellsRoute("$cancelCells"),
+	ExtHostNotebookKernels$executeCells:
+		CommentsLfAuthKernelCellsRoute("$executeCells"),
 };
 
 // Workbench caller spellings and Sky aliases.
-Wave8CommentsLfAuthNotebookRequestRoutes["$searchInNotebooks"] =
-	Wave8CommentsLfAuthNotebookRequestRoutes[
-		"ExtHostNotebook$searchInNotebooks"
-	];
+CommentsLfAuthNotebookRequestRoutes["$searchInNotebooks"] =
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebook$searchInNotebooks"];
 
-Wave8CommentsLfAuthNotebookRequestRoutes["notebook.searchInNotebooks"] =
-	Wave8CommentsLfAuthNotebookRequestRoutes[
-		"ExtHostNotebook$searchInNotebooks"
-	];
+CommentsLfAuthNotebookRequestRoutes["notebook.searchInNotebooks"] =
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebook$searchInNotebooks"];
 
-Wave8CommentsLfAuthNotebookRequestRoutes["$executeCells"] =
-	Wave8CommentsLfAuthNotebookRequestRoutes[
-		"ExtHostNotebookKernels$executeCells"
-	];
+CommentsLfAuthNotebookRequestRoutes["$executeCells"] =
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$executeCells"];
 
-Wave8CommentsLfAuthNotebookRequestRoutes["$cancelCells"] =
-	Wave8CommentsLfAuthNotebookRequestRoutes[
-		"ExtHostNotebookKernels$cancelCells"
-	];
+CommentsLfAuthNotebookRequestRoutes["$cancelCells"] =
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$cancelCells"];
 
-Wave8CommentsLfAuthNotebookRequestRoutes["notebook.executeCells"] =
-	Wave8CommentsLfAuthNotebookRequestRoutes[
-		"ExtHostNotebookKernels$executeCells"
-	];
+CommentsLfAuthNotebookRequestRoutes["notebook.executeCells"] =
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$executeCells"];
 
-Wave8CommentsLfAuthNotebookRequestRoutes["notebook.cancelCells"] =
-	Wave8CommentsLfAuthNotebookRequestRoutes[
-		"ExtHostNotebookKernels$cancelCells"
-	];
+CommentsLfAuthNotebookRequestRoutes["notebook.cancelCells"] =
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$cancelCells"];
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave8CommentsLfAuthCommentRequestRoutes,
+
+	CommentsLfAuthCommentRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave8CommentsLfAuthCommentNotificationRoutes,
+
+	CommentsLfAuthCommentNotificationRoutes,
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave8CommentsLfAuthAuthRequestRoutes,
+
+	CommentsLfAuthAuthRequestRoutes,
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave8CommentsLfAuthNotebookRequestRoutes,
+
+	CommentsLfAuthNotebookRequestRoutes,
 );
 
 // =========================================================================
-// END Wave 8 comments reverse callbacks, auth session/dynamic-provider
+// END comments reverse callbacks, auth session/dynamic-provider
 // callbacks and notebook search/execution callbacks
-// (wave8-comments-lf-auth, task-93)
 // =========================================================================
 
 // ============================================================================
-// Wave 8: debug session rename callback (task-92)
+// Debug session rename callback.
 //
 // ## Contract
 //
@@ -22717,8 +22869,9 @@ Object.assign(
 // ============================================================================
 
 /** Extracts `(sessionDto, name)` for `$acceptDebugSessionNameChanged`. */
-function Wave8DebugRenameOf(
+function DebugRenameOf(
 	Payload: any,
+
 	Method: string,
 ): { Session: any; Name: string } {
 	let SessionRaw: any;
@@ -22754,8 +22907,8 @@ function Wave8DebugRenameOf(
 	};
 }
 
-/** Wave 8 debug session rename notification routes. */
-const Wave8DebugRenameNotificationRoutes: Record<string, ReverseRoute> = {
+/** Debug session rename notification routes. */
+const DebugRenameNotificationRoutes: Record<string, ReverseRoute> = {
 	$acceptDebugSessionNameChanged: CallRoute(
 		"Notification",
 
@@ -22764,8 +22917,9 @@ const Wave8DebugRenameNotificationRoutes: Record<string, ReverseRoute> = {
 		"$acceptDebugSessionNameChanged",
 
 		(Payload: any) => {
-			const Rename = Wave8DebugRenameOf(
+			const Rename = DebugRenameOf(
 				Payload,
+
 				"$acceptDebugSessionNameChanged",
 			);
 
@@ -22773,7 +22927,7 @@ const Wave8DebugRenameNotificationRoutes: Record<string, ReverseRoute> = {
 		},
 	),
 
-	"ExtHostDebugService$acceptDebugSessionNameChanged": CallRoute(
+	ExtHostDebugService$acceptDebugSessionNameChanged: CallRoute(
 		"Notification",
 
 		"ExtHostDebugService",
@@ -22781,8 +22935,9 @@ const Wave8DebugRenameNotificationRoutes: Record<string, ReverseRoute> = {
 		"$acceptDebugSessionNameChanged",
 
 		(Payload: any) => {
-			const Rename = Wave8DebugRenameOf(
+			const Rename = DebugRenameOf(
 				Payload,
+
 				"ExtHostDebugService$acceptDebugSessionNameChanged",
 			);
 
@@ -22793,10 +22948,11 @@ const Wave8DebugRenameNotificationRoutes: Record<string, ReverseRoute> = {
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave8DebugRenameNotificationRoutes,
+
+	DebugRenameNotificationRoutes,
 );
 
-// ===== Wave 9 power/comments/LF/auth/notebook trait callers (append-only) =====
+// ===== Power/comments/LF/auth/notebook trait callers (append-only) =====
 //
 // Comment-only status note for the routes above; no route definitions change.
 // Earlier "no trait caller yet" notes in this file are superseded by these
@@ -22828,12 +22984,12 @@ Object.assign(
 //   `$onDidChangeSpeedLimit` sender; `$onDidSuspend`/`$onDidResume` come from
 //   the Windows suspend/resume notification callback (or the wall/monotonic
 //   clock-gap fallback on other platforms).
-// ===== End Wave 9 power/comments/LF/auth/notebook trait callers =====
+// ===== End power/comments/LF/auth/notebook trait callers =====
 
-// ===== Wave 9 testing result serialization / diff reviver / cancel command (append-only) =====
+// ===== Testing result serialization / diff reviver / cancel command (append-only) =====
 //
-// Comment-only status note; the Wave 8 testing routes above keep their wire
-// shapes. The Wave 8 "Limits" notes about latest-diff-only replay and no
+// Comment-only status note; the testing routes above keep their wire
+// shapes. The "Limits" notes about latest-diff-only replay and no
 // Mountain cancel command are superseded:
 // - `$acceptDiff` (`ExtHostTesting$acceptDiff` / `test.acceptDiff`): Mountain
 //   `MainThreadTesting.publishDiff` now accumulates every published batch per
@@ -22861,12 +23017,12 @@ Object.assign(
 //   stored `$appendTestMessagesInRun` entries, attaches each task's stored
 //   output buffers as `output`, and sets per-task `hasCoverage` from the
 //   stored `$appendCoverage` entries naming that task (not run-wide).
-// ===== End Wave 9 testing result serialization / diff reviver / cancel command =====
+// ===== End testing result serialization / diff reviver / cancel command =====
 
-// ===== Wave 9 P2 callback senders / status bar / output visibility / Sky depth (append-only) =====
+// ===== Low-frequency callback senders / status bar / output visibility / Sky depth (append-only) =====
 //
-// Comment-only status note; the Wave 8 P2 routes above keep their wire shapes.
-// Several Wave 8 "Limits" bullets are superseded:
+// Comment-only status note; the low-frequency callback routes above keep their wire shapes.
+// Several "Limits" bullets are superseded:
 // - `$acceptStaticEntries`: Mountain `StatusBarProvider` now replays every
 //   `ActiveStatusBarItems` row through `ReplayStatusBarEntries` when the
 //   Cocoon sidecar connects (and across the handshake window, idempotent by
@@ -22909,11 +23065,11 @@ Object.assign(
 //   `InstallEditorAndOutput.OutputHide` closes the Output view exactly like
 //   upstream `MainThreadOutputService.$close`. Custom-editor backups/edits
 //   (no hot-exit backup, no ext-host document text) and the `InstallSCM`
-//   observables were handled by the wave-9 SCM/testing task and remain
+//   observables were handled by the SCM/testing routes and remain
 //   documented limits where noted in those modules.
-// ===== End Wave 9 P2 callback senders / status bar / output visibility / Sky depth =====
+// ===== End low-frequency callback senders / status bar / output visibility / Sky depth =====
 
-// ===== Wave 10 callbacks: tree-view/comment/diff/data-channel/profile/custom-editor/LF routes (append-only) =====
+// ===== Workbench callbacks: tree-view/comment/diff/data-channel/profile/custom-editor/LF routes (append-only) =====
 //
 // Contract (compiled `extHost.protocol.ts` / `extHost*.ts` shapes):
 // - Tree views: `ExtHostTreeViews$changeCheckboxState`,
@@ -22952,7 +23108,7 @@ Object.assign(
 //   `$saveProfile(id, name, content, token)`. `idOrUri` stays a string when
 //   supplied as one and is normalized to URI components otherwise.
 // - Custom editors (`ExtHostCustomEditorsShape`): the seven navigation
-//   callbacks missing from the Wave 3 table are appended here:
+//   callbacks missing from the base callback table are appended here:
 //   `$resolveCustomTextEditorNavigation` (request),
 //   `$disposeCustomTextEditorNavigation` (notification),
 //   `$revealCustomTextEditorRange` (request),
@@ -22960,7 +23116,7 @@ Object.assign(
 //   `$restoreCustomTextEditorViewState` (request),
 //   `$releaseCustomTextEditorViewState` (notification) and
 //   `$revealCustomEditorOutlineSymbol` (request). `$resolveCustomEditorOutline`
-//   already lives in the Wave 3 custom-editor table. Each has the canonical
+//   already lives in the custom-editor table. Each has the canonical
 //   `ExtHostCustomEditors$<method>` key and the bare `$<method>` alias.
 // - Language features (`ExtHostLanguageFeaturesShape`):
 //   `$supportsAutomaticNewSymbolNamesTriggerKind(handle)` (request),
@@ -22976,8 +23132,8 @@ Object.assign(
 // RangeRevealed/ViewStateCaptured/Restored/Released; LFProviderRegistered ->
 // TriggerKindProbed/WordDefinitionsAccepted/UnificationStateAccepted.
 
-/** Reads a positional or named argument for one Wave 10 callback route. */
-function Wave10ArgumentOf(Payload: any, Index: number, Key: string): any {
+/** Reads a positional or named argument for one workbench callback route. */
+function CallbackArgumentOf(Payload: any, Index: number, Key: string): any {
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object" && Key in Payload) {
@@ -22988,9 +23144,9 @@ function Wave10ArgumentOf(Payload: any, Index: number, Key: string): any {
 }
 
 /** Reads the first defined named argument from a list of aliases. */
-function Wave10FirstOf(Payload: any, Index: number, Keys: string[]): any {
+function CallbackFirstOf(Payload: any, Index: number, Keys: string[]): any {
 	for (const Key of Keys) {
-		const Value = Wave10ArgumentOf(Payload, Index, Key);
+		const Value = CallbackArgumentOf(Payload, Index, Key);
 
 		if (Value !== undefined) return Value;
 	}
@@ -22998,8 +23154,8 @@ function Wave10FirstOf(Payload: any, Index: number, Keys: string[]): any {
 	return undefined;
 }
 
-/** Coerces a numeric handle (number or numeric string) for a Wave 10 route. */
-function Wave10HandleOf(Value: any, Method: string): number {
+/** Coerces a numeric handle (number or numeric string) for a workbench callback route. */
+function CallbackHandleOf(Value: any, Method: string): number {
 	const Raw =
 		typeof Value === "string" && /^\d+$/.test(Value)
 			? Number(Value)
@@ -23015,7 +23171,7 @@ function Wave10HandleOf(Value: any, Method: string): number {
 }
 
 /** Coerces an optional numeric value (version, symbol id, state id). */
-function Wave10NumberOr(Value: any, Fallback: number): number {
+function CallbackNumberOr(Value: any, Fallback: number): number {
 	const Raw =
 		typeof Value === "string" && /^-?\d+$/.test(Value)
 			? Number(Value)
@@ -23025,7 +23181,7 @@ function Wave10NumberOr(Value: any, Fallback: number): number {
 }
 
 /** Reads a boolean-ish value (`true`, `1`, `"true"`) with a default. */
-function Wave10BooleanOr(Value: any, Fallback: boolean): boolean {
+function CallbackBooleanOr(Value: any, Fallback: boolean): boolean {
 	if (typeof Value === "boolean") return Value;
 
 	if (typeof Value === "number") return Value !== 0;
@@ -23036,10 +23192,10 @@ function Wave10BooleanOr(Value: any, Fallback: boolean): boolean {
 }
 
 /** Requires a non-empty view id from a positional array or named payload. */
-function Wave10ViewIdOf(Payload: any, Method: string): string {
+function CallbackViewIdOf(Payload: any, Method: string): string {
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
-		: Wave10FirstOf(Payload, 0, ["viewId", "treeViewId", "id"]);
+		: CallbackFirstOf(Payload, 0, ["viewId", "treeViewId", "id"]);
 
 	if (
 		(typeof Raw === "string" || typeof Raw === "number") &&
@@ -23056,7 +23212,7 @@ function Wave10ViewIdOf(Payload: any, Method: string): string {
 }
 
 /** Normalizes an optional URI-shaped argument to URI components. */
-function Wave10UriOf(Value: any, Method: string): any {
+function CallbackUriOf(Value: any, Method: string): any {
 	if (Value === undefined || Value === null) {
 		throw new GrpcError(
 			GrpcStatus.InvalidArgument,
@@ -23079,10 +23235,12 @@ function Wave10UriOf(Value: any, Method: string): any {
 }
 
 /** Reads the checkbox update list (`[{ treeItemHandle, newState }]`). */
-function Wave10CheckboxUpdatesOf(Payload: any): any[] {
-	const Raw = Wave10FirstOf(Payload, 1, [
+function CheckboxUpdatesOf(Payload: any): any[] {
+	const Raw = CallbackFirstOf(Payload, 1, [
 		"checkboxUpdates",
+
 		"updates",
+
 		"checkboxUpdate",
 	]);
 
@@ -23093,112 +23251,120 @@ function Wave10CheckboxUpdatesOf(Payload: any): any[] {
 	return [];
 }
 
-/** Wave 10 tree-view checkbox-state route (notification). */
-function Wave10TreeViewCheckboxRoute(): ReverseRoute {
+/** Tree-view checkbox-state route (notification). */
+function TreeViewCheckboxRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$changeCheckboxState",
 
-		Shape: "ExtHostTreeViews",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$changeCheckboxState";
 
-			const ViewId = Wave10ViewIdOf(Payload, Method);
+			const ViewId = CallbackViewIdOf(Payload, Method);
 
-			const Updates = Wave10CheckboxUpdatesOf(Payload);
+			const Updates = CheckboxUpdatesOf(Payload);
 
 			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
 
 			await TreeViews.$changeCheckboxState(ViewId, Updates);
 		},
+
+		Shape: "ExtHostTreeViews",
 	};
 }
 
-/** Wave 10 tree-view has-resolve route (request). */
-function Wave10TreeViewHasResolveRoute(): ReverseRoute {
+/** Tree-view has-resolve route (request). */
+function TreeViewHasResolveRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$hasResolve",
 
-		Shape: "ExtHostTreeViews",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewId = Wave10ViewIdOf(Payload, "$hasResolve");
+			const ViewId = CallbackViewIdOf(Payload, "$hasResolve");
 
 			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
 
 			return TreeViews.$hasResolve(ViewId);
 		},
+
+		Shape: "ExtHostTreeViews",
 	};
 }
 
-/** Wave 10 comment-thread update route (request). */
-function Wave10CommentUpdateRoute(): ReverseRoute {
+/** Comment-thread update route (request). */
+function CommentUpdateRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$updateCommentThread",
 
-		Shape: "ExtHostComments",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$updateCommentThread";
 
-			const ControllerHandle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, [
+			const ControllerHandle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, [
 					"commentControllerHandle",
+
 					"controllerHandle",
+
 					"handle",
 				]),
+
 				Method,
 			);
 
-			const ThreadHandle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 1, [
+			const ThreadHandle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 1, [
 					"threadHandle",
+
 					"commentThreadHandle",
 				]),
+
 				Method,
 			);
 
-			const Changes = Wave10ArgumentOf(Payload, 2, "changes") ?? {};
+			const Changes = CallbackArgumentOf(Payload, 2, "changes") ?? {};
 
 			const Comments = ProxyOf(State, "ExtHostComments");
 
 			await Comments.$updateCommentThread(
 				ControllerHandle,
+
 				ThreadHandle,
+
 				Changes,
 			);
 
 			return undefined;
 		},
+
+		Shape: "ExtHostComments",
 	};
 }
 
-/** Wave 10 quick-diff diff-information route (notification). */
-function Wave10QuickDiffDiffInformationRoute(): ReverseRoute {
+/** Quick-diff diff-information route (notification). */
+function QuickDiffDiffInformationRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptSourceControlDiffInformation",
 
-		Shape: "ExtHostQuickDiff",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$acceptSourceControlDiffInformation";
 
-			const Handle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, ["handle"]),
+			const Handle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, ["handle"]),
+
 				Method,
 			);
 
-			let DiffInformation = Wave10ArgumentOf(
+			let DiffInformation = CallbackArgumentOf(
 				Payload,
+
 				1,
+
 				"diffInformation",
 			);
 
@@ -23226,25 +23392,28 @@ function Wave10QuickDiffDiffInformationRoute(): ReverseRoute {
 
 			await QuickDiff.$acceptSourceControlDiffInformation(
 				Handle,
+
 				DiffInformation === null ? undefined : DiffInformation,
 			);
 		},
+
+		Shape: "ExtHostQuickDiff",
 	};
 }
 
-/** Wave 10 data-channel receive route (notification). */
-function Wave10DataChannelReceiveRoute(): ReverseRoute {
+/** Data-channel receive route (notification). */
+function DataChannelReceiveRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$onDidReceiveData",
 
-		Shape: "ExtHostDataChannels",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const ChannelId = Wave10FirstOf(Payload, 0, [
+			const ChannelId = CallbackFirstOf(Payload, 0, [
 				"channelId",
+
 				"channel",
+
 				"id",
 			]);
 
@@ -23256,28 +23425,32 @@ function Wave10DataChannelReceiveRoute(): ReverseRoute {
 				);
 			}
 
-			const Data = Wave10ArgumentOf(Payload, 1, "data");
+			const Data = CallbackArgumentOf(Payload, 1, "data");
 
 			const DataChannels = ProxyOf(State, "ExtHostDataChannels");
 
 			await DataChannels.$onDidReceiveData(ChannelId, Data);
 		},
+
+		Shape: "ExtHostDataChannels",
 	};
 }
 
-/** Wave 10 link-presentation rules route (notification). */
-function Wave10LinkPresentationRulesRoute(): ReverseRoute {
+/** Link-presentation rules route (notification). */
+function LinkPresentationRulesRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptLinkPresentationRules",
 
-		Shape: "ExtHostDataChannels",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Raw = Array.isArray(Payload)
 				? Payload[0]
-				: Wave10FirstOf(Payload, 0, ["rules", "linkPresentationRules"]);
+				: CallbackFirstOf(Payload, 0, [
+						"rules",
+
+						"linkPresentationRules",
+					]);
 
 			const Rules = Array.isArray(Raw) ? Raw : [];
 
@@ -23285,62 +23458,63 @@ function Wave10LinkPresentationRulesRoute(): ReverseRoute {
 
 			await DataChannels.$acceptLinkPresentationRules(Rules);
 		},
+
+		Shape: "ExtHostDataChannels",
 	};
 }
 
-/** Wave 10 link-presentation data route (notification). */
-function Wave10LinkPresentationAcceptRoute(): ReverseRoute {
+/** Link-presentation data route (notification). */
+function LinkPresentationAcceptRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptLinkPresentation",
 
-		Shape: "ExtHostDataChannels",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$acceptLinkPresentation";
 
-			const Handle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, ["handle"]),
+			const Handle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, ["handle"]),
+
 				Method,
 			);
 
-			const Data = Wave10ArgumentOf(Payload, 1, "data");
+			const Data = CallbackArgumentOf(Payload, 1, "data");
 
 			const DataChannels = ProxyOf(State, "ExtHostDataChannels");
 
 			await DataChannels.$acceptLinkPresentation(Handle, Data);
 		},
+
+		Shape: "ExtHostDataChannels",
 	};
 }
 
-/** Wave 10 link-presentation watcher creation route (request). */
-function Wave10LinkPresentationCreateWatcherRoute(): ReverseRoute {
+/** Link-presentation watcher creation route (request). */
+function LinkPresentationCreateWatcherRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$createLinkPresentationWatcher",
 
-		Shape: "ExtHostDataChannels",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$createLinkPresentationWatcher";
 
-			const Handle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, ["handle"]),
+			const Handle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, ["handle"]),
+
 				Method,
 			);
 
-			const ProviderHandle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 1, [
-					"providerHandle",
-					"providerId",
-				]),
+			const ProviderHandle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 1, ["providerHandle", "providerId"]),
+
 				Method,
 			);
 
-			const Resource = Wave10UriOf(
-				Wave10FirstOf(Payload, 2, ["resource", "uri"]),
+			const Resource = CallbackUriOf(
+				CallbackFirstOf(Payload, 2, ["resource", "uri"]),
+
 				Method,
 			);
 
@@ -23348,25 +23522,28 @@ function Wave10LinkPresentationCreateWatcherRoute(): ReverseRoute {
 
 			return DataChannels.$createLinkPresentationWatcher(
 				Handle,
+
 				ProviderHandle,
+
 				Resource,
 			);
 		},
+
+		Shape: "ExtHostDataChannels",
 	};
 }
 
-/** Wave 10 link-presentation watcher disposal route (notification). */
-function Wave10LinkPresentationDisposeWatcherRoute(): ReverseRoute {
+/** Link-presentation watcher disposal route (notification). */
+function LinkPresentationDisposeWatcherRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$disposeLinkPresentationWatcher",
 
-		Shape: "ExtHostDataChannels",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, ["handle"]),
+			const Handle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, ["handle"]),
+
 				"$disposeLinkPresentationWatcher",
 			);
 
@@ -23374,22 +23551,22 @@ function Wave10LinkPresentationDisposeWatcherRoute(): ReverseRoute {
 
 			await DataChannels.$disposeLinkPresentationWatcher(Handle);
 		},
+
+		Shape: "ExtHostDataChannels",
 	};
 }
 
-/** Wave 10 profile read route (request). */
-function Wave10ProfileReadRoute(): ReverseRoute {
+/** Profile read route (request). */
+function ProfileReadRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$readProfile",
 
-		Shape: "ExtHostProfileContentHandlers",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$readProfile";
 
-			const ID = Wave10FirstOf(Payload, 0, ["id", "handlerId"]);
+			const ID = CallbackFirstOf(Payload, 0, ["id", "handlerId"]);
 
 			if (typeof ID !== "string" || ID.length === 0) {
 				throw new GrpcError(
@@ -23399,40 +23576,43 @@ function Wave10ProfileReadRoute(): ReverseRoute {
 				);
 			}
 
-			const TargetRaw = Wave10FirstOf(Payload, 1, [
+			const TargetRaw = CallbackFirstOf(Payload, 1, [
 				"idOrUri",
+
 				"uri",
+
 				"target",
 			]);
 
 			const Target =
 				typeof TargetRaw === "string"
 					? TargetRaw
-					: Wave10UriOf(TargetRaw, Method);
+					: CallbackUriOf(TargetRaw, Method);
 
 			const Handlers = ProxyOf(
 				State,
+
 				"ExtHostProfileContentHandlers",
 			);
 
 			return Handlers.$readProfile(ID, Target, CancellationTokenStub);
 		},
+
+		Shape: "ExtHostProfileContentHandlers",
 	};
 }
 
-/** Wave 10 profile save route (request). */
-function Wave10ProfileSaveRoute(): ReverseRoute {
+/** Profile save route (request). */
+function ProfileSaveRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$saveProfile",
 
-		Shape: "ExtHostProfileContentHandlers",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$saveProfile";
 
-			const ID = Wave10FirstOf(Payload, 0, ["id", "handlerId"]);
+			const ID = CallbackFirstOf(Payload, 0, ["id", "handlerId"]);
 
 			if (typeof ID !== "string" || ID.length === 0) {
 				throw new GrpcError(
@@ -23442,9 +23622,9 @@ function Wave10ProfileSaveRoute(): ReverseRoute {
 				);
 			}
 
-			const Name = Wave10FirstOf(Payload, 1, ["name"]);
+			const Name = CallbackFirstOf(Payload, 1, ["name"]);
 
-			const Content = Wave10FirstOf(Payload, 2, ["content"]);
+			const Content = CallbackFirstOf(Payload, 2, ["content"]);
 
 			if (typeof Name !== "string" || typeof Content !== "string") {
 				throw new GrpcError(
@@ -23456,44 +23636,51 @@ function Wave10ProfileSaveRoute(): ReverseRoute {
 
 			const Handlers = ProxyOf(
 				State,
+
 				"ExtHostProfileContentHandlers",
 			);
 
 			return Handlers.$saveProfile(
 				ID,
+
 				Name,
+
 				Content,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostProfileContentHandlers",
 	};
 }
 
-/** Wave 10 custom-editor navigation route (request). */
-function Wave10CustomEditorNavigationRoute(): ReverseRoute {
+/** Custom-editor navigation route (request). */
+function CustomEditorNavigationRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$resolveCustomTextEditorNavigation",
-
-		Shape: "ExtHostCustomEditors",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$resolveCustomTextEditorNavigation";
 
 			const Handle = CustomEditorHandleOf(
 				CustomEditorArgumentOf(Payload, 0, "handle"),
+
 				Method,
 			);
 
 			const ViewType = CustomEditorViewTypeOf(
 				CustomEditorArgumentOf(Payload, 1, "viewType"),
+
 				Method,
 			);
 
 			const Resource = CustomEditorResourceOf(
 				CustomEditorArgumentOf(Payload, 2, "resource") ??
 					CustomEditorArgumentOf(Payload, 2, "uri"),
+
 				Method,
 			);
 
@@ -23501,26 +23688,30 @@ function Wave10CustomEditorNavigationRoute(): ReverseRoute {
 
 			return CustomEditors.$resolveCustomTextEditorNavigation(
 				Handle,
+
 				ViewType,
+
 				Resource,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostCustomEditors",
 	};
 }
 
-/** Wave 10 custom-editor navigation disposal route (notification). */
-function Wave10CustomEditorNavigationDisposeRoute(): ReverseRoute {
+/** Custom-editor navigation disposal route (notification). */
+function CustomEditorNavigationDisposeRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$disposeCustomTextEditorNavigation",
 
-		Shape: "ExtHostCustomEditors",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Handle = CustomEditorHandleOf(
 				CustomEditorArgumentOf(Payload, 0, "handle"),
+
 				"$disposeCustomTextEditorNavigation",
 			);
 
@@ -23528,21 +23719,22 @@ function Wave10CustomEditorNavigationDisposeRoute(): ReverseRoute {
 
 			await CustomEditors.$disposeCustomTextEditorNavigation(Handle);
 		},
+
+		Shape: "ExtHostCustomEditors",
 	};
 }
 
-/** Wave 10 custom-editor range reveal route (request). */
-function Wave10CustomEditorRevealRangeRoute(): ReverseRoute {
+/** Custom-editor range reveal route (request). */
+function CustomEditorRevealRangeRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$revealCustomTextEditorRange",
 
-		Shape: "ExtHostCustomEditors",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Handle = CustomEditorHandleOf(
 				CustomEditorArgumentOf(Payload, 0, "handle"),
+
 				"$revealCustomTextEditorRange",
 			);
 
@@ -23550,12 +23742,15 @@ function Wave10CustomEditorRevealRangeRoute(): ReverseRoute {
 
 			const Selection = CustomEditorArgumentOf(
 				Payload,
+
 				2,
+
 				"selection",
 			);
 
-			const PreserveFocus = Wave10BooleanOr(
+			const PreserveFocus = CallbackBooleanOr(
 				CustomEditorArgumentOf(Payload, 3, "preserveFocus"),
+
 				false,
 			);
 
@@ -23563,32 +23758,38 @@ function Wave10CustomEditorRevealRangeRoute(): ReverseRoute {
 
 			await CustomEditors.$revealCustomTextEditorRange(
 				Handle,
+
 				Range,
+
 				Selection,
+
 				PreserveFocus,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostCustomEditors",
 	};
 }
 
-/** Wave 10 custom-editor view-state capture route (request). */
-function Wave10CustomEditorCaptureViewStateRoute(): ReverseRoute {
+/** Custom-editor view-state capture route (request). */
+function CustomEditorCaptureViewStateRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$captureCustomTextEditorViewState",
 
-		Shape: "ExtHostCustomEditors",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Handle = CustomEditorHandleOf(
 				CustomEditorArgumentOf(Payload, 0, "handle"),
+
 				"$captureCustomTextEditorViewState",
 			);
 
-			const StateId = Wave10NumberOr(
+			const StateId = CallbackNumberOr(
 				CustomEditorArgumentOf(Payload, 1, "stateId"),
+
 				0,
 			);
 
@@ -23596,29 +23797,32 @@ function Wave10CustomEditorCaptureViewStateRoute(): ReverseRoute {
 
 			await CustomEditors.$captureCustomTextEditorViewState(
 				Handle,
+
 				StateId,
 			);
 		},
+
+		Shape: "ExtHostCustomEditors",
 	};
 }
 
-/** Wave 10 custom-editor view-state restore route (request). */
-function Wave10CustomEditorRestoreViewStateRoute(): ReverseRoute {
+/** Custom-editor view-state restore route (request). */
+function CustomEditorRestoreViewStateRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$restoreCustomTextEditorViewState",
 
-		Shape: "ExtHostCustomEditors",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Handle = CustomEditorHandleOf(
 				CustomEditorArgumentOf(Payload, 0, "handle"),
+
 				"$restoreCustomTextEditorViewState",
 			);
 
-			const StateId = Wave10NumberOr(
+			const StateId = CallbackNumberOr(
 				CustomEditorArgumentOf(Payload, 1, "stateId"),
+
 				0,
 			);
 
@@ -23626,30 +23830,34 @@ function Wave10CustomEditorRestoreViewStateRoute(): ReverseRoute {
 
 			await CustomEditors.$restoreCustomTextEditorViewState(
 				Handle,
+
 				StateId,
+
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostCustomEditors",
 	};
 }
 
-/** Wave 10 custom-editor view-state release route (notification). */
-function Wave10CustomEditorReleaseViewStateRoute(): ReverseRoute {
+/** Custom-editor view-state release route (notification). */
+function CustomEditorReleaseViewStateRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$releaseCustomTextEditorViewState",
 
-		Shape: "ExtHostCustomEditors",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Handle = CustomEditorHandleOf(
 				CustomEditorArgumentOf(Payload, 0, "handle"),
+
 				"$releaseCustomTextEditorViewState",
 			);
 
-			const StateId = Wave10NumberOr(
+			const StateId = CallbackNumberOr(
 				CustomEditorArgumentOf(Payload, 1, "stateId"),
+
 				0,
 			);
 
@@ -23657,37 +23865,41 @@ function Wave10CustomEditorReleaseViewStateRoute(): ReverseRoute {
 
 			CustomEditors.$releaseCustomTextEditorViewState(Handle, StateId);
 		},
+
+		Shape: "ExtHostCustomEditors",
 	};
 }
 
-/** Wave 10 custom-editor outline-symbol reveal route (request). */
-function Wave10CustomEditorRevealOutlineSymbolRoute(): ReverseRoute {
+/** Custom-editor outline-symbol reveal route (request). */
+function CustomEditorRevealOutlineSymbolRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$revealCustomEditorOutlineSymbol",
 
-		Shape: "ExtHostCustomEditors",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Handle = CustomEditorHandleOf(
 				CustomEditorArgumentOf(Payload, 0, "handle"),
+
 				"$revealCustomEditorOutlineSymbol",
 			);
 
-			const Version = Wave10NumberOr(
+			const Version = CallbackNumberOr(
 				CustomEditorArgumentOf(Payload, 1, "version"),
+
 				0,
 			);
 
-			const Symbol = Wave10NumberOr(
+			const Symbol = CallbackNumberOr(
 				CustomEditorArgumentOf(Payload, 2, "symbol") ??
 					CustomEditorArgumentOf(Payload, 2, "id"),
+
 				0,
 			);
 
-			const PreserveFocus = Wave10BooleanOr(
+			const PreserveFocus = CallbackBooleanOr(
 				CustomEditorArgumentOf(Payload, 3, "preserveFocus"),
+
 				false,
 			);
 
@@ -23695,52 +23907,55 @@ function Wave10CustomEditorRevealOutlineSymbolRoute(): ReverseRoute {
 
 			await CustomEditors.$revealCustomEditorOutlineSymbol(
 				Handle,
+
 				Version,
+
 				Symbol,
+
 				PreserveFocus,
 			);
 		},
+
+		Shape: "ExtHostCustomEditors",
 	};
 }
 
-/** Wave 10 LF new-symbol-names trigger-kind probe route (request). */
-function Wave10LfSupportsTriggerKindRoute(): ReverseRoute {
+/** LF new-symbol-names trigger-kind probe route (request). */
+function LfSupportsTriggerKindRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$supportsAutomaticNewSymbolNamesTriggerKind",
 
-		Shape: "ExtHostLanguageFeatures",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, ["handle"]),
+			const Handle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, ["handle"]),
+
 				"$supportsAutomaticNewSymbolNamesTriggerKind",
 			);
 
 			const Features = ProxyOf(State, "ExtHostLanguageFeatures");
 
-			return Features.$supportsAutomaticNewSymbolNamesTriggerKind(
-				Handle,
-			);
+			return Features.$supportsAutomaticNewSymbolNamesTriggerKind(Handle);
 		},
+
+		Shape: "ExtHostLanguageFeatures",
 	};
 }
 
-/** Wave 10 LF word-definitions route (notification). */
-function Wave10LfSetWordDefinitionsRoute(): ReverseRoute {
+/** LF word-definitions route (notification). */
+function LfSetWordDefinitionsRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$setWordDefinitions",
 
-		Shape: "ExtHostLanguageFeatures",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Raw = Array.isArray(Payload)
 				? Payload[0]
-				: Wave10FirstOf(Payload, 0, [
+				: CallbackFirstOf(Payload, 0, [
 						"wordDefinitions",
+
 						"definitions",
 					]);
 
@@ -23750,17 +23965,17 @@ function Wave10LfSetWordDefinitionsRoute(): ReverseRoute {
 
 			await Features.$setWordDefinitions(Definitions);
 		},
+
+		Shape: "ExtHostLanguageFeatures",
 	};
 }
 
-/** Wave 10 LF inline-completions unification-state route (notification). */
-function Wave10LfUnificationStateRoute(): ReverseRoute {
+/** LF inline-completions unification-state route (notification). */
+function LfUnificationStateRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$acceptInlineCompletionsUnificationState",
-
-		Shape: "ExtHostLanguageFeatures",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const StateValue = Array.isArray(Payload)
@@ -23773,195 +23988,290 @@ function Wave10LfUnificationStateRoute(): ReverseRoute {
 
 			const Features = ProxyOf(State, "ExtHostLanguageFeatures");
 
-			await Features.$acceptInlineCompletionsUnificationState(
-				StateValue,
-			);
+			await Features.$acceptInlineCompletionsUnificationState(StateValue);
 		},
+
+		Shape: "ExtHostLanguageFeatures",
 	};
 }
 
-/** Wave 10 callback notification routes. */
-const Wave10CallbackNotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostTreeViews$changeCheckboxState": Wave10TreeViewCheckboxRoute(),
-	"$treeView:checkboxChanged": Wave10TreeViewCheckboxRoute(),
-	"ExtHostQuickDiff$acceptSourceControlDiffInformation":
-		Wave10QuickDiffDiffInformationRoute(),
-	"ExtHostDataChannels$onDidReceiveData": Wave10DataChannelReceiveRoute(),
-	"ExtHostDataChannels$acceptLinkPresentationRules":
-		Wave10LinkPresentationRulesRoute(),
-	"ExtHostDataChannels$acceptLinkPresentation":
-		Wave10LinkPresentationAcceptRoute(),
-	"ExtHostDataChannels$disposeLinkPresentationWatcher":
-		Wave10LinkPresentationDisposeWatcherRoute(),
-	"ExtHostCustomEditors$disposeCustomTextEditorNavigation":
-		Wave10CustomEditorNavigationDisposeRoute(),
-	"ExtHostCustomEditors$releaseCustomTextEditorViewState":
-		Wave10CustomEditorReleaseViewStateRoute(),
-	"ExtHostLanguageFeatures$setWordDefinitions":
-		Wave10LfSetWordDefinitionsRoute(),
-	"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState":
-		Wave10LfUnificationStateRoute(),
+/** Workbench callback notification routes. */
+const WorkbenchCallbackNotificationRoutes: Record<string, ReverseRoute> = {
+	"$treeView:checkboxChanged": TreeViewCheckboxRoute(),
+
+	ExtHostCustomEditors$disposeCustomTextEditorNavigation:
+		CustomEditorNavigationDisposeRoute(),
+
+	ExtHostCustomEditors$releaseCustomTextEditorViewState:
+		CustomEditorReleaseViewStateRoute(),
+
+	ExtHostDataChannels$acceptLinkPresentation: LinkPresentationAcceptRoute(),
+
+	ExtHostDataChannels$acceptLinkPresentationRules:
+		LinkPresentationRulesRoute(),
+
+	ExtHostDataChannels$disposeLinkPresentationWatcher:
+		LinkPresentationDisposeWatcherRoute(),
+
+	ExtHostDataChannels$onDidReceiveData: DataChannelReceiveRoute(),
+
+	ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState:
+		LfUnificationStateRoute(),
+
+	ExtHostLanguageFeatures$setWordDefinitions: LfSetWordDefinitionsRoute(),
+
+	ExtHostQuickDiff$acceptSourceControlDiffInformation:
+		QuickDiffDiffInformationRoute(),
+
+	ExtHostTreeViews$changeCheckboxState: TreeViewCheckboxRoute(),
 };
 
-/** Wave 10 callback request routes. */
-const Wave10CallbackRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostTreeViews$hasResolve": Wave10TreeViewHasResolveRoute(),
-	"ExtHostComments$updateCommentThread": Wave10CommentUpdateRoute(),
-	"ExtHostDataChannels$createLinkPresentationWatcher":
-		Wave10LinkPresentationCreateWatcherRoute(),
-	"ExtHostProfileContentHandlers$readProfile": Wave10ProfileReadRoute(),
-	"ExtHostProfileContentHandlers$saveProfile": Wave10ProfileSaveRoute(),
-	"ExtHostCustomEditors$resolveCustomTextEditorNavigation":
-		Wave10CustomEditorNavigationRoute(),
-	"ExtHostCustomEditors$revealCustomTextEditorRange":
-		Wave10CustomEditorRevealRangeRoute(),
-	"ExtHostCustomEditors$captureCustomTextEditorViewState":
-		Wave10CustomEditorCaptureViewStateRoute(),
-	"ExtHostCustomEditors$restoreCustomTextEditorViewState":
-		Wave10CustomEditorRestoreViewStateRoute(),
-	"ExtHostCustomEditors$revealCustomEditorOutlineSymbol":
-		Wave10CustomEditorRevealOutlineSymbolRoute(),
-	"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind":
-		Wave10LfSupportsTriggerKindRoute(),
+/** Workbench callback request routes. */
+const WorkbenchCallbackRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostComments$updateCommentThread: CommentUpdateRoute(),
+
+	ExtHostCustomEditors$captureCustomTextEditorViewState:
+		CustomEditorCaptureViewStateRoute(),
+
+	ExtHostCustomEditors$resolveCustomTextEditorNavigation:
+		CustomEditorNavigationRoute(),
+
+	ExtHostCustomEditors$restoreCustomTextEditorViewState:
+		CustomEditorRestoreViewStateRoute(),
+
+	ExtHostCustomEditors$revealCustomEditorOutlineSymbol:
+		CustomEditorRevealOutlineSymbolRoute(),
+
+	ExtHostCustomEditors$revealCustomTextEditorRange:
+		CustomEditorRevealRangeRoute(),
+
+	ExtHostDataChannels$createLinkPresentationWatcher:
+		LinkPresentationCreateWatcherRoute(),
+
+	ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind:
+		LfSupportsTriggerKindRoute(),
+
+	ExtHostProfileContentHandlers$readProfile: ProfileReadRoute(),
+
+	ExtHostProfileContentHandlers$saveProfile: ProfileSaveRoute(),
+
+	ExtHostTreeViews$hasResolve: TreeViewHasResolveRoute(),
 };
 
 // Workbench `mainThread*.js` caller spellings, Sky aliases and bare `$` names.
-const Wave10CallbackAliases: Array<
+const WorkbenchCallbackAliases: Array<
 	[Record<string, ReverseRoute>, string, string]
 > = [
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$changeCheckboxState",
+
 		"ExtHostTreeViews$changeCheckboxState",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$acceptSourceControlDiffInformation",
+
 		"ExtHostQuickDiff$acceptSourceControlDiffInformation",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"quickDiff.acceptSourceControlDiffInformation",
+
 		"ExtHostQuickDiff$acceptSourceControlDiffInformation",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$onDidReceiveData",
+
 		"ExtHostDataChannels$onDidReceiveData",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"dataChannels.onDidReceiveData",
+
 		"ExtHostDataChannels$onDidReceiveData",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$acceptLinkPresentationRules",
+
 		"ExtHostDataChannels$acceptLinkPresentationRules",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$acceptLinkPresentation",
+
 		"ExtHostDataChannels$acceptLinkPresentation",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$disposeLinkPresentationWatcher",
+
 		"ExtHostDataChannels$disposeLinkPresentationWatcher",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$disposeCustomTextEditorNavigation",
+
 		"ExtHostCustomEditors$disposeCustomTextEditorNavigation",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$releaseCustomTextEditorViewState",
+
 		"ExtHostCustomEditors$releaseCustomTextEditorViewState",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$setWordDefinitions",
+
 		"ExtHostLanguageFeatures$setWordDefinitions",
 	],
+
 	[
-		Wave10CallbackNotificationRoutes,
+		WorkbenchCallbackNotificationRoutes,
+
 		"$acceptInlineCompletionsUnificationState",
+
 		"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$hasResolve",
+
 		"ExtHostTreeViews$hasResolve",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$updateCommentThread",
+
 		"ExtHostComments$updateCommentThread",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"comments.updateCommentThread",
+
 		"ExtHostComments$updateCommentThread",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$createLinkPresentationWatcher",
+
 		"ExtHostDataChannels$createLinkPresentationWatcher",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$readProfile",
+
 		"ExtHostProfileContentHandlers$readProfile",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"profileContent.readProfile",
+
 		"ExtHostProfileContentHandlers$readProfile",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$saveProfile",
+
 		"ExtHostProfileContentHandlers$saveProfile",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"profileContent.saveProfile",
+
 		"ExtHostProfileContentHandlers$saveProfile",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$resolveCustomTextEditorNavigation",
+
 		"ExtHostCustomEditors$resolveCustomTextEditorNavigation",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$revealCustomTextEditorRange",
+
 		"ExtHostCustomEditors$revealCustomTextEditorRange",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$captureCustomTextEditorViewState",
+
 		"ExtHostCustomEditors$captureCustomTextEditorViewState",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$restoreCustomTextEditorViewState",
+
 		"ExtHostCustomEditors$restoreCustomTextEditorViewState",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$revealCustomEditorOutlineSymbol",
+
 		"ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
 	],
+
 	[
-		Wave10CallbackRequestRoutes,
+		WorkbenchCallbackRequestRoutes,
+
 		"$supportsAutomaticNewSymbolNamesTriggerKind",
+
 		"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind",
 	],
 ];
 
-for (const [Table, Alias, Canonical] of Wave10CallbackAliases) {
+for (const [Table, Alias, Canonical] of WorkbenchCallbackAliases) {
 	const Route = Table[Canonical];
 
 	if (Route) Table[Alias] = Route;
@@ -23969,16 +24279,19 @@ for (const [Table, Alias, Canonical] of Wave10CallbackAliases) {
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave10CallbackNotificationRoutes,
+
+	WorkbenchCallbackNotificationRoutes,
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave10CallbackRequestRoutes,
-);
-// ===== End Wave 10 callbacks: tree-view/comment/diff/data-channel/profile/custom-editor/LF routes =====
 
-// ===== Wave 10: URI openers ($canOpenUri / opener open requests) (append-only) =====
+	WorkbenchCallbackRequestRoutes,
+);
+
+// ===== End workbench callbacks: tree-view/comment/diff/data-channel/profile/custom-editor/LF routes =====
+
+// ===== URI openers ($canOpenUri / opener open requests) (append-only) =====
 //
 // Contract (verified against the compiled
 // `Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/api/common/extHostUriOpener.js`):
@@ -23995,7 +24308,7 @@ Object.assign(
 //   `ExtHostUriOpeners$openUri` and `$openUri` are the Mountain-callable
 //   aliases. Mountain `NativeHost/OpenExternal` sends the request form so a
 //   failed opener call rejects back to the caller instead of being swallowed;
-//   the Wave 4 note above that `NativeHost/OpenExternal` sends
+//   the reverse-audit note above that `NativeHost/OpenExternal` sends
 //   `url:openExternal` is superseded by this section: it now sends
 //   `ExtHostUriOpeners$canOpenUri` first and then the `ExtHostUriOpeners$openUri`
 //   request. The `url:openExternal` notification route above stays unchanged
@@ -24011,7 +24324,7 @@ Object.assign(
 //   has no quick-pick prompt for several equal `Default` openers, so the first
 //   candidate in registration order wins; a `$canOpenUri` failure excludes that
 //   opener and the OS default opener remains the fallback.
-function Wave10UriOpenerIdOf(Payload: any, Method: string): string {
+function UriOpenerIdOf(Payload: any, Method: string): string {
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
 		: (Payload?.id ?? Payload?.openerId ?? Payload?.openerID);
@@ -24035,7 +24348,7 @@ function Wave10UriOpenerIdOf(Payload: any, Method: string): string {
 }
 
 /** Extracts and normalizes the URI of a `$canOpenUri` payload. */
-function Wave10UriOpenerUriOf(Payload: any, Method: string): any {
+function UriOpenerUriOf(Payload: any, Method: string): any {
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {
@@ -24074,17 +24387,17 @@ function Wave10UriOpenerUriOf(Payload: any, Method: string): any {
 }
 
 /** Builds the `$canOpenUri` argument list. */
-function Wave10CanOpenUriArgs(Payload: any): unknown[] {
-	const Id = Wave10UriOpenerIdOf(Payload, "ExtHostUriOpeners$canOpenUri");
+function CanOpenUriArgs(Payload: any): unknown[] {
+	const Id = UriOpenerIdOf(Payload, "ExtHostUriOpeners$canOpenUri");
 
-	const Uri = Wave10UriOpenerUriOf(Payload, "ExtHostUriOpeners$canOpenUri");
+	const Uri = UriOpenerUriOf(Payload, "ExtHostUriOpeners$canOpenUri");
 
 	return [Id, Uri, CancellationTokenStub];
 }
 
 /** Builds the `$openUri` argument list (`{ resolvedUri, sourceUri, viewColumn }`). */
-function Wave10OpenUriArgs(Payload: any): unknown[] {
-	const Id = Wave10UriOpenerIdOf(Payload, "ExtHostUriOpeners$openUri");
+function OpenUriArgs(Payload: any): unknown[] {
+	const Id = UriOpenerIdOf(Payload, "ExtHostUriOpeners$openUri");
 
 	const Context =
 		Payload &&
@@ -24131,7 +24444,9 @@ function Wave10OpenUriArgs(Payload: any): unknown[] {
 
 		{
 			resolvedUri: NormalizeUri(ResolvedRaw),
+
 			sourceUri: NormalizeUri(SourceRaw),
+
 			viewColumn: ViewColumn,
 		},
 
@@ -24140,8 +24455,9 @@ function Wave10OpenUriArgs(Payload: any): unknown[] {
 }
 
 /** Builds one request route on `ExtHostUriOpeners`. */
-function Wave10UriOpenerRequestRoute(
+function UriOpenerRequestRoute(
 	Proxy: string,
+
 	Build: (Payload: any) => unknown[],
 ): ReverseRoute {
 	return {
@@ -24149,44 +24465,48 @@ function Wave10UriOpenerRequestRoute(
 
 		Proxy,
 
-		Shape: "ExtHostUriOpeners",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Openers = ProxyOf(State, "ExtHostUriOpeners");
 
 			return Openers[Proxy](...Build(Payload));
 		},
+
+		Shape: "ExtHostUriOpeners",
 	};
 }
 
-/** Wave 10 reverse requests for external URI opener evaluation and opening. */
-const Wave10UriOpenerRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostUriOpeners$canOpenUri": Wave10UriOpenerRequestRoute(
+/** Reverse requests for external URI opener evaluation and opening. */
+const UriOpenerRequestRoutes: Record<string, ReverseRoute> = {
+	$canOpenUri: UriOpenerRequestRoute(
 		"$canOpenUri",
-		Wave10CanOpenUriArgs,
+
+		CanOpenUriArgs,
 	),
 
-	$canOpenUri: Wave10UriOpenerRequestRoute(
+	$openUri: UriOpenerRequestRoute("$openUri", OpenUriArgs),
+
+	ExtHostUriOpeners$canOpenUri: UriOpenerRequestRoute(
 		"$canOpenUri",
-		Wave10CanOpenUriArgs,
+
+		CanOpenUriArgs,
 	),
 
-	"ExtHostUriOpeners$openUri": Wave10UriOpenerRequestRoute(
+	ExtHostUriOpeners$openUri: UriOpenerRequestRoute(
 		"$openUri",
-		Wave10OpenUriArgs,
-	),
 
-	$openUri: Wave10UriOpenerRequestRoute("$openUri", Wave10OpenUriArgs),
+		OpenUriArgs,
+	),
 };
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave10UriOpenerRequestRoutes,
+
+	UriOpenerRequestRoutes,
 );
 
-// ===== End Wave 10: URI openers ($canOpenUri / opener open requests) =====
+// ===== End URI openers ($canOpenUri / opener open requests) =====
 
-// ===== Wave 10: extension activation (`$activate`, append-only) =====
+// ===== Extension activation (`$activate`, append-only) =====
 //
 // Adds the request route for `ExtHostExtensionServiceShape.$activate`
 // (`$activate(extensionId: ExtensionIdentifier, reason:
@@ -24206,7 +24526,7 @@ Object.assign(
 // `$activate` only passes it to registry lookups (`getExtensionDescription`).
 
 /** Extracts the extension id from a `$activate` payload. */
-function Wave10ActivateExtensionIDOf(Payload: any): string {
+function ActivateExtensionIDOf(Payload: any): string {
 	let Raw: any = Payload;
 
 	if (Array.isArray(Payload)) {
@@ -24234,7 +24554,7 @@ function Wave10ActivateExtensionIDOf(Payload: any): string {
 }
 
 /** Builds the vanilla `ExtensionActivationReason` for `$activate`. */
-function Wave10ActivateReasonOf(
+function ActivateReasonOf(
 	Payload: any,
 
 	ExtensionID: string,
@@ -24273,23 +24593,23 @@ function Wave10ActivateReasonOf(
 				: ExtensionID;
 
 	return {
-		startup: ReasonObject.startup === true,
+		activationEvent: Event,
 
 		extensionId: { value: RootID },
 
-		activationEvent: Event,
+		startup: ReasonObject.startup === true,
 	};
 }
 
-const Wave10ActivateRoute: ReverseRoute = {
+const ActivateRoute: ReverseRoute = {
 	Kind: "Request",
 
 	Proxy: "$activate",
 
 	Run: async (Payload: any, State: ReverseState) => {
-		const ExtensionID = Wave10ActivateExtensionIDOf(Payload);
+		const ExtensionID = ActivateExtensionIDOf(Payload);
 
-		const Reason = Wave10ActivateReasonOf(Payload, ExtensionID);
+		const Reason = ActivateReasonOf(Payload, ExtensionID);
 
 		const ExtensionService = ProxyOf(
 			State,
@@ -24305,11 +24625,13 @@ const Wave10ActivateRoute: ReverseRoute = {
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	{ "$activate": Wave10ActivateRoute },
-);
-// ===== End Wave 10: extension activation =====
 
-// ===== Wave 10: embedding-model notifications and AI settings search (append-only) =====
+	{ $activate: ActivateRoute },
+);
+
+// ===== End extension activation =====
+
+// ===== Embedding-model notifications and AI settings search (append-only) =====
 //
 // Contract (verified against the compiled
 // `vs/workbench/api/common/extHostEmbedding.js`, `extHostEmbeddingVector.js`,
@@ -24347,7 +24669,7 @@ Object.assign(
 //   arrive asynchronously through `handleSearchResult`).
 
 /** Normalizes the `$acceptEmbeddingModels` payload into a model-id list. */
-function Wave10EmbeddingModelsOf(Payload: any): string[] {
+function EmbeddingModelsOf(Payload: any): string[] {
 	let Raw: any = Payload;
 
 	if (Array.isArray(Payload)) {
@@ -24382,18 +24704,17 @@ function Wave10EmbeddingModelsOf(Payload: any): string[] {
 }
 
 /** Builds the `$startSearch` argument list. */
-function Wave10StartSearchArgs(Payload: any): unknown[] {
-	const Handle = Wave5HandleOf(
-		Wave5ArgumentOf(Payload, 0, "handle"),
+function StartSearchArgs(Payload: any): unknown[] {
+	const Handle = ProviderHandleOf(
+		ProviderArgumentOf(Payload, 0, "handle"),
 
 		"ExtHostAiSettingsSearch$startSearch",
 	);
 
-	const QueryRaw = Wave5ArgumentOf(Payload, 1, "query");
+	const QueryRaw = ProviderArgumentOf(Payload, 1, "query");
 
-	const Option =
-		Wave5ArgumentOf(Payload, 2, "option") ??
-		Wave5ArgumentOf(Payload, 2, "options") ?? {
+	const Option = ProviderArgumentOf(Payload, 2, "option") ??
+		ProviderArgumentOf(Payload, 2, "options") ?? {
 			embeddingsOnly: false,
 
 			limit: 5,
@@ -24401,88 +24722,89 @@ function Wave10StartSearchArgs(Payload: any): unknown[] {
 
 	return [
 		Handle,
+
 		typeof QueryRaw === "string" ? QueryRaw : "",
+
 		Option,
+
 		CancellationTokenStub,
 	];
 }
 
 /** Builds one request route on `ExtHostAiSettingsSearch`. */
-function Wave10StartSearchRoute(): ReverseRoute {
+function StartSearchRoute(): ReverseRoute {
 	return {
 		Kind: "Request",
 
 		Proxy: "$startSearch",
 
-		Shape: "ExtHostAiSettingsSearch",
-
 		Run: async (Payload: any, State: ReverseState) => {
 			const Settings = ProxyOf(State, "ExtHostAiSettingsSearch");
 
-			return Settings.$startSearch(...Wave10StartSearchArgs(Payload));
+			return Settings.$startSearch(...StartSearchArgs(Payload));
 		},
+
+		Shape: "ExtHostAiSettingsSearch",
 	};
 }
 
-/** Wave 10 embedding-model notification routes. */
-const Wave10EmbeddingNotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostEmbeddings$acceptEmbeddingModels": {
-		Kind: "Notification",
-
-		Proxy: "$acceptEmbeddingModels",
-
-		Shape: "ExtHostEmbeddings",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
-
-			await Embeddings.$acceptEmbeddingModels(
-				Wave10EmbeddingModelsOf(Payload),
-			);
-
-			return undefined;
-		},
-	},
-
+/** Embedding-model notification routes. */
+const EmbeddingNotificationRoutes: Record<string, ReverseRoute> = {
 	$acceptEmbeddingModels: {
 		Kind: "Notification",
 
 		Proxy: "$acceptEmbeddingModels",
 
+		Run: async (Payload: any, State: ReverseState) => {
+			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
+
+			await Embeddings.$acceptEmbeddingModels(EmbeddingModelsOf(Payload));
+
+			return undefined;
+		},
+
 		Shape: "ExtHostEmbeddings",
+	},
+
+	ExtHostEmbeddings$acceptEmbeddingModels: {
+		Kind: "Notification",
+
+		Proxy: "$acceptEmbeddingModels",
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
 
-			await Embeddings.$acceptEmbeddingModels(
-				Wave10EmbeddingModelsOf(Payload),
-			);
+			await Embeddings.$acceptEmbeddingModels(EmbeddingModelsOf(Payload));
 
 			return undefined;
 		},
+
+		Shape: "ExtHostEmbeddings",
 	},
 };
 
-/** Wave 10 AI settings-search request routes. */
-const Wave10StartSearchRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostAiSettingsSearch$startSearch": Wave10StartSearchRoute(),
+/** AI settings-search request routes. */
+const StartSearchRequestRoutes: Record<string, ReverseRoute> = {
+	$startSearch: StartSearchRoute(),
 
-	$startSearch: Wave10StartSearchRoute(),
+	ExtHostAiSettingsSearch$startSearch: StartSearchRoute(),
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave10EmbeddingNotificationRoutes,
+
+	EmbeddingNotificationRoutes,
 );
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave10StartSearchRequestRoutes,
+
+	StartSearchRequestRoutes,
 );
 
-// ===== End Wave 10: embedding-model notifications and AI settings search =====
+// ===== End embedding-model notifications and AI settings search =====
 
-// ===== Wave 10: notebook serializer save and two-way callbacks (append-only) =====
+// ===== Notebook serializer save and two-way callbacks (append-only) =====
 //
 // ## Contract
 //
@@ -24492,7 +24814,7 @@ Object.assign(
 // - `ExtHostNotebook$saveNotebook` (alias `$saveNotebook`,
 //   `notebook.saveNotebook`): request -> `ExtHostNotebook.$saveNotebook(
 //   handle, uriComponents, versionId, options, token)`. The reply is the
-//   file-stat DTO (`Wave7JsonSafe`), or the ext host's `NotebookSaveError`/
+//   file-stat DTO (`JsonSafe`), or the ext host's `NotebookSaveError`/
 //   `FileOperationError` rejection.
 // - `ExtHostNotebookKernels$provideKernelSourceActions` (alias
 //   `$provideKernelSourceActions`, `notebook.provideKernelSourceActions`):
@@ -24531,29 +24853,26 @@ Object.assign(
 //   (the ext host serializes and writes through its own file system);
 //   Mountain's own save path uses `$notebookToData` instead.
 
-const Wave10NotebookRequestRoutes: Record<string, ReverseRoute> = {
-	"ExtHostNotebook$saveNotebook": {
+const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
+	ExtHostNotebook$saveNotebook: {
 		Kind: "Request",
 
 		Proxy: "$saveNotebook",
 
-		Shape: "ExtHostNotebook",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostNotebook$saveNotebook",
 			);
 
 			const UriRaw =
-				Wave5ArgumentOf(Payload, 1, "uri") ??
-				Wave5ArgumentOf(Payload, 1, "uriComponents");
+				ProviderArgumentOf(Payload, 1, "uri") ??
+				ProviderArgumentOf(Payload, 1, "uriComponents");
 
-			const VersionId =
-				Wave5ArgumentOf(Payload, 2, "versionId") ?? 0;
+			const VersionId = ProviderArgumentOf(Payload, 2, "versionId") ?? 0;
 
-			const Options = Wave5ArgumentOf(Payload, 3, "options") ?? {};
+			const Options = ProviderArgumentOf(Payload, 3, "options") ?? {};
 
 			const Notebook = ProxyOf(State, "ExtHostNotebook");
 
@@ -24569,20 +24888,20 @@ const Wave10NotebookRequestRoutes: Record<string, ReverseRoute> = {
 				CancellationTokenStub,
 			);
 
-			return Wave7JsonSafe(Answer);
+			return JsonSafe(Answer);
 		},
+
+		Shape: "ExtHostNotebook",
 	},
 
-	"ExtHostNotebookKernels$provideKernelSourceActions": {
+	ExtHostNotebookKernels$provideKernelSourceActions: {
 		Kind: "Request",
 
 		Proxy: "$provideKernelSourceActions",
 
-		Shape: "ExtHostNotebookKernels",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostNotebookKernels$provideKernelSourceActions",
 			);
@@ -24595,44 +24914,43 @@ const Wave10NotebookRequestRoutes: Record<string, ReverseRoute> = {
 				CancellationTokenStub,
 			);
 		},
+
+		Shape: "ExtHostNotebookKernels",
 	},
 
-	"ExtHostNotebookKernels$provideVariables": {
+	ExtHostNotebookKernels$provideVariables: {
 		Kind: "Request",
 
 		Proxy: "$provideVariables",
 
-		Shape: "ExtHostNotebookKernels",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave5HandleOf(
-				Wave5ArgumentOf(Payload, 0, "handle"),
+			const Handle = ProviderHandleOf(
+				ProviderArgumentOf(Payload, 0, "handle"),
 
 				"ExtHostNotebookKernels$provideVariables",
 			);
 
-			const RequestId =
-				Wave5ArgumentOf(Payload, 1, "requestId") ?? "";
+			const RequestId = ProviderArgumentOf(Payload, 1, "requestId") ?? "";
 
 			const UriRaw =
-				Wave5ArgumentOf(Payload, 2, "notebookUri") ??
-				Wave5ArgumentOf(Payload, 2, "uri");
+				ProviderArgumentOf(Payload, 2, "notebookUri") ??
+				ProviderArgumentOf(Payload, 2, "uri");
 
-			const ParentRaw = Wave5ArgumentOf(Payload, 3, "parentId");
+			const ParentRaw = ProviderArgumentOf(Payload, 3, "parentId");
 
 			const ParentId =
 				ParentRaw === null || ParentRaw === undefined
 					? undefined
 					: ParentRaw;
 
-			const KindRaw = Wave5ArgumentOf(Payload, 4, "kind");
+			const KindRaw = ProviderArgumentOf(Payload, 4, "kind");
 
 			const Kind =
 				KindRaw === "named" || KindRaw === "indexed"
 					? KindRaw
 					: "indexed";
 
-			const Start = Wave5ArgumentOf(Payload, 5, "start") ?? 0;
+			const Start = ProviderArgumentOf(Payload, 5, "start") ?? 0;
 
 			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
 
@@ -24654,25 +24972,24 @@ const Wave10NotebookRequestRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookKernels",
 	},
 };
 
-const Wave10NotebookNotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostNotebookRenderers$postRendererMessage": {
+const NotebookSerializerNotificationRoutes: Record<string, ReverseRoute> = {
+	ExtHostNotebookRenderers$postRendererMessage: {
 		Kind: "Notification",
 
 		Proxy: "$postRendererMessage",
 
-		Shape: "ExtHostNotebookRenderers",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const EditorId =
-				Wave5ArgumentOf(Payload, 0, "editorId") ?? "";
+			const EditorId = ProviderArgumentOf(Payload, 0, "editorId") ?? "";
 
 			const RendererId =
-				Wave5ArgumentOf(Payload, 1, "rendererId") ?? "";
+				ProviderArgumentOf(Payload, 1, "rendererId") ?? "";
 
-			const Message = Wave5ArgumentOf(Payload, 2, "message");
+			const Message = ProviderArgumentOf(Payload, 2, "message");
 
 			const Renderers = ProxyOf(State, "ExtHostNotebookRenderers");
 
@@ -24686,70 +25003,71 @@ const Wave10NotebookNotificationRoutes: Record<string, ReverseRoute> = {
 
 			return undefined;
 		},
+
+		Shape: "ExtHostNotebookRenderers",
 	},
 };
 
-Wave10NotebookRequestRoutes["$saveNotebook"] =
-	Wave10NotebookRequestRoutes["ExtHostNotebook$saveNotebook"];
+NotebookSerializerRequestRoutes["$saveNotebook"] =
+	NotebookSerializerRequestRoutes["ExtHostNotebook$saveNotebook"];
 
-Wave10NotebookRequestRoutes["notebook.saveNotebook"] =
-	Wave10NotebookRequestRoutes["ExtHostNotebook$saveNotebook"];
+NotebookSerializerRequestRoutes["notebook.saveNotebook"] =
+	NotebookSerializerRequestRoutes["ExtHostNotebook$saveNotebook"];
 
-Wave10NotebookRequestRoutes["$provideKernelSourceActions"] =
-	Wave10NotebookRequestRoutes[
+NotebookSerializerRequestRoutes["$provideKernelSourceActions"] =
+	NotebookSerializerRequestRoutes[
 		"ExtHostNotebookKernels$provideKernelSourceActions"
 	];
 
-Wave10NotebookRequestRoutes["notebook.provideKernelSourceActions"] =
-	Wave10NotebookRequestRoutes[
+NotebookSerializerRequestRoutes["notebook.provideKernelSourceActions"] =
+	NotebookSerializerRequestRoutes[
 		"ExtHostNotebookKernels$provideKernelSourceActions"
 	];
 
-Wave10NotebookRequestRoutes["$provideVariables"] =
-	Wave10NotebookRequestRoutes[
-		"ExtHostNotebookKernels$provideVariables"
-	];
+NotebookSerializerRequestRoutes["$provideVariables"] =
+	NotebookSerializerRequestRoutes["ExtHostNotebookKernels$provideVariables"];
 
-Wave10NotebookRequestRoutes["notebook.provideVariables"] =
-	Wave10NotebookRequestRoutes[
-		"ExtHostNotebookKernels$provideVariables"
-	];
+NotebookSerializerRequestRoutes["notebook.provideVariables"] =
+	NotebookSerializerRequestRoutes["ExtHostNotebookKernels$provideVariables"];
 
-Wave10NotebookNotificationRoutes["$postRendererMessage"] =
-	Wave10NotebookNotificationRoutes[
+NotebookSerializerNotificationRoutes["$postRendererMessage"] =
+	NotebookSerializerNotificationRoutes[
 		"ExtHostNotebookRenderers$postRendererMessage"
 	];
 
-Wave10NotebookNotificationRoutes["notebook.postRendererMessage"] =
-	Wave10NotebookNotificationRoutes[
+NotebookSerializerNotificationRoutes["notebook.postRendererMessage"] =
+	NotebookSerializerNotificationRoutes[
 		"ExtHostNotebookRenderers$postRendererMessage"
 	];
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave10NotebookRequestRoutes,
+
+	NotebookSerializerRequestRoutes,
 );
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave10NotebookNotificationRoutes,
+
+	NotebookSerializerNotificationRoutes,
 );
 
 // Bare `$acceptEditorViewColumns` alias for the existing prefixed notebook
 // editor route; the prefixed route body is reused.
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
+
 	{
-		"$acceptEditorViewColumns":
+		$acceptEditorViewColumns:
 			ReverseNotifications[
 				"ExtHostNotebookEditors$acceptEditorViewColumns"
 			],
 	},
 );
 
-// ===== End Wave 10: notebook serializer save and two-way callbacks =====
+// ===== End notebook serializer save and two-way callbacks =====
 
-// ===== Wave 11: window focus/active state routes (task-113) =====
+// ===== Window focus/active state routes =====
 //
 // ## Contract
 //
@@ -24782,8 +25100,8 @@ Object.assign(
 // - A notification is dropped when Cocoon is disconnected; the ext host reads
 //   the current state through `$getInitialState` when it connects.
 
-/** Normalizes one Wave 11 window focus/active boolean payload. */
-function Wave11WindowFlagOf(Payload: any, Key: string): boolean {
+/** Normalizes one window focus/active boolean payload. */
+function WindowFlagOf(Payload: any, Key: string): boolean {
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
 		: Payload && typeof Payload === "object"
@@ -24801,28 +25119,8 @@ function Wave11WindowFlagOf(Payload: any, Key: string): boolean {
 	return false;
 }
 
-/** Wave 11 window focus/active notification routes. */
-const Wave11WindowStateNotificationRoutes: Record<string, ReverseRoute> = {
-	$onDidChangeWindowFocus: CallRoute(
-		"Notification",
-
-		"ExtHostWindow",
-
-		"$onDidChangeWindowFocus",
-
-		(Payload: any) => [Wave11WindowFlagOf(Payload, "focused")],
-	),
-
-	"ExtHostWindow$onDidChangeWindowFocus": CallRoute(
-		"Notification",
-
-		"ExtHostWindow",
-
-		"$onDidChangeWindowFocus",
-
-		(Payload: any) => [Wave11WindowFlagOf(Payload, "focused")],
-	),
-
+/** Window focus/active notification routes. */
+const WindowStateNotificationRoutes: Record<string, ReverseRoute> = {
 	$onDidChangeWindowActive: CallRoute(
 		"Notification",
 
@@ -24830,28 +25128,49 @@ const Wave11WindowStateNotificationRoutes: Record<string, ReverseRoute> = {
 
 		"$onDidChangeWindowActive",
 
-		(Payload: any) => [Wave11WindowFlagOf(Payload, "active")],
+		(Payload: any) => [WindowFlagOf(Payload, "active")],
 	),
 
-	"ExtHostWindow$onDidChangeWindowActive": CallRoute(
+	$onDidChangeWindowFocus: CallRoute(
+		"Notification",
+
+		"ExtHostWindow",
+
+		"$onDidChangeWindowFocus",
+
+		(Payload: any) => [WindowFlagOf(Payload, "focused")],
+	),
+
+	ExtHostWindow$onDidChangeWindowActive: CallRoute(
 		"Notification",
 
 		"ExtHostWindow",
 
 		"$onDidChangeWindowActive",
 
-		(Payload: any) => [Wave11WindowFlagOf(Payload, "active")],
+		(Payload: any) => [WindowFlagOf(Payload, "active")],
+	),
+
+	ExtHostWindow$onDidChangeWindowFocus: CallRoute(
+		"Notification",
+
+		"ExtHostWindow",
+
+		"$onDidChangeWindowFocus",
+
+		(Payload: any) => [WindowFlagOf(Payload, "focused")],
 	),
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave11WindowStateNotificationRoutes,
+
+	WindowStateNotificationRoutes,
 );
 
-// ===== End Wave 11: window focus/active state routes =====
+// ===== End window focus/active state routes =====
 
-// ===== Wave 11: editor-inset reverse callbacks (append-only) =====
+// ===== Editor-inset reverse callbacks (append-only) =====
 //
 // Contract (verified against the compiled `extHostCodeInsets.js`,
 // `mainThreadCodeInsets.js`, `extHost.protocol.js` and the ext-host protocol
@@ -24874,7 +25193,7 @@ Object.assign(
 //   `ExtHostEditorInsets.$onDidReceiveMessage` instead. This preserves the
 //   existing webview senders while letting an inset sender use the bare
 //   workbench spelling.
-// - Handles are numeric (`Wave10HandleOf` accepts numeric strings); a missing
+// - Handles are numeric (`CallbackHandleOf` accepts numeric strings); a missing
 //   handle rejects with `InvalidArgument`. The inset `message` is forwarded
 //   as-is (no webview buffer envelope, matching
 //   `mainThreadCodeInsets.$onDidReceiveMessage(handle, msg.message)`).
@@ -24884,7 +25203,7 @@ Object.assign(
 //   channels.
 
 /** Whether a bare `$onDidReceiveMessage` payload addresses an editor inset. */
-function Wave11IsInsetMessagePayload(Payload: any): boolean {
+function IsInsetMessagePayload(Payload: any): boolean {
 	if (!Payload || typeof Payload !== "object" || Array.isArray(Payload)) {
 		return false;
 	}
@@ -24898,22 +25217,20 @@ function Wave11IsInsetMessagePayload(Payload: any): boolean {
 }
 
 /** Reads the inset message argument (`[handle, message]` or `{ handle, message }`). */
-function Wave11InsetMessageOf(Payload: any): unknown {
-	return Wave10ArgumentOf(Payload, 1, "message");
+function InsetMessageOf(Payload: any): unknown {
+	return CallbackArgumentOf(Payload, 1, "message");
 }
 
 /** Builds the `ExtHostEditorInsets.$onDidReceiveMessage(handle, message)` route. */
-function Wave11InsetMessageRoute(): ReverseRoute {
+function InsetMessageRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$onDidReceiveMessage",
 
-		Shape: "ExtHostEditorInsets",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, ["handle"]),
+			const Handle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, ["handle"]),
 
 				"ExtHostEditorInsets$onDidReceiveMessage",
 			);
@@ -24923,24 +25240,24 @@ function Wave11InsetMessageRoute(): ReverseRoute {
 			await Insets.$onDidReceiveMessage(
 				Handle,
 
-				Wave11InsetMessageOf(Payload),
+				InsetMessageOf(Payload),
 			);
 		},
+
+		Shape: "ExtHostEditorInsets",
 	};
 }
 
 /** Builds the `ExtHostEditorInsets.$onDidDispose(handle)` route. */
-function Wave11InsetDisposeRoute(): ReverseRoute {
+function InsetDisposeRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$onDidDispose",
 
-		Shape: "ExtHostEditorInsets",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = Wave10HandleOf(
-				Wave10FirstOf(Payload, 0, ["handle"]),
+			const Handle = CallbackHandleOf(
+				CallbackFirstOf(Payload, 0, ["handle"]),
 
 				"ExtHostEditorInsets$onDidDispose",
 			);
@@ -24949,6 +25266,8 @@ function Wave11InsetDisposeRoute(): ReverseRoute {
 
 			await Insets.$onDidDispose(Handle);
 		},
+
+		Shape: "ExtHostEditorInsets",
 	};
 }
 
@@ -24957,18 +25276,16 @@ function Wave11InsetDisposeRoute(): ReverseRoute {
  * `ExtHostEditorInsets.$onDidReceiveMessage`; everything else keeps the
  * existing `ExtHostWebviews.$onMessage` delivery.
  */
-function Wave11OnDidReceiveMessageRoute(): ReverseRoute {
+function OnDidReceiveMessageRoute(): ReverseRoute {
 	return {
 		Kind: "Notification",
 
 		Proxy: "$onMessage",
 
-		Shape: "ExtHostWebviews",
-
 		Run: async (Payload: any, State: ReverseState) => {
-			if (Wave11IsInsetMessagePayload(Payload)) {
-				const Handle = Wave10HandleOf(
-					Wave10FirstOf(Payload, 0, ["handle"]),
+			if (IsInsetMessagePayload(Payload)) {
+				const Handle = CallbackHandleOf(
+					CallbackFirstOf(Payload, 0, ["handle"]),
 
 					"ExtHostEditorInsets$onDidReceiveMessage",
 				);
@@ -24978,7 +25295,7 @@ function Wave11OnDidReceiveMessageRoute(): ReverseRoute {
 				await Insets.$onDidReceiveMessage(
 					Handle,
 
-					Wave11InsetMessageOf(Payload),
+					InsetMessageOf(Payload),
 				);
 
 				return undefined;
@@ -24986,36 +25303,41 @@ function Wave11OnDidReceiveMessageRoute(): ReverseRoute {
 
 			return DeliverWebviewMessage(
 				Payload,
+
 				State,
+
 				"$onDidReceiveMessage",
 			);
 		},
+
+		Shape: "ExtHostWebviews",
 	};
 }
 
-/** Wave 11 editor-inset reverse notification routes. */
-const Wave11InsetNotificationRoutes: Record<string, ReverseRoute> = {
-	"ExtHostEditorInsets$onDidReceiveMessage": Wave11InsetMessageRoute(),
+/** Editor-inset reverse notification routes. */
+const InsetNotificationRoutes: Record<string, ReverseRoute> = {
+	$onDidDispose: InsetDisposeRoute(),
 
-	$onDidReceiveMessage: Wave11OnDidReceiveMessageRoute(),
+	$onDidReceiveMessage: OnDidReceiveMessageRoute(),
 
-	"editorInsets.onDidReceiveMessage": Wave11InsetMessageRoute(),
+	ExtHostEditorInsets$onDidDispose: InsetDisposeRoute(),
 
-	"ExtHostEditorInsets$onDidDispose": Wave11InsetDisposeRoute(),
+	ExtHostEditorInsets$onDidReceiveMessage: InsetMessageRoute(),
 
-	$onDidDispose: Wave11InsetDisposeRoute(),
+	"editorInsets.onDidDispose": InsetDisposeRoute(),
 
-	"editorInsets.onDidDispose": Wave11InsetDisposeRoute(),
+	"editorInsets.onDidReceiveMessage": InsetMessageRoute(),
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
-	Wave11InsetNotificationRoutes,
+
+	InsetNotificationRoutes,
 );
 
-// ===== End Wave 11: editor-inset reverse callbacks =====
+// ===== End editor-inset reverse callbacks =====
 
-// ===== Wave 11: extension test-runner methods ($extensionTestsExecute / $test_*) (append-only) =====
+// ===== Extension test-runner methods ($extensionTestsExecute / $test_*) (append-only) =====
 //
 // Adds the request routes for the extension-host test-runner methods the
 // compiled `mainThreadExtensionService.js` reaches through its
@@ -25047,15 +25369,14 @@ Object.assign(
 // compiled ext host does. `$test_up` requires a decodable base64/byte payload
 // and throws `Cocoon:Reverse:MissingContent:$test_up` otherwise.
 
-/** Reads the scalar argument of a Wave 11 test-runner payload. */
-function Wave11TestRunnerScalarOf(Payload: any, Key: string): number {
+/** Reads the scalar argument of a test-runner payload. */
+function TestRunnerScalarOf(Payload: any, Key: string): number {
 	let Raw: any = Payload;
 
 	if (Array.isArray(Payload)) {
 		Raw = Payload[0];
 	} else if (Payload && typeof Payload === "object") {
-		Raw =
-			Payload[Key] ?? Payload.n ?? Payload.size ?? Payload.value ?? 0;
+		Raw = Payload[Key] ?? Payload.n ?? Payload.size ?? Payload.value ?? 0;
 	}
 
 	const Value = typeof Raw === "number" ? Raw : Number(Raw);
@@ -25066,7 +25387,7 @@ function Wave11TestRunnerScalarOf(Payload: any, Key: string): number {
 }
 
 /** Reads the buffer argument of a `$test_up` payload. */
-function Wave11TestRunnerBufferOf(Payload: any): any {
+function TestRunnerBufferOf(Payload: any): any {
 	if (Array.isArray(Payload)) {
 		return Payload[0];
 	}
@@ -25085,8 +25406,8 @@ function Wave11TestRunnerBufferOf(Payload: any): any {
 	return Payload;
 }
 
-const Wave11TestRunnerRequestRoutes: Record<string, ReverseRoute> = {
-	"$extensionTestsExecute": {
+const TestRunnerRequestRoutes: Record<string, ReverseRoute> = {
+	$extensionTestsExecute: {
 		Kind: "Request",
 
 		Proxy: "$extensionTestsExecute",
@@ -25097,26 +25418,41 @@ const Wave11TestRunnerRequestRoutes: Record<string, ReverseRoute> = {
 		Shape: "ExtHostExtensionService",
 	},
 
-	"$test_latency": {
+	$test_down: {
+		Kind: "Request",
+
+		Proxy: "$test_down",
+
+		Run: async (Payload: any, State: ReverseState) =>
+			EncodeBufferReply(
+				await ProxyOf(State, "ExtHostExtensionService").$test_down(
+					TestRunnerScalarOf(Payload, "size"),
+				),
+			),
+
+		Shape: "ExtHostExtensionService",
+	},
+
+	$test_latency: {
 		Kind: "Request",
 
 		Proxy: "$test_latency",
 
 		Run: async (Payload: any, State: ReverseState) =>
 			ProxyOf(State, "ExtHostExtensionService").$test_latency(
-				Wave11TestRunnerScalarOf(Payload, "n"),
+				TestRunnerScalarOf(Payload, "n"),
 			),
 
 		Shape: "ExtHostExtensionService",
 	},
 
-	"$test_up": {
+	$test_up: {
 		Kind: "Request",
 
 		Proxy: "$test_up",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Raw = Wave11TestRunnerBufferOf(Payload);
+			const Raw = TestRunnerBufferOf(Payload);
 
 			const Bytes =
 				Raw instanceof Uint8Array
@@ -25130,31 +25466,17 @@ const Wave11TestRunnerRequestRoutes: Record<string, ReverseRoute> = {
 
 		Shape: "ExtHostExtensionService",
 	},
-
-	"$test_down": {
-		Kind: "Request",
-
-		Proxy: "$test_down",
-
-		Run: async (Payload: any, State: ReverseState) =>
-			EncodeBufferReply(
-				await ProxyOf(State, "ExtHostExtensionService").$test_down(
-					Wave11TestRunnerScalarOf(Payload, "size"),
-				),
-			),
-
-		Shape: "ExtHostExtensionService",
-	},
 };
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave11TestRunnerRequestRoutes,
+
+	TestRunnerRequestRoutes,
 );
 
-// ===== End Wave 11: extension test-runner methods ($extensionTestsExecute / $test_*) =====
+// ===== End extension test-runner methods ($extensionTestsExecute / $test_*) =====
 
-// ===== Wave 11: tabGroups onDidChangeTabs / precise onDidChangeTabGroups (task-114) =====
+// ===== tabGroups onDidChangeTabs / precise onDidChangeTabGroups =====
 //
 // ## Contract
 //
@@ -25198,13 +25520,13 @@ Object.assign(
 // - Empty snapshots are recorded in `EditorFlow.TabGroups` but not forwarded
 //   (vanilla `$acceptEditorTabModel` asserts an active group).
 
-// ===== End Wave 11: tabGroups onDidChangeTabs / precise onDidChangeTabGroups =====
+// ===== End tabGroups onDidChangeTabs / precise onDidChangeTabGroups =====
 
-// ===== Wave 11: P2 misc stale limits and verification notes (task-118) =====
+// ===== Misc stale-limit corrections and verification notes =====
 //
-// ## Contract (stale wave-8 limits corrected)
+// ## Contract (stale limits corrected)
 //
-// - `$provideCanonicalUri`: superseded by Wave 12 below — Mountain's
+// - `$provideCanonicalUri`: superseded by the canonical-URI section below — Mountain's
 //   `WorkspaceProvider.ProvideCanonicalUri` now sends the reverse request from
 //   `IsResourceTrusted` for non-`file` schemes with a registered provider.
 // - `$handleTextSearchResult`: Mountain's `search:findInFiles`/`SearchProvider`
@@ -25263,18 +25585,18 @@ Object.assign(
 //   hosting runs the Node `extensionHostProcess.js` in a `worker_threads`
 //   worker over MessagePort; the browser DOM `extensionHostWorker.js` variant
 //   is not wired and no browser Worker bundle is produced.
-// - Water/Wind verification debt: wave 11 made static source edits only; no
+// - Verification debt: these edits are static-only; no
 //   `Element/Water/Target/` ledger, Wind `Target/` bundle, build or test run was
 //   produced, so the checked-in receipts remain historical until regenerated.
 //
 // ## Limits
 //
-// - This section adds no route keys; it corrects the stale wave-8 comments
+// - This section adds no route keys; it corrects the stale comments
 //   above and records what remains unimplemented.
 
-// ===== End Wave 11: P2 misc stale limits and verification notes (task-118) =====
+// ===== End misc stale-limit corrections and verification notes =====
 
-// ===== Wave 12: canonical-URI and edit-session-identity provider senders (task-122) =====
+// ===== Canonical-URI and edit-session-identity provider senders =====
 //
 // Contract (compiled `extHostWorkspace.js` shapes verified):
 // - `$provideCanonicalUri` (alias `ExtHostWorkspace$provideCanonicalUri`) ->
@@ -25311,7 +25633,7 @@ Object.assign(
 // ## Limits
 //
 // - No new reverse route keys are added here; the routes above already exist
-//   (Wave 6 callbacks and Wave 8 P2).
+//   (ext-host callbacks and low-frequency callbacks).
 // - `$provideEditSessionIdentityMatch` is only driven against identities
 //   already recorded for other folders of the same scheme (Land has no edit
 //   session store/resume flow yet); `$getEditSessionIdentifier` is not a
@@ -25322,17 +25644,17 @@ Object.assign(
 //   awaits each reverse round trip; a missing provider or failed request
 //   leaves the folder update successful.
 
-// ===== End Wave 12: canonical-URI and edit-session-identity provider senders (task-122) =====
+// ===== End canonical-URI and edit-session-identity provider senders =====
 
-// ===== Wave 13: P2 stale-limit verification and tree icon preservation (task-133, append-only) =====
+// ===== Stale-limit verification and tree icon preservation (append-only) =====
 //
 // Comment-only status note; no route keys are added or renamed here.
 //
 // ## Contract (stale limits verified against current source)
 //
-// - `$provideCanonicalUri`: has a Mountain sender in wave 12
+// - `$provideCanonicalUri`: has a Mountain sender in the canonical-URI section
 //   (`WorkspaceProvider.ProvideCanonicalUri`, invoked by `IsResourceTrusted`
-//   for non-`file` schemes with a registered provider); the wave-8
+//   for non-`file` schemes with a registered provider); the
 //   "no sender" limit is stale.
 // - `$onMissingCsp`: has a Mountain sender (`WebviewProvider::
 //   SetWebviewHTMLImpl` HTML scan for a `content-security-policy` token);
@@ -25350,7 +25672,7 @@ Object.assign(
 //   output scan.
 // - `$onWillShutdown`: has a Mountain sender (`Entry::Run` sends
 //   `ExtHostPower$onWillShutdown` before graceful shutdown).
-// - `$shellEnvChange` `isTrusted`: the wave-4 bullet saying Sky always sends
+// - `$shellEnvChange` `isTrusted`: the earlier bullet saying Sky always sends
 //   `false` was stale; Sky now derives `isTrusted` from the per-terminal
 //   `shellIntegrationNonce` (`VSCODE_NONCE`), true only on a matching nonce.
 // - `$handleTextSearchResult`, `$provideShare`, `$resolveTask`,
@@ -25380,9 +25702,9 @@ Object.assign(
 //   and the new `iconDark` tree-item field. Everything else remains as
 //   documented in the owning modules.
 
-// ===== End Wave 13: P2 stale-limit verification and tree icon preservation (task-133) =====
+// ===== End stale-limit verification and tree icon preservation =====
 
-// ===== Wave 13: notebook document-change buffer revival and editor-properties forwarding (task-132, append-only) =====
+// ===== Notebook document-change buffer revival and editor-properties forwarding (append-only) =====
 //
 // ## Contract
 //
@@ -25392,7 +25714,7 @@ Object.assign(
 //   kind 8 (`Output`, `outputs[].items[]`) and kind 9 (`OutputItem`,
 //   `outputItems[]`) are normalized so each item's `valueBytes`/`value`
 //   becomes a real Rest `VSBuffer` (via the existing
-//   `Wave7NormalizeNotebookItem` helper), then the event value is wrapped in
+//   `NormalizeNotebookItem` helper), then the event value is wrapped in
 //   `SerializableObjectWithBuffers` and passed to
 //   `ExtHostNotebookDocuments.$acceptModelChanged(uri, wrapped, isDirty,
 //   newMetadata)`. Sky's `InstallNotebooks` sends `[uri, { value: { rawEvents,
@@ -25420,12 +25742,10 @@ Object.assign(
 //   `InstallNotebooks` Limits).
 // - When the Rest `VSBuffer`/`SerializableObjectWithBuffers` classes cannot be
 //   loaded, output items keep plain `valueBytes` records and the event uses a
-//   plain `{ value }` envelope (same degradation as Wave 7).
+//   plain `{ value }` envelope (same degradation as the LM binary-buffer routes).
 
 /** Revives output-item buffers in kind 8/9 notebook raw change events. */
-async function Wave13NormalizeNotebookChangeEvents(
-	RawEvents: any,
-): Promise<any[]> {
+async function NormalizeNotebookChangeEvents(RawEvents: any): Promise<any[]> {
 	if (!Array.isArray(RawEvents)) return [];
 
 	const Out: any[] = [];
@@ -25455,7 +25775,7 @@ async function Wave13NormalizeNotebookChangeEvents(
 					const Items: any[] = [];
 
 					for (const Item of OutputCopy.items) {
-						Items.push(await Wave7NormalizeNotebookItem(Item));
+						Items.push(await NormalizeNotebookItem(Item));
 					}
 
 					OutputCopy.items = Items;
@@ -25469,7 +25789,7 @@ async function Wave13NormalizeNotebookChangeEvents(
 			const Items: any[] = [];
 
 			for (const Item of Copy.outputItems) {
-				Items.push(await Wave7NormalizeNotebookItem(Item));
+				Items.push(await NormalizeNotebookItem(Item));
 			}
 
 			Copy.outputItems = Items;
@@ -25482,17 +25802,15 @@ async function Wave13NormalizeNotebookChangeEvents(
 }
 
 /** Buffer-reviving override for `ExtHostNotebookDocuments$acceptModelChanged`. */
-const Wave13NotebookDocumentChangeRoute: ReverseRoute = {
+const NotebookDocumentChangeRoute: ReverseRoute = {
 	Kind: "Notification",
 
 	Proxy: "$acceptModelChanged",
 
-	Shape: "ExtHostNotebookDocuments",
-
 	Run: async (Payload: any, State: ReverseState) => {
-		const UriRaw = Wave5ArgumentOf(Payload, 0, "uri");
+		const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
 
-		const EventRaw = Wave5ArgumentOf(Payload, 1, "event") ?? {};
+		const EventRaw = ProviderArgumentOf(Payload, 1, "event") ?? {};
 
 		const EventValue =
 			EventRaw && typeof EventRaw === "object" && "value" in EventRaw
@@ -25502,49 +25820,52 @@ const Wave13NotebookDocumentChangeRoute: ReverseRoute = {
 		const Source =
 			EventValue && typeof EventValue === "object" ? EventValue : {};
 
-		const RawEvents = await Wave13NormalizeNotebookChangeEvents(
-			Source.rawEvents,
-		);
+		const RawEvents = await NormalizeNotebookChangeEvents(Source.rawEvents);
 
 		const VersionId =
 			typeof Source.versionId === "number" ? Source.versionId : 0;
 
-		const Wrapped = await Wave7WrapSerializable({
+		const Wrapped = await WrapSerializable({
 			rawEvents: RawEvents,
 			versionId: VersionId,
 		});
 
-		const IsDirty = Wave5ArgumentOf(Payload, 2, "isDirty") ?? false;
+		const IsDirty = ProviderArgumentOf(Payload, 2, "isDirty") ?? false;
 
-		const NewMetadata = Wave5ArgumentOf(Payload, 3, "newMetadata");
+		const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
 
 		const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
 
 		Documents.$acceptModelChanged(
 			NormalizeUri(UriRaw),
+
 			Wrapped,
+
 			IsDirty,
+
 			NewMetadata,
 		);
 
 		return undefined;
 	},
+
+	Shape: "ExtHostNotebookDocuments",
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
 
 	{
-		"ExtHostNotebookDocuments$acceptModelChanged":
-			Wave13NotebookDocumentChangeRoute,
+		ExtHostNotebookDocuments$acceptModelChanged:
+			NotebookDocumentChangeRoute,
 	},
 );
 
-// ===== End Wave 13: notebook document-change buffer revival and editor-properties forwarding (task-132, append-only) =====
+// ===== End notebook document-change buffer revival and editor-properties forwarding =====
 
-// ===== Wave 13: extension-initiated tab/group close reaches the workbench (task-129, append-only) =====
+// ===== Extension-initiated tab/group close reaches the workbench (append-only) =====
 //
-// Contract (no new route keys; appended to correct the stale Wave 11 limit):
+// Contract (no new route keys; appended to correct the stale limit):
 // - The ext-host `vscode.window.tabGroups.close(tab | tabGroup)` path is
 //   unchanged in Cocoon: `extHostEditorTabs.js` calls
 //   `MainThreadEditorTabsShape.$closeTab(tabIds, preserveFocus)` /
@@ -25560,10 +25881,10 @@ Object.assign(
 //   then `removeGroup` for emptied groups).
 // - The authoritative `sky:editor:tabsChanged` snapshot still drives
 //   `$acceptTabOperation` / `$acceptTabGroupUpdate` / `$acceptTabsChanged`
-//   exactly as in Wave 11; a successful close agrees with the already-updated
+//   exactly as in the window/tab routes; a successful close agrees with the already-updated
 //   mirror (no duplicate close operation), while a workbench veto or missing
 //   Sky service re-opens the tab/group on the next snapshot.
-// - The Wave 11 bullet above saying Sky's snapshot carries no non-text
+// - The bullet above saying Sky's snapshot carries no non-text
 //   `TabInputKind` (and that Cocoon infers `TextInput` from `uri`) is also
 //   stale: Sky now sends a per-tab `input` descriptor (`AnyInputDto`), Mountain
 //   preserves it on `TabSnapshot` and forwards it in every `tabDto`, and
@@ -25577,25 +25898,25 @@ Object.assign(
 // - The close effect answers the ext host before Sky finishes closing, so the
 //   `tabGroups.close()` boolean reflects the mirror update, not a dirty-editor
 //   veto; a veto shows up as a re-open on the next snapshot.
-// - The stale Wave 11 bullet above ("Extension-initiated tabGroups.close ...
+// - The stale bullet above ("Extension-initiated tabGroups.close ...
 //   does not close the workbench tab") is superseded by this section; it is
-//   left in place because this file is append-only for concurrent agents.
+//   left in place because this file is append-only.
 
-// ===== End Wave 13: extension-initiated tab/group close reaches the workbench (task-129, append-only) =====
+// ===== End extension-initiated tab/group close reaches the workbench =====
 
-// ===== Wave 15: notebook ModelChange cell-output buffer revival (task-146, append-only) =====
+// ===== Notebook ModelChange cell-output buffer revival (append-only) =====
 //
 // ## Contract
 //
 // - `ExtHostNotebookDocuments$acceptModelChanged` is overridden again here
-//   (append-only `Object.assign`, later assignment wins over the Wave 13
+//   (append-only `Object.assign`, later assignment wins over the
 //   route) so raw events of kind 1 (`ModelChange`) whose inserted cells carry
 //   `outputs[].items[]` also have every item's `valueBytes` revived into a
 //   real Rest `VSBuffer` before the ext host's
 //   `extHostTypeConverters.NotebookCellOutputItem.to` reads
 //   `item.valueBytes.buffer`. Kinds 8/9 still go through
-//   `Wave13NormalizeNotebookChangeEvents`; the event value is wrapped in
-//   `SerializableObjectWithBuffers` exactly like Wave 13, and the trailing
+//   `NormalizeNotebookChangeEvents`; the event value is wrapped in
+//   `SerializableObjectWithBuffers` exactly like the document-change route, and the trailing
 //   `newMetadata` argument is passed through unchanged.
 // - Sky's `InstallNotebooks` workbench-model listeners send `[uri, { value:
 //   { rawEvents, versionId } }, dirty, metadata?]` through `cocoon:notify`
@@ -25612,16 +25933,16 @@ Object.assign(
 //   other raw event passes through unchanged.
 // - When the Rest `VSBuffer`/`SerializableObjectWithBuffers` classes cannot be
 //   loaded, output items keep plain `valueBytes` records and the event uses a
-//   plain `{ value }` envelope (same degradation as Wave 7/13).
+//   plain `{ value }` envelope (same degradation as the earlier notebook routes).
 
 /**
- * Revives kind 1 `ModelChange` cell-output items in addition to the Wave 13
+ * Revives kind 1 `ModelChange` cell-output items in addition to the
  * kind 8/9 normalization.
  */
-async function Wave15NormalizeNotebookChangeEvents(
+async function NormalizeNotebookModelChangeEvents(
 	RawEvents: any,
 ): Promise<any[]> {
-	const Base = await Wave13NormalizeNotebookChangeEvents(RawEvents);
+	const Base = await NormalizeNotebookChangeEvents(RawEvents);
 
 	if (!Array.isArray(Base)) return [];
 
@@ -25679,7 +26000,7 @@ async function Wave15NormalizeNotebookChangeEvents(
 					const Items: any[] = [];
 
 					for (const Item of Output.items) {
-						Items.push(await Wave7NormalizeNotebookItem(Item));
+						Items.push(await NormalizeNotebookItem(Item));
 					}
 
 					Outputs.push({ ...Output, items: Items });
@@ -25698,17 +26019,15 @@ async function Wave15NormalizeNotebookChangeEvents(
 }
 
 /** Buffer-reviving override for `ExtHostNotebookDocuments$acceptModelChanged`. */
-const Wave15NotebookDocumentChangeRoute: ReverseRoute = {
+const NotebookModelChangeRoute: ReverseRoute = {
 	Kind: "Notification",
 
 	Proxy: "$acceptModelChanged",
 
-	Shape: "ExtHostNotebookDocuments",
-
 	Run: async (Payload: any, State: ReverseState) => {
-		const UriRaw = Wave5ArgumentOf(Payload, 0, "uri");
+		const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
 
-		const EventRaw = Wave5ArgumentOf(Payload, 1, "event") ?? {};
+		const EventRaw = ProviderArgumentOf(Payload, 1, "event") ?? {};
 
 		const EventValue =
 			EventRaw && typeof EventRaw === "object" && "value" in EventRaw
@@ -25718,47 +26037,51 @@ const Wave15NotebookDocumentChangeRoute: ReverseRoute = {
 		const Source =
 			EventValue && typeof EventValue === "object" ? EventValue : {};
 
-		const RawEvents = await Wave15NormalizeNotebookChangeEvents(
+		const RawEvents = await NormalizeNotebookModelChangeEvents(
 			Source.rawEvents,
 		);
 
 		const VersionId =
 			typeof Source.versionId === "number" ? Source.versionId : 0;
 
-		const Wrapped = await Wave7WrapSerializable({
+		const Wrapped = await WrapSerializable({
 			rawEvents: RawEvents,
 			versionId: VersionId,
 		});
 
-		const IsDirty = Wave5ArgumentOf(Payload, 2, "isDirty") ?? false;
+		const IsDirty = ProviderArgumentOf(Payload, 2, "isDirty") ?? false;
 
-		const NewMetadata = Wave5ArgumentOf(Payload, 3, "newMetadata");
+		const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
 
 		const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
 
 		Documents.$acceptModelChanged(
 			NormalizeUri(UriRaw),
+
 			Wrapped,
+
 			IsDirty,
+
 			NewMetadata,
 		);
 
 		return undefined;
 	},
+
+	Shape: "ExtHostNotebookDocuments",
 };
 
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
 
 	{
-		"ExtHostNotebookDocuments$acceptModelChanged":
-			Wave15NotebookDocumentChangeRoute,
+		ExtHostNotebookDocuments$acceptModelChanged: NotebookModelChangeRoute,
 	},
 );
 
-// ===== End Wave 15: notebook ModelChange cell-output buffer revival (task-146, append-only) =====
+// ===== End notebook ModelChange cell-output buffer revival =====
 
-// ===== Wave 16: semantic-token previousResultId coercion (task-156, append-only) =====
+// ===== Semantic-token previousResultId coercion (append-only) =====
 //
 // ## Contract
 //
@@ -25782,13 +26105,9 @@ Object.assign(
  * Coerces a threaded previous result id (string, number or DTO object) to the
  * non-negative integer the compiled extHost semantic-token adapter expects.
  */
-function Wave16SemanticTokenPreviousResultOf(Value: any): number {
+function SemanticTokenPreviousResultOf(Value: any): number {
 	const DigitsOf = (Raw: any): string | null => {
-		if (
-			typeof Raw === "number" &&
-			Number.isInteger(Raw) &&
-			Raw >= 0
-		) {
+		if (typeof Raw === "number" && Number.isInteger(Raw) && Raw >= 0) {
 			return String(Raw);
 		}
 
@@ -25823,43 +26142,7 @@ function Wave16SemanticTokenPreviousResultOf(Value: any): number {
 }
 
 /** Semantic-token reverse routes with the corrected previousResultId coercion. */
-const Wave16SemanticTokenRoutes: Record<string, ReverseRoute> = {
-	$provideDocumentSemanticTokens: {
-		Kind: "Request",
-
-		Proxy: "$provideDocumentSemanticTokens",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Args = LanguageArgumentsOf(
-				Payload,
-
-				"$provideDocumentSemanticTokens",
-			);
-
-			const [Handle, Resource] = LanguagePair(
-				Args,
-
-				"$provideDocumentSemanticTokens",
-			);
-
-			const Target = ProxyOf(State, "ExtHostLanguageFeatures");
-
-			const Result = await Target.$provideDocumentSemanticTokens(
-				Handle,
-
-				Resource,
-
-				Wave16SemanticTokenPreviousResultOf(Args[2]),
-
-				CancellationTokenStub,
-			);
-
-			return DecodeSemanticTokens(Result);
-		},
-
-		Shape: "ExtHostLanguageFeatures",
-	},
-
+const SemanticTokenRoutes: Record<string, ReverseRoute> = {
 	$provideDocumentRangeSemanticTokens: {
 		Kind: "Request",
 
@@ -25895,18 +26178,55 @@ const Wave16SemanticTokenRoutes: Record<string, ReverseRoute> = {
 
 		Shape: "ExtHostLanguageFeatures",
 	},
+
+	$provideDocumentSemanticTokens: {
+		Kind: "Request",
+
+		Proxy: "$provideDocumentSemanticTokens",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const Args = LanguageArgumentsOf(
+				Payload,
+
+				"$provideDocumentSemanticTokens",
+			);
+
+			const [Handle, Resource] = LanguagePair(
+				Args,
+
+				"$provideDocumentSemanticTokens",
+			);
+
+			const Target = ProxyOf(State, "ExtHostLanguageFeatures");
+
+			const Result = await Target.$provideDocumentSemanticTokens(
+				Handle,
+
+				Resource,
+
+				SemanticTokenPreviousResultOf(Args[2]),
+
+				CancellationTokenStub,
+			);
+
+			return DecodeSemanticTokens(Result);
+		},
+
+		Shape: "ExtHostLanguageFeatures",
+	},
 };
 
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
-	Wave16SemanticTokenRoutes,
+
+	SemanticTokenRoutes,
 );
 
-// ===== End Wave 16: semantic-token previousResultId coercion (task-156, append-only) =====
+// ===== End semantic-token previousResultId coercion =====
 
-// ===== Wave 16: AI settings-search cancellation doc correction (task-158, append-only) =====
+// ===== AI settings-search cancellation doc correction (append-only) =====
 //
-// The Wave 10 `ExtHostAiSettingsSearch$startSearch` Limits comment above
+// The `ExtHostAiSettingsSearch$startSearch` Limits comment above
 // (~24339-24347) says Mountain's fan-out does not link its `searchId` cancel
 // dispatch to the in-flight `$startSearch` request. That is no longer true:
 // Mountain's `StartAiSettingsSearch` now passes a per-search watch receiver to
@@ -25916,4 +26236,4 @@ Object.assign(
 // fires the ext-host provider token and cancels the in-flight `$startSearch`
 // call; cancelling stops both further providers and the running provider.
 //
-// ===== End Wave 16: AI settings-search cancellation doc correction (task-158, append-only) =====
+// ===== End AI settings-search cancellation doc correction =====

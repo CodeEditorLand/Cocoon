@@ -32,7 +32,6 @@ import {
 } from "../Source/Protocol/Reverse.js";
 
 interface Call {
-
 	Shape: string;
 
 	Method: string;
@@ -41,12 +40,10 @@ interface Call {
 }
 
 const ExtHostContext: Record<string, { nid: number; sid: string }> = {
-
 	ExtHostDiagnostics: { nid: 27, sid: "ExtHostDiagnostics" },
 };
 
 function FakeRPC(): { Calls: Call[]; getProxy(Identifier: any): any } {
-
 	const Calls: Call[] = [];
 
 	const Proxies = new Map<string, any>();
@@ -145,9 +142,7 @@ describe("diagnostics marker reverse routes", () => {
 
 		expect(RPC.Calls[0]!.Method).toBe("$acceptMarkersChange");
 
-		expect(RPC.Calls[0]!.Args).toEqual([
-			[[Uri, [Marker]]],
-		]);
+		expect(RPC.Calls[0]!.Args).toEqual([[[Uri, [Marker]]]]);
 	});
 
 	it("accepts a single pair, data/entries wrappers and object entries", async () => {
@@ -158,7 +153,7 @@ describe("diagnostics marker reverse routes", () => {
 
 			{ entries: [[Uri, [Marker]]] },
 
-			{ entries: [{ uri: Uri, markers: [Marker] }] },
+			{ entries: [{ markers: [Marker], uri: Uri }] },
 		];
 
 		for (const Payload of Payloads) {
@@ -174,9 +169,7 @@ describe("diagnostics marker reverse routes", () => {
 
 			expect(RPC.Calls).toHaveLength(1);
 
-			expect(RPC.Calls[0]!.Args).toEqual([
-				[[Uri, [Marker]]],
-			]);
+			expect(RPC.Calls[0]!.Args).toEqual([[[Uri, [Marker]]]]);
 		}
 	});
 
@@ -245,16 +238,7 @@ describe("diagnostics marker reverse routes", () => {
 			"$acceptMarkersChange",
 
 			JSON.stringify([
-				[
-					Uri,
-					[
-						{ message: "" },
-
-						null,
-
-						{ message: "minimal" },
-					],
-				],
+				[Uri, [{ message: "" }, null, { message: "minimal" }]],
 			]),
 		);
 

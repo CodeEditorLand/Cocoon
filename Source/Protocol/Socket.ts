@@ -58,7 +58,6 @@ import { TransportFor, TransportVariants } from "../Configuration/Variants.js";
 
 /** Runtime transport selection for the extension-host connection. */
 export interface TransportSelection {
-
 	readonly Name: string;
 
 	readonly Mode:
@@ -75,7 +74,6 @@ export function TransportPlan(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): TransportSelection {
-
 	const Resolved = Name ?? TransportFor(RouteFromEnv(Env), Env).Name;
 
 	const Reason =
@@ -135,14 +133,12 @@ export function TransportPlan(
 /** Socket source for the selected transport (listener path or inherited fd). */
 export type SocketSelection =
 	| { readonly Mode: "Listen"; readonly Pipe: string }
-
 	| { readonly Mode: "InheritedFd"; readonly Fd: number };
 
 /** Resolves the socket source for the selected transport. */
 export function SocketSource(
 	Env: NodeJS.ProcessEnv = process.env,
 ): SocketSelection {
-
 	const Plan = TransportPlan(undefined, Env);
 
 	if (
@@ -186,7 +182,6 @@ export function SocketSource(
 
 /** Wraps an inherited socket fd as a connected `net.Socket` (no listener). */
 export function Inherited(Fd: number): net.Socket {
-
 	return new net.Socket({ fd: Fd, readable: true, writable: true });
 }
 
@@ -196,7 +191,6 @@ export function PipePath(
 
 	ID: string = crypto.randomUUID(),
 ): string {
-
 	return Platform === "win32"
 		? `\\\\.\\pipe\\land-exthost-${ID}`
 		: path.join(os.tmpdir(), `land-exthost-${ID}.sock`);
@@ -204,7 +198,6 @@ export function PipePath(
 
 /** Active IPC listener with idempotent cleanup. */
 export interface Listener {
-
 	/** Underlying server. */
 	Server: net.Server;
 
@@ -220,7 +213,6 @@ export interface Listener {
 
 /** Listens on `Pipe` and returns a listener with cleanup. */
 export async function Listen(Pipe: string = PipePath()): Promise<Listener> {
-
 	const Server = net.createServer();
 
 	await new Promise<void>((Resolve, Reject) => {

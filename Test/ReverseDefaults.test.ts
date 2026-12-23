@@ -63,7 +63,6 @@ import {
 } from "../Source/Protocol/ReverseDefaults.js";
 
 interface Call {
-
 	Shape: string;
 
 	Method: string;
@@ -72,18 +71,20 @@ interface Call {
 }
 
 const ExtHostContext: Record<string, { nid: number; sid: string }> = {
+	ExtHostDebugService: { nid: 9, sid: "ExtHostDebugService" },
 
 	ExtHostDecorations: { nid: 12, sid: "ExtHostDecorations" },
-
-	ExtHostDebugService: { nid: 9, sid: "ExtHostDebugService" },
 
 	ExtHostLanguageFeatures: { nid: 13, sid: "ExtHostLanguageFeatures" },
 
 	ExtHostWebviews: { nid: 4, sid: "ExtHostWebviews" },
 };
 
-function FakeRPC(Reply?: any): { Calls: Call[]; getProxy(Identifier: any): any } {
+function FakeRPC(Reply?: any): {
+	Calls: Call[];
 
+	getProxy(Identifier: any): any;
+} {
 	const Calls: Call[] = [];
 
 	const Proxies = new Map<string, any>();
@@ -158,19 +159,15 @@ describe("reverse defaults and helpers", () => {
 
 		expect(RPC.Calls[0]!.Method).toBe("$onMessage");
 
-		expect(RPC.Calls[0]!.Args).toEqual([
-			"panel-1",
-
-			'"hi"',
-
-			{ value: [] },
-		]);
+		expect(RPC.Calls[0]!.Args).toEqual(["panel-1", '"hi"', { value: [] }]);
 	});
 
 	it("lifecycle notifications report unavailable without a protocol", async () => {
 		for (const Method of [
 			"$shutdown",
+
 			"extensionHost.close",
+
 			"extensionHost.reload",
 		]) {
 			const Reverse = CreateReverse(FakeRPC(), ExtHostContext);
@@ -326,9 +323,11 @@ describe("reverse defaults and helpers", () => {
 
 		expect(await DecodeDropFileData(null, FakeVSBuffer)).toBeNull();
 
-		expect(await DecodeDropFileData(undefined, FakeVSBuffer)).toBeUndefined();
+		expect(
+			await DecodeDropFileData(undefined, FakeVSBuffer),
+		).toBeUndefined();
 
-		const Decoded:any = await DecodeDropFileData(
+		const Decoded: any = await DecodeDropFileData(
 			{ buffer: [7, 8] },
 
 			FakeVSBuffer,
@@ -336,9 +335,9 @@ describe("reverse defaults and helpers", () => {
 
 		expect(Array.from(Decoded.Bytes)).toEqual([7, 8]);
 
-		await expect(
-			DecodeDropFileData(42, FakeVSBuffer),
-		).rejects.toThrow("Relay:DropFileData:InvalidBuffer");
+		await expect(DecodeDropFileData(42, FakeVSBuffer)).rejects.toThrow(
+			"Relay:DropFileData:InvalidBuffer",
+		);
 	});
 
 	it("rejects malformed quick-input calls with Relay:QuickInput errors", async () => {
@@ -347,11 +346,19 @@ describe("reverse defaults and helpers", () => {
 
 			["$show", [1], "Relay:QuickInput:MissingOptions:show"],
 
-			["$setItems", [1, "not-array"], "Relay:QuickInput:InvalidItems:setItems"],
+			[
+				"$setItems",
+				[1, "not-array"],
+				"Relay:QuickInput:InvalidItems:setItems",
+			],
 
 			["$setError", [1], "Relay:QuickInput:MissingError:setError"],
 
-			["$createOrUpdate", [null], "Relay:QuickInput:MissingParams:createOrUpdate"],
+			[
+				"$createOrUpdate",
+				[null],
+				"Relay:QuickInput:MissingParams:createOrUpdate",
+			],
 
 			["$dispose", ["bad"], "Relay:QuickInput:InvalidInstance:dispose"],
 		];
@@ -378,31 +385,41 @@ describe("reverse defaults and helpers", () => {
 
 		InterceptMainThreadCall(
 			"ExtHostRPC/MainThreadDecorationsShape",
+
 			"$registerDecorationProvider",
+
 			[11, "Decorations"],
 		);
 
 		InterceptMainThreadCall(
 			"ExtHostRPC/MainThreadUrlsShape",
+
 			"$registerUriHandler",
+
 			[12, { value: "acme.land" }, "Acme"],
 		);
 
 		InterceptMainThreadCall(
 			"ExtHostRPC/MainThreadTaskShape",
+
 			"$registerTaskProvider",
+
 			[13, "npm"],
 		);
 
 		InterceptMainThreadCall(
 			"ExtHostRPC/MainThreadTestingShape",
+
 			"$registerTestController",
+
 			["ctrl", "Controller", 0],
 		);
 
 		const Show = InterceptMainThreadCall(
 			"ExtHostRPC/MainThreadQuickOpenShape",
+
 			"$show",
+
 			[14, { title: "Pick" }],
 		);
 
@@ -438,6 +455,7 @@ describe("reverse defaults and helpers", () => {
 
 		await Reverse.Notification(
 			"$onDidChangeBreakpoints",
+
 			JSON.stringify({
 				added: [
 					{
@@ -453,6 +471,7 @@ describe("reverse defaults and helpers", () => {
 
 		await Reverse.Notification(
 			"ExtHostDebugService$acceptBreakpointsDelta",
+
 			JSON.stringify({
 				changed: [
 					{
@@ -522,6 +541,7 @@ describe("reverse defaults and helpers", () => {
 
 		await Reverse.Notification(
 			"ExtHostDebugService$acceptDebugSessionActiveChanged",
+
 			JSON.stringify([
 				{
 					folderUri: "file:///w",
@@ -534,8 +554,10 @@ describe("reverse defaults and helpers", () => {
 
 		await Reverse.Notification(
 			"ExtHostDebug$onDidReceiveDebugSessionCustomEvent",
+
 			JSON.stringify([
 				{ id: "s1" },
+
 				{ body: { x: 1 }, event: "telemetry" },
 			]),
 		);
@@ -544,9 +566,7 @@ describe("reverse defaults and helpers", () => {
 
 		expect(RPC.Calls[0]!.Shape).toBe("ExtHostDebugService");
 
-		expect(RPC.Calls[0]!.Method).toBe(
-			"$acceptDebugSessionActiveChanged",
-		);
+		expect(RPC.Calls[0]!.Method).toBe("$acceptDebugSessionActiveChanged");
 
 		expect(RPC.Calls[0]!.Args).toEqual([
 			{
@@ -569,6 +589,7 @@ describe("reverse defaults and helpers", () => {
 
 		expect(RPC.Calls[1]!.Args).toEqual([
 			{ id: "s1" },
+
 			{ body: { x: 1 }, event: "telemetry" },
 		]);
 	});

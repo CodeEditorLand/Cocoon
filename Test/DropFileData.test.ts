@@ -40,14 +40,12 @@ function SetEnv(Key: string, Value: string | undefined): void {
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -191,9 +189,8 @@ describe("tree drop-file reply revival", () => {
 		);
 
 		const { VSBuffer } = await import(
-			pathToFileURL(
-				path.join(FixtureRoot, "vs/base/common/buffer.js"),
-			).href
+			pathToFileURL(path.join(FixtureRoot, "vs/base/common/buffer.js"))
+				.href
 		);
 
 		expect(Result).toBeInstanceOf(VSBuffer);
