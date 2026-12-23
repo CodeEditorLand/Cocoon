@@ -19,8 +19,9 @@
  *   `SendRequestToSideCar` / Vine `SendRequest`/`SendNotification` calls,
  *   `ProxyCocoon`, the `SendCocoonNotification` / `SendDocumentMetadata`
  *   helpers, the language-feature `Forward::Request_Method` /
- *   `Hierarchy::Request` literals, the `FallbackMethod` table, Bridge's `fs.*`
- *   routes and the `$treeView:*` literals.
+ *   `Forward::Request_Method_With_Handle` / `Hierarchy::Request` /
+ *   `Resolve::Fn` literals, the `FallbackMethod` table, Bridge's `fs.*` routes
+ *   and the `$treeView:*` literals.
  * - `classifies every evidence method`: each reverse key, compiled workbench
  *   caller and Mountain sender is `Mapped`, `LegacyAlias` or
  *   `Allowlisted(reason)`; an unclassified method fails the audit with the
@@ -903,7 +904,9 @@ function CollectMountainSenders(): {
 		/(?:SendCocoonNotification|SendDocumentMetadata|SendTerminalProviderRequest)\s*\(/;
 
 	const LanguagePattern =
-		/(?:Forward::Request_Method|Hierarchy::Request)\s*\(/;
+		/(?:Forward::Request_Method_With_Handle|Forward::Request_Method|Hierarchy::Request)\s*\(/;
+
+	const ResolvePattern = /Resolve::Fn\s*\(/;
 
 	for (const File of WalkFiles(
 		MountainSource,
@@ -918,7 +921,7 @@ function CollectMountainSenders(): {
 		const Raw = fs.readFileSync(File, "utf8");
 
 		if (
-			!/(?:SendNotification|SendRequest|ProxyCocoon|SendCocoonNotification|SendDocumentMetadata|Request_Method|Hierarchy::Request|DispatchSideCarRequest|FallbackMethod|"fs\.|"\$treeView:)/.test(
+			!/(?:SendNotification|SendRequest|ProxyCocoon|SendCocoonNotification|SendDocumentMetadata|Request_Method|Hierarchy::Request|Resolve::Fn|DispatchSideCarRequest|FallbackMethod|"fs\.|"\$treeView:)/.test(
 				Raw,
 			)
 		) {
@@ -998,6 +1001,24 @@ function CollectMountainSenders(): {
 
 			const Resolved = ResolveMethodExpr(
 				Call.Args[3]!,
+
+				Text,
+
+				Call.Index,
+			);
+
+			if (Resolved.Kind === "Method") {
+				AddMethod(Resolved.Value, Relative);
+			} else {
+				AddDynamic(Relative, Resolved.Value);
+			}
+		}
+
+		for (const Call of FindCalls(Text, ResolvePattern)) {
+			if (Call.Args.length < 3) continue;
+
+			const Resolved = ResolveMethodExpr(
+				Call.Args[2]!,
 
 				Text,
 
@@ -1332,6 +1353,25 @@ describe("Cocoon reverse audit", () => {
 		).toEqual([]);
 
 		expect(Classified.length).toBe(Methods.size);
+
+		const LifecycleWitnesses = [
+			"$prepareCallHierarchy",
+			"$prepareTypeHierarchy",
+			"$resolveCodeAction",
+			"$resolveCodeLens",
+			"$resolveCompletionItem",
+			"$resolveDocumentLink",
+			"$resolveDropEdit",
+			"$resolveInlayHint",
+			"$resolvePasteEdit",
+			"$resolveWorkspaceSymbol",
+		];
+
+		expect(
+			LifecycleWitnesses.filter((Key) => !Methods.has(Key)),
+
+			"language-feature prepare/resolve senders not witnessed by the Mountain scan",
+		).toEqual([]);
 
 		const UnknownDynamic = [
 			...new Set(

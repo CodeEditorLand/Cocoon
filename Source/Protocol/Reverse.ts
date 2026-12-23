@@ -638,6 +638,14 @@
  *   newer Mountain provider families. The paste/drop routes accept either the
  *   vanilla `[handle, requestId, resource, ...]` shape or a legacy
  *   handle/resource-only shape and default `requestId` to `0`.
+ *   The two-phase `$resolve*` requests (8), `$release*` notifications (13) and
+ *   inline-completion lifecycle notifications (7) are attached from
+ *   `LanguageFeatureResolveRoute` / `LanguageFeatureReleaseRoute` /
+ *   `LanguageFeatureInlineRoute`; requests append `CancellationTokenStub` and
+ *   notifications forward `[handle, ...rest]`. The three workbench callbacks
+ *   (`ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`,
+ *   `$setWordDefinitions`, `$acceptInlineCompletionsUnificationState` and their
+ *   bare aliases) live in the appended callback table.
  * - `$provideTextDocumentContent` requires a provider handle. Mountain's
  *   `OpenDocument` sends the handle stored from `$registerTextContentProvider`;
  *   a legacy handle-less payload answers `MissingHandle` explicitly.
@@ -23059,14 +23067,15 @@ Object.assign(
 //   `$resolveTask`/`$resolveVariables`/`$findExecutable`/`$jsonTasksSupported`
 //   (Mountain's task flow does not call the ext-host resolver helpers).
 // - Sky: `InstallSearch` fans out one `search:findFiles` call per include glob
-//   per folder (multi-glob queries), `InstallTasksAndDecorations` reports task
-//   completion to Mountain through the `customExecutionComplete` effect on
-//   `ITaskService.onDidStateChange` (and the direct execute return), and
-//   `InstallEditorAndOutput.OutputHide` closes the Output view exactly like
-//   upstream `MainThreadOutputService.$close`. Custom-editor backups/edits
-//   (no hot-exit backup, no ext-host document text) and the `InstallSCM`
-//   observables were handled by the SCM/testing routes and remain
-//   documented limits where noted in those modules.
+//   per folder (multi-glob queries), and `InstallEditorAndOutput.OutputHide`
+//   closes the Output view exactly like upstream
+//   `MainThreadOutputService.$close`. `InstallTasksAndDecorations` has no
+//   `ITaskService.onDidStateChange` listener: workbench-started task start/end
+//   is not reported to Mountain (see its Limits), and `sky://task/completed`
+//   is only relayed to `cel:task:completed` by `InstallDeadChannelListeners`.
+//   Custom-editor backups/edits (no hot-exit backup, no ext-host document text)
+//   and the `InstallSCM` observables were handled by the SCM/testing routes and
+//   remain documented limits where noted in those modules.
 // ===== End low-frequency callback senders / status bar / output visibility / Sky depth =====
 
 // ===== Workbench callbacks: tree-view/comment/diff/data-channel/profile/custom-editor/LF routes (append-only) =====

@@ -69,7 +69,27 @@
  *   `ExtHostCustomEditors$onSaveCustomDocument` alias), the language-feature routes
  *   (`$provide*`, `$prepareCallHierarchy`, `$prepareTypeHierarchy`,
  *   `$prepareCallHierarchyItems`, `$prepareTypeHierarchyItems`,
- *   `$resolveRenameLocation`, `$provideFileDecoration`) and the
+ *   `$resolveRenameLocation`, `$provideFileDecoration`), the 8 two-phase
+ *   resolve routes (`$resolveCodeAction`, `$resolveCodeLens`,
+ *   `$resolveCompletionItem`, `$resolveDocumentLink`, `$resolveDropEdit`,
+ *   `$resolveInlayHint`, `$resolvePasteEdit`, `$resolveWorkspaceSymbol`),
+ *   the 13 `$release*` notifications (`$releaseCallHierarchy`,
+ *   `$releaseCodeActions`, `$releaseCodeLenses`, `$releaseCompletionItems`,
+ *   `$releaseDocumentLinks`, `$releaseDocumentOnDropEdits`,
+ *   `$releaseDocumentSemanticTokens`, `$releaseHover`, `$releaseInlayHints`,
+ *   `$releasePasteEdits`, `$releaseSignatureHelp`, `$releaseTypeHierarchy`,
+ *   `$releaseWorkspaceSymbols`), the 7 inline-completion lifecycle
+ *   notifications (`$handleInlineCompletionDidShow`,
+ *   `$handleInlineCompletionPartialAccept`,
+ *   `$handleInlineCompletionEndOfLifetime`,
+ *   `$handleInlineCompletionRejection`, `$freeInlineCompletionsList`,
+ *   `$handleInlineCompletionSetCurrentModelId`,
+ *   `$handleInlineCompletionSetProviderOption`), the 3 workbench
+ *   language-feature callbacks
+ *   (`ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`,
+ *   `ExtHostLanguageFeatures$setWordDefinitions`,
+ *   `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState`, each
+ *   with its bare `$<method>` alias) and the
  *   non-language-feature reverse families (`$acceptModelAdded`,
  *   `$acceptModelChanged`, `$acceptModelSaved`, `$acceptModelRemoved`,
  *   `$acceptModelLanguageChanged`, `$acceptDirtyStateChanged`,
@@ -206,7 +226,8 @@
  *   `ExtHostCustomEditors$*` legacy shim names, the
  *   `$shutdown` / `extensionHost.close` / `extensionHost.reload` graceful
  *   terminate routes, the vanilla `$onMessage` webview alias,
- *   `$provide*`/`$prepare*` language-feature set and the model/document,
+ *   `$provide*`/`$prepare*` language-feature set plus its resolve/release/inline
+ *   lifecycle routes and three workbench callbacks, and the model/document,
  *   file-operation, terminal, task, debug-session, authentication, status-bar,
  *   command and tree reverse families listed above) reaches the ext-host
  *   proxies. Mountain's legacy shim methods with no vanilla ext-host method

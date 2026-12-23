@@ -216,13 +216,16 @@ extension host process.
     ext-host `ExtHostContext` proxies. Phase 1a derives the parity manifest from
     the policy's authored tables plus Rest proxies/schemas and a sender scan:
     `Source/Protocol/Generated/ReversePolicy.ts` carries the authored
-    `RouteKeyGroups` (417 keys), `RouteBindings` (207 routes) and
+    `RouteKeyGroups` (407 keys), `RouteBindings` (207 routes) and
     `RouteKindOverrides` (49 routes), and holds the generated `RouteFacts`
     output (688 rows: 347 notifications, 341 requests, 684 distinct keys);
     `Maintain Codegen Reverse` renders
     `Source/Protocol/Generated/ReverseRoutes.ts` with the same counts;
     `Test/Protocol/ReverseRoutes.test.ts` checks parity with the live tables and
-    `ReverseAudit.test.ts` imports the shared policy. The table dispatches to
+    `ReverseAudit.test.ts` imports the shared policy. The sender scan resolves
+    `Forward::Request_Method_With_Handle` and `Resolve::Fn` language-feature
+    sends, so the two prepare-hierarchy and eight resolve routes are
+    sender-witnessed instead of allowlisted. The table dispatches to
     the ext-host `ExtHostContext` proxies: the `webview.*` routes (`message`,
     `dispose`, `viewState`, `resolveView`, `deserialize`), `progress.cancel`,
     `configuration.changed`/`configuration.change`, `$deltaWorkSpaceFolders`
@@ -236,7 +239,10 @@ extension host process.
     `$provide*`/`$prepare*` set, and the language-id, syntax-highlighting
     theme-change and secret-change families; the `$onWillRunFileOperation`
     participant request; language-feature resolve/release and inline-completion
-    lifecycle routes; language-model model/access/tool notifications;
+    lifecycle routes plus the three workbench language-feature callbacks
+    (`$supportsAutomaticNewSymbolNamesTriggerKind`, `$setWordDefinitions`,
+    `$acceptInlineCompletionsUnificationState`); language-model
+    model/access/tool notifications;
     workspace-trust and MCP routes; and the storage, telemetry, tunnel,
     browser/CDP, debug-visualizer and edit-session callbacks. The reverse bridge
     also maps dynamic auth-provider notifications, MCP transport routes
@@ -280,8 +286,11 @@ extension host process.
     serializer save/kernel-source-action/variables/ renderer-message routes
     (with `notebook.*`, `comments.*`, `quickDiff.*`, `dataChannels.*`,
     `profileContent.*`, bare `$` and `ExtHost*$*` aliases). The tables hold 347
-    notifications and 341 requests (684 distinct keys). The window focus/active
-    routes (`$onDidChangeWindowFocus`/`$onDidChangeWindowActive`), the
+    notifications and 341 requests (684 distinct keys). The profile-content and
+    custom-editor navigation/view-state routes are mapped but have no
+    Mountain/Sky caller yet (see the `MainThreadServices` and
+    `CustomEditorProvider` Limits). The window focus/active routes
+    (`$onDidChangeWindowFocus`/`$onDidChangeWindowActive`), the
     editor-inset callbacks (`ExtHostEditorInsets$*`/`editorInsets.*`), the bare
     `$acceptEditorTabModel`/`$acceptTabGroupUpdate`/`$acceptTabOperation`
     aliases and the extension test-runner requests
