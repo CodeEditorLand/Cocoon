@@ -11,8 +11,8 @@
  *   order with the same `Transport`/`RequireToken`/`TLS`/`LoopbackOnly` fields.
  * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads Vine
  *   `PROFILES`/`OVERLAYS` and Mountain `PROFILES`/`OVERLAYS` and asserts every
- *   row is preserved (37 Vine rows + Mountain's `oxc-bundle`/`swc-bundle`
- *   bundler profiles = 39); `RouteFromEnv` maps
+ *   row is preserved (39 Vine rows, including `oxc-bundle`/`swc-bundle`);
+ *   `RouteFromEnv` maps
  *   `LandProfile` through the table (unknown profile kept raw) and `LandRoute`
  *   wins over `LandProfile`.
  * - `MountainPresets and route branches mirror Mountain Route.rs`: reads the

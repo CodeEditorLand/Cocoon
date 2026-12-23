@@ -414,9 +414,9 @@ extension host process.
 
     `Source/Configuration/Route.ts` owns the route record and Vine policy mirror
     (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`, `TLSEnabled`).
-    It maps the **39 build profiles** (37 Vine plus Mountain's `oxc-bundle` /
-    `swc-bundle`) and 13 `.env.Land.*` overlays onto the **23 canonical Mountain
-    presets** (`ProfilePresets`, `Overlays`, `MountainPresets`).
+    It maps the **39 build profiles** (including `oxc-bundle` / `swc-bundle`)
+    and 13 `.env.Land.*` overlays onto the **23 canonical Mountain presets**
+    (`ProfilePresets`, `Overlays`, `MountainPresets`).
     `Source/Configuration/Variants.ts` preserves every Cocoon build
     configuration as a mapping: `Main` (full sidecar composition root), `Child`
     (`LAND_EXTHOST_CHILD=1`, `Bootstrap/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
