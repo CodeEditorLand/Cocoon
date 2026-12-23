@@ -224,8 +224,6 @@ flowchart LR
 - [Architecture](./Architecture.md)
 - [VS Code Validation Checklist](./VsCodeValidationChecklist.md)
 - [Cocoon Implementation Summary](./CocoonImplementationSummary.md) (historical)
-- [Hand-Authored and Duplication Report](../../../../../.notes/architecture/Hand-Authored-and-Duplication-Report.md)
-- [Stubs, TODOs, and Unimplemented Report](../../../../../.notes/architecture/Stubs-TODOs-Unimplemented-Report.md)
 
 ---
 

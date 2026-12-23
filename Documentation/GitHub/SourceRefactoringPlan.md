@@ -4,9 +4,8 @@
 > host of vanilla VS Code `extensionHostProcess.js` from Rest, using
 > `RPCProtocol`/`MainContext`/`ExtHostContext`, OTLP-only dev-opt-in telemetry
 > (PostHog decommissioned), and only `prepublishOnly.sh`. See
-> [README](./README.md), [Architecture](./Architecture.md), and the workspace
-> reports `.notes/architecture/Hand-Authored-and-Duplication-Report.md` and
-> `.notes/architecture/Stubs-TODOs-Unimplemented-Report.md`.
+> [README](./README.md), [Architecture](./Architecture.md), and the architecture
+> hand-authored/duplication and stubs/TODOs/unimplemented reports.
 
 # Cocoon Source Refactoring Plan
 
