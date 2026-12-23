@@ -2466,6 +2466,46 @@ describe("Cocoon reverse bridge", () => {
 		}
 	});
 
+	it("coerces threaded semantic-token previous result ids to adapter integers", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		for (const Value of ["42", "5:7", "abc", "", -1]) {
+			await Reverse.Request(
+				"$provideDocumentSemanticTokens",
+
+				JSON.stringify([
+					5,
+
+					{ $mid: 1, external: "file:///s.ts" },
+
+					Value,
+				]),
+			);
+		}
+
+		const Calls = RPC.Calls;
+
+		expect(Calls).toHaveLength(5);
+
+		expect(Calls[0]!.Method).toBe("$provideDocumentSemanticTokens");
+
+		expect(Calls[0]!.Args[2]).toBe(42);
+
+		expect(Calls[1]!.Args[2]).toBe(7);
+
+		expect(Calls[2]!.Args[2]).toBe(0);
+
+		expect(Calls[3]!.Args[2]).toBe(0);
+
+		expect(Calls[4]!.Args[2]).toBe(0);
+
+		for (const Call of Calls) {
+			expect(Call.Args[3]).toBe(CancellationTokenStub);
+		}
+	});
+
 	it("language-feature file decoration batches and unwraps the reply", async () => {
 		const Calls: Call[] = [];
 

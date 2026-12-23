@@ -22,6 +22,9 @@
  *   `UsesShims`, `UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) and
  *   policies (`Disabled` for R1/R2/R4, `Loopback` for R3/R5/R33, `Bridge` for
  *   R24, `Remote` for R12/R20/R28/R38).
+ * - `every generated Water combination maps to the expected policy`: all 120
+ *   valid combinations map through `PolicyOf` and parse back through
+ *   `RouteFromEnv` with the same dimensions.
  * - `MUST` read the actual sibling Rust sources, never a copied table.
  *
  * ## Limits
@@ -539,6 +542,32 @@ describe("Route policy parity", () => {
 
 				Field(Block, "ID"),
 			).toEqual(Expected);
+
+			const Record = Route.RouteFromEnv({
+				LandShell: Field(Block, "Shell"),
+
+				LandWorkbench: Field(Block, "Workbench"),
+
+				LandExtensionHost: Field(Block, "ExtensionHost"),
+
+				LandTransport: Field(Block, "Transport"),
+
+				LandCompile: Field(Block, "Compile"),
+			});
+
+			expect(Record, Field(Block, "ID")).toMatchObject({
+				Compile: Field(Block, "Compile")
+					.split(",")
+					.filter(Boolean),
+
+				ExtensionHost: Field(Block, "ExtensionHost"),
+
+				Shell: Field(Block, "Shell"),
+
+				Transport: Field(Block, "Transport"),
+
+				Workbench: Field(Block, "Workbench"),
+			});
 		}
 
 		expect(Seen).toBe(120);
