@@ -39,15 +39,19 @@
  *   routes `ExtHostLanguageFeatures.$provide*` / `$prepare*` /
  *   `$resolveRenameLocation` plus
  *   `ExtHostDecorations.$provideDecorations`.
- * - `language-feature routes rebuild Mountain's argument arrays`: hover adds
- *   the missing hover context and trailing cancellation stub, tagged
+ * - `language-feature routes rebuild Mountain's argument arrays`: hover
+ *   forwards an optional `Args[3]` context (`undefined` when absent) and a
+ *   trailing cancellation stub, tagged
  *   `{ external, $mid: 1 }` URIs become URI components, `{ line, character }`
  *   and `{ Character, Line }` positions become `{ lineNumber, column }`,
- *   `$prepareCallHierarchyItems` / `$prepareTypeHierarchyItems` reach
- *   `$prepareCallHierarchy` / `$prepareTypeHierarchy`, missing contexts become
+ *   `$prepareCallHierarchy` / `$prepareTypeHierarchy` and their `*Items`
+ *   aliases reach `$prepareCallHierarchy` / `$prepareTypeHierarchy`, missing
+ *   contexts become
  *   `{}` and `$provideFileDecoration` batches one decoration request and
- *   unwraps the reply tuple. Semantic-token VSBuffer replies decode to
- *   `{ id, type: "full", data }`; non-array payloads and missing handles/URIs
+ *   unwraps the reply tuple. Semantic-token routes forward an optional
+ *   `Args[2]` previous result id (number, numeric string or DTO field, else
+ *   `0`) and decode VSBuffer replies to `{ id, type: "full", data }`;
+ *   non-array payloads and missing handles/URIs
  *   are explicit `InvalidArguments` / `MissingHandle` / `MissingUri` errors.
  * - `non-language-feature reverse families reach their ExtHostContext proxies`:
  *   model/document notifications reach `ExtHostDocumentsAndEditors` /
@@ -297,13 +301,21 @@ describe("Cocoon reverse bridge", () => {
 
 			"$acceptActiveTerminalChanged",
 
+			"$acceptConfigurationChanged",
+
+			"$acceptDiagnosticsChanged",
+
 			"$acceptDidCreateFiles",
 
 			"$acceptDidDeleteFiles",
 
 			"$acceptDidRenameFiles",
 
+			"$acceptEditorVisibleRangesChanged",
+
 			"$acceptExecutedTerminalCommand",
+
+			"$acceptMarkersChange",
 
 			"$acceptModelAdded",
 
@@ -312,6 +324,8 @@ describe("Cocoon reverse bridge", () => {
 			"$acceptModelRemoved",
 
 			"$acceptModelSaved",
+
+			"$acceptTabsChanged",
 
 			"$acceptTerminalClosed",
 
@@ -331,11 +345,27 @@ describe("Cocoon reverse bridge", () => {
 
 			"$acceptTerminalStateChanged",
 
+			"$acceptTextEditorDiffInformationChanged",
+
+			"$acceptTextEditorOptionsChanged",
+
+			"$acceptTextEditorViewColumnChanged",
+
+			"$acceptVisibleEditorsChanged",
+
+			"$acceptVisibleRangesChanged",
+
 			"$deltaWorkSpaceFolders",
+
+			"$fileWatcher:event",
+
+			"$initializeConfiguration",
 
 			"$onDidChangeAuthenticationSessions",
 
 			"$onDidReceiveMessage",
+
+			"$onFileEvent",
 
 			"$treeView:collapseElement",
 
@@ -345,11 +375,43 @@ describe("Cocoon reverse bridge", () => {
 
 			"$treeView:visibilityChanged",
 
+			"configuration.change",
+
+			"configuration.changed",
+
+			"document.willSave",
+
 			"ExtHostCustomEditors$resolveCustomEditor",
 
 			"ExtHostDebug$onDidStartDebugSession",
 
 			"ExtHostDebug$onDidTerminateDebugSession",
+
+			"ExtHostDebug$sendDAMessage",
+
+			"ExtHostDebugService$acceptDebugSessionStarted",
+
+			"ExtHostDebugService$acceptDebugSessionTerminated",
+
+			"ExtHostDebugService$acceptStackFrameFocus",
+
+			"ExtHostDebugService$sendDAMessage",
+
+			"ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta",
+
+			"ExtHostEditors$acceptEditorDiffInformation",
+
+			"ExtHostEditors$acceptEditorPositionData",
+
+			"ExtHostEditors$acceptEditorPropertiesChanged",
+
+			"ExtHostEditors$acceptEditorVisibleRangesChanged",
+
+			"ExtHostEditorTabs$acceptEditorTabModel",
+
+			"ExtHostEditorTabs$acceptTabGroupUpdate",
+
+			"ExtHostEditorTabs$acceptTabOperation",
 
 			"ExtHostTaskService$onDidEndTask",
 
@@ -358,12 +420,6 @@ describe("Cocoon reverse bridge", () => {
 			"ExtHostTaskService$onDidStartTask",
 
 			"ExtHostTaskService$onDidStartTaskProcess",
-
-			"configuration.change",
-
-			"configuration.changed",
-
-			"document.willSave",
 
 			"progress.cancel",
 
@@ -390,6 +446,11 @@ describe("Cocoon reverse bridge", () => {
 			"webview.message",
 
 			"webview.viewState",
+
+			"window.didChangeActiveTextEditor",
+
+			"window.didChangeTextEditorSelection",
+
 		]);
 
 		expect(Object.keys(ReverseRequests).sort()).toEqual([
@@ -397,7 +458,13 @@ describe("Cocoon reverse bridge", () => {
 
 			"$deltaExtensions",
 
+			"$getChildren",
+
+			"$prepareCallHierarchy",
+
 			"$prepareCallHierarchyItems",
+
+			"$prepareTypeHierarchy",
 
 			"$prepareTypeHierarchyItems",
 
@@ -483,6 +550,10 @@ describe("Cocoon reverse bridge", () => {
 
 			"$resolveRenameLocation",
 
+			"debug.focusStackFrame",
+
+			"decorations.provide",
+
 			"ExtHostAuthentication$getAccounts",
 
 			"ExtHostAuthentication$getSession",
@@ -493,15 +564,53 @@ describe("Cocoon reverse bridge", () => {
 
 			"ExtHostDebug$createDebugAdapterDescriptor",
 
+			"ExtHostDebug$provideDebugConfigurations",
+
 			"ExtHostDebug$resolveDebugConfiguration",
+
+			"ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables",
+
+			"ExtHostDebug$sendDAPRequest",
+
+			"ExtHostDebug$startDASession",
+
+			"ExtHostDebug$stopDASession",
+
+			"ExtHostDebug$substituteVariables",
+
+			"ExtHostDebugService$provideDebugAdapter",
+
+			"ExtHostDebugService$provideDebugConfigurations",
+
+			"ExtHostDebugService$resolveDebugConfiguration",
+
+			"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+
+			"ExtHostDebugService$sendDAMessage",
+
+			"ExtHostDebugService$startDASession",
+
+			"ExtHostDebugService$stopDASession",
+
+			"ExtHostDebugService$substituteVariables",
+
+			"ExtHostDocumentContentProviders$provideTextDocumentContent",
 
 			"ExtHostStatusBar$ProvideStatusbarTooltip",
 
+			"ExtHostTesting$runControllerTests",
+
+			"ExtHostTesting$runTests",
+
 			"ExtHostTreeView$getChildren",
 
-			"debug.focusStackFrame",
+			"ExtHostTreeView$getTreeItem",
 
-			"decorations.provide",
+			"ExtHostWebviewPanels$deserializeWebviewPanel",
+
+			"fs.acceptProviderInfos",
+
+			"fs.close",
 
 			"fs.copy",
 
@@ -509,13 +618,23 @@ describe("Cocoon reverse bridge", () => {
 
 			"fs.mkdir",
 
-			"fs.readFile",
+			"fs.open",
+
+			"fs.read",
 
 			"fs.readdir",
+
+			"fs.readFile",
 
 			"fs.rename",
 
 			"fs.stat",
+
+			"fs.unwatch",
+
+			"fs.watch",
+
+			"fs.write",
 
 			"fs.writeFile",
 
@@ -562,6 +681,7 @@ describe("Cocoon reverse bridge", () => {
 			"webview.deserialize",
 
 			"webview.resolveView",
+
 		]);
 
 		expect(
@@ -884,6 +1004,30 @@ describe("Cocoon reverse bridge", () => {
 			]),
 		);
 
+		await Reverse.Request(
+			"$prepareCallHierarchy",
+
+			JSON.stringify([
+				10,
+
+				{ $mid: 1, external: "file:///h.ts" },
+
+				{ column: 5, lineNumber: 3 },
+			]),
+		);
+
+		await Reverse.Request(
+			"$prepareTypeHierarchy",
+
+			JSON.stringify([
+				11,
+
+				{ $mid: 1, external: "file:///i.ts" },
+
+				{ column: 6, lineNumber: 4 },
+			]),
+		);
+
 		const Uri = (Path: string) => ({
 			authority: "",
 
@@ -979,6 +1123,32 @@ describe("Cocoon reverse bridge", () => {
 		]);
 
 		expect(Calls[5]!.Args[4]).toBe(CancellationTokenStub);
+
+		expect(Calls[6]!.Shape).toBe("ExtHostLanguageFeatures");
+
+		expect(Calls[6]!.Method).toBe("$prepareCallHierarchy");
+
+		expect(Calls[6]!.Args).toEqual([
+			10,
+
+			Uri("/h.ts"),
+
+			{ column: 5, lineNumber: 3 },
+
+			CancellationTokenStub,
+		]);
+
+		expect(Calls[7]!.Method).toBe("$prepareTypeHierarchy");
+
+		expect(Calls[7]!.Args).toEqual([
+			11,
+
+			Uri("/i.ts"),
+
+			{ column: 6, lineNumber: 4 },
+
+			CancellationTokenStub,
+		]);
 	});
 
 	it("language-feature semantic-token routes decode VSBuffer replies", async () => {
@@ -1075,6 +1245,96 @@ describe("Cocoon reverse bridge", () => {
 		});
 
 		expect(Calls[1]!.Args[3]).toBe(CancellationTokenStub);
+	});
+
+	it("language-feature routes forward optional hover context and previous semantic result id", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Context = {
+			verbosityRequest: {
+				previousHover: { id: 7 },
+
+				verbosityDelta: 1,
+			},
+		};
+
+		await Reverse.Request(
+			"$provideHover",
+
+			JSON.stringify([
+				5,
+
+				{ $mid: 1, external: "file:///a.ts" },
+
+				{ column: 3, lineNumber: 2 },
+
+				Context,
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideHover",
+
+			JSON.stringify([
+				5,
+
+				{ $mid: 1, external: "file:///a.ts" },
+
+				{ column: 3, lineNumber: 2 },
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideDocumentSemanticTokens",
+
+			JSON.stringify([
+				5,
+
+				{ $mid: 1, external: "file:///s.ts" },
+
+				42,
+			]),
+		);
+
+		await Reverse.Request(
+			"$provideDocumentSemanticTokens",
+
+			JSON.stringify([5, { $mid: 1, external: "file:///s.ts" }]),
+		);
+
+		await Reverse.Request(
+			"$provideDocumentSemanticTokens",
+
+			JSON.stringify([
+				5,
+
+				{ $mid: 1, external: "file:///s.ts" },
+
+				{ previousResultId: 9 },
+			]),
+		);
+
+		const Calls = RPC.Calls;
+
+		expect(Calls[0]!.Method).toBe("$provideHover");
+
+		expect(Calls[0]!.Args[3]).toEqual(Context);
+
+		expect(Calls[1]!.Args[3]).toBeUndefined();
+
+		expect(Calls[2]!.Method).toBe("$provideDocumentSemanticTokens");
+
+		expect(Calls[2]!.Args[2]).toBe(42);
+
+		expect(Calls[3]!.Args[2]).toBe(0);
+
+		expect(Calls[4]!.Args[2]).toBe(9);
+
+		for (const Call of Calls) {
+			expect(Call.Args[Call.Args.length - 1]).toBe(CancellationTokenStub);
+		}
 	});
 
 	it("language-feature file decoration batches and unwraps the reply", async () => {
@@ -3168,6 +3428,28 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[0]).toEqual(["v", ["root"]]);
 
 		expect(Calls[1]).toEqual(["v", ["root"]]);
+
+		expect(
+			JSON.parse(
+				await Reverse.Request(
+					"$getChildren",
+					JSON.stringify(["v"]),
+				),
+			),
+		).toEqual({ items: [Expected] });
+
+		expect(
+			JSON.parse(
+				await Reverse.Request(
+					"$getChildren",
+					JSON.stringify(["v", ["root"]]),
+				),
+			),
+		).toEqual({ items: [Expected] });
+
+		expect(Calls[2]).toEqual(["v", undefined]);
+
+		expect(Calls[3]).toEqual(["v", ["root"]]);
 	});
 
 	it("fs.* requests call ExtHostFileSystem and convert base64 buffers", async () => {
