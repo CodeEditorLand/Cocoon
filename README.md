@@ -203,13 +203,24 @@ extension host process.
     `MainThreadTreeViewsShape/$resolveDropFileData` ->
     `$tree:resolveDropFileData`; `RelayParameters` normalizes positional
     ext-host arguments into Mountain's object payloads (`$readFile` -> `{uri}`,
-    `$writeFile` -> `{content, uri}`, ...).
+    `$writeFile` -> `{content, uri}`, ...). Maintain's `Derive::Relay` and
+    `Test/RelayTable` read this 67-entry table and validate every key against
+    the generated `MainContext.ts` (89 shapes / 565 methods) and every value
+    against the Mountain wire vocabulary (62 resolve, 5 known unresolved keys
+    are reported, never guessed).
 
 - **Reverse Bridge.**
 
     `Source/Protocol/Reverse.ts` dispatches Mountain/Sky calls that arrive
     through the `cocoon:notify` / `cocoon:request` IPC bridges into the hosted
-    ext-host `ExtHostContext` proxies: the `webview.*` routes (`message`,
+    ext-host `ExtHostContext` proxies. Phase 0 keeps this hand table
+    authoritative while adding a committed parity manifest:
+    `Source/Protocol/Generated/ReversePolicy.ts` holds 688 `RouteFacts` (347
+    notifications, 341 requests, 684 distinct keys) and `Maintain Codegen
+    Reverse` renders `Source/Protocol/Generated/ReverseRoutes.ts` with the same
+    counts; `Test/Protocol/ReverseRoutes.test.ts` checks parity with the live
+    tables and `ReverseAudit.test.ts` imports the shared policy. The table
+    dispatches to the ext-host `ExtHostContext` proxies: the `webview.*` routes (`message`,
     `dispose`, `viewState`, `resolveView`, `deserialize`), `progress.cancel`,
     `configuration.changed`/`configuration.change`, `$deltaWorkSpaceFolders`
     (workspace seeded from `LAND_INIT_DATA_FILE`), `$activateByEvent`,
