@@ -219,10 +219,11 @@ extension host process.
     `RouteKeyGroups` (417 keys), `RouteBindings` (207 routes) and
     `RouteKindOverrides` (49 routes), and holds the generated `RouteFacts`
     output (688 rows: 347 notifications, 341 requests, 684 distinct keys);
-    `Maintain Codegen Reverse` renders `Source/Protocol/Generated/ReverseRoutes.ts`
-    with the same counts; `Test/Protocol/ReverseRoutes.test.ts` checks parity
-    with the live tables and `ReverseAudit.test.ts` imports the shared policy. The table
-    dispatches to the ext-host `ExtHostContext` proxies: the `webview.*` routes (`message`,
+    `Maintain Codegen Reverse` renders
+    `Source/Protocol/Generated/ReverseRoutes.ts` with the same counts;
+    `Test/Protocol/ReverseRoutes.test.ts` checks parity with the live tables and
+    `ReverseAudit.test.ts` imports the shared policy. The table dispatches to
+    the ext-host `ExtHostContext` proxies: the `webview.*` routes (`message`,
     `dispose`, `viewState`, `resolveView`, `deserialize`), `progress.cancel`,
     `configuration.changed`/`configuration.change`, `$deltaWorkSpaceFolders`
     (workspace seeded from `LAND_INIT_DATA_FILE`), `$activateByEvent`,
@@ -413,8 +414,8 @@ extension host process.
 
     `Source/Configuration/Route.ts` owns the route record and Vine policy mirror
     (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`, `TLSEnabled`).
-    It maps the **37 build profiles** (35 Vine plus Mountain's `oxc-bundle` /
-    `swc-bundle`) and 13 `.env.Land.*` overlays onto the **18 canonical Mountain
+    It maps the **39 build profiles** (37 Vine plus Mountain's `oxc-bundle` /
+    `swc-bundle`) and 13 `.env.Land.*` overlays onto the **23 canonical Mountain
     presets** (`ProfilePresets`, `Overlays`, `MountainPresets`).
     `Source/Configuration/Variants.ts` preserves every Cocoon build
     configuration as a mapping: `Main` (full sidecar composition root), `Child`

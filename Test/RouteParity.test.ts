@@ -11,8 +11,8 @@
  *   order with the same `Transport`/`RequireToken`/`TLS`/`LoopbackOnly` fields.
  * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads Vine
  *   `PROFILES`/`OVERLAYS` and Mountain `PROFILES`/`OVERLAYS` and asserts every
- *   row is preserved (35 Vine rows + Mountain's `oxc-bundle`/`swc-bundle`
- *   bundler profiles = 37); `RouteFromEnv` maps
+ *   row is preserved (37 Vine rows + Mountain's `oxc-bundle`/`swc-bundle`
+ *   bundler profiles = 39); `RouteFromEnv` maps
  *   `LandProfile` through the table (unknown profile kept raw) and `LandRoute`
  *   wins over `LandProfile`.
  * - `MountainPresets and route branches mirror Mountain Route.rs`: reads the
@@ -50,6 +50,12 @@ const MountainRoute = path.resolve(
 	Root,
 
 	"../Mountain/Configuration/Source/Route.rs",
+);
+
+const GeneratedRoute = path.resolve(
+	Root,
+
+	"../Mountain/Configuration/Generated/Water/Route.rs",
 );
 
 const Saved = new Map<string, string | undefined>();
@@ -131,10 +137,15 @@ function PresetRows(Text: string): Array<string[]> {
 	)) {
 		Rows.push([
 			Match[1]!,
+
 			Match[2]!,
+
 			Match[3]!,
+
 			Match[4]!,
+
 			Match[5]!,
+
 			Match[6]!,
 		]);
 	}
@@ -206,7 +217,7 @@ describe("Route policy parity", () => {
 			new Set(Route.ProfilePresets.map(([Name]: any) => Name)).size,
 		).toBe(new Set([...VineNames, ...MountainNames]).size);
 
-		expect(Route.ProfilePresets).toHaveLength(37);
+		expect(Route.ProfilePresets).toHaveLength(39);
 
 		const VineOverlays = OverlayRows(Block(VineSource, "OVERLAYS"));
 
@@ -256,15 +267,20 @@ describe("Route policy parity", () => {
 			Block(fs.readFileSync(MountainRoute, "utf8"), "PRESETS"),
 		);
 
-		expect(Rows).toHaveLength(18);
+		expect(Rows).toHaveLength(23);
 
 		expect(
 			Route.MountainPresets.map((Row: any) => [
 				Row.Name,
+
 				Row.Shell,
+
 				Row.Workbench,
+
 				Row.ExtensionHost,
+
 				Row.Transport,
+
 				Row.Compile.join(","),
 			]),
 		).toEqual(Rows);
@@ -449,7 +465,9 @@ describe("Route policy parity", () => {
 
 		for (const Policy of [
 			Route.LoopbackPolicy,
+
 			Route.BridgePolicy,
+
 			Route.DisabledPolicy,
 		]) {
 			expect(Route.AllowsPeer(Policy, "10.0.0.5")).toBe(false);
@@ -460,5 +478,71 @@ describe("Route policy parity", () => {
 		expect(Route.AllowsPeer(Route.RemotePolicy, "10.0.0.5")).toBe(true);
 
 		expect(Route.AllowsPeer(Route.RemotePolicy, "::1")).toBe(true);
+	});
+
+	it("every generated Water combination maps to the expected policy", async () => {
+		const Route = await import("../Source/Configuration/Route.js");
+
+		const Text = fs.readFileSync(GeneratedRoute, "utf8");
+
+		const Blocks = Text.split("\n    Row {")
+			.slice(1)
+			.map((Block) => Block.split("},")[0]!);
+
+		const Field = (Block: string, Name: string): string =>
+			new RegExp(`${Name}: "([^"]*)"`).exec(Block)?.[1] ?? "";
+
+		let Seen = 0;
+
+		let Web = 0;
+
+		for (const Block of Blocks) {
+			if (Field(Block, "Kind") !== "Combination") continue;
+
+			Seen += 1;
+
+			const Workbench = Field(Block, "Workbench");
+
+			const ExtensionHost = Field(Block, "ExtensionHost");
+
+			const Transport = Field(Block, "Transport");
+
+			if (Transport === "VineGRPCWeb") Web += 1;
+
+			const Expected =
+				Workbench === "Server" ||
+				[
+					"None",
+					"WebWorker",
+					"ExtensionHostWorker",
+					"GroveWASM",
+				].includes(ExtensionHost)
+					? Route.DisabledPolicy
+					: Workbench === "RemoteWeb"
+						? Route.RemotePolicy
+						: Route.LoopbackPolicy;
+
+			expect(
+				Route.PolicyOf({
+					Compile: [],
+
+					ExtensionHost,
+
+					Route: "Combination",
+
+					Shell: Field(Block, "Shell"),
+
+					Transport,
+
+					Workbench,
+				}),
+
+				Field(Block, "ID"),
+			).toEqual(Expected);
+		}
+
+		expect(Seen).toBe(120);
+
+		expect(Web).toBe(24);
 	});
 });

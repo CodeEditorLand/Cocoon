@@ -18,12 +18,12 @@
  *   (`DisabledPolicy`, `LoopbackPolicy`, `BridgePolicy`, `RemotePolicy`);
  *   none is deleted.
  * - `ProfilePresets`/`Overlays`/`PresetOfProfile`/`ProfilePolicy`/
- *   `OverlayPolicy`: the 37 build profiles (35 Vine + Mountain's
+ *   `OverlayPolicy`: the 39 build profiles (37 Vine + Mountain's
  *   `oxc-bundle`/`swc-bundle`) and 13 `.env.Land.*` overlays
  *   mapped onto presets/policies (mirrors Vine `Route::PROFILES`/`OVERLAYS`).
  * - `MountainPresets`/`PresetRecord`/`ServerBranch`/`EmbeddedBranch`/
  *   `SpawnsCocoon`/`UsesShims`/`UsesLocalhost`/`OpensWindow`/
- *   `UsesChannelServer`: the 18 canonical Mountain presets and route branches
+ *   `UsesChannelServer`: the 23 canonical Mountain presets and route branches
  *   (mirrors Mountain `Route::PRESETS` and branches).
  * - `PolicyOf(Record)`: named row first, else dimension inference
  *   (`Workbench=Server` or `ExtensionHost=None|WebWorker|GroveWASM` ->
@@ -276,6 +276,16 @@ export const RoutePolicies: ReadonlyArray<readonly [string, RelayPolicy]> = [
 
 	["WorkerBrowser", DisabledPolicy],
 
+	["VineGRPC", LoopbackPolicy],
+
+	["VineGRPCWeb", LoopbackPolicy],
+
+	["SkyVineGRPCWeb", LoopbackPolicy],
+
+	["BundledVineGRPCWeb", LoopbackPolicy],
+
+	["WorkerVineGRPCWeb", DisabledPolicy],
+
 	["Remote", RemotePolicy],
 
 	["NodeBridge", BridgePolicy],
@@ -357,6 +367,10 @@ export const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 
 	["debug-static", "Static"],
 
+	["debug-vine-grpc", "VineGRPC"],
+
+	["debug-vine-grpc-web", "VineGRPCWeb"],
+
 	["debug-worker", "Worker"],
 
 	["production-bundled", "Bundled"],
@@ -437,6 +451,20 @@ export const MountainPresets: ReadonlyArray<{
 		Shell: "Tauri",
 
 		Transport: "TauriIPC",
+
+		Workbench: "Bundled",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+
+		ExtensionHost: "CocoonNode",
+
+		Name: "BundledVineGRPCWeb",
+
+		Shell: "Tauri",
+
+		Transport: "VineGRPCWeb",
 
 		Workbench: "Bundled",
 	},
@@ -638,6 +666,20 @@ export const MountainPresets: ReadonlyArray<{
 	},
 
 	{
+		Compile: ["Static", "ExtensionHost"],
+
+		ExtensionHost: "CocoonNode",
+
+		Name: "SkyVineGRPCWeb",
+
+		Shell: "Tauri",
+
+		Transport: "VineGRPCWeb",
+
+		Workbench: "Sky",
+	},
+
+	{
 		Compile: ["Static"],
 
 		ExtensionHost: "None",
@@ -647,6 +689,34 @@ export const MountainPresets: ReadonlyArray<{
 		Shell: "Tauri",
 
 		Transport: "TauriIPC",
+
+		Workbench: "Static",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+
+		ExtensionHost: "CocoonNode",
+
+		Name: "VineGRPC",
+
+		Shell: "Tauri",
+
+		Transport: "VineGRPC",
+
+		Workbench: "Static",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHost"],
+
+		ExtensionHost: "CocoonNode",
+
+		Name: "VineGRPCWeb",
+
+		Shell: "Tauri",
+
+		Transport: "VineGRPCWeb",
 
 		Workbench: "Static",
 	},
@@ -677,6 +747,20 @@ export const MountainPresets: ReadonlyArray<{
 		Transport: "WebSocketDirect",
 
 		Workbench: "Bundled",
+	},
+
+	{
+		Compile: ["Static", "ExtensionHostWorker"],
+
+		ExtensionHost: "WebWorker",
+
+		Name: "WorkerVineGRPCWeb",
+
+		Shell: "Tauri",
+
+		Transport: "VineGRPCWeb",
+
+		Workbench: "Static",
 	},
 ];
 

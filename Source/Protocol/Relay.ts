@@ -83,12 +83,16 @@
  *   data stays unchanged; an undecodable non-empty value or an unavailable
  *   `VSBuffer` class rejects with an explicit `Relay:DropFileData:*` error
  *   instead of returning the raw JSON value.
- * - `EncodeRequest`/`EncodeResponse`/`DecodeResponse`: minimal proto3 codec for
- *   `Vine.GenericRequest { RequestIdentifier, Method, Parameter }` and
- *   `Vine.GenericResponse { RequestIdentifier, Result, error { Code, Message,
- *   Data } }` (wire types 0/2 only; no generated protobuf runtime).
+ * - `EncodeRequest`/`EncodeResponse`/`DecodeResponse`: thin `Buffer`-typed
+ *   wrappers over the one shared proto3 codec in
+ *   `@codeeditorland/wind/Target/Transport/Codec.js` (`GenericRequest {
+ *   RequestIdentifier, Method, Parameter }` and `GenericResponse {
+ *   RequestIdentifier, Result, error { Code, Message, Data } }`, wire types
+ *   0/2 only; no generated protobuf runtime). `DecodeGrpcMessage` comes from
+ *   the same codec.
  * - `Frame(Bytes) -> Buffer` / `Unframe(Bytes) -> Buffer | undefined`: gRPC
- *   length-prefixed framing (5-byte header, uncompressed flag 0).
+ *   length-prefixed framing (5-byte header, uncompressed flag 0) over the
+ *   shared codec's `Frame`/`UnframeWithFlag`.
  * - `CreateRelay(Options?) -> RelayHook`: returns the hook passed to
  *   `RegisterMainContext`; each `Relay` call resolves the route policy from the
  *   environment first: `Disabled` rejects `Relay:Policy:Disabled:<route>`;
@@ -155,6 +159,18 @@
  *   (`applyEdit`, `getSecret`, ...) receive the positional array and are left
  *   to Mountain's explicit atoms/Track fallback until their payload shape is
  *   unambiguous.
+ * - The five hand-authored `MethodTable` keys
+ *   `MainThreadOutputServiceShape/$show`,
+ *   `MainThreadQuickOpenShape/$showInputBox`,
+ *   `MainThreadTerminalServiceShape/$resize`,
+ *   `MainThreadTextEditorsShape/$showTextDocument` and
+ *   `MainThreadWorkspaceShape/$saveAs` are legacy/upstream-only spellings:
+ *   the Rest protocol facts (`proxies.json`/`schemas.json`) do not declare
+ *   them and the compiled ext-host protocol has no such methods, so they stay
+ *   unresolved against `MainContext` (reported by `Maintain/Test/RelayTable.rs`)
+ *   while their wire values keep mapping to existing Mountain routes
+ *   (`output.show`, `UserInterface.ShowInputBox`, `Terminal.Resize`,
+ *   `showTextDocument`, `Workspace.SaveAs`).
  * - Quick-open calls answered locally never reach Mountain; a Sky client that
  *   never calls the `quickInput.poll` reverse route leaves pending `$show` /
  *   `$input` promises unresolved until their 120 s timeout resolves them as
@@ -190,6 +206,18 @@ import * as http2 from "node:http2";
 import path from "node:path";
 
 import { pathToFileURL } from "node:url";
+
+import {
+	DecodeGenericRequest,
+	DecodeGenericResponse,
+	DecodeGrpcMessage,
+	EncodeGenericRequest,
+	EncodeGenericResponse,
+	Frame as FrameBytes,
+	GrpcFrameFlag,
+	UnframeWithFlag,
+	type RPCError as CodecRPCError,
+} from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import {
 	AllowsPeer,
@@ -498,21 +526,26 @@ export function RelayAddress(): string {
 	return `${process.env["MOUNTAIN_GRPC_HOST"]?.trim() || "127.0.0.1"}:${process.env["MOUNTAIN_GRPC_PORT"]?.trim() || "50051"}`;
 }
 
-/** Wire method name for one `MainThread*Shape/$method` Relay call. */
-export function RelayMethod(Surface: string, Method: string): string {
-	const Shape = Surface.startsWith("ExtHostRPC/")
+/** Strip the `ExtHostRPC/` surface prefix when present. */
+function SurfaceName(Surface: string): string {
+	return Surface.startsWith("ExtHostRPC/")
 		? Surface.slice("ExtHostRPC/".length)
 		: Surface;
+}
+
+/** Wire method name for one `MainThread*Shape/$method` Relay call. */
+export function RelayMethod(Surface: string, Method: string): string {
+	const Shape = SurfaceName(Surface);
 
 	const Mapped = MethodTable[`${Shape}/${Method}`];
 
 	if (Mapped !== undefined) return Mapped;
 
 	if (ScmSurfaces.has(Shape) && Method.startsWith("$")) {
-		return `$scm:${Method.slice(1)}`;
+		return `$scm:${BareMethod(Method)}`;
 	}
 
-	const Stripped = Method.startsWith("$") ? Method.slice(1) : Method;
+	const Stripped = BareMethod(Method);
 
 	if (AmbiguousNames.has(Stripped)) return `${Shape}.${Stripped}`;
 
@@ -578,8 +611,11 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		case "$writeFile":
 			return {
 				content: Args[1],
+
 				options: Args[2],
+
 				path: Args[0],
+
 				uri: Args[0],
 			};
 
@@ -599,8 +635,11 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		case "$showMessage":
 			return {
 				commands: Args[3],
+
 				message: Args[1],
+
 				options: Args[2],
+
 				severity: Args[0],
 			};
 
@@ -649,8 +688,11 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		case "$findFiles":
 			return {
 				exclude: Args[2],
+
 				folder: Args[1],
+
 				include: Args[0],
+
 				maxResults: Args[3],
 			};
 
@@ -658,7 +700,9 @@ export function RelayParameters(Method: string, Arguments: any[]): any {
 		case "$findTextInFiles":
 			return {
 				folder: Args[1],
+
 				options: Args[2],
+
 				pattern: Args[0],
 			};
 
@@ -720,7 +764,9 @@ export function EncodeChatBuffers(Argument: any, Depth = 0): any {
  */
 export function EncodeWebviewPostMessage(Arguments: any[]): {
 	handle: any;
+
 	message: any;
+
 	buffers: string[];
 } {
 	const Args = Array.isArray(Arguments) ? Arguments : [];
@@ -748,19 +794,23 @@ export function EncodeWebviewPostMessage(Arguments: any[]): {
 /** One decoration provider registration tracked from the ext host. */
 export interface DecorationProviderEntry {
 	readonly Handle: number;
+
 	readonly Label: string;
 }
 
 /** One URI handler registration tracked from the ext host. */
 export interface UriHandlerEntry {
 	readonly Handle: number;
+
 	readonly ExtensionId: string;
+
 	readonly DisplayName: string;
 }
 
 /** One task provider registration tracked from the ext host. */
 export interface TaskProviderEntry {
 	readonly Handle: number;
+
 	readonly Type: string;
 }
 
@@ -792,9 +842,7 @@ const TestEventWaiters: Array<() => void> = [];
 
 /** Resolve the short `MainThread*` name from either surface spelling. */
 function NormalizeShape(Surface: string): string {
-	const Name = Surface.startsWith("ExtHostRPC/")
-		? Surface.slice("ExtHostRPC/".length)
-		: Surface;
+	const Name = SurfaceName(Surface);
 
 	return Name.endsWith("Shape") ? Name.slice(0, -"Shape".length) : Name;
 }
@@ -804,30 +852,21 @@ function BareMethod(Method: string): string {
 	return Method.startsWith("$") ? Method.slice(1) : Method;
 }
 
-/** Push one quick-input event and wake a pending poll. */
-function PushQuickInputEvent(Event: any): void {
-	if (QuickInputEvents.length >= MaxQueuedEvents) {
-		QuickInputEvents.shift();
+/** Push one event into a bounded queue and wake a pending poll. */
+function PushEvent(
+	Events: any[],
+
+	Waiters: Array<() => void>,
+
+	Event: any,
+): void {
+	if (Events.length >= MaxQueuedEvents) {
+		Events.shift();
 	}
 
-	QuickInputEvents.push(Event);
+	Events.push(Event);
 
-	for (const Wake of QuickInputWaiters.splice(0)) {
-		try {
-			Wake();
-		} catch {}
-	}
-}
-
-/** Push one testing event and wake a pending poll. */
-function PushTestEvent(Event: any): void {
-	if (TestEvents.length >= MaxQueuedEvents) {
-		TestEvents.shift();
-	}
-
-	TestEvents.push(Event);
-
-	for (const Wake of TestEventWaiters.splice(0)) {
+	for (const Wake of Waiters.splice(0)) {
 		try {
 			Wake();
 		} catch {}
@@ -859,13 +898,16 @@ export function TaskProviderEntries(): TaskProviderEntry[] {
 	}));
 }
 
-/**
- * Wait up to `TimeoutMs` for queued quick-input events and return (and drain)
- * them. Resolves with an empty array on timeout so Sky can long-poll.
- */
-export function WaitForQuickInputEvents(TimeoutMs: number): Promise<any[]> {
-	if (QuickInputEvents.length > 0) {
-		return Promise.resolve(QuickInputEvents.splice(0));
+/** Wait up to `TimeoutMs` for queued events and return (and drain) them. */
+function WaitForEvents(
+	Events: any[],
+
+	Waiters: Array<() => void>,
+
+	TimeoutMs: number,
+): Promise<any[]> {
+	if (Events.length > 0) {
+		return Promise.resolve(Events.splice(0));
 	}
 
 	const Wait = Math.max(0, Math.min(TimeoutMs, 20000));
@@ -884,13 +926,21 @@ export function WaitForQuickInputEvents(TimeoutMs: number): Promise<any[]> {
 
 			if (Timer !== undefined) clearTimeout(Timer);
 
-			Resolve(QuickInputEvents.splice(0));
+			Resolve(Events.splice(0));
 		};
 
 		Timer = setTimeout(Finish, Wait);
 
-		QuickInputWaiters.push(Finish);
+		Waiters.push(Finish);
 	});
+}
+
+/**
+ * Wait up to `TimeoutMs` for queued quick-input events and return (and drain)
+ * them. Resolves with an empty array on timeout so Sky can long-poll.
+ */
+export function WaitForQuickInputEvents(TimeoutMs: number): Promise<any[]> {
+	return WaitForEvents(QuickInputEvents, QuickInputWaiters, TimeoutMs);
 }
 
 /**
@@ -898,46 +948,31 @@ export function WaitForQuickInputEvents(TimeoutMs: number): Promise<any[]> {
  * them. Resolves with an empty array on timeout so Sky can long-poll.
  */
 export function WaitForTestEvents(TimeoutMs: number): Promise<any[]> {
-	if (TestEvents.length > 0) {
-		return Promise.resolve(TestEvents.splice(0));
-	}
+	return WaitForEvents(TestEvents, TestEventWaiters, TimeoutMs);
+}
 
-	const Wait = Math.max(0, Math.min(TimeoutMs, 20000));
+/** Resolve one pending one-shot promise (`false` when unknown). */
+function ResolvePending(
+	Pending: Map<number, (Value: any) => void>,
 
-	if (Wait === 0) return Promise.resolve([]);
+	Key: number,
 
-	return new Promise((Resolve) => {
-		let Settled = false;
+	Value: any,
+): boolean {
+	const Resolve = Pending.get(Key);
 
-		let Timer: ReturnType<typeof setTimeout> | undefined;
+	if (!Resolve) return false;
 
-		const Finish = () => {
-			if (Settled) return;
+	Pending.delete(Key);
 
-			Settled = true;
+	Resolve(Value);
 
-			if (Timer !== undefined) clearTimeout(Timer);
-
-			Resolve(TestEvents.splice(0));
-		};
-
-		Timer = setTimeout(Finish, Wait);
-
-		TestEventWaiters.push(Finish);
-	});
+	return true;
 }
 
 /** Resolve one pending one-shot `$show` promise (`false` when unknown). */
 export function ResolveQuickInputShow(Instance: number, Result: any): boolean {
-	const Resolve = QuickInputShowPending.get(Instance);
-
-	if (!Resolve) return false;
-
-	QuickInputShowPending.delete(Instance);
-
-	Resolve(Result);
-
-	return true;
+	return ResolvePending(QuickInputShowPending, Instance, Result);
 }
 
 /** Resolve one pending one-shot `$input` promise (`false` when unknown). */
@@ -946,15 +981,7 @@ export function ResolveQuickInputInput(
 
 	Value: any,
 ): boolean {
-	const Resolve = QuickInputInputPending.get(RequestId);
-
-	if (!Resolve) return false;
-
-	QuickInputInputPending.delete(RequestId);
-
-	Resolve(Value);
-
-	return true;
+	return ResolvePending(QuickInputInputPending, RequestId, Value);
 }
 
 /**
@@ -1005,8 +1032,12 @@ export function ResetRelayState(): void {
 	}
 }
 
-/** Create one pending one-shot `$show` promise with a cancellation timeout. */
-function CreateShowPromise(Instance: number): Promise<any> {
+/** Create one pending one-shot promise with a cancellation timeout. */
+function CreatePendingPromise(
+	Pending: Map<number, (Value: any) => void>,
+
+	Key: number,
+): Promise<any> {
 	return new Promise((Resolve) => {
 		let Done = false;
 
@@ -1019,41 +1050,14 @@ function CreateShowPromise(Instance: number): Promise<any> {
 
 			if (Timer !== undefined) clearTimeout(Timer);
 
-			if (QuickInputShowPending.get(Instance) === Finish) {
-				QuickInputShowPending.delete(Instance);
+			if (Pending.get(Key) === Finish) {
+				Pending.delete(Key);
 			}
 
 			Resolve(Value);
 		};
 
-		QuickInputShowPending.set(Instance, Finish);
-
-		Timer = setTimeout(() => Finish(undefined), 120_000);
-	});
-}
-
-/** Create one pending one-shot `$input` promise with a cancellation timeout. */
-function CreateInputPromise(RequestId: number): Promise<any> {
-	return new Promise((Resolve) => {
-		let Done = false;
-
-		let Timer: ReturnType<typeof setTimeout> | undefined;
-
-		const Finish = (Value: any) => {
-			if (Done) return;
-
-			Done = true;
-
-			if (Timer !== undefined) clearTimeout(Timer);
-
-			if (QuickInputInputPending.get(RequestId) === Finish) {
-				QuickInputInputPending.delete(RequestId);
-			}
-
-			Resolve(Value);
-		};
-
-		QuickInputInputPending.set(RequestId, Finish);
+		Pending.set(Key, Finish);
 
 		Timer = setTimeout(() => Finish(undefined), 120_000);
 	});
@@ -1141,7 +1145,7 @@ export function InterceptMainThreadCall(
 
 	if (Shape === "MainThreadTesting") {
 		if (Name === "registerTestController") {
-			PushTestEvent({
+			PushEvent(TestEvents, TestEventWaiters, {
 				capabilities: typeof Args[2] === "number" ? Args[2] : 0,
 
 				controllerId: String(Args[0] ?? ""),
@@ -1151,13 +1155,13 @@ export function InterceptMainThreadCall(
 				label: String(Args[1] ?? ""),
 			});
 		} else if (Name === "unregisterTestController") {
-			PushTestEvent({
+			PushEvent(TestEvents, TestEventWaiters, {
 				controllerId: String(Args[0] ?? ""),
 
 				kind: "unregister-controller",
 			});
 		} else if (Name === "publishDiff") {
-			PushTestEvent({
+			PushEvent(TestEvents, TestEventWaiters, {
 				controllerId: String(Args[0] ?? ""),
 
 				diff: Array.isArray(Args[1]) ? Args[1] : [],
@@ -1165,13 +1169,13 @@ export function InterceptMainThreadCall(
 				kind: "diff",
 			});
 		} else if (Name === "publishTestRunProfile") {
-			PushTestEvent({
+			PushEvent(TestEvents, TestEventWaiters, {
 				kind: "profile",
 
 				profile: Args[0] ?? {},
 			});
 		} else if (Name === "removeTestProfile") {
-			PushTestEvent({
+			PushEvent(TestEvents, TestEventWaiters, {
 				controllerId: String(Args[0] ?? ""),
 
 				kind: "remove-profile",
@@ -1179,7 +1183,7 @@ export function InterceptMainThreadCall(
 				profileId: Args[1],
 			});
 		} else if (Name === "updateTestRunConfig") {
-			PushTestEvent({
+			PushEvent(TestEvents, TestEventWaiters, {
 				controllerId: String(Args[0] ?? ""),
 
 				kind: "update-profile",
@@ -1218,7 +1222,11 @@ export function InterceptMainThreadCall(
 					};
 				}
 
-				const Promise_ = CreateShowPromise(Instance);
+				const Promise_ = CreatePendingPromise(
+					QuickInputShowPending,
+
+					Instance,
+				);
 
 				// Honor the ext-host cancellation token: a cancelled `$show`
 				// resolves as dismissed instead of waiting for the 120 s timeout.
@@ -1235,7 +1243,7 @@ export function InterceptMainThreadCall(
 					} catch {}
 				}
 
-				PushQuickInputEvent({
+				PushEvent(QuickInputEvents, QuickInputWaiters, {
 					instance: Instance,
 
 					kind: "show",
@@ -1271,7 +1279,7 @@ export function InterceptMainThreadCall(
 					};
 				}
 
-				PushQuickInputEvent({
+				PushEvent(QuickInputEvents, QuickInputWaiters, {
 					instance: Instance,
 
 					items: Args[1],
@@ -1307,7 +1315,7 @@ export function InterceptMainThreadCall(
 					};
 				}
 
-				PushQuickInputEvent({
+				PushEvent(QuickInputEvents, QuickInputWaiters, {
 					error:
 						Args[1] instanceof Error
 							? Args[1].message
@@ -1326,7 +1334,11 @@ export function InterceptMainThreadCall(
 
 				const RequestId = QuickInputInputId;
 
-				const Promise_ = CreateInputPromise(RequestId);
+				const Promise_ = CreatePendingPromise(
+					QuickInputInputPending,
+
+					RequestId,
+				);
 
 				// Honor the ext-host cancellation token for `$input` as well.
 				const InputToken = Args[2];
@@ -1342,7 +1354,7 @@ export function InterceptMainThreadCall(
 					} catch {}
 				}
 
-				PushQuickInputEvent({
+				PushEvent(QuickInputEvents, QuickInputWaiters, {
 					kind: "input",
 
 					options: Args[0] ?? {},
@@ -1368,7 +1380,7 @@ export function InterceptMainThreadCall(
 					};
 				}
 
-				PushQuickInputEvent({
+				PushEvent(QuickInputEvents, QuickInputWaiters, {
 					kind: "createOrUpdate",
 
 					params: Args[0],
@@ -1392,7 +1404,7 @@ export function InterceptMainThreadCall(
 					};
 				}
 
-				PushQuickInputEvent({
+				PushEvent(QuickInputEvents, QuickInputWaiters, {
 					kind: "dispose",
 
 					sessionId: SessionId,
@@ -1540,82 +1552,6 @@ export async function DecodeDropFileData(
 	return new Ctor(Bytes);
 }
 
-/** Encodes one proto3 varint (unsigned, up to 53-bit safe integers). */
-function Varint(Value: number): Buffer {
-	const Bytes: number[] = [];
-
-	let Remaining = BigInt(Math.trunc(Value));
-
-	if (Remaining < 0n) {
-		Remaining = BigInt.asUintN(64, Remaining);
-	}
-
-	do {
-		let Byte = Number(Remaining & 0x7fn);
-
-		Remaining >>= 7n;
-
-		if (Remaining > 0n) {
-			Byte |= 0x80;
-		}
-
-		Bytes.push(Byte);
-	} while (Remaining > 0n);
-
-	return Buffer.from(Bytes);
-}
-
-/** Decodes one proto3 varint at `Offset`; returns `[value, nextOffset]`. */
-function ReadVarint(
-	Bytes: Buffer,
-
-	Offset: number,
-): [bigint, number] {
-	let Result = 0n;
-
-	let Shift = 0n;
-
-	let Position = Offset;
-
-	for (;;) {
-		const Byte = Bytes[Position];
-
-		if (Byte === undefined) {
-			throw new Error("Relay:Decode:truncated_varint");
-		}
-
-		Position += 1;
-
-		Result |= BigInt(Byte & 0x7f) << Shift;
-
-		if ((Byte & 0x80) === 0) {
-			return [Result, Position];
-		}
-
-		Shift += 7n;
-
-		if (Shift > 63n) {
-			throw new Error("Relay:Decode:varint_too_long");
-		}
-	}
-}
-
-/** Encodes one length-delimited (wire type 2) field. */
-function LengthField(Field: number, Value: Buffer): Buffer {
-	return Buffer.concat([
-		Varint((Field << 3) | 2),
-
-		Varint(Value.length),
-
-		Value,
-	]);
-}
-
-/** Encodes one varint (wire type 0) field. */
-function VarintField(Field: number, Value: number): Buffer {
-	return Buffer.concat([Varint((Field << 3) | 0), Varint(Value)]);
-}
-
 /** Encodes `Vine.GenericRequest`. */
 export function EncodeRequest(
 	RequestIdentifier: number,
@@ -1624,79 +1560,31 @@ export function EncodeRequest(
 
 	Parameter: Buffer,
 ): Buffer {
-	return Buffer.concat([
-		VarintField(1, RequestIdentifier),
-
-		LengthField(2, Buffer.from(Method, "utf8")),
-
-		LengthField(3, Parameter),
-	]);
+	return Buffer.from(
+		EncodeGenericRequest({ Method, Parameter, RequestIdentifier }),
+	);
 }
 
 /** Decoded `Vine.GenericRequest`. */
 export interface DecodedRequest {
 	readonly RequestIdentifier: number;
+
 	readonly Method: string;
+
 	readonly Parameter: Buffer;
 }
 
 /** Decodes `Vine.GenericRequest` (used by tests and the wire contract). */
 export function DecodeRequest(Bytes: Buffer): DecodedRequest {
-	let RequestIdentifier = 0;
+	const Decoded = DecodeGenericRequest(Bytes);
 
-	let Method = "";
+	return {
+		Method: Decoded.Method,
 
-	let Parameter: Buffer = Buffer.alloc(0);
+		Parameter: Buffer.from(Decoded.Parameter),
 
-	let Position = 0;
-
-	while (Position < Bytes.length) {
-		const [Tag, Next] = ReadVarint(Bytes, Position);
-
-		Position = Next;
-
-		const Field = Number(Tag >> 3n);
-
-		const Wire = Number(Tag & 7n);
-
-		if (Wire === 0) {
-			const [Value, After] = ReadVarint(Bytes, Position);
-
-			Position = After;
-
-			if (Field === 1) {
-				RequestIdentifier = Number(Value);
-			}
-
-			continue;
-		}
-
-		if (Wire !== 2) {
-			throw new Error(`Relay:Decode:wire:${Wire}`);
-		}
-
-		const [Length, After] = ReadVarint(Bytes, Position);
-
-		Position = After;
-
-		const End = Position + Number(Length);
-
-		if (End > Bytes.length) {
-			throw new Error("Relay:Decode:truncated_field");
-		}
-
-		const Value = Bytes.subarray(Position, End);
-
-		Position = End;
-
-		if (Field === 2) {
-			Method = Value.toString("utf8");
-		} else if (Field === 3) {
-			Parameter = Buffer.from(Value);
-		}
-	}
-
-	return { Method, Parameter, RequestIdentifier };
+		RequestIdentifier: Decoded.RequestIdentifier,
+	};
 }
 
 /** Encodes `Vine.GenericResponse` (used by tests and the wire contract). */
@@ -1707,192 +1595,83 @@ export function EncodeResponse(
 
 	Error?: { Code: number; Message: string; Data?: Buffer },
 ): Buffer {
-	const Parts: Buffer[] = [
-		VarintField(1, RequestIdentifier),
-		LengthField(2, Result),
-	];
+	const Response: {
+		RequestIdentifier: number;
+
+		Result: Uint8Array;
+
+		Error?: CodecRPCError;
+	} = { RequestIdentifier, Result };
 
 	if (Error) {
-		Parts.push(
-			LengthField(
-				3,
+		Response.Error = {
+			Code: Error.Code,
 
-				Buffer.concat([
-					VarintField(1, Error.Code),
+			Data: Error.Data ?? Buffer.alloc(0),
 
-					LengthField(2, Buffer.from(Error.Message, "utf8")),
-
-					LengthField(3, Error.Data ?? Buffer.alloc(0)),
-				]),
-			),
-		);
+			Message: Error.Message,
+		};
 	}
 
-	return Buffer.concat(Parts);
+	return Buffer.from(EncodeGenericResponse(Response));
 }
 
 /** Decoded `Vine.GenericResponse`. */
 export interface DecodedResponse {
 	readonly RequestIdentifier: number;
+
 	readonly Result: Buffer;
+
 	readonly Error?: {
 		readonly Code: number;
+
 		readonly Message: string;
+
 		readonly Data: Buffer;
 	};
 }
 
 /** Decodes `Vine.GenericResponse`. */
 export function DecodeResponse(Bytes: Buffer): DecodedResponse {
-	let RequestIdentifier = 0;
+	const Decoded = DecodeGenericResponse(Bytes);
 
-	let Result: Buffer = Buffer.alloc(0);
+	const Result = Buffer.from(Decoded.Result);
 
-	let Remote: DecodedResponse["Error"];
+	if (Decoded.Error) {
+		return {
+			Error: {
+				Code: Decoded.Error.Code,
 
-	let Position = 0;
+				Data: Buffer.from(Decoded.Error.Data),
 
-	while (Position < Bytes.length) {
-		const [Tag, Next] = ReadVarint(Bytes, Position);
+				Message: Decoded.Error.Message,
+			},
 
-		Position = Next;
+			RequestIdentifier: Decoded.RequestIdentifier,
 
-		const Field = Number(Tag >> 3n);
-
-		const Wire = Number(Tag & 7n);
-
-		if (Wire === 0) {
-			const [Value, After] = ReadVarint(Bytes, Position);
-
-			Position = After;
-
-			if (Field === 1) {
-				RequestIdentifier = Number(Value);
-			}
-
-			continue;
-		}
-
-		if (Wire !== 2) {
-			throw new Error(`Relay:Decode:wire:${Wire}`);
-		}
-
-		const [Length, After] = ReadVarint(Bytes, Position);
-
-		Position = After;
-
-		const End = Position + Number(Length);
-
-		if (End > Bytes.length) {
-			throw new Error("Relay:Decode:truncated_field");
-		}
-
-		const Value = Bytes.subarray(Position, End);
-
-		Position = End;
-
-		if (Field === 2) {
-			Result = Buffer.from(Value);
-		} else if (Field === 3) {
-			let Inner = 0;
-
-			let Code = 0;
-
-			let Message = "";
-
-			let Data: Buffer = Buffer.alloc(0);
-
-			while (Inner < Value.length) {
-				const [InnerTag, InnerNext] = ReadVarint(Value, Inner);
-
-				Inner = InnerNext;
-
-				const InnerField = Number(InnerTag >> 3n);
-
-				const InnerWire = Number(InnerTag & 7n);
-
-				if (InnerWire === 0) {
-					const [InnerValue, InnerAfter] = ReadVarint(
-						Value,
-
-						Inner,
-					);
-
-					Inner = InnerAfter;
-
-					if (InnerField === 1) {
-						Code = Number(BigInt.asIntN(32, InnerValue));
-					}
-
-					continue;
-				}
-
-				if (InnerWire !== 2) {
-					throw new Error(`Relay:Decode:error_wire:${InnerWire}`);
-				}
-
-				const [InnerLength, InnerAfter] = ReadVarint(
-					Value,
-
-					Inner,
-				);
-
-				Inner = InnerAfter;
-
-				const InnerEnd = Inner + Number(InnerLength);
-
-				if (InnerEnd > Value.length) {
-					throw new Error("Relay:Decode:truncated_error");
-				}
-
-				const InnerValue = Value.subarray(Inner, InnerEnd);
-
-				Inner = InnerEnd;
-
-				if (InnerField === 2) {
-					Message = InnerValue.toString("utf8");
-				} else if (InnerField === 3) {
-					Data = Buffer.from(InnerValue);
-				}
-			}
-
-			Remote = { Code, Data, Message };
-		}
+			Result,
+		};
 	}
 
-	return Remote
-		? { Error: Remote, RequestIdentifier, Result }
-		: { RequestIdentifier, Result };
+	return { RequestIdentifier: Decoded.RequestIdentifier, Result };
 }
 
 /** Wraps one message in the gRPC 5-byte length-prefixed frame. */
 export function Frame(Bytes: Buffer): Buffer {
-	const Header = Buffer.alloc(5);
-
-	Header[0] = 0;
-
-	Header.writeUInt32BE(Bytes.length, 1);
-
-	return Buffer.concat([Header, Bytes]);
+	return Buffer.from(FrameBytes(Bytes));
 }
 
 /** Extracts the first uncompressed message from a gRPC frame stream. */
 export function Unframe(Bytes: Buffer): Buffer | undefined {
-	if (Bytes.length < 5) {
-		return undefined;
-	}
+	const Message = UnframeWithFlag(Bytes);
 
-	if (Bytes[0] !== 0) {
+	if (!Message) return undefined;
+
+	if (Message.Flag !== GrpcFrameFlag.Message) {
 		throw new Error("Relay:Frame:compressed_unsupported");
 	}
 
-	const Length = Bytes.readUInt32BE(1);
-
-	if (Bytes.length < 5 + Length) {
-		return undefined;
-	}
-
-	return Bytes.subarray(5, 5 + Length);
+	return Buffer.from(Message.Body);
 }
 
 /** Builds the HTTP/2 session URL and TLS options for the route policy. */
@@ -1902,6 +1681,7 @@ function Connection(
 	Policy: RelayPolicy,
 ): {
 	URL: string;
+
 	Options: http2.SecureClientSessionOptions | undefined;
 } {
 	const { Host, Port } = SplitAddress(Address);
@@ -1943,17 +1723,6 @@ function Connection(
 
 		URL: `https://${Formatted}:${Port}`,
 	};
-}
-
-/** Decodes a percent-encoded gRPC trailer message. */
-function gRPCMessage(Value: string | undefined): string {
-	if (!Value) return "";
-
-	try {
-		return decodeURIComponent(Value);
-	} catch {
-		return Value;
-	}
 }
 
 /**
@@ -2205,7 +1974,7 @@ export function CreateRelay(Options: RelayOptions = {}): RelayHook {
 				if (Status !== "0") {
 					Fail(
 						new Error(
-							`Relay:Status:${Status}:${gRPCMessage(Message) || "unknown"}`,
+							`Relay:Status:${Status}:${DecodeGrpcMessage(Message) || "unknown"}`,
 						),
 					);
 

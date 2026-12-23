@@ -21,7 +21,9 @@
  *   `./` sibling, or the generated contract
  *   `../../Configuration/Generated/MainContext.js` (consumed by
  *   `MainContext.ts` only), or the shared configuration contracts
- *   `../Configuration/{Route,Variants}.js` (`Relay.ts`, `Socket.ts`); `Main.ts` imports
+ *   `../Configuration/{Route,Variants}.js` (`Relay.ts`, `Socket.ts`), or the shared
+ *   Wind codec `@codeeditorland/wind/Target/Transport/Codec.js` (`Relay.ts`,
+ *   `Server.ts`); `Main.ts` imports
  *   only `node:*`, `Protocol/*`, `Bridge/MainContext.js`, `Hooks/Debug.js`,
  *   `Configuration/Variants.js`, `Hooks/Telemetry.js`, `./Child.js`,
  *   `./Hosting.js`, `./Port.js`, `./Worker.js`, `./Stdio.js` or
@@ -251,7 +253,8 @@ describe("Cocoon product-plane boundary", () => {
 					Target.startsWith("./") ||
 					Target === "../../Configuration/Generated/MainContext.js" ||
 					Target === "../Configuration/Route.js" ||
-					Target === "../Configuration/Variants.js"
+					Target === "../Configuration/Variants.js" ||
+					Target === "@codeeditorland/wind/Target/Transport/Codec.js"
 				) {
 					continue;
 				}

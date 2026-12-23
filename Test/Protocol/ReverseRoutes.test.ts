@@ -58,18 +58,26 @@ import {
 /** One generated reverse-route row. */
 interface Row {
 	readonly Family: string;
+
 	readonly HandlerId: string;
+
 	readonly Key: string;
+
 	readonly Kind: string;
+
 	readonly Proxy: string;
+
 	readonly Shape: string;
+
 	readonly Source: string;
 }
 
 /** One live hand route, reduced to the audited fields. */
 interface LiveRoute {
 	readonly Kind?: string;
+
 	readonly Proxy?: unknown;
+
 	readonly Shape?: unknown;
 }
 
@@ -78,13 +86,17 @@ const Rows = ReverseRoutes as readonly Row[];
 /** Compares one live table with the generated rows of the same kind. */
 function Compare(
 	Label: string,
+
 	Table: Readonly<Record<string, LiveRoute>>,
+
 	Kind: "Notification" | "Request",
 ): void {
 	const Generated = new Map(
-		Rows.filter((Each) => Each.Kind === Kind).map(
-			(Each): [string, Row] => [Each.Key, Each],
-		),
+		Rows.filter((Each) => Each.Kind === Kind).map((Each): [string, Row] => [
+			Each.Key,
+
+			Each,
+		]),
 	);
 
 	expect([...Generated.keys()].sort(), `${Label} keys`).toEqual(
@@ -132,16 +144,19 @@ describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 
 		expect(
 			Rows.filter((Each) => Each.Kind === "Notification").length,
+
 			"generated notification rows",
 		).toBe(347);
 
 		expect(
 			Rows.filter((Each) => Each.Kind === "Request").length,
+
 			"generated request rows",
 		).toBe(341);
 
 		expect(
 			new Set(Rows.map((Each) => Each.Key)).size,
+
 			"generated distinct keys",
 		).toBe(684);
 	});
@@ -149,13 +164,17 @@ describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 	it("matches every live notification and request metadata field", () => {
 		Compare(
 			"notification",
+
 			ReverseNotifications as Readonly<Record<string, LiveRoute>>,
+
 			"Notification",
 		);
 
 		Compare(
 			"request",
+
 			ReverseRequests as Readonly<Record<string, LiveRoute>>,
+
 			"Request",
 		);
 	});
@@ -176,11 +195,13 @@ describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 
 			expect(
 				["Mountain", "Policy", "HandTable"],
+
 				`${Row.Key} source family`,
 			).toContain(Row.Source.split(":")[0]);
 
 			expect(
 				["Notification", "Request"],
+
 				`${Row.Key} kind`,
 			).toContain(Row.Kind);
 		}

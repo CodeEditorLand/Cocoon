@@ -77,15 +77,31 @@
  *   methods; the `WindowUI`/Sky `env.openExternal` routing, `showTextDocument`
  *   round-trip, numeric message-action handles and debug breakpoint removal
  *   reuse existing routes.
+ * - `protocol facts coverage stays closed`: streams the Rest protocol facts
+ *   (`Element/Rest/Generated/Fact/proxies.json` and `schemas.json`) for every
+ *   `ExtHost*Shape` method in `extHost.protocol.ts` and requires each one to
+ *   be a reverse `Shape`/`Proxy` target (resolving
+ *   `ProtocolShapeAliases` when the schema interface name differs from the
+ *   runtime `ExtHostContext` key), a `WorkbenchOnlyFileMethods` /
+ *   `WorkbenchOnlyCallbacks` entry, or an explicit `UnmappedProtocolMethods`
+ *   entry. `UnmappedProtocolMethods` stays at 3 justified entries and
+ *   `ProtocolShapeAliases` at 1 alias; the live tables stay at 684 distinct
+ *   keys and the workbench allowlist at 15 files / 77 methods.
+ * - `workbench proxy calls stay shape-aligned`: every `_proxy.$method` call
+ *   in a compiled `mainThread*.js` that names an `ExtHostContext` proxy shape
+ *   resolves through a reverse route whose `Shape`/`Proxy` pair matches that
+ *   shape, or through `WorkbenchOnlyCallbacks` / `WorkbenchOnlyFileMethods` /
+ *   `UnmappedProtocolMethods`; a route with the same proxy method on a
+ *   different ExtHost shape does not hide the call.
  * - `notebook ModelChange revival adds no route keys`: the live tables
  *   still hold 684 distinct reverse keys and the allowlist stays at 15 files /
  *   77 methods; the `ExtHostNotebookDocuments$acceptModelChanged` override
  *   reuses the existing route key and `MainThreadNotebooks.rs` stays a
  *   dynamic sender.
  * - `MUST` stay deterministic and static: reads the checked-in compiled Rest
- *   output and Rust source with `fs`; it does not build, run a server, issue
- *   RPC or execute an extension host. The reverse tables are imported only for
- *   their keys and proxy targets.
+ *   output, the Rest protocol facts and Rust source with `fs`; it does not
+ *   build, run a server, issue RPC or execute an extension host. The reverse
+ *   tables are imported only for their keys, shapes and proxy targets.
  *
  * ## Limits
  *
@@ -98,6 +114,12 @@
  *   `mainThread*.js` files (`_proxy.$...`, `proxy.$...` and `this._actual.$...`
  *   in `ExtensionHostProxy`); a future different proxy binding would not be
  *   seen.
+ * - The protocol-facts scan is a line-oriented reader of the pretty-printed
+ *   `schemas.json`, not a full JSON parser: it assumes each interface entry
+ *   carries `"ID"`, `"Kind"`, `"Name"`, `"Members"` and `"Holes"` on their own
+ *   lines, the same assumptions `Derive::Reverse::Protocol` relies on for the
+ *   fact rows. It compares declared methods and reverse targets, not handler
+ *   behaviour.
  * - `WorkbenchOnlyReasons` is the legacy file-scoped allowlist and is empty;
  *   `WorkbenchOnlyCallbacks` (method -> exact files) and
  *   `WorkbenchOnlyFileMethods` (exact file -> exact methods) narrow every
@@ -112,6 +134,8 @@
 
 import fs from "node:fs";
 
+import * as readline from "node:readline";
+
 import path from "node:path";
 
 import { fileURLToPath } from "node:url";
@@ -125,19 +149,14 @@ import {
 
 import {
 	DynamicProxyTargets,
-
 	DynamicSenderReasons,
-
 	IntentionalUnmappedSenders,
-
 	LegacyAliasGroups,
-
+	ProtocolShapeAliases,
 	TierChannelPrefixes,
-
+	UnmappedProtocolMethods,
 	WorkbenchOnlyCallbacks,
-
 	WorkbenchOnlyFileMethods,
-
 	WorkbenchOnlyReasons,
 } from "../../Source/Protocol/Generated/ReversePolicy.js";
 
@@ -189,6 +208,8 @@ interface AuditedRoute {
 	readonly Kind?: string;
 
 	readonly Proxy?: unknown;
+
+	readonly Shape?: unknown;
 }
 
 /** One `mainThread*.js` call of an ext-host proxy method. */
@@ -533,7 +554,9 @@ function ResolveFormat(
 /** Resolves a direct string literal, `format!` or vocabulary constant. */
 function ResolveDirect(
 	Expr: string,
+
 	Text: string,
+
 	Before: number,
 ): ResolvedMethod {
 	let Value = Expr.trim();
@@ -659,6 +682,157 @@ function CollectReverse(): {
 	}
 
 	return { Keys, Notifications, Requests, Targets };
+}
+
+/** Reverse `Shape|Proxy` pairs from the live tables, including dynamic selectors. */
+function CollectRoutePairs(
+	Notifications: Readonly<Record<string, AuditedRoute>>,
+
+	Requests: Readonly<Record<string, AuditedRoute>>,
+): Set<string> {
+	const Pairs = new Set<string>();
+
+	for (const [Key, Route] of [
+		...Object.entries(Notifications),
+
+		...Object.entries(Requests),
+	]) {
+		const Shapes =
+			typeof Route.Shape === "string"
+				? Route.Shape.split("|")
+				: (DynamicShapeTargets[Key] ?? []);
+
+		const Proxies =
+			typeof Route.Proxy === "string"
+				? Route.Proxy.split("|")
+				: (DynamicProxyTargets[Key] ?? []);
+
+		for (const Shape of Shapes) {
+			for (const Proxy of Proxies) Pairs.add(`${Shape}|${Proxy}`);
+		}
+	}
+
+	return Pairs;
+}
+
+/** Reads the Rest `proxies.json` and streams `schemas.json` interface methods. */
+async function CollectExtHostProtocol(): Promise<{
+	Proxies: Map<string, string>;
+
+	Shapes: Map<string, Set<string>>;
+}> {
+	const Proxies = new Map<string, string>();
+
+	const Raw = JSON.parse(
+		fs.readFileSync(
+			path.join(Workspace, "Element/Rest/Generated/Fact/proxies.json"),
+
+			"utf8",
+		),
+	) as Array<{ ID?: string; Interface?: string }>;
+
+	for (const Row of Raw) {
+		if (
+			typeof Row.ID === "string" &&
+			Row.ID.startsWith("ExtHost") &&
+			typeof Row.Interface === "string"
+		) {
+			Proxies.set(Row.Interface, Row.ID);
+		}
+	}
+
+	const Shapes = new Map<string, Set<string>>();
+
+	let Current: string | undefined;
+
+	let Kind = "";
+
+	let InMembers = false;
+
+	const Reader = readline.createInterface({
+		crlfDelay: Infinity,
+
+		input: fs.createReadStream(
+			path.join(Workspace, "Element/Rest/Generated/Fact/schemas.json"),
+
+			"utf8",
+		),
+	});
+
+	for await (const Line of Reader) {
+		const Text = Line.trim();
+
+		if (Text.startsWith('"ID":')) {
+			const Match =
+				/^"ID": "vs\/workbench\/api\/common\/extHost\.protocol\.ts#([^"]+)"/.exec(
+					Text,
+				);
+
+			Current = Match?.[1];
+
+			Kind = "";
+
+			InMembers = false;
+
+			continue;
+		}
+
+		if (!Current) continue;
+
+		if (Text.startsWith('"Kind":')) {
+			Kind = Text.split('"')[3] ?? "";
+
+			continue;
+		}
+
+		if (Text.startsWith('"Name":') && Kind === "interface" && !InMembers) {
+			const Name = Text.split('"')[3] ?? "";
+
+			if (Name !== Current) {
+				Current = undefined;
+
+				continue;
+			}
+
+			if (!Name.startsWith("ExtHost")) {
+				Current = undefined;
+
+				continue;
+			}
+
+			Shapes.set(Name, new Set());
+
+			continue;
+		}
+
+		if (Text.startsWith('"Members":')) {
+			InMembers = true;
+
+			continue;
+		}
+
+		if (InMembers) {
+			if (Text.startsWith('"Holes":')) {
+				InMembers = false;
+
+				Current = undefined;
+
+				Kind = "";
+
+				continue;
+			}
+
+			const Match = /^"Name": "([^"]+)"/.exec(Text);
+
+			const Value = Match?.[1];
+
+			if (Value?.startsWith("$") && Current) {
+				Shapes.get(Current)?.add(Value);
+			}
+		}
+	}
+
+	return { Proxies, Shapes };
 }
 
 /** Scans the compiled Rest `mainThread*.js` callers for proxy calls. */
@@ -1171,6 +1345,169 @@ describe("Cocoon reverse audit", () => {
 			UnknownDynamic,
 
 			"dynamic Mountain sender files without an audit reason",
+		).toEqual([]);
+	});
+
+	it("classifies every ExtHost protocol method from the Rest facts", async () => {
+		const { Proxies, Shapes } = await CollectExtHostProtocol();
+
+		const { Keys, Notifications, Requests } = CollectReverse();
+
+		const Pairs = CollectRoutePairs(Notifications, Requests);
+
+		const Allowlisted = new Set<string>();
+
+		for (const Entry of Object.values(WorkbenchOnlyFileMethods)) {
+			for (const Method of Entry.Methods) Allowlisted.add(Method);
+		}
+
+		for (const Method of Object.keys(WorkbenchOnlyCallbacks)) {
+			Allowlisted.add(Method);
+		}
+
+		const Unmapped = Object.keys(UnmappedProtocolMethods);
+
+		const Missing: string[] = [];
+
+		const MatchedUnmapped = new Set<string>();
+
+		let Methods = 0;
+
+		for (const [Interface, Members] of Shapes) {
+			if (!Interface.startsWith("ExtHost")) continue;
+
+			const Context = Interface.replace("Shape", "");
+
+			const Names = new Set<string>([Context]);
+
+			const Identifier = Proxies.get(Interface);
+
+			if (Identifier) Names.add(Identifier);
+
+			const Alias = ProtocolShapeAliases[Context];
+
+			if (Alias) Names.add(Alias);
+
+			for (const Method of Members) {
+				Methods += 1;
+
+				const Bare = Method.startsWith("$") ? Method.slice(1) : Method;
+
+				const Routed = [...Names].some(
+					(Name) =>
+						Pairs.has(`${Name}|${Method}`) ||
+						Keys.has(`${Name}$${Bare}`),
+				);
+
+				if (Routed || Allowlisted.has(Method)) continue;
+
+				const Explicit = [...Names]
+					.map((Name) => `${Name}$${Bare}`)
+					.find((Key) => Unmapped.includes(Key));
+
+				if (Explicit) {
+					MatchedUnmapped.add(Explicit);
+
+					continue;
+				}
+
+				Missing.push(`${Interface}.${Method}`);
+			}
+		}
+
+		expect(Methods, "ExtHost protocol methods read").toBe(489);
+
+		expect(Missing, "unclassified ExtHost protocol methods").toEqual([]);
+
+		expect(Unmapped.length, "UnmappedProtocolMethods entries").toBe(3);
+
+		expect(
+			[...MatchedUnmapped].sort(),
+
+			"UnmappedProtocolMethods entries that classify a protocol method",
+		).toEqual([...Unmapped].sort());
+
+		expect(
+			Object.keys(ProtocolShapeAliases),
+
+			"ProtocolShapeAliases entries",
+		).toEqual(["ExtHostNotebookDocumentsAndEditors"]);
+
+		expect(ProtocolShapeAliases["ExtHostNotebookDocumentsAndEditors"]).toBe(
+			"ExtHostNotebook",
+		);
+
+		for (const Reason of Object.values(UnmappedProtocolMethods)) {
+			expect(Reason.trim().length).toBeGreaterThan(0);
+		}
+	});
+
+	it("keeps compiled workbench proxy calls aligned with their ExtHost shape", () => {
+		const { Notifications, Requests } = CollectReverse();
+
+		const Pairs = CollectRoutePairs(Notifications, Requests);
+
+		const Mismatched: string[] = [];
+
+		for (const Dir of MainThreadDirs) {
+			for (const File of WalkFiles(
+				Dir,
+
+				(Name) => /^mainThread.*\.js$/.test(Name),
+			)) {
+				const Text = fs.readFileSync(File, "utf8");
+
+				const Name = path.basename(File);
+
+				const Shapes = [
+					...new Set(
+						[
+							...Text.matchAll(
+								/ExtHostContext\.(ExtHost[A-Za-z0-9_]+)/g,
+							),
+						].map((Match) => Match[1]!),
+					),
+				];
+
+				if (Shapes.length === 0) continue;
+
+				for (const Match of Text.matchAll(
+					/(?:_proxy|proxy|_actual)\.(\$[A-Za-z0-9_]+)/g,
+				)) {
+					const Method = Match[1]!;
+
+					if (Shapes.some((Shape) => Pairs.has(`${Shape}|${Method}`)))
+						continue;
+
+					if (WorkbenchOnlyCallbacks[Method]?.Files.includes(Name))
+						continue;
+
+					if (
+						WorkbenchOnlyFileMethods[Name]?.Methods.includes(Method)
+					)
+						continue;
+
+					if (
+						Shapes.some(
+							(Shape) =>
+								UnmappedProtocolMethods[
+									`${Shape}$${Method.startsWith("$") ? Method.slice(1) : Method}`
+								],
+						)
+					)
+						continue;
+
+					Mismatched.push(
+						`${Name}: ${Method} (${Shapes.join(", ")})`,
+					);
+				}
+			}
+		}
+
+		expect(
+			Mismatched,
+
+			"workbench proxy calls without a matching ExtHost shape route",
 		).toEqual([]);
 	});
 });

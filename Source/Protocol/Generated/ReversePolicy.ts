@@ -23,9 +23,12 @@
  *   reason.
  * - `LegacyAliasGroups`, `IntentionalUnmappedSenders`, `TierChannelPrefixes`,
  *   `DynamicProxyTargets`, `DynamicShapeTargets`, `WorkbenchOnlyReasons`,
- *   `WorkbenchOnlyFileMethods`, `WorkbenchOnlyCallbacks` and
+ *   `WorkbenchOnlyFileMethods`, `WorkbenchOnlyCallbacks`,
+ *   `ProtocolShapeAliases`, `UnmappedProtocolMethods` and
  *   `DynamicSenderReasons`: the authored policy table consumed by
- *   `Derive::Reverse` and by `Test/Protocol/ReverseAudit.test.ts`.
+ *   `Derive::Reverse` (the audit-only `WorkbenchOnly*`, `ProtocolShapeAliases`
+ *   and `UnmappedProtocolMethods` entries are read only by the audit) and by
+ *   `Test/Protocol/ReverseAudit.test.ts`.
  * - `MUST` be the single committed policy table: `ReverseAudit.test.ts`
  *   imports these values instead of carrying its own copies.
  *
@@ -5347,6 +5350,28 @@ export const WorkbenchOnlyCallbacks: Readonly<Record<string, { readonly Files: r
 		],
 		"Reason": "workbench remote-connection-data callback reached through both the ExtensionHostProxy and the remote-connection service; Mountain has no reverse sender"
 	}
+};
+
+/**
+ * `ExtHost*` protocol interfaces whose Rest `proxies.json` interface name
+ * differs from the runtime `ExtHostContext` proxy key. The protocol-facts
+ * audit resolves a method through the alias before checking reverse targets.
+ */
+export const ProtocolShapeAliases: Readonly<Record<string, string>> = {
+	"ExtHostNotebookDocumentsAndEditors": "ExtHostNotebook"
+};
+
+/**
+ * ExtHost protocol methods declared by the Rest facts that intentionally have
+ * no reverse route target or handler. Every other ExtHost method is either a
+ * reverse route target (see `ReverseRoutes.ts`) or a `WorkbenchOnlyFileMethods`
+ * / `WorkbenchOnlyCallbacks` entry. Keys are `<ExtHostShape>$<method>` with
+ * the method's leading `$` stripped (the `RouteKeyGroups` key convention).
+ */
+export const UnmappedProtocolMethods: Readonly<Record<string, string>> = {
+	"ExtHostHeapService$onGarbageCollection": "Rest declares the interface but no proxy identifier or runtime implementation exists in this VS Code build; no sender",
+	"ExtHostLabelService$registerResourceLabelFormatter": "Ext-host internal entry point (the extension API calls it on the ext host; the ext host calls MainThreadLabelService.$registerResourceLabelFormatter); no reverse sender",
+	"ExtHostNotebookDocumentSaveParticipant$participateInSave": "Compiled mainThreadNotebookSaveParticipant.js calls it, but Mountain has no notebook-save sender; the document.willSave route targets ExtHostDocumentSaveParticipant only"
 };
 
 export const DynamicSenderReasons: Readonly<Record<string, string>> = {

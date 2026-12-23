@@ -57,10 +57,12 @@
  *   (`RelayAddress`, `VINE_AUTH_TOKEN`, `RouteFromEnv`/`PolicyOf`/`AllowsPeer`
  *   /`TLSEnabled`); frames are serialized in arrival order and relay failures
  *   are logged without breaking the local `RunPort` path.
- * - Reuses `Protocol/Relay`'s 5-byte gRPC `Frame`/`Unframe`, `DecodeRequest`,
- *   `EncodeResponse`, `RelayAddress`, and `RelayTokenHeader`; proto3
- *   varint/length-field helpers are copied locally for the notification/envelope
- *   messages Relay does not encode.
+ * - Reuses `Protocol/Relay`'s `DecodeRequest`, `EncodeResponse`, `Frame`,
+ *   `Unframe`, `RelayAddress` and `RelayTokenHeader`, and the one shared proto3
+ *   codec + framing + gRPC status/error vocabulary in
+ *   `@codeeditorland/wind/Target/Transport/Codec.js` for notifications,
+ *   cancels, envelopes, `DrainFrames` and `DecodeGrpcMessage`; no proto3
+ *   varint/length-field helper is duplicated here.
  * - `MUST` answer every stream with gRPC trailers (`grpc-status`, encoded
  *   `grpc-message`); nothing is left hanging without a status.
  *
@@ -97,6 +99,18 @@ import {
 } from "../Configuration/Route.js";
 
 import {
+	DecodeCancelOperation as DecodeCancelOperationBytes,
+	DecodeEnvelope as DecodeEnvelopeBytes,
+	DecodeGenericNotification,
+	DecodeGrpcMessage,
+	DrainFrames,
+	EncodeEnvelopeResponse as EncodeEnvelopeResponseBytes,
+	EncodeGenericNotification,
+	GrpcError,
+	GrpcStatus,
+} from "@codeeditorland/wind/Target/Transport/Codec.js";
+
+import {
 	DecodeRequest,
 	EncodeResponse,
 	Frame,
@@ -106,26 +120,7 @@ import {
 	type DecodedRequest,
 } from "./Relay.js";
 
-/** gRPC status codes used by the server. */
-export const GrpcStatus = {
-	Canceled: 1,
-
-	Internal: 13,
-
-	InvalidArgument: 3,
-
-	NotFound: 5,
-
-	Ok: 0,
-
-	Unauthenticated: 16,
-
-	Unavailable: 14,
-
-	Unimplemented: 12,
-
-	Unknown: 2,
-} as const;
+export { GrpcError, GrpcStatus };
 
 /** Service path prefix for `Vine.CocoonService`. */
 export const CocoonServicePath = "/Vine.CocoonService";
@@ -148,19 +143,6 @@ export const MountainNotificationPath =
 
 /** Method name of the extension-host frame relay on both sides of the bridge. */
 export const ExtensionHostMessageMethod = "extensionHostMessage";
-
-/** Explicit gRPC error carrying a status code and message. */
-export class GrpcError extends Error {
-	readonly Status: number;
-
-	constructor(Status: number, Message: string) {
-		super(Message);
-
-		this.Name = "GrpcError";
-
-		this.Status = Status;
-	}
-}
 
 /**
  * Per-request cancellation token handed to the reverse dispatcher. It mirrors
@@ -293,11 +275,7 @@ export function DecodeExtensionHostMessage(Parameter: string): Uint8Array {
 
 /** Encodes `Vine.GenericNotification`. */
 export function EncodeNotification(Method: string, Parameter: Buffer): Buffer {
-	return Buffer.concat([
-		LengthField(1, Buffer.from(Method, "utf8")),
-
-		LengthField(2, Parameter),
-	]);
+	return Buffer.from(EncodeGenericNotification({ Method, Parameter }));
 }
 
 /** Decoded `Vine.GenericNotification`. */
@@ -325,82 +303,6 @@ export interface DecodedEnvelope {
 	readonly ChannelId: number;
 }
 
-/** Encodes one proto3 varint (unsigned, up to 53-bit safe integers). */
-function Varint(Value: number): Buffer {
-	const Bytes: number[] = [];
-
-	let Remaining = BigInt(Math.trunc(Value));
-
-	if (Remaining < 0n) {
-		Remaining = BigInt.asUintN(64, Remaining);
-	}
-
-	do {
-		let Byte = Number(Remaining & 0x7fn);
-
-		Remaining >>= 7n;
-
-		if (Remaining > 0n) {
-			Byte |= 0x80;
-		}
-
-		Bytes.push(Byte);
-	} while (Remaining > 0n);
-
-	return Buffer.from(Bytes);
-}
-
-/** Decodes one proto3 varint at `Offset`; returns `[value, nextOffset]`. */
-function ReadVarint(
-	Bytes: Buffer,
-
-	Offset: number,
-): [bigint, number] {
-	let Result = 0n;
-
-	let Shift = 0n;
-
-	let Position = Offset;
-
-	for (;;) {
-		const Byte = Bytes[Position];
-
-		if (Byte === undefined) {
-			throw new Error("Server:Decode:truncated_varint");
-		}
-
-		Position += 1;
-
-		Result |= BigInt(Byte & 0x7f) << Shift;
-
-		if ((Byte & 0x80) === 0) {
-			return [Result, Position];
-		}
-
-		Shift += 7n;
-
-		if (Shift > 63n) {
-			throw new Error("Server:Decode:varint_too_long");
-		}
-	}
-}
-
-/** Encodes one length-delimited (wire type 2) field. */
-function LengthField(Field: number, Value: Buffer): Buffer {
-	return Buffer.concat([
-		Varint((Field << 3) | 2),
-
-		Varint(Value.length),
-
-		Value,
-	]);
-}
-
-/** Encodes one varint (wire type 0) field. */
-function VarintField(Field: number, Value: number): Buffer {
-	return Buffer.concat([Varint((Field << 3) | 0), Varint(Value)]);
-}
-
 /** Splits `host:port` or `http(s)://host:port` into host and port. */
 function SplitMountainAddress(Address: string): { Host: string; Port: number } {
 	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -422,17 +324,6 @@ function SplitMountainAddress(Address: string): { Host: string; Port: number } {
 
 		Port: Number(Clean.slice(Index + 1)),
 	};
-}
-
-/** Decodes a percent-encoded gRPC trailer message. */
-function DecodeGrpcMessage(Value: string | undefined): string {
-	if (!Value) return "";
-
-	try {
-		return decodeURIComponent(Value);
-	} catch {
-		return Value;
-	}
 }
 
 /**
@@ -662,169 +553,53 @@ function QueueExtHostReply(Bytes: Uint8Array): void {
 
 /** Decodes `Vine.GenericNotification`. */
 export function DecodeNotification(Bytes: Buffer): DecodedNotification {
-	let Method = "";
+	const Decoded = DecodeGenericNotification(Bytes);
 
-	let Parameter: Buffer = Buffer.alloc(0);
+	return {
+		Method: Decoded.Method,
 
-	let Position = 0;
-
-	while (Position < Bytes.length) {
-		const [Tag, Next] = ReadVarint(Bytes, Position);
-
-		Position = Next;
-
-		const Field = Number(Tag >> 3n);
-
-		const Wire = Number(Tag & 7n);
-
-		if (Wire === 0) {
-			const [, After] = ReadVarint(Bytes, Position);
-
-			Position = After;
-
-			continue;
-		}
-
-		if (Wire !== 2) {
-			throw new Error(`Server:Decode:notification_wire:${Wire}`);
-		}
-
-		const [Length, After] = ReadVarint(Bytes, Position);
-
-		Position = After;
-
-		const End = Position + Number(Length);
-
-		if (End > Bytes.length) {
-			throw new Error("Server:Decode:truncated_notification");
-		}
-
-		const Value = Bytes.subarray(Position, End);
-
-		Position = End;
-
-		if (Field === 1) {
-			Method = Value.toString("utf8");
-		} else if (Field === 2) {
-			Parameter = Buffer.from(Value);
-		}
-	}
-
-	return { Method, Parameter };
+		Parameter: Buffer.from(Decoded.Parameter),
+	};
 }
 
 /** Decodes `Vine.CancelOperationRequest`. */
 export function DecodeCancelOperation(Bytes: Buffer): DecodedCancelOperation {
-	let RequestIdentifierToCancel = 0;
-
-	let Position = 0;
-
-	while (Position < Bytes.length) {
-		const [Tag, Next] = ReadVarint(Bytes, Position);
-
-		Position = Next;
-
-		const Field = Number(Tag >> 3n);
-
-		const Wire = Number(Tag & 7n);
-
-		if (Wire === 0) {
-			const [Value, After] = ReadVarint(Bytes, Position);
-
-			Position = After;
-
-			if (Field === 1) {
-				RequestIdentifierToCancel = Number(Value);
-			}
-
-			continue;
-		}
-
-		if (Wire !== 2) {
-			throw new Error(`Server:Decode:cancel_wire:${Wire}`);
-		}
-
-		const [Length, After] = ReadVarint(Bytes, Position);
-
-		Position = After;
-
-		const End = Position + Number(Length);
-
-		if (End > Bytes.length) {
-			throw new Error("Server:Decode:truncated_cancel");
-		}
-
-		Position = End;
-	}
-
-	return { RequestIdentifierToCancel };
+	return DecodeCancelOperationBytes(Bytes);
 }
 
 /** Decodes `Vine.Envelope`. */
 export function DecodeEnvelope(Bytes: Buffer): DecodedEnvelope {
-	let Notification: Buffer | undefined;
+	const Decoded = DecodeEnvelopeBytes(Bytes);
 
-	let Request: Buffer | undefined;
+	const Out: {
+		Notification?: Buffer;
 
-	let Response: Buffer | undefined;
+		Request?: Buffer;
 
-	let Cancel: Buffer | undefined;
+		Response?: Buffer;
 
-	let ChannelId = 0;
+		Cancel?: Buffer;
 
-	let Position = 0;
+		ChannelId: number;
+	} = { ChannelId: Decoded.ChannelId };
 
-	while (Position < Bytes.length) {
-		const [Tag, Next] = ReadVarint(Bytes, Position);
-
-		Position = Next;
-
-		const Field = Number(Tag >> 3n);
-
-		const Wire = Number(Tag & 7n);
-
-		if (Wire === 0) {
-			const [Value, After] = ReadVarint(Bytes, Position);
-
-			Position = After;
-
-			if (Field === 5) {
-				ChannelId = Number(Value);
-			}
-
-			continue;
-		}
-
-		if (Wire !== 2) {
-			throw new Error(`Server:Decode:envelope_wire:${Wire}`);
-		}
-
-		const [Length, After] = ReadVarint(Bytes, Position);
-
-		Position = After;
-
-		const End = Position + Number(Length);
-
-		if (End > Bytes.length) {
-			throw new Error("Server:Decode:truncated_envelope");
-		}
-
-		const Value = Buffer.from(Bytes.subarray(Position, End));
-
-		Position = End;
-
-		if (Field === 1) {
-			Notification = Value;
-		} else if (Field === 2) {
-			Request = Value;
-		} else if (Field === 3) {
-			Response = Value;
-		} else if (Field === 4) {
-			Cancel = Value;
-		}
+	if (Decoded.Notification !== undefined) {
+		Out.Notification = Buffer.from(Decoded.Notification);
 	}
 
-	return { Cancel, ChannelId, Notification, Request, Response };
+	if (Decoded.Request !== undefined) {
+		Out.Request = Buffer.from(Decoded.Request);
+	}
+
+	if (Decoded.Response !== undefined) {
+		Out.Response = Buffer.from(Decoded.Response);
+	}
+
+	if (Decoded.Cancel !== undefined) {
+		Out.Cancel = Buffer.from(Decoded.Cancel);
+	}
+
+	return Out;
 }
 
 /** Encodes an `Envelope` carrying a `GenericResponse` (field 3). */
@@ -833,13 +608,7 @@ export function EncodeEnvelopeResponse(
 
 	ChannelId: number,
 ): Buffer {
-	const Parts: Buffer[] = [LengthField(3, Response)];
-
-	if (ChannelId !== 0) {
-		Parts.push(VarintField(5, ChannelId));
-	}
-
-	return Buffer.concat(Parts);
+	return Buffer.from(EncodeEnvelopeResponseBytes(Response, ChannelId));
 }
 
 /** Parses the configured listen port or throws on an invalid value. */
@@ -1017,35 +786,6 @@ function ReadBody(Stream: http2.ServerHttp2Stream): Promise<Buffer> {
 			}
 		});
 	});
-}
-
-/** Extracts every complete gRPC frame from a stream buffer. */
-function DrainFrames(Buffer: Buffer): { Messages: Buffer[]; Rest: Buffer } {
-	const Messages: Buffer[] = [];
-
-	let Offset = 0;
-
-	while (Buffer.length - Offset >= 5) {
-		const Length = Buffer.readUInt32BE(Offset + 1);
-
-		if (Buffer.length - Offset < 5 + Length) {
-			break;
-		}
-
-		const Message = Unframe(Buffer.subarray(Offset, Offset + 5 + Length));
-
-		if (Message) {
-			Messages.push(Buffer.from(Message));
-		}
-
-		Offset += 5 + Length;
-	}
-
-	return {
-		Messages,
-
-		Rest: Buffer.from(Buffer.subarray(Offset)),
-	};
 }
 
 /** Handles `ProcessMountainRequest` (unary GenericRequest). */
@@ -1312,7 +1052,7 @@ async function HandleOpenChannel(
 			typeof Chunk === "string" ? Buffer.from(Chunk) : Buffer.from(Chunk),
 		]);
 
-		let Drained: { Messages: Buffer[]; Rest: Buffer };
+		let Drained: ReturnType<typeof DrainFrames>;
 
 		try {
 			Drained = DrainFrames(Pending);
@@ -1324,17 +1064,21 @@ async function HandleOpenChannel(
 			return;
 		}
 
-		Pending = Drained.Rest;
+		Pending = Buffer.from(Drained.Rest);
 
 		for (const Message of Drained.Messages) {
-			Chain = Chain.then(() =>
-				DispatchEnvelope(Stream, Message).catch((Failure: unknown) => {
-					console.error(
-						"[cocoon] channel dispatch failed:",
+			const FrameMessage = Buffer.from(Message);
 
-						MessageOf(Failure),
-					);
-				}),
+			Chain = Chain.then(() =>
+				DispatchEnvelope(Stream, FrameMessage).catch(
+					(Failure: unknown) => {
+						console.error(
+							"[cocoon] channel dispatch failed:",
+
+							MessageOf(Failure),
+						);
+					},
+				),
 			);
 		}
 	});
