@@ -4,4 +4,5 @@
 
 export const DIALECT = "cocoon.ext-host@0.1|protocol,relay,service";
 
-export const EXPORTS = "protocol|cocoon.protocol|cocoon.protocol|socket|cocoon-protocol;relay|cocoon.relay|cocoon.relay|socket|cocoon-relay;service|cocoon.service|cocoon.service|socket|cocoon-service";
+export const EXPORTS =
+	"protocol|cocoon.protocol|cocoon.protocol|socket|cocoon-protocol;relay|cocoon.relay|cocoon.relay|socket|cocoon-relay;service|cocoon.service|cocoon.service|socket|cocoon-service";
