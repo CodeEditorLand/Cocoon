@@ -213,13 +213,15 @@ extension host process.
 
     `Source/Protocol/Reverse.ts` dispatches Mountain/Sky calls that arrive
     through the `cocoon:notify` / `cocoon:request` IPC bridges into the hosted
-    ext-host `ExtHostContext` proxies. Phase 0 keeps this hand table
-    authoritative while adding a committed parity manifest:
-    `Source/Protocol/Generated/ReversePolicy.ts` holds 688 `RouteFacts` (347
-    notifications, 341 requests, 684 distinct keys) and `Maintain Codegen
-    Reverse` renders `Source/Protocol/Generated/ReverseRoutes.ts` with the same
-    counts; `Test/Protocol/ReverseRoutes.test.ts` checks parity with the live
-    tables and `ReverseAudit.test.ts` imports the shared policy. The table
+    ext-host `ExtHostContext` proxies. Phase 1a derives the parity manifest from
+    the policy's authored tables plus Rest proxies/schemas and a sender scan:
+    `Source/Protocol/Generated/ReversePolicy.ts` carries the authored
+    `RouteKeyGroups` (417 keys), `RouteBindings` (207 routes) and
+    `RouteKindOverrides` (49 routes), and holds the generated `RouteFacts`
+    output (688 rows: 347 notifications, 341 requests, 684 distinct keys);
+    `Maintain Codegen Reverse` renders `Source/Protocol/Generated/ReverseRoutes.ts`
+    with the same counts; `Test/Protocol/ReverseRoutes.test.ts` checks parity
+    with the live tables and `ReverseAudit.test.ts` imports the shared policy. The table
     dispatches to the ext-host `ExtHostContext` proxies: the `webview.*` routes (`message`,
     `dispose`, `viewState`, `resolveView`, `deserialize`), `progress.cancel`,
     `configuration.changed`/`configuration.change`, `$deltaWorkSpaceFolders`

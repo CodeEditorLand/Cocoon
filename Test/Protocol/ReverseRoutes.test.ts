@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Test/Protocol/ReverseRoutes.test.ts: temporary Phase 0 parity gate.
+ * # Cocoon/Test/Protocol/ReverseRoutes.test.ts: Phase 1a parity gate.
  *
  * @module Test/Protocol/ReverseRoutes
  *
@@ -23,8 +23,9 @@
  * - `MUST` stay deterministic and static: imports the generated manifest, the
  *   live tables and the shared policy; it does not build, run a server or
  *   execute an extension host.
- * - `MUST` be temporary: Phase 1 replaces the hand tables with the generated
- *   registry and this parity test with the generator's own completeness gate.
+ * - `MUST` stay until Phase 1 switches the dispatcher to the derived registry;
+ *   the manifest is now derived from protocol facts and senders while
+ *   `Protocol/Reverse.ts` keeps the handler behaviour.
  *
  * ## Limits
  *
@@ -117,7 +118,7 @@ function Compare(
 	}
 }
 
-describe("Cocoon generated reverse routes (Phase 0 parity)", () => {
+describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 	it("keeps the pinned counts and distinct keys", () => {
 		expect(Rows.length, "generated rows").toBe(688);
 
