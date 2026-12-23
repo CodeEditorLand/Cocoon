@@ -544,21 +544,19 @@ describe("Route policy parity", () => {
 			).toEqual(Expected);
 
 			const Record = Route.RouteFromEnv({
-				LandShell: Field(Block, "Shell"),
-
-				LandWorkbench: Field(Block, "Workbench"),
+				LandCompile: Field(Block, "Compile"),
 
 				LandExtensionHost: Field(Block, "ExtensionHost"),
 
+				LandShell: Field(Block, "Shell"),
+
 				LandTransport: Field(Block, "Transport"),
 
-				LandCompile: Field(Block, "Compile"),
+				LandWorkbench: Field(Block, "Workbench"),
 			});
 
 			expect(Record, Field(Block, "ID")).toMatchObject({
-				Compile: Field(Block, "Compile")
-					.split(",")
-					.filter(Boolean),
+				Compile: Field(Block, "Compile").split(",").filter(Boolean),
 
 				ExtensionHost: Field(Block, "ExtensionHost"),
 
