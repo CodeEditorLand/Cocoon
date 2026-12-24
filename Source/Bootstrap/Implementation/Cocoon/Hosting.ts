@@ -29,61 +29,14 @@
  *   import.
  * - `WebWorker` hosts the Node `extensionHostProcess.js` entry in a worker
  *   thread; the browser `extensionHostWorker.js` DOM variant is not wired.
+ *
+ * The implementation lives in `Bootstrap/Implementation/Cocoon/Hosting/`; this
+ * module is the compatibility barrel re-exporting the type, interface and
+ * function.
  */
 
-import { RouteFromEnv } from "../../../Configuration/Route.js";
+export type { default as HostingMode } from "./Hosting/Type/HostingMode.js";
 
-import {
-	HostingFor,
-	HostingVariants,
-} from "../../../Configuration/Variants.js";
+export type { default as HostingSelection } from "./Hosting/Interface/HostingSelection.js";
 
-/** Runtime hosting mode. */
-export type HostingMode =
-	"InProcess" | "Child" | "Worker" | "External" | "None" | "Unsupported";
-
-/** Resolved hosting plan for one run. */
-export interface HostingSelection {
-	readonly Name: string;
-
-	readonly Mode: HostingMode;
-
-	readonly Supported: boolean;
-
-	readonly Reason: string;
-}
-
-/** Resolves the hosting plan for `Name` (default: the route hosting row). */
-export function HostingPlan(
-	Name?: string,
-
-	Env: NodeJS.ProcessEnv = process.env,
-): HostingSelection {
-	const Resolved = Name ?? HostingFor(RouteFromEnv(Env), Env).Name;
-
-	const Reason =
-		HostingVariants[Resolved]?.Reason ??
-		`unknown hosting variant: ${Resolved}`;
-
-	if (Resolved === "CocoonInProcess") {
-		return { Mode: "InProcess", Name: Resolved, Reason, Supported: true };
-	}
-
-	if (Resolved === "CocoonChild") {
-		return { Mode: "Child", Name: Resolved, Reason, Supported: true };
-	}
-
-	if (Resolved === "WebWorker") {
-		return { Mode: "Worker", Name: Resolved, Reason, Supported: true };
-	}
-
-	if (Resolved === "ServerChild") {
-		return { Mode: "External", Name: Resolved, Reason, Supported: true };
-	}
-
-	if (Resolved === "None") {
-		return { Mode: "None", Name: Resolved, Reason, Supported: true };
-	}
-
-	return { Mode: "Unsupported", Name: Resolved, Reason, Supported: false };
-}
+export { default as HostingPlan } from "./Hosting/Function/HostingPlan.js";

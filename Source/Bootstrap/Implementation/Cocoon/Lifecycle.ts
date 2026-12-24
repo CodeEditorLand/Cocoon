@@ -28,101 +28,17 @@
  * - No process spawning; the caller wires the helper into its host lifecycle.
  * - `ExitCodeName` mirrors the two vanilla codes plus signal/unknown buckets;
  *   new upstream codes need updating alongside Rest `ExtensionHostExitCode`.
+ *
+ * The implementation lives in `Bootstrap/Implementation/Cocoon/Lifecycle/`;
+ * this module is the compatibility barrel re-exporting the value and functions.
  */
 
-/** Vanilla extension-host termination budget in milliseconds. */
-export const TerminationBudgetMs = 5000;
+export { default as TerminationBudgetMs } from "./Lifecycle/Value/TerminationBudgetMs.js";
 
-/** Maps a vanilla extension-host exit code to a stable name. */
-export function ExitCodeName(Code: number): string {
-	if (Code === 55) return "VersionMismatch";
+export { default as ExitCodeName } from "./Lifecycle/Function/ExitCodeName.js";
 
-	if (Code === 81) return "UnexpectedError";
+export { default as ReconnectionGraceMs } from "./Lifecycle/Function/ReconnectionGraceMs.js";
 
-	if (Code > 128) return "Signal";
+export { default as WatchParent } from "./Lifecycle/Function/WatchParent.js";
 
-	return "Unexpected";
-}
-
-/** Reads the reconnection grace window from the environment (ms). */
-export function ReconnectionGraceMs(
-	Env: NodeJS.ProcessEnv = process.env,
-): number {
-	const Raw = Env["VSCODE_RECONNECTION_GRACE_TIME"]?.trim();
-
-	if (!Raw) return 0;
-
-	const Value = Number(Raw);
-
-	return Number.isInteger(Value) && Value >= 0 ? Value : 0;
-}
-
-/** Polls parent liveness and calls `OnGone` once when the parent disappears. */
-export function WatchParent(
-	ParentPid: number,
-
-	IntervalMs: number = 1000,
-
-	IsAlive: (Pid: number) => boolean = (Pid) => {
-		try {
-			process.kill(Pid, 0);
-
-			return true;
-		} catch {
-			return false;
-		}
-	},
-
-	OnGone: () => void = () => process.exit(0),
-): () => void {
-	if (!Number.isInteger(ParentPid) || ParentPid <= 0) return () => {};
-
-	let Stopped = false;
-
-	const Timer = setInterval(() => {
-		if (Stopped) return;
-
-		if (!IsAlive(ParentPid)) {
-			Stopped = true;
-
-			clearInterval(Timer);
-
-			OnGone();
-		}
-	}, IntervalMs);
-
-	Timer.unref?.();
-
-	return () => {
-		Stopped = true;
-
-		clearInterval(Timer);
-	};
-}
-
-/** Kills `Child` after the termination budget unless it exits first. */
-export function TerminateChild(
-	Child: {
-		once(Event: string, Listener: () => void): void;
-
-		kill(Signal?: NodeJS.Signals | number): boolean | void;
-	},
-
-	BudgetMs: number = TerminationBudgetMs,
-): () => void {
-	const Timer = setTimeout(() => {
-		try {
-			Child.kill("SIGKILL");
-		} catch {}
-	}, BudgetMs);
-
-	Timer.unref?.();
-
-	const Clear = (): void => {
-		clearTimeout(Timer);
-	};
-
-	Child.once("exit", Clear);
-
-	return Clear;
-}
+export { default as TerminateChild } from "./Lifecycle/Function/TerminateChild.js";

@@ -21,50 +21,12 @@
  * - Imports the compiled extension host from the Rest output; it does not
  *   verify the entry exists before importing (the import error is explicit).
  * - Inherits the current `process.env` plus the child keys; no sandboxing.
+ *
+ * The implementation lives in `Bootstrap/Implementation/Cocoon/Child/`; this
+ * module is the compatibility barrel and bundle entry re-exporting the
+ * functions.
  */
 
-import path from "node:path";
+export { default as ChildEnvironment } from "./Child/Function/ChildEnvironment.js";
 
-import { pathToFileURL } from "node:url";
-
-/** Environment keys applied to the extension-host child process. */
-export function ChildEnvironment(
-	Out: string,
-
-	ParentPid: number = process.pid,
-): Record<string, string> {
-	return {
-		LAND_VSCODE_OUT: Out,
-
-		VSCODE_EXTHOST_IPC_HOOK: process.env["VSCODE_EXTHOST_IPC_HOOK"] ?? "",
-
-		VSCODE_PARENT_PID: String(ParentPid),
-
-		_VSCODE_FILE_ROOT: Out,
-	};
-}
-
-/** Runs the extension-host child variant against the resolved Rest output. */
-export async function RunChild(
-	Out: string,
-
-	ParentPid: number = process.pid,
-): Promise<void> {
-	const Child = ChildEnvironment(Out, ParentPid);
-
-	process.env["LAND_VSCODE_OUT"] = Child["LAND_VSCODE_OUT"]!;
-
-	process.env["VSCODE_PARENT_PID"] = Child["VSCODE_PARENT_PID"]!;
-
-	(globalThis as any)._VSCODE_FILE_ROOT = Out;
-
-	await import(
-		pathToFileURL(
-			path.join(
-				Out,
-
-				"vs/workbench/api/node/extensionHostProcess.js",
-			),
-		).href
-	);
-}
+export { default as RunChild } from "./Child/Function/RunChild.js";

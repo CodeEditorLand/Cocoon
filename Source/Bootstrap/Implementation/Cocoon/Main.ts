@@ -346,16 +346,15 @@ import path from "node:path";
 
 import { pathToFileURL } from "node:url";
 
-import { RegisterBridge } from "../../../Bridge/MainContext.js";
+import RegisterBridge from "../../../Bridge/MainContext/Function/RegisterBridge.js";
 
-import {
-	Register as RegisterDebug,
-	Start as StartDebug,
-} from "../../../Hooks/Debug.js";
+import RegisterDebug from "../../../Hooks/Debug/Function/Register.js";
 
-import { LogEvent as TelemetryLogEvent } from "../../../Hooks/Telemetry.js";
+import StartDebug from "../../../Hooks/Debug/Function/Start.js";
 
-import { Drive } from "../../../Protocol/Drive.js";
+import TelemetryLogEvent from "../../../Hooks/Telemetry/Function/LogEvent.js";
+
+import Drive from "../../../Protocol/Drive/Function/Drive.js";
 
 import {
 	BuildInitData,
@@ -363,11 +362,11 @@ import {
 	VerifyPackaging,
 } from "../../../Protocol/InitData.js";
 
-import {
-	NewLedger,
-	Snapshot,
-	type Ledger,
-} from "../../../Protocol/MainContext.js";
+import NewLedger from "../../../Protocol/MainContext/Function/NewLedger.js";
+
+import Snapshot from "../../../Protocol/MainContext/Function/Snapshot.js";
+
+import type Ledger from "../../../Protocol/MainContext/Interface/Ledger.js";
 
 import { CreateRelay, ResetRelayState } from "../../../Protocol/Relay.js";
 
@@ -386,7 +385,7 @@ import {
 	WaitForExtensionHostStorageFlush,
 } from "../../../Protocol/ReverseDefaults.js";
 
-import { ResolveOut } from "../../../Protocol/Rest.js";
+import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
 
 import {
 	AttachExtHost,
@@ -401,22 +400,23 @@ import {
 	Stop as StopServer,
 } from "../../../Protocol/Server.js";
 
-import {
-	Inherited,
-	Listen,
-	SocketSource,
-	TransportPlan,
-} from "../../../Protocol/Socket.js";
+import Inherited from "../../../Protocol/Socket/Function/Inherited.js";
 
-import { RunChild } from "./Child.js";
+import Listen from "../../../Protocol/Socket/Function/Listen.js";
 
-import { HostingPlan } from "./Hosting.js";
+import SocketSource from "../../../Protocol/Socket/Function/SocketSource.js";
 
-import { RunPort } from "./Port.js";
+import TransportPlan from "../../../Protocol/Socket/Function/TransportPlan.js";
 
-import { RunStdio } from "./Stdio.js";
+import RunChild from "./Child/Function/RunChild.js";
 
-import { RunWorker } from "./Worker.js";
+import HostingPlan from "./Hosting/Function/HostingPlan.js";
+
+import RunPort from "./Port/Function/RunPort.js";
+
+import RunStdio from "./Stdio/Function/RunStdio.js";
+
+import RunWorker from "./Worker/Function/RunWorker.js";
 
 function RegisterMainHandlers(
 	RPC: any,
