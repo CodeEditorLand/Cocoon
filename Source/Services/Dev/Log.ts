@@ -15,52 +15,11 @@
  * - Does not write to stderr, buffer, add timestamps, or re-read `Trace` after module load.
  * - Does not guarantee output for unconditional breadcrumbs; callers that must always print use `process.stdout` directly.
  * - Accepts one `Detail` value only; no structured context or level.
+ *
+ * The implementation lives in `Services/Dev/Log/Function/CocoonDevLog.ts`; this
+ * module is the compatibility barrel re-exporting the default and named form.
  */
 
-const TagSet = new Set(
-	(process.env["Trace"] ?? "")
-		.split(",")
-		.map((Segment) => Segment.trim().toLowerCase())
-		.filter((Segment) => Segment.length > 0),
-);
+export { default as CocoonDevLog } from "./Log/Function/CocoonDevLog.js";
 
-const IsShort = TagSet.has("short");
-
-const HasAll = TagSet.has("all");
-
-const IsEnabled = (Tag: string): boolean => {
-	if (TagSet.size === 0) return false;
-
-	if (HasAll || IsShort) return true;
-
-	return TagSet.has(Tag.toLowerCase());
-};
-
-/**
- * Emit a tagged diagnostic line to stdout. Silent when the tag isn't
- * enabled via `Trace`. Line format matches Mountain's
- * `[DEV:<TAG>]` prefix so grep patterns work across both sources.
- */
-export const CocoonDevLog = (
-	Tag: string,
-
-	Message: string,
-
-	Detail?: unknown,
-): void => {
-	if (!IsEnabled(Tag)) return;
-
-	const TagUpper = Tag.toUpperCase();
-
-	// Call sites pass the caught error as a third argument so a transport
-	// failure prints its reason instead of a bare message that is
-	// indistinguishable from a routine diagnostic.
-	const Rendered =
-		Detail === undefined
-			? ""
-			: ` ${Detail instanceof Error ? Detail.message : String(Detail)}`;
-
-	process.stdout.write(`[DEV:${TagUpper}] ${Message}${Rendered}\n`);
-};
-
-export default CocoonDevLog;
+export { default } from "./Log/Function/CocoonDevLog.js";
