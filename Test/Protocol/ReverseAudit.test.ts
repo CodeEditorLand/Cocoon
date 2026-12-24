@@ -582,7 +582,7 @@ function ResolveDirect(
 			: { Kind: "Dynamic", Value };
 	}
 
-	if (Value.includes("Store::Vocabulary::IPC::Url_Open_External")) {
+	if (Value.includes("Store::Foundation::Vocabulary::IPC::Url_Open_External")) {
 		return { Kind: "Method", Value: "url:openExternal" };
 	}
 
@@ -610,7 +610,7 @@ function ResolveMethodExpr(
 	if (
 		Value.startsWith('"') ||
 		Value.startsWith("format!") ||
-		Value.includes("Store::Vocabulary")
+		Value.includes("Store::Foundation::Vocabulary")
 	) {
 		return ResolveDirect(Value, Text, Before);
 	}
@@ -628,7 +628,7 @@ function ResolveMethodExpr(
 			if (
 				RHS.startsWith('"') ||
 				RHS.startsWith("format!") ||
-				RHS.includes("Store::Vocabulary")
+				RHS.includes("Store::Foundation::Vocabulary")
 			) {
 				return ResolveDirect(RHS, Text, Assignment.Index);
 			}
