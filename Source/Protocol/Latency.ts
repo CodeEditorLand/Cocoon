@@ -23,28 +23,11 @@
  * - Measures wall-clock elapsed time in the current process; no histogram or
  *   cross-process tracing (the Relay integration gate exercises a local
  *   `node:http2` server, not Mountain).
+ *
+ * The implementation lives in `Protocol/Latency/`; this module is the
+ * compatibility barrel re-exporting the value and function.
  */
 
-/** Declared latency budgets in milliseconds. */
-export const LatencyBudgets = {
-	DispatchMs: 50,
+export { default as LatencyBudgets } from "./Latency/Value/LatencyBudgets.js";
 
-	DriveDefaultMs: 300,
-
-	RelayExecuteCommandMs: 5000,
-
-	RelayProvideCompletionItemsMs: 5000,
-
-	RelayProvideHoverMs: 5000,
-} as const;
-
-/** Awaits `Fn` and reports its result plus elapsed milliseconds. */
-export async function Measure<T>(
-	Fn: () => T | Promise<T>,
-): Promise<{ Result: T; Ms: number }> {
-	const Start = performance.now();
-
-	const Result = await Fn();
-
-	return { Ms: performance.now() - Start, Result };
-}
+export { default as Measure } from "./Latency/Function/Measure.js";

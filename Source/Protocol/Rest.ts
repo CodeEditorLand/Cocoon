@@ -18,62 +18,11 @@
  *
  * - Does not verify the output is a complete Rest build beyond `Entry`.
  * - Resolves `@codeeditorland/rest` from this module's URL, not the caller's.
+ *
+ * The implementation lives in `Protocol/Rest/`; this module is the
+ * compatibility barrel re-exporting the value and function.
  */
 
-import fs from "node:fs";
+export { default as Entry } from "./Rest/Value/Entry.js";
 
-import { createRequire } from "node:module";
-
-import path from "node:path";
-
-import { fileURLToPath } from "node:url";
-
-const Here = path.dirname(fileURLToPath(import.meta.url));
-
-/** Relative extension-host entry a Rest output must contain. */
-export const Entry = "vs/workbench/api/node/extensionHostProcess.js";
-
-/** Returns the first candidate containing `Entry`, or throws. */
-export function ResolveOut(): string {
-	const Candidates: string[] = [];
-
-	if (process.env["LAND_VSCODE_OUT"]) {
-		Candidates.push(process.env["LAND_VSCODE_OUT"]);
-	}
-
-	// The workspace package is the normal resolution: `@codeeditorland/rest`
-	// is a Cocoon dependency and its compiled tree lives under `Target/`.
-	try {
-		const RestRoot = path.dirname(
-			createRequire(import.meta.url).resolve(
-				"@codeeditorland/rest/package.json",
-			),
-		);
-
-		Candidates.push(path.join(RestRoot, "Target/Microsoft/VSCode/out"));
-	} catch {}
-
-	Candidates.push(
-		path.resolve(process.cwd(), "Rest/Target/Microsoft/VSCode/out"),
-
-		path.resolve(process.cwd(), "../Rest/Target/Microsoft/VSCode/out"),
-
-		path.resolve(process.cwd(), "Static/Application"),
-
-		path.resolve(Here, "../../../../../Rest/Target/Microsoft/VSCode/out"),
-
-		path.resolve(Here, "../../../../Rest/Target/Microsoft/VSCode/out"),
-
-		path.resolve(Here, "../../../../../Static/Application"),
-	);
-
-	for (const Candidate of Candidates) {
-		if (fs.existsSync(path.join(Candidate, Entry))) {
-			return Candidate;
-		}
-	}
-
-	throw new Error(
-		`Rest output not found; set LAND_VSCODE_OUT. Tried:\n${Candidates.join("\n")}`,
-	);
-}
+export { default as ResolveOut } from "./Rest/Function/ResolveOut.js";

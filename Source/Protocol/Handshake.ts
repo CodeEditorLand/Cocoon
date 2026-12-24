@@ -29,111 +29,19 @@
  *   `IsInitialized` from the Rest output `extensionHostProtocol.js`.
  * - No timeout is armed unless `TimeoutMs > 0`; a timed-out handshake stays in
  *   its current phase and the caller owns rejection/transport cleanup.
+ *
+ * The implementation lives in `Protocol/Handshake/`; this module is the
+ * compatibility barrel re-exporting the types, value and function.
  */
 
-/** One-way handshake phase. */
-export type Phase = "wait-ready" | "wait-initialized" | "rpc";
+export type { default as Phase } from "./Handshake/Type/Phase.js";
 
-/** Callbacks the composition root supplies to the handshake. */
-export interface HandshakeHooks {
-	/** Whether the message is the extension host `Ready` signal. */
-	IsReady(Message: unknown): boolean;
+export type { default as HandshakeHooks } from "./Handshake/Interface/HandshakeHooks.js";
 
-	/** Whether the message is the extension host `Initialized` signal. */
-	IsInitialized(Message: unknown): boolean;
+export type { default as Handshake } from "./Handshake/Interface/Handshake.js";
 
-	/** Sends the synthesized init data to the extension host. */
-	SendInitData(): void;
+export { default as DefaultHandshakeTimeoutMs } from "./Handshake/Value/DefaultHandshakeTimeoutMs.js";
 
-	/** Creates the RPC protocol, registers handlers and drives the ext host. */
-	StartRPC(): void;
-}
+export type { default as HandshakeOptions } from "./Handshake/Interface/HandshakeOptions.js";
 
-/** Handshake state machine. */
-export interface Handshake {
-	/** Current phase. */
-	Phase(): Phase;
-
-	/** Feeds one protocol message into the state machine. */
-	OnMessage(Message: unknown): void;
-
-	/** Clears any pending timeout timer. */
-	Dispose(): void;
-}
-
-/** Default stalled-handshake timeout used by `Bootstrap/Cocoon/Port` (ms). */
-export const DefaultHandshakeTimeoutMs = 30000;
-
-/** Optional timeout configuration for a handshake. */
-export interface HandshakeOptions {
-	/** Milliseconds before a stalled handshake calls `OnTimeout`; `0` disables. */
-	TimeoutMs?: number;
-
-	/** Called once when the timeout elapses before the handshake reaches `rpc`. */
-	OnTimeout?(): void;
-}
-
-/** Creates a handshake state machine over the supplied hooks. */
-export function CreateHandshake(
-	Hooks: HandshakeHooks,
-
-	Options: HandshakeOptions = {},
-): Handshake {
-	let Phase: Phase = "wait-ready";
-
-	let Timer: ReturnType<typeof setTimeout> | undefined;
-
-	const Clear = (): void => {
-		if (Timer !== undefined) {
-			clearTimeout(Timer);
-
-			Timer = undefined;
-		}
-	};
-
-	const TimeoutMs = Options.TimeoutMs ?? 0;
-
-	if (TimeoutMs > 0) {
-		Timer = setTimeout(() => {
-			Timer = undefined;
-
-			if (Phase === "rpc") return;
-
-			try {
-				Options.OnTimeout?.();
-			} catch (Error) {
-				console.error(
-					"[cocoon] handshake timeout handler failed:",
-
-					Error,
-				);
-			}
-		}, TimeoutMs);
-
-		Timer.unref?.();
-	}
-
-	return {
-		Dispose: Clear,
-
-		Phase: () => Phase,
-
-		OnMessage(Message: unknown): void {
-			if (Phase === "wait-ready" && Hooks.IsReady(Message)) {
-				Phase = "wait-initialized";
-
-				Hooks.SendInitData();
-
-				return;
-			}
-
-			if (Phase === "wait-initialized" && Hooks.IsInitialized(Message)) {
-				Phase = "rpc";
-
-				Clear();
-
-				Hooks.StartRPC();
-			}
-		},
-	};
-}
+export { default as CreateHandshake } from "./Handshake/Function/CreateHandshake.js";
