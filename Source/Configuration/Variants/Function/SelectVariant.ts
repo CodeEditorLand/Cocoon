@@ -1,0 +1,26 @@
+/**
+ * # Cocoon/Source/Configuration/Variants/Function/SelectVariant.ts: resolved content and build rows.
+ *
+ * @module Variants/Function/SelectVariant
+ */
+
+import Variants from "../Value/Variants.js";
+
+import type VariantRow from "../Interface/VariantRow.js";
+
+import BuildMode from "./BuildMode.js";
+
+import ContentVariant from "./ContentVariant.js";
+
+/** Resolved content and build rows for the environment. */
+export default (Env: NodeJS.ProcessEnv = process.env): {
+	readonly Content: VariantRow;
+
+	readonly Build: VariantRow;
+} => {
+	return {
+		Build: Variants[BuildMode(Env)],
+
+		Content: Variants[ContentVariant(Env)],
+	};
+};

@@ -1,0 +1,52 @@
+/**
+ * # Cocoon/Source/Configuration/Variants/Function/TransportFor.ts: transport variant row for the route record.
+ *
+ * @module Variants/Function/TransportFor
+ */
+
+import RouteFromEnv from "../../Route/Function/RouteFromEnv.js";
+
+import type RouteRecord from "../../Route/Interface/RouteRecord.js";
+
+import TransportVariants from "../Value/TransportVariants.js";
+
+import type TransportRow from "../Interface/TransportRow.js";
+
+import HostingOrTransport from "./HostingOrTransport.js";
+
+/** Transport variant row for the route record. */
+export default (
+	Record: RouteRecord = RouteFromEnv(),
+
+	Env: NodeJS.ProcessEnv = process.env,
+): TransportRow => {
+	const Explicit = Env["LAND_EXTHOST_TRANSPORT"]?.trim();
+
+	if (Explicit && HostingOrTransport(Explicit)) {
+		return TransportVariants[Explicit]!;
+	}
+
+	if (Record.ExtensionHost === "WebWorker") {
+		return TransportVariants["MessagePort"]!;
+	}
+
+	switch (Record.Transport) {
+		case "Bridge":
+			return TransportVariants["Bridge"]!;
+
+		case "ServerWS":
+			return TransportVariants["InheritedSocket"]!;
+
+		case "TauriChannel":
+			return TransportVariants["Pipe"]!;
+
+		case "WsDirect":
+		case "WebSocketDirect":
+			return TransportVariants["Stdio"]!;
+
+		case "TauriIPC":
+		case "TauriEvents":
+		default:
+			return TransportVariants["Pipe"]!;
+	}
+};
