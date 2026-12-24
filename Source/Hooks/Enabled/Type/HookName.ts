@@ -1,0 +1,12 @@
+/**
+ * # Cocoon/Source/Hooks/Enabled/Type/HookName.ts: optional hook name.
+ *
+ * @module Hooks/Enabled/Type/HookName
+ */
+
+import HookNames from "../Value/HookNames.js";
+
+/** Optional hook name. */
+type Type = (typeof HookNames)[number];
+
+export type { Type as default };
