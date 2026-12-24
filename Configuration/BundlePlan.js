@@ -5,7 +5,15 @@ import { posix, relative } from "node:path";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
-import { BuildMode, BundleTarget, ContentVariant, HostingFor, TransportFor } from "./Variants.js";
+import BuildMode from "./Variants/Function/BuildMode.js";
+
+import BundleTarget from "./Variants/Function/BundleTarget.js";
+
+import ContentVariant from "./Variants/Function/ContentVariant.js";
+
+import HostingFor from "./Variants/Function/HostingFor.js";
+
+import TransportFor from "./Variants/Function/TransportFor.js";
 
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
 
@@ -21,11 +29,23 @@ const env = {
 };
 
 const TierDefines = (() => {
+	const Raw = process.env.CocoonTierDefine;
+
+	if (!Raw || Raw.trim().length === 0) return {};
+
+	let Parsed;
+
 	try {
-		return JSON.parse(process.env.CocoonTierDefine || "{}");
-	} catch {
-		return {};
+		Parsed = JSON.parse(Raw);
+	} catch (Failure) {
+		throw new Error(`BundlePlan:CocoonTierDefine:InvalidJson:${Failure.message}`);
 	}
+
+	if (typeof Parsed !== "object" || Parsed === null || Array.isArray(Parsed)) {
+		throw new Error("BundlePlan:CocoonTierDefine:NotObject");
+	}
+
+	return Parsed;
 })();
 
 const Target = BundleTarget(env);
@@ -36,9 +56,9 @@ const Defines = {
 
 	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
 
-	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor().Name),
+	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor(undefined, env).Name),
 
-	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor().Name),
+	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor(undefined, env).Name),
 
 	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
 
