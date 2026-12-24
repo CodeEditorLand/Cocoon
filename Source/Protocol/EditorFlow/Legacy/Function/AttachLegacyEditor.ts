@@ -1,0 +1,46 @@
+/**
+ * # Cocoon/Source/Protocol/EditorFlow/Legacy/Function/AttachLegacyEditor.ts: AttachLegacyEditor.
+ *
+ * @module Protocol/EditorFlow/Legacy/Function/AttachLegacyEditor
+ */
+
+import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
+
+import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
+
+import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
+
+import AttachEditor from "../../Editor/Function/AttachEditor.js";
+
+import SendDocumentsDelta from "../../Editor/Function/SendDocumentsDelta.js";
+
+import EditorDtoOf from "../../Normalize/Editor/Function/EditorDtoOf.js";
+
+import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
+
+/**
+ * Attaches (if needed) the editor for a legacy URI-keyed event, sending
+ * `addedEditors` before returning. Returns `undefined` when the document was
+ * never announced.
+ */
+
+export default (async (
+	State: ReverseState,
+
+	Flow: EditorFlowState,
+
+	Uri: any,
+
+	Position: number,): Promise<EditorFlowEditor | undefined> => {
+	if (!Flow.Documents.has(KeyOf(Uri))) return undefined;
+
+	const { Added, Editor } = AttachEditor(Flow, Uri, Position);
+
+	if (Added) {
+		await SendDocumentsDelta(State, {
+			addedEditors: [EditorDtoOf(Editor)],
+		});
+	}
+
+	return Editor;
+});
