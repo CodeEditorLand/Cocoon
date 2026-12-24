@@ -25,13 +25,15 @@ import { posix, relative } from "node:path";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
-import {
-	BuildMode,
-	BundleTarget,
-	ContentVariant,
-	HostingFor,
-	TransportFor,
-} from "./Variants.js";
+import BuildMode from "./Variants/Function/BuildMode.js";
+
+import BundleTarget from "./Variants/Function/BundleTarget.js";
+
+import ContentVariant from "./Variants/Function/ContentVariant.js";
+
+import HostingFor from "./Variants/Function/HostingFor.js";
+
+import TransportFor from "./Variants/Function/TransportFor.js";
 
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
 
