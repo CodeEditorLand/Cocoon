@@ -13,20 +13,11 @@
  *
  * - Wraps `Services/Dev/Log`; its `Trace` tag filter still decides whether a
  *   line is printed.
+ *
+ * The implementation lives in `Hooks/DevLog/`; this module is the
+ * compatibility barrel re-exporting the functions.
  */
 
-import { CocoonDevLog } from "../Services/Dev/Log.js";
+export { default as Enabled } from "./DevLog/Function/Enabled.js";
 
-import { HooksEnabled } from "./Enabled.js";
-
-/** Whether the optional DevLog hook is enabled. */
-export function Enabled(): boolean {
-	return HooksEnabled("DevLog");
-}
-
-/** Emits one dev-log line when the optional DevLog hook is enabled. */
-export function Log(Tag: string, Message: string, Detail?: unknown): void {
-	if (!Enabled()) return;
-
-	CocoonDevLog(Tag, Message, Detail);
-}
+export { default as Log } from "./DevLog/Function/Log.js";

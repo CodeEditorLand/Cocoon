@@ -15,34 +15,13 @@
  *
  * - Wraps `Debug/Server`; the `DebugServer` env gate still lives there
  *   (`Start` returns `null` unless `DebugServer=cocoon|both`).
+ *
+ * The implementation lives in `Hooks/Debug/`; this module is the compatibility
+ * barrel re-exporting the functions.
  */
 
-import {
-	RegisterHooks,
-	Start as StartDebug,
-	Stop as StopDebug,
-	type CommandHooks,
-} from "../Debug/Server.js";
+export { default as Register } from "./Debug/Function/Register.js";
 
-import { HooksEnabled } from "./Enabled.js";
+export { default as Start } from "./Debug/Function/Start.js";
 
-/** Registers debug hooks when the optional Debug hook is enabled. */
-export function Register(Hooks: CommandHooks): void {
-	if (!HooksEnabled("Debug")) return;
-
-	RegisterHooks(Hooks);
-}
-
-/** Starts the debug server when the optional Debug hook is enabled. */
-export function Start(): number | null {
-	if (!HooksEnabled("Debug")) return null;
-
-	return StartDebug();
-}
-
-/** Stops the debug server when the optional Debug hook is enabled. */
-export function Stop(): Promise<void> {
-	if (!HooksEnabled("Debug")) return Promise.resolve();
-
-	return StopDebug();
-}
+export { default as Stop } from "./Debug/Function/Stop.js";

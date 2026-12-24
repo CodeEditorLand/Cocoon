@@ -16,27 +16,13 @@
  *
  * - Selection only; each hook module owns its own environment gates
  *   (`Emit`/`Capture`/`NODE_ENV`, `DebugServer`, `Trace`/`Mend`).
+ *
+ * The implementation lives in `Hooks/Enabled/`; this module is the
+ * compatibility barrel re-exporting the value, type and function.
  */
 
-/** Closed set of optional hook names. */
-export const HookNames = ["Telemetry", "Debug", "DevLog"] as const;
+export { default as HookNames } from "./Enabled/Value/HookNames.js";
 
-/** Optional hook name. */
-export type HookName = (typeof HookNames)[number];
+export type { default as HookName } from "./Enabled/Type/HookName.js";
 
-/** Whether an optional hook is enabled for the current process. */
-export function HooksEnabled(
-	Name: HookName,
-
-	Env: NodeJS.ProcessEnv = process.env,
-): boolean {
-	const Raw = Env["LAND_COCOON_HOOKS"]?.trim();
-
-	if (!Raw) return true;
-
-	if (Raw.toLowerCase() === "none") return false;
-
-	return Raw.split(",")
-		.map((Each) => Each.trim().toLowerCase())
-		.includes(Name.toLowerCase());
-}
+export { default as HooksEnabled } from "./Enabled/Function/HooksEnabled.js";

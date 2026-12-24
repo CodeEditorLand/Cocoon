@@ -21,66 +21,15 @@
  *
  * - Wraps `Telemetry/Configuration` and `Telemetry/OTLPBridge`; those modules
  *   keep the actual HTTP(S) span delivery and production silence.
+ *
+ * The implementation lives in `Hooks/Telemetry/`; this module is the
+ * compatibility barrel and bundle entry re-exporting the functions.
  */
 
-import Configuration from "../Telemetry/Configuration.js";
+export { default as Active } from "./Telemetry/Function/Active.js";
 
-import {
-	CaptureSpan,
-	TraceIdentifier as TraceID,
-	type SpanAttributes,
-} from "../Telemetry/OTLPBridge.js";
+export { default as Span } from "./Telemetry/Function/Span.js";
 
-import { HooksEnabled } from "./Enabled.js";
+export { default as LogEvent } from "./Telemetry/Function/LogEvent.js";
 
-/** Whether optional telemetry capture is active for this process. */
-export function Active(): boolean {
-	if (!HooksEnabled("Telemetry")) return false;
-
-	return Configuration().Emit;
-}
-
-/** Captures one span when optional telemetry is active. */
-export function Span(
-	Name: string,
-
-	Start: bigint,
-
-	End: bigint,
-
-	Attributes?: SpanAttributes,
-): void {
-	if (!Active()) return;
-
-	CaptureSpan(Name, Start, End, Attributes);
-}
-
-/** Captures one MainContext telemetry event as a span when active. */
-export function LogEvent(
-	Surface: string,
-
-	Method: string,
-
-	Arguments: any[],
-): void {
-	if (!Active()) return;
-
-	const Now = BigInt(Date.now()) * 1_000_000n;
-
-	const EventName = typeof Arguments[0] === "string" ? Arguments[0] : Method;
-
-	Span(`maincontext.${Method}`, Now, Now, [
-		["event", EventName],
-
-		["surface", Surface],
-
-		["method", Method],
-
-		["args", String(Arguments.length)],
-	]);
-}
-
-/** Trace identifier forwarded from `OTLPBridge`. */
-export function TraceIdentifier(): string {
-	return TraceID();
-}
+export { default as TraceIdentifier } from "./Telemetry/Function/TraceIdentifier.js";
