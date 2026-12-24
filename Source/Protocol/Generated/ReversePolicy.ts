@@ -108,7 +108,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptDirtyStateChanged",
-		"Kind": "Notification",
+		"Kind": "Request",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptDirtyStateChanged"
 	},
@@ -144,7 +144,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptEncodingChanged",
-		"Kind": "Notification",
+		"Kind": "Request",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptEncodingChanged"
 	},
@@ -204,7 +204,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptModelLanguageChanged",
-		"Kind": "Notification",
+		"Kind": "Request",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptModelLanguageChanged"
 	},
@@ -270,7 +270,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptReadonlyStateChanged",
-		"Kind": "Notification",
+		"Kind": "Request",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptReadonlyStateChanged"
 	},
@@ -519,12 +519,6 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Kind": "Request",
 		"Shape": "ExtHostComments",
 		"Proxy": "$createCommentThreadTemplate"
-	},
-	{
-		"Key": "$createContributedProfileTerminal",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$createContributedProfileTerminal"
 	},
 	{
 		"Key": "$createLinkPresentationWatcher",
@@ -977,18 +971,6 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideCanonicalUri"
 	},
 	{
-		"Key": "$provideCodeActions",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCodeActions"
-	},
-	{
-		"Key": "$provideCodeLenses",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCodeLenses"
-	},
-	{
 		"Key": "$provideColorPresentations",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
@@ -1001,88 +983,16 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideCommentingRanges"
 	},
 	{
-		"Key": "$provideCompletionItems",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCompletionItems"
-	},
-	{
-		"Key": "$provideDeclaration",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDeclaration"
-	},
-	{
-		"Key": "$provideDefinition",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDefinition"
-	},
-	{
-		"Key": "$provideDocumentColors",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentColors"
-	},
-	{
-		"Key": "$provideDocumentFormattingEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentFormattingEdits"
-	},
-	{
-		"Key": "$provideDocumentHighlights",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentHighlights"
-	},
-	{
-		"Key": "$provideDocumentLinks",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentLinks"
-	},
-	{
 		"Key": "$provideDocumentOnDropEdits",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentOnDropEdits"
 	},
 	{
-		"Key": "$provideDocumentRangeFormattingEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentRangeFormattingEdits"
-	},
-	{
-		"Key": "$provideDocumentRangeSemanticTokens",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentRangeSemanticTokens"
-	},
-	{
 		"Key": "$provideDocumentRangesFormattingEdits",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentRangesFormattingEdits"
-	},
-	{
-		"Key": "$provideDocumentSemanticTokens",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentSemanticTokens"
-	},
-	{
-		"Key": "$provideDocumentSymbols",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentSymbols"
-	},
-	{
-		"Key": "$provideEvaluatableExpression",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideEvaluatableExpression"
 	},
 	{
 		"Key": "$provideFileDecoration",
@@ -1097,40 +1007,10 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideFileSearchResults"
 	},
 	{
-		"Key": "$provideFoldingRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideFoldingRanges"
-	},
-	{
-		"Key": "$provideHover",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideHover"
-	},
-	{
-		"Key": "$provideImplementation",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideImplementation"
-	},
-	{
-		"Key": "$provideInlayHints",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideInlayHints"
-	},
-	{
 		"Key": "$provideInlineCompletions",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideInlineCompletions"
-	},
-	{
-		"Key": "$provideInlineValues",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideInlineValues"
 	},
 	{
 		"Key": "$provideKernelSourceActions",
@@ -1139,34 +1019,10 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideKernelSourceActions"
 	},
 	{
-		"Key": "$provideLinkedEditingRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideLinkedEditingRanges"
-	},
-	{
-		"Key": "$provideLinks",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideLinks"
-	},
-	{
 		"Key": "$provideMultiDocumentHighlights",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideMultiDocumentHighlights"
-	},
-	{
-		"Key": "$provideNewSymbolNames",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideNewSymbolNames"
-	},
-	{
-		"Key": "$provideOnTypeFormattingEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideOnTypeFormattingEdits"
 	},
 	{
 		"Key": "$providePasteEdits",
@@ -1175,52 +1031,10 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$providePasteEdits"
 	},
 	{
-		"Key": "$provideReferences",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideReferences"
-	},
-	{
-		"Key": "$provideRenameEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideRenameEdits"
-	},
-	{
-		"Key": "$provideSelectionRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideSelectionRanges"
-	},
-	{
 		"Key": "$provideShare",
 		"Kind": "Request",
 		"Shape": "ExtHostShare",
 		"Proxy": "$provideShare"
-	},
-	{
-		"Key": "$provideSignatureHelp",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideSignatureHelp"
-	},
-	{
-		"Key": "$provideStructuralDiff",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideStructuralDiff"
-	},
-	{
-		"Key": "$provideTerminalCompletions",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideTerminalCompletions"
-	},
-	{
-		"Key": "$provideTerminalQuickFixes",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideTerminalQuickFixes"
 	},
 	{
 		"Key": "$provideTextDocumentContent",
@@ -1241,12 +1055,6 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$getChildren"
 	},
 	{
-		"Key": "$provideTypeDefinition",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideTypeDefinition"
-	},
-	{
 		"Key": "$provideTypeHierarchySubtypes",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
@@ -1263,12 +1071,6 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Kind": "Request",
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideVariables"
-	},
-	{
-		"Key": "$provideWorkspaceSymbols",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideWorkspaceSymbols"
 	},
 	{
 		"Key": "$readProfile",
