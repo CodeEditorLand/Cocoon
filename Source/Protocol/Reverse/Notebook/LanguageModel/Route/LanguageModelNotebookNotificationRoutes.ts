@@ -123,6 +123,6 @@ LanguageModelNotebookNotificationRoutes[
 ] =
 	LanguageModelNotebookNotificationRoutes[
 		"ExtHostNotebook$releaseNotebookCellStatusBarItems"
-	];
+	]!;
 
 export default LanguageModelNotebookNotificationRoutes;

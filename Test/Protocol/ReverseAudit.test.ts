@@ -151,6 +151,7 @@ import {
 import {
 	DynamicProxyTargets,
 	DynamicSenderReasons,
+	DynamicShapeTargets,
 	IntentionalUnmappedSenders,
 	LegacyAliasGroups,
 	ProtocolShapeAliases,
@@ -855,11 +856,11 @@ function CollectWorkbenchCallers(): Map<string, string[]> {
 			)) {
 				const Method = Match[1]!;
 
-				const Set = Callers.get(Method) ?? new Set<string>();
+				const FileSet = Callers.get(Method) ?? new Set<string>();
 
-				Set.add(Name);
+				FileSet.add(Name);
 
-				Callers.set(Method, Set);
+				Callers.set(Method, FileSet);
 			}
 		}
 	}
@@ -886,11 +887,11 @@ function CollectMountainSenders(): {
 	const AddMethod = (Method: string, File: string): void => {
 		if (!Method) return;
 
-		const Set = Methods.get(Method) ?? new Set<string>();
+		const FileSet = Methods.get(Method) ?? new Set<string>();
 
-		Set.add(File);
+		FileSet.add(File);
 
-		Methods.set(Method, Set);
+		Methods.set(Method, FileSet);
 	};
 
 	const AddDynamic = (File: string, Expression: string): void => {

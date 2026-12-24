@@ -17,11 +17,11 @@ const CommentsLfAuthCommentNotificationRoutes: Record<string, ReverseRoute> = {
 CommentsLfAuthCommentNotificationRoutes["$deleteCommentThread"] =
 	CommentsLfAuthCommentNotificationRoutes[
 		"ExtHostComments$deleteCommentThread"
-	];
+	]!;
 
 CommentsLfAuthCommentNotificationRoutes["comments.deleteCommentThread"] =
 	CommentsLfAuthCommentNotificationRoutes[
 		"ExtHostComments$deleteCommentThread"
-	];
+	]!;
 
 export default CommentsLfAuthCommentNotificationRoutes;

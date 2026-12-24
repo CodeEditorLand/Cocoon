@@ -51,11 +51,7 @@ export default (Stream: http2.ServerHttp2Stream): Promise<Buffer> => {
 		);
 
 		Stream.on("close", () => {
-			if (!Stream.complete) {
-				Finish(
-					new GrpcError(GrpcStatus.Canceled, "Cocoon:Server:Closed"),
-				);
-			}
+			Finish(new GrpcError(GrpcStatus.Canceled, "Cocoon:Server:Closed"));
 		});
 	});
 };

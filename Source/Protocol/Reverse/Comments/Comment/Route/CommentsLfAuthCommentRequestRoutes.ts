@@ -38,43 +38,43 @@ const CommentsLfAuthCommentRequestRoutes: Record<string, ReverseRoute> = {
 CommentsLfAuthCommentRequestRoutes["$provideCommentingRanges"] =
 	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$provideCommentingRanges"
-	];
+	]!;
 
 CommentsLfAuthCommentRequestRoutes["$createCommentThreadTemplate"] =
 	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$createCommentThreadTemplate"
-	];
+	]!;
 
 CommentsLfAuthCommentRequestRoutes["$updateCommentThreadTemplate"] =
 	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$updateCommentThreadTemplate"
-	];
+	]!;
 
 CommentsLfAuthCommentRequestRoutes["$toggleReaction"] =
-	CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"];
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"]!;
 
 CommentsLfAuthCommentRequestRoutes["$setActiveComment"] =
-	CommentsLfAuthCommentRequestRoutes["ExtHostComments$setActiveComment"];
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$setActiveComment"]!;
 
 CommentsLfAuthCommentRequestRoutes["comments.provideCommentingRanges"] =
 	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$provideCommentingRanges"
-	];
+	]!;
 
 CommentsLfAuthCommentRequestRoutes["comments.createCommentThreadTemplate"] =
 	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$createCommentThreadTemplate"
-	];
+	]!;
 
 CommentsLfAuthCommentRequestRoutes["comments.updateCommentThreadTemplate"] =
 	CommentsLfAuthCommentRequestRoutes[
 		"ExtHostComments$updateCommentThreadTemplate"
-	];
+	]!;
 
 CommentsLfAuthCommentRequestRoutes["comments.toggleReaction"] =
-	CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"];
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$toggleReaction"]!;
 
 CommentsLfAuthCommentRequestRoutes["comments.setActiveComment"] =
-	CommentsLfAuthCommentRequestRoutes["ExtHostComments$setActiveComment"];
+	CommentsLfAuthCommentRequestRoutes["ExtHostComments$setActiveComment"]!;
 
 export default CommentsLfAuthCommentRequestRoutes;

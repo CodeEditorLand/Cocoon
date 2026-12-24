@@ -25,21 +25,21 @@ const CommentsLfAuthNotebookRequestRoutes: Record<string, ReverseRoute> = {
 // Workbench caller spellings and Sky aliases.
 
 CommentsLfAuthNotebookRequestRoutes["$searchInNotebooks"] =
-	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebook$searchInNotebooks"];
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebook$searchInNotebooks"]!;
 
 CommentsLfAuthNotebookRequestRoutes["notebook.searchInNotebooks"] =
-	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebook$searchInNotebooks"];
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebook$searchInNotebooks"]!;
 
 CommentsLfAuthNotebookRequestRoutes["$executeCells"] =
-	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$executeCells"];
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$executeCells"]!;
 
 CommentsLfAuthNotebookRequestRoutes["$cancelCells"] =
-	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$cancelCells"];
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$cancelCells"]!;
 
 CommentsLfAuthNotebookRequestRoutes["notebook.executeCells"] =
-	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$executeCells"];
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$executeCells"]!;
 
 CommentsLfAuthNotebookRequestRoutes["notebook.cancelCells"] =
-	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$cancelCells"];
+	CommentsLfAuthNotebookRequestRoutes["ExtHostNotebookKernels$cancelCells"]!;
 
 export default CommentsLfAuthNotebookRequestRoutes;

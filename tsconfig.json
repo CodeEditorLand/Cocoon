@@ -48,11 +48,17 @@
 				"transform": "@effect/language-service/transform"
 			}
 		],
-		"rootDir": "./Source",
+		"rootDir": ".",
 		"skipLibCheck": true,
 		"strict": true,
-		"target": "ESNext"
+		"target": "ESNext",
+		"types": ["node"]
 	},
 	"exclude": ["Target", "Scripts/**/*.cjs", "**/*.cjs"],
-	"include": ["Source"]
+	"include": ["Source", "Configuration/Generated"],
+	"references": [
+		{
+			"path": "../Wind"
+		}
+	]
 }

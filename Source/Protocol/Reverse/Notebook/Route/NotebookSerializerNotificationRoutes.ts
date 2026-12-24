@@ -46,11 +46,11 @@ const NotebookSerializerNotificationRoutes: Record<string, ReverseRoute> = {
 NotebookSerializerNotificationRoutes["$postRendererMessage"] =
 	NotebookSerializerNotificationRoutes[
 		"ExtHostNotebookRenderers$postRendererMessage"
-	];
+	]!;
 
 NotebookSerializerNotificationRoutes["notebook.postRendererMessage"] =
 	NotebookSerializerNotificationRoutes[
 		"ExtHostNotebookRenderers$postRendererMessage"
-	];
+	]!;
 
 export default NotebookSerializerNotificationRoutes;

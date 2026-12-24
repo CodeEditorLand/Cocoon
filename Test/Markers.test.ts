@@ -116,7 +116,7 @@ const Marker = {
 
 describe("diagnostics marker reverse routes", () => {
 	it("declares the vanilla alias on ExtHostDiagnostics", () => {
-		const Route = ReverseNotifications["$acceptMarkersChange"];
+		const Route = ReverseNotifications["$acceptMarkersChange"]!;
 
 		expect(Route).toBeDefined();
 

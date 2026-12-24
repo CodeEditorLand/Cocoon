@@ -45,32 +45,32 @@ const CommentsLfAuthAuthRequestRoutes: Record<string, ReverseRoute> = {
 // Workbench `mainThreadAuthentication.js` caller spellings.
 
 CommentsLfAuthAuthRequestRoutes["$getSessions"] =
-	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$getSessions"];
+	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$getSessions"]!;
 
 CommentsLfAuthAuthRequestRoutes["$createSession"] =
-	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$createSession"];
+	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$createSession"]!;
 
 CommentsLfAuthAuthRequestRoutes["$removeSession"] =
-	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$removeSession"];
+	CommentsLfAuthAuthRequestRoutes["ExtHostAuthentication$removeSession"]!;
 
 CommentsLfAuthAuthRequestRoutes["$getSessionsFromChallenges"] =
 	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$getSessionsFromChallenges"
-	];
+	]!;
 
 CommentsLfAuthAuthRequestRoutes["$createSessionFromChallenges"] =
 	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$createSessionFromChallenges"
-	];
+	]!;
 
 CommentsLfAuthAuthRequestRoutes["$registerDynamicAuthProvider"] =
 	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$registerDynamicAuthProvider"
-	];
+	]!;
 
 CommentsLfAuthAuthRequestRoutes["$registerXaaAuthProvider"] =
 	CommentsLfAuthAuthRequestRoutes[
 		"ExtHostAuthentication$registerXaaAuthProvider"
-	];
+	]!;
 
 export default CommentsLfAuthAuthRequestRoutes;

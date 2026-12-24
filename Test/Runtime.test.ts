@@ -409,7 +409,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Second.status.code).toBe(2);
 
-			const { Result } = await Bridge.WithSpan(
+			const Result = await Bridge.WithSpan(
 				"wrapped",
 
 				async () => "ok",

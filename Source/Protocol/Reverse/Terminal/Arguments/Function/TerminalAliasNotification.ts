@@ -26,7 +26,7 @@ export default (
 		Proxy,
 
 		Run: (Payload: any, State: ReverseState) =>
-			ReverseNotifications[Canonical].Run(Payload, State),
+			ReverseNotifications[Canonical]!.Run(Payload, State),
 
 		Shape: "ExtHostTerminalService",
 	};

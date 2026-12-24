@@ -2392,7 +2392,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$provideTextDocumentContent",
 
 		Run: (Payload: any, State: ReverseState) =>
-			ReverseRequests["$provideTextDocumentContent"].Run(Payload, State),
+			ReverseRequests["$provideTextDocumentContent"]!.Run(Payload, State),
 
 		Shape: "ExtHostDocumentContentProviders",
 	},

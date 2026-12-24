@@ -200,16 +200,16 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 // Sky/legacy aliases for the notebook serializer and status-bar routes.
 
 LanguageModelNotebookRequestRoutes["notebook.dataToNotebook"] =
-	LanguageModelNotebookRequestRoutes["ExtHostNotebook$dataToNotebook"];
+	LanguageModelNotebookRequestRoutes["ExtHostNotebook$dataToNotebook"]!;
 
 LanguageModelNotebookRequestRoutes["notebook.notebookToData"] =
-	LanguageModelNotebookRequestRoutes["ExtHostNotebook$notebookToData"];
+	LanguageModelNotebookRequestRoutes["ExtHostNotebook$notebookToData"]!;
 
 LanguageModelNotebookRequestRoutes[
 	"notebook.provideNotebookCellStatusBarItems"
 ] =
 	LanguageModelNotebookRequestRoutes[
 		"ExtHostNotebook$provideNotebookCellStatusBarItems"
-	];
+	]!;
 
 export default LanguageModelNotebookRequestRoutes;

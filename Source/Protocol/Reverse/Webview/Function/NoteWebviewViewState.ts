@@ -18,7 +18,7 @@ export default (
 	Input: {
 		Kind: "panel" | "view";
 
-		ViewId?: string;
+		ViewId?: string | undefined;
 
 		Visible: boolean;
 

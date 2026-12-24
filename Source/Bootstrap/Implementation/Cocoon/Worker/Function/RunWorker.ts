@@ -8,8 +8,6 @@ import { MessageChannel, Worker } from "node:worker_threads";
 
 import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
 
-import ProtocolEnvironment from "../../Port/Value/ProtocolEnvironment.js";
-
 import RunPort from "../../Port/Function/RunPort.js";
 
 import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";

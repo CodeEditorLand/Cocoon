@@ -196,25 +196,25 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 };
 
 NotebookSerializerRequestRoutes["$saveNotebook"] =
-	NotebookSerializerRequestRoutes["ExtHostNotebook$saveNotebook"];
+	NotebookSerializerRequestRoutes["ExtHostNotebook$saveNotebook"]!;
 
 NotebookSerializerRequestRoutes["notebook.saveNotebook"] =
-	NotebookSerializerRequestRoutes["ExtHostNotebook$saveNotebook"];
+	NotebookSerializerRequestRoutes["ExtHostNotebook$saveNotebook"]!;
 
 NotebookSerializerRequestRoutes["$provideKernelSourceActions"] =
 	NotebookSerializerRequestRoutes[
 		"ExtHostNotebookKernels$provideKernelSourceActions"
-	];
+	]!;
 
 NotebookSerializerRequestRoutes["notebook.provideKernelSourceActions"] =
 	NotebookSerializerRequestRoutes[
 		"ExtHostNotebookKernels$provideKernelSourceActions"
-	];
+	]!;
 
 NotebookSerializerRequestRoutes["$provideVariables"] =
-	NotebookSerializerRequestRoutes["ExtHostNotebookKernels$provideVariables"];
+	NotebookSerializerRequestRoutes["ExtHostNotebookKernels$provideVariables"]!;
 
 NotebookSerializerRequestRoutes["notebook.provideVariables"] =
-	NotebookSerializerRequestRoutes["ExtHostNotebookKernels$provideVariables"];
+	NotebookSerializerRequestRoutes["ExtHostNotebookKernels$provideVariables"]!;
 
 export default NotebookSerializerRequestRoutes;

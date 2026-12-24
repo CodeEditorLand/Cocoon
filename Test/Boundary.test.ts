@@ -17,7 +17,7 @@
  * - `package.json declares no research, keys or Water dependency`: dependency
  *   and devDependency names exclude research/keys/water packages.
  * - `Protocol modules import only node:* or sibling Protocol modules`: every
- *   `from "..."` in `Source/Protocol/**/*.ts` is a `node:` builtin, a relative
+ *   `from "..."` in `Source/Protocol` TypeScript files is a `node:` builtin, a relative
  *   import resolving inside `Source/Protocol/**`, a relative import resolving
  *   inside the shared `Source/Configuration/**` contracts or the generated
  *   `Configuration/Generated/**` table, or the shared Wind codec

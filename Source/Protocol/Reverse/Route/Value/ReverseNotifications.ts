@@ -2269,7 +2269,7 @@ Object.assign(
 
 			Proxy: "$drainExtensionLocks",
 
-			Run: (Payload: any, State: ReverseState) =>
+			Run: (_Payload: any, State: ReverseState) =>
 				TerminateExtensionHost(State, "$shutdown"),
 
 			Shape: "ExtHostExtensionService",
@@ -2280,7 +2280,7 @@ Object.assign(
 
 			Proxy: "$drainExtensionLocks",
 
-			Run: (Payload: any, State: ReverseState) =>
+			Run: (_Payload: any, State: ReverseState) =>
 				TerminateExtensionHost(State, "extensionHost.close"),
 
 			Shape: "ExtHostExtensionService",
@@ -2291,7 +2291,7 @@ Object.assign(
 
 			Proxy: "$drainExtensionLocks",
 
-			Run: (Payload: any, State: ReverseState) =>
+			Run: (_Payload: any, State: ReverseState) =>
 				TerminateExtensionHost(State, "extensionHost.reload"),
 
 			Shape: "ExtHostExtensionService",
