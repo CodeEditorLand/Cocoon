@@ -1,0 +1,67 @@
+/**
+ * # Cocoon/Source/Protocol/Server/Value/State.ts: mutable Server state.
+ *
+ * @module Protocol/Server/Value/State
+ */
+
+import * as http2 from "node:http2";
+
+import {
+	GrpcError,
+	GrpcStatus,
+} from "@codeeditorland/wind/Target/Transport/Codec.js";
+
+import type ExtHostSink from "../Interface/ExtHostSink.js";
+
+import type MountainNotificationHandler from "../Type/MountainNotificationHandler.js";
+
+import type MountainRequestHandler from "../Type/MountainRequestHandler.js";
+
+/** Mutable module state shared by the Server leaves. */
+const State: {
+	ExtHost: ExtHostSink | undefined;
+
+	ReplyQueue: Promise<void>;
+
+	LastReplyError: string;
+
+	Active: http2.Http2Server | undefined;
+
+	Sessions: Set<http2.ServerHttp2Session>;
+
+	PendingRequests: Map<number, (Reason: string) => void>;
+
+	HandleMountainRequest: MountainRequestHandler;
+
+	HandleMountainNotification: MountainNotificationHandler;
+} = {
+	ExtHost: undefined,
+
+	ReplyQueue: Promise.resolve(),
+
+	LastReplyError: "",
+
+	Active: undefined,
+
+	Sessions: new Set(),
+
+	PendingRequests: new Map(),
+
+	HandleMountainRequest: async (Method: string) => {
+		throw new GrpcError(
+			GrpcStatus.NotFound,
+
+			`Cocoon:Server:UnmappedRequest:${Method}`,
+		);
+	},
+
+	HandleMountainNotification: async (Method: string) => {
+		throw new GrpcError(
+			GrpcStatus.Unimplemented,
+
+			`Cocoon:Server:UnmappedNotification:${Method}`,
+		);
+	},
+};
+
+export default State;
