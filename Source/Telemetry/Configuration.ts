@@ -18,36 +18,11 @@
  * - Does not cache: each call re-reads `process.env`.
  * - Does not validate `Pipe` URLs.
  * - Does not treat `no` as false; it reads as true.
+ *
+ * The implementation lives in `Telemetry/Configuration/`; this module is the
+ * compatibility barrel re-exporting the type and default function.
  */
 
-/** OTLP settings read from the environment. */
-export type Configuration = {
-	readonly Pipe: string;
+export type { default as Configuration } from "./Configuration/Type/Configuration.js";
 
-	readonly Emit: boolean;
-};
-
-const ReadString = (Key: string, Fallback: string): string => {
-	const Value = process.env[Key];
-
-	return Value && Value.length > 0 ? Value : Fallback;
-};
-
-const ReadBoolean = (Key: string, Fallback: boolean): boolean => {
-	const Value = process.env[Key];
-
-	if (Value === undefined) return Fallback;
-
-	return !["false", "0", "off", ""].includes(Value.trim().toLowerCase());
-};
-
-/** Reads the OTLP configuration from the current `process.env`. */
-export default (): Configuration => ({
-	// `Capture=false` is the master telemetry kill switch shared with
-	// Mountain / Sky / Build.sh; read per call so env changes are observed.
-	Emit:
-		ReadBoolean("Emit", true) &&
-		ReadBoolean("Capture", true) &&
-		process.env["NODE_ENV"] !== "production",
-	Pipe: ReadString("Pipe", "http://127.0.0.1:4318"),
-});
+export { default } from "./Configuration/Function/ReadConfiguration.js";
