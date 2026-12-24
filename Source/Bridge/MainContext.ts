@@ -20,44 +20,9 @@
  *
  * - Delegates entirely to `Protocol/MainContext` and `Protocol/Relay`; it does
  *   not implement the bidirectional `OpenChannelFromMountain` stream.
+ *
+ * The implementation lives in `Bridge/MainContext/Function/RegisterBridge.ts`;
+ * this module is the compatibility barrel and bundle entry re-exporting it.
  */
 
-import {
-	NewLedger,
-	RegisterMainContext,
-	type Classifier,
-	type Ledger,
-	type RelayHook,
-	type TelemetryHook,
-} from "../Protocol/MainContext.js";
-
-import { CreateRelay } from "../Protocol/Relay.js";
-
-/** Registers `MainContext` handlers forwarding `Relay` calls to Mountain. */
-export function RegisterBridge(
-	RPC: any,
-
-	MainContext: any,
-
-	Ledger: Ledger = NewLedger(),
-
-	Relay: RelayHook = CreateRelay(),
-
-	Telemetry?: TelemetryHook,
-
-	Classifier?: Classifier,
-): Ledger {
-	return RegisterMainContext(
-		RPC,
-
-		MainContext,
-
-		Ledger,
-
-		Relay,
-
-		Telemetry,
-
-		Classifier,
-	);
-}
+export { default as RegisterBridge } from "./MainContext/Function/RegisterBridge.js";
