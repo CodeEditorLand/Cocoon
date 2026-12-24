@@ -1,509 +1,503 @@
-> [!IMPORTANT] **Historical document.** This plan records an earlier
-> hand-written extension-host design and its Effect-TS/vscode-shim, PostHog,
-> child-spawn, and `Run.sh` assumptions. Current Cocoon is a single-process Node
-> host of vanilla VS Code `extensionHostProcess.js` from Rest, using
-> `RPCProtocol`/`MainContext`/`ExtHostContext`, OTLP-only dev-opt-in telemetry
-> (PostHog decommissioned), and only `prepublishOnly.sh`. See
-> [README](./README.md), [Architecture](./Architecture.md), and the architecture
-> hand-authored/duplication and stubs/TODOs/unimplemented reports.
+# Cocoon Source Batch and Ownership Map
 
-# Cocoon Source Refactoring Batch Plan
-
-This document is the refactoring plan-of-record for the Cocoon extension host,
-paired with an architectural map of the tree the plan operates on.
-
-It has two halves. The first half is the original batch plan, preserved as
-written. The second half documents the source tree as it exists on `Current`, so
-a reader can tell which parts of the plan have already shipped and which are
-still proposals.
-
-> [!IMPORTANT]
->
-> Batch 1 has landed, but not in the shape the plan proposed - the
-> reconciliation table below records every difference.
-
-## Phase 1: Orchestration & Core Services
-
-Phase 1 targets the service composition root: the single place where Cocoon
-decides which service implementations exist and how a caller reaches them.
-
-Everything else in the tree - IPC, codegen, the patch process, the type
-converters - depends on that root resolving cleanly, so it is refactored first.
+This map groups the Cocoon source tree into the batches used for review,
+ownership, and change planning. Every batch lists the paths that exist in the
+tree, the entry points that expose it, the contract that binds it, and the owner
+who can approve a change. The batches are ownership groups, not a build order.
 
 ---
 
-## Batch 1: ServiceMapping Split (Highest Priority)
+## Table of Contents 📑
 
-### Target: `Element/Cocoon/Source/ServiceMapping.ts` (220 lines)
+1. [Batch Overview](#batch-overview)
+2. [Batch 0 - Build and Configuration](#batch-0---build-and-configuration)
+3. [Batch 1 - Process Entry and Hosting](#batch-1---process-entry-and-hosting)
+4. [Batch 2 - Protocol Boundaries](#batch-2---protocol-boundaries)
+5. [Batch 3 - Handler Bridge](#batch-3---handler-bridge)
+6. [Batch 4 - Diagnostics and Observability](#batch-4---diagnostics-and-observability)
+7. [Batch 5 - Generated and Policy](#batch-5---generated-and-policy)
+8. [Batch 6 - Verification](#batch-6---verification)
+9. [Batch 7 - Documentation](#batch-7---documentation)
+10. [Ownership Matrix](#ownership-matrix)
+11. [Change Order and Boundaries](#change-order-and-boundaries)
+12. [Review Checklist](#review-checklist)
+13. [Related Documentation](#related-documentation)
 
-**Current Status**: Contains multiple orchestration objects in one file
+---
 
-**Split Strategy**:
+## Batch Overview 🧭
 
-```
-Element/Cocoon/Source/Orchestration/
-├── OldStyleServices.ts      - Old-style service configuration
-├── EffectServices.ts        - Effect-TS service configuration
-└── ServiceMapping.ts        - Backwards compatibility wrapper
-```
-
-**File 1: `Orchestration/OldStyleServices.ts`**
-
-```typescript
-/**
- * @module OldStyleServices
- * @description
- * Provides dependency injection for traditional Promise-based service architecture.
- * Legacy services that use async/await patterns instead of Effect-TS.
- *
- * @see {@link Element/Cocoon/Source/Services/} Legacy service implementations
- * @see {@link Element/Cocoon/Source/Orchestration/EffectServices.ts} Modern Effect-TS services
- *
- * @deprecated Prefer EffectServices for new
-```
-
-> [!NOTE]
->
-> The two blocks above are the plan's proposed tree and JSDoc header, quoted
-> verbatim; the shipped file carries a shorter `@module ServiceMapping` header
-> instead.
-
-### Plan vs shipped layout&#x2001;🔍
-
-The split happened, but the naming and nesting diverged. Nothing named
-`Orchestration/` was ever created, and no file called `ServiceMapping.ts` exists
-at the root of
-[Source](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source).
-
-| Plan says                              | Tree has                                                                                                                                   | Note                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `Source/ServiceMapping.ts` (220 lines) | [Source/Service/Mapping.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Mapping.ts) (54 lines)                    | Split completed; the file shrank rather than growing a wrapper                                                     |
-| `Source/Orchestration/`                | [Source/Service/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service)                                                    | Directory shipped under a singular name                                                                            |
-| `Orchestration/OldStyleServices.ts`    | [Source/Services/](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services)                                                  | Legacy Promise services stayed in the plural directory; no aggregating file was written                            |
-| `Orchestration/EffectServices.ts`      | `EffectServices` const inside [Source/Service/Mapping.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Mapping.ts) | Backed by the [Service/Effect](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect) barrel |
-
-> [!WARNING]
->
-> Treat the two blocks above as historical intent, not as navigation - the paths
-> inside them do not resolve on `Current`.
-
-## Source Tree Map&#x2001;🗺️
-
-The top level of
-[Source](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source) divides
-into build tooling, transport, service implementations and conversion utilities.
-
-| Directory                                                                                   | Responsibility                                                               |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [Bootstrap](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap)         | Process entry point and the WebSocket server that fronts it                  |
-| [Codegen](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen)             | Extracts extension-host declarations from upstream VS Code and emits schemas |
-| [Configuration](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration) | ESBuild build configuration and Mountain wiring                              |
-| [Debug](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug)                 | Opt-in debug command server                                                  |
-| [Integration](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Integration)     | Mountain client integration surface                                          |
-| [Interfaces](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces)       | Service contracts consumed by both the legacy and Effect stacks              |
-| [IPC](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC)                     | Wire protocol, channels, handlers and message framing                        |
-| [PatchProcess](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess)   | Runtime patching of the host process, with validation and a security gate    |
-| [Platform](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform)           | OS, environment, process and logging primitives                              |
-| [Scripts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Scripts)             | Standalone tooling, currently the performance benchmark runner               |
-| [Service](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service)             | Effect-TS composition root - the Batch 1 target                              |
-| [Services](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services)           | Legacy Promise-based service implementations                                 |
-| [Shim](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim)                   | Node module interception shim                                                |
-| [Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry)         | OTLP bridge and PostHog transport                                            |
-| [TypeConverter](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter) | Marshals VS Code API types across the IPC boundary                           |
-| [Utility](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility)             | Result type, event streams, glob translation, tiering                        |
-| [WebviewPanel](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel)   | Webview panel factory, state and serialization                               |
-
-Two build entry points sit loose at the root alongside these directories.
-[ESBuild.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/ESBuild.ts)
-declares the shared build options and reads its flags from the environment -
-`export const Clean = process.env["Clean"] === "true"` - while
-[ESBuild.js](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/ESBuild.js)
-is its compiled counterpart.
+| Batch | Name                          | Paths                                                                                                                              | Files                            | Owner                   | Entry points                                                                           |
+| ----- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| 0     | Build and Configuration       | `Source/Configuration/**`, `Source/Export.ts`, `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`, `Configuration/**` | 57 authored plus compiled output | Cocoon                  | `Source/Configuration/BundlePlan.ts`, scripts                                          |
+| 1     | Process Entry and Hosting     | `Source/Bootstrap/**`                                                                                                              | 27                               | Cocoon                  | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts`, `Worker.ts`, `Stdio.ts`  |
+| 2     | Protocol Boundaries           | `Source/Protocol/**`                                                                                                               | 762                              | Cocoon                  | 13 top-level barrels plus `Source/Protocol/Generated/`                                 |
+| 3     | Handler Bridge                | `Source/Bridge/**`                                                                                                                 | 2                                | Cocoon                  | `Source/Bridge/MainContext.ts`                                                         |
+| 4     | Diagnostics and Observability | `Source/Debug/**`, `Source/Hooks/**`, `Source/Telemetry/**`, `Source/Services/Dev/**`, `Source/Utility/Land/Fix/**`                | 50                               | Cocoon                  | `Source/Debug/Server.ts`, `Source/Hooks/Enabled.ts`, `Source/Telemetry/OTLPBridge.ts`  |
+| 5     | Generated and Policy          | `Configuration/Generated/**`, `Source/Protocol/Generated/**`                                                                       | 4                                | Water, Maintain, Cocoon | `Configuration/Generated/MainContext.ts`, `Source/Protocol/Generated/ReversePolicy.ts` |
+| 6     | Verification                  | `Test/**`, `vitest.config.ts`, `tsconfig.check.json`, `tsconfig.json`                                                              | 25 TS files                      | Cocoon                  | `Test/*.test.ts`, `vitest.config.ts`                                                   |
+| 7     | Documentation                 | `Documentation/GitHub/**`, `README.md`, `CHANGELOG.md`                                                                             | —                                | Cocoon docs             | `Documentation/GitHub/README.md`                                                       |
 
 > [!NOTE]
 >
-> `Clean` and `Meta` are read once at module load, so flipping either requires a
-> fresh build invocation.
+> `Source/` holds 898 TypeScript files: 896 authored and 2 generated. Batch 2
+> counts include the two generated files under `Source/Protocol/Generated`;
+> Batch 5 counts those same files from the generated-and-policy side. Batch 0
+> counts `Source/Export.ts` and the `Source/Configuration` tree; the `Source`
+> root scripts are listed separately in the batch table.
 
-Two shell scripts complete the set.
-[Run.sh](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Run.sh)
-drives development builds, compiling the configuration tree first and then
-rebuilding `Source/**/*.ts` in watch mode against the target config emitted from
-[Target.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/Target.ts),
-and
-[prepublishOnly.sh](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/prepublishOnly.sh)
-runs before publish.
+---
+
+## Batch 0 - Build and Configuration 📦
+
+**Scope:** `Source/Configuration/**` (56 TypeScript files), `Source/Export.ts`,
+`Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`, and the
+compiled output under `Configuration/**`.
+
+**Entry points:**
+
+- `Source/Configuration/Route.ts` mirrors Vine's route record and policy table.
+- `Source/Configuration/Variants.ts` defines content variants, hosting rows,
+  transport rows, and selection functions.
+- `Source/Configuration/BundlePlan.ts` writes the define and target files that
+  `Rest Bundle` reads.
+- `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs` are the
+  Cocoon build and smoke scripts.
+
+**Contract:**
+
+- `RoutePolicies` has 80 rows, `ProfilePresets` 39, `Overlays` 13, and
+  `MountainPresets` 23. `PolicyOf`, `AllowsPeer`, and `TLSEnabled` are the
+  policy decisions shared by `Source/Protocol/Relay.ts` and the build.
+- `Variants` maps `Main`, `Child`, `Bridge`, `Hooks`, `Bundle`, and `Source`.
+  `HostingVariants` and `TransportVariants` keep every hosting and transport
+  row, including the `WASM` row with `Supported: false`.
+- `Source/Export.ts` declares the export dialect and payload contracts
+  (`cocoon.ext-host@0.1|protocol,relay,service`) scanned by Exchange; it is not
+  a runtime registry.
+- `Configuration/**` is compiled output. Do not edit `Configuration/*.js` by
+  hand; build it from `Source/Configuration` with `Rest Compile`.
+
+**Consumers:** `Source/Protocol/Relay.ts` and `Source/Protocol/Server.ts` read
+the route policy; `Source/Bootstrap/Implementation/Cocoon/Main.ts` and
+`Source/Configuration/BundlePlan.ts` read the variant and bundle tables;
+`Source/prepublishOnly.sh` reads the content variant and build mode.
+
+**Verification:** `Test/RouteParity.test.ts`, `Test/RouteState.test.ts`,
+`Test/Variants.test.ts`, and `Source/Smoke.mjs`.
+
+---
+
+## Batch 1 - Process Entry and Hosting 🚀
+
+**Scope:** `Source/Bootstrap/**` (27 TypeScript files), including
+`Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts`, `Worker.ts`,
+`Stdio.ts`, `Port.ts`, `Hosting.ts`, and `Lifecycle.ts`, plus their Function,
+Interface, Type, and Value directories.
+
+**Entry points:**
+
+- `Main.ts` is the composition root for the `Main` content variant and the
+  default hosting path.
+- `Child.ts` is the `Child` content variant entry; `Worker.ts` and `Stdio.ts`
+  are the worker and stdio hosting entries.
+- `Port.ts` runs the shared Ready/InitData/Initialized handshake over a
+  `MessagePortLike` transport.
+
+**Contract:**
+
+- `HostingPlan()` selects `CocoonInProcess`, `CocoonChild`, `WebWorker`,
+  `ServerChild`, `None`, or `Unsupported`. `WASM` and unknown names throw
+  `Cocoon:Hosting:<Name>:Unsupported`.
+- `TransportPlan()` and `SocketSource()` select `Pipe`, `Bridge`,
+  `InheritedSocket`, `MessagePort`, or `Stdio`. `WebWorker` requires
+  `MessagePort`; `MessagePort` requires `WebWorker` hosting.
+- `Main.ts` is the only composition root that starts the Cocoon Vine server on
+  the listener path and imports Rest's extension host in-process. It sets
+  `LAND_VSCODE_OUT`, `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID`, and
+  `_VSCODE_FILE_ROOT`.
+- `Lifecycle.ts` supplies `ExitCodeName`, `TerminationBudgetMs` (5000 ms),
+  `ReconnectionGraceMs`, `WatchParent`, and `TerminateChild`.
+
+**Consumers:** The package entry for the `Main` and `Child` bundles; the smoke
+script loads the bundled `Main.js` and exercises route smokes.
+
+**Verification:** `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
+`Test/ReverseDefaults.test.ts`, `Test/Runtime.test.ts`, and the route smokes in
+`Source/Smoke.mjs`.
+
+---
+
+## Batch 2 - Protocol Boundaries 🔌
+
+**Scope:** `Source/Protocol/**` (762 TypeScript files), including the 13
+top-level barrels and the `Source/Protocol/Generated/` directory.
+
+**Entry points:**
+
+- `MainContext.ts`, `Relay.ts`, `Reverse.ts`, `Drive.ts`, `InitData.ts`,
+  `Handshake.ts`, `Socket.ts`, `Server.ts`, `Rest.ts`, `Tiles.ts`, `Latency.ts`,
+  `EditorFlow.ts`, and `ReverseDefaults.ts`.
+
+**Contract:**
+
+- **MainContext** classifies every method from the generated table: 6 `Native`
+  bootstrap replies, 559 `Relay` methods, 0 `Upstream`, and explicit `Discard`
+  for undeclared methods. `Classify` records a reason for every path.
+- **Relay** applies route policy before any socket and POSTs
+  `/Vine.CocoonService/ProcessMountainRequest` to Mountain. A policy or address
+  violation rejects with `Relay:*`; an unmapped MainContext method records
+  `Passthrough` and resolves `undefined`.
+- **Server** binds `127.0.0.1:${COCOON_GRPC_PORT || 50052}` and serves
+  `ProcessMountainRequest`, `SendMountainNotification`, `CancelOperation`, and
+  `OpenChannelFromMountain`. The token check is skipped only when
+  `VINE_AUTH_TOKEN` is unset or empty.
+- **Reverse** maps 347 notification keys and 341 request keys (688 rows, 684
+  distinct keys) onto `ExtHostContext` proxies with per-dispatcher state.
+- **Drive** calls `$initializeWorkspace`, `$initializeConfiguration`,
+  `$acceptConfigurationChanged`, `$startExtensionHost`, and `$activateByEvent`,
+  plus `$deltaExtensions` for a runtime extension delta.
+- **InitData** reads `LAND_INIT_DATA_FILE` when present; otherwise it
+  synthesizes from the Rest product, extension scan, storage, and log roots.
+- **Handshake** is a one-way `wait-ready` -> `wait-initialized` -> `rpc` state
+  machine with a 30000 ms default timeout.
+- **Socket** owns the listener and inherited descriptor. **Rest** resolves the
+  compiled extension host. **Tiles** declares 12 tile rows and InitData
+  defaults. **Latency** declares budgets and measurement.
+- **EditorFlow** keeps the per-dispatcher document, editor, selection, and tab
+  mirror. **ReverseDefaults** owns buffers, terminate-frame send, the lifecycle
+  cell, and storage-call tracking.
+
+**Consumers:** Batch 1 composes the protocol; Batch 3 wires MainContext
+handlers; Batch 4 reads the MainContext ledger and hooks; the debug `/health`
+route exposes the ledger.
+
+**Verification:** `Test/MainContext.test.ts`, `Test/Tiles.test.ts`,
+`Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts`,
+`Test/Protocol/ReverseAudit.test.ts`, `Test/Relay.test.ts`,
+`Test/RelayIntegration.test.ts`, `Test/InitData.test.ts`,
+`Test/ReverseDefaults.test.ts`, `Test/Latency.test.ts`,
+`Test/DropFileData.test.ts`, `Test/Observed.test.ts`, `Test/Boundary.test.ts`,
+and `Test/Markers.test.ts`.
+
+---
+
+## Batch 3 - Handler Bridge 🌉
+
+**Scope:** `Source/Bridge/**` (2 TypeScript files):
+`Source/Bridge/MainContext.ts` and
+`Source/Bridge/MainContext/Function/RegisterBridge.ts`.
+
+**Entry point:** `Source/Bridge/MainContext.ts` is both the module barrel and
+the `Bridge` content variant entry.
+
+**Contract:**
+
+- `RegisterBridge(RPC, MainContext, Ledger?, Relay?, Telemetry?, Classifier?)`
+  registers one MainContext handler per identifier through
+  `RegisterMainContext`.
+- It delegates classification to `Source/Protocol/MainContext.ts` and transport
+  to `Source/Protocol/Relay.ts`. It owns no classification, transport, or state.
+- `Main.ts` supplies a `TrackedRelay` wrapper that counts storage RPCs and a
+  telemetry hook that forwards `$publicLog`/`$publicLog2` events.
+
+**Consumers:** `Main.ts` and the `Bridge` content variant.
+
+**Verification:** `Test/MainContext.test.ts`, `Test/Observed.test.ts`, and
+`Test/Runtime.test.ts`.
+
+---
+
+## Batch 4 - Diagnostics and Observability 🩺
+
+**Scope:** 50 TypeScript files across `Source/Debug/**` (16), `Source/Hooks/**`
+(16), `Source/Telemetry/**` (15), `Source/Services/Dev/**` (2), and
+`Source/Utility/Land/Fix/**` (1).
+
+**Entry points:**
+
+- `Source/Debug/Server.ts` is the loopback inspection server.
+- `Source/Hooks/Enabled.ts` gates optional hooks; `Telemetry.ts`, `Debug.ts`,
+  and `DevLog.ts` forward to their underlying modules.
+- `Source/Telemetry/Configuration.ts` reads `Pipe`, `Emit`, and `Capture`;
+  `Source/Telemetry/OTLPBridge.ts` posts spans.
+- `Source/Services/Dev/Log.ts` and `Source/Utility/Land/Fix/Log.ts` are the two
+  loggers.
+
+**Contract:**
+
+- The debug server starts only when `DebugServer` selects `cocoon` or `both`,
+  binds loopback on `DebugServerPortCocoon` (default `9934`, `0` = ephemeral),
+  and serves `/health`, `/layers`, `/extensions`, `/commands`, `/processes`,
+  `/execute`, and `/command`. It has no production guard.
+- `LAND_COCOON_HOOKS` enables all hooks when unset or empty, disables all when
+  `none`, and otherwise enables only the named hooks.
+- Telemetry is OTLP-only and dev-opt-in: `Emit` is true only when `Emit` and
+  `Capture` are true and `NODE_ENV !== "production"`. `OTLPBridge` POSTs one
+  `resourceSpans` payload to `<Pipe>/v1/traces` with a 200 ms timeout, disables
+  export on the first failure, and never retries.
+- `.env.Land.Telemetry` sets `Pipe=http://127.0.0.1:4318`, `Emit=false`,
+  `Capture=false`, `Trace=`, and `Record=0`. `Record` gates Mountain's dev-log
+  file sink.
+- `Trace` controls `[DEV:<TAG>]` output; `Mend` controls `[LandFix:<Tag>]` mode
+  and allowlist.
+
+**Consumers:** `Main.ts` registers the debug health hook and the telemetry hook;
+the hooks wrap the underlying modules; the debug `/health` route exposes
+`bridge.MainContext` and `Lifecycle`.
+
+**Verification:** `Test/Runtime.test.ts` covers logging, telemetry, debug server
+behavior, and build-option gates; `Test/Boundary.test.ts` and
+`Test/Markers.test.ts` cover boundary markers.
+
+---
+
+## Batch 5 - Generated and Policy 🧾
+
+**Scope:** `Configuration/Generated/**` (2 files) and
+`Source/Protocol/Generated/**` (2 files).
+
+| File                                         | Kind              | Owner                    | Change process                                                             |
+| -------------------------------------------- | ----------------- | ------------------------ | -------------------------------------------------------------------------- |
+| `Configuration/Generated/MainContext.ts`     | Generated         | Water Emit               | Regenerate from Water; do not hand-edit                                    |
+| `Configuration/Generated/.Water_Emit.json`   | Generated         | Water Emit               | Regenerate; manifest for the emitted table                                 |
+| `Source/Protocol/Generated/ReversePolicy.ts` | Authored + parity | Cocoon                   | Edit the policy, then run `Maintain Codegen Reverse`                       |
+| `Source/Protocol/Generated/ReverseRoutes.ts` | Generated         | Maintain Codegen Reverse | Regenerate from the policy, Rest protocol facts, and Mountain/Vine senders |
+
+**Contract:**
+
+- `Configuration/Generated/MainContext.ts` reports 89 shapes, 565 methods, 565
+  `Relay` rows, 0 `Upstream` rows, and a digest over canonical method rows.
+  `Source/Protocol/MainContext/Value/Generated.ts` re-exports the summary;
+  `Classify.ts` reads the table through `Find_Method`.
+- `Source/Protocol/Generated/ReversePolicy.ts` holds the authored route key
+  groups, bindings, kind overrides, and audit tables, plus the generated
+  `RouteFacts` parity output. `Source/Protocol/Generated/ReverseRoutes.ts` is
+  the generated route output.
+- Generated files are never edited by hand. `Configuration/Generated` is
+  excluded from hand formatting; `Source/Protocol/Generated/ReverseRoutes.ts`
+  carries a generated-file header.
+
+**Consumers:** Batch 2 imports the generated MainContext table and the reverse
+route rows. Batch 6 proves the table against Water's protocol facts and the
+audit policy.
+
+**Verification:** `Test/MainContext.test.ts`,
+`Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts`, and
+`Test/RouteParity.test.ts`.
+
+---
+
+## Batch 6 - Verification 🧪
+
+**Scope:** `Test/**` (25 TypeScript files, including 18 `*.test.ts` files and
+support modules, plus 8 non-TypeScript fixtures), `vitest.config.ts`,
+`tsconfig.check.json`, and `tsconfig.json`.
+
+**Entry points:**
+
+- `pnpm test` runs `vitest --run` over `Test/**/*.test.ts`.
+- `pnpm type-check` runs `tsc --noEmit -p tsconfig.check.json` over `Source`,
+  `Test`, and `Configuration/Generated`.
+- `pnpm smoke` runs `Source/Smoke.mjs`.
+- `pnpm run gate` runs tests, type check, and smoke in order.
+
+**Contract:**
+
+- `vitest.config.ts` runs files sequentially (`fileParallelism: false`,
+  `maxWorkers: 1`, `minWorkers: 1`) with 15 s test and hook timeouts.
+- Tests read the real generated table (`Configuration/Generated/MainContext.ts`)
+  and the generated reverse rows rather than copying them.
+- `Test/Fixtures/Rest` holds minimal Rest fixtures; it is not a real Rest
+  output.
+- `Source/Smoke.mjs` builds every content variant, load-checks outputs, runs
+  route smokes R1/R2/R3/R4/R5/R10/R30/R31/R33, and writes
+  `Target/receipts/Build.json`.
+
+**Consumers:** Every batch; a change to a batch updates its matching gate.
+
+**Verification:** The gate is the verification. `pnpm run gate` is the final
+check before a change is proposed.
+
+---
+
+## Batch 7 - Documentation 📖
+
+**Scope:** `Documentation/GitHub/**` and the root `README.md` and
+`CHANGELOG.md`.
+
+**Entry points:** `Documentation/GitHub/README.md` is the entry page. The GitHub
+documentation set is:
+
+- [README](./README.md) - current shape, source map, and boundaries
+- [Architecture](./Architecture.md) - layer map and startup sequence
+- [DeepDive](./DeepDive.md) - module contracts and limits
+- [Integration Reference](./CocoonImplementationPlan.md) - Wind and Mountain
+  integration contract
+- [Implementation Summary](./CocoonImplementationSummary.md) - subsystem map and
+  capabilities
+- [Source Reference](./SourceRefactoringPlan.md) - module map and data flow
+- [Source Conventions](./RefactoringStrategy.md) - file, naming, and ownership
+  rules
+- [Batch and Ownership Map](./RefactoringBatchPlan.md) - this map
+- [VS Code Validation Checklist](./VsCodeValidationChecklist.md) - parity checks
+
+**Contract:**
+
+- Documentation describes current state and current paths. Every source path in
+  a backtick must resolve under the Element root; every relative Markdown link
+  must resolve to an existing document.
+- Tables, diagrams, callouts, and code-block labels follow the GitHub
+  documentation style: H1 title, `---`, a numbered `## Table of Contents`,
+  `---`, H2 sections with emoji, and the standard Cocoon footer.
+- A documentation change that describes a behavior change is reviewed with the
+  matching source batch.
+
+**Verification:** Path and link checks, Prettier `--check` on changed files, and
+review against the source tree.
+
+---
+
+## Ownership Matrix 👥
+
+| Path or surface                              | Owner                        | Cocoon's authority                                                                             | Approval for a change                                          |
+| -------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `Source/Configuration/**`                    | Cocoon                       | Owns the route mirror and variant tables                                                       | Cocoon reviewer; parity test with Vine/Mountain                |
+| `Source/Bootstrap/**`                        | Cocoon                       | Owns process entry, hosting, and handshake port                                                | Cocoon reviewer                                                |
+| `Source/Protocol/**`                         | Cocoon                       | Owns MainContext, Relay, Reverse, Drive, InitData, Server, Socket, EditorFlow, ReverseDefaults | Cocoon reviewer; protocol changes also review Rest/Water facts |
+| `Source/Bridge/**`                           | Cocoon                       | Owns handler wiring only                                                                       | Cocoon reviewer                                                |
+| `Source/Debug/**`                            | Cocoon                       | Owns the loopback inspection server                                                            | Cocoon reviewer                                                |
+| `Source/Hooks/**`                            | Cocoon                       | Owns hook gating and forwarding                                                                | Cocoon reviewer                                                |
+| `Source/Telemetry/**`                        | Cocoon                       | Owns OTLP configuration and export                                                             | Cocoon reviewer                                                |
+| `Source/Services/Dev/**`                     | Cocoon                       | Owns the `[DEV:<TAG>]` logger                                                                  | Cocoon reviewer                                                |
+| `Source/Utility/Land/Fix/**`                 | Cocoon                       | Owns the `[LandFix:<Tag>]` logger                                                              | Cocoon reviewer                                                |
+| `Source/Export.ts`                           | Cocoon and Exchange          | Declares the export dialect and payload contracts                                              | Cocoon reviewer; Exchange scan must still resolve              |
+| `Source/Protocol/Generated/ReversePolicy.ts` | Cocoon                       | Authored policy input plus generated `RouteFacts` parity output                                | Cocoon reviewer; regenerate `ReverseRoutes.ts`                 |
+| `Source/Protocol/Generated/ReverseRoutes.ts` | Maintain Codegen Reverse     | Generated output                                                                               | Regenerate; do not hand-edit                                   |
+| `Configuration/Generated/**`                 | Water Emit                   | Consumer of the MainContext table                                                              | Regenerate; do not hand-edit                                   |
+| `Configuration/*.js`                         | Rest Compile                 | Compiled output from `Source/Configuration`                                                    | Rebuild; do not hand-edit                                      |
+| `Target/**`                                  | Rest Compile and Rest Bundle | Build output                                                                                   | Rebuild; not source                                            |
+| `Test/**`                                    | Cocoon                       | Owns gates and fixtures                                                                        | Cocoon reviewer                                                |
+| `Documentation/GitHub/**`                    | Cocoon docs                  | Owns current documentation                                                                     | Cocoon docs reviewer                                           |
+| Compiled VS Code tree                        | Rest                         | Consumer and host                                                                              | Rest owner                                                     |
+| Vine route and protocol                      | Vine and Mountain            | Mirror in `Source/Configuration/Route.ts`                                                      | Vine/Mountain owner for the contract; Cocoon for the mirror    |
+| Policy, state, health, restart               | Mountain                     | Client and server boundary                                                                     | Mountain owner                                                 |
+| UI and channel bridge                        | Wind and Sky                 | Consumer                                                                                       | Wind/Sky owner                                                 |
+| Rust/WASM extension host                     | Grove                        | Separate Element                                                                               | Grove owner                                                    |
+| Build, update, and format CLI                | Maintain                     | Cocoon keeps its own build and smoke scripts                                                   | Maintain owner for the CLI; Cocoon for its scripts             |
+
+> [!IMPORTANT]
+>
+> Ownership is about change authority, not code location. A change in Cocoon
+> that alters a Rest protocol fact, a Water-generated table, a Vine route row,
+> or a Mountain policy needs the owner of that surface in review even when the
+> edit lands in `Source/`.
+
+---
+
+## Change Order and Boundaries 🧭
+
+Batches are numbered for grouping, not for build order. The dependency order for
+a change is:
+
+1. **Batch 0 and Batch 5** - the configuration, route, variant, and generated
+   policy surfaces.
+2. **Batch 2** - the protocol boundaries that consume those surfaces.
+3. **Batch 3 and Batch 4** - handler wiring and diagnostics that consume the
+   protocol.
+4. **Batch 1** - the composition root that wires everything together.
+5. **Batch 6** - the gates that prove the result.
+6. **Batch 7** - the documentation that describes the result.
+
+### Change recipes
+
+| Change                                     | Batches to touch                                                                                                                             | Gates to run                                                                                        |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Route or policy row                        | Batch 0 (`Source/Configuration/Route.ts`), Batch 5 (`ReversePolicy.ts` when the reverse route changes), Batch 2 (`Relay`/`Server` consumers) | `Test/RouteParity.test.ts`, `Test/RouteState.test.ts`, `Test/Relay.test.ts`                         |
+| Variant, hosting, or transport row         | Batch 0 (`Source/Configuration/Variants.ts`), Batch 1 (`Hosting.ts`/`Port.ts`), Batch 2 (`Socket.ts`)                                        | `Test/Variants.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`                            |
+| MainContext classification or native reply | Batch 5 (generated table if the method set changes), Batch 2 (`MainContext.ts`), Batch 3 (`RegisterBridge`)                                  | `Test/MainContext.test.ts`, `Test/Tiles.test.ts`, `Test/Observed.test.ts`                           |
+| Reverse route key or target                | Batch 5 (`ReversePolicy.ts`, regenerate `ReverseRoutes.ts`), Batch 2 (`Reverse.ts` and its route directory)                                  | `Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts` |
+| InitData field or default                  | Batch 2 (`InitData.ts`), Batch 1 (`Main.ts`/`Port.ts` consumers)                                                                             | `Test/InitData.test.ts`                                                                             |
+| Handshake or socket behavior               | Batch 2 (`Handshake.ts`/`Socket.ts`), Batch 1 (`Port.ts`/`Main.ts`)                                                                          | `Test/Handshake.test.ts`, `Test/Socket.test.ts`                                                     |
+| Editor flow or reverse state               | Batch 2 (`EditorFlow.ts`, `Reverse.ts`, `ReverseDefaults.ts`)                                                                                | `Test/Reverse.test.ts`, `Test/ReverseDefaults.test.ts`                                              |
+| Telemetry, debug, or logging               | Batch 4 (`Source/Debug`, `Source/Hooks`, `Source/Telemetry`, `Source/Services/Dev`, `Source/Utility/Land/Fix`)                               | `Test/Runtime.test.ts`                                                                              |
+| Export surface                             | Batch 0 (`Source/Export.ts`), Batch 2 (if the runtime surface changes)                                                                       | `Test/MainContext.test.ts`, `Test/Boundary.test.ts`, Exchange scan                                  |
+| Documentation only                         | Batch 7                                                                                                                                      | Path/link checks, Prettier `--check`                                                                |
+
+### Boundaries not to cross
+
+- Do not edit `Configuration/Generated/MainContext.ts` or
+  `Source/Protocol/Generated/ReverseRoutes.ts` by hand.
+- Do not move route or policy decisions into `Source/Bridge`; the bridge only
+  wires handlers.
+- Do not add a second transport or classification table outside
+  `Source/Protocol`; the protocol boundary is the single owner.
+- Do not add a process-wide state map without a reset path or a documented
+  fallback reason.
+- Do not put UI rendering or window state in Cocoon; that belongs to Wind and
+  Sky through Mountain.
+- Do not reimplement the `vscode` API; Rest owns the extension host.
+- Do not add a default child process; hosting is selected by the route and
+  environment.
+- Do not let documentation name a path that does not exist under the Element
+  root.
 
 > [!NOTE]
 >
-> The configuration tree is compiled in a first pass because the watched source
-> build consumes the compiled target config from it.
-
-## Orchestration Layer&#x2001;⚙️
-
-[Service/Mapping.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Mapping.ts)
-is the composition root. It is a lean singleton registry: no `Layer`, no `pipe`,
-no `provide` machinery.
-
-- `composeAppLayer()` returns a plain record of seven already-initialised
-  services
-- `getTelemetry()`, `getHealth()`, `getMountainClient()` and their siblings
-  return one service each
-- `AppServices` is inferred from `composeAppLayer`, so the record shape is the
-  single source of truth
-
-> [!NOTE]
->
-> Callers receive live instances directly, so there is no layer graph to resolve
-> at call time.
-
-### Effect services&#x2001;🧪
-
-[Service/Effect](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect)
-holds the implementations behind those singletons, re-exported through its
-barrel as `export { BootstrapTag, BootstrapLive, BootstrapMock, runBootstrap }`.
-
-- [Bootstrap.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Bootstrap.ts) -
-  host startup, exporting `runBootstrap` and a `BootstrapResult`
-- [Extension.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Extension.ts) -
-  extension lifecycle as an Effect service
-- [Health.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Health.ts) -
-  liveness and readiness reporting
-- [RPCServer.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/RPCServer.ts) -
-  RPC server lifecycle
-- [Telemetry.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Telemetry.ts) -
-  telemetry emission
-- [Module/Interceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Module/Interceptor.ts) -
-  module resolution interception
-- [Mountain/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Mountain/Client.ts) -
-  Mountain transport client
-
-> [!NOTE]
->
-> Every Effect service exports a Tag, a Live and a Mock, which is what lets the
-> registry in `Mapping.ts` stay flat.
-
-## IPC&#x2001;🔌
-
-[IPC](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC) carries
-every call between the editor and the extension host. Its protocol module
-defines
-`export type IPCProtocolMessage = IPCRequest | IPCResponse | IPCNotification`.
-
-- [Protocol.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Protocol.ts) -
-  the three message shapes plus the `ProtocolMessageType` enum
-- [Channel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Channel.ts) -
-  `BaseMessage` and the `IPCMessage` union of request, response and event
-- [Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Handler.ts) -
-  the `IPCHandler` class plus `RequestID` and `HandlerOptions`
-- [Message](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Message) -
-  serialization, batching, validation and `VSBuffer` framing
-- [Type/Converter.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/IPC/Type/Converter.ts) -
-  conversion helpers used on the wire
-
-> [!NOTE]
->
-> Requests expect a response and notifications do not, which is the distinction
-> routing switches on.
-
-## Codegen&#x2001;🏗️
-
-[Codegen](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen)
-walks the same VS Code source tree Wind walks, but narrows to the extension host
-subtree and emits Cocoon-side `IExtHost*Upstream` schemas grounded in real
-upstream source. It reuses every Wind extractor verbatim; only the file-name
-predicate and the emit destination differ.
-
-- [Extract](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen/Extract) -
-  `IsExtHostFile` narrows the walk, and the iterator reads decorators
-- [Emit](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen/Emit) -
-  `EmitExtHostSchema` writes the generated schema
-- [Run](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen/Run) -
-  `RunExtHostCodegen` drives the pipeline and returns a
-  `RunExtHostCodegenSummary`
-- [Type](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen/Type) -
-  decorator record types shared across the stages
-
-> [!NOTE]
->
-> The barrel exports only `RunExtHostCodegen` and its options types, so the
-> extractors stay internal.
-
-## Configuration and Build&#x2001;📦
-
-[Configuration/ESBuild](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild)
-composes the build. Its barrel re-exports `BaseConfig`, `TargetConfig` and
-`CompileConfig`, alongside
-[Bootstrap.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/Bootstrap.ts),
-[Cocoon.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/Cocoon.ts)
-and
-[Target.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/Target.ts).
-
-[Configuration/Mountain/Config.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/Mountain/Config.ts)
-holds Mountain settings, and
-[Integration/Mountain/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Integration/Mountain/Client.ts)
-is the integration-side client.
-
-> [!NOTE]
->
-> Three configs are layered rather than merged, so a target can override the
-> base without editing it.
-
-## Bootstrap&#x2001;🚀
-
-[Bootstrap](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap)
-starts the host.
-[Implementation/Cocoon/Main.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/Implementation/Cocoon/Main.ts)
-is the process entry point, and
-[WebSocket/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/WebSocket/Server.ts)
-puts a socket in front of it via
-`export async function StartWebSocketServer(): Promise<void>`.
-
-> [!NOTE]
->
-> The server resolves once it is listening; connection handling continues after
-> the promise settles.
-
-## Debug&#x2001;🐞
-
-[Debug/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Debug/Server.ts)
-exposes a small command server for development. It is explicitly started and
-stopped rather than always-on: `RegisterHooks(Next: CommandHooks)` installs
-handlers, `Start(): number | null` binds and returns the port, and `Stop()`
-tears it down.
-
-> [!NOTE]
->
-> `Start` returns `null` when the server is disabled, which is the signal
-> callers check before wiring hooks.
-
-## PatchProcess&#x2001;🩹
-
-[PatchProcess](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess)
-rewrites parts of the running host.
-[Loader.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Loader.ts)
-finds patches,
-[Validator.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Validator.ts)
-checks them,
-[Security.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Security.ts)
-gates them, and
-[Patcher.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess/Patcher.ts)
-applies them through `RunPatchProcess` and `ReloadSecurityPolicy`.
-
-> [!WARNING]
->
-> `ReloadSecurityPolicy` re-reads the gate at runtime, so a policy change takes
-> effect without restarting the host.
-
-## Platform&#x2001;🖥️
-
-[Platform](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform)
-is the OS abstraction layer, re-exported as namespaces from its barrel. Its
-platform identity is a closed union:
-`export type PlatformName = "Web" | "Windows" | "Mac" | "Linux"`.
-
-- [OS.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/OS.ts) -
-  `PlatformNumber`, `OperatingSystem`, `OSArchitecture` and path separators
-- [Environment.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Environment.ts) -
-  environment inspection
-- [Process.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Process.ts) -
-  process-level helpers
-- [Logger.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Logger.ts) -
-  platform logging
-- [Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/Service.ts) -
-  platform service surface
-- [FiddeeRoot.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/FiddeeRoot.ts) -
-  root path resolution
-- [VSCode/Type.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Platform/VSCode/Type.ts) -
-  VS Code platform types
-
-> [!NOTE]
->
-> `Web` is a first-class platform here, which is why path handling is never
-> assumed to be POSIX.
-
-## Interfaces&#x2001;📐
-
-[Interfaces](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces)
-holds the contracts both service stacks implement.
-[I](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/I)
-covers configuration, error handling, extension host, file system, module
-interception, Mountain client, performance monitoring, security and terminal.
-[IAPI](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IAPI)
-and
-[IGRPC](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IGRPC)
-cover API construction and the gRPC server respectively.
-
-[IAPIFactory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Interfaces/IAPIFactory.ts)
-pairs the contract with its injection token:
-`export const IAPIFactory: unique symbol = Symbol.for("IAPIFactory")`, alongside
-`APIConstructionRequest`, `APIConstructionResult` and `APIValidationResult`.
-
-> [!NOTE]
->
-> The interface and the symbol share a name, so one import gives both the type
-> and the token.
-
-## Services&#x2001;🧰
-
-[Services](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services)
-is the legacy Promise-based stack the plan calls "old-style". It is the largest
-directory in the tree and remains in use.
-
-| Module                                                                                                                 | Purpose                                                       |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [API/Factory](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory)                       | Constructs the VS Code API object handed to extensions        |
-| [Command.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Command.ts)                         | Command registration and dispatch                             |
-| [Configuration.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Configuration.ts)             | `Configuration` class plus its `ConfigurationLive` binding    |
-| [Dev/Log.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dev/Log.ts)                         | `CocoonDevLog` tagged development logging                     |
-| [Dual/Track.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dual/Track.ts)                   | Dual-track dispatch between the Rust and Node implementations |
-| [Echo/Action](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Echo/Action)                       | `CocoonEchoClient` and the echo action protocol               |
-| [Error/Handling](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Error/Handling)                 | `ErrorHandlingService` with circuit-breaker state             |
-| [Extension](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension)                           | Extension context and host service                            |
-| [Extensions/Scanner.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extensions/Scanner.ts)   | `ScanAllExtensions` discovery and scan statistics             |
-| [File/System](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/File/System)                       | File system service                                           |
-| [gRPC/Server](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server)                       | gRPC server implementation                                    |
-| [Handler](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler)                               | Request routing and the VS Code API namespace implementations |
-| [Health.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Health.ts)                           | Health reporting for the legacy stack                         |
-| [Init/Data.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Init/Data.ts)                     | Initialization payload assembled at startup                   |
-| [Language/Provider](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Language/Provider)           | Language provider registration                                |
-| [Logger.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Logger.ts)                           | Legacy logging service                                        |
-| [Metrics/Collector.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Metrics/Collector.ts)     | Metric collection                                             |
-| [Module/Interceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Module/Interceptor.ts)   | Module interception entry point                               |
-| [ModuleInterceptor](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/ModuleInterceptor)           | Interceptor index and its types                               |
-| [Mountain](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain)                             | Mountain client and gRPC bridge                               |
-| [Performance/Monitoring](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Performance/Monitoring) | Performance monitoring service                                |
-| [Security/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Security/Service.ts)       | Security policy service                                       |
-| [Terminal/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Terminal/Service.ts)       | Terminal creation and lifecycle                               |
-| [Window](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Window)                                 | Dialogs, progress, quick input, status and webviews           |
-| [Workspace.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Workspace.ts)                     | Workspace folder and document services                        |
-
-[Dual/Track.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Dual/Track.ts)
-is the migration seam: `IsRustDeferralEnabled(Method)` decides per method
-whether to defer, and `TryMountainThenNode<T>()` runs the Rust path first with
-the Node implementation as fallback.
-
-> [!NOTE]
->
-> `IsUnknownMethodError` distinguishes a missing Rust method from a genuine
-> failure, which is what makes the fallback safe.
-
-### Handler namespaces&#x2001;🧭
-
-[Services/Handler/VSCodeAPI](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VSCodeAPI)
-implements the VS Code API surface namespace by namespace - commands, languages,
-window, workspace, tasks, tests, debug, scm, comments, authentication, env and
-extensions - while
-[Request/Routing/Handler.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/Request/Routing/Handler.ts)
-dispatches incoming calls to them.
-
-Discovery feeds that surface:
-[Scanner.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extensions/Scanner.ts)
-exposes `ScanAllExtensions`, returning `ScannedExtension` records plus a
-`ScannerStatistics` summary.
-
-> [!NOTE]
->
-> The scanner reports statistics alongside the extensions, which the activation
-> path logs on startup.
-
-## TypeConverter&#x2001;🔁
-
-[TypeConverter](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter)
-marshals VS Code API types across the IPC boundary. It covers
-[Dialog](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Dialog),
-[Main](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Main),
-[Quick](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Quick),
-[Status](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Status),
-[TreeView](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/TreeView),
-[Webview](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Webview),
-[Workspace](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Workspace),
-[Task.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Task.ts)
-and
-[Command.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter/Command.ts).
-
-The dialog converter flattens file filters for the wire through
-`SerializeFilters(Filters?)`.
-
-> [!NOTE]
->
-> Filters arrive as a record and leave in a wire-safe shape, because the native
-> dialog cannot receive the object form.
-
-## Utility&#x2001;🧷
-
-[Utility](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility)
-holds the shared primitives. Errors are values here, not exceptions:
-`export type Result<T, E = Error> = Ok<T> | Err<E>`.
-
-- [Result.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Result.ts) -
-  the `Ok`/`Err`/`Result` union used instead of throwing
-- [Event/Stream.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Event/Stream.ts) -
-  `CreateEventStream` and the `EventStream<T>` interface
-- [Glob/To/Regex.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Glob/To/Regex.ts) -
-  `GlobToRegex` translation for file matching
-- [Tier.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Tier.ts) -
-  tier classification
-- [Land/Fix](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Land/Fix) -
-  Land-specific fixups
-
-> [!NOTE]
->
-> The readonly `success` field is the discriminant, so narrowing a `Result`
-> needs no type guard function.
-
-## Remaining Subsystems&#x2001;🧵
-
-Four areas sit outside Phase 1's scope but complete the picture.
-
-[Telemetry](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry)
-bridges to OTLP via
-[OTLPBridge.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/OTLPBridge.ts)
-and buffers events through
-[PostHog](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/PostHog),
-which splits into buffer, configuration, event, identifier and transport
-modules, with
-[Post/Hog](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/Post/Hog)
-alongside it.
-
-[WebviewPanel](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel)
-owns panel creation, messaging, state and serialization through
-[Factory.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Factory.ts),
-[Panel.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Panel.ts),
-[Serializer.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/Serializer.ts)
-and
-[State.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/WebviewPanel/State.ts).
-
-[Shim/NodeModuleInterceptor.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Shim/NodeModuleInterceptor.ts)
-intercepts Node module resolution so extensions receive Cocoon's `vscode`
-module, and
-[Scripts/PerformanceBenchmark.js](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Scripts/PerformanceBenchmark.js)
-measures the result.
-
-Both telemetry and webview messaging consume the shared `CreateEventStream<T>()`
-primitive rather than each defining an emitter.
-
-> [!NOTE]
->
-> Sharing one stream implementation is why a telemetry sink and a webview
-> channel behave identically under backpressure.
-
-## Corrections Applied&#x2001;📝
-
-Four claims in the original plan did not survive checking against the tree on
-`Current`. They are corrected in the reconciliation table above and listed here
-for the record.
-
-1. `Element/Cocoon/Source/ServiceMapping.ts` does not exist. The real file is
-   `Source/Service/Mapping.ts`, and it is 54 lines, not 220.
-2. `Source/Orchestration/` was never created. The directory shipped as
-   `Source/Service/`.
-3. `Orchestration/OldStyleServices.ts` was never written. Legacy services
-   remained in `Source/Services/`.
-4. `Orchestration/EffectServices.ts` was never written. `EffectServices` is an
-   exported constant inside `Source/Service/Mapping.ts`.
-
-> [!NOTE]
->
-> Both original blocks are retained unchanged as the historical statement of
-> intent, even though the paths inside them no longer resolve.
+> A batch boundary is a review boundary, not a hard wall. A single change may
+> touch several batches, but the owner of each touched batch should see the
+> change, and the gates for each batch should run before the change is proposed.
+
+---
+
+## Review Checklist ✅
+
+- [ ] The change identifies its batch and owner.
+- [ ] Cross-batch consumers are updated (configuration to protocol, protocol to
+      bridge, protocol to entry, diagnostics to entry).
+- [ ] Generated files were regenerated through Water or
+      `Maintain Codegen Reverse`, not edited by hand.
+- [ ] New route or policy rows are mirrored in `Source/Configuration/Route.ts`
+      and proven by `Test/RouteParity.test.ts`.
+- [ ] New reverse routes have a `ReversePolicy.ts` entry, a regenerated
+      `ReverseRoutes.ts`, and an audit entry.
+- [ ] New MainContext methods are in the generated table and in the matching
+      `Test/MainContext.test.ts` / `Test/Tiles.test.ts` expectations.
+- [ ] New state is per dispatcher or reset on session start.
+- [ ] The batch's tests and `pnpm run gate` pass.
+- [ ] `node_modules/.bin/prettier.cmd --check` passes on changed files.
+- [ ] Documentation paths and links resolve; documentation describes current
+      state and current paths.
+- [ ] `Source/Export.ts` still resolves for Exchange if the export surface
+      changed.
+
+---
+
+## Related Documentation 📖
+
+- [README](./README.md) - current shape, source map, and boundaries
+- [Architecture](./Architecture.md) - layer map and startup sequence
+- [DeepDive](./DeepDive.md) - module contracts and limits
+- [Integration Reference](./CocoonImplementationPlan.md) - Wind and Mountain
+  integration contract
+- [Implementation Summary](./CocoonImplementationSummary.md) - subsystem map and
+  capabilities
+- [Source Reference](./SourceRefactoringPlan.md) - module map and data flow
+- [Source Conventions](./RefactoringStrategy.md) - file, naming, and ownership
+  rules
+- [VS Code Validation Checklist](./VsCodeValidationChecklist.md) - parity checks
+- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) -
+  compiled VS Code tree owner
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+  native host and process supervisor
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+  gRPC contract
+- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
+  Rust/WASM extension host
+
+---
+
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+[GitHub Repository](https://github.com/CodeEditorLand/Cocoon) |
+[Report an Issue](https://github.com/CodeEditorLand/Cocoon/issues)
