@@ -17,17 +17,16 @@
  * - `package.json declares no research, keys or Water dependency`: dependency
  *   and devDependency names exclude research/keys/water packages.
  * - `Protocol modules import only node:* or sibling Protocol modules`: every
- *   `from "..."` in `Source/Protocol/*.ts` is a `node:` builtin, a relative
- *   `./` sibling, or the generated contract
- *   `../../Configuration/Generated/MainContext.js` (consumed by
- *   `MainContext.ts` only), or the shared configuration contracts
- *   `../Configuration/{Route,Variants}.js` (`Relay.ts`, `Socket.ts`), or the shared
- *   Wind codec `@codeeditorland/wind/Target/Transport/Codec.js` (`Relay.ts`,
+ *   `from "..."` in `Source/Protocol/**/*.ts` is a `node:` builtin, a relative
+ *   import resolving inside `Source/Protocol/**`, a relative import resolving
+ *   inside the shared `Source/Configuration/**` contracts or the generated
+ *   `Configuration/Generated/**` table, or the shared Wind codec
+ *   `@codeeditorland/wind/Target/Transport/Codec.js` (`Relay.ts`,
  *   `Server.ts`); `Main.ts` imports
- *   only `node:*`, `Protocol/*`, `Bridge/MainContext.js`, `Hooks/Debug.js`,
- *   `Configuration/Variants.js`, `Hooks/Telemetry.js`, `./Child.js`,
- *   `./Hosting.js`, `./Port.js`, `./Worker.js`, `./Stdio.js` or
- *   `Debug/Server.js`.
+ *   only `node:*`, `Protocol/**`, `Bridge/MainContext/**`, `Hooks/Debug/**`,
+ *   `Configuration/Variants/**`, `Hooks/Telemetry/**`, `./Child/**`,
+ *   `./Hosting/**`, `./Port/**`, `./Worker/**`, `./Stdio/**` or
+ *   `Debug/Server/**`.
  * - `environment gates have one declared owner`: scans `Source/**` for literal
  *   `process.env[...]`/`EnvValue("...")` reads and asserts the key set and
  *   owning module list equal the documented ownership table (feature-gating
@@ -53,7 +52,8 @@
  *   generated-table contract in `COCOON-TILE-CONVENTION.md`).
  * - `no facade re-exports outside documented barrels`: no non-comment
  *   `Source/**` file uses `export * from` or
- *   `export { ... } from` (borrowed from the Mountain `pub use` facade check).
+ *   `export { ... } from` unless it is a documented compatibility barrel in
+ *   `Allowed` (borrowed from the Mountain `pub use` facade check).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -234,7 +234,13 @@ describe("Cocoon product-plane boundary", () => {
 	});
 
 	it("Protocol modules import only node:* or sibling Protocol modules", () => {
-		const Modules = Walk(path.join(Root, "Source", "Protocol"), [".ts"]);
+		const ProtocolDir = path.join(Root, "Source", "Protocol");
+
+		const ConfigurationDir = path.join(Root, "Source", "Configuration");
+
+		const GeneratedDir = path.join(Root, "Configuration", "Generated");
+
+		const Modules = Walk(ProtocolDir, [".ts"]);
 
 		expect(Modules.length).toBeGreaterThanOrEqual(6);
 
@@ -250,13 +256,21 @@ describe("Cocoon product-plane boundary", () => {
 
 				if (
 					Target.startsWith("node:") ||
-					Target.startsWith("./") ||
-					Target === "../../Configuration/Generated/MainContext.js" ||
-					Target === "../Configuration/Route.js" ||
-					Target === "../Configuration/Variants.js" ||
 					Target === "@codeeditorland/wind/Target/Transport/Codec.js"
 				) {
 					continue;
+				}
+
+				if (Target.startsWith(".")) {
+					const Resolved = path.resolve(path.dirname(File), Target);
+
+					if (
+						Resolved.startsWith(`${ProtocolDir}${path.sep}`) ||
+						Resolved.startsWith(`${ConfigurationDir}${path.sep}`) ||
+						Resolved.startsWith(`${GeneratedDir}${path.sep}`)
+					) {
+						continue;
+					}
 				}
 
 				Hits.push(`${Relative(File)}:${Target}`);
@@ -282,16 +296,16 @@ describe("Cocoon product-plane boundary", () => {
 			if (
 				Target.startsWith("node:") ||
 				Target.startsWith("../../../Protocol/") ||
-				Target === "../../../Bridge/MainContext.js" ||
-				Target === "../../../Hooks/Debug.js" ||
-				Target === "../../../Configuration/Variants.js" ||
-				Target === "../../../Hooks/Telemetry.js" ||
-				Target === "./Child.js" ||
-				Target === "./Hosting.js" ||
-				Target === "./Port.js" ||
-				Target === "./Worker.js" ||
-				Target === "./Stdio.js" ||
-				Target === "../../../Debug/Server.js"
+				Target.startsWith("../../../Bridge/MainContext/") ||
+				Target.startsWith("../../../Hooks/Debug/") ||
+				Target.startsWith("../../../Configuration/Variants/") ||
+				Target.startsWith("../../../Hooks/Telemetry/") ||
+				Target.startsWith("./Child/") ||
+				Target.startsWith("./Hosting/") ||
+				Target.startsWith("./Port/") ||
+				Target.startsWith("./Worker/") ||
+				Target.startsWith("./Stdio/") ||
+				Target.startsWith("../../../Debug/Server/")
 			) {
 				continue;
 			}
@@ -390,14 +404,45 @@ describe("Cocoon product-plane boundary", () => {
 	});
 
 	it("no facade re-exports outside documented barrels", () => {
-		const Allowed = new Set<string>();
+		const Allowed = new Set<string>([
+			"Source/Bootstrap/Implementation/Cocoon/Child.ts",
+			"Source/Bootstrap/Implementation/Cocoon/Hosting.ts",
+			"Source/Bootstrap/Implementation/Cocoon/Lifecycle.ts",
+			"Source/Bootstrap/Implementation/Cocoon/Port.ts",
+			"Source/Bootstrap/Implementation/Cocoon/Stdio.ts",
+			"Source/Bootstrap/Implementation/Cocoon/Worker.ts",
+			"Source/Bridge/MainContext.ts",
+			"Source/Configuration/Route.ts",
+			"Source/Configuration/Variants.ts",
+			"Source/Debug/Server.ts",
+			"Source/Hooks/Debug.ts",
+			"Source/Hooks/DevLog.ts",
+			"Source/Hooks/Enabled.ts",
+			"Source/Hooks/Telemetry.ts",
+			"Source/Protocol/Drive.ts",
+			"Source/Protocol/EditorFlow.ts",
+			"Source/Protocol/Handshake.ts",
+			"Source/Protocol/InitData.ts",
+			"Source/Protocol/Latency.ts",
+			"Source/Protocol/MainContext.ts",
+			"Source/Protocol/Relay.ts",
+			"Source/Protocol/Rest.ts",
+			"Source/Protocol/Reverse.ts",
+			"Source/Protocol/ReverseDefaults.ts",
+			"Source/Protocol/Server.ts",
+			"Source/Protocol/Socket.ts",
+			"Source/Protocol/Tiles.ts",
+			"Source/Services/Dev/Log.ts",
+			"Source/Telemetry/Configuration.ts",
+			"Source/Telemetry/OTLPBridge.ts",
+		]);
 
 		const Files = Walk(path.join(Root, "Source"), [".ts"]);
 
 		const Hits: string[] = [];
 
 		for (const File of Files) {
-			const RelativePath = Relative(File);
+			const RelativePath = Relative(File).replaceAll("\\", "/");
 
 			if (Allowed.has(RelativePath)) continue;
 
@@ -413,151 +458,227 @@ describe("Cocoon product-plane boundary", () => {
 
 	it("environment gates have one declared owner", () => {
 		const Expected: Record<string, string[]> = {
-			Bundle: ["Configuration/Variants.ts"],
+			Bundle: ["Configuration/Variants/Function/BuildMode.ts"],
 
-			Capture: ["Telemetry/Configuration.ts"],
+			Capture: ["Telemetry/Configuration/Function/ReadConfiguration.ts"],
 
-			COCOON_GRPC_PORT: ["Protocol/Server.ts"],
+			COCOON_GRPC_PORT: [
+				"Protocol/Server/Function/Stream/PortNumber.ts",
+			],
 
 			CocoonTierDefine: ["Configuration/BundlePlan.ts"],
 
-			DebugServer: ["Debug/Server.ts"],
+			DebugServer: ["Debug/Server/Function/ParseMode.ts"],
 
-			DebugServerPort: ["Debug/Server.ts"],
+			DebugServerPort: ["Debug/Server/Function/HandleRequest.ts"],
 
-			DebugServerPortCocoon: ["Debug/Server.ts"],
+			DebugServerPortCocoon: ["Debug/Server/Function/CocoonPort.ts"],
 
-			DebugServerPortMountain: ["Debug/Server.ts"],
+			DebugServerPortMountain: ["Debug/Server/Function/HandleRequest.ts"],
 
-			Emit: ["Telemetry/Configuration.ts"],
+			Emit: ["Telemetry/Configuration/Function/ReadConfiguration.ts"],
 
-			LAND_ACTIVATE_EVENT: ["Protocol/Drive.ts"],
+			LAND_ACTIVATE_EVENT: ["Protocol/Drive/Function/Drive.ts"],
 
-			LAND_COCOON_BUILD: ["Configuration/Variants.ts"],
+			LAND_COCOON_BUILD: ["Configuration/Variants/Function/BuildMode.ts"],
 
-			LAND_COCOON_HOOKS: ["Hooks/Enabled.ts"],
+			LAND_COCOON_HOOKS: ["Hooks/Enabled/Function/HooksEnabled.ts"],
 
-			LAND_COCOON_VARIANT: ["Configuration/Variants.ts"],
+			LAND_COCOON_VARIANT: [
+				"Configuration/Variants/Function/ContentVariant.ts",
+			],
 
-			LAND_DRIVE_DELAY_MS: ["Protocol/Drive.ts"],
+			LAND_DRIVE_DELAY_MS: ["Protocol/Drive/Function/Drive.ts"],
 
-			LAND_EXTENSION_DELTA_FILE: ["Protocol/Drive.ts"],
+			LAND_EXTENSION_DELTA_FILE: ["Protocol/Drive/Function/Drive.ts"],
 
-			LAND_EXTENSION_DIRS: ["Protocol/InitData.ts"],
+			LAND_EXTENSION_DIRS: [
+				"Protocol/InitData/Function/Product/ScanExtensions.ts",
+			],
 
-			LAND_EXTHOST_CHILD: ["Configuration/Variants.ts"],
+			LAND_EXTHOST_CHILD: [
+				"Configuration/Variants/Function/ContentVariant.ts",
 
-			LAND_EXTHOST_FD: ["Protocol/Socket.ts"],
+				"Configuration/Variants/Function/HostingFor.ts",
+			],
 
-			LAND_EXTHOST_SOCKET: ["Protocol/Socket.ts"],
+			LAND_EXTHOST_FD: ["Protocol/Socket/Function/SocketSource.ts"],
 
-			LAND_EXTHOST_TRANSPORT: ["Configuration/Variants.ts"],
+			LAND_EXTHOST_SOCKET: ["Protocol/Socket/Function/SocketSource.ts"],
 
-			LAND_INIT_DATA_FILE: ["Protocol/InitData.ts"],
+			LAND_EXTHOST_TRANSPORT: [
+				"Configuration/Variants/Function/TransportFor.ts",
+			],
 
-			LAND_LOGS_DIR: ["Protocol/InitData.ts"],
+			LAND_INIT_DATA_FILE: [
+				"Protocol/InitData/Function/Product/BuildInitData.ts",
 
-			LAND_MOUNTAIN_GRPC: ["Protocol/Relay.ts"],
+				"Protocol/InitData/Function/Product/ReadInitDataFile.ts",
+			],
+
+			LAND_LOGS_DIR: [
+				"Protocol/InitData/Function/Product/BuildInitData.ts",
+			],
+
+			LAND_MOUNTAIN_GRPC: [
+				"Protocol/Relay/Function/Address/RelayAddress.ts",
+			],
 
 			LAND_SHIM_EXIT_AFTER_MS: [
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 			],
 
-			LAND_STORAGE_HOME: ["Protocol/InitData.ts"],
+			LAND_STORAGE_HOME: [
+				"Protocol/InitData/Function/Product/BuildInitData.ts",
+			],
 
 			LAND_VSCODE_OUT: [
-				"Bootstrap/Implementation/Cocoon/Child.ts",
+				"Bootstrap/Implementation/Cocoon/Child/Function/RunChild.ts",
 
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 
-				"Bootstrap/Implementation/Cocoon/Stdio.ts",
+				"Bootstrap/Implementation/Cocoon/Stdio/Function/StdioChildSource.ts",
 
-				"Bootstrap/Implementation/Cocoon/Worker.ts",
+				"Bootstrap/Implementation/Cocoon/Worker/Function/WorkerSource.ts",
 
-				"Protocol/Rest.ts",
+				"Protocol/Rest/Function/ResolveOut.ts",
 			],
 
-			LANG: ["Protocol/InitData.ts"],
+			LANG: ["Protocol/InitData/Function/Language/ResolveLanguage.ts"],
 
-			LC_ALL: ["Protocol/InitData.ts"],
+			LC_ALL: ["Protocol/InitData/Function/Language/ResolveLanguage.ts"],
 
-			LandCompile: ["Configuration/Route.ts"],
+			LandCompile: ["Configuration/Route/Function/RouteFromEnv.ts"],
 
-			LandExtensionHost: ["Configuration/Route.ts"],
+			LandExtensionHost: ["Configuration/Route/Function/RouteFromEnv.ts"],
 
-			LandProfile: ["Configuration/Route.ts"],
+			LandProfile: ["Configuration/Route/Function/RouteFromEnv.ts"],
 
-			LandRoute: ["Configuration/Route.ts"],
+			LandRoute: ["Configuration/Route/Function/RouteFromEnv.ts"],
 
-			LandShell: ["Configuration/Route.ts"],
+			LandShell: ["Configuration/Route/Function/RouteFromEnv.ts"],
 
-			LandTransport: ["Configuration/Route.ts"],
+			LandTransport: ["Configuration/Route/Function/RouteFromEnv.ts"],
 
-			LandWorkbench: ["Configuration/Route.ts"],
+			LandWorkbench: ["Configuration/Route/Function/RouteFromEnv.ts"],
 
-			MOUNTAIN_ENABLE_TLS: ["Configuration/Route.ts"],
+			MOUNTAIN_ENABLE_TLS: [
+				"Configuration/Route/Function/TLSEnabled.ts",
+			],
 
-			MOUNTAIN_GRPC_HOST: ["Protocol/Relay.ts"],
+			MOUNTAIN_GRPC_HOST: [
+				"Protocol/Relay/Function/Address/RelayAddress.ts",
+			],
 
-			MOUNTAIN_GRPC_PORT: ["Protocol/Relay.ts"],
+			MOUNTAIN_GRPC_PORT: [
+				"Protocol/Relay/Function/Address/RelayAddress.ts",
+			],
 
-			MOUNTAIN_TLS_CA: ["Protocol/Relay.ts"],
+			MOUNTAIN_TLS_CA: [
+				"Protocol/Relay/Function/Address/Connection.ts",
+
+				"Protocol/Relay/Function/Address/RequireTLS.ts",
+
+				"Protocol/Server/Function/Notification/RelayNotificationToMountain.ts",
+			],
 
 			Mend: ["Utility/Land/Fix/Log.ts"],
 
 			NODE_ENV: [
 				"Configuration/BundlePlan.ts",
 
-				"Configuration/Variants.ts",
+				"Configuration/Variants/Function/BuildMode.ts",
 
-				"Telemetry/Configuration.ts",
+				"Telemetry/Configuration/Function/ReadConfiguration.ts",
 
-				"Telemetry/OTLPBridge.ts",
+				"Telemetry/OTLPBridge/Function/CaptureSpan.ts",
 			],
 
-			Pipe: ["Telemetry/Configuration.ts"],
+			Pipe: ["Telemetry/Configuration/Function/ReadConfiguration.ts"],
 
-			ProductCommit: ["Protocol/InitData.ts"],
+			ProductCommit: [
+				"Protocol/InitData/Function/Product/BuildInitData.ts",
+			],
 
-			ProductQuality: ["Protocol/InitData.ts"],
+			ProductQuality: [
+				"Protocol/InitData/Function/Product/BuildInitData.ts",
+			],
 
-			ProductUrlProtocol: ["Protocol/InitData.ts"],
+			ProductUrlProtocol: [
+				"Protocol/InitData/Function/Uri/ResolveUriScheme.ts",
+			],
 
-			ProductVersion: ["Protocol/InitData.ts"],
+			ProductVersion: [
+				"Protocol/InitData/Function/Product/BuildInitData.ts",
+			],
 
-			Trace: ["Services/Dev/Log.ts"],
+			Trace: ["Services/Dev/Log/Function/CocoonDevLog.ts"],
 
-			VINE_AUTH_TOKEN: ["Protocol/Relay.ts"],
+			VINE_AUTH_TOKEN: [
+				"Protocol/Relay/Function/Transport/CreateRelay.ts",
 
-			VSCODE_EXTHOST_FD: ["Protocol/Socket.ts"],
+				"Protocol/Server/Function/Notification/RelayNotificationToMountain.ts",
+
+				"Protocol/Server/Function/Stream/Authorized.ts",
+			],
+
+			VSCODE_EXTHOST_FD: ["Protocol/Socket/Function/SocketSource.ts"],
 
 			VSCODE_EXTHOST_IPC_HOOK: [
-				"Bootstrap/Implementation/Cocoon/Child.ts",
+				"Bootstrap/Implementation/Cocoon/Child/Function/ChildEnvironment.ts",
 
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 			],
 
-			VSCODE_NLS_CONFIG: ["Protocol/InitData.ts"],
+			VSCODE_NLS_CONFIG: [
+				"Protocol/InitData/Function/Language/ResolveLanguage.ts",
+			],
 
 			VSCODE_PARENT_PID: [
-				"Bootstrap/Implementation/Cocoon/Child.ts",
+				"Bootstrap/Implementation/Cocoon/Child/Function/RunChild.ts",
 
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 
-				"Bootstrap/Implementation/Cocoon/Stdio.ts",
+				"Bootstrap/Implementation/Cocoon/Stdio/Function/StdioChildSource.ts",
 			],
 
 			VSCODE_RECONNECTION_GRACE_TIME: [
-				"Bootstrap/Implementation/Cocoon/Lifecycle.ts",
+				"Bootstrap/Implementation/Cocoon/Lifecycle/Function/ReconnectionGraceMs.ts",
 			],
 
-			VSLANG: ["Protocol/InitData.ts"],
+			VSLANG: ["Protocol/InitData/Function/Language/ResolveLanguage.ts"],
 		};
 
 		const Found: Record<string, Set<string>> = {};
 
-		for (const File of Walk(path.join(Root, "Source"), [".ts"])) {
-			const PathName = Relative(File).replace(/^Source\//, "");
+		const Files = Walk(path.join(Root, "Source"), [".ts"]);
+
+		const GlobalAliases: Record<string, string> = {};
+
+		for (const File of Files) {
+			const Code = Strip(fs.readFileSync(File, "utf8"));
+
+			for (const Match of Code.matchAll(
+				/(?:export\s+)?const\s+([A-Za-z0-9_]+)\s*=\s*"([A-Za-z0-9_]+)"/g,
+			)) {
+				GlobalAliases[Match[1]!] = Match[2]!;
+			}
+
+			const ValueMatch =
+				/^export\s+default\s+"([A-Za-z0-9_]+)";/m.exec(Code);
+
+			if (
+				ValueMatch &&
+				path.basename(path.dirname(File)) === "Value"
+			) {
+				GlobalAliases[path.basename(File, ".ts")] = ValueMatch[1]!;
+			}
+		}
+
+		for (const File of Files) {
+			const PathName = Relative(File)
+				.replaceAll("\\", "/")
+				.replace(/^Source\//, "");
 
 			const Code = Strip(fs.readFileSync(File, "utf8"));
 
@@ -582,7 +703,8 @@ describe("Cocoon product-plane boundary", () => {
 			for (const Match of Code.matchAll(
 				/process\.env\[([A-Za-z0-9_]+)\]/g,
 			)) {
-				const Key = Aliases[Match[1]!];
+				const Key =
+					Aliases[Match[1]!] ?? GlobalAliases[Match[1]!];
 
 				if (Key) Add(Key);
 			}
