@@ -6,7 +6,8 @@
  * ## Contract
  *
  * - `BuildInitData returns LAND_INIT_DATA_FILE verbatim`: an existing override
- *   file wins over synthesis.
+ *   file wins over synthesis and a missing `loggers` list is defaulted to `[]`
+ *   (the vanilla `ExtHostLoggerService` maps over it at construction).
  * - `BuildInitData normalizes landConfiguration from LAND_INIT_DATA_FILE`:
  *   a present `landConfiguration` gains every vanilla scope, folder URI
  *   component records and `configurationScopes: []`, while unrelated fields
@@ -154,8 +155,49 @@ describe("InitData boundary", () => {
 
 		expect(BuildInitData(Dir)).toEqual({
 			custom: true,
+			loggers: [],
 			version: "override",
 		});
+	});
+
+	it("BuildInitData keeps a provided loggers list and defaults a missing one", () => {
+		const Dir = TempDir();
+
+		const File = path.join(Dir, "init.json");
+
+		Write(
+			File,
+
+			JSON.stringify({
+				logLevel: 3,
+
+				logsLocation: "file:///logs",
+
+				version: "override",
+			}),
+		);
+
+		SetEnv("LAND_INIT_DATA_FILE", File);
+
+		const Data = BuildInitData(Dir);
+
+		expect(Data.loggers).toEqual([]);
+
+		expect(Data.logLevel).toBe(3);
+
+		Write(
+			File,
+
+			JSON.stringify({
+				loggers: [{ id: "window", resource: "file:///w" }],
+
+				version: "override",
+			}),
+		);
+
+		expect(BuildInitData(Dir).loggers).toEqual([
+			{ id: "window", resource: "file:///w" },
+		]);
 	});
 
 	it("BuildInitData normalizes landConfiguration from LAND_INIT_DATA_FILE", () => {

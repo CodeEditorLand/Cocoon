@@ -54,6 +54,15 @@ export default (): string => {
 		path.resolve(Here, "../../../../Rest/Target/Microsoft/VSCode/out"),
 
 		path.resolve(Here, "../../../../../Static/Application"),
+
+		// Packaged layout: `Main.js` is bundled at
+		// `<app>/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`, so
+		// `Here` is `<app>/Cocoon/Target` and the workbench tree is two levels
+		// up at `<app>/Static/Application` (with `Rest/Target/...` beside it
+		// for a dev tree).
+		path.resolve(Here, "../../Static/Application"),
+
+		path.resolve(Here, "../../Rest/Target/Microsoft/VSCode/out"),
 	);
 
 	for (const Candidate of Candidates) {

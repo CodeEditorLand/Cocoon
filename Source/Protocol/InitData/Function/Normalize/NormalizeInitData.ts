@@ -24,6 +24,14 @@ export default (Data: any, Product?: any): any => {
 		Out.autoStart = false;
 	}
 
+	// The vanilla `ExtHostLoggerService` reads `initData.loggers.map(...)` at
+	// construction. A Mountain payload written before the field existed (or any
+	// malformed value) must not crash the extension host, so default it to the
+	// empty logger-resource list.
+	if (!Array.isArray(Out.loggers)) {
+		Out.loggers = [];
+	}
+
 	if (Array.isArray(Out.extensions)) {
 		const All = Out.extensions.map(NormalizeExtension);
 

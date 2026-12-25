@@ -4,6 +4,8 @@
  * @module Protocol/MainContext/Value/NativeHandlers
  */
 
+import fs from "node:fs";
+
 import type Handler from "../Type/Handler.js";
 
 import ExtensionDescriptionOf from "../Function/ExtensionDescriptionOf.js";
@@ -22,6 +24,12 @@ import State from "./State.js";
  * other method. `$getCommands` and `$getTools` forward through `ActiveRelay`
  * when one is registered; `$getExtension` answers from the `Drive` extension
  * snapshot.
+ *
+ * `$logExtensionHostMessage` writes the forwarded console line straight to the
+ * OS stdout descriptor: the vanilla ext host patches `console.*` and
+ * `process.stdout.write` to forward every line back through this handler, so
+ * logging with either would re-enter the handler forever and nest the payload
+ * each round.
  */
 const NativeHandlers: Readonly<Record<string, Handler>> = {
 	"ExtHostRPC/MainThreadCommandsShape/$getCommands": async () => {
@@ -48,13 +56,15 @@ const NativeHandlers: Readonly<Record<string, Handler>> = {
 		Message: any,
 	) => {
 		try {
-			console.log(
-				"[exthost:console]",
-
+			const Text =
 				typeof Message === "object" && Message !== null
 					? JSON.stringify(Message.arguments ?? Message)
-					: Message,
-			);
+					: Message;
+
+			// Bypass the ext host's patched `console.*` and
+			// `process.stdout.write`: both forward back into this handler, so
+			// printing the forwarded line through them recurses without bound.
+			fs.writeSync(1, `[exthost:console] ${Text ?? ""}\n`);
 		} catch {}
 
 		return undefined;
