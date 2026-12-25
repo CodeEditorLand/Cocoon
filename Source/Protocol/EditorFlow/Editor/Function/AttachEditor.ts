@@ -10,11 +10,11 @@ import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
 
 import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
 
-import EditorOptionsDtoOf from "../../Normalize/Selection/Function/EditorOptionsDtoOf.js";
+import EditorOptionsDTOOf from "../../Normalize/Selection/Function/EditorOptionsDTOOf.js";
 
-import RangeDtosOf from "../../Normalize/Selection/Function/RangeDtosOf.js";
+import RangeDTOsOf from "../../Normalize/Selection/Function/RangeDTOsOf.js";
 
-import SelectionDtosOf from "../../Normalize/Selection/Function/SelectionDtosOf.js";
+import SelectionDTOsOf from "../../Normalize/Selection/Function/SelectionDTOsOf.js";
 
 /**
  * Returns the editor for `Uri`, attaching one when the document is mirrored.
@@ -30,45 +30,45 @@ export default (
 ): { Added: boolean; Editor: EditorFlowEditor } => {
 	const Key = KeyOf(Uri);
 
-	const ExistingId = Flow.EditorByKey.get(Key);
+	const ExistingID = Flow.EditorByKey.get(Key);
 
-	if (ExistingId !== undefined) {
-		const Existing = Flow.Editors.get(ExistingId);
+	if (ExistingID !== undefined) {
+		const Existing = Flow.Editors.get(ExistingID);
 
 		if (Existing) return { Added: false, Editor: Existing };
 
 		Flow.EditorByKey.delete(Key);
 	}
 
-	const Id = `land-editor-${Flow.NextEditorId++}`;
+	const ID = `land-editor-${Flow.NextEditorID++}`;
 
 	const Editor: EditorFlowEditor = {
 		DiffInfo: undefined,
 
 		History: ["DocumentOpened", "EditorAttached"],
 
-		Id,
+		ID,
 
 		Key,
 
-		Options: EditorOptionsDtoOf({}),
+		Options: EditorOptionsDTOOf({}),
 
 		Phase: "EditorAttached",
 
-		Selections: SelectionDtosOf([]),
+		Selections: SelectionDTOsOf([]),
 
 		Uri,
 
 		ViewColumn: Position,
 
-		VisibleRanges: RangeDtosOf([]),
+		VisibleRanges: RangeDTOsOf([]),
 	};
 
-	Flow.Editors.set(Id, Editor);
+	Flow.Editors.set(ID, Editor);
 
-	Flow.EditorByKey.set(Key, Id);
+	Flow.EditorByKey.set(Key, ID);
 
-	Flow.Visible.add(Id);
+	Flow.Visible.add(ID);
 
 	return { Added: true, Editor };
 };

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/FileOperation/Function/RenamedFilesOf
  */
 
-import RequiredUriOf from "../../Function/RequiredUriOf.js";
+import RequiredURIOf from "../../Function/RequiredURIOf.js";
 
 import FileOperationFilesOf from "./FileOperationFilesOf.js";
 
@@ -12,7 +12,7 @@ import FileOperationFilesOf from "./FileOperationFilesOf.js";
 
 export default (Payload: any, Method: string): any[] => {
 	return FileOperationFilesOf(Payload, Method).map((Each: any) => ({
-		source: RequiredUriOf(
+		source: RequiredURIOf(
 			Each && typeof Each === "object"
 				? (Each.oldUri ?? Each.source ?? Each.from)
 				: undefined,
@@ -20,7 +20,7 @@ export default (Payload: any, Method: string): any[] => {
 			Method,
 		),
 
-		target: RequiredUriOf(
+		target: RequiredURIOf(
 			Each && typeof Each === "object"
 				? (Each.newUri ?? Each.target ?? Each.to)
 				: undefined,

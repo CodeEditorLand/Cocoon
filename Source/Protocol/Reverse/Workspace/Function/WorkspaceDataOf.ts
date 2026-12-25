@@ -12,7 +12,7 @@ import NormalizeWorkspaceFolder from "./NormalizeWorkspaceFolder.js";
 
 import SeededWorkspace from "./SeededWorkspace.js";
 
-import UriKey from "./UriKey.js";
+import URIKey from "./URIKey.js";
 
 /** Computes the full `IWorkspaceData` for a `$deltaWorkSpaceFolders` payload. */
 
@@ -25,24 +25,24 @@ export default (Payload: any, State: ReverseState): any => {
 
 	const Removed = new Set<string>(
 		(Array.isArray(Payload?.removed) ? Payload.removed : []).map(
-			(Folder: any) => UriKey(Folder?.uri),
+			(Folder: any) => URIKey(Folder?.uri),
 		),
 	);
 
 	const Folders: any[] = (
 		Array.isArray(Current?.folders) ? Current.folders : []
 	)
-		.filter((Folder: any) => !Removed.has(UriKey(Folder?.uri)))
+		.filter((Folder: any) => !Removed.has(URIKey(Folder?.uri)))
 		.map((Folder: any) => ({ ...Folder }));
 
 	const Existing = new Set<string>(
-		Folders.map((Folder: any) => UriKey(Folder.uri)),
+		Folders.map((Folder: any) => URIKey(Folder.uri)),
 	);
 
 	for (const Added of Array.isArray(Payload?.added) ? Payload.added : []) {
 		const Folder = NormalizeWorkspaceFolder(Added);
 
-		const Key = UriKey(Folder?.uri);
+		const Key = URIKey(Folder?.uri);
 
 		if (Existing.has(Key)) continue;
 

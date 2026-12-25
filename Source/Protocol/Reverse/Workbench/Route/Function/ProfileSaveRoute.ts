@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workbench/Route/Function/ProfileSaveRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -30,8 +30,8 @@ export default (): ReverseRoute => {
 			const ID = CallbackFirstOf(Payload, 0, ["id", "handlerId"]);
 
 			if (typeof ID !== "string" || ID.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingHandlerId:${Method}`,
 				);
@@ -42,8 +42,8 @@ export default (): ReverseRoute => {
 			const Content = CallbackFirstOf(Payload, 2, ["content"]);
 
 			if (typeof Name !== "string" || typeof Content !== "string") {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingProfileContent:${Method}`,
 				);

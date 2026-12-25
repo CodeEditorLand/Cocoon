@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Route/Value/ReverseNotifications
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import BuildEditorFlowRoutes from "../../../EditorFlow/Editor/Route/BuildEditorFlowRoutes.js";
 
@@ -30,21 +30,21 @@ import PanelPosition from "../../Core/Dispatch/Function/PanelPosition.js";
 
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
-import FocusDtoOf from "../../Core/Identity/Function/FocusDtoOf.js";
+import FocusDTOOf from "../../Core/Identity/Function/FocusDTOOf.js";
 
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
 
-import HasViewId from "../../Core/Identity/Function/HasViewId.js";
+import HasViewID from "../../Core/Identity/Function/HasViewID.js";
 
-import OperationUuidOf from "../../Core/Identity/Function/OperationUuidOf.js";
+import OperationUUIDOf from "../../Core/Identity/Function/OperationUUIDOf.js";
 
 import ProgressHandleOf from "../../Core/Identity/Function/ProgressHandleOf.js";
 
-import SessionIdOf from "../../Core/Identity/Function/SessionIdOf.js";
+import SessionIDOf from "../../Core/Identity/Function/SessionIDOf.js";
 
 import StringListOf from "../../Core/Identity/Function/StringListOf.js";
 
-import TreeViewIdOf from "../../Core/Identity/Function/TreeViewIdOf.js";
+import TreeViewIDOf from "../../Core/Identity/Function/TreeViewIDOf.js";
 
 import UnwrapValue from "../../Core/Identity/Function/UnwrapValue.js";
 
@@ -58,7 +58,7 @@ import ApplyBreakpointDelta from "../../Debug/Breakpoint/Function/ApplyBreakpoin
 
 import DebugAdapterMessageOf from "../../Debug/Function/DebugAdapterMessageOf.js";
 
-import DebugSessionDtoOf from "../../Debug/Function/DebugSessionDtoOf.js";
+import DebugSessionDTOOf from "../../Debug/Function/DebugSessionDTOOf.js";
 
 import DebugRenameNotificationRoutes from "../../Debug/Route/DebugRenameNotificationRoutes.js";
 
@@ -76,7 +76,7 @@ import ApplyDocumentChanges from "../../Documents/Function/ApplyDocumentChanges.
 
 import DocumentKeyOf from "../../Documents/Function/DocumentKeyOf.js";
 
-import DocumentUriOf from "../../Documents/Function/DocumentUriOf.js";
+import DocumentURIOf from "../../Documents/Function/DocumentURIOf.js";
 
 import ModelChangedOf from "../../Documents/Function/ModelChangedOf.js";
 
@@ -84,25 +84,25 @@ import DocumentMetadataRoutes from "../../Documents/Metadata/Function/DocumentMe
 
 import EditorEventRecordOf from "../../Editor/Function/EditorEventRecordOf.js";
 
-import EditorEventUriOf from "../../Editor/Function/EditorEventUriOf.js";
+import EditorEventURIOf from "../../Editor/Function/EditorEventURIOf.js";
 
 import EditorPositionOf from "../../Editor/Function/EditorPositionOf.js";
 
-import EnsureEditorForUri from "../../Editor/Function/EnsureEditorForUri.js";
+import EnsureEditorForURI from "../../Editor/Function/EnsureEditorForURI.js";
 
 import SyncVisibleEditors from "../../Editor/Function/SyncVisibleEditors.js";
 
 import TabGroupsOf from "../../Editor/Function/TabGroupsOf.js";
 
-import VisibleEditorUrisOf from "../../Editor/Function/VisibleEditorUrisOf.js";
+import VisibleEditorURIsOf from "../../Editor/Function/VisibleEditorURIsOf.js";
 
 import DiffLineChangeOf from "../../Editor/Normalize/Function/DiffLineChangeOf.js";
 
-import EditorOptionsDtoOf from "../../Editor/Normalize/Function/EditorOptionsDtoOf.js";
+import EditorOptionsDTOOf from "../../Editor/Normalize/Function/EditorOptionsDTOOf.js";
 
-import RangeDtosOf from "../../Editor/Normalize/Function/RangeDtosOf.js";
+import RangeDTOsOf from "../../Editor/Normalize/Function/RangeDTOsOf.js";
 
-import SelectionDtosOf from "../../Editor/Normalize/Function/SelectionDtosOf.js";
+import SelectionDTOsOf from "../../Editor/Normalize/Function/SelectionDTOsOf.js";
 
 import FileWatcherEventsOf from "../../FileSystem/Event/Function/FileWatcherEventsOf.js";
 
@@ -116,9 +116,9 @@ import LanguageModelNotificationRoutes from "../../LanguageModel/Route/LanguageM
 
 import LowFrequencyCallbackNotificationRoutes from "../../LowFrequency/Route/LowFrequencyCallbackNotificationRoutes.js";
 
-import AuthMcpNotificationRoutes from "../../Mcp/Auth/Route/AuthMcpNotificationRoutes.js";
+import AuthMCPNotificationRoutes from "../../MCP/Auth/Route/AuthMCPNotificationRoutes.js";
 
-import TrustMcpNotificationRoutes from "../../Mcp/Trust/Route/TrustMcpNotificationRoutes.js";
+import TrustMCPNotificationRoutes from "../../MCP/Trust/Route/TrustMCPNotificationRoutes.js";
 
 import LanguageModelNotebookNotificationRoutes from "../../Notebook/LanguageModel/Route/LanguageModelNotebookNotificationRoutes.js";
 
@@ -144,13 +144,13 @@ import QuickInputSessionOf from "../../QuickInput/Function/QuickInputSessionOf.j
 
 import QuickInputValueOf from "../../QuickInput/Function/QuickInputValueOf.js";
 
-import ScmNotificationRoutes from "../../SCM/Route/ScmNotificationRoutes.js";
+import SCMNotificationRoutes from "../../SCM/Route/SCMNotificationRoutes.js";
 
 import EmbeddingNotificationRoutes from "../../Search/Route/EmbeddingNotificationRoutes.js";
 
 import TaskFlowNotificationRoutes from "../../TaskFlow/Route/TaskFlowNotificationRoutes.js";
 
-import TerminalIdOf from "../../Terminal/Arguments/Function/TerminalIdOf.js";
+import TerminalIDOf from "../../Terminal/Arguments/Function/TerminalIDOf.js";
 
 import TerminalOpenedOf from "../../Terminal/Arguments/Function/TerminalOpenedOf.js";
 
@@ -254,8 +254,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				ConfigurationDataPayloadOf(Payload) ?? State.Configuration;
 
 			if (!Data) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingConfiguration:configuration.changed",
 				);
@@ -293,8 +293,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				ConfigurationDataPayloadOf(Payload) ?? State.Configuration;
 
 			if (!Data) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingConfiguration:$acceptConfigurationChanged",
 				);
@@ -324,8 +324,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				ConfigurationDataPayloadOf(Payload) ?? State.Configuration;
 
 			if (!Data) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingConfiguration:$initializeConfiguration",
 				);
@@ -353,7 +353,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Kind: "Notification",
 
 		Proxy: (Payload: any) =>
-			HasViewId(Payload)
+			HasViewID(Payload)
 				? "$disposeWebviewView"
 				: "$onDidDisposeWebviewPanel",
 
@@ -362,9 +362,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			const Key = String(Handle);
 
-			NoteWebviewDisposed(State, Handle, HasViewId(Payload));
+			NoteWebviewDisposed(State, Handle, HasViewID(Payload));
 
-			if (HasViewId(Payload)) {
+			if (HasViewID(Payload)) {
 				if (!State.ResolvedViews.has(Key)) {
 					State.PendingDispose.add(Key);
 
@@ -396,7 +396,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		},
 
 		Shape: (Payload: any) =>
-			HasViewId(Payload) ? "ExtHostWebviewViews" : "ExtHostWebviewPanels",
+			HasViewID(Payload) ? "ExtHostWebviewViews" : "ExtHostWebviewPanels",
 	},
 
 	"webview.message": {
@@ -414,7 +414,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Kind: "Notification",
 
 		Proxy: (Payload: any) =>
-			HasViewId(Payload)
+			HasViewID(Payload)
 				? "$onDidChangeWebviewViewVisibility"
 				: "$onDidChangeWebviewPanelViewStates",
 
@@ -426,18 +426,18 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			NoteWebviewViewState(State, Handle, {
 				Active: Boolean(Payload?.active),
 
-				Kind: HasViewId(Payload) ? "view" : "panel",
+				Kind: HasViewID(Payload) ? "view" : "panel",
 
 				Position: PanelPosition(Payload),
 
-				ViewId: HasViewId(Payload)
+				ViewID: HasViewID(Payload)
 					? String(Payload?.viewId ?? Payload?.viewType ?? "")
 					: undefined,
 
 				Visible,
 			});
 
-			if (HasViewId(Payload)) {
+			if (HasViewID(Payload)) {
 				const Key = String(Handle);
 
 				if (!State.ResolvedViews.has(Key)) {
@@ -473,7 +473,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		},
 
 		Shape: (Payload: any) =>
-			HasViewId(Payload) ? "ExtHostWebviewViews" : "ExtHostWebviewPanels",
+			HasViewID(Payload) ? "ExtHostWebviewViews" : "ExtHostWebviewPanels",
 	},
 
 	"tree.releaseDragOperation": CallRoute(
@@ -484,7 +484,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$releaseDragOperation",
 
 		(Payload: any) => [
-			OperationUuidOf(Payload, "tree.releaseDragOperation"),
+			OperationUUIDOf(Payload, "tree.releaseDragOperation"),
 		],
 	),
 
@@ -529,13 +529,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$onDidAccept",
 
 		(Payload: any, State: ReverseState) => {
-			const SessionId = SessionIdOf(Payload, "quickInput.onDidAccept");
+			const SessionID = SessionIDOf(Payload, "quickInput.onDidAccept");
 
-			QuickInputSessionOf(State, SessionId).Hidden = true;
+			QuickInputSessionOf(State, SessionID).Hidden = true;
 
-			QuickInputSessionOf(State, SessionId).Visible = false;
+			QuickInputSessionOf(State, SessionID).Visible = false;
 
-			return [SessionId];
+			return [SessionID];
 		},
 	),
 
@@ -547,7 +547,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$onDidChangeValue",
 
 		(Payload: any, State: ReverseState) => {
-			const SessionId = SessionIdOf(
+			const SessionID = SessionIDOf(
 				Payload,
 
 				"quickInput.onDidChangeValue",
@@ -555,9 +555,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			const Value = QuickInputValueOf(Payload);
 
-			QuickInputSessionOf(State, SessionId).Value = Value;
+			QuickInputSessionOf(State, SessionID).Value = Value;
 
-			return [SessionId, Value];
+			return [SessionID, Value];
 		},
 	),
 
@@ -569,13 +569,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$onDidHide",
 
 		(Payload: any, State: ReverseState) => {
-			const SessionId = SessionIdOf(Payload, "quickInput.onDidHide");
+			const SessionID = SessionIDOf(Payload, "quickInput.onDidHide");
 
-			QuickInputSessionOf(State, SessionId).Hidden = true;
+			QuickInputSessionOf(State, SessionID).Hidden = true;
 
-			QuickInputSessionOf(State, SessionId).Visible = false;
+			QuickInputSessionOf(State, SessionID).Visible = false;
 
-			return [SessionId];
+			return [SessionID];
 		},
 	),
 
@@ -587,7 +587,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$onDidTriggerButton",
 
 		(Payload: any) => [
-			SessionIdOf(Payload, "quickInput.onDidTriggerButton"),
+			SessionIDOf(Payload, "quickInput.onDidTriggerButton"),
 
 			QuickInputHandleOf(Payload, "quickInput.onDidTriggerButton"),
 
@@ -603,7 +603,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$onDidChangeActive",
 
 		(Payload: any, State: ReverseState) => {
-			const SessionId = SessionIdOf(
+			const SessionID = SessionIDOf(
 				Payload,
 
 				"quickInput.onDidChangeActive",
@@ -611,9 +611,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			const Handles = QuickInputHandlesOf(Payload);
 
-			QuickInputSessionOf(State, SessionId).ActiveHandles = Handles;
+			QuickInputSessionOf(State, SessionID).ActiveHandles = Handles;
 
-			return [SessionId, Handles];
+			return [SessionID, Handles];
 		},
 	),
 
@@ -625,7 +625,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$onDidChangeSelection",
 
 		(Payload: any, State: ReverseState) => {
-			const SessionId = SessionIdOf(
+			const SessionID = SessionIDOf(
 				Payload,
 
 				"quickInput.onDidChangeSelection",
@@ -633,9 +633,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			const Handles = QuickInputHandlesOf(Payload);
 
-			QuickInputSessionOf(State, SessionId).SelectedHandles = Handles;
+			QuickInputSessionOf(State, SessionID).SelectedHandles = Handles;
 
-			return [SessionId, Handles];
+			return [SessionID, Handles];
 		},
 	),
 
@@ -647,7 +647,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		"$onDidTriggerItemButton",
 
 		(Payload: any) => [
-			SessionIdOf(Payload, "quickInput.onDidTriggerItemButton"),
+			SessionIDOf(Payload, "quickInput.onDidTriggerItemButton"),
 
 			QuickInputItemHandleOf(
 				Payload,
@@ -789,7 +789,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptModelSaved",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Uri = DocumentUriOf(Payload, "$acceptModelSaved");
+			const Uri = DocumentURIOf(Payload, "$acceptModelSaved");
 
 			await ProxyOf(State, "ExtHostDocuments").$acceptModelSaved(Uri);
 
@@ -805,7 +805,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDocumentsAndEditorsDelta",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Uri = DocumentUriOf(Payload, "$acceptModelRemoved");
+			const Uri = DocumentURIOf(Payload, "$acceptModelRemoved");
 
 			State.Documents.delete(DocumentKeyOf(Uri));
 
@@ -829,7 +829,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$participateInSave",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Uri = DocumentUriOf(Payload, "document.willSave");
+			const Uri = DocumentURIOf(Payload, "document.willSave");
 
 			const Reason =
 				typeof Payload?.reason === "number" &&
@@ -966,7 +966,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptTerminalProcessData",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = TerminalIdOf(Payload, "$acceptTerminalProcessData");
+			const ID = TerminalIDOf(Payload, "$acceptTerminalProcessData");
 
 			const Data = Array.isArray(Payload) ? Payload[1] : Payload?.data;
 
@@ -975,7 +975,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 				"ExtHostTerminalService",
 			).$acceptTerminalProcessData(
-				Id,
+				ID,
 
 				typeof Data === "string" ? Data : String(Data ?? ""),
 			);
@@ -992,7 +992,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptTerminalClosed",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = TerminalIdOf(
+			const ID = TerminalIDOf(
 				Payload,
 
 				"$acceptTerminalProcessExit",
@@ -1003,14 +1003,14 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 				"ExtHostTerminalService",
 			).$acceptTerminalClosed(
-				Id,
+				ID,
 
 				undefined,
 
 				undefined,
 			);
 
-			NoteTerminalClosed(State, Id);
+			NoteTerminalClosed(State, ID);
 
 			return undefined;
 		},
@@ -1026,7 +1026,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = TerminalRecordOf(Payload);
 
-			const Id = TerminalIdOf(Payload, "$acceptTerminalClosed");
+			const ID = TerminalIDOf(Payload, "$acceptTerminalClosed");
 
 			const ExitCode =
 				Record &&
@@ -1046,9 +1046,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				State,
 
 				"ExtHostTerminalService",
-			).$acceptTerminalClosed(Id, ExitCode, ExitReason);
+			).$acceptTerminalClosed(ID, ExitCode, ExitReason);
 
-			NoteTerminalClosed(State, Id);
+			NoteTerminalClosed(State, ID);
 
 			return undefined;
 		},
@@ -1062,13 +1062,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptTerminalOpened",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const { Id, ExtHostTerminalId, Name, LaunchConfig, Pid } =
+			const { ID, ExtHostTerminalId, Name, LaunchConfig, Pid } =
 				TerminalOpenedOf(Payload, "$acceptTerminalOpened");
 
 			const Terminal = ProxyOf(State, "ExtHostTerminalService");
 
 			await Terminal.$acceptTerminalOpened(
-				Id,
+				ID,
 
 				ExtHostTerminalId,
 
@@ -1077,13 +1077,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				LaunchConfig,
 			);
 
-			NoteTerminalOpened(State, Id);
+			NoteTerminalOpened(State, ID);
 
 			if (
 				(typeof Pid === "number" && Number.isFinite(Pid)) ||
 				(typeof Pid === "string" && Pid.length > 0)
 			) {
-				await Terminal.$acceptTerminalProcessId(Id, Pid);
+				await Terminal.$acceptTerminalProcessId(ID, Pid);
 			}
 
 			return undefined;
@@ -1105,16 +1105,16 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? (Record.id ?? Record.terminalId ?? null)
 					: Record;
 
-			const Id =
+			const ID =
 				Raw === null || Raw === undefined
 					? null
-					: TerminalIdOf(Payload, "$acceptActiveTerminalChanged");
+					: TerminalIDOf(Payload, "$acceptActiveTerminalChanged");
 
 			await ProxyOf(
 				State,
 
 				"ExtHostTerminalService",
-			).$acceptActiveTerminalChanged(Id);
+			).$acceptActiveTerminalChanged(ID);
 
 			return undefined;
 		},
@@ -1140,7 +1140,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				return undefined;
 			}
 
-			const Id = TerminalIdOf(
+			const ID = TerminalIDOf(
 				Payload,
 
 				"$acceptTerminalStateChanged",
@@ -1150,7 +1150,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				State,
 
 				"ExtHostTerminalService",
-			).$acceptTerminalInteraction(Id);
+			).$acceptTerminalInteraction(ID);
 
 			return undefined;
 		},
@@ -1164,7 +1164,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$shellIntegrationChange",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = TerminalIdOf(
+			const ID = TerminalIDOf(
 				Payload,
 
 				"$acceptTerminalShellIntegrationActivated",
@@ -1174,7 +1174,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				State,
 
 				"ExtHostTerminalShellIntegration",
-			).$shellIntegrationChange(Id, false);
+			).$shellIntegrationChange(ID, false);
 
 			return undefined;
 		},
@@ -1190,7 +1190,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = TerminalRecordOf(Payload);
 
-			const Id = TerminalIdOf(
+			const ID = TerminalIDOf(
 				Payload,
 
 				"$acceptTerminalCwdChange",
@@ -1202,7 +1202,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				State,
 
 				"ExtHostTerminalShellIntegration",
-			).$cwdChange(Id, Cwd);
+			).$cwdChange(ID, Cwd);
 
 			return undefined;
 		},
@@ -1218,7 +1218,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = TerminalRecordOf(Payload);
 
-			const Id = TerminalIdOf(
+			const ID = TerminalIDOf(
 				Payload,
 
 				"$acceptTerminalShellExecutionStart",
@@ -1247,7 +1247,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 				"ExtHostTerminalShellIntegration",
 			).$shellExecutionStart(
-				Id,
+				ID,
 
 				false,
 
@@ -1274,7 +1274,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = TerminalRecordOf(Payload);
 
-			const Id = TerminalIdOf(
+			const ID = TerminalIDOf(
 				Payload,
 
 				"$acceptTerminalShellExecutionEnd",
@@ -1306,7 +1306,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 				"ExtHostTerminalShellIntegration",
 			).$shellExecutionEnd(
-				Id,
+				ID,
 
 				CommandLine,
 
@@ -1331,7 +1331,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = TerminalRecordOf(Payload);
 
-			const Id = TerminalIdOf(
+			const ID = TerminalIDOf(
 				Payload,
 
 				"$acceptExecutedTerminalCommand",
@@ -1363,7 +1363,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				State,
 
 				"ExtHostTerminalService",
-			).$acceptDidExecuteCommand(Id, Command);
+			).$acceptDidExecuteCommand(ID, Command);
 
 			return undefined;
 		},
@@ -1452,11 +1452,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Record =
 				Payload && typeof Payload === "object" ? Payload : {};
 
-			const RawId = Record.providerId ?? Record.id ?? Record.provider?.id;
+			const RawID = Record.providerId ?? Record.id ?? Record.provider?.id;
 
-			if (typeof RawId !== "string" || RawId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof RawID !== "string" || RawID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingProviderId:$onDidChangeAuthenticationSessions",
 				);
@@ -1467,7 +1467,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? Record.label
 					: typeof Record.provider?.label === "string"
 						? Record.provider.label
-						: RawId;
+						: RawID;
 
 			const Filter = Array.isArray(Record.extensionIdFilter)
 				? Record.extensionIdFilter.map((Each: any) => String(Each))
@@ -1478,7 +1478,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 				"ExtHostAuthentication",
 			).$onDidChangeAuthenticationSessions(
-				RawId,
+				RawID,
 
 				Label,
 
@@ -1497,7 +1497,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDebugSessionStarted",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDtoOf(
+			const Session = DebugSessionDTOOf(
 				Payload,
 
 				"ExtHostDebug$onDidStartDebugSession",
@@ -1521,7 +1521,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDebugSessionTerminated",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDtoOf(
+			const Session = DebugSessionDTOOf(
 				Payload,
 
 				"ExtHostDebug$onDidTerminateDebugSession",
@@ -1545,7 +1545,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$setSelectionAndFocus",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewId = TreeViewIdOf(
+			const ViewID = TreeViewIDOf(
 				Payload,
 
 				"$treeView:selectionChanged",
@@ -1567,7 +1567,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 						: undefined;
 
 			await ProxyOf(State, "ExtHostTreeViews").$setSelectionAndFocus(
-				ViewId,
+				ViewID,
 
 				Handles,
 
@@ -1588,20 +1588,20 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$treeView:collapseElement";
 
-			const ViewId = TreeViewIdOf(Payload, Method, "viewId");
+			const ViewID = TreeViewIDOf(Payload, Method, "viewId");
 
 			const HandleRaw = Payload?.elementHandle ?? Payload?.handle;
 
 			if (typeof HandleRaw !== "string" || HandleRaw.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingTreeItemHandle:${Method}`,
 				);
 			}
 
 			await ProxyOf(State, "ExtHostTreeViews").$setExpanded(
-				ViewId,
+				ViewID,
 
 				HandleRaw,
 
@@ -1622,20 +1622,20 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$treeView:expandElement";
 
-			const ViewId = TreeViewIdOf(Payload, Method, "viewId");
+			const ViewID = TreeViewIDOf(Payload, Method, "viewId");
 
 			const HandleRaw = Payload?.elementHandle ?? Payload?.handle;
 
 			if (typeof HandleRaw !== "string" || HandleRaw.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingTreeItemHandle:${Method}`,
 				);
 			}
 
 			await ProxyOf(State, "ExtHostTreeViews").$setExpanded(
-				ViewId,
+				ViewID,
 
 				HandleRaw,
 
@@ -1654,7 +1654,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$setVisible",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewId = TreeViewIdOf(
+			const ViewID = TreeViewIDOf(
 				Payload,
 
 				"$treeView:visibilityChanged",
@@ -1665,7 +1665,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Visible = Payload?.visible === true;
 
 			await ProxyOf(State, "ExtHostTreeViews").$setVisible(
-				ViewId,
+				ViewID,
 
 				Visible,
 			);
@@ -1765,7 +1765,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDocumentsAndEditorsDelta",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			await SyncVisibleEditors(State, VisibleEditorUrisOf(Payload));
+			await SyncVisibleEditors(State, VisibleEditorURIsOf(Payload));
 
 			return undefined;
 		},
@@ -1801,10 +1801,10 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const EditorId = await EnsureEditorForUri(
+			const EditorID = await EnsureEditorForURI(
 				State,
 
-				EditorEventUriOf(
+				EditorEventURIOf(
 					Record,
 
 					"$acceptVisibleRangesChanged",
@@ -1813,14 +1813,14 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				EditorPositionOf(Record),
 			);
 
-			if (EditorId === undefined) return undefined;
+			if (EditorID === undefined) return undefined;
 
 			await ProxyOf(
 				State,
 
 				"ExtHostEditors",
-			).$acceptEditorPropertiesChanged(EditorId, {
-				visibleRanges: RangeDtosOf(
+			).$acceptEditorPropertiesChanged(EditorID, {
+				visibleRanges: RangeDTOsOf(
 					Record?.visibleRanges ?? Record?.ranges,
 				),
 			});
@@ -1839,10 +1839,10 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const EditorId = await EnsureEditorForUri(
+			const EditorID = await EnsureEditorForURI(
 				State,
 
-				EditorEventUriOf(
+				EditorEventURIOf(
 					Record,
 
 					"$acceptTextEditorOptionsChanged",
@@ -1851,14 +1851,14 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				EditorPositionOf(Record),
 			);
 
-			if (EditorId === undefined) return undefined;
+			if (EditorID === undefined) return undefined;
 
 			await ProxyOf(
 				State,
 
 				"ExtHostEditors",
-			).$acceptEditorPropertiesChanged(EditorId, {
-				options: EditorOptionsDtoOf(Record?.options ?? Record),
+			).$acceptEditorPropertiesChanged(EditorID, {
+				options: EditorOptionsDTOOf(Record?.options ?? Record),
 			});
 
 			return undefined;
@@ -1875,7 +1875,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const ModifiedUri = NormalizeUri(
+			const ModifiedUri = NormalizeURI(
 				Record?.modifiedUri ?? Record?.modified ?? Record?.uri,
 			);
 
@@ -1883,16 +1883,16 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				return undefined;
 			}
 
-			const EditorId = await EnsureEditorForUri(State, ModifiedUri);
+			const EditorID = await EnsureEditorForURI(State, ModifiedUri);
 
-			if (EditorId === undefined) return undefined;
+			if (EditorID === undefined) return undefined;
 
 			const OriginalRaw = Record?.originalUri ?? Record?.original;
 
 			const OriginalUri =
 				OriginalRaw === undefined || OriginalRaw === null
 					? undefined
-					: NormalizeUri(OriginalRaw);
+					: NormalizeURI(OriginalRaw);
 
 			const DiffInformation =
 				!OriginalUri || typeof OriginalUri.scheme !== "string"
@@ -1916,7 +1916,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 						];
 
 			await ProxyOf(State, "ExtHostEditors").$acceptEditorDiffInformation(
-				EditorId,
+				EditorID,
 
 				DiffInformation,
 			);
@@ -1935,10 +1935,10 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const EditorId = await EnsureEditorForUri(
+			const EditorID = await EnsureEditorForURI(
 				State,
 
-				EditorEventUriOf(
+				EditorEventURIOf(
 					Record,
 
 					"$acceptTextEditorViewColumnChanged",
@@ -1947,10 +1947,10 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				EditorPositionOf(Record),
 			);
 
-			if (EditorId === undefined) return undefined;
+			if (EditorID === undefined) return undefined;
 
 			await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData({
-				[EditorId]: EditorPositionOf(Record),
+				[EditorID]: EditorPositionOf(Record),
 			});
 
 			return undefined;
@@ -1967,10 +1967,10 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const EditorId = await EnsureEditorForUri(
+			const EditorID = await EnsureEditorForURI(
 				State,
 
-				EditorEventUriOf(
+				EditorEventURIOf(
 					Record,
 
 					"window.didChangeTextEditorSelection",
@@ -1979,13 +1979,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				EditorPositionOf(Record),
 			);
 
-			if (EditorId === undefined) return undefined;
+			if (EditorID === undefined) return undefined;
 
 			const Editors = ProxyOf(State, "ExtHostEditors");
 
-			await Editors.$acceptEditorPropertiesChanged(EditorId, {
+			await Editors.$acceptEditorPropertiesChanged(EditorID, {
 				selections: {
-					selections: SelectionDtosOf(
+					selections: SelectionDTOsOf(
 						Record?.selections ?? Record?.selection,
 					),
 				},
@@ -1993,7 +1993,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			if (typeof Record?.viewColumn === "number") {
 				await Editors.$acceptEditorPositionData({
-					[EditorId]: EditorPositionOf(Record),
+					[EditorID]: EditorPositionOf(Record),
 				});
 			}
 
@@ -2011,7 +2011,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const Uri = NormalizeUri(Record?.uri ?? Record?.resource);
+			const Uri = NormalizeURI(Record?.uri ?? Record?.resource);
 
 			const DocumentsAndEditors = ProxyOf(
 				State,
@@ -2027,7 +2027,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				return undefined;
 			}
 
-			const EditorId = await EnsureEditorForUri(
+			const EditorID = await EnsureEditorForURI(
 				State,
 
 				Uri,
@@ -2035,19 +2035,19 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				EditorPositionOf(Record),
 			);
 
-			if (EditorId === undefined) return undefined;
+			if (EditorID === undefined) return undefined;
 
 			await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta({
-				newActiveEditor: EditorId,
+				newActiveEditor: EditorID,
 			});
 
 			await ProxyOf(
 				State,
 
 				"ExtHostEditors",
-			).$acceptEditorPropertiesChanged(EditorId, {
+			).$acceptEditorPropertiesChanged(EditorID, {
 				selections: {
-					selections: SelectionDtosOf(
+					selections: SelectionDTOsOf(
 						Record?.selections ?? Record?.selection,
 					),
 				},
@@ -2095,7 +2095,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDebugSessionStarted",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDtoOf(
+			const Session = DebugSessionDTOOf(
 				Payload,
 
 				"ExtHostDebugService$acceptDebugSessionStarted",
@@ -2119,7 +2119,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDebugSessionTerminated",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDtoOf(
+			const Session = DebugSessionDTOOf(
 				Payload,
 
 				"ExtHostDebugService$acceptDebugSessionTerminated",
@@ -2167,7 +2167,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptStackFrameFocus",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Focus = FocusDtoOf(
+			const Focus = FocusDTOOf(
 				Payload,
 
 				"ExtHostDebugService$acceptStackFrameFocus",
@@ -2482,19 +2482,19 @@ Object.assign(
 			Proxy: "$openUri",
 
 			Run: async (Payload: any, State: ReverseState) => {
-				const OpenerIdRaw =
+				const OpenerIDRaw =
 					Payload?.openerId ?? Payload?.openerID ?? Payload?.id;
 
-				const OpenerId =
-					typeof OpenerIdRaw === "string"
-						? OpenerIdRaw
-						: OpenerIdRaw !== undefined && OpenerIdRaw !== null
-							? String(OpenerIdRaw)
+				const OpenerID =
+					typeof OpenerIDRaw === "string"
+						? OpenerIDRaw
+						: OpenerIDRaw !== undefined && OpenerIDRaw !== null
+							? String(OpenerIDRaw)
 							: "";
 
-				if (!OpenerId) {
-					throw new GrpcError(
-						GrpcStatus.InvalidArgument,
+				if (!OpenerID) {
+					throw new gRPCError(
+						gRPCStatus.InvalidArgument,
 
 						"Cocoon:Reverse:MissingOpenerId:url:openExternal",
 					);
@@ -2504,17 +2504,17 @@ Object.assign(
 					Payload?.uri ?? Payload?.url ?? Payload?.resolvedUri;
 
 				if (UriRaw === undefined || UriRaw === null || UriRaw === "") {
-					throw new GrpcError(
-						GrpcStatus.InvalidArgument,
+					throw new gRPCError(
+						gRPCStatus.InvalidArgument,
 
 						"Cocoon:Reverse:MissingUri:url:openExternal",
 					);
 				}
 
-				const Uri = NormalizeUri(UriRaw);
+				const Uri = NormalizeURI(UriRaw);
 
 				await ProxyOf(State, "ExtHostUriOpeners").$openUri(
-					OpenerId,
+					OpenerID,
 
 					{ resolvedUri: Uri, sourceUri: Uri },
 
@@ -2562,7 +2562,7 @@ Object.assign(
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
 
-	TrustMcpNotificationRoutes,
+	TrustMCPNotificationRoutes,
 );
 
 Object.assign(
@@ -2574,7 +2574,7 @@ Object.assign(
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
 
-	AuthMcpNotificationRoutes,
+	AuthMCPNotificationRoutes,
 );
 
 Object.assign(
@@ -2598,7 +2598,7 @@ Object.assign(
 Object.assign(
 	ReverseNotifications as unknown as Record<string, ReverseRoute>,
 
-	ScmNotificationRoutes,
+	SCMNotificationRoutes,
 );
 
 Object.assign(

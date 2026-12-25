@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Handler/Tab/Function/HandleTabOperation
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -12,11 +12,11 @@ import type EditorFlowTab from "../../../Contract/Interface/EditorFlowTab.js";
 
 import MergeTabRaw from "../../../Normalize/Tab/Function/MergeTabRaw.js";
 
-import NormalizeTabDto from "../../../Normalize/Tab/Function/NormalizeTabDto.js";
+import NormalizeTabDTO from "../../../Normalize/Tab/Function/NormalizeTabDTO.js";
 
 import NormalizeTabOperationKind from "../../../Normalize/Tab/Function/NormalizeTabOperationKind.js";
 
-import TabDtoOf from "../../../Normalize/Tab/Function/TabDtoOf.js";
+import TabDTOOf from "../../../Normalize/Tab/Function/TabDTOOf.js";
 
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
@@ -48,8 +48,8 @@ export default async (
 	}
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidTabOperation:${Method}:payload`,
 		);
@@ -57,43 +57,43 @@ export default async (
 
 	const Kind = NormalizeTabOperationKind(Raw.kind, Method);
 
-	const GroupIdRaw = Raw.groupId ?? Raw.group;
+	const GroupIDRaw = Raw.groupId ?? Raw.group;
 
 	if (
-		GroupIdRaw === undefined ||
-		GroupIdRaw === null ||
-		String(GroupIdRaw).length === 0
+		GroupIDRaw === undefined ||
+		GroupIDRaw === null ||
+		String(GroupIDRaw).length === 0
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingTabGroupId:${Method}`,
 		);
 	}
 
-	const GroupId = String(GroupIdRaw);
+	const GroupID = String(GroupIDRaw);
 
 	const Flow = EditorFlowStateOf(State);
 
 	const GroupIndex = Flow.TabGroups.findIndex(
-		(Group) => Group.GroupId === GroupId,
+		(Group) => Group.GroupID === GroupID,
 	);
 
 	if (GroupIndex < 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:UnknownTabGroup:${Method}:${GroupId}`,
+			`Cocoon:Reverse:UnknownTabGroup:${Method}:${GroupID}`,
 		);
 	}
 
 	const Group = Flow.TabGroups[GroupIndex];
 
 	if (!Group) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:UnknownTabGroup:${Method}:${GroupId}`,
+			`Cocoon:Reverse:UnknownTabGroup:${Method}:${GroupID}`,
 		);
 	}
 
@@ -104,8 +104,8 @@ export default async (
 		!Number.isFinite(IndexRaw) ||
 		IndexRaw < 0
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidTabOperation:${Method}:index`,
 		);
@@ -119,8 +119,8 @@ export default async (
 
 	if (Kind === TabOperationKind.Close) {
 		if (Index >= Group.Tabs.length) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidTabOperation:${Method}:index`,
 			);
@@ -129,8 +129,8 @@ export default async (
 		ExistingTab = Group.Tabs[Index];
 
 		if (!ExistingTab) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidTabOperation:${Method}:index`,
 			);
@@ -138,10 +138,10 @@ export default async (
 
 		TabRaw = TabRaw ?? ExistingTab;
 	} else if (Kind === TabOperationKind.Update) {
-		const TabIdRaw = TabRaw?.id;
+		const TabIDRaw = TabRaw?.id;
 
-		if (TabIdRaw !== undefined) {
-			ExistingTab = Group.Tabs.find((Tab) => Tab.Id === String(TabIdRaw));
+		if (TabIDRaw !== undefined) {
+			ExistingTab = Group.Tabs.find((Tab) => Tab.ID === String(TabIDRaw));
 		}
 
 		if (!ExistingTab && Index < Group.Tabs.length) {
@@ -149,10 +149,10 @@ export default async (
 		}
 
 		if (!ExistingTab) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
-				`Cocoon:Reverse:UnknownTab:${Method}:${String(TabIdRaw ?? Index)}`,
+				`Cocoon:Reverse:UnknownTab:${Method}:${String(TabIDRaw ?? Index)}`,
 			);
 		}
 
@@ -166,16 +166,16 @@ export default async (
 			OldIndexRaw < 0 ||
 			OldIndexRaw >= Group.Tabs.length
 		) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidTabOperation:${Method}:oldIndex`,
 			);
 		}
 
 		if (Index > Group.Tabs.length) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidTabOperation:${Method}:index`,
 			);
@@ -184,8 +184,8 @@ export default async (
 		ExistingTab = Group.Tabs[Math.floor(OldIndexRaw)];
 
 		if (!ExistingTab) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidTabOperation:${Method}:oldIndex`,
 			);
@@ -194,34 +194,34 @@ export default async (
 		TabRaw = TabRaw ?? ExistingTab;
 	} else {
 		if (Index > Group.Tabs.length) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidTabOperation:${Method}:index`,
 			);
 		}
 
 		if (!TabRaw || typeof TabRaw !== "object") {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:MissingTab:${Method}`,
 			);
 		}
 	}
 
-	const UsedIds = new Set<string>();
+	const UsedIDs = new Set<string>();
 
 	for (const Tab of Group.Tabs) {
 		if (
 			Kind === TabOperationKind.Update &&
 			ExistingTab &&
-			Tab.Id === ExistingTab.Id
+			Tab.ID === ExistingTab.ID
 		) {
 			continue;
 		}
 
-		UsedIds.add(Tab.Id);
+		UsedIDs.add(Tab.ID);
 	}
 
 	let OperationTab: EditorFlowTab;
@@ -229,7 +229,7 @@ export default async (
 	if (Kind === TabOperationKind.Move || Kind === TabOperationKind.Close) {
 		OperationTab = ExistingTab as EditorFlowTab;
 	} else {
-		OperationTab = NormalizeTabDto(
+		OperationTab = NormalizeTabDTO(
 			Kind === TabOperationKind.Update && ExistingTab
 				? MergeTabRaw(TabRaw, ExistingTab)
 				: TabRaw,
@@ -242,11 +242,11 @@ export default async (
 
 			Method,
 
-			UsedIds,
+			UsedIDs,
 		);
 
 		if (Kind === TabOperationKind.Update && ExistingTab) {
-			OperationTab.Id = ExistingTab.Id;
+			OperationTab.ID = ExistingTab.ID;
 		}
 	}
 
@@ -268,8 +268,8 @@ export default async (
 		const [Moved] = Group.Tabs.splice(Math.floor(Raw.oldIndex), 1);
 
 		if (!Moved) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidTabOperation:${Method}:oldIndex`,
 			);
@@ -278,14 +278,14 @@ export default async (
 		Group.Tabs.splice(Index, 0, Moved);
 	} else {
 		const Position = Group.Tabs.findIndex(
-			(Tab) => Tab.Id === OperationTab.Id,
+			(Tab) => Tab.ID === OperationTab.ID,
 		);
 
 		if (Position < 0) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
-				`Cocoon:Reverse:UnknownTab:${Method}:${OperationTab.Id}`,
+				`Cocoon:Reverse:UnknownTab:${Method}:${OperationTab.ID}`,
 			);
 		}
 
@@ -299,13 +299,13 @@ export default async (
 	}
 
 	const Operation: any = {
-		groupId: GroupId,
+		groupId: GroupID,
 
 		index: Index,
 
 		kind: Kind,
 
-		tabDto: TabDtoOf(OperationTab),
+		tabDto: TabDTOOf(OperationTab),
 	};
 
 	if (Kind === TabOperationKind.Move) {

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Terminal/Arguments/Function/TerminalOpenedOf
  */
 
-import TerminalIdOf from "./TerminalIdOf.js";
+import TerminalIDOf from "./TerminalIDOf.js";
 
 import TerminalRecordOf from "./TerminalRecordOf.js";
 
@@ -15,7 +15,7 @@ export default (
 
 	Method: string,
 ): {
-	Id: string | number;
+	ID: string | number;
 
 	ExtHostTerminalId: string | undefined;
 
@@ -30,7 +30,7 @@ export default (
 		Payload.length >= 3 &&
 		typeof Payload[2] === "string"
 	) {
-		const Id = TerminalIdOf([Payload[0]], Method);
+		const ID = TerminalIDOf([Payload[0]], Method);
 
 		const Name = Payload[2] as string;
 
@@ -45,16 +45,16 @@ export default (
 					}
 				: { name: Name };
 
-		const ExtHostTerminalIdRaw = Payload[1];
+		const ExtHostTerminalIDRaw = Payload[1];
 
 		return {
 			ExtHostTerminalId:
-				typeof ExtHostTerminalIdRaw === "string" &&
-				ExtHostTerminalIdRaw.length > 0
-					? ExtHostTerminalIdRaw
+				typeof ExtHostTerminalIDRaw === "string" &&
+				ExtHostTerminalIDRaw.length > 0
+					? ExtHostTerminalIDRaw
 					: undefined,
 
-			Id,
+			ID,
 
 			LaunchConfig,
 
@@ -66,7 +66,7 @@ export default (
 
 	const Record = TerminalRecordOf(Payload);
 
-	const Id = TerminalIdOf(Payload, Method);
+	const ID = TerminalIDOf(Payload, Method);
 
 	const Name =
 		typeof Record?.name === "string"
@@ -75,7 +75,7 @@ export default (
 				? Record.title
 				: "";
 
-	const ExtHostTerminalIdRaw =
+	const ExtHostTerminalIDRaw =
 		typeof Record === "object" && Record !== null
 			? (Record.extHostTerminalId ?? Record.extHostId)
 			: undefined;
@@ -104,12 +104,12 @@ export default (
 
 	return {
 		ExtHostTerminalId:
-			typeof ExtHostTerminalIdRaw === "string" &&
-			ExtHostTerminalIdRaw.length > 0
-				? ExtHostTerminalIdRaw
+			typeof ExtHostTerminalIDRaw === "string" &&
+			ExtHostTerminalIDRaw.length > 0
+				? ExtHostTerminalIDRaw
 				: undefined,
 
-		Id,
+		ID,
 
 		LaunchConfig,
 

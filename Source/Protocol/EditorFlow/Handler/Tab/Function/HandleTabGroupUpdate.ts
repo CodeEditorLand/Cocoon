@@ -4,13 +4,13 @@
  * @module Protocol/EditorFlow/Handler/Tab/Function/HandleTabGroupUpdate
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
 
 import NormalizeTabGroup from "../../../Normalize/Tab/Function/NormalizeTabGroup.js";
 
-import TabGroupDtoOf from "../../../Normalize/Tab/Function/TabGroupDtoOf.js";
+import TabGroupDTOOf from "../../../Normalize/Tab/Function/TabGroupDTOOf.js";
 
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
@@ -40,40 +40,40 @@ export default async (
 	}
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingTabGroupId:${Method}`,
 		);
 	}
 
-	const GroupIdRaw = Raw.groupId ?? Raw.id;
+	const GroupIDRaw = Raw.groupId ?? Raw.id;
 
 	if (
-		GroupIdRaw === undefined ||
-		GroupIdRaw === null ||
-		String(GroupIdRaw).length === 0
+		GroupIDRaw === undefined ||
+		GroupIDRaw === null ||
+		String(GroupIDRaw).length === 0
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingTabGroupId:${Method}`,
 		);
 	}
 
-	const GroupId = String(GroupIdRaw);
+	const GroupID = String(GroupIDRaw);
 
 	const Flow = EditorFlowStateOf(State);
 
 	const Index = Flow.TabGroups.findIndex(
-		(Group) => Group.GroupId === GroupId,
+		(Group) => Group.GroupID === GroupID,
 	);
 
 	if (Index < 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:UnknownTabGroup:${Method}:${GroupId}`,
+			`Cocoon:Reverse:UnknownTabGroup:${Method}:${GroupID}`,
 		);
 	}
 
@@ -81,7 +81,7 @@ export default async (
 
 	const Normalized = NormalizeTabGroup(Raw, Index, Flow, Method, Existing);
 
-	Normalized.GroupId = GroupId;
+	Normalized.GroupID = GroupID;
 
 	// Vanilla `$acceptTabGroupUpdate` only replaces the group-level DTO
 	// (`acceptGroupDtoUpdate`); tab membership is owned by tab operations and
@@ -90,11 +90,11 @@ export default async (
 
 	if (Normalized.IsActive) {
 		for (const Group of Flow.TabGroups) {
-			if (Group.GroupId !== GroupId) Group.IsActive = false;
+			if (Group.GroupID !== GroupID) Group.IsActive = false;
 		}
 	} else if (
 		!Flow.TabGroups.some(
-			(Group) => Group.GroupId !== GroupId && Group.IsActive,
+			(Group) => Group.GroupID !== GroupID && Group.IsActive,
 		)
 	) {
 		// Vanilla `$acceptTabGroupUpdate` only changes `_activeGroupId` when
@@ -106,6 +106,6 @@ export default async (
 	Flow.TabGroups[Index] = Normalized;
 
 	await ProxyOf(State, "ExtHostEditorTabs").$acceptTabGroupUpdate(
-		TabGroupDtoOf(Normalized),
+		TabGroupDTOOf(Normalized),
 	);
 };

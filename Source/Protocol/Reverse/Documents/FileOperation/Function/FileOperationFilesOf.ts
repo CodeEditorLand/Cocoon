@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/FileOperation/Function/FileOperationFilesOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Extracts the `{ files }` list from a file-operation notification. */
 
@@ -14,8 +14,8 @@ export default (Payload: any, Method: string): any[] => {
 		: (Payload?.files ?? Payload);
 
 	if (!Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingFiles:${Method}`,
 		);

@@ -6,9 +6,9 @@
 
 import ResolveLanguage from "../Language/ResolveLanguage.js";
 
-import NormalizeUri from "../Uri/NormalizeUri.js";
+import NormalizeURI from "../URI/NormalizeURI.js";
 
-import ResolveUriSchemeValue from "../Uri/ResolveUriSchemeValue.js";
+import ResolveURISchemeValue from "../URI/ResolveURISchemeValue.js";
 
 import NormalizeConfigurationData from "./NormalizeConfigurationData.js";
 
@@ -115,13 +115,13 @@ export default (Data: any, Product?: any): any => {
 		if (Array.isArray(Workspace.folders)) {
 			Workspace.folders = Workspace.folders.map((Folder: any) =>
 				Folder && typeof Folder === "object"
-					? { ...Folder, uri: NormalizeUri(Folder.uri) }
+					? { ...Folder, uri: NormalizeURI(Folder.uri) }
 					: Folder,
 			);
 		}
 
 		if (typeof Workspace.configuration === "string") {
-			Workspace.configuration = NormalizeUri(Workspace.configuration);
+			Workspace.configuration = NormalizeURI(Workspace.configuration);
 		}
 
 		Out.workspace = Workspace;
@@ -138,7 +138,7 @@ export default (Data: any, Product?: any): any => {
 			"workspaceStorageHome",
 		]) {
 			if (typeof Environment[Key] === "string") {
-				Environment[Key] = NormalizeUri(Environment[Key]);
+				Environment[Key] = NormalizeURI(Environment[Key]);
 			}
 		}
 
@@ -148,17 +148,17 @@ export default (Data: any, Product?: any): any => {
 			"extensionTestsLocationURI",
 		]) {
 			if (typeof Environment[Key] === "string") {
-				Environment[Key] = NormalizeUri(Environment[Key]);
+				Environment[Key] = NormalizeURI(Environment[Key]);
 			} else if (Array.isArray(Environment[Key])) {
 				Environment[Key] = Environment[Key].map((Each: any) =>
-					typeof Each === "string" ? NormalizeUri(Each) : Each,
+					typeof Each === "string" ? NormalizeURI(Each) : Each,
 				);
 			}
 		}
 
 		Environment.appLanguage = ResolveLanguage(Environment.appLanguage);
 
-		Environment.appUriScheme = ResolveUriSchemeValue(
+		Environment.appUriScheme = ResolveURISchemeValue(
 			Environment.appUriScheme,
 
 			Product,
@@ -169,7 +169,7 @@ export default (Data: any, Product?: any): any => {
 
 	for (const Key of ["logsLocation", "nlsBaseUrl"]) {
 		if (typeof Out[Key] === "string") {
-			Out[Key] = NormalizeUri(Out[Key]);
+			Out[Key] = NormalizeURI(Out[Key]);
 		}
 	}
 

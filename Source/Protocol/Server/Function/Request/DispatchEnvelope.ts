@@ -89,7 +89,7 @@ export default async (
 				Remote,
 			),
 
-			Envelope.ChannelId,
+			Envelope.ChannelID,
 		);
 
 		return;

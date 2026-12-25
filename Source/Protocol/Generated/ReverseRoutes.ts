@@ -208,7 +208,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptLanguageIds",
 		"Family": "Languages",
 		"HandlerId": "Reverse.ts#$acceptLanguageIds",
-		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/Methods/Requests/NotifyLanguageIds.rs"
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/Methods/Requests/NotifyLanguageIDs.rs"
 	},
 	{
 		"Key": "$acceptLinkPresentation",
@@ -568,7 +568,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptEditorDiffInformation",
 		"Family": "Editors",
 		"HandlerId": "Reverse.ts#$acceptTextEditorDiffInformationChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$acceptTextEditorOptionsChanged",
@@ -577,7 +577,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
 		"HandlerId": "Reverse.ts#$acceptTextEditorOptionsChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$acceptTextEditorViewColumnChanged",
@@ -586,7 +586,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptEditorPositionData",
 		"Family": "Editors",
 		"HandlerId": "Reverse.ts#$acceptTextEditorViewColumnChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$acceptValue",
@@ -604,7 +604,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDocumentsAndEditorsDelta",
 		"Family": "DocumentsAndEditors",
 		"HandlerId": "Reverse.ts#$acceptVisibleEditorsChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$acceptVisibleRangesChanged",
@@ -613,7 +613,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
 		"HandlerId": "Reverse.ts#$acceptVisibleRangesChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$acceptWorkspaceData",
@@ -2125,7 +2125,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$setExpanded",
 		"Family": "TreeViews",
 		"HandlerId": "Reverse.ts#$treeView:collapseElement",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$treeView:expandElement",
@@ -2134,7 +2134,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$setExpanded",
 		"Family": "TreeViews",
 		"HandlerId": "Reverse.ts#$treeView:expandElement",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$treeView:selectionChanged",
@@ -2143,7 +2143,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$setSelectionAndFocus",
 		"Family": "TreeViews",
 		"HandlerId": "Reverse.ts#$treeView:selectionChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$treeView:visibilityChanged",
@@ -2152,7 +2152,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$setVisible",
 		"Family": "TreeViews",
 		"HandlerId": "Reverse.ts#$treeView:visibilityChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "$updateCommentThread",
@@ -3466,7 +3466,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$setLogLevel",
 		"Family": "LogLevelServiceShape",
 		"HandlerId": "Reverse.ts#ExtHostLoggerService$setLogLevel",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "ExtHostMcp$expandEnvironmentVariables",
@@ -3826,7 +3826,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptSourceControlDiffInformation",
 		"Family": "QuickDiff",
 		"HandlerId": "Reverse.ts#ExtHostQuickDiff$acceptSourceControlDiffInformation",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "ExtHostQuickDiff$provideOriginalResource",
@@ -4924,7 +4924,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$provideCanonicalUri",
 		"Family": "Workspace",
 		"HandlerId": "Reverse.ts#ExtHostWorkspace$provideCanonicalUri",
-		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Methods/ProvideCanonicalUri.rs"
+		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Methods/ProvideCanonicalURI.rs"
 	},
 	{
 		"Key": "ExtHostWorkspace$provideEditSessionIdentityMatch",
@@ -5833,7 +5833,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$forwardPort",
 		"Family": "TunnelService",
 		"HandlerId": "Reverse.ts#tunnel.forwardPort",
-		"Source": "Mountain:RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/ResolveWithTunnel.rs"
+		"Source": "Mountain:RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalURI/Resolution/ResolveWithTunnel.rs"
 	},
 	{
 		"Key": "uri.handle",
@@ -5905,7 +5905,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDocumentsAndEditorsDelta",
 		"Family": "DocumentsAndEditors",
 		"HandlerId": "Reverse.ts#window.didChangeActiveTextEditor",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
 		"Key": "window.didChangeTextEditorSelection",
@@ -5914,7 +5914,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
 		"HandlerId": "Reverse.ts#window.didChangeTextEditorSelection",
-		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"
+		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	}
 ] as const;
 

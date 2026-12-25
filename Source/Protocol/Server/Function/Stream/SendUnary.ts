@@ -6,7 +6,7 @@
 
 import * as http2 from "node:http2";
 
-import { GrpcStatus } from "@codeeditorland/wind/Target/Transport/Codec.js";
+import { gRPCStatus } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import Frame from "../../../Relay/Function/Codec/Frame.js";
 
@@ -16,7 +16,7 @@ export default (
 
 	Payload: Buffer,
 
-	Status: number = GrpcStatus.Ok,
+	Status: number = gRPCStatus.Ok,
 
 	Message: string = "",
 ): void => {

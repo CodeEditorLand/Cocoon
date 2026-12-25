@@ -4,11 +4,11 @@
  * @module Protocol/Reverse/Debug/Breakpoint/Function/BreakpointDeltaOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import BreakpointDtosOf from "./BreakpointDtosOf.js";
+import BreakpointDTOsOf from "./BreakpointDTOsOf.js";
 
-import BreakpointIdOf from "./BreakpointIdOf.js";
+import BreakpointIDOf from "./BreakpointIDOf.js";
 
 /** Builds the vanilla `IBreakpointsDelta` for `$acceptBreakpointsDelta`. */
 
@@ -29,16 +29,16 @@ export default (Payload: any, Method: string): any => {
 	}
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidBreakpointDelta:${Method}`,
 		);
 	}
 
-	const Added = BreakpointDtosOf(Raw.added ?? Raw.Added);
+	const Added = BreakpointDTOsOf(Raw.added ?? Raw.Added);
 
-	const Changed = BreakpointDtosOf(Raw.changed ?? Raw.Changed);
+	const Changed = BreakpointDTOsOf(Raw.changed ?? Raw.Changed);
 
 	const Removed = (
 		Array.isArray(Raw.removed)
@@ -47,7 +47,7 @@ export default (Payload: any, Method: string): any => {
 				? Raw.Removed
 				: []
 	)
-		.map(BreakpointIdOf)
+		.map(BreakpointIDOf)
 		.filter(Boolean);
 
 	const Fallback =
@@ -55,7 +55,7 @@ export default (Payload: any, Method: string): any => {
 		Changed.length === 0 &&
 		Removed.length === 0 &&
 		Array.isArray(Raw.breakpoints)
-			? BreakpointDtosOf(Raw.breakpoints)
+			? BreakpointDTOsOf(Raw.breakpoints)
 			: [];
 
 	const Out: any = {};

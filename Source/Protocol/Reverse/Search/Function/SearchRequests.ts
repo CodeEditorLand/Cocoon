@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Search/Function/SearchRequests
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
@@ -58,8 +58,8 @@ export default (): Record<string, ReverseRoute> => {
 		const Handle = typeof Raw === "string" ? Number(Raw) : Raw;
 
 		if (typeof Handle !== "number" || !Number.isFinite(Handle)) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:MissingSearchHandle:${Method}`,
 			);
@@ -80,8 +80,8 @@ export default (): Record<string, ReverseRoute> => {
 			(typeof Session !== "number" || !Number.isFinite(Session)) &&
 			(typeof Session !== "string" || Session.length === 0)
 		) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:MissingSearchSession:${Method}`,
 			);
@@ -95,8 +95,8 @@ export default (): Record<string, ReverseRoute> => {
 		const Query = FieldOf(Payload, "query", 2);
 
 		if (!Query || typeof Query !== "object" || Array.isArray(Query)) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:MissingSearchQuery:${Method}`,
 			);
@@ -172,8 +172,8 @@ export default (): Record<string, ReverseRoute> => {
 			const CacheKey = FieldOf(Payload, "cacheKey", 0);
 
 			if (typeof CacheKey !== "string" || CacheKey.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingCacheKey:search.clearCache",
 				);

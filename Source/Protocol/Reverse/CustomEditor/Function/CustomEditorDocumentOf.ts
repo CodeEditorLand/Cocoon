@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/CustomEditor/Function/CustomEditorDocumentOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 /** Extracts a custom-document resource and view type for `$onSave`. */
 
@@ -39,7 +39,7 @@ export default (
 		ViewTypeRaw = ViewTypeRaw ?? Payload[1];
 	}
 
-	const Resource = NormalizeUri(ResourceRaw);
+	const Resource = NormalizeURI(ResourceRaw);
 
 	const ViewType = typeof ViewTypeRaw === "string" ? ViewTypeRaw : "";
 
@@ -48,16 +48,16 @@ export default (
 		typeof Resource !== "object" ||
 		typeof Resource.scheme !== "string"
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingResource:${Method}`,
 		);
 	}
 
 	if (!ViewType) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingViewType:${Method}`,
 		);

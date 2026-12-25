@@ -8,7 +8,7 @@ import fs from "node:fs";
 
 import * as http2 from "node:http2";
 
-import { DecodeGrpcMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
+import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 
@@ -18,7 +18,7 @@ import RouteFromEnv from "../../../../Configuration/Route/Function/RouteFromEnv.
 
 import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
 
-import TlsEnv from "../../../../Configuration/Route/Value/TlsEnv.js";
+import TLSEnv from "../../../../Configuration/Route/Value/TLSEnv.js";
 
 import RelayAddress from "../../../Relay/Function/Address/RelayAddress.js";
 
@@ -63,7 +63,7 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 	if (Policy.TLS === "Required") {
 		if (!Enabled) {
 			throw new Error(
-				`Relay:Policy:TlsRequired:${Record.Route}:set ${TlsEnv} to enable it`,
+				`Relay:Policy:TlsRequired:${Record.Route}:set ${TLSEnv} to enable it`,
 			);
 		}
 
@@ -204,7 +204,7 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 				Fail(
 					new Error(
 						`Relay:Status:${Status}:${
-							DecodeGrpcMessage(Message) || "unknown"
+							DecodegRPCMessage(Message) || "unknown"
 						}`,
 					),
 				);

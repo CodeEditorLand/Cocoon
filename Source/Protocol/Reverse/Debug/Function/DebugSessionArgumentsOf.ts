@@ -6,7 +6,7 @@
 
 import DebugHandleOf from "./DebugHandleOf.js";
 
-import DebugSessionDtoOf from "./DebugSessionDtoOf.js";
+import DebugSessionDTOOf from "./DebugSessionDTOOf.js";
 
 /**
  * Extracts `[handle, sessionDto]` for the debug adapter factory / session
@@ -37,7 +37,7 @@ export default (
 
 	const Handle = DebugHandleOf(HandleRaw, Method);
 
-	const Session = DebugSessionDtoOf(SessionRaw, Method);
+	const Session = DebugSessionDTOOf(SessionRaw, Method);
 
 	return { Handle, Session };
 };

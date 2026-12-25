@@ -10,7 +10,7 @@ import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 
 import DocumentMirrorOf from "../../Function/DocumentMirrorOf.js";
 
-import DocumentUriOf from "../../Function/DocumentUriOf.js";
+import DocumentURIOf from "../../Function/DocumentURIOf.js";
 
 import DocumentStringMetadataOf from "./DocumentStringMetadataOf.js";
 
@@ -23,9 +23,9 @@ export default async (
 
 	Method: string,
 ) => {
-	const Uri = DocumentUriOf(Payload, Method);
+	const Uri = DocumentURIOf(Payload, Method);
 
-	const LanguageId = DocumentStringMetadataOf(
+	const LanguageID = DocumentStringMetadataOf(
 		Payload,
 
 		Method,
@@ -42,10 +42,10 @@ export default async (
 	await ProxyOf(State, "ExtHostDocuments").$acceptModelLanguageChanged(
 		Uri,
 
-		LanguageId,
+		LanguageID,
 	);
 
-	Mirror.LanguageId = LanguageId;
+	Mirror.LanguageID = LanguageID;
 
 	return undefined;
 };

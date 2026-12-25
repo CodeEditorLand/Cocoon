@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/FileSystem/Event/Function/FileEventSessionOfHandle
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Parses the numeric session from an `fs-event-<session>` handle. */
 
@@ -26,8 +26,8 @@ export default (
 	const Session = Number(SessionText);
 
 	if (SessionText.length === 0 || !Number.isFinite(Session)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidFileEventHandle:${Method}`,
 		);

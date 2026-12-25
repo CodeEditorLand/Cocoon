@@ -14,5 +14,5 @@ export default interface DecodedEnvelope {
 
 	readonly Cancel?: Buffer;
 
-	readonly ChannelId: number;
+	readonly ChannelID: number;
 }

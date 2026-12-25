@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workspace/Accept/Function/NormalizeAcceptedWorkspaceFolder
  */
 
-import NormalizeWorkspaceUriValue from "./NormalizeWorkspaceUriValue.js";
+import NormalizeWorkspaceURIValue from "./NormalizeWorkspaceURIValue.js";
 
 /** Normalizes one workspace folder entry (`undefined` when its URI is invalid). */
 
@@ -15,7 +15,7 @@ export default (
 ): any => {
 	if (!Folder || typeof Folder !== "object") return undefined;
 
-	const Uri = NormalizeWorkspaceUriValue(Folder.uri);
+	const Uri = NormalizeWorkspaceURIValue(Folder.uri);
 
 	if (
 		!Uri ||

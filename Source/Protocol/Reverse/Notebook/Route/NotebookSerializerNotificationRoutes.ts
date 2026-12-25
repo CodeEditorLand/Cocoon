@@ -19,9 +19,9 @@ const NotebookSerializerNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$postRendererMessage",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const EditorId = ProviderArgumentOf(Payload, 0, "editorId") ?? "";
+			const EditorID = ProviderArgumentOf(Payload, 0, "editorId") ?? "";
 
-			const RendererId =
+			const RendererID =
 				ProviderArgumentOf(Payload, 1, "rendererId") ?? "";
 
 			const Message = ProviderArgumentOf(Payload, 2, "message");
@@ -31,9 +31,9 @@ const NotebookSerializerNotificationRoutes: Record<string, ReverseRoute> = {
 
 				"ExtHostNotebookRenderers",
 			).$postRendererMessage(
-				EditorId,
+				EditorID,
 
-				RendererId,
+				RendererID,
 
 				Message,
 			);

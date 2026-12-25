@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Terminal/Arguments/Function/DefaultProfilesOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Extracts the default and automation profiles from a payload. */
 
@@ -31,8 +31,8 @@ export default (
 	}
 
 	if (!Profile || typeof Profile !== "object" || Array.isArray(Profile)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingDefaultProfile:${Method}`,
 		);

@@ -57,7 +57,7 @@
  *   (or attaching) the mirrored editor for the requested URI through the
  *   `Protocol/EditorFlow` resolver registered by `Protocol/Reverse`. State
  *   machine: `OpenRequested` (Mountain opened) -> `EditorShown` (URI reply) ->
- *   `EditorIdReturned` (local editor id). A null reply, `{success:false}` or an
+ *   `EditorIDReturned` (local editor id). A null reply, `{success:false}` or an
  *   explicit error resolves `undefined` instead of a stale or foreign id.
  *   `EncodeWebviewPostMessage(Arguments) -> { handle, message, buffers }`
  *   base64-encodes the trailing `VSBuffer` arguments of
@@ -88,7 +88,7 @@
  *   `@codeeditorland/wind/Target/Transport/Codec.js` (`GenericRequest {
  *   RequestIdentifier, Method, Parameter }` and `GenericResponse {
  *   RequestIdentifier, Result, error { Code, Message, Data } }`, wire types
- *   0/2 only; no generated protobuf runtime). `DecodeGrpcMessage` comes from
+ *   0/2 only; no generated protobuf runtime). `DecodegRPCMessage` comes from
  *   the same codec.
  * - `Frame(Bytes) -> Buffer` / `Unframe(Bytes) -> Buffer | undefined`: gRPC
  *   length-prefixed framing (5-byte header, uncompressed flag 0) over the
@@ -118,7 +118,7 @@
  * - Ext-host provider and UI state captured before forwarding:
  *   `MainThreadDecorationsShape` registrations/unregistrations are recorded in
  *   `DecorationProviderEntries()`; `MainThreadUrlsShape` registrations in
- *   `UriHandlerEntries()`; `MainThreadTaskShape` task provider registrations
+ *   `URIHandlerEntries()`; `MainThreadTaskShape` task provider registrations
  *   (`registerTaskProvider` / `unregisterTaskProvider`) in
  *   `TaskProviderEntries()`; `MainThreadQuickOpenShape` calls (`show`, `setItems`,
  *   `setError`, `input`, `createOrUpdate`, `dispose`) are answered locally and
@@ -227,13 +227,13 @@ export { default as EncodeWebviewPostMessage } from "./Relay/Function/Method/Enc
 
 export type { default as DecorationProviderEntry } from "./Relay/Interface/DecorationProviderEntry.js";
 
-export type { default as UriHandlerEntry } from "./Relay/Interface/UriHandlerEntry.js";
+export type { default as URIHandlerEntry } from "./Relay/Interface/URIHandlerEntry.js";
 
 export type { default as TaskProviderEntry } from "./Relay/Interface/TaskProviderEntry.js";
 
 export { default as DecorationProviderEntries } from "./Relay/Function/Capture/DecorationProviderEntries.js";
 
-export { default as UriHandlerEntries } from "./Relay/Function/Capture/UriHandlerEntries.js";
+export { default as URIHandlerEntries } from "./Relay/Function/Capture/URIHandlerEntries.js";
 
 export { default as TaskProviderEntries } from "./Relay/Function/Capture/TaskProviderEntries.js";
 

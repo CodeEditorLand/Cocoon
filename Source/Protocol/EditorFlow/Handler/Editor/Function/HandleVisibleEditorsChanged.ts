@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Handler/Editor/Function/HandleVisibleEditorsChanged
  */
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -14,9 +14,9 @@ import DetachEditor from "../../../Editor/Function/DetachEditor.js";
 
 import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
 
-import VisibleUrisOf from "../../../Legacy/Function/VisibleUrisOf.js";
+import VisibleURIsOf from "../../../Legacy/Function/VisibleURIsOf.js";
 
-import EditorDtoOf from "../../../Normalize/Editor/Function/EditorDtoOf.js";
+import EditorDTOOf from "../../../Normalize/Editor/Function/EditorDTOOf.js";
 
 import KeyOf from "../../../Normalize/Editor/Function/KeyOf.js";
 
@@ -33,12 +33,12 @@ export default async (
 ): Promise<void> => {
 	const Flow = EditorFlowStateOf(State);
 
-	const NextIds = new Set<string>();
+	const NextIDs = new Set<string>();
 
 	const AddedEditors: any[] = [];
 
-	for (const Raw of VisibleUrisOf(Payload)) {
-		const Uri = NormalizeUri(Raw);
+	for (const Raw of VisibleURIsOf(Payload)) {
+		const Uri = NormalizeURI(Raw);
 
 		if (
 			!Uri ||
@@ -55,26 +55,26 @@ export default async (
 
 		const { Added, Editor } = AttachEditor(Flow, Uri, 0);
 
-		if (Added) AddedEditors.push(EditorDtoOf(Editor));
+		if (Added) AddedEditors.push(EditorDTOOf(Editor));
 
-		NextIds.add(Editor.Id);
+		NextIDs.add(Editor.ID);
 	}
 
 	const RemovedEditors: string[] = [];
 
 	let ClearedActive = false;
 
-	for (const Id of [...Flow.Visible]) {
-		if (NextIds.has(Id)) continue;
+	for (const ID of [...Flow.Visible]) {
+		if (NextIDs.has(ID)) continue;
 
-		const Result = DetachEditor(Flow, Id, Method);
+		const Result = DetachEditor(Flow, ID, Method);
 
-		if (Result.Detached) RemovedEditors.push(Id);
+		if (Result.Detached) RemovedEditors.push(ID);
 
 		if (Result.ClearedActive) ClearedActive = true;
 	}
 
-	Flow.Visible = NextIds;
+	Flow.Visible = NextIDs;
 
 	if (
 		AddedEditors.length === 0 &&

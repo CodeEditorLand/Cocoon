@@ -8,7 +8,7 @@ import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseSta
 
 import NormalizeTabGroups from "../../../Normalize/Tab/Function/NormalizeTabGroups.js";
 
-import TabGroupDtoOf from "../../../Normalize/Tab/Function/TabGroupDtoOf.js";
+import TabGroupDTOOf from "../../../Normalize/Tab/Function/TabGroupDTOOf.js";
 
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
@@ -32,6 +32,6 @@ export default async (
 	if (Groups.length === 0) return;
 
 	await ProxyOf(State, "ExtHostEditorTabs").$acceptEditorTabModel(
-		Groups.map(TabGroupDtoOf),
+		Groups.map(TabGroupDTOOf),
 	);
 };

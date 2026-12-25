@@ -34,7 +34,7 @@
  *   `VINE_AUTH_TOKEN` and answer trailers-only `grpc-status 16`
  *   (UNAUTHENTICATED) when it does not match (constant-time compare).
  * - `HandleMountainRequest`/`HandleMountainNotification` are exported handler
- *   boundaries; defaults throw explicit `GrpcError`s (`NOT_FOUND` /
+ *   boundaries; defaults throw explicit `gRPCError`s (`NOT_FOUND` /
  *   `UNIMPLEMENTED`) so unknown methods never hang. `SetMountainHandlers`
  *   replaces them. `Main.ts` installs handlers once per ext-host connection:
  *   `extensionHostMessage` notifications forward raw bytes to the ext-host
@@ -61,7 +61,7 @@
  *   `Unframe`, `RelayAddress` and `RelayTokenHeader`, and the one shared proto3
  *   codec + framing + gRPC status/error vocabulary in
  *   `@codeeditorland/wind/Target/Transport/Codec.js` for notifications,
- *   cancels, envelopes, `DrainFrames` and `DecodeGrpcMessage`; no proto3
+ *   cancels, envelopes, `DrainFrames` and `DecodegRPCMessage`; no proto3
  *   varint/length-field helper is duplicated here.
  * - `MUST` answer every stream with gRPC trailers (`grpc-status`, encoded
  *   `grpc-message`); nothing is left hanging without a status.
@@ -90,9 +90,9 @@
  * functions.
  */
 
-export { default as GrpcError } from "./Server/Value/GrpcError.js";
+export { default as gRPCError } from "./Server/Value/gRPCError.js";
 
-export { default as GrpcStatus } from "./Server/Value/GrpcStatus.js";
+export { default as gRPCStatus } from "./Server/Value/gRPCStatus.js";
 
 export { default as CocoonServicePath } from "./Server/Value/CocoonServicePath.js";
 

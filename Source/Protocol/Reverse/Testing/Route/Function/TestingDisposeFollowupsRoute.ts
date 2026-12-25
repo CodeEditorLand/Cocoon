@@ -19,21 +19,21 @@ export default (): ReverseRoute => {
 		Proxy: "$disposeTestFollowups",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			let Ids: any[] = [];
+			let IDs: any[] = [];
 
 			if (Array.isArray(Payload)) {
 				if (Payload.length === 1 && Array.isArray(Payload[0])) {
-					Ids = Payload[0];
+					IDs = Payload[0];
 				} else {
-					Ids = Payload.filter(
+					IDs = Payload.filter(
 						(Each: any) => typeof Each === "number",
 					);
 				}
 			} else if (Array.isArray(Payload?.ids)) {
-				Ids = Payload.ids;
+				IDs = Payload.ids;
 			}
 
-			ProxyOf(State, "ExtHostTesting").$disposeTestFollowups(Ids);
+			ProxyOf(State, "ExtHostTesting").$disposeTestFollowups(IDs);
 
 			return undefined;
 		},

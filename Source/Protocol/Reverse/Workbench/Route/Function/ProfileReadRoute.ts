@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workbench/Route/Function/ProfileReadRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -16,7 +16,7 @@ import CancellationTokenStub from "../../../Core/Value/CancellationTokenStub.js"
 
 import CallbackFirstOf from "../../Helper/Function/CallbackFirstOf.js";
 
-import CallbackUriOf from "../../Helper/Function/CallbackUriOf.js";
+import CallbackURIOf from "../../Helper/Function/CallbackURIOf.js";
 
 /** Profile read route (request). */
 
@@ -32,8 +32,8 @@ export default (): ReverseRoute => {
 			const ID = CallbackFirstOf(Payload, 0, ["id", "handlerId"]);
 
 			if (typeof ID !== "string" || ID.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingHandlerId:${Method}`,
 				);
@@ -50,7 +50,7 @@ export default (): ReverseRoute => {
 			const Target =
 				typeof TargetRaw === "string"
 					? TargetRaw
-					: CallbackUriOf(TargetRaw, Method);
+					: CallbackURIOf(TargetRaw, Method);
 
 			return ProxyOf(
 				State,

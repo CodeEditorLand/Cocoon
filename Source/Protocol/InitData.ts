@@ -17,7 +17,7 @@
  *   accepts a configured root that is itself an extension directory, and keeps
  *   only manifests with `name`, `publisher` and `version`; identifiers are
  *   `<publisher>.<name>` with `_lower` lower-cased.
- * - `NormalizeUri(Value) -> object`: converts a URI string or component record
+ * - `NormalizeURI(Value) -> object`: converts a URI string or component record
  *   into a VS Code URI component record (`scheme`, `authority`, `path`,
  *   `query`, `fragment`) that `URI.revive` accepts.
  * - `NormalizeExtension(Extension) -> object`: normalizes one extension
@@ -34,11 +34,11 @@
  *   `VSLANG`, `LC_ALL`, `LANG`, default `en`; mirrors Mountain's
  *   `EnvironmentProvider::ResolveLanguage` so both sides resolve the same
  *   input to the same value.
- * - `NormalizeUriScheme(Value, Fallback?) -> string`: lowercases and validates
+ * - `NormalizeURIScheme(Value, Fallback?) -> string`: lowercases and validates
  *   one RFC 3986 scheme, returning `Fallback` (`fiddee`) when invalid.
- * - `ResolveUriScheme(Product?) -> string`: runtime `ProductUrlProtocol` env,
+ * - `ResolveURIScheme(Product?) -> string`: runtime `ProductUrlProtocol` env,
  *   else `Product.urlProtocol`, else `fiddee`, lowercased and validated;
- *   mirrors Mountain's `EnvironmentProvider::ResolveUriScheme`.
+ *   mirrors Mountain's `EnvironmentProvider::ResolveURIScheme`.
  * - `InitDataPhase` / `CreateInitDataLifecycle() -> InitDataLifecycle`:
  *   forward-only state machine `InitDataBuilt -> LanguageResolved ->
  *   UriSchemeResolved -> Delivered`; `BuildInitData` advances it as it resolves
@@ -52,7 +52,7 @@
  *   workspace folder URIs and the configuration URI are normalized, and
  *   `autoStart` is forced off so `Drive` owns the single start call.
  *   `environment.appLanguage` is normalized through `ResolveLanguage` and
- *   `environment.appUriScheme` through `NormalizeUriScheme` (missing/invalid
+ *   `environment.appUriScheme` through `NormalizeURIScheme` (missing/invalid
  *   values fall back to the resolved product scheme); a payload without an
  *   `environment` block is left without one. A present `landConfiguration`
  *   field is normalized through `NormalizeConfigurationData`; an absent field
@@ -76,7 +76,7 @@
  *   `os.tmpdir()/land-exthost-logs`), creating `globalStorage`,
  *   `workspaceStorage` and the logs directory. `environment.appLanguage` uses
  *   `ResolveLanguage()` and `environment.appUriScheme` uses
- *   `ResolveUriScheme(Product)`; both branches advance the supplied (or a
+ *   `ResolveURIScheme(Product)`; both branches advance the supplied (or a
  *   fresh) lifecycle to `Delivered`.
  * - `VerifyCommit(InitData, Out) -> void`: reads `ResolveProduct(Out)`; when
  *   both `InitData.commit` and `product.commit` are non-empty and differ,
@@ -93,7 +93,7 @@
  *   product/`ProductCommit`/`dev`, `quality` from product/`ProductQuality`/
  *   `stable`, `appName` from `nameLong`/`nameShort`/`Land`,
  *   `environment.appLanguage` from `ResolveLanguage()` and
- *   `environment.appUriScheme` from `ResolveUriScheme(Product)`.
+ *   `environment.appUriScheme` from `ResolveURIScheme(Product)`.
  *
  * ## Limits
  *
@@ -105,7 +105,7 @@
  * - `ScanExtensions` does not read extension `main` files; it only records
  *   manifest fields.
  * - `ResolveLanguage` reads the host environment and does not inspect installed
- *   language packs; `ResolveUriScheme` prefers the runtime
+ *   language packs; `ResolveURIScheme` prefers the runtime
  *   `ProductUrlProtocol` override over `product.json`.
  *
  * The implementation lives in `Protocol/InitData/`; this module is the
@@ -120,17 +120,17 @@ export { default as NormalizeLanguage } from "./InitData/Function/Language/Norma
 
 export { default as ResolveLanguage } from "./InitData/Function/Language/ResolveLanguage.js";
 
-export { default as NormalizeUriScheme } from "./InitData/Function/Uri/NormalizeUriScheme.js";
+export { default as NormalizeURIScheme } from "./InitData/Function/URI/NormalizeURIScheme.js";
 
-export { default as ResolveUriScheme } from "./InitData/Function/Uri/ResolveUriScheme.js";
+export { default as ResolveURIScheme } from "./InitData/Function/URI/ResolveURIScheme.js";
 
 export { default as CreateInitDataLifecycle } from "./InitData/Function/Lifecycle/CreateInitDataLifecycle.js";
 
-export { default as URI } from "./InitData/Function/Uri/URI.js";
+export { default as URI } from "./InitData/Function/URI/URI.js";
 
 export { default as ReadJSON } from "./InitData/Function/Product/ReadJSON.js";
 
-export { default as NormalizeUri } from "./InitData/Function/Uri/NormalizeUri.js";
+export { default as NormalizeURI } from "./InitData/Function/URI/NormalizeURI.js";
 
 export { default as NormalizeExtension } from "./InitData/Function/Normalize/NormalizeExtension.js";
 

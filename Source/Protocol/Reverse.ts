@@ -84,7 +84,7 @@
  *     `ExtHostTreeViews.$releaseDragOperation(operationUuid)`.
  *   - `scm.provideOriginalResource` (request) ->
  *     `ExtHostSCM.$provideOriginalResource(handle, uri, CancellationTokenStub)`;
- *     the URI is normalized with `NormalizeUri` so string, `{ external }` and
+ *     the URI is normalized with `NormalizeURI` so string, `{ external }` and
  *     URI-component payloads reach `URI.revive` correctly.
  *     `scm.provideSecondaryOriginalResource` and
  *     `ExtHostSCM$provideSecondaryOriginalResource` map the secondary
@@ -134,7 +134,7 @@
  *   - `ExtHostCustomEditors$onSaveCustomDocument` (request) ->
  *     `ExtHostCustomEditors.$onSave(resourceComponents, viewType, CancellationTokenStub)`.
  *     Mountain's legacy `[identifier, tokenId]` payload is normalized (the
- *     identifier's `resource` is passed through `NormalizeUri`).
+ *     identifier's `resource` is passed through `NormalizeURI`).
  *   - `ExtHostCustomEditors$resolveCustomEditor` (notification) ->
  *     `ExtHostCustomEditors.$resolveCustomEditor(resource, handle, viewType, initData, position, CancellationTokenStub)`.
  *     Accepts both the legacy Mountain `[resource, viewType, handle]` order
@@ -178,7 +178,7 @@
  *     `ExtHostUrls.$handleExternalUri(handle, uri)`. The handle comes from the
  *     payload's `handle` or is resolved from the Relay-captured registration
  *     matching `extensionId`/`authority` (falling back to the URI authority).
- *     A URI that is a bare string or `{ uri }` is normalized with `NormalizeUri`.
+ *     A URI that is a bare string or `{ uri }` is normalized with `NormalizeURI`.
  *   - `test.runTests` (request) -> `ExtHostTesting.$runControllerTests(requests, CancellationTokenStub)`;
  *     `test.refreshTests` -> `$refreshTests(controllerId, CancellationTokenStub)`;
  *     `test.syncTests` -> `$syncTests()`;
@@ -477,11 +477,11 @@
  *   over an explicit state.
  * - `Parameters` is the JSON text from the gRPC handler; `ParseParameters`
  *   parses it (empty/whitespace -> `undefined`, invalid JSON ->
- *   `GrpcError(InvalidArgument, "Cocoon:Reverse:InvalidJson:<method>")`).
- * - Unknown methods throw `GrpcError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")`
- *   or `GrpcError(Unimplemented, "Cocoon:Reverse:UnmappedNotification:<method>")`.
+ *   `gRPCError(InvalidArgument, "Cocoon:Reverse:InvalidJson:<method>")`).
+ * - Unknown methods throw `gRPCError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")`
+ *   or `gRPCError(Unimplemented, "Cocoon:Reverse:UnmappedNotification:<method>")`.
  *   Known-method failures are wrapped as
- *   `GrpcError(Internal, "Cocoon:Reverse:Failed:<method>:<detail>")`.
+ *   `gRPCError(Internal, "Cocoon:Reverse:Failed:<method>:<detail>")`.
  * - View visibility/dispose that arrives before `webview.resolveView` is
  *   remembered per handle and applied after `$resolveWebviewView` succeeds, so
  *   Sky's immediate `visible: true` notification never races the resolver.
@@ -748,7 +748,7 @@
  *   the URI to be present in the `State.EditorFlow` document mirror opened by
  *   `$acceptModelAdded`; an unknown URI answers
  *   `Cocoon:Reverse:UnknownDocument:<method>` without calling the ext host.
- *   They update the mirror's `LanguageId` / `IsDirty` / `IsReadonly`; the
+ *   They update the mirror's `LanguageID` / `IsDirty` / `IsReadonly`; the
  *   mirror has no encoding field, so `$acceptEncodingChanged` updates only the
  *   ext host. A language change relies on the ext host's internal remove+add
  *   inside `$acceptModelLanguageChanged`; the mirror keeps the same document

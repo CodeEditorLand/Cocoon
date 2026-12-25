@@ -64,8 +64,8 @@ const NativeHandlers: Readonly<Record<string, Handler>> = {
 		Promise.resolve(Value),
 
 	"ExtHostRPC/MainThreadExtensionServiceShape/$getExtension": (
-		ExtensionId: any,
-	) => Promise.resolve(ExtensionDescriptionOf(ExtensionId) ?? null),
+		ExtensionID: any,
+	) => Promise.resolve(ExtensionDescriptionOf(ExtensionID) ?? null),
 
 	"ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools": async () => {
 		if (!State.ActiveRelay) return [];

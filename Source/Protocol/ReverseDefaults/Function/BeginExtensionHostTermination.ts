@@ -18,7 +18,7 @@ import TransitionLifecycle from "./TransitionLifecycle.js";
  * Returns `false` when the host is already terminating or has exited, so a
  * duplicate/retried notification is a no-op and never sends a second frame.
  */
-export default (Method: string, SessionId?: string): boolean => {
+export default (Method: string, SessionID?: string): boolean => {
 	if (State.LifecycleCell.State === "Exited") return false;
 
 	if (IsExtensionHostTerminating()) return false;
@@ -34,9 +34,9 @@ export default (Method: string, SessionId?: string): boolean => {
 
 	State.LifecycleCell.Method = Method;
 
-	State.LifecycleCell.SessionId =
-		typeof SessionId === "string" && SessionId.length > 0
-			? SessionId
+	State.LifecycleCell.SessionID =
+		typeof SessionID === "string" && SessionID.length > 0
+			? SessionID
 			: null;
 
 	State.LifecycleCell.TerminateSent = false;

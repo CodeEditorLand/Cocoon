@@ -54,7 +54,7 @@
  *   a configured locale wins, then `VSCODE_NLS_CONFIG`
  *   (`resolvedLanguage`), `VSLANG`, `LC_ALL`, `LANG`, default `en`;
  *   `zh-TW`/`zh-Hant-HK` normalize to `zh-tw`, `pt_BR` to `pt-br`, `C` to `en`.
- * - `ResolveUriScheme prefers ProductUrlProtocol and validates the scheme`:
+ * - `ResolveURIScheme prefers ProductUrlProtocol and validates the scheme`:
  *   the environment override wins over `product.json`, invalid schemes fall
  *   back to `fiddee`.
  * - `BuildInitData resolves appLanguage/appUriScheme and advances the lifecycle`:
@@ -97,7 +97,7 @@ import {
 	NormalizeLanguage,
 	ResolveLanguage,
 	ResolveProduct,
-	ResolveUriScheme,
+	ResolveURIScheme,
 	ScanExtensions,
 	URI,
 	VerifyCommit,
@@ -1001,18 +1001,18 @@ describe("Drive boundary", () => {
 		expect(ResolveLanguage()).toBe("en");
 	});
 
-	it("ResolveUriScheme prefers ProductUrlProtocol and validates the scheme", () => {
+	it("ResolveURIScheme prefers ProductUrlProtocol and validates the scheme", () => {
 		SetEnv("ProductUrlProtocol", "Land-App");
 
-		expect(ResolveUriScheme({ urlProtocol: "vscode" })).toBe("land-app");
+		expect(ResolveURIScheme({ urlProtocol: "vscode" })).toBe("land-app");
 
 		SetEnv("ProductUrlProtocol", "");
 
-		expect(ResolveUriScheme({ urlProtocol: "vscode" })).toBe("vscode");
+		expect(ResolveURIScheme({ urlProtocol: "vscode" })).toBe("vscode");
 
-		expect(ResolveUriScheme({})).toBe("fiddee");
+		expect(ResolveURIScheme({})).toBe("fiddee");
 
-		expect(ResolveUriScheme({ urlProtocol: "1bad" })).toBe("fiddee");
+		expect(ResolveURIScheme({ urlProtocol: "1bad" })).toBe("fiddee");
 	});
 
 	it("BuildInitData resolves appLanguage/appUriScheme and advances the lifecycle", () => {

@@ -15,15 +15,15 @@ import TerminalMirrorOf from "./TerminalMirrorOf.js";
 export default (
 	State: ReverseState,
 
-	Id: string | number,
+	ID: string | number,
 ): void => {
 	const Mirror = TerminalMirrorOf(State);
 
-	const Key = TerminalKeyOf(Id);
+	const Key = TerminalKeyOf(ID);
 
 	Mirror.Closed.delete(Key);
 
-	Mirror.Live.set(Key, Id);
+	Mirror.Live.set(Key, ID);
 
 	Mirror.Phases.set(Key, "PtyTerminalCreated");
 };

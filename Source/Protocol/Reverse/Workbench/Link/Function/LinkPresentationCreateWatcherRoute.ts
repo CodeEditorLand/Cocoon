@@ -14,7 +14,7 @@ import CallbackFirstOf from "../../Helper/Function/CallbackFirstOf.js";
 
 import CallbackHandleOf from "../../Helper/Function/CallbackHandleOf.js";
 
-import CallbackUriOf from "../../Helper/Function/CallbackUriOf.js";
+import CallbackURIOf from "../../Helper/Function/CallbackURIOf.js";
 
 /** Link-presentation watcher creation route (request). */
 
@@ -39,7 +39,7 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const Resource = CallbackUriOf(
+			const Resource = CallbackURIOf(
 				CallbackFirstOf(Payload, 2, ["resource", "uri"]),
 
 				Method,

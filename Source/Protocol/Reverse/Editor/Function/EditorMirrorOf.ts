@@ -23,7 +23,7 @@ export default (State: ReverseState): ReverseEditorMirror => {
 
 			// Start high so a synthetic id cannot collide with ext-host editor
 			// ids that survived a reconnect.
-			NextEditorId: 1_000_000 + Math.floor(Math.random() * 1_000_000),
+			NextEditorID: 1_000_000 + Math.floor(Math.random() * 1_000_000),
 
 			Visible: new Set<string>(),
 		};

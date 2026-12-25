@@ -5,8 +5,8 @@
  */
 
 import {
-	GrpcError,
-	GrpcStatus,
+	gRPCError,
+	gRPCStatus,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import type MountainRequestCancellationToken from "../../Interface/MountainRequestCancellationToken.js";
@@ -18,7 +18,7 @@ import State from "../../Value/State.js";
  * against `CancelOperation` for its identifier. Cancellation marks the token
  * cancelled (notifying listeners such as the vanilla `RPCProtocol`, which
  * sends an RPC cancel message to the ext host) and rejects the gRPC wait with
- * `GrpcStatus.Canceled`; the handler promise keeps running but its eventual
+ * `gRPCStatus.Canceled`; the handler promise keeps running but its eventual
  * settlement is consumed by the race.
  */
 export default <T>(
@@ -66,7 +66,7 @@ export default <T>(
 
 			Listeners.clear();
 
-			Reject(new GrpcError(GrpcStatus.Canceled, Reason));
+			Reject(new gRPCError(gRPCStatus.Canceled, Reason));
 		};
 	});
 

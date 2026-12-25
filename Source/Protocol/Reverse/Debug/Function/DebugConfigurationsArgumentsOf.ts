@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Debug/Function/DebugConfigurationsArgumentsOf
  */
 
-import RequiredUriOf from "../../Documents/Function/RequiredUriOf.js";
+import RequiredURIOf from "../../Documents/Function/RequiredURIOf.js";
 
 import DebugHandleOf from "./DebugHandleOf.js";
 
@@ -34,7 +34,7 @@ export default (
 	const FolderUri =
 		FolderRaw === undefined || FolderRaw === null
 			? undefined
-			: RequiredUriOf(FolderRaw, Method);
+			: RequiredURIOf(FolderRaw, Method);
 
 	return { FolderUri, Handle };
 };

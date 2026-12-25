@@ -4,9 +4,9 @@
  * @module Protocol/EditorFlow/Handler/Parse/Function/ParsePropertiesPayload
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import EditorIdOf from "../../../Normalize/Editor/Function/EditorIdOf.js";
+import EditorIDOf from "../../../Normalize/Editor/Function/EditorIDOf.js";
 
 /** Parses `$acceptEditorPropertiesChanged` arguments. */
 
@@ -14,7 +14,7 @@ export default (
 	Payload: any,
 
 	Method: string,
-): { Id: string; Props: any } => {
+): { ID: string; Props: any } => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -27,7 +27,7 @@ export default (
 			Raw = Raw[0];
 		} else {
 			return {
-				Id: EditorIdOf(Raw[0], Method),
+				ID: EditorIDOf(Raw[0], Method),
 
 				Props:
 					Raw[1] &&
@@ -40,19 +40,19 @@ export default (
 	}
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingEditorId:${Method}`,
 		);
 	}
 
-	const Id = EditorIdOf(Raw.id ?? Raw.editorId ?? Raw.editorID, Method);
+	const ID = EditorIDOf(Raw.id ?? Raw.editorId ?? Raw.editorID, Method);
 
 	const Props = Raw.props ?? Raw.properties ?? Raw.data ?? Raw;
 
 	return {
-		Id,
+		ID,
 
 		Props:
 			Props && typeof Props === "object" && !Array.isArray(Props)

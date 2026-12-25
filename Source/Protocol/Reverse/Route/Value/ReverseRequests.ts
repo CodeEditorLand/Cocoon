@@ -4,15 +4,15 @@
  * @module Protocol/Reverse/Route/Value/ReverseRequests
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import {
 	DecorationProviderEntries,
 	ResolveQuickInputInput,
 	ResolveQuickInputShow,
-	UriHandlerEntries,
+	URIHandlerEntries,
 	WaitForQuickInputEvents,
 	WaitForTestEvents,
 } from "../../../Relay.js";
@@ -43,23 +43,23 @@ import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
-import FocusDtoOf from "../../Core/Identity/Function/FocusDtoOf.js";
+import FocusDTOOf from "../../Core/Identity/Function/FocusDTOOf.js";
 
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
 
-import OperationUuidOf from "../../Core/Identity/Function/OperationUuidOf.js";
+import OperationUUIDOf from "../../Core/Identity/Function/OperationUUIDOf.js";
 
-import ScmHandleOf from "../../Core/Identity/Function/ScmHandleOf.js";
+import SCMHandleOf from "../../Core/Identity/Function/SCMHandleOf.js";
 
-import SessionIdOf from "../../Core/Identity/Function/SessionIdOf.js";
+import SessionIDOf from "../../Core/Identity/Function/SessionIDOf.js";
 
 import StringListOf from "../../Core/Identity/Function/StringListOf.js";
 
-import TreeViewIdOf from "../../Core/Identity/Function/TreeViewIdOf.js";
+import TreeViewIDOf from "../../Core/Identity/Function/TreeViewIDOf.js";
 
-import UriOf from "../../Core/Identity/Function/UriOf.js";
+import URIOf from "../../Core/Identity/Function/URIOf.js";
 
-import ViewIdOf from "../../Core/Identity/Function/ViewIdOf.js";
+import ViewIDOf from "../../Core/Identity/Function/ViewIDOf.js";
 
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
 
@@ -77,13 +77,13 @@ import DebugResolveArgumentsOf from "../../Debug/Function/DebugResolveArgumentsO
 
 import DebugSessionArgumentsOf from "../../Debug/Function/DebugSessionArgumentsOf.js";
 
-import DebugSessionDtoOf from "../../Debug/Function/DebugSessionDtoOf.js";
+import DebugSessionDTOOf from "../../Debug/Function/DebugSessionDTOOf.js";
 
 import DebugStopHandleOf from "../../Debug/Function/DebugStopHandleOf.js";
 
 import DebugSubstituteArgumentsOf from "../../Debug/Function/DebugSubstituteArgumentsOf.js";
 
-import RequiredUriOf from "../../Documents/Function/RequiredUriOf.js";
+import RequiredURIOf from "../../Documents/Function/RequiredURIOf.js";
 
 import WillFileOperationRequestRoutes from "../../Documents/Route/WillFileOperationRequestRoutes.js";
 
@@ -93,19 +93,19 @@ import EncodeBufferReply from "../../FileSystem/Buffer/Function/EncodeBufferRepl
 
 import WrapVSBuffer from "../../FileSystem/Buffer/Function/WrapVSBuffer.js";
 
-import FsFdOf from "../../FileSystem/Fs/Function/FsFdOf.js";
+import FSFDOf from "../../FileSystem/FS/Function/FSFDOf.js";
 
-import FsHandleOf from "../../FileSystem/Fs/Function/FsHandleOf.js";
+import FSHandleOf from "../../FileSystem/FS/Function/FSHandleOf.js";
 
-import FsNumberFieldOf from "../../FileSystem/Fs/Function/FsNumberFieldOf.js";
+import FSNumberFieldOf from "../../FileSystem/FS/Function/FSNumberFieldOf.js";
 
-import FsOptionsOf from "../../FileSystem/Fs/Function/FsOptionsOf.js";
+import FSOptionsOf from "../../FileSystem/FS/Function/FSOptionsOf.js";
 
-import FsRecordOf from "../../FileSystem/Fs/Function/FsRecordOf.js";
+import FSRecordOf from "../../FileSystem/FS/Function/FSRecordOf.js";
 
-import FsSessionOf from "../../FileSystem/Fs/Function/FsSessionOf.js";
+import FSSessionOf from "../../FileSystem/FS/Function/FSSessionOf.js";
 
-import FsUriOf from "../../FileSystem/Fs/Function/FsUriOf.js";
+import FSURIOf from "../../FileSystem/FS/Function/FSURIOf.js";
 
 import LanguageFeatureRequests from "../../Language/Feature/Function/LanguageFeatureRequests.js";
 
@@ -115,9 +115,9 @@ import SemanticTokenRoutes from "../../Language/SemanticToken/Route/SemanticToke
 
 import LowFrequencyCallbackRequestRoutes from "../../LowFrequency/Route/LowFrequencyCallbackRequestRoutes.js";
 
-import AuthMcpRequestRoutes from "../../Mcp/Auth/Route/AuthMcpRequestRoutes.js";
+import AuthMCPRequestRoutes from "../../MCP/Auth/Route/AuthMCPRequestRoutes.js";
 
-import TrustMcpRequestRoutes from "../../Mcp/Trust/Route/TrustMcpRequestRoutes.js";
+import TrustMCPRequestRoutes from "../../MCP/Trust/Route/TrustMCPRequestRoutes.js";
 
 import LanguageModelNotebookRequestRoutes from "../../Notebook/LanguageModel/Route/LanguageModelNotebookRequestRoutes.js";
 
@@ -129,9 +129,9 @@ import QuickInputSessionOf from "../../QuickInput/Function/QuickInputSessionOf.j
 
 import QuickInputValueOf from "../../QuickInput/Function/QuickInputValueOf.js";
 
-import ScmHistoryRoutes from "../../SCM/History/Value/ScmHistoryRoutes.js";
+import SCMHistoryRoutes from "../../SCM/History/Value/SCMHistoryRoutes.js";
 
-import ScmRequestRoutes from "../../SCM/Route/ScmRequestRoutes.js";
+import SCMRequestRoutes from "../../SCM/Route/SCMRequestRoutes.js";
 
 import SearchRequests from "../../Search/Function/SearchRequests.js";
 
@@ -141,15 +141,15 @@ import TaskFlowRequestRoutes from "../../TaskFlow/Route/TaskFlowRequestRoutes.js
 
 import TerminalRequests from "../../Terminal/Route/TerminalRequests.js";
 
-import ControllerIdOf from "../../Testing/Function/ControllerIdOf.js";
+import ControllerIDOf from "../../Testing/Function/ControllerIDOf.js";
 
 import LevelsOf from "../../Testing/Function/LevelsOf.js";
 
-import ProfileIdOf from "../../Testing/Function/ProfileIdOf.js";
+import ProfileIDOf from "../../Testing/Function/ProfileIDOf.js";
 
 import RunControllerTestsOf from "../../Testing/Function/RunControllerTestsOf.js";
 
-import TestIdOf from "../../Testing/Function/TestIdOf.js";
+import TestIDOf from "../../Testing/Function/TestIDOf.js";
 
 import TestRequestsOf from "../../Testing/Function/TestRequestsOf.js";
 
@@ -163,7 +163,7 @@ import TreeItemHandleOf from "../../Tree/Function/TreeItemHandleOf.js";
 
 import TreeItemOf from "../../Tree/Function/TreeItemOf.js";
 
-import UriOpenerRequestRoutes from "../../UriOpener/Route/UriOpenerRequestRoutes.js";
+import URIOpenerRequestRoutes from "../../URIOpener/Route/URIOpenerRequestRoutes.js";
 
 import DeserializeWebviewPanelOf from "../../Webview/Function/DeserializeWebviewPanelOf.js";
 
@@ -234,7 +234,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Handle = HandleOf(Payload, Method);
 
-			const ViewId = ViewIdOf(Payload, Method);
+			const ViewID = ViewIDOf(Payload, Method);
 
 			const Title =
 				typeof Payload?.title === "string" ? Payload.title : "";
@@ -246,7 +246,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			await Views.$resolveWebviewView(
 				Handle,
 
-				ViewId,
+				ViewID,
 
 				Title,
 
@@ -266,7 +266,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				Title,
 
-				ViewId,
+				ViewID,
 			});
 
 			const Key = String(Handle);
@@ -311,14 +311,14 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "tree.handleDrag";
 
-			const SourceViewId = TreeViewIdOf(Payload, Method, "sourceViewId");
+			const SourceViewID = TreeViewIDOf(Payload, Method, "sourceViewId");
 
 			const Handles = StringListOf(Payload?.sourceTreeItemHandles) ?? [];
 
-			const OperationUuid = OperationUuidOf(Payload, Method);
+			const OperationUuid = OperationUUIDOf(Payload, Method);
 
 			return ProxyOf(State, "ExtHostTreeViews").$handleDrag(
-				SourceViewId,
+				SourceViewID,
 
 				Handles,
 
@@ -339,7 +339,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "tree.handleDrop";
 
-			const DestinationViewId = TreeViewIdOf(
+			const DestinationViewID = TreeViewIDOf(
 				Payload,
 
 				Method,
@@ -347,13 +347,13 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				"destinationViewId",
 			);
 
-			const RequestId = Number(
+			const RequestID = Number(
 				Payload?.requestId ?? Payload?.requestID ?? 0,
 			);
 
-			if (!Number.isFinite(RequestId)) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (!Number.isFinite(RequestID)) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:InvalidRequestId:${Method}`,
 				);
@@ -380,13 +380,13 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 					? Payload.operationUuid
 					: undefined;
 
-			const SourceViewIdRaw = Payload?.sourceViewId;
+			const SourceViewIDRaw = Payload?.sourceViewId;
 
-			const SourceViewId =
-				(typeof SourceViewIdRaw === "string" ||
-					typeof SourceViewIdRaw === "number") &&
-				String(SourceViewIdRaw).length > 0
-					? String(SourceViewIdRaw)
+			const SourceViewID =
+				(typeof SourceViewIDRaw === "string" ||
+					typeof SourceViewIDRaw === "number") &&
+				String(SourceViewIDRaw).length > 0
+					? String(SourceViewIDRaw)
 					: undefined;
 
 			const SourceTreeItemHandles = StringListOf(
@@ -394,9 +394,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			);
 
 			return ProxyOf(State, "ExtHostTreeViews").$handleDrop(
-				DestinationViewId,
+				DestinationViewID,
 
-				RequestId,
+				RequestID,
 
 				TreeDataTransfer,
 
@@ -406,7 +406,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				OperationUuid,
 
-				SourceViewId,
+				SourceViewID,
 
 				SourceTreeItemHandles,
 			);
@@ -423,9 +423,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "scm.provideOriginalResource";
 
-			const Handle = ScmHandleOf(Payload, Method);
+			const Handle = SCMHandleOf(Payload, Method);
 
-			const Uri = UriOf(Payload, Method);
+			const Uri = URIOf(Payload, Method);
 
 			return ProxyOf(State, "ExtHostSCM").$provideOriginalResource(
 				Handle,
@@ -451,9 +451,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "scm.provideSecondaryOriginalResource";
 
-			const Handle = ScmHandleOf(Payload, Method);
+			const Handle = SCMHandleOf(Payload, Method);
 
-			const Uri = UriOf(Payload, Method);
+			const Uri = URIOf(Payload, Method);
 
 			return ProxyOf(
 				State,
@@ -479,9 +479,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "ExtHostSCM$provideSecondaryOriginalResource";
 
-			const Handle = ScmHandleOf(Payload, Method);
+			const Handle = SCMHandleOf(Payload, Method);
 
-			const Uri = UriOf(Payload, Method);
+			const Uri = URIOf(Payload, Method);
 
 			return ProxyOf(
 				State,
@@ -507,9 +507,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "ExtHostSCM$provideOriginalResource";
 
-			const Handle = ScmHandleOf(Payload, Method);
+			const Handle = SCMHandleOf(Payload, Method);
 
-			const Uri = UriOf(Payload, Method);
+			const Uri = URIOf(Payload, Method);
 
 			return ProxyOf(State, "ExtHostSCM").$provideOriginalResource(
 				Handle,
@@ -531,9 +531,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "quickDiff.provideOriginalResource";
 
-			const Handle = ScmHandleOf(Payload, Method);
+			const Handle = SCMHandleOf(Payload, Method);
 
-			const Uri = UriOf(Payload, Method);
+			const Uri = URIOf(Payload, Method);
 
 			return ProxyOf(State, "ExtHostQuickDiff").$provideOriginalResource(
 				Handle,
@@ -555,9 +555,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "ExtHostQuickDiff$provideOriginalResource";
 
-			const Handle = ScmHandleOf(Payload, Method);
+			const Handle = SCMHandleOf(Payload, Method);
 
-			const Uri = UriOf(Payload, Method);
+			const Uri = URIOf(Payload, Method);
 
 			return ProxyOf(State, "ExtHostQuickDiff").$provideOriginalResource(
 				Handle,
@@ -577,7 +577,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$provideHistoryItems",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = ScmHandleOf(Payload, "scm.provideHistoryItems");
+			const Handle = SCMHandleOf(Payload, "scm.provideHistoryItems");
 
 			const Options = Payload?.options ?? Payload?.optionsDto ?? {};
 
@@ -599,7 +599,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$provideArtifactGroups",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = ScmHandleOf(Payload, "scm.provideArtifactGroups");
+			const Handle = SCMHandleOf(Payload, "scm.provideArtifactGroups");
 
 			return ProxyOf(State, "ExtHostSCM").$provideArtifactGroups(
 				Handle,
@@ -617,7 +617,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$provideArtifacts",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = ScmHandleOf(Payload, "scm.provideArtifacts");
+			const Handle = SCMHandleOf(Payload, "scm.provideArtifacts");
 
 			const Group =
 				Payload?.group ??
@@ -643,7 +643,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$validateInput",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = ScmHandleOf(Payload, "scm.validateInput");
+			const Handle = SCMHandleOf(Payload, "scm.validateInput");
 
 			const Value =
 				typeof Payload?.value === "string" ? Payload.value : "";
@@ -682,8 +682,8 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			const ViewTypeRaw = Payload?.viewType ?? Payload?.viewId;
 
 			if (typeof ViewTypeRaw !== "string" || ViewTypeRaw.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingViewType:${Method}`,
 				);
@@ -764,7 +764,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptStackFrameFocus",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Focus = FocusDtoOf(Payload, "debug.focusStackFrame");
+			const Focus = FocusDTOOf(Payload, "debug.focusStackFrame");
 
 			await ProxyOf(State, "ExtHostDebugService").$acceptStackFrameFocus(
 				Focus,
@@ -786,8 +786,8 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			const { Handles, Requests } = DecorationRequestsOf(Payload);
 
 			if (Requests.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingUri:decorations.provide",
 				);
@@ -840,8 +840,8 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			);
 
 			if (Succeeded === 0 && FirstFailure !== undefined) {
-				throw new GrpcError(
-					GrpcStatus.Internal,
+				throw new gRPCError(
+					gRPCStatus.Internal,
 
 					`Cocoon:Reverse:DecorationsFailed:decorations.provide:${
 						FirstFailure instanceof Error
@@ -865,7 +865,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "uri.handle";
 
-			const Uri = NormalizeUri(
+			const Uri = NormalizeURI(
 				typeof Payload === "string"
 					? Payload
 					: (Payload?.uri ??
@@ -879,8 +879,8 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				typeof Uri.scheme !== "string" ||
 				typeof Uri.path !== "string"
 			) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingUri:${Method}`,
 				);
@@ -910,17 +910,17 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 					Uri.authority ??
 					"";
 
-				const ExtensionId = String(
+				const ExtensionID = String(
 					RawExtension?.value ?? RawExtension?.Value ?? RawExtension,
 				).toLowerCase();
 
-				const Match = UriHandlerEntries().find(
-					(Entry) => Entry.ExtensionId.toLowerCase() === ExtensionId,
+				const Match = URIHandlerEntries().find(
+					(Entry) => Entry.ExtensionID.toLowerCase() === ExtensionID,
 				);
 
 				if (!Match) {
-					throw new GrpcError(
-						GrpcStatus.InvalidArgument,
+					throw new gRPCError(
+						gRPCStatus.InvalidArgument,
 
 						`Cocoon:Reverse:MissingHandle:${Method}`,
 					);
@@ -962,7 +962,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			return ProxyOf(State, "ExtHostTesting").$refreshTests(
-				ControllerIdOf(Payload, "test.refreshTests"),
+				ControllerIDOf(Payload, "test.refreshTests"),
 
 				CancellationTokenStub,
 			);
@@ -990,9 +990,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			return ProxyOf(State, "ExtHostTesting").$configureRunProfile(
-				ControllerIdOf(Payload, "test.configureRunProfile"),
+				ControllerIDOf(Payload, "test.configureRunProfile"),
 
-				ProfileIdOf(Payload, "test.configureRunProfile"),
+				ProfileIDOf(Payload, "test.configureRunProfile"),
 			);
 		},
 
@@ -1027,7 +1027,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			return ProxyOf(State, "ExtHostTesting").$expandTest(
-				TestIdOf(Payload, "test.expandTest"),
+				TestIDOf(Payload, "test.expandTest"),
 
 				LevelsOf(Payload),
 			);
@@ -1043,7 +1043,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			return ProxyOf(State, "ExtHostTesting").$getCodeRelatedToTest(
-				TestIdOf(Payload, "test.getRelatedCode"),
+				TestIDOf(Payload, "test.getRelatedCode"),
 
 				CancellationTokenStub,
 			);
@@ -1082,7 +1082,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$resolveShow",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Instance = SessionIdOf(Payload, "quickInput.resolveShow");
+			const Instance = SessionIDOf(Payload, "quickInput.resolveShow");
 
 			const Resolved = ResolveQuickInputShow(
 				Instance,
@@ -1118,7 +1118,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$resolveInput",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const RequestId = SessionIdOf(Payload, "quickInput.resolveInput");
+			const RequestID = SessionIDOf(Payload, "quickInput.resolveInput");
 
 			const Raw = Object.prototype.hasOwnProperty.call(
 				Payload ?? {},
@@ -1129,7 +1129,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				: Payload?.result;
 
 			const Resolved = ResolveQuickInputInput(
-				RequestId,
+				RequestID,
 
 				Raw === null ? undefined : Raw,
 			);
@@ -1189,8 +1189,8 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			}
 
 			if (HandleRaw === undefined || HandleRaw === null) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingHandle:${Method}`,
 				);
@@ -1198,7 +1198,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Handle = HandleOf({ handle: HandleRaw }, Method);
 
-			const Uri = RequiredUriOf(UriRaw, Method);
+			const Uri = RequiredURIOf(UriRaw, Method);
 
 			return ProxyOf(
 				State,
@@ -1216,7 +1216,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$getChildren",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewId = TreeViewIdOf(
+			const ViewID = TreeViewIDOf(
 				Payload,
 
 				"$provideTreeChildren",
@@ -1229,7 +1229,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			return {
 				items: TreeChildrenOf(
 					await ProxyOf(State, "ExtHostTreeViews").$getChildren(
-						ViewId,
+						ViewID,
 
 						ItemHandle ? [ItemHandle] : undefined,
 					),
@@ -1246,19 +1246,19 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$getChildren",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewIdRaw = Array.isArray(Payload)
+			const ViewIDRaw = Array.isArray(Payload)
 				? Payload[0]
 				: (Payload?.viewId ??
 					Payload?.viewID ??
 					Payload?.view_identifier);
 
 			if (
-				(typeof ViewIdRaw !== "string" &&
-					typeof ViewIdRaw !== "number") ||
-				String(ViewIdRaw).length === 0
+				(typeof ViewIDRaw !== "string" &&
+					typeof ViewIDRaw !== "number") ||
+				String(ViewIDRaw).length === 0
 			) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingViewId:${"$getChildren"}`,
 				);
@@ -1286,7 +1286,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			return {
 				items: TreeChildrenOf(
 					await ProxyOf(State, "ExtHostTreeViews").$getChildren(
-						String(ViewIdRaw),
+						String(ViewIDRaw),
 
 						Handles.length > 0 ? Handles : undefined,
 					),
@@ -1303,19 +1303,19 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$getChildren",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewIdRaw = Array.isArray(Payload)
+			const ViewIDRaw = Array.isArray(Payload)
 				? Payload[0]
 				: (Payload?.viewId ??
 					Payload?.view_identifier ??
 					Payload?.viewID);
 
 			if (
-				(typeof ViewIdRaw !== "string" &&
-					typeof ViewIdRaw !== "number") ||
-				String(ViewIdRaw).length === 0
+				(typeof ViewIDRaw !== "string" &&
+					typeof ViewIDRaw !== "number") ||
+				String(ViewIDRaw).length === 0
 			) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingViewId:${"ExtHostTreeView$getChildren"}`,
 				);
@@ -1325,7 +1325,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			return TreeChildrenOf(
 				await ProxyOf(State, "ExtHostTreeViews").$getChildren(
-					String(ViewIdRaw),
+					String(ViewIDRaw),
 
 					ItemHandle ? [ItemHandle] : undefined,
 				),
@@ -1345,23 +1345,23 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				? Payload[0]
 				: (Payload?.entryId ?? Payload?.id ?? Payload);
 
-			const EntryId =
+			const EntryID =
 				typeof Raw === "string"
 					? Raw
 					: typeof Raw === "number" && Number.isFinite(Raw)
 						? String(Raw)
 						: "";
 
-			if (EntryId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (EntryID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingEntryId:${"ExtHostStatusBar$ProvideStatusbarTooltip"}`,
 				);
 			}
 
 			return ProxyOf(State, "ExtHostStatusBar").$provideTooltip(
-				EntryId,
+				EntryID,
 
 				CancellationTokenStub,
 			);
@@ -1391,8 +1391,8 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			}
 
 			if (typeof IdRaw !== "string" || IdRaw.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingCommandId:${"ExtHostCommands$ExecuteContributedCommand"}`,
 				);
@@ -1433,11 +1433,11 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 						Payload?.options,
 					];
 
-			const ProviderId = Args[0];
+			const ProviderID = Args[0];
 
-			if (typeof ProviderId !== "string" || ProviderId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof ProviderID !== "string" || ProviderID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingProviderId:${"ExtHostAuthentication$getSession"}`,
 				);
@@ -1457,7 +1457,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				"ExtHostAuthentication",
 			).$getSessions(
-				ProviderId,
+				ProviderID,
 
 				Scopes,
 
@@ -1478,13 +1478,13 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$getSessions",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ProviderId = Array.isArray(Payload)
+			const ProviderID = Array.isArray(Payload)
 				? Payload[0]
 				: (Payload?.providerId ?? Payload?.provider ?? Payload);
 
-			if (typeof ProviderId !== "string" || ProviderId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof ProviderID !== "string" || ProviderID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingProviderId:${"ExtHostAuthentication$getAccounts"}`,
 				);
@@ -1495,7 +1495,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				"ExtHostAuthentication",
 			).$getSessions(
-				ProviderId,
+				ProviderID,
 
 				[],
 
@@ -1562,7 +1562,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			const FolderUri =
 				FolderRaw === undefined || FolderRaw === null
 					? undefined
-					: RequiredUriOf(FolderRaw, Method);
+					: RequiredURIOf(FolderRaw, Method);
 
 			return ProxyOf(
 				State,
@@ -1608,7 +1608,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Handle = DebugHandleOf(HandleRaw, Method);
 
-			const Session = DebugSessionDtoOf(SessionRaw, Method);
+			const Session = DebugSessionDTOOf(SessionRaw, Method);
 
 			return ProxyOf(State, "ExtHostDebugService").$provideDebugAdapter(
 				Handle,
@@ -1634,9 +1634,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.stat";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1658,9 +1658,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.readdir";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1686,9 +1686,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.readFile";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1716,9 +1716,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.writeFile";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1740,7 +1740,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				),
 			);
 
-			const Options = FsOptionsOf(Payload);
+			const Options = FSOptionsOf(Payload);
 
 			return ProxyOf(State, "ExtHostFileSystem").$writeFile(
 				Handle,
@@ -1764,9 +1764,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.mkdir";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1788,9 +1788,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.delete";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1798,7 +1798,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Method,
 			);
 
-			const Options = FsOptionsOf(Payload);
+			const Options = FSOptionsOf(Payload);
 
 			return ProxyOf(State, "ExtHostFileSystem").$delete(
 				Handle,
@@ -1820,9 +1820,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.rename";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const OldUri = FsUriOf(
+			const OldUri = FSURIOf(
 				Payload,
 
 				["oldUri", "source", "from"],
@@ -1830,7 +1830,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Method,
 			);
 
-			const NewUri = FsUriOf(
+			const NewUri = FSURIOf(
 				Payload,
 
 				["newUri", "target", "to"],
@@ -1838,7 +1838,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Method,
 			);
 
-			const Options = FsOptionsOf(Payload);
+			const Options = FSOptionsOf(Payload);
 
 			return ProxyOf(State, "ExtHostFileSystem").$rename(
 				Handle,
@@ -1862,9 +1862,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.copy";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const OldUri = FsUriOf(
+			const OldUri = FSURIOf(
 				Payload,
 
 				["oldUri", "source", "from"],
@@ -1872,7 +1872,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Method,
 			);
 
-			const NewUri = FsUriOf(
+			const NewUri = FSURIOf(
 				Payload,
 
 				["newUri", "target", "to"],
@@ -1880,7 +1880,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Method,
 			);
 
-			const Options = FsOptionsOf(Payload);
+			const Options = FSOptionsOf(Payload);
 
 			return ProxyOf(State, "ExtHostFileSystem").$copy(
 				Handle,
@@ -1910,11 +1910,11 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.watch";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Session = FsSessionOf(Payload, Method);
+			const Session = FSSessionOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1922,7 +1922,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Method,
 			);
 
-			const Options = FsOptionsOf(Payload);
+			const Options = FSOptionsOf(Payload);
 
 			return ProxyOf(State, "ExtHostFileSystem").$watch(
 				Handle,
@@ -1946,9 +1946,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.unwatch";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Session = FsSessionOf(Payload, Method);
+			const Session = FSSessionOf(Payload, Method);
 
 			return ProxyOf(State, "ExtHostFileSystem").$unwatch(
 				Handle,
@@ -1968,9 +1968,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.open";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Resource = FsUriOf(
+			const Resource = FSURIOf(
 				Payload,
 
 				["resource", "uri"],
@@ -1978,7 +1978,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Method,
 			);
 
-			const Options = FsOptionsOf(Payload);
+			const Options = FSOptionsOf(Payload);
 
 			return ProxyOf(State, "ExtHostFileSystem").$open(
 				Handle,
@@ -2000,9 +2000,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.close";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Fd = FsFdOf(Payload, Method);
+			const Fd = FSFDOf(Payload, Method);
 
 			return ProxyOf(State, "ExtHostFileSystem").$close(Handle, Fd);
 		},
@@ -2018,11 +2018,11 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.read";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Fd = FsFdOf(Payload, Method);
+			const Fd = FSFDOf(Payload, Method);
 
-			const Position = FsNumberFieldOf(
+			const Position = FSNumberFieldOf(
 				Payload,
 
 				["pos", "position", "offset"],
@@ -2032,7 +2032,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				false,
 			);
 
-			const Length = FsNumberFieldOf(
+			const Length = FSNumberFieldOf(
 				Payload,
 
 				["length", "size", "count"],
@@ -2066,11 +2066,11 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "fs.write";
 
-			const Handle = FsHandleOf(Payload, Method);
+			const Handle = FSHandleOf(Payload, Method);
 
-			const Fd = FsFdOf(Payload, Method);
+			const Fd = FSFDOf(Payload, Method);
 
-			const Position = FsNumberFieldOf(
+			const Position = FSNumberFieldOf(
 				Payload,
 
 				["pos", "position", "offset"],
@@ -2080,7 +2080,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				false,
 			);
 
-			const Record = FsRecordOf(Payload);
+			const Record = FSRecordOf(Payload);
 
 			const Data = await WrapVSBuffer(
 				DecodeBase64Bytes(
@@ -2110,9 +2110,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptProviderInfos",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Record = FsRecordOf(Payload);
+			const Record = FSRecordOf(Payload);
 
-			const Uri = RequiredUriOf(
+			const Uri = RequiredURIOf(
 				Record.uri ?? Record.resource ?? Record,
 
 				"fs.acceptProviderInfos",
@@ -2204,7 +2204,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			const Handle = DebugHandleOf(HandleRaw, Method);
 
-			const Session = DebugSessionDtoOf(SessionRaw, Method);
+			const Session = DebugSessionDTOOf(SessionRaw, Method);
 
 			return ProxyOf(State, "ExtHostDebugService").$startDASession(
 				Handle,
@@ -2270,19 +2270,19 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "ExtHostTreeView$getTreeItem";
 
-			const ViewIdRaw = Array.isArray(Payload)
+			const ViewIDRaw = Array.isArray(Payload)
 				? Payload[0]
 				: (Payload?.viewId ??
 					Payload?.view_identifier ??
 					Payload?.viewID);
 
 			if (
-				(typeof ViewIdRaw !== "string" &&
-					typeof ViewIdRaw !== "number") ||
-				String(ViewIdRaw).length === 0
+				(typeof ViewIDRaw !== "string" &&
+					typeof ViewIDRaw !== "number") ||
+				String(ViewIDRaw).length === 0
 			) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingViewId:${Method}`,
 				);
@@ -2291,8 +2291,8 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			const Handle = TreeItemHandleOf(Payload);
 
 			if (!Handle) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingTreeItemHandle:${Method}`,
 				);
@@ -2300,7 +2300,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 			return TreeItemOf(
 				await ProxyOf(State, "ExtHostTreeViews").$resolve(
-					String(ViewIdRaw),
+					String(ViewIDRaw),
 
 					Handle,
 
@@ -2618,7 +2618,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDebugSessionStarted",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDtoOf(
+			const Session = DebugSessionDTOOf(
 				Payload,
 
 				"ExtHostDebugService$acceptDebugSessionStarted",
@@ -2642,7 +2642,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDebugSessionTerminated",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDtoOf(
+			const Session = DebugSessionDTOOf(
 				Payload,
 
 				"ExtHostDebugService$acceptDebugSessionTerminated",
@@ -2666,7 +2666,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptStackFrameFocus",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Focus = FocusDtoOf(
+			const Focus = FocusDTOOf(
 				Payload,
 
 				"ExtHostDebugService$acceptStackFrameFocus",
@@ -2742,7 +2742,7 @@ Object.assign(
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
 
-	ScmHistoryRoutes,
+	SCMHistoryRoutes,
 );
 
 Object.assign(
@@ -2778,7 +2778,7 @@ Object.assign(
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
 
-	TrustMcpRequestRoutes,
+	TrustMCPRequestRoutes,
 );
 
 Object.assign(
@@ -2790,7 +2790,7 @@ Object.assign(
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
 
-	AuthMcpRequestRoutes,
+	AuthMCPRequestRoutes,
 );
 
 Object.assign(
@@ -2808,7 +2808,7 @@ Object.assign(
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
 
-	ScmRequestRoutes,
+	SCMRequestRoutes,
 );
 
 Object.assign(
@@ -2838,7 +2838,7 @@ Object.assign(
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
 
-	UriOpenerRequestRoutes,
+	URIOpenerRequestRoutes,
 );
 
 Object.assign(

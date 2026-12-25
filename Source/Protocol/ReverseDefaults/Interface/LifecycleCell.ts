@@ -14,7 +14,7 @@ export default interface LifecycleCell {
 
 	Method: string | null;
 
-	SessionId: string | null;
+	SessionID: string | null;
 
 	Since: number;
 

@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Handler/Editor/Function/HandleActiveEditorChanged
  */
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -20,7 +20,7 @@ import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js
 
 import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
 
-import EditorDtoOf from "../../../Normalize/Editor/Function/EditorDtoOf.js";
+import EditorDTOOf from "../../../Normalize/Editor/Function/EditorDTOOf.js";
 
 import KeyOf from "../../../Normalize/Editor/Function/KeyOf.js";
 
@@ -41,7 +41,7 @@ export default async (
 
 	const Flow = EditorFlowStateOf(State);
 
-	const Normalized = NormalizeUri(
+	const Normalized = NormalizeURI(
 		Record?.uri ?? Record?.resource ?? Record?.uriComponents,
 	);
 
@@ -78,16 +78,16 @@ export default async (
 
 	if (Added) {
 		await SendDocumentsDelta(State, {
-			addedEditors: [EditorDtoOf(Editor)],
+			addedEditors: [EditorDTOOf(Editor)],
 
-			newActiveEditor: Editor.Id,
+			newActiveEditor: Editor.ID,
 		});
-	} else if (Flow.ActiveEditor !== Editor.Id) {
-		await SendDocumentsDelta(State, { newActiveEditor: Editor.Id });
+	} else if (Flow.ActiveEditor !== Editor.ID) {
+		await SendDocumentsDelta(State, { newActiveEditor: Editor.ID });
 	}
 
-	if (Flow.ActiveEditor !== Editor.Id) {
-		ActivateEditor(Flow, Editor.Id, Method);
+	if (Flow.ActiveEditor !== Editor.ID) {
+		ActivateEditor(Flow, Editor.ID, Method);
 	}
 
 	if (Record?.selections !== undefined || Record?.selection !== undefined) {
@@ -100,7 +100,7 @@ export default async (
 		Editor.ViewColumn = ViewColumn;
 
 		await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData({
-			[Editor.Id]: ViewColumn,
+			[Editor.ID]: ViewColumn,
 		});
 	}
 };

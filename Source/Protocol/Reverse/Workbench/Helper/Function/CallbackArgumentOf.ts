@@ -151,7 +151,7 @@
 //   `$createLinkPresentationWatcher(handle, providerHandle, resource)`
 //   (request, resolves the provider's initial presentation) and
 //   `$disposeLinkPresentationWatcher(handle)` (notification). Handles are
-//   numeric; the resource is normalized with `NormalizeUri`. Each has the
+//   numeric; the resource is normalized with `NormalizeURI`. Each has the
 //   `ExtHostDataChannels$<method>` canonical key plus the bare `$<method>`
 //   alias; the data-channel receive callback also accepts
 //   `dataChannels.onDidReceiveData`.

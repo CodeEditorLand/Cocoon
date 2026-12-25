@@ -5,8 +5,8 @@
  */
 
 import {
-	GrpcError,
-	GrpcStatus,
+	gRPCError,
+	gRPCStatus,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 /** Decodes the JSON payload of an `extensionHostMessage` notification. */
@@ -16,8 +16,8 @@ export default (Parameter: string): Uint8Array => {
 	try {
 		Payload = JSON.parse(Parameter);
 	} catch {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			"Cocoon:Server:ExtensionHostMessage:InvalidJson",
 		);
@@ -26,8 +26,8 @@ export default (Parameter: string): Uint8Array => {
 	const Data = Payload?.data;
 
 	if (!Array.isArray(Data)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			"Cocoon:Server:ExtensionHostMessage:MissingData",
 		);

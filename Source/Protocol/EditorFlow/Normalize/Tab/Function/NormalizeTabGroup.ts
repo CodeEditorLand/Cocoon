@@ -8,7 +8,7 @@ import type EditorFlowState from "../../../Contract/Interface/EditorFlowState.js
 
 import type EditorFlowTabGroup from "../../../Contract/Interface/EditorFlowTabGroup.js";
 
-import NormalizeTabDto from "./NormalizeTabDto.js";
+import NormalizeTabDTO from "./NormalizeTabDTO.js";
 
 /** Normalizes one tab group DTO (accepts Sky's `{ id, tabs }` and vanilla DTOs). */
 
@@ -28,8 +28,8 @@ export default (
 			? Group
 			: {};
 
-	const GroupId = String(
-		Raw.groupId ?? Raw.id ?? ExistingGroup?.GroupId ?? Index,
+	const GroupID = String(
+		Raw.groupId ?? Raw.id ?? ExistingGroup?.GroupID ?? Index,
 	);
 
 	const Vanilla =
@@ -51,7 +51,7 @@ export default (
 	}
 
 	const Shell: EditorFlowTabGroup = {
-		GroupId,
+		GroupID,
 
 		IsActive: Raw.isActive === true,
 
@@ -60,7 +60,7 @@ export default (
 		ViewColumn,
 	};
 
-	const UsedIds = new Set<string>();
+	const UsedIDs = new Set<string>();
 
 	Shell.Tabs = (
 		Array.isArray(Raw.tabs)
@@ -69,7 +69,7 @@ export default (
 				? ExistingGroup.Tabs
 				: ([] satisfies any[])
 	).map((Tab: any, TabIndex: number) =>
-		NormalizeTabDto(Tab, Shell, TabIndex, Flow, Method, UsedIds),
+		NormalizeTabDTO(Tab, Shell, TabIndex, Flow, Method, UsedIDs),
 	);
 
 	return Shell;

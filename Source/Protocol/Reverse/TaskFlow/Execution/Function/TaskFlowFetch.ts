@@ -8,11 +8,11 @@ import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 
-import NoteTaskDtos from "../../../Task/Function/NoteTaskDtos.js";
+import NoteTaskDTOs from "../../../Task/Function/NoteTaskDTOs.js";
 
 import NoteTaskProvider from "../../../Task/Function/NoteTaskProvider.js";
 
-import TaskFlowDtosOf from "../../Function/TaskFlowDtosOf.js";
+import TaskFlowDTOsOf from "../../Function/TaskFlowDTOsOf.js";
 
 import TaskFlowFilterOf from "../../Function/TaskFlowFilterOf.js";
 
@@ -46,7 +46,7 @@ export default async (
 		const Handle = Number(DirectHandle);
 
 		if (Number.isFinite(Handle)) {
-			const Dtos = TaskFlowDtosOf(
+			const Dtos = TaskFlowDTOsOf(
 				await ProxyOf(State, "ExtHostTask").$provideTasks(
 					Handle,
 
@@ -54,7 +54,7 @@ export default async (
 				),
 			);
 
-			NoteTaskDtos(State, Dtos);
+			NoteTaskDTOs(State, Dtos);
 
 			return Dtos;
 		}

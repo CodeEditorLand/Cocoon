@@ -10,7 +10,7 @@ import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 
 import DocumentMirrorOf from "../../Function/DocumentMirrorOf.js";
 
-import DocumentUriOf from "../../Function/DocumentUriOf.js";
+import DocumentURIOf from "../../Function/DocumentURIOf.js";
 
 import DocumentBooleanMetadataOf from "./DocumentBooleanMetadataOf.js";
 
@@ -23,7 +23,7 @@ export default async (
 
 	Method: string,
 ) => {
-	const Uri = DocumentUriOf(Payload, Method);
+	const Uri = DocumentURIOf(Payload, Method);
 
 	const IsReadonly = DocumentBooleanMetadataOf(
 		Payload,

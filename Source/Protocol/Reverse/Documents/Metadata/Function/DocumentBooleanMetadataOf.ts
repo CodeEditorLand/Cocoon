@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/Metadata/Function/DocumentBooleanMetadataOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import DocumentMetadataValueOf from "./DocumentMetadataValueOf.js";
 
@@ -29,8 +29,8 @@ export default (
 
 	if (Raw === "false") return false;
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
 		`Cocoon:Reverse:MissingArgument:${Method}:${Label}`,
 	);

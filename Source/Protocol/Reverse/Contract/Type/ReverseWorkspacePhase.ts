@@ -27,7 +27,7 @@
 //   `{ added, removed }` lists are applied to the cached workspace seeded once
 //   from `LAND_INIT_DATA_FILE`.
 // - Folder and configuration URIs are normalized to URI component records
-//   (`NormalizeWorkspaceUriValue`) for both routes: component/URI objects from
+//   (`NormalizeWorkspaceURIValue`) for both routes: component/URI objects from
 //   the workbench snapshot, URI strings, and raw POSIX/Windows filesystem path
 //   strings (Mountain's `WorkspaceWire` configuration shape) all become
 //   `scheme`/`authority`/`path`/`query`/`fragment` records. Invalid

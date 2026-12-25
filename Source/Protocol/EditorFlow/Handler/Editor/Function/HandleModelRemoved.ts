@@ -10,7 +10,7 @@ import ApplyDocumentsAndEditorsDelta from "../../../Editor/Function/ApplyDocumen
 
 import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
 
-import DocumentUriFromPayload from "../../../Legacy/Function/DocumentUriFromPayload.js";
+import DocumentURIFromPayload from "../../../Legacy/Function/DocumentURIFromPayload.js";
 
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
@@ -23,7 +23,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-	const Uri = DocumentUriFromPayload(Payload, Method);
+	const Uri = DocumentURIFromPayload(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
 

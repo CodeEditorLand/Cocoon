@@ -14,7 +14,7 @@ import AttachEditor from "../../Editor/Function/AttachEditor.js";
 
 import SendDocumentsDelta from "../../Editor/Function/SendDocumentsDelta.js";
 
-import EditorDtoOf from "../../Normalize/Editor/Function/EditorDtoOf.js";
+import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
 import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
 
@@ -39,7 +39,7 @@ export default async (
 
 	if (Added) {
 		await SendDocumentsDelta(State, {
-			addedEditors: [EditorDtoOf(Editor)],
+			addedEditors: [EditorDTOOf(Editor)],
 		});
 	}
 

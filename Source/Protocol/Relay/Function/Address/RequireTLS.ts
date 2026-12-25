@@ -8,7 +8,7 @@ import fs from "node:fs";
 
 import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
 
-import TlsEnv from "../../../../Configuration/Route/Value/TlsEnv.js";
+import TLSEnv from "../../../../Configuration/Route/Value/TLSEnv.js";
 
 import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPolicy.js";
 
@@ -18,7 +18,7 @@ export default (Policy: RelayPolicy, Route: string): void => {
 
 	if (!TLSEnabled()) {
 		throw new Error(
-			`Relay:Policy:TlsRequired:${Route}:set ${TlsEnv} to enable it`,
+			`Relay:Policy:TlsRequired:${Route}:set ${TLSEnv} to enable it`,
 		);
 	}
 

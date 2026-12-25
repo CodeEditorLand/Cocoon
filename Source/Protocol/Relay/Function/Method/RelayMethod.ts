@@ -18,7 +18,7 @@ export default (Surface: string, Method: string): string => {
 
 	if (Mapped !== undefined) return Mapped;
 
-	if (Mapping.ScmSurfaces.has(Shape) && Method.startsWith("$")) {
+	if (Mapping.SCMSurfaces.has(Shape) && Method.startsWith("$")) {
 		return `$scm:${BareMethod(Method)}`;
 	}
 

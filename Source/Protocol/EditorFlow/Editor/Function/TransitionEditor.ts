@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Editor/Function/TransitionEditor
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
 
@@ -26,8 +26,8 @@ export default (
 	if (From === To) return;
 
 	if (!EditorTransitions[From]?.includes(To)) {
-		throw new GrpcError(
-			GrpcStatus.Internal,
+		throw new gRPCError(
+			gRPCStatus.Internal,
 
 			`Cocoon:Reverse:InvalidEditorTransition:${Method}:${From}->${To}`,
 		);

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Core/Dispatch/Function/SerializeMessage
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Serializes one webview message for `$onMessage`'s JSON argument. */
 
@@ -14,8 +14,8 @@ export default (Message: unknown): string => {
 
 		return Text === undefined ? "null" : Text;
 	} catch {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			"Cocoon:Reverse:Message:Unserializable",
 		);

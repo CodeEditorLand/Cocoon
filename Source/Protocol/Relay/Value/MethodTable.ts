@@ -5,13 +5,13 @@
  */
 
 /**
- * The `MethodTable`, `ScmSurfaces` and `AmbiguousNames` declarations stay in
+ * The `MethodTable`, `SCMSurfaces` and `AmbiguousNames` declarations stay in
  * this one leaf because Maintain's `Derive::Relay::Record::Table` reader
  * extracts all three names from a single source text.
  */
 
 /** Shapes whose methods Mountain's SCM domain matches under `$scm:`. */
-const ScmSurfaces = new Set(["MainThreadSCMShape", "MainThreadQuickDiffShape"]);
+const SCMSurfaces = new Set(["MainThreadSCMShape", "MainThreadQuickDiffShape"]);
 
 /**
  * Shape-aware canonical wire names (`<Shape>/$<method>` -> Mountain method).
@@ -197,4 +197,4 @@ const AmbiguousNames = new Set([
 ]);
 
 /** Wire-name mapping policy used by `RelayMethod`. */
-export default { AmbiguousNames, MethodTable, ScmSurfaces };
+export default { AmbiguousNames, MethodTable, SCMSurfaces };

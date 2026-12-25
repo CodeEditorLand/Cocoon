@@ -14,7 +14,7 @@
 //   `DocumentProvider::Notifications` sends `[uriComponents, languageId]`;
 //   `{ uri, languageId }` is accepted too. Vanilla ext host treats a language
 //   change as remove + add and fires `onDidRemoveDocument` /
-//   `onDidAddDocument`; the mirror updates `LanguageId` only (same lines and
+//   `onDidAddDocument`; the mirror updates `LanguageID` only (same lines and
 //   identity).
 // - `$acceptDirtyStateChanged` -> `$acceptDirtyStateChanged(uri, isDirty)`
 //   with `[uriComponents, isDirty]` or `{ uri, isDirty }`; the ext host

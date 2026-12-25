@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Normalize/Editor/Function/NormalizeEditorPosition
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Normalizes a vanilla 0-based `EditorGroupColumn` value. */
 
@@ -13,7 +13,7 @@ export default (
 
 	Method: string,
 
-	Id: string,
+	ID: string,
 ): number => {
 	if (Value === undefined || Value === null) return 0;
 
@@ -21,9 +21,9 @@ export default (
 		return Math.floor(Value);
 	}
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
-		`Cocoon:Reverse:InvalidEditorPosition:${Method}:${Id}`,
+		`Cocoon:Reverse:InvalidEditorPosition:${Method}:${ID}`,
 	);
 };

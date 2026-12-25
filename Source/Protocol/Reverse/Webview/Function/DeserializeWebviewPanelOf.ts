@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Webview/Function/DeserializeWebviewPanelOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
 
@@ -84,8 +84,8 @@ const Fn = (
 	}
 
 	if (typeof ViewTypeRaw !== "string" || ViewTypeRaw.length === 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingViewType:${Method}`,
 		);

@@ -33,16 +33,16 @@ export default async (
 
 	const Out: Record<string, number> = {};
 
-	for (const [Id, PositionRaw] of Entries) {
-		const Editor = RequireEditor(Flow, Id, Method);
+	for (const [ID, PositionRaw] of Entries) {
+		const Editor = RequireEditor(Flow, ID, Method);
 
-		const Position = NormalizeEditorPosition(PositionRaw, Method, Id);
+		const Position = NormalizeEditorPosition(PositionRaw, Method, ID);
 
 		Editor.ViewColumn = Position;
 
 		TransitionEditor(Editor, "PropertiesChanged", Method);
 
-		Out[Id] = Position;
+		Out[ID] = Position;
 	}
 
 	await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData(Out);

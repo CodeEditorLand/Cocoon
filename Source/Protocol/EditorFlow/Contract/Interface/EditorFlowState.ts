@@ -25,5 +25,5 @@ export default interface EditorFlowState {
 
 	ActiveEditor: string | null;
 
-	NextEditorId: number;
+	NextEditorID: number;
 }

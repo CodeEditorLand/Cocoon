@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Comments/Auth/Function/CommentsLfAuthRemoveSessionRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -27,26 +27,26 @@ export default (): ReverseRoute => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$removeSession";
 
-			const ProviderId = CommentsLfAuthProviderOf(Payload, Method);
+			const ProviderID = CommentsLfAuthProviderOf(Payload, Method);
 
-			const SessionId = CommentsLfAuthFirstOf(Payload, 1, [
+			const SessionID = CommentsLfAuthFirstOf(Payload, 1, [
 				"sessionId",
 
 				"id",
 			]);
 
-			if (typeof SessionId !== "string" || SessionId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof SessionID !== "string" || SessionID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingSessionId:${Method}`,
 				);
 			}
 
 			await ProxyOf(State, "ExtHostAuthentication").$removeSession(
-				ProviderId,
+				ProviderID,
 
-				SessionId,
+				SessionID,
 			);
 
 			return undefined;

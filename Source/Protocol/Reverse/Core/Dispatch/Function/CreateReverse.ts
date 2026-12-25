@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Core/Dispatch/Function/CreateReverse
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseCancellationToken from "../../../Contract/Interface/ReverseCancellationToken.js";
 
@@ -24,8 +24,8 @@ export default (
 	ExtHostContext: any,
 ): ReverseDispatcher => {
 	if (!RPC || typeof RPC.getProxy !== "function") {
-		throw new GrpcError(
-			GrpcStatus.Unavailable,
+		throw new gRPCError(
+			gRPCStatus.Unavailable,
 
 			"Cocoon:Reverse:Rpc:Unavailable",
 		);

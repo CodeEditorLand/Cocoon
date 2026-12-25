@@ -23,13 +23,13 @@ export default (): ReverseRoute => {
 		Proxy: "$resolveDebugVisualizer",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = ExtHostCallbackArgumentOf(Payload, 0, "id");
+			const ID = ExtHostCallbackArgumentOf(Payload, 0, "id");
 
 			return ProxyOf(
 				State,
 
 				"ExtHostDebugService",
-			).$resolveDebugVisualizer(Id, CancellationTokenStub);
+			).$resolveDebugVisualizer(ID, CancellationTokenStub);
 		},
 
 		Shape: "ExtHostDebugService",

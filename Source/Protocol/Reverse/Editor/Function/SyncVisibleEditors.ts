@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Editor/Function/SyncVisibleEditors
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
@@ -12,7 +12,7 @@ import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
 import DocumentKeyOf from "../../Documents/Function/DocumentKeyOf.js";
 
-import EditorDtoOf from "./EditorDtoOf.js";
+import EditorDTOOf from "./EditorDTOOf.js";
 
 import EditorMirrorOf from "./EditorMirrorOf.js";
 
@@ -25,12 +25,12 @@ export default async (
 ): Promise<void> => {
 	const Mirror = EditorMirrorOf(State);
 
-	const NextIds = new Set<string>();
+	const NextIDs = new Set<string>();
 
 	const AddedEditors: any[] = [];
 
 	for (const Raw of Uris) {
-		const Uri = NormalizeUri(Raw);
+		const Uri = NormalizeURI(Raw);
 
 		if (!Uri || typeof Uri.scheme !== "string") continue;
 
@@ -38,40 +38,40 @@ export default async (
 
 		if (!State.Documents.has(Key)) continue;
 
-		let Id = Mirror.Editors.get(Key);
+		let ID = Mirror.Editors.get(Key);
 
-		if (Id === undefined) {
-			Id = `land-editor-${Mirror.NextEditorId++}`;
+		if (ID === undefined) {
+			ID = `land-editor-${Mirror.NextEditorID++}`;
 
-			Mirror.Editors.set(Key, Id);
+			Mirror.Editors.set(Key, ID);
 
-			Mirror.EditorUris.set(Id, Key);
+			Mirror.EditorUris.set(ID, Key);
 
-			AddedEditors.push(EditorDtoOf(Id, Uri, 0));
+			AddedEditors.push(EditorDTOOf(ID, Uri, 0));
 		}
 
-		NextIds.add(Id);
+		NextIDs.add(ID);
 	}
 
 	const RemovedEditors: string[] = [];
 
-	for (const Id of [...Mirror.Visible]) {
-		if (NextIds.has(Id)) continue;
+	for (const ID of [...Mirror.Visible]) {
+		if (NextIDs.has(ID)) continue;
 
-		RemovedEditors.push(Id);
+		RemovedEditors.push(ID);
 
-		const Key = Mirror.EditorUris.get(Id);
+		const Key = Mirror.EditorUris.get(ID);
 
 		if (Key !== undefined) {
 			Mirror.Editors.delete(Key);
 
-			Mirror.EditorUris.delete(Id);
+			Mirror.EditorUris.delete(ID);
 		}
 	}
 
 	Mirror.Visible.clear();
 
-	for (const Id of NextIds) Mirror.Visible.add(Id);
+	for (const ID of NextIDs) Mirror.Visible.add(ID);
 
 	if (AddedEditors.length === 0 && RemovedEditors.length === 0) return;
 

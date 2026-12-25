@@ -51,7 +51,7 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptResponsePart",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const RequestId = ProviderArgumentOf(Payload, 0, "requestId") ?? 0;
+			const RequestID = ProviderArgumentOf(Payload, 0, "requestId") ?? 0;
 
 			const ChunkRaw = ProviderArgumentOf(Payload, 1, "chunk");
 
@@ -66,7 +66,7 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 			);
 
 			await ProxyOf(State, "ExtHostChatProvider").$acceptResponsePart(
-				RequestId,
+				RequestID,
 
 				Chunk,
 			);
@@ -105,7 +105,7 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$releaseNotebookCellStatusBarItems",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const CacheId =
+			const CacheID =
 				ProviderArgumentOf(Payload, 0, "cacheId") ??
 				Payload?.cacheId ??
 				"";
@@ -114,7 +114,7 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 				State,
 
 				"ExtHostNotebook",
-			).$releaseNotebookCellStatusBarItems(CacheId);
+			).$releaseNotebookCellStatusBarItems(CacheID);
 
 			return undefined;
 		},

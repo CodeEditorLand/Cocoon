@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Provider/Function/CoverageDetailsRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
@@ -25,24 +25,24 @@ export default (): ReverseRoute => {
 		Proxy: "$getCoverageDetails",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const CoverageId =
+			const CoverageID =
 				ProviderArgumentOf(Payload, 0, "coverageId") ??
 				ProviderArgumentOf(Payload, 0, "id");
 
-			if (typeof CoverageId !== "string" || CoverageId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof CoverageID !== "string" || CoverageID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingCoverageId:test.getCoverageDetails",
 				);
 			}
 
-			const TestId = ProviderArgumentOf(Payload, 1, "testId");
+			const TestID = ProviderArgumentOf(Payload, 1, "testId");
 
 			return ProxyOf(State, "ExtHostTesting").$getCoverageDetails(
-				CoverageId,
+				CoverageID,
 
-				TestId ?? undefined,
+				TestID ?? undefined,
 
 				CancellationTokenStub,
 			);

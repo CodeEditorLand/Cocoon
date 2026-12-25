@@ -31,7 +31,7 @@ export default (): ReverseRoute => {
 				"$releaseCustomTextEditorViewState",
 			);
 
-			const StateId = CallbackNumberOr(
+			const StateID = CallbackNumberOr(
 				CustomEditorArgumentOf(Payload, 1, "stateId"),
 
 				0,
@@ -41,7 +41,7 @@ export default (): ReverseRoute => {
 				State,
 
 				"ExtHostCustomEditors",
-			).$releaseCustomTextEditorViewState(Handle, StateId);
+			).$releaseCustomTextEditorViewState(Handle, StateID);
 		},
 
 		Shape: "ExtHostCustomEditors",

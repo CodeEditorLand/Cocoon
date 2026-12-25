@@ -6,7 +6,7 @@
 
 import * as http2 from "node:http2";
 
-import { DecodeGrpcMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
+import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 
@@ -232,7 +232,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				if (Status !== "0") {
 					Fail(
 						new Error(
-							`Relay:Status:${Status}:${DecodeGrpcMessage(Message) || "unknown"}`,
+							`Relay:Status:${Status}:${DecodegRPCMessage(Message) || "unknown"}`,
 						),
 					);
 
@@ -289,7 +289,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 
 							Value,
 						).then(
-							(EditorId) => Finish(EditorId),
+							(EditorID) => Finish(EditorID),
 
 							() => Finish(undefined),
 						);

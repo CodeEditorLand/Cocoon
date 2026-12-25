@@ -14,19 +14,19 @@ export default (
 	Payload: any,
 
 	Method: string,
-): { Resource: any; ViewType: string; EditId: number; IsDirty: boolean } => {
+): { Resource: any; ViewType: string; EditID: number; IsDirty: boolean } => {
 	const { Resource, ViewType } = CustomEditorDocumentOf(Payload, Method);
 
-	const EditIdRaw = CustomEditorArgumentOf(Payload, 2, "editId");
+	const EditIDRaw = CustomEditorArgumentOf(Payload, 2, "editId");
 
-	const EditId =
-		typeof EditIdRaw === "number" && Number.isFinite(EditIdRaw)
-			? EditIdRaw
-			: Number(EditIdRaw) || 0;
+	const EditID =
+		typeof EditIDRaw === "number" && Number.isFinite(EditIDRaw)
+			? EditIDRaw
+			: Number(EditIDRaw) || 0;
 
 	const DirtyRaw = CustomEditorArgumentOf(Payload, 3, "isDirty");
 
 	const IsDirty = DirtyRaw === true || DirtyRaw === "true" || DirtyRaw === 1;
 
-	return { EditId, IsDirty, Resource, ViewType };
+	return { EditID, IsDirty, Resource, ViewType };
 };

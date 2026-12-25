@@ -4,11 +4,11 @@
  * @module Protocol/Reverse/Diagnostics/Function/DiagnosticsMarkerDataOf
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import DocumentKeyOf from "../../Documents/Function/DocumentKeyOf.js";
 
-import MarkerDtoOf from "./MarkerDtoOf.js";
+import MarkerDTOOf from "./MarkerDTOOf.js";
 
 /** Builds vanilla `$acceptMarkersChange` data from a diagnostics payload. */
 
@@ -75,7 +75,7 @@ export default (Payload: any): any[] => {
 	const ByUri = new Map<string, any>();
 
 	const Push = (UriRaw: any, MarkersRaw: any) => {
-		const Uri = NormalizeUri(UriRaw);
+		const Uri = NormalizeURI(UriRaw);
 
 		if (
 			!Uri ||
@@ -86,7 +86,7 @@ export default (Payload: any): any[] => {
 		}
 
 		const Markers = (Array.isArray(MarkersRaw) ? MarkersRaw : [])
-			.map(MarkerDtoOf)
+			.map(MarkerDTOOf)
 			.filter(Boolean);
 
 		const Key = DocumentKeyOf(Uri);

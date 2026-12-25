@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Power/Function/SetLogLevelArgsOf
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import LogLevelOf from "./LogLevelOf.js";
 
@@ -19,7 +19,7 @@ export default (Payload: any): unknown[] => {
 
 	if (ResourceRaw === undefined || ResourceRaw === null) return [Level];
 
-	const Resource = NormalizeUri(ResourceRaw);
+	const Resource = NormalizeURI(ResourceRaw);
 
 	return Resource ? [Level, Resource] : [Level];
 };

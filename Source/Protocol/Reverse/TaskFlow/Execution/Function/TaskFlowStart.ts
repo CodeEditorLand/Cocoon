@@ -17,13 +17,13 @@ export default async (
 
 	Task: any,
 
-	ExecutionId: string,
+	ExecutionID: string,
 
-	StartId: string,
+	StartID: string,
 
-	TerminalId: number,
+	TerminalID: number,
 
-	ProcessId: number,
+	ProcessID: number,
 ): Promise<void> => {
 	const ExtHostTask = ProxyOf(State, "ExtHostTask");
 
@@ -32,35 +32,35 @@ export default async (
 			? Task.definition
 			: {};
 
-	await ExtHostTask.$onWillStartTask(ExecutionId, StartId);
+	await ExtHostTask.$onWillStartTask(ExecutionID, StartID);
 
 	await ExtHostTask.$onDidStartTask(
-		{ id: ExecutionId, task: Task },
+		{ id: ExecutionID, task: Task },
 
-		TerminalId,
+		TerminalID,
 
 		Definition,
 
-		StartId,
+		StartID,
 	);
 
 	NoteTaskExecutionStarted(
 		State,
 
-		ExecutionId,
+		ExecutionID,
 
 		Task,
 
-		StartId,
+		StartID,
 
-		TerminalId,
+		TerminalID,
 	);
 
 	// Vanilla MainThreadTask reports ProcessStarted after the task start; the
 	// reverse flow has no OS pid for extension/custom tasks, so the payload's
 	// processId/pid (or 0) is forwarded. Local spawns keep their real pid path.
 	await ExtHostTask.$onDidStartTaskProcess({
-		id: ExecutionId,
-		processId: ProcessId,
+		id: ExecutionID,
+		processId: ProcessID,
 	});
 };

@@ -6,7 +6,7 @@
 
 import * as http2 from "node:http2";
 
-import { GrpcStatus } from "@codeeditorland/wind/Target/Transport/Codec.js";
+import { gRPCStatus } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import CancelOperationPath from "../../Value/CancelOperationPath.js";
 
@@ -42,7 +42,7 @@ export default async (
 		SendTrailersOnly(
 			Stream,
 
-			GrpcStatus.Unauthenticated,
+			gRPCStatus.Unauthenticated,
 
 			`Cocoon:Server:Unauthenticated:${Path}`,
 		);
@@ -75,7 +75,7 @@ export default async (
 			SendTrailersOnly(
 				Stream,
 
-				GrpcStatus.Unimplemented,
+				gRPCStatus.Unimplemented,
 
 				`Cocoon:Server:UnknownMethod:${Path}`,
 			);

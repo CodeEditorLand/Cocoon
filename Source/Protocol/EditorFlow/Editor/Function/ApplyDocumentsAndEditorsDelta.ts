@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Editor/Function/ApplyDocumentsAndEditorsDelta
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -16,15 +16,15 @@ import NormalizeAddedDocument from "../../Normalize/Document/Function/NormalizeA
 
 import NormalizeAddedEditor from "../../Normalize/Document/Function/NormalizeAddedEditor.js";
 
-import EditorDtoOf from "../../Normalize/Editor/Function/EditorDtoOf.js";
+import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
-import EditorIdOf from "../../Normalize/Editor/Function/EditorIdOf.js";
+import EditorIDOf from "../../Normalize/Editor/Function/EditorIDOf.js";
 
 import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
 
-import NormalizeRequiredUri from "../../Normalize/Editor/Function/NormalizeRequiredUri.js";
+import NormalizeRequiredURI from "../../Normalize/Editor/Function/NormalizeRequiredURI.js";
 
-import UriLabelOf from "../../Normalize/Editor/Function/UriLabelOf.js";
+import URILabelOf from "../../Normalize/Editor/Function/URILabelOf.js";
 
 import ActivateEditor from "./ActivateEditor.js";
 
@@ -51,7 +51,7 @@ export default (
 	for (const Each of Array.isArray(Raw.removedDocuments)
 		? Raw.removedDocuments
 		: []) {
-		const Uri = NormalizeRequiredUri(
+		const Uri = NormalizeRequiredURI(
 			Each &&
 				typeof Each === "object" &&
 				!Array.isArray(Each) &&
@@ -79,18 +79,18 @@ export default (
 		AddedDocuments.push(NormalizeAddedDocument(Each, Method));
 	}
 
-	const RemovedEditorIds: string[] = [];
+	const RemovedEditorIDs: string[] = [];
 
 	const RemovedEditorSet = new Set<string>();
 
 	const QueueRemovedEditor = (Value: any): void => {
-		const Id = EditorIdOf(Value, Method);
+		const ID = EditorIDOf(Value, Method);
 
-		if (RemovedEditorSet.has(Id)) return;
+		if (RemovedEditorSet.has(ID)) return;
 
-		RemovedEditorSet.add(Id);
+		RemovedEditorSet.add(ID);
 
-		RemovedEditorIds.push(Id);
+		RemovedEditorIDs.push(ID);
 	};
 
 	for (const Each of Array.isArray(Raw.removedEditors)
@@ -113,28 +113,28 @@ export default (
 
 	const DetachedEditors: EditorFlowEditor[] = [];
 
-	const RemoveEditor = (Id: string): void => {
-		const Editor = NextEditors.get(Id);
+	const RemoveEditor = (ID: string): void => {
+		const Editor = NextEditors.get(ID);
 
 		if (!Editor) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
-				`Cocoon:Reverse:UnknownEditor:${Method}:${Id}`,
+				`Cocoon:Reverse:UnknownEditor:${Method}:${ID}`,
 			);
 		}
 
 		DetachedEditors.push(Editor);
 
-		NextEditors.delete(Id);
+		NextEditors.delete(ID);
 
-		NextVisible.delete(Id);
+		NextVisible.delete(ID);
 
-		if (NextEditorByKey.get(Editor.Key) === Id) {
+		if (NextEditorByKey.get(Editor.Key) === ID) {
 			NextEditorByKey.delete(Editor.Key);
 		}
 
-		if (NextActive === Id) {
+		if (NextActive === ID) {
 			NextActive = null;
 
 			ActiveTouched = true;
@@ -145,23 +145,23 @@ export default (
 	for (const Key of RemovedDocumentKeys) {
 		const Owned: string[] = [];
 
-		for (const [Id, Editor] of NextEditors) {
-			if (Editor.Key === Key) Owned.push(Id);
+		for (const [ID, Editor] of NextEditors) {
+			if (Editor.Key === Key) Owned.push(ID);
 		}
 
-		for (const Id of Owned) {
-			QueueRemovedEditor(Id);
+		for (const ID of Owned) {
+			QueueRemovedEditor(ID);
 
-			RemoveEditor(Id);
+			RemoveEditor(ID);
 		}
 	}
 
-	for (const Id of RemovedEditorIds) {
+	for (const ID of RemovedEditorIDs) {
 		// Vanilla `$acceptDocumentsAndEditorsDelta` ignores removedEditors ids
 		// that are already gone; keep that idempotence for removal only.
-		if (!NextEditors.has(Id)) continue;
+		if (!NextEditors.has(ID)) continue;
 
-		RemoveEditor(Id);
+		RemoveEditor(ID);
 	}
 
 	for (const Key of RemovedDocumentKeys) NextDocuments.delete(Key);
@@ -170,10 +170,10 @@ export default (
 		const Key = KeyOf(Document.uri);
 
 		if (NextDocuments.has(Key)) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
-				`Cocoon:Reverse:DuplicateDocument:${Method}:${UriLabelOf(Document.uri)}`,
+				`Cocoon:Reverse:DuplicateDocument:${Method}:${URILabelOf(Document.uri)}`,
 			);
 		}
 
@@ -184,7 +184,7 @@ export default (
 
 			Key,
 
-			LanguageId: Document.languageId,
+			LanguageID: Document.languageId,
 
 			Lines: [...Document.lines],
 
@@ -211,11 +211,11 @@ export default (
 			NextDocuments,
 		);
 
-		NextEditors.set(Editor.Id, Editor);
+		NextEditors.set(Editor.ID, Editor);
 
-		NextEditorByKey.set(Editor.Key, Editor.Id);
+		NextEditorByKey.set(Editor.Key, Editor.ID);
 
-		NextVisible.add(Editor.Id);
+		NextVisible.add(Editor.ID);
 
 		AddedEditors.push(Editor);
 	}
@@ -230,17 +230,17 @@ export default (
 		if (RawActive === null || RawActive === undefined) {
 			NextActive = null;
 		} else {
-			const ActiveId = EditorIdOf(RawActive, Method);
+			const ActiveID = EditorIDOf(RawActive, Method);
 
-			if (!NextEditors.has(ActiveId)) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (!NextEditors.has(ActiveID)) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
-					`Cocoon:Reverse:UnknownEditor:${Method}:${ActiveId}`,
+					`Cocoon:Reverse:UnknownEditor:${Method}:${ActiveID}`,
 				);
 			}
 
-			NextActive = ActiveId;
+			NextActive = ActiveID;
 		}
 	}
 
@@ -282,10 +282,10 @@ export default (
 
 	if (AddedDocuments.length > 0) Out.addedDocuments = AddedDocuments;
 
-	if (RemovedEditorIds.length > 0) Out.removedEditors = RemovedEditorIds;
+	if (RemovedEditorIDs.length > 0) Out.removedEditors = RemovedEditorIDs;
 
 	if (AddedEditors.length > 0) {
-		Out.addedEditors = AddedEditors.map(EditorDtoOf);
+		Out.addedEditors = AddedEditors.map(EditorDTOOf);
 	}
 
 	if (NewActiveIncluded || ActiveTouched) {

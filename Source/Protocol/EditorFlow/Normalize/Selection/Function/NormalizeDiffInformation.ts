@@ -4,9 +4,9 @@
  * @module Protocol/EditorFlow/Normalize/Selection/Function/NormalizeDiffInformation
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import NormalizeRequiredUri from "../../Editor/Function/NormalizeRequiredUri.js";
+import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js";
 
 import DiffLineChangeOf from "./DiffLineChangeOf.js";
 
@@ -16,8 +16,8 @@ export default (Value: any, Method: string): any => {
 	if (Value === undefined || Value === null) return undefined;
 
 	if (!Array.isArray(Value)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidDiffInformation:${Method}`,
 		);
@@ -25,20 +25,20 @@ export default (Value: any, Method: string): any => {
 
 	return Value.map((Entry: any) => {
 		if (!Entry || typeof Entry !== "object" || Array.isArray(Entry)) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidDiffInformation:${Method}`,
 			);
 		}
 
-		const Original = NormalizeRequiredUri(
+		const Original = NormalizeRequiredURI(
 			Entry.original ?? Entry.originalUri,
 
 			Method,
 		);
 
-		const Modified = NormalizeRequiredUri(
+		const Modified = NormalizeRequiredURI(
 			Entry.modified ?? Entry.modifiedUri,
 
 			Method,

@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Comments/Auth/Function/CommentsLfAuthRegisterDynamicRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -27,7 +27,7 @@ export default (): ReverseRoute => {
 		Proxy: "$registerDynamicAuthProvider",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const AuthorizationServer = NormalizeUri(
+			const AuthorizationServer = NormalizeURI(
 				CommentsLfAuthFirstOf(Payload, 0, [
 					"authorizationServer",
 
@@ -39,8 +39,8 @@ export default (): ReverseRoute => {
 				AuthorizationServer === undefined ||
 				AuthorizationServer === null
 			) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingUri:$registerDynamicAuthProvider",
 				);
@@ -60,7 +60,7 @@ export default (): ReverseRoute => {
 				"resource",
 			]);
 
-			const ClientId = CommentsLfAuthArgumentOf(
+			const ClientID = CommentsLfAuthArgumentOf(
 				Payload,
 
 				3,
@@ -84,7 +84,7 @@ export default (): ReverseRoute => {
 				"initialTokens",
 			);
 
-			const ProviderId = CommentsLfAuthFirstOf(Payload, 6, [
+			const ProviderID = CommentsLfAuthFirstOf(Payload, 6, [
 				"providerId",
 
 				"id",
@@ -101,13 +101,13 @@ export default (): ReverseRoute => {
 
 				ResourceMetadata,
 
-				ClientId,
+				ClientID,
 
 				ClientSecret,
 
 				InitialTokens,
 
-				ProviderId,
+				ProviderID,
 			);
 		},
 

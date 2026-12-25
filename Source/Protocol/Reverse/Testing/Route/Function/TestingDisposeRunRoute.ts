@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Testing/Route/Function/TestingDisposeRunRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -23,17 +23,17 @@ export default (): ReverseRoute => {
 		Proxy: "$disposeRun",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const RunId = TestingArgumentOf(Payload, 0, "runId");
+			const RunID = TestingArgumentOf(Payload, 0, "runId");
 
-			if (typeof RunId !== "string" || RunId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof RunID !== "string" || RunID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingRunId:ExtHostTesting$disposeRun",
 				);
 			}
 
-			await ProxyOf(State, "ExtHostTesting").$disposeRun(RunId);
+			await ProxyOf(State, "ExtHostTesting").$disposeRun(RunID);
 
 			return undefined;
 		},

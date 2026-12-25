@@ -8,7 +8,7 @@ import fs from "node:fs";
 
 import path from "node:path";
 
-import URI from "../Uri/URI.js";
+import URI from "../URI/URI.js";
 
 import ReadJSON from "./ReadJSON.js";
 

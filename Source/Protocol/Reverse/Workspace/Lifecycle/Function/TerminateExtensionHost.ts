@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workspace/Lifecycle/Function/TerminateExtensionHost
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import { SendExtensionHostTerminate } from "../../../../ReverseDefaults.js";
 
@@ -18,8 +18,8 @@ export default async (
 	Method: string,
 ): Promise<void> => {
 	if (!(await SendExtensionHostTerminate(State.RPC))) {
-		throw new GrpcError(
-			GrpcStatus.Unavailable,
+		throw new gRPCError(
+			gRPCStatus.Unavailable,
 
 			`Cocoon:Reverse:Shutdown:Unavailable:${Method}`,
 		);

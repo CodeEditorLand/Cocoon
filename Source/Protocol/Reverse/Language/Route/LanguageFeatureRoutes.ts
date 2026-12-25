@@ -4,13 +4,13 @@
  * @module Protocol/Reverse/Language/Route/LanguageFeatureRoutes
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import type LanguageFeatureRoute from "../../Contract/Interface/LanguageFeatureRoute.js";
 
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
 
-import UriOf from "../../Core/Identity/Function/UriOf.js";
+import URIOf from "../../Core/Identity/Function/URIOf.js";
 
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
 
@@ -320,7 +320,7 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 
 					Args[1],
 
-					UriOf({ uri: Args[2] }, Method),
+					URIOf({ uri: Args[2] }, Method),
 
 					LanguagePositionOf(Args[3]),
 
@@ -335,7 +335,7 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 
 				0,
 
-				UriOf({ uri: Args[1] }, Method),
+				URIOf({ uri: Args[1] }, Method),
 
 				LanguagePositionOf(Args[2]),
 
@@ -593,7 +593,7 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
 			const OtherModels = Array.isArray(Args[3])
-				? Args[3].map((Each: any) => NormalizeUri(Each))
+				? Args[3].map((Each: any) => NormalizeURI(Each))
 				: [];
 
 			return [
@@ -654,7 +654,7 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 
 					Args[1],
 
-					UriOf({ uri: Args[2] }, Method),
+					URIOf({ uri: Args[2] }, Method),
 
 					Array.isArray(Args[3]) ? Args[3] : [],
 
@@ -671,7 +671,7 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 
 				0,
 
-				UriOf({ uri: Args[1] }, Method),
+				URIOf({ uri: Args[1] }, Method),
 
 				Array.isArray(Args[2]) ? Args[2] : [],
 
@@ -773,11 +773,11 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 			return [
 				Handle,
 
-				UriOf({ uri: Args[1] }, Method),
+				URIOf({ uri: Args[1] }, Method),
 
 				Args[2],
 
-				UriOf({ uri: Args[3] }, Method),
+				URIOf({ uri: Args[3] }, Method),
 
 				Args[4],
 

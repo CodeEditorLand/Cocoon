@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Notebook/Route/NotebookSerializerRequestRoutes
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
@@ -18,7 +18,7 @@ import ProviderArgumentOf from "../../Provider/Function/ProviderArgumentOf.js";
 
 import ProviderHandleOf from "../../Provider/Function/ProviderHandleOf.js";
 
-import JsonSafe from "../Function/JsonSafe.js";
+import JSONSafe from "../Function/JSONSafe.js";
 
 // ===== End embedding-model notifications and AI settings search =====
 
@@ -32,7 +32,7 @@ import JsonSafe from "../Function/JsonSafe.js";
 // - `ExtHostNotebook$saveNotebook` (alias `$saveNotebook`,
 //   `notebook.saveNotebook`): request -> `ExtHostNotebook.$saveNotebook(
 //   handle, uriComponents, versionId, options, token)`. The reply is the
-//   file-stat DTO (`JsonSafe`), or the ext host's `NotebookSaveError`/
+//   file-stat DTO (`JSONSafe`), or the ext host's `NotebookSaveError`/
 //   `FileOperationError` rejection.
 // - `ExtHostNotebookKernels$provideKernelSourceActions` (alias
 //   `$provideKernelSourceActions`, `notebook.provideKernelSourceActions`):
@@ -88,17 +88,17 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 				ProviderArgumentOf(Payload, 1, "uri") ??
 				ProviderArgumentOf(Payload, 1, "uriComponents");
 
-			const VersionId = ProviderArgumentOf(Payload, 2, "versionId") ?? 0;
+			const VersionID = ProviderArgumentOf(Payload, 2, "versionId") ?? 0;
 
 			const Options = ProviderArgumentOf(Payload, 3, "options") ?? {};
 
-			return JsonSafe(
+			return JSONSafe(
 				await ProxyOf(State, "ExtHostNotebook").$saveNotebook(
 					Handle,
 
-					NormalizeUri(UriRaw),
+					NormalizeURI(UriRaw),
 
-					VersionId,
+					VersionID,
 
 					Options,
 
@@ -148,7 +148,7 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 				"ExtHostNotebookKernels$provideVariables",
 			);
 
-			const RequestId = ProviderArgumentOf(Payload, 1, "requestId") ?? "";
+			const RequestID = ProviderArgumentOf(Payload, 1, "requestId") ?? "";
 
 			const UriRaw =
 				ProviderArgumentOf(Payload, 2, "notebookUri") ??
@@ -156,7 +156,7 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 
 			const ParentRaw = ProviderArgumentOf(Payload, 3, "parentId");
 
-			const ParentId =
+			const ParentID =
 				ParentRaw === null || ParentRaw === undefined
 					? undefined
 					: ParentRaw;
@@ -173,11 +173,11 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 			await ProxyOf(State, "ExtHostNotebookKernels").$provideVariables(
 				Handle,
 
-				RequestId,
+				RequestID,
 
-				NormalizeUri(UriRaw),
+				NormalizeURI(UriRaw),
 
-				ParentId,
+				ParentID,
 
 				Kind,
 

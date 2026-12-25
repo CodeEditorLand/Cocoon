@@ -4,9 +4,9 @@
  * @module Protocol/EditorFlow/Handler/Parse/Function/ParsePositionEntries
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import EditorIdOf from "../../../Normalize/Editor/Function/EditorIdOf.js";
+import EditorIDOf from "../../../Normalize/Editor/Function/EditorIDOf.js";
 
 /** Parses `$acceptEditorPositionData` into `[id, position]` entries. */
 
@@ -24,19 +24,19 @@ const Fn = (
 			Raw.length === 2 &&
 			(typeof Raw[0] === "string" || typeof Raw[0] === "number")
 		) {
-			return [[EditorIdOf(Raw[0], Method), Raw[1]]];
+			return [[EditorIDOf(Raw[0], Method), Raw[1]]];
 		}
 
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingEditorPosition:${Method}`,
 		);
 	}
 
 	if (!Raw || typeof Raw !== "object") {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingEditorPosition:${Method}`,
 		);
@@ -46,12 +46,12 @@ const Fn = (
 		return Fn(Raw.data, Method);
 	}
 
-	const DirectId = Raw.id ?? Raw.editorId ?? Raw.editorID;
+	const DirectID = Raw.id ?? Raw.editorId ?? Raw.editorID;
 
-	if (DirectId !== undefined) {
+	if (DirectID !== undefined) {
 		return [
 			[
-				EditorIdOf(DirectId, Method),
+				EditorIDOf(DirectID, Method),
 
 				Raw.position ??
 					Raw.viewColumn ??
@@ -70,8 +70,8 @@ const Fn = (
 	}
 
 	if (Entries.length === 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingEditorPosition:${Method}`,
 		);

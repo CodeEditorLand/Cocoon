@@ -10,7 +10,7 @@ import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 
-import CallbackViewIdOf from "../../Helper/Function/CallbackViewIdOf.js";
+import CallbackViewIDOf from "../../Helper/Function/CallbackViewIDOf.js";
 
 /** Tree-view has-resolve route (request). */
 
@@ -21,9 +21,9 @@ export default (): ReverseRoute => {
 		Proxy: "$hasResolve",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewId = CallbackViewIdOf(Payload, "$hasResolve");
+			const ViewID = CallbackViewIDOf(Payload, "$hasResolve");
 
-			return ProxyOf(State, "ExtHostTreeViews").$hasResolve(ViewId);
+			return ProxyOf(State, "ExtHostTreeViews").$hasResolve(ViewID);
 		},
 
 		Shape: "ExtHostTreeViews",

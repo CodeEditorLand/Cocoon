@@ -13,7 +13,7 @@
 //   `$createCommentThreadTemplate`, `$updateCommentThreadTemplate`,
 //   `$deleteCommentThread`, `$setActiveComment` and `$toggleReaction` call
 //   `ExtHostComments.$<method>`. Handles are numeric (numeric strings are
-//   coerced); URIs are normalized with `NormalizeUri`; ranges, comment info,
+//   coerced); URIs are normalized with `NormalizeURI`; ranges, comment info,
 //   comments and reactions are forwarded as received. The canonical keys are
 //   `ExtHostComments$<method>` (Mountain sender spelling), with bare
 //   `$<method>` (workbench `mainThreadComments.js` caller spelling) and

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Comments/Helper/Function/CommentsLfAuthHandleOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Coerces a numeric ext-host comment handle (number or numeric string). */
 
@@ -16,8 +16,8 @@ export default (Value: any, Method: string): number => {
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
 		`Cocoon:Reverse:MissingHandle:${Method}`,
 	);

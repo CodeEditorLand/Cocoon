@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Configuration/Delta/Function/ActivationEventOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Extracts the activation event from a `$activateByEvent` payload. */
 
@@ -19,8 +19,8 @@ export default (Payload: any): string => {
 					: undefined;
 
 	if (!Event) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			"Cocoon:Reverse:MissingActivationEvent:$activateByEvent",
 		);

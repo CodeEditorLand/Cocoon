@@ -7,6 +7,6 @@
 import { EncodeEnvelopeResponse as EncodeEnvelopeResponseBytes } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 /** Encodes an `Envelope` carrying a `GenericResponse` (field 3). */
-export default (Response: Buffer, ChannelId: number): Buffer => {
-	return Buffer.from(EncodeEnvelopeResponseBytes(Response, ChannelId));
+export default (Response: Buffer, ChannelID: number): Buffer => {
+	return Buffer.from(EncodeEnvelopeResponseBytes(Response, ChannelID));
 };

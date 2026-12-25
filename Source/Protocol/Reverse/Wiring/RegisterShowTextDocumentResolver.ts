@@ -11,6 +11,6 @@
 
 import { RegisterShowTextDocumentResolver } from "../../Relay.js";
 
-import ResolveEditorIdForUri from "../../EditorFlow/Editor/Function/ResolveEditorIdForUri.js";
+import ResolveEditorIDForURI from "../../EditorFlow/Editor/Function/ResolveEditorIDForURI.js";
 
-export default RegisterShowTextDocumentResolver(ResolveEditorIdForUri);
+export default RegisterShowTextDocumentResolver(ResolveEditorIDForURI);

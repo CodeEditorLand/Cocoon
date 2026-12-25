@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Language/Route/SecretChangedRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
@@ -25,25 +25,25 @@ export default (): ReverseRoute => {
 				? { extensionId: Payload[0], key: Payload[1] }
 				: (Payload ?? {});
 
-			const ExtensionId =
+			const ExtensionID =
 				Record.extensionId ?? Record.extension_id ?? Record.id;
 
 			const Key = Record.key;
 
 			if (
-				typeof ExtensionId !== "string" ||
-				ExtensionId.length === 0 ||
+				typeof ExtensionID !== "string" ||
+				ExtensionID.length === 0 ||
 				typeof Key !== "string"
 			) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingSecretIdentity:$onDidChangePassword",
 				);
 			}
 
 			await ProxyOf(State, "ExtHostSecretState").$onDidChangePassword({
-				extensionId: ExtensionId,
+				extensionId: ExtensionID,
 
 				key: Key,
 			});

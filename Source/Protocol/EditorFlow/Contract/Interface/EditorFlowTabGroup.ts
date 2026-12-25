@@ -9,7 +9,7 @@ import type EditorFlowTab from "./EditorFlowTab.js";
 /** One mirrored tab group. */
 
 export default interface EditorFlowTabGroup {
-	GroupId: string;
+	GroupID: string;
 
 	IsActive: boolean;
 

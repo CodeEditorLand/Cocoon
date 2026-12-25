@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/CustomEditor/Function/CustomEditorResolveOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import CustomEditorInitDataOf from "./CustomEditorInitDataOf.js";
 
@@ -62,7 +62,7 @@ export default (
 		PositionRaw = Payload?.position;
 	}
 
-	const Resource = NormalizeUri(ResourceRaw);
+	const Resource = NormalizeURI(ResourceRaw);
 
 	const ViewType = typeof ViewTypeRaw === "string" ? ViewTypeRaw : "";
 
@@ -71,16 +71,16 @@ export default (
 		typeof Resource !== "object" ||
 		typeof Resource.scheme !== "string"
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingResource:${Method}`,
 		);
 	}
 
 	if (!ViewType) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingViewType:${Method}`,
 		);
@@ -91,8 +91,8 @@ export default (
 		HandleRaw === null ||
 		(typeof HandleRaw === "string" && HandleRaw.length === 0)
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingHandle:${Method}`,
 		);

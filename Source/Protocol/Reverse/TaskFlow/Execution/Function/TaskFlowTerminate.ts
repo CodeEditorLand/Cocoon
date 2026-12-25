@@ -4,11 +4,11 @@
  * @module Protocol/Reverse/TaskFlow/Execution/Function/TaskFlowTerminate
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
-import TaskFlowIdOf from "../../Function/TaskFlowIdOf.js";
+import TaskFlowIDOf from "../../Function/TaskFlowIDOf.js";
 
 import TaskFlowOptionsOf from "../../Function/TaskFlowOptionsOf.js";
 
@@ -29,7 +29,7 @@ export default async (
 
 	const Options = TaskFlowOptionsOf(Payload);
 
-	const ExecutionId = TaskFlowIdOf(
+	const ExecutionID = TaskFlowIDOf(
 		Raw && typeof Raw === "object" ? Raw : undefined,
 
 		typeof Raw === "string" || typeof Raw === "number"
@@ -37,9 +37,9 @@ export default async (
 			: (Options.runId ?? Options.RunId),
 	);
 
-	if (!ExecutionId) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+	if (!ExecutionID) {
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingTaskId:${Method}`,
 		);
@@ -51,12 +51,12 @@ export default async (
 			? Options.exitCode
 			: undefined;
 
-	const StartId =
+	const StartID =
 		typeof Options.startId === "string" && Options.startId.length > 0
 			? Options.startId
-			: State.Tasks.Executions.get(ExecutionId)?.StartId;
+			: State.Tasks.Executions.get(ExecutionID)?.StartID;
 
-	await TaskFlowEnd(State, ExecutionId, ExitCode, StartId);
+	await TaskFlowEnd(State, ExecutionID, ExitCode, StartID);
 
-	return { id: ExecutionId, terminated: true };
+	return { id: ExecutionID, terminated: true };
 };

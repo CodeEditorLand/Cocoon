@@ -18,7 +18,7 @@ export default (
 	Input: {
 		Kind: "panel" | "view";
 
-		ViewId?: string | undefined;
+		ViewID?: string | undefined;
 
 		Visible: boolean;
 
@@ -35,5 +35,5 @@ export default (
 
 	Record.Position = Input.Position;
 
-	if (Input.ViewId !== undefined) Record.ViewId = Input.ViewId;
+	if (Input.ViewID !== undefined) Record.ViewID = Input.ViewID;
 };

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Testing/Route/Function/TestingProvideFollowupsRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -31,8 +31,8 @@ export default (): ReverseRoute => {
 				(Array.isArray(Payload) ? undefined : Payload);
 
 			if (!Req || typeof Req !== "object") {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingTestFollowupRequest:ExtHostTesting$provideTestFollowups",
 				);

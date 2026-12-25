@@ -34,7 +34,7 @@ export default (Value: any): any => {
 			return Word;
 		};
 
-		const Id = Read();
+		const ID = Read();
 
 		const Kind = Read();
 
@@ -45,7 +45,7 @@ export default (Value: any): any => {
 
 			for (let Index = 0; Index < Length; Index++) Data.push(Read());
 
-			return { data: Data, id: Id, type: "full" };
+			return { data: Data, id: ID, type: "full" };
 		}
 
 		if (Kind === 2) {
@@ -73,7 +73,7 @@ export default (Value: any): any => {
 				});
 			}
 
-			return { deltas: Deltas, id: Id, type: "delta" };
+			return { deltas: Deltas, id: ID, type: "delta" };
 		}
 
 		return null;

@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Comments/Auth/Function/CommentsLfAuthRegisterXaaRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -27,7 +27,7 @@ export default (): ReverseRoute => {
 		Proxy: "$registerXaaAuthProvider",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Issuer = NormalizeUri(
+			const Issuer = NormalizeURI(
 				CommentsLfAuthFirstOf(Payload, 0, [
 					"issuer",
 
@@ -36,8 +36,8 @@ export default (): ReverseRoute => {
 			);
 
 			if (Issuer === undefined || Issuer === null) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingUri:$registerXaaAuthProvider",
 				);
@@ -51,7 +51,7 @@ export default (): ReverseRoute => {
 				"serverMetadata",
 			);
 
-			const ClientId = CommentsLfAuthArgumentOf(
+			const ClientID = CommentsLfAuthArgumentOf(
 				Payload,
 
 				2,
@@ -84,7 +84,7 @@ export default (): ReverseRoute => {
 
 				ServerMetadata ?? {},
 
-				ClientId,
+				ClientID,
 
 				ClientSecret,
 

@@ -13,25 +13,25 @@ import TransitionEditor from "./TransitionEditor.js";
 export default (
 	Flow: EditorFlowState,
 
-	Id: string,
+	ID: string,
 
 	Method: string,
 ): { ClearedActive: boolean; Detached: boolean } => {
-	const Editor = Flow.Editors.get(Id);
+	const Editor = Flow.Editors.get(ID);
 
 	if (!Editor) return { ClearedActive: false, Detached: false };
 
 	TransitionEditor(Editor, "EditorDetached", Method);
 
-	Flow.Editors.delete(Id);
+	Flow.Editors.delete(ID);
 
-	Flow.Visible.delete(Id);
+	Flow.Visible.delete(ID);
 
-	if (Flow.EditorByKey.get(Editor.Key) === Id) {
+	if (Flow.EditorByKey.get(Editor.Key) === ID) {
 		Flow.EditorByKey.delete(Editor.Key);
 	}
 
-	const ClearedActive = Flow.ActiveEditor === Id;
+	const ClearedActive = Flow.ActiveEditor === ID;
 
 	if (ClearedActive) Flow.ActiveEditor = null;
 

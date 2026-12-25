@@ -20,9 +20,9 @@ import CreateInitDataLifecycle from "../Lifecycle/CreateInitDataLifecycle.js";
 
 import ResolveInitDataEnvironment from "../Lifecycle/ResolveInitDataEnvironment.js";
 
-import ResolveUriScheme from "../Uri/ResolveUriScheme.js";
+import ResolveURIScheme from "../URI/ResolveURIScheme.js";
 
-import URI from "../Uri/URI.js";
+import URI from "../URI/URI.js";
 
 import ReadInitDataFile from "./ReadInitDataFile.js";
 
@@ -87,7 +87,7 @@ export default (
 
 				appRoot: URI(path.resolve(Out, "..")),
 
-				appUriScheme: ResolveUriScheme(Product),
+				appUriScheme: ResolveURIScheme(Product),
 
 				globalStorageHome: URI(path.join(StorageRoot, "globalStorage")),
 

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Testing/Route/Function/TestingExecuteFollowupRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -23,17 +23,17 @@ export default (): ReverseRoute => {
 		Proxy: "$executeTestFollowup",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Id = TestingArgumentOf(Payload, 0, "id");
+			const ID = TestingArgumentOf(Payload, 0, "id");
 
-			if (typeof Id !== "number" || !Number.isFinite(Id)) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof ID !== "number" || !Number.isFinite(ID)) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingTestFollowupId:ExtHostTesting$executeTestFollowup",
 				);
 			}
 
-			return ProxyOf(State, "ExtHostTesting").$executeTestFollowup(Id);
+			return ProxyOf(State, "ExtHostTesting").$executeTestFollowup(ID);
 		},
 
 		Shape: "ExtHostTesting",

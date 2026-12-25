@@ -13,7 +13,7 @@ export default (): LifecycleCell => {
 
 		Previous: null,
 
-		SessionId: null,
+		SessionID: null,
 
 		Since: Date.now(),
 

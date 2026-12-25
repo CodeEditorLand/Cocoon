@@ -29,9 +29,9 @@ export default interface ReverseTaskMirror {
 		{
 			Task: any;
 
-			StartId: string;
+			StartID: string;
 
-			TerminalId: number;
+			TerminalID: number;
 
 			Phase: "Started" | "Ended";
 		}

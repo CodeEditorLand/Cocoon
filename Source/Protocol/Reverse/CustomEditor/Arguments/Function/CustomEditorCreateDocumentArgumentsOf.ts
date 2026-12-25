@@ -19,7 +19,7 @@ export default (
 
 	ViewType: string;
 
-	BackupId: string | undefined;
+	BackupID: string | undefined;
 
 	UntitledDocumentData: any;
 } => {
@@ -40,7 +40,7 @@ export default (
 			Payload?.document?.viewType ??
 			Payload?.identifier?.viewType);
 
-	const BackupIdRaw = Array.isArray(Payload)
+	const BackupIDRaw = Array.isArray(Payload)
 		? Payload[2]
 		: (Payload?.backupId ??
 			Payload?.backupIdentifier ??
@@ -64,9 +64,9 @@ export default (
 	}
 
 	return {
-		BackupId:
-			typeof BackupIdRaw === "string" && BackupIdRaw.length > 0
-				? BackupIdRaw
+		BackupID:
+			typeof BackupIDRaw === "string" && BackupIDRaw.length > 0
+				? BackupIDRaw
 				: undefined,
 
 		Resource: CustomEditorResourceOf(ResourceRaw, Method),

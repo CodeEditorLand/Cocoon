@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workbench/Route/Function/DataChannelReceiveRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -25,7 +25,7 @@ export default (): ReverseRoute => {
 		Proxy: "$onDidReceiveData",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ChannelId = CallbackFirstOf(Payload, 0, [
+			const ChannelID = CallbackFirstOf(Payload, 0, [
 				"channelId",
 
 				"channel",
@@ -33,9 +33,9 @@ export default (): ReverseRoute => {
 				"id",
 			]);
 
-			if (typeof ChannelId !== "string" || ChannelId.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+			if (typeof ChannelID !== "string" || ChannelID.length === 0) {
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					`Cocoon:Reverse:MissingChannelId:$onDidReceiveData`,
 				);
@@ -44,7 +44,7 @@ export default (): ReverseRoute => {
 			const Data = CallbackArgumentOf(Payload, 1, "data");
 
 			await ProxyOf(State, "ExtHostDataChannels").$onDidReceiveData(
-				ChannelId,
+				ChannelID,
 
 				Data,
 			);

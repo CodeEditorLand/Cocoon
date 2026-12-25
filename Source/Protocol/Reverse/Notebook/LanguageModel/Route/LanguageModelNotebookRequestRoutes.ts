@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Notebook/LanguageModel/Route/LanguageModelNotebookRequestRoutes
  */
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -24,7 +24,7 @@ import ProviderArrayOf from "../../../Provider/Function/ProviderArrayOf.js";
 
 import ProviderHandleOf from "../../../Provider/Function/ProviderHandleOf.js";
 
-import JsonSafe from "../../Function/JsonSafe.js";
+import JSONSafe from "../../Function/JSONSafe.js";
 
 import NormalizeNotebookData from "../../Function/NormalizeNotebookData.js";
 
@@ -41,9 +41,9 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$startChatRequest",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ModelId = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
+			const ModelID = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
 
-			const RequestId = ProviderArgumentOf(Payload, 1, "requestId") ?? 0;
+			const RequestID = ProviderArgumentOf(Payload, 1, "requestId") ?? 0;
 
 			const From = ProviderArgumentOf(Payload, 2, "from");
 
@@ -62,9 +62,9 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 			const Options = ProviderArgumentOf(Payload, 4, "options") ?? {};
 
 			await ProxyOf(State, "ExtHostChatProvider").$startChatRequest(
-				ModelId,
+				ModelID,
 
-				RequestId,
+				RequestID,
 
 				From,
 
@@ -112,7 +112,7 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				CancellationTokenStub,
 			);
 
-			return JsonSafe(
+			return JSONSafe(
 				Answer &&
 					typeof Answer === "object" &&
 					"value" in Answer &&
@@ -144,7 +144,7 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				),
 			);
 
-			return JsonSafe(
+			return JSONSafe(
 				await ProxyOf(State, "ExtHostNotebook").$notebookToData(
 					Handle,
 
@@ -181,7 +181,7 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 			).$provideNotebookCellStatusBarItems(
 				Handle,
 
-				NormalizeUri(UriRaw),
+				NormalizeURI(UriRaw),
 
 				Index,
 

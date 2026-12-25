@@ -12,7 +12,7 @@ import AttachLegacyEditor from "../../../Legacy/Function/AttachLegacyEditor.js";
 
 import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
 
-import LegacyUriOf from "../../../Legacy/Function/LegacyUriOf.js";
+import LegacyURIOf from "../../../Legacy/Function/LegacyURIOf.js";
 
 import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
 
@@ -31,7 +31,7 @@ export default async (
 ): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
-	const Uri = LegacyUriOf(Record, Method);
+	const Uri = LegacyURIOf(Record, Method);
 
 	const Flow = EditorFlowStateOf(State);
 
@@ -55,7 +55,7 @@ export default async (
 		Editor.ViewColumn = ViewColumn;
 
 		await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData({
-			[Editor.Id]: ViewColumn,
+			[Editor.ID]: ViewColumn,
 		});
 	}
 };

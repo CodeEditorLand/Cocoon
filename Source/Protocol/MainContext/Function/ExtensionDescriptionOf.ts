@@ -7,12 +7,12 @@
 import State from "../Value/State.js";
 
 /** Finds one extension description by identifier value (case-insensitive). */
-export default (ExtensionId: any): any => {
-	const Id = String(
-		ExtensionId?.value ?? ExtensionId?.Value ?? ExtensionId ?? "",
+export default (ExtensionID: any): any => {
+	const ID = String(
+		ExtensionID?.value ?? ExtensionID?.Value ?? ExtensionID ?? "",
 	).toLowerCase();
 
-	if (!Id || !Array.isArray(State.ExtensionDescriptions)) return undefined;
+	if (!ID || !Array.isArray(State.ExtensionDescriptions)) return undefined;
 
 	return State.ExtensionDescriptions.find((Extension: any) => {
 		return (
@@ -21,7 +21,7 @@ export default (ExtensionId: any): any => {
 					Extension?.identifier?.Value ??
 					Extension?.id ??
 					"",
-			).toLowerCase() === Id
+			).toLowerCase() === ID
 		);
 	});
 };

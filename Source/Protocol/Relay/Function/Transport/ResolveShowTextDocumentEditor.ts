@@ -6,7 +6,7 @@
 
 import State from "../../Value/State.js";
 
-import ExplicitLocalEditorId from "./ExplicitLocalEditorId.js";
+import ExplicitLocalEditorID from "./ExplicitLocalEditorID.js";
 
 /**
  * Turns Mountain's `showTextDocument` reply into the editor id the ext host's
@@ -14,7 +14,7 @@ import ExplicitLocalEditorId from "./ExplicitLocalEditorId.js";
  * document URI; the ext-host editor id is assigned by `Protocol/EditorFlow`, so
  * the registered resolver waits for (or attaches) the mirrored editor for that
  * URI. State machine: `OpenRequested` (Mountain opened) -> `EditorShown` (URI
- * reply) -> `EditorIdReturned` (local editor id).
+ * reply) -> `EditorIDReturned` (local editor id).
  */
 export default async (
 	Arguments: any[],
@@ -40,7 +40,7 @@ export default async (
 
 	if (State.ShowTextDocumentResolver) {
 		try {
-			const EditorId = await State.ShowTextDocumentResolver(
+			const EditorID = await State.ShowTextDocumentResolver(
 				Arguments[0],
 
 				typeof Options.position === "number" && Options.position >= 0
@@ -50,11 +50,11 @@ export default async (
 				4000,
 			);
 
-			if (EditorId !== undefined) return EditorId;
+			if (EditorID !== undefined) return EditorID;
 		} catch {
 			/* fall through to an explicit local id */
 		}
 	}
 
-	return ExplicitLocalEditorId(Value);
+	return ExplicitLocalEditorID(Value);
 };

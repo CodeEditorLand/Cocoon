@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Activate/Function/ActivateExtensionIDOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 // ===== End URI openers ($canOpenUri / opener open requests) =====
 
@@ -46,8 +46,8 @@ export default (Payload: any): string => {
 				: undefined;
 
 	if (typeof ID !== "string" || ID.trim().length === 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			"Cocoon:Reverse:MissingExtensionId:$activate",
 		);

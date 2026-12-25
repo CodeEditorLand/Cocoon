@@ -64,7 +64,7 @@ export default (): Record<string, ReverseRoute> => {
 			Proxy: "$createCustomDocument",
 
 			Run: async (Payload: any, State: ReverseState) => {
-				const { BackupId, Resource, UntitledDocumentData, ViewType } =
+				const { BackupID, Resource, UntitledDocumentData, ViewType } =
 					CustomEditorCreateDocumentArgumentsOf(
 						Payload,
 
@@ -80,7 +80,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					ViewType,
 
-					BackupId,
+					BackupID,
 
 					UntitledDocumentData,
 
@@ -156,7 +156,7 @@ export default (): Record<string, ReverseRoute> => {
 			Proxy: "$redo",
 
 			Run: async (Payload: any, State: ReverseState) => {
-				const { EditId, IsDirty, Resource, ViewType } =
+				const { EditID, IsDirty, Resource, ViewType } =
 					CustomEditorEditStateOf(
 						Payload,
 
@@ -168,7 +168,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					ViewType,
 
-					EditId,
+					EditID,
 
 					IsDirty,
 				);
@@ -410,7 +410,7 @@ export default (): Record<string, ReverseRoute> => {
 			Proxy: "$undo",
 
 			Run: async (Payload: any, State: ReverseState) => {
-				const { EditId, IsDirty, Resource, ViewType } =
+				const { EditID, IsDirty, Resource, ViewType } =
 					CustomEditorEditStateOf(
 						Payload,
 
@@ -422,7 +422,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					ViewType,
 
-					EditId,
+					EditID,
 
 					IsDirty,
 				);

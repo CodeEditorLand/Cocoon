@@ -16,7 +16,7 @@ import CommentsLfAuthFirstOf from "../../Helper/Function/CommentsLfAuthFirstOf.j
 
 import CommentsLfAuthHandleOf from "../../Helper/Function/CommentsLfAuthHandleOf.js";
 
-import CommentsLfAuthUriOf from "../../Helper/Function/CommentsLfAuthUriOf.js";
+import CommentsLfAuthURIOf from "../../Helper/Function/CommentsLfAuthURIOf.js";
 
 /** Notebook kernel cell-execution route (`$executeCells`/`$cancelCells`). */
 
@@ -35,7 +35,7 @@ export default (Method: "$executeCells" | "$cancelCells"): ReverseRoute => {
 				RouteMethod,
 			);
 
-			const Uri = CommentsLfAuthUriOf(
+			const Uri = CommentsLfAuthURIOf(
 				CommentsLfAuthFirstOf(Payload, 1, ["uri", "notebookUri"]),
 
 				RouteMethod,

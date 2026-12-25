@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workbench/ExtHostCallback/Route/Function/ExtHostCallbackAcceptValueRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../../Server.js";
 
 import type ReverseRoute from "../../../../Contract/Interface/ReverseRoute.js";
 
@@ -40,8 +40,8 @@ export default (): ReverseRoute => {
 			);
 
 			if (Key.length === 0) {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingKey:acceptValue",
 				);

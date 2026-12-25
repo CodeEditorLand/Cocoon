@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Core/Identity/Function/ProgressHandleOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Extracts a progress handle, coercing Sky's stringified numeric handles. */
 
@@ -16,8 +16,8 @@ export default (Payload: any, Method: string): string | number => {
 	}
 
 	if (typeof Raw !== "string" || Raw.length === 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingHandle:${Method}`,
 		);

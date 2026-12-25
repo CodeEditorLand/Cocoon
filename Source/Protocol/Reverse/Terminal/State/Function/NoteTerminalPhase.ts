@@ -17,9 +17,9 @@ import TerminalMirrorOf from "./TerminalMirrorOf.js";
 export default (
 	State: ReverseState,
 
-	Id: string | number,
+	ID: string | number,
 
 	Phase: ReverseTerminalPhase,
 ): void => {
-	TerminalMirrorOf(State).Phases.set(TerminalKeyOf(Id), Phase);
+	TerminalMirrorOf(State).Phases.set(TerminalKeyOf(ID), Phase);
 };

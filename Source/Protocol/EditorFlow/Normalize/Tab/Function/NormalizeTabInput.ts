@@ -6,7 +6,7 @@
 
 import TabInputKind from "../../../State/Value/TabInputKind.js";
 
-import NormalizeRequiredUri from "../../Editor/Function/NormalizeRequiredUri.js";
+import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js";
 
 /** Normalizes one vanilla tab input DTO. */
 
@@ -28,29 +28,29 @@ export default (
 				return {
 					kind: TabInputKind.TextInput,
 
-					uri: NormalizeRequiredUri(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
 				};
 
 			case TabInputKind.TextDiff:
 				return {
 					kind: TabInputKind.TextDiff,
 
-					modified: NormalizeRequiredUri(Input.modified, Method),
+					modified: NormalizeRequiredURI(Input.modified, Method),
 
-					original: NormalizeRequiredUri(Input.original, Method),
+					original: NormalizeRequiredURI(Input.original, Method),
 				};
 
 			case TabInputKind.TextMerge:
 				return {
-					base: NormalizeRequiredUri(Input.base, Method),
+					base: NormalizeRequiredURI(Input.base, Method),
 
-					input1: NormalizeRequiredUri(Input.input1, Method),
+					input1: NormalizeRequiredURI(Input.input1, Method),
 
-					input2: NormalizeRequiredUri(Input.input2, Method),
+					input2: NormalizeRequiredURI(Input.input2, Method),
 
 					kind: TabInputKind.TextMerge,
 
-					result: NormalizeRequiredUri(Input.result, Method),
+					result: NormalizeRequiredURI(Input.result, Method),
 				};
 
 			case TabInputKind.NotebookInput:
@@ -59,25 +59,25 @@ export default (
 
 					notebookType: String(Input.notebookType ?? ""),
 
-					uri: NormalizeRequiredUri(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
 				};
 
 			case TabInputKind.NotebookDiff:
 				return {
 					kind: TabInputKind.NotebookDiff,
 
-					modified: NormalizeRequiredUri(Input.modified, Method),
+					modified: NormalizeRequiredURI(Input.modified, Method),
 
 					notebookType: String(Input.notebookType ?? ""),
 
-					original: NormalizeRequiredUri(Input.original, Method),
+					original: NormalizeRequiredURI(Input.original, Method),
 				};
 
 			case TabInputKind.CustomEditor:
 				return {
 					kind: TabInputKind.CustomEditor,
 
-					uri: NormalizeRequiredUri(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
 
 					viewType: String(Input.viewType ?? ""),
 				};
@@ -94,7 +94,7 @@ export default (
 
 			case TabInputKind.InteractiveEditor:
 				return {
-					inputBoxUri: NormalizeRequiredUri(
+					inputBoxUri: NormalizeRequiredURI(
 						Input.inputBoxUri,
 
 						Method,
@@ -102,7 +102,7 @@ export default (
 
 					kind: TabInputKind.InteractiveEditor,
 
-					uri: NormalizeRequiredUri(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
 				};
 
 			case TabInputKind.ChatEditor:
@@ -116,9 +116,9 @@ export default (
 					).map((Each: any) => ({
 						kind: TabInputKind.TextDiff,
 
-						modified: NormalizeRequiredUri(Each?.modified, Method),
+						modified: NormalizeRequiredURI(Each?.modified, Method),
 
-						original: NormalizeRequiredUri(Each?.original, Method),
+						original: NormalizeRequiredURI(Each?.original, Method),
 					})),
 
 					kind: TabInputKind.MultiDiffEditor,

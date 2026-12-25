@@ -25,11 +25,11 @@ export default (): ReverseRoute => {
 		Proxy: "$provideDebugVisualizers",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ExtensionId = ExtHostCallbackTextOf(
+			const ExtensionID = ExtHostCallbackTextOf(
 				ExtHostCallbackArgumentOf(Payload, 0, "extensionId"),
 			);
 
-			const Id = ExtHostCallbackTextOf(
+			const ID = ExtHostCallbackTextOf(
 				ExtHostCallbackArgumentOf(Payload, 1, "id"),
 			);
 
@@ -41,9 +41,9 @@ export default (): ReverseRoute => {
 
 				"ExtHostDebugService",
 			).$provideDebugVisualizers(
-				ExtensionId,
+				ExtensionID,
 
-				Id,
+				ID,
 
 				Context,
 

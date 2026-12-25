@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/FileOperation/Function/FileTargetsOf
  */
 
-import RequiredUriOf from "../../Function/RequiredUriOf.js";
+import RequiredURIOf from "../../Function/RequiredURIOf.js";
 
 import FileOperationFilesOf from "./FileOperationFilesOf.js";
 
@@ -12,7 +12,7 @@ import FileOperationFilesOf from "./FileOperationFilesOf.js";
 
 export default (Payload: any, Method: string): any[] => {
 	return FileOperationFilesOf(Payload, Method).map((Each: any) => ({
-		target: RequiredUriOf(
+		target: RequiredURIOf(
 			Each && typeof Each === "object"
 				? (Each.uri ?? Each.target ?? Each.resource ?? Each)
 				: Each,

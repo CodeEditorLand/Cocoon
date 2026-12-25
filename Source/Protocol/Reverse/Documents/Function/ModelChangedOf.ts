@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/Function/ModelChangedOf
  */
 
-import RequiredUriOf from "./RequiredUriOf.js";
+import RequiredURIOf from "./RequiredURIOf.js";
 
 /** Extracts the URI and event body from a `$acceptModelChanged` payload. */
 
@@ -37,6 +37,6 @@ export default (
 				? Event
 				: {},
 
-		Uri: RequiredUriOf(UriRaw, Method),
+		Uri: RequiredURIOf(UriRaw, Method),
 	};
 };

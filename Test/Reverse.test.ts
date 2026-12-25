@@ -240,7 +240,7 @@ import {
 
 import { RelayMethod } from "../Source/Protocol/Relay.js";
 
-import { GrpcStatus } from "../Source/Protocol/Server.js";
+import { gRPCStatus } from "../Source/Protocol/Server.js";
 
 interface Call {
 	Shape: string;
@@ -2588,7 +2588,7 @@ describe("Cocoon reverse bridge", () => {
 		await expect(
 			Reverse.Request("$provideHover", JSON.stringify({ handle: 1 })),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:InvalidArguments:$provideHover",
 		});
@@ -2596,7 +2596,7 @@ describe("Cocoon reverse bridge", () => {
 		await expect(
 			Reverse.Request("$provideDocumentColors", JSON.stringify([])),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingHandle:$provideDocumentColors",
 		});
@@ -2604,7 +2604,7 @@ describe("Cocoon reverse bridge", () => {
 		await expect(
 			Reverse.Request("$provideDocumentColors", JSON.stringify([1])),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingUri:$provideDocumentColors",
 		});
@@ -3004,7 +3004,7 @@ describe("Cocoon reverse bridge", () => {
 				}),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message:
 				"Cocoon:Reverse:MissingConfiguration:configuration.changed",
@@ -3267,7 +3267,7 @@ describe("Cocoon reverse bridge", () => {
 		await expect(
 			Reverse.Request("$activateByEvent", JSON.stringify({})),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingActivationEvent:$activateByEvent",
 		});
@@ -3337,7 +3337,7 @@ describe("Cocoon reverse bridge", () => {
 		await expect(
 			Reverse.Request("$activate", JSON.stringify({})),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingExtensionId:$activate",
 		});
@@ -3927,7 +3927,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({}),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message:
 				"Cocoon:Reverse:MissingOperationUuid:tree.releaseDragOperation",
@@ -3940,7 +3940,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({ value: "x" }),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingHandle:scm.validateInput",
 		});
@@ -3954,7 +3954,7 @@ describe("Cocoon reverse bridge", () => {
 				}),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:InvalidFocus:debug.focusStackFrame",
 		});
@@ -3964,13 +3964,13 @@ describe("Cocoon reverse bridge", () => {
 		const Reverse = CreateReverse(FakeRPC(), ExtHostContext);
 
 		await expect(Reverse.Request("nope", "{}")).rejects.toMatchObject({
-			Status: GrpcStatus.NotFound,
+			Status: gRPCStatus.NotFound,
 
 			message: "Cocoon:Reverse:UnmappedRequest:nope",
 		});
 
 		await expect(Reverse.Notification("nope", "{}")).rejects.toMatchObject({
-			Status: GrpcStatus.Unimplemented,
+			Status: gRPCStatus.Unimplemented,
 
 			message: "Cocoon:Reverse:UnmappedNotification:nope",
 		});
@@ -3982,7 +3982,7 @@ describe("Cocoon reverse bridge", () => {
 		await expect(
 			Reverse.Notification("webview.message", "{"),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:InvalidJson:webview.message",
 		});
@@ -3990,7 +3990,7 @@ describe("Cocoon reverse bridge", () => {
 		await expect(
 			Reverse.Notification("webview.message", "{}"),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingHandle:webview.message",
 		});
@@ -4016,7 +4016,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({ handle: "v", viewId: "land.view" }),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.Internal,
+			Status: gRPCStatus.Internal,
 
 			message:
 				"Cocoon:Reverse:Failed:webview.resolveView:No view provider found for 'land.view'",
@@ -4666,7 +4666,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify(["file:///virtual.ts"]),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingHandle:$provideTextDocumentContent",
 		});
@@ -4678,7 +4678,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify(["node", { type: "node" }]),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message:
 				"Cocoon:Reverse:MissingHandle:ExtHostDebug$resolveDebugConfiguration",
@@ -4691,7 +4691,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify(["node", {}]),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message:
 				"Cocoon:Reverse:MissingHandle:ExtHostDebug$createDebugAdapterDescriptor",
@@ -5232,7 +5232,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({ ids: "nope" }),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingLanguageIds:$acceptLanguageIds",
 		});
@@ -5244,7 +5244,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({ key: "token" }),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message:
 				"Cocoon:Reverse:MissingSecretIdentity:$onDidChangePassword",
@@ -5257,7 +5257,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({ files: [] }),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingOperation:$onWillRunFileOperation",
 		});
@@ -5366,24 +5366,24 @@ describe("Cocoon reverse bridge", () => {
 			Payload: any[];
 		};
 
-		const ResolveCase = (Key: string, Id: any): Case => ({
-			Args: [5, Id, CancellationTokenStub],
+		const ResolveCase = (Key: string, ID: any): Case => ({
+			Args: [5, ID, CancellationTokenStub],
 
 			Key,
 
 			Kind: "Request",
 
-			Payload: [5, Id],
+			Payload: [5, ID],
 		});
 
-		const ReleaseCase = (Key: string, Id: any): Case => ({
-			Args: [5, Id],
+		const ReleaseCase = (Key: string, ID: any): Case => ({
+			Args: [5, ID],
 
 			Key,
 
 			Kind: "Notification",
 
-			Payload: [5, Id],
+			Payload: [5, ID],
 		});
 
 		const InlineCase = (Key: string, Rest: any[]): Case => ({
@@ -5957,7 +5957,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({ shared: true }),
 			),
 		).rejects.toMatchObject({
-			Status: GrpcStatus.InvalidArgument,
+			Status: gRPCStatus.InvalidArgument,
 
 			message: "Cocoon:Reverse:MissingKey:acceptValue",
 		});

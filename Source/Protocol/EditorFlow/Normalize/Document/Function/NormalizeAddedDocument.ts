@@ -4,22 +4,22 @@
  * @module Protocol/EditorFlow/Normalize/Document/Function/NormalizeAddedDocument
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import NormalizeRequiredUri from "../../Editor/Function/NormalizeRequiredUri.js";
+import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js";
 
 /** Normalizes one `$acceptModelAdded` payload into a vanilla `addedDocuments` entry. */
 
 export default (Raw: any, Method: string): any => {
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingDocument:${Method}`,
 		);
 	}
 
-	const Uri = NormalizeRequiredUri(
+	const Uri = NormalizeRequiredURI(
 		Raw.uri ?? Raw.resource ?? Raw.uriComponents ?? Raw.URI,
 
 		Method,
@@ -51,7 +51,7 @@ export default (Raw: any, Method: string): any => {
 			? VersionRaw
 			: 1;
 
-	const LanguageId =
+	const LanguageID =
 		typeof Raw.languageId === "string"
 			? Raw.languageId
 			: typeof Raw.languageIdentifier === "string"
@@ -84,7 +84,7 @@ export default (Raw: any, Method: string): any => {
 			Raw.isReadOnly === true ||
 			Raw.IsReadOnly === true,
 
-		languageId: LanguageId,
+		languageId: LanguageID,
 
 		lines: Lines,
 

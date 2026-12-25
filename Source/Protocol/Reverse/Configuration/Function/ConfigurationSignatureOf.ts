@@ -4,12 +4,12 @@
  * @module Protocol/Reverse/Configuration/Function/ConfigurationSignatureOf
  */
 
-import StableConfigurationJson from "./StableConfigurationJson.js";
+import StableConfigurationJSON from "./StableConfigurationJSON.js";
 
 /** Signature of one `(configuration, change)` accept. */
 
 export default (Data: any, Change: any): string => {
-	return StableConfigurationJson({
+	return StableConfigurationJSON({
 		change: {
 			keys: Array.isArray(Change?.keys) ? Change.keys : [],
 

@@ -17,7 +17,7 @@ export default (): ExtensionHostLifecycleSnapshotShape => {
 
 		Previous: State.LifecycleCell.Previous,
 
-		SessionId: State.LifecycleCell.SessionId,
+		SessionID: State.LifecycleCell.SessionID,
 
 		Since: State.LifecycleCell.Since,
 

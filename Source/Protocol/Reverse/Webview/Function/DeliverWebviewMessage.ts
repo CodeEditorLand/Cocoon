@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Webview/Function/DeliverWebviewMessage
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import {
 	CreateSerializableBuffers,
@@ -80,8 +80,8 @@ export default async (
 	);
 
 	if (Buffers === undefined) {
-		throw new GrpcError(
-			GrpcStatus.Unavailable,
+		throw new gRPCError(
+			gRPCStatus.Unavailable,
 
 			`Cocoon:Reverse:WebviewBuffers:Unavailable:${Method}`,
 		);

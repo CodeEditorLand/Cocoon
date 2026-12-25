@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
@@ -51,7 +51,7 @@ const NotebookModelChangeRoute: ReverseRoute = {
 		const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
 
 		ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(
-			NormalizeUri(UriRaw),
+			NormalizeURI(UriRaw),
 
 			Wrapped,
 

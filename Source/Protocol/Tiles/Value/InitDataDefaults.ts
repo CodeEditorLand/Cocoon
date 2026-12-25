@@ -9,7 +9,7 @@
  *
  * `environment.appLanguage` and `environment.appUriScheme` are not listed
  * here: they are resolved from the host (`Protocol/InitData`'s
- * `ResolveLanguage` / `ResolveUriScheme`), so their values are
+ * `ResolveLanguage` / `ResolveURIScheme`), so their values are
  * environment-dependent rather than fixed defaults.
  */
 const InitDataDefaults: ReadonlyArray<{

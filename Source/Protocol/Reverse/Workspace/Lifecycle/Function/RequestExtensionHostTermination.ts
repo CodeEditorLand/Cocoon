@@ -4,13 +4,13 @@
  * @module Protocol/Reverse/Workspace/Lifecycle/Function/RequestExtensionHostTermination
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import { SendExtensionHostTerminate } from "../../../../ReverseDefaults.js";
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
-import LifecycleSessionIdOf from "./LifecycleSessionIdOf.js";
+import LifecycleSessionIDOf from "./LifecycleSessionIDOf.js";
 
 /** Sends one terminate frame and records the lifecycle transition. */
 
@@ -30,7 +30,7 @@ export default async (
 	} = await import("../../../../ReverseDefaults.js");
 
 	// Already terminating or exited: idempotent, never a second frame.
-	if (!BeginExtensionHostTermination(Method, LifecycleSessionIdOf(Payload))) {
+	if (!BeginExtensionHostTermination(Method, LifecycleSessionIDOf(Payload))) {
 		return;
 	}
 
@@ -47,8 +47,8 @@ export default async (
 	if (!Sent) {
 		AbortExtensionHostTermination();
 
-		throw new GrpcError(
-			GrpcStatus.Unavailable,
+		throw new gRPCError(
+			gRPCStatus.Unavailable,
 
 			`Cocoon:Reverse:Shutdown:Unavailable:${Method}`,
 		);

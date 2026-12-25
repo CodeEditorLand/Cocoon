@@ -20,7 +20,7 @@ import TerminalAliasOf from "../Arguments/Function/TerminalAliasOf.js";
 
 import TerminalArgumentOf from "../Arguments/Function/TerminalArgumentOf.js";
 
-import TerminalIdOf from "../Arguments/Function/TerminalIdOf.js";
+import TerminalIDOf from "../Arguments/Function/TerminalIDOf.js";
 
 import TerminalNumberOf from "../Arguments/Function/TerminalNumberOf.js";
 
@@ -77,7 +77,7 @@ export default (): Record<string, ReverseRoute> => {
 		(Payload: any, State: ReverseState) => {
 			const Method = "$acceptProcessInput";
 
-			const Id = RequireLiveTerminal(State, Payload, Method);
+			const ID = RequireLiveTerminal(State, Payload, Method);
 
 			const Text = TerminalStringOf(
 				TerminalArgumentOf(Payload, 1, "data", "input"),
@@ -87,9 +87,9 @@ export default (): Record<string, ReverseRoute> => {
 				"Input",
 			);
 
-			NoteTerminalPhase(State, Id, "Input");
+			NoteTerminalPhase(State, ID, "Input");
 
-			return [Id, Text];
+			return [ID, Text];
 		},
 	);
 
@@ -99,7 +99,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$acceptProcessShutdown",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -118,9 +118,9 @@ export default (): Record<string, ReverseRoute> => {
 					"isImmediate",
 				) === true;
 
-			NoteTerminalPhase(State, Id, "Shutdown");
+			NoteTerminalPhase(State, ID, "Shutdown");
 
-			return [Id, Immediate];
+			return [ID, Immediate];
 		},
 	);
 
@@ -130,7 +130,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$acceptProcessRequestCwd",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -138,9 +138,9 @@ export default (): Record<string, ReverseRoute> => {
 				"$acceptProcessRequestCwd",
 			);
 
-			NoteTerminalPhase(State, Id, "CwdRequest");
+			NoteTerminalPhase(State, ID, "CwdRequest");
 
-			return [Id];
+			return [ID];
 		},
 	);
 
@@ -150,7 +150,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$acceptProcessRequestInitialCwd",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -158,9 +158,9 @@ export default (): Record<string, ReverseRoute> => {
 				"$acceptProcessRequestInitialCwd",
 			);
 
-			NoteTerminalPhase(State, Id, "CwdRequest");
+			NoteTerminalPhase(State, ID, "CwdRequest");
 
-			return [Id];
+			return [ID];
 		},
 	);
 
@@ -172,7 +172,7 @@ export default (): Record<string, ReverseRoute> => {
 		(Payload: any, State: ReverseState) => {
 			const Method = "$acceptProcessResize";
 
-			const Id = RequireLiveTerminal(State, Payload, Method);
+			const ID = RequireLiveTerminal(State, Payload, Method);
 
 			const Cols = TerminalNumberOf(
 				TerminalArgumentOf(
@@ -200,9 +200,9 @@ export default (): Record<string, ReverseRoute> => {
 				"Rows",
 			);
 
-			NoteTerminalPhase(State, Id, "Resize");
+			NoteTerminalPhase(State, ID, "Resize");
 
-			return [Id, Cols, Rows];
+			return [ID, Cols, Rows];
 		},
 	);
 
@@ -233,7 +233,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$acceptTerminalSelection",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -245,9 +245,9 @@ export default (): Record<string, ReverseRoute> => {
 
 			const Selection = typeof Raw === "string" ? Raw : undefined;
 
-			NoteTerminalPhase(State, Id, "Selection");
+			NoteTerminalPhase(State, ID, "Selection");
 
-			return [Id, Selection];
+			return [ID, Selection];
 		},
 	);
 
@@ -296,7 +296,7 @@ export default (): Record<string, ReverseRoute> => {
 		(Payload: any, State: ReverseState) => {
 			const Method = "$acceptTerminalDimensions";
 
-			const Id = RequireLiveTerminal(State, Payload, Method);
+			const ID = RequireLiveTerminal(State, Payload, Method);
 
 			const Cols = TerminalNumberOf(
 				TerminalArgumentOf(Payload, 1, "cols", "columns"),
@@ -314,9 +314,9 @@ export default (): Record<string, ReverseRoute> => {
 				"Rows",
 			);
 
-			NoteTerminalPhase(State, Id, "Resize");
+			NoteTerminalPhase(State, ID, "Resize");
 
-			return [Id, Cols, Rows];
+			return [ID, Cols, Rows];
 		},
 	);
 
@@ -328,7 +328,7 @@ export default (): Record<string, ReverseRoute> => {
 		(Payload: any, State: ReverseState) => {
 			const Method = "$acceptTerminalMaximumDimensions";
 
-			const Id = RequireLiveTerminal(State, Payload, Method);
+			const ID = RequireLiveTerminal(State, Payload, Method);
 
 			const Cols = TerminalNumberOf(
 				TerminalArgumentOf(Payload, 1, "cols", "columns"),
@@ -346,9 +346,9 @@ export default (): Record<string, ReverseRoute> => {
 				"Rows",
 			);
 
-			NoteTerminalPhase(State, Id, "Resize");
+			NoteTerminalPhase(State, ID, "Resize");
 
-			return [Id, Cols, Rows];
+			return [ID, Cols, Rows];
 		},
 	);
 
@@ -388,7 +388,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					Method,
 
-					"ProcessId",
+					"ProcessID",
 				),
 			];
 		},
@@ -476,15 +476,15 @@ export default (): Record<string, ReverseRoute> => {
 		"$cwdChange",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(State, Payload, "$cwdChange");
+			const ID = RequireLiveTerminal(State, Payload, "$cwdChange");
 
 			const Raw = TerminalArgumentOf(Payload, 1, "cwd");
 
 			const Cwd = typeof Raw === "string" ? Raw : "";
 
-			NoteTerminalPhase(State, Id, "CwdRequest");
+			NoteTerminalPhase(State, ID, "CwdRequest");
 
-			return [Id, Cwd];
+			return [ID, Cwd];
 		},
 	);
 
@@ -494,7 +494,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$shellExecutionStart",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -546,7 +546,7 @@ export default (): Record<string, ReverseRoute> => {
 			const CwdRaw = TerminalArgumentOf(Payload, 5, "cwd");
 
 			return [
-				Id,
+				ID,
 
 				SupportsExecuteCommandApi,
 
@@ -567,7 +567,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$shellExecutionEnd",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -614,7 +614,7 @@ export default (): Record<string, ReverseRoute> => {
 			);
 
 			return [
-				Id,
+				ID,
 				CommandLine,
 				Confidence,
 				IsTrusted,
@@ -652,7 +652,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$shellEnvChange",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(State, Payload, "$shellEnvChange");
+			const ID = RequireLiveTerminal(State, Payload, "$shellEnvChange");
 
 			const KeysRaw = TerminalArgumentOf(
 				Payload,
@@ -675,7 +675,7 @@ export default (): Record<string, ReverseRoute> => {
 			);
 
 			return [
-				Id,
+				ID,
 				(Array.isArray(KeysRaw) ? KeysRaw : []).map((Each: any) =>
 					String(Each ?? ""),
 				),
@@ -693,7 +693,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$acceptDidExecuteCommand",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -720,7 +720,7 @@ export default (): Record<string, ReverseRoute> => {
 			}
 
 			return [
-				Id,
+				ID,
 				{
 					commandLine:
 						typeof Record.commandLine === "string"
@@ -753,7 +753,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$closeTerminal",
 
 		(Payload: any) => {
-			return [TerminalIdOf(Payload, "$closeTerminal")];
+			return [TerminalIDOf(Payload, "$closeTerminal")];
 		},
 	);
 

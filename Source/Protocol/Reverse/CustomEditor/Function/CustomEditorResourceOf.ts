@@ -4,22 +4,22 @@
  * @module Protocol/Reverse/CustomEditor/Function/CustomEditorResourceOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 /** Normalizes a custom-editor resource argument, rejecting a missing URI. */
 
 export default (Value: any, Method: string): any => {
-	const Resource = NormalizeUri(Value);
+	const Resource = NormalizeURI(Value);
 
 	if (
 		!Resource ||
 		typeof Resource !== "object" ||
 		typeof Resource.scheme !== "string"
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingResource:${Method}`,
 		);

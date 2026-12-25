@@ -25,20 +25,20 @@ export default (): ReverseRoute => {
 
 			const TaskRaw = TestingArgumentOf(Payload, 1, "taskId");
 
-			const RunId =
+			const RunID =
 				RunRaw === null || RunRaw === undefined || RunRaw === ""
 					? undefined
 					: RunRaw;
 
-			const TaskId =
+			const TaskID =
 				TaskRaw === null || TaskRaw === undefined || TaskRaw === ""
 					? undefined
 					: TaskRaw;
 
 			ProxyOf(State, "ExtHostTesting").$cancelExtensionTestRun(
-				RunId,
+				RunID,
 
-				TaskId,
+				TaskID,
 			);
 
 			return undefined;

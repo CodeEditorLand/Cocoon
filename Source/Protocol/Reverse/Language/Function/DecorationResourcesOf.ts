@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Language/Function/DecorationResourcesOf
  */
 
-import UriOf from "../../Core/Identity/Function/UriOf.js";
+import URIOf from "../../Core/Identity/Function/URIOf.js";
 
 /** Extracts every URI from a `$provideFileDecoration` argument list. */
 
@@ -14,7 +14,7 @@ export default (Args: any[], Method: string): any[] => {
 	((Value: any): void => {
 		if (Array.isArray(Value)) {
 			for (const Each of Value) {
-				Resources.push(UriOf({ uri: Each }, Method));
+				Resources.push(URIOf({ uri: Each }, Method));
 			}
 		} else if (
 			Value &&
@@ -22,10 +22,10 @@ export default (Args: any[], Method: string): any[] => {
 			Array.isArray(Value.uris)
 		) {
 			for (const Each of Value.uris) {
-				Resources.push(UriOf({ uri: Each }, Method));
+				Resources.push(URIOf({ uri: Each }, Method));
 			}
 		} else {
-			Resources.push(UriOf({ uri: Value }, Method));
+			Resources.push(URIOf({ uri: Value }, Method));
 		}
 	})(Args[1]);
 
@@ -34,11 +34,11 @@ export default (Args: any[], Method: string): any[] => {
 
 		if (Array.isArray(Raw)) {
 			for (const Each of Raw) {
-				Resources.push(UriOf({ uri: Each }, Method));
+				Resources.push(URIOf({ uri: Each }, Method));
 			}
 		} else if (Raw && typeof Raw === "object" && Array.isArray(Raw.uris)) {
 			for (const Each of Raw.uris) {
-				Resources.push(UriOf({ uri: Each }, Method));
+				Resources.push(URIOf({ uri: Each }, Method));
 			}
 		} else if (
 			Raw !== undefined &&
@@ -51,7 +51,7 @@ export default (Args: any[], Method: string): any[] => {
 						Raw.fsPath !== undefined ||
 						Raw.path !== undefined)))
 		) {
-			Resources.push(UriOf({ uri: Raw }, Method));
+			Resources.push(URIOf({ uri: Raw }, Method));
 		}
 	}
 

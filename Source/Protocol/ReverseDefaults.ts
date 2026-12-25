@@ -42,7 +42,7 @@
  *   `Running -> ShutdownRequested -> Deactivating -> Flushed -> Exited` and
  *   `Running -> Reloading -> Deactivating -> Flushed -> Exited`; `Reattached`
  *   records a new session attached after `Exited`. `ResetExtensionHostLifecycle`
- *   starts at `Running`; `BeginExtensionHostTermination(Method, SessionId?)`
+ *   starts at `Running`; `BeginExtensionHostTermination(Method, SessionID?)`
  *   moves `Running` to `ShutdownRequested` (or `Reloading` for
  *   `extensionHost.reload`) and returns `false` when already terminating or
  *   exited, so duplicate/retried notifications never send a second terminate
@@ -51,7 +51,7 @@
  *   `MarkExtensionHostFlushed`, `MarkExtensionHostExited` and
  *   `MarkExtensionHostReattached` record the later phases;
  *   `ExtensionHostLifecycleSnapshot` returns the plain JSON view
- *   (`State`, `Previous`, `Method`, `SessionId`, `Since`, `Transitions`,
+ *   (`State`, `Previous`, `Method`, `SessionID`, `Since`, `Transitions`,
  *   `PendingStorage`, `TerminateSent`). Invalid transitions are refused with a
  *   console warning.
  * - `TrackExtensionHostStorageCall(Result) -> any`: counts one in-flight

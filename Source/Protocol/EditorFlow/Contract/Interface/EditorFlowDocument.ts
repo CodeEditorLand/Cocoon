@@ -19,7 +19,7 @@ export default interface EditorFlowDocument {
 
 	IsReadonly: boolean;
 
-	LanguageId: string;
+	LanguageID: string;
 
 	Lines: string[];
 

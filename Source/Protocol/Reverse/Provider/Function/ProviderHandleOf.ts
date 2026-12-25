@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Provider/Function/ProviderHandleOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Reads a required ext-host handle (number or numeric/string key). */
 
@@ -21,8 +21,8 @@ export default (Value: any, Method: string): any => {
 			: Value;
 	}
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
 		`Cocoon:Reverse:MissingHandle:${Method}`,
 	);

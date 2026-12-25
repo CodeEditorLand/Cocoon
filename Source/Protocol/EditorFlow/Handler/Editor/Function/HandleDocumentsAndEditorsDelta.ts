@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Handler/Editor/Function/HandleDocumentsAndEditorsDelta
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -39,8 +39,8 @@ export default async (
 	}
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingDelta:${Method}`,
 		);

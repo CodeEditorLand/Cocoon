@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Debug/Function/DebugRenameOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import DebugSessionDtoOf from "./DebugSessionDtoOf.js";
+import DebugSessionDTOOf from "./DebugSessionDTOOf.js";
 
 // =========================================================================
 // END comments reverse callbacks, auth session/dynamic-provider
@@ -29,7 +29,7 @@ import DebugSessionDtoOf from "./DebugSessionDtoOf.js";
 //   `mainThreadDebugService.js` invokes it from `session.onDidChangeName`).
 //   Payloads accept `[sessionDto, name]`, `{ sessionDto | session, name }` or
 //   a single DTO carrying `name`; the session DTO is normalized by
-//   `DebugSessionDtoOf` (the ext host needs `id` and `type` for an unknown
+//   `DebugSessionDTOOf` (the ext host needs `id` and `type` for an unknown
 //   session) and a missing string `name` answers
 //   `Cocoon:Reverse:MissingDebugSessionName:<method>`.
 // ============================================================================
@@ -60,8 +60,8 @@ export default (
 	}
 
 	if (typeof NameRaw !== "string") {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingDebugSessionName:${Method}`,
 		);
@@ -70,6 +70,6 @@ export default (
 	return {
 		Name: NameRaw,
 
-		Session: DebugSessionDtoOf(SessionRaw, Method),
+		Session: DebugSessionDTOOf(SessionRaw, Method),
 	};
 };

@@ -18,7 +18,7 @@ export default (
 
 		Kind: "panel" | "view";
 
-		ViewId?: string;
+		ViewID?: string;
 
 		ViewType?: string;
 
@@ -31,7 +31,7 @@ export default (
 ): void => {
 	const Record = EnsureWebviewRecord(State, Input.Handle, Input.Kind);
 
-	if (Input.ViewId !== undefined) Record.ViewId = Input.ViewId;
+	if (Input.ViewID !== undefined) Record.ViewID = Input.ViewID;
 
 	if (Input.ViewType !== undefined) Record.ViewType = Input.ViewType;
 

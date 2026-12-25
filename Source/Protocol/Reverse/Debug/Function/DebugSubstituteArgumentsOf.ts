@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Debug/Function/DebugSubstituteArgumentsOf
  */
 
-import RequiredUriOf from "../../Documents/Function/RequiredUriOf.js";
+import RequiredURIOf from "../../Documents/Function/RequiredURIOf.js";
 
 /** Extracts `[folderUri, config]` for `$substituteVariables`. */
 
@@ -30,7 +30,7 @@ export default (
 	const FolderUri =
 		FolderRaw === undefined || FolderRaw === null
 			? undefined
-			: RequiredUriOf(FolderRaw, Method);
+			: RequiredURIOf(FolderRaw, Method);
 
 	return { Configuration: Configuration ?? {}, FolderUri };
 };

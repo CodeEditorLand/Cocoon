@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Core/Dispatch/Function/DispatchRequest
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseCancellationToken from "../../../Contract/Interface/ReverseCancellationToken.js";
 
@@ -32,8 +32,8 @@ export default async (
 	const Route = ReverseRequests[Method];
 
 	if (!Route) {
-		throw new GrpcError(
-			GrpcStatus.NotFound,
+		throw new gRPCError(
+			gRPCStatus.NotFound,
 
 			`Cocoon:Reverse:UnmappedRequest:${Method}`,
 		);

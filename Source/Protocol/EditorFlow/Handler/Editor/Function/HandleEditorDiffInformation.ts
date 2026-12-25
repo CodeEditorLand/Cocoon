@@ -27,9 +27,9 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-	const { Id, Diff } = ParseDiffPayload(Payload, Method);
+	const { ID, Diff } = ParseDiffPayload(Payload, Method);
 
-	const Editor = RequireEditor(EditorFlowStateOf(State), Id, Method);
+	const Editor = RequireEditor(EditorFlowStateOf(State), ID, Method);
 
 	const DiffInfo = NormalizeDiffInformation(Diff, Method);
 
@@ -38,7 +38,7 @@ export default async (
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
 	await ProxyOf(State, "ExtHostEditors").$acceptEditorDiffInformation(
-		Id,
+		ID,
 
 		DiffInfo,
 	);

@@ -4,27 +4,27 @@
  * @module Protocol/EditorFlow/Normalize/Document/Function/NormalizeAddedEditor
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type EditorFlowDocument from "../../../Contract/Interface/EditorFlowDocument.js";
 
 import type EditorFlowEditor from "../../../Contract/Interface/EditorFlowEditor.js";
 
-import EditorIdOf from "../../Editor/Function/EditorIdOf.js";
+import EditorIDOf from "../../Editor/Function/EditorIDOf.js";
 
 import KeyOf from "../../Editor/Function/KeyOf.js";
 
 import NormalizeEditorPosition from "../../Editor/Function/NormalizeEditorPosition.js";
 
-import NormalizeRequiredUri from "../../Editor/Function/NormalizeRequiredUri.js";
+import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js";
 
-import UriLabelOf from "../../Editor/Function/UriLabelOf.js";
+import URILabelOf from "../../Editor/Function/URILabelOf.js";
 
-import EditorOptionsDtoOf from "../../Selection/Function/EditorOptionsDtoOf.js";
+import EditorOptionsDTOOf from "../../Selection/Function/EditorOptionsDTOOf.js";
 
-import RangeDtosOf from "../../Selection/Function/RangeDtosOf.js";
+import RangeDTOsOf from "../../Selection/Function/RangeDTOsOf.js";
 
-import SelectionDtosOf from "../../Selection/Function/SelectionDtosOf.js";
+import SelectionDTOsOf from "../../Selection/Function/SelectionDTOsOf.js";
 
 /** Normalizes one vanilla `addedEditors` entry. */
 
@@ -38,24 +38,24 @@ export default (
 	NextDocuments: Map<string, EditorFlowDocument>,
 ): EditorFlowEditor => {
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingEditor:${Method}`,
 		);
 	}
 
-	const Id = EditorIdOf(Raw.id ?? Raw.editorId, Method);
+	const ID = EditorIDOf(Raw.id ?? Raw.editorId, Method);
 
-	if (NextEditors.has(Id)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+	if (NextEditors.has(ID)) {
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:DuplicateEditor:${Method}:${Id}`,
+			`Cocoon:Reverse:DuplicateEditor:${Method}:${ID}`,
 		);
 	}
 
-	const Uri = NormalizeRequiredUri(
+	const Uri = NormalizeRequiredURI(
 		Raw.documentUri ?? Raw.uri ?? Raw.resource,
 
 		Method,
@@ -64,10 +64,10 @@ export default (
 	const Key = KeyOf(Uri);
 
 	if (!NextDocuments.has(Key)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:UnknownDocument:${Method}:${UriLabelOf(Uri)}`,
+			`Cocoon:Reverse:UnknownDocument:${Method}:${URILabelOf(Uri)}`,
 		);
 	}
 
@@ -83,15 +83,15 @@ export default (
 
 		History: ["DocumentOpened", "EditorAttached"],
 
-		Id,
+		ID,
 
 		Key,
 
-		Options: EditorOptionsDtoOf(Raw.options),
+		Options: EditorOptionsDTOOf(Raw.options),
 
 		Phase: "EditorAttached",
 
-		Selections: SelectionDtosOf(SelectionsRaw),
+		Selections: SelectionDTOsOf(SelectionsRaw),
 
 		Uri,
 
@@ -100,9 +100,9 @@ export default (
 
 			Method,
 
-			Id,
+			ID,
 		),
 
-		VisibleRanges: RangeDtosOf(Raw.visibleRanges),
+		VisibleRanges: RangeDTOsOf(Raw.visibleRanges),
 	};
 };

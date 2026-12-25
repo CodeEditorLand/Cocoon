@@ -68,7 +68,7 @@ export default (): Record<string, ReverseRoute> => {
 					"ExtHostCustomEditors$disposeEdits",
 				);
 
-				const EditIdsRaw = CustomEditorArgumentOf(
+				const EditIDsRaw = CustomEditorArgumentOf(
 					Payload,
 
 					2,
@@ -76,14 +76,14 @@ export default (): Record<string, ReverseRoute> => {
 					"editIds",
 				);
 
-				const EditIds = Array.isArray(EditIdsRaw) ? EditIdsRaw : [];
+				const EditIDs = Array.isArray(EditIDsRaw) ? EditIDsRaw : [];
 
 				await ProxyOf(State, "ExtHostCustomEditors").$disposeEdits(
 					Resource,
 
 					ViewType,
 
-					EditIds,
+					EditIDs,
 				);
 
 				return undefined;

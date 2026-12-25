@@ -6,6 +6,6 @@
 
 /** Stable map key for one terminal id. */
 
-export default (Id: string | number): string => {
-	return String(Id);
+export default (ID: string | number): string => {
+	return String(ID);
 };

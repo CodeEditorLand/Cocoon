@@ -10,7 +10,7 @@ import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 
-import CallbackViewIdOf from "../../Helper/Function/CallbackViewIdOf.js";
+import CallbackViewIDOf from "../../Helper/Function/CallbackViewIDOf.js";
 
 import CheckboxUpdatesOf from "../../Helper/Function/CheckboxUpdatesOf.js";
 
@@ -23,12 +23,12 @@ export default (): ReverseRoute => {
 		Proxy: "$changeCheckboxState",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ViewId = CallbackViewIdOf(Payload, "$changeCheckboxState");
+			const ViewID = CallbackViewIDOf(Payload, "$changeCheckboxState");
 
 			const Updates = CheckboxUpdatesOf(Payload);
 
 			await ProxyOf(State, "ExtHostTreeViews").$changeCheckboxState(
-				ViewId,
+				ViewID,
 
 				Updates,
 			);

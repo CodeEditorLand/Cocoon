@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/Metadata/Function/DocumentStringMetadataOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import DocumentMetadataValueOf from "./DocumentMetadataValueOf.js";
 
@@ -23,8 +23,8 @@ export default (
 
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
 		`Cocoon:Reverse:MissingArgument:${Method}:${Label}`,
 	);

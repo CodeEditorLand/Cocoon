@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/CustomEditor/Function/CustomEditorViewTypeOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Normalizes a custom-editor view type, rejecting an empty value. */
 
@@ -19,8 +19,8 @@ export default (Value: any, Method: string): string => {
 				: "";
 
 	if (!ViewType) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingViewType:${Method}`,
 		);

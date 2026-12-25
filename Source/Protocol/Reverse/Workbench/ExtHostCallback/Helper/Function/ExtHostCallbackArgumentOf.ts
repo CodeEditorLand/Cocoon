@@ -67,7 +67,7 @@
 //   token)` and `$provideEditSessionIdentityMatch(workspaceFolder, identity1,
 //   identity2, token)` (requests) plus
 //   `$onWillCreateEditSessionIdentity(workspaceFolder, token, timeout)`
-//   (request). `workspaceFolder` is normalized with `NormalizeUri` so
+//   (request). `workspaceFolder` is normalized with `NormalizeURI` so
 //   `URI.revive` sees real URI components. State machine:
 //   ProviderRegistered -> IdentifierRequested/Matched ->
 //   WillCreateParticipantsFired.

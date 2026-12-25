@@ -49,7 +49,7 @@ import {
 	InterceptMainThreadCall,
 	ResetRelayState,
 	TaskProviderEntries,
-	UriHandlerEntries,
+	URIHandlerEntries,
 	WaitForQuickInputEvents,
 	WaitForTestEvents,
 } from "../Source/Protocol/Relay.js";
@@ -196,7 +196,7 @@ describe("reverse defaults and helpers", () => {
 		expect(ExtensionHostLifecycleSnapshot()).toMatchObject({
 			Method: "$shutdown",
 
-			SessionId: "s1",
+			SessionID: "s1",
 
 			State: "ShutdownRequested",
 		});
@@ -425,7 +425,7 @@ describe("reverse defaults and helpers", () => {
 
 		expect(DecorationProviderEntries()).toHaveLength(1);
 
-		expect(UriHandlerEntries()).toHaveLength(1);
+		expect(URIHandlerEntries()).toHaveLength(1);
 
 		expect(TaskProviderEntries()).toHaveLength(1);
 
@@ -435,7 +435,7 @@ describe("reverse defaults and helpers", () => {
 
 		expect(DecorationProviderEntries()).toEqual([]);
 
-		expect(UriHandlerEntries()).toEqual([]);
+		expect(URIHandlerEntries()).toEqual([]);
 
 		expect(TaskProviderEntries()).toEqual([]);
 

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/Function/DocumentMirrorOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
@@ -22,8 +22,8 @@ export default (
 	const Mirror = State.EditorFlow?.Documents.get(DocumentKeyOf(Uri));
 
 	if (!Mirror) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:UnknownDocument:${Method}`,
 		);

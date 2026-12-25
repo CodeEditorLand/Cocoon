@@ -65,7 +65,7 @@ export default (
 				State.UriHandlers.set(Handle, {
 					DisplayName: String(Args[2] ?? ""),
 
-					ExtensionId: String(
+					ExtensionID: String(
 						Extension?.value ?? Extension?.Value ?? Extension ?? "",
 					),
 				});
@@ -282,14 +282,14 @@ export default (
 			}
 
 			case "input": {
-				State.QuickInputInputId += 1;
+				State.QuickInputInputID += 1;
 
-				const RequestId = State.QuickInputInputId;
+				const RequestID = State.QuickInputInputID;
 
 				const Promise_ = CreatePendingPromise(
 					State.QuickInputInputPending,
 
-					RequestId,
+					RequestID,
 				);
 
 				// Honor the ext-host cancellation token for `$input` as well.
@@ -301,7 +301,7 @@ export default (
 				) {
 					try {
 						InputToken.onCancellationRequested(() => {
-							ResolveQuickInputInput(RequestId, undefined);
+							ResolveQuickInputInput(RequestID, undefined);
 						});
 					} catch {}
 				}
@@ -311,7 +311,7 @@ export default (
 
 					options: Args[0] ?? {},
 
-					requestId: RequestId,
+					requestId: RequestID,
 
 					validateInput: Boolean(Args[1]),
 				});
@@ -342,9 +342,9 @@ export default (
 			}
 
 			case "dispose": {
-				const SessionId = Number(Args[0]);
+				const SessionID = Number(Args[0]);
 
-				if (!Number.isFinite(SessionId)) {
+				if (!Number.isFinite(SessionID)) {
 					return {
 						Handled: true,
 
@@ -359,7 +359,7 @@ export default (
 				PushEvent(State.QuickInputEvents, State.QuickInputWaiters, {
 					kind: "dispose",
 
-					sessionId: SessionId,
+					sessionId: SessionID,
 				});
 
 				return { Handled: true, Value: Promise.resolve(undefined) };

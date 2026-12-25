@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Documents/FileOperation/Function/FileOperationOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Normalizes the FileOperation discriminant (number, numeric or name). */
 
@@ -54,8 +54,8 @@ export default (Payload: any): number => {
 		return Raw;
 	}
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
 		"Cocoon:Reverse:MissingOperation:$onWillRunFileOperation",
 	);

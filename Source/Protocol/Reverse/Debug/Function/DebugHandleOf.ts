@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Debug/Function/DebugHandleOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Extracts a numeric debug provider/factory handle. */
 
@@ -17,8 +17,8 @@ export default (Value: any, Method: string): number => {
 				: NaN;
 
 	if (!Number.isFinite(Handle) || Handle < 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingHandle:${Method}`,
 		);

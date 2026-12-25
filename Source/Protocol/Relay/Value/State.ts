@@ -23,7 +23,7 @@ const State: {
 
 	DecorationProviders: Map<number, string>;
 
-	UriHandlers: Map<number, { ExtensionId: string; DisplayName: string }>;
+	UriHandlers: Map<number, { ExtensionID: string; DisplayName: string }>;
 
 	TaskProviders: Map<number, string>;
 
@@ -35,7 +35,7 @@ const State: {
 
 	QuickInputInputPending: Map<number, (Value: any) => void>;
 
-	QuickInputInputId: number;
+	QuickInputInputID: number;
 
 	TestEvents: any[];
 
@@ -49,7 +49,7 @@ const State: {
 
 	QuickInputEvents: [],
 
-	QuickInputInputId: 0,
+	QuickInputInputID: 0,
 
 	QuickInputInputPending: new Map(),
 

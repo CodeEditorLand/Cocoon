@@ -173,8 +173,8 @@
  *   `fs.readFile`, `fs.writeFile`, `fs.mkdir`, `fs.delete`, `fs.rename`,
  *   `fs.copy`, `fs.watch`, `fs.unwatch`, `fs.open`, `fs.close`, `fs.read`,
  *   `fs.write`, `fs.acceptProviderInfos`); unmapped methods answer
- *   `GrpcError(NotFound/Unimplemented, "Cocoon:Reverse:UnmappedRequest/Notification:<method>")`.
- *   Before the handshake the same handlers answer `GrpcStatus.Unimplemented`
+ *   `gRPCError(NotFound/Unimplemented, "Cocoon:Reverse:UnmappedRequest/Notification:<method>")`.
+ *   Before the handshake the same handlers answer `gRPCStatus.Unimplemented`
  *   (`Cocoon:Server:UnmappedRequest/Notification:<method>`) instead of
  *   hanging. Ext-host frames are relayed back to Mountain by `Protocol/Server`
  *   as `MountainService/SendCocoonNotification` `extensionHostMessage` (the
@@ -269,7 +269,7 @@
  *   `$acceptEncodingChanged`) follow the DocumentOpen -> LanguageChanged /
  *   ReadonlyChanged / EncodingChanged / DirtyChanged -> DocumentClosed state
  *   machine: they require the document in the EditorFlow mirror, update its
- *   `LanguageId` / `IsDirty` / `IsReadonly`, and forward to the matching
+ *   `LanguageID` / `IsDirty` / `IsReadonly`, and forward to the matching
  *   `ExtHostDocuments.$accept*` proxy. Mountain's `DocumentProvider` sends
  *   language changes from `SetTextDocumentLanguage`, dirty changes from save
  *   and revert, and exposes read-only/encoding/revert metadata operations.
@@ -392,8 +392,8 @@ import {
 	DecodeExtensionHostMessage,
 	DetachExtHost,
 	ExtensionHostMessageMethod,
-	GrpcError,
-	GrpcStatus,
+	gRPCError,
+	gRPCStatus,
 	SendToExtHost,
 	SetMountainHandlers,
 	Start as StartServer,
@@ -715,8 +715,8 @@ await (async (): Promise<void> => {
 					if (
 						!SendToExtHost(DecodeExtensionHostMessage(Parameters))
 					) {
-						throw new GrpcError(
-							GrpcStatus.Unavailable,
+						throw new gRPCError(
+							gRPCStatus.Unavailable,
 
 							"Cocoon:Server:ExtHost:Unavailable",
 						);
@@ -728,8 +728,8 @@ await (async (): Promise<void> => {
 				const Dispatcher = Reverse;
 
 				if (!Dispatcher) {
-					throw new GrpcError(
-						GrpcStatus.Unimplemented,
+					throw new gRPCError(
+						gRPCStatus.Unimplemented,
 
 						`Cocoon:Server:UnmappedNotification:${Method}`,
 					);
@@ -754,8 +754,8 @@ await (async (): Promise<void> => {
 				const Dispatcher = Reverse;
 
 				if (!Dispatcher) {
-					throw new GrpcError(
-						GrpcStatus.Unimplemented,
+					throw new gRPCError(
+						gRPCStatus.Unimplemented,
 
 						`Cocoon:Server:UnmappedRequest:${Method}`,
 					);

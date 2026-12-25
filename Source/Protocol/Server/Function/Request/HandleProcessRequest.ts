@@ -7,8 +7,8 @@
 import * as http2 from "node:http2";
 
 import {
-	GrpcError,
-	GrpcStatus,
+	gRPCError,
+	gRPCStatus,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import DecodeRequest from "../../../Relay/Function/Codec/DecodeRequest.js";
@@ -41,8 +41,8 @@ export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 		const Message = Unframe(await ReadBody(Stream));
 
 		if (!Message) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				"Cocoon:Server:EmptyRequest",
 			);

@@ -46,7 +46,7 @@
  * functions.
  */
 
-export { default as TlsEnv } from "./Route/Value/TlsEnv.js";
+export { default as TLSEnv } from "./Route/Value/TLSEnv.js";
 
 export type { default as RelayTransport } from "./Route/Type/RelayTransport.js";
 

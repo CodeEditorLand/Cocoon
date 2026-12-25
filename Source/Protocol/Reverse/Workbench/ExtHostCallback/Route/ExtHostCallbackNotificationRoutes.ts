@@ -10,7 +10,7 @@ import ExtHostCallbackArgumentOf from "../Helper/Function/ExtHostCallbackArgumen
 
 import ExtHostCallbackArrayOf from "../Helper/Function/ExtHostCallbackArrayOf.js";
 
-import ExtHostCallbackTabDtoOf from "../Helper/Function/ExtHostCallbackTabDtoOf.js";
+import ExtHostCallbackTabDTOOf from "../Helper/Function/ExtHostCallbackTabDTOOf.js";
 
 import ExtHostCallbackTextOf from "../Helper/Function/ExtHostCallbackTextOf.js";
 
@@ -22,7 +22,7 @@ import ExtHostCallbackBrowserTabRoute from "./Function/ExtHostCallbackBrowserTab
 
 import ExtHostCallbackCandidateFinderRoute from "./Function/ExtHostCallbackCandidateFinderRoute.js";
 
-import ExtHostCallbackCdpRoute from "./Function/ExtHostCallbackCdpRoute.js";
+import ExtHostCallbackCDPRoute from "./Function/ExtHostCallbackCDPRoute.js";
 
 import ExtHostCallbackCloseTunnelRoute from "./Function/ExtHostCallbackCloseTunnelRoute.js";
 
@@ -47,11 +47,11 @@ const ExtHostCallbackNotificationRoutes: Record<string, ReverseRoute> = {
 
 	$registerCandidateFinder: ExtHostCallbackCandidateFinderRoute(),
 
-	ExtHostBrowsers$onCDPSessionClosed: ExtHostCallbackCdpRoute(
+	ExtHostBrowsers$onCDPSessionClosed: ExtHostCallbackCDPRoute(
 		"$onCDPSessionClosed",
 	),
 
-	ExtHostBrowsers$onCDPSessionMessage: ExtHostCallbackCdpRoute(
+	ExtHostBrowsers$onCDPSessionMessage: ExtHostCallbackCDPRoute(
 		"$onCDPSessionMessage",
 	),
 
@@ -75,7 +75,7 @@ const ExtHostCallbackNotificationRoutes: Record<string, ReverseRoute> = {
 	ExtHostBrowsers$onDidChangeBrowserTabState: ExtHostCallbackBrowserTabRoute(
 		"$onDidChangeBrowserTabState",
 
-		(Payload: any) => ExtHostCallbackTabDtoOf(Payload),
+		(Payload: any) => ExtHostCallbackTabDTOOf(Payload),
 	),
 
 	ExtHostBrowsers$onDidCloseBrowserTab: ExtHostCallbackBrowserTabRoute(
@@ -92,7 +92,7 @@ const ExtHostCallbackNotificationRoutes: Record<string, ReverseRoute> = {
 	ExtHostBrowsers$onDidOpenBrowserTab: ExtHostCallbackBrowserTabRoute(
 		"$onDidOpenBrowserTab",
 
-		(Payload: any) => ExtHostCallbackTabDtoOf(Payload),
+		(Payload: any) => ExtHostCallbackTabDTOOf(Payload),
 	),
 
 	ExtHostDebugService$disposeDebugVisualizers:

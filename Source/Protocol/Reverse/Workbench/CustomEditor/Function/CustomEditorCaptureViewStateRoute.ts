@@ -31,7 +31,7 @@ export default (): ReverseRoute => {
 				"$captureCustomTextEditorViewState",
 			);
 
-			const StateId = CallbackNumberOr(
+			const StateID = CallbackNumberOr(
 				CustomEditorArgumentOf(Payload, 1, "stateId"),
 
 				0,
@@ -44,7 +44,7 @@ export default (): ReverseRoute => {
 			).$captureCustomTextEditorViewState(
 				Handle,
 
-				StateId,
+				StateID,
 			);
 		},
 

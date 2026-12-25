@@ -9,7 +9,7 @@ import type EditorLifecyclePhase from "../Type/EditorLifecyclePhase.js";
 /** One mirrored text editor (`id -> {uri, viewColumn, selections, options, visibleRanges, diffInfo}`). */
 
 export default interface EditorFlowEditor {
-	Id: string;
+	ID: string;
 
 	Uri: any;
 

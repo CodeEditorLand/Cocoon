@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Documents/Function/AddedDocumentOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import RequiredUriOf from "./RequiredUriOf.js";
+import RequiredURIOf from "./RequiredURIOf.js";
 
 /** Normalizes one `$acceptModelAdded` payload into a vanilla `addedDocuments` entry. */
 
@@ -14,14 +14,14 @@ export default (Payload: any, Method: string): any => {
 	const Raw = Array.isArray(Payload) ? Payload[0] : Payload;
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingDocument:${Method}`,
 		);
 	}
 
-	const Uri = RequiredUriOf(
+	const Uri = RequiredURIOf(
 		Raw.uri ?? Raw.resource ?? Raw.uriComponents,
 
 		Method,

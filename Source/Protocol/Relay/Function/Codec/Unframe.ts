@@ -5,7 +5,7 @@
  */
 
 import {
-	GrpcFrameFlag,
+	gRPCFrameFlag,
 	UnframeWithFlag,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
@@ -15,7 +15,7 @@ export default (Bytes: Buffer): Buffer | undefined => {
 
 	if (!Message) return undefined;
 
-	if (Message.Flag !== GrpcFrameFlag.Message) {
+	if (Message.Flag !== gRPCFrameFlag.Message) {
 		throw new Error("Relay:Frame:compressed_unsupported");
 	}
 

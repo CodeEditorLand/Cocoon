@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Power/Function/LogLevelOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import PowerArgumentOf from "./PowerArgumentOf.js";
 
@@ -23,8 +23,8 @@ export default (Payload: any): number => {
 				: NaN;
 
 	if (!Number.isFinite(Level)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			"Cocoon:Reverse:MissingLogLevel:$setLogLevel",
 		);

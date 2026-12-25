@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Debug/Function/DebugCustomEventOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
-import DebugSessionDtoOf from "./DebugSessionDtoOf.js";
+import DebugSessionDTOOf from "./DebugSessionDTOOf.js";
 
 /** Extracts `[sessionDto, { event, body }]` for a custom debug-session event. */
 
@@ -46,8 +46,8 @@ export default (
 	}
 
 	if (EventName.length === 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingDebugEvent:${Method}`,
 		);
@@ -56,6 +56,6 @@ export default (
 	return {
 		Event: { body: Body, event: EventName },
 
-		Session: DebugSessionDtoOf(SessionRaw, Method),
+		Session: DebugSessionDTOOf(SessionRaw, Method),
 	};
 };

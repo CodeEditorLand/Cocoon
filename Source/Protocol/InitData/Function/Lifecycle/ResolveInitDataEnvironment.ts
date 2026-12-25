@@ -8,7 +8,7 @@ import type InitDataLifecycle from "../../Interface/InitDataLifecycle.js";
 
 import ResolveLanguage from "../Language/ResolveLanguage.js";
 
-import ResolveUriSchemeValue from "../Uri/ResolveUriSchemeValue.js";
+import ResolveURISchemeValue from "../URI/ResolveURISchemeValue.js";
 
 /** Resolves the environment fields and advances the lifecycle to `Delivered`. */
 export default (
@@ -44,7 +44,7 @@ export default (
 
 	Lifecycle.Advance();
 
-	Environment.appUriScheme = ResolveUriSchemeValue(
+	Environment.appUriScheme = ResolveURISchemeValue(
 		Environment.appUriScheme,
 
 		Product,

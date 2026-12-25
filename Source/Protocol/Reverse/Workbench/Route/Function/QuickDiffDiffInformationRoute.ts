@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workbench/Route/Function/QuickDiffDiffInformationRoute
  */
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -53,11 +53,11 @@ export default (): ReverseRoute => {
 				const Normalized = { ...DiffInformation };
 
 				if (typeof Normalized.original === "string") {
-					Normalized.original = NormalizeUri(Normalized.original);
+					Normalized.original = NormalizeURI(Normalized.original);
 				}
 
 				if (typeof Normalized.modified === "string") {
-					Normalized.modified = NormalizeUri(Normalized.modified);
+					Normalized.modified = NormalizeURI(Normalized.modified);
 				}
 
 				DiffInformation = Normalized;

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Editor/Function/TabGroupsOf
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 /** Builds vanilla `ITabGroup` DTOs from Mountain's `{ groups }` snapshot. */
 
@@ -14,11 +14,11 @@ export default (Payload: any): any[] => {
 	const Out = (
 		Record && Array.isArray(Record.groups) ? Record.groups : []
 	).map((Group: any, Index: number) => {
-		const GroupId = String(Group?.id ?? Group?.groupId ?? Index);
+		const GroupID = String(Group?.id ?? Group?.groupId ?? Index);
 
 		const Tabs = (Array.isArray(Group?.tabs) ? Group.tabs : []).map(
 			(Tab: any, TabIndex: number) => {
-				const Uri = NormalizeUri(Tab?.uri ?? Tab?.resource);
+				const Uri = NormalizeURI(Tab?.uri ?? Tab?.resource);
 
 				const HasUri =
 					Uri &&
@@ -26,7 +26,7 @@ export default (Payload: any): any[] => {
 					typeof Uri.path === "string";
 
 				return {
-					id: String(Tab?.id ?? `${GroupId}:${TabIndex}`),
+					id: String(Tab?.id ?? `${GroupID}:${TabIndex}`),
 
 					input: HasUri ? { kind: 1, uri: Uri } : { kind: 0 },
 
@@ -46,7 +46,7 @@ export default (Payload: any): any[] => {
 		const ViewColumnRaw = Group?.viewColumn;
 
 		return {
-			groupId: GroupId,
+			groupId: GroupID,
 
 			isActive: Group?.isActive === true,
 

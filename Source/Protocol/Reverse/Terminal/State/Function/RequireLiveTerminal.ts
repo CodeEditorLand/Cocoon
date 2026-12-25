@@ -4,11 +4,11 @@
  * @module Protocol/Reverse/Terminal/State/Function/RequireLiveTerminal
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
-import TerminalIdOf from "../../Arguments/Function/TerminalIdOf.js";
+import TerminalIDOf from "../../Arguments/Function/TerminalIDOf.js";
 
 import TerminalKeyOf from "./TerminalKeyOf.js";
 
@@ -23,15 +23,15 @@ export default (
 
 	Method: string,
 ): string | number => {
-	const Id = TerminalIdOf(Payload, Method);
+	const ID = TerminalIDOf(Payload, Method);
 
-	if (!TerminalMirrorOf(State).Live.has(TerminalKeyOf(Id))) {
-		throw new GrpcError(
-			GrpcStatus.NotFound,
+	if (!TerminalMirrorOf(State).Live.has(TerminalKeyOf(ID))) {
+		throw new gRPCError(
+			gRPCStatus.NotFound,
 
 			`Cocoon:Reverse:UnknownTerminalId:${Method}`,
 		);
 	}
 
-	return Id;
+	return ID;
 };

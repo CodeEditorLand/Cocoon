@@ -11,23 +11,23 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 export default (
 	State: ReverseState,
 
-	ExecutionId: string,
+	ExecutionID: string,
 
 	Task: any,
 
-	StartId: string,
+	StartID: string,
 
-	TerminalId: number,
+	TerminalID: number,
 ): void => {
-	State.Tasks.Executions.set(ExecutionId, {
+	State.Tasks.Executions.set(ExecutionID, {
 		Phase: "Started",
 
-		StartId,
+		StartID,
 
 		Task,
 
-		TerminalId,
+		TerminalID,
 	});
 
-	if (Task) State.Tasks.Tasks.set(ExecutionId, Task);
+	if (Task) State.Tasks.Tasks.set(ExecutionID, Task);
 };

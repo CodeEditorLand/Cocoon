@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Language/Function/HierarchyArgsOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
 
@@ -17,26 +17,26 @@ export default (
 ): [any, string, string] => {
 	const Handle = HandleOf({ handle: Args[0] }, Method);
 
-	let SessionId = Args[1];
+	let SessionID = Args[1];
 
-	let ItemId = Args[2];
+	let ItemID = Args[2];
 
-	if (SessionId && typeof SessionId === "object") {
-		const Item = SessionId;
+	if (SessionID && typeof SessionID === "object") {
+		const Item = SessionID;
 
-		SessionId =
+		SessionID =
 			Item._sessionId ?? Item.sessionId ?? Item.SessionId ?? undefined;
 
-		ItemId = Item._itemId ?? Item.itemId ?? Item.ItemId ?? undefined;
+		ItemID = Item._itemId ?? Item.itemId ?? Item.ItemId ?? undefined;
 	}
 
-	if (typeof SessionId !== "string" || typeof ItemId !== "string") {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+	if (typeof SessionID !== "string" || typeof ItemID !== "string") {
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingHierarchyItem:${Method}`,
 		);
 	}
 
-	return [Handle, SessionId, ItemId];
+	return [Handle, SessionID, ItemID];
 };

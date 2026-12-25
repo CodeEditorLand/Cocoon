@@ -13,7 +13,7 @@
 export default (Tool: any): any => {
 	if (!Tool || typeof Tool !== "object") return Tool;
 
-	const Id = Tool.id ?? Tool.name ?? Tool.Name ?? "";
+	const ID = Tool.id ?? Tool.name ?? Tool.Name ?? "";
 
 	const Source: any =
 		Tool.source && typeof Tool.source === "object"
@@ -27,9 +27,9 @@ export default (Tool: any): any => {
 	return {
 		...Tool,
 
-		displayName: Tool.displayName ?? Tool.name ?? Id,
+		displayName: Tool.displayName ?? Tool.name ?? ID,
 
-		id: Id,
+		id: ID,
 
 		inputSchema: Tool.inputSchema ?? Tool.InputSchema ?? {},
 

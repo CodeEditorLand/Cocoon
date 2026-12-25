@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Terminal/Arguments/Function/TerminalNumberOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Extracts a finite numeric terminal argument (numeric strings coerced). */
 
@@ -23,8 +23,8 @@ export default (
 				: NaN;
 
 	if (!Number.isFinite(Parsed)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:Missing${Field}:${Method}`,
 		);

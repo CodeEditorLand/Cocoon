@@ -5,15 +5,15 @@
  */
 
 import {
-	GrpcError,
-	GrpcStatus,
+	gRPCError,
+	gRPCStatus,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 /** Maps a thrown value to a gRPC status code. */
 export default (Failure: unknown): number => {
-	if (Failure instanceof GrpcError) {
+	if (Failure instanceof gRPCError) {
 		return Failure.Status;
 	}
 
-	return GrpcStatus.Internal;
+	return gRPCStatus.Internal;
 };

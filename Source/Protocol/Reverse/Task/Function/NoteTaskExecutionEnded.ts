@@ -11,9 +11,9 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 export default (
 	State: ReverseState,
 
-	ExecutionId: string,
+	ExecutionID: string,
 ): void => {
-	const Execution = State.Tasks.Executions.get(ExecutionId);
+	const Execution = State.Tasks.Executions.get(ExecutionID);
 
 	if (Execution) Execution.Phase = "Ended";
 };

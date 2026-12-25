@@ -17,7 +17,7 @@ export default (TabRaw: any, Base: EditorFlowTab): any => {
 	return {
 		...Raw,
 
-		id: Raw.id ?? Base.Id,
+		id: Raw.id ?? Base.ID,
 
 		input: Raw.input ?? Base.Input,
 

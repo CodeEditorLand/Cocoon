@@ -65,7 +65,7 @@
 //   `ExtHostNotebookKernels$acceptNotebookAssociation(handle, uri, value)` and
 //   `$acceptKernelMessageFromRenderer(handle, editorId, message)`.
 //   State machine: DocumentOpened -> EditorAttached -> PropertiesChanged ->
-//   Saved; URIs are normalized with `NormalizeUri` for `URI.revive`.
+//   Saved; URIs are normalized with `NormalizeURI` for `URI.revive`.
 //
 // Limits:
 //   - The ext host's `provideCustomAgents`/`provideInstructions`/`provideSkills`/

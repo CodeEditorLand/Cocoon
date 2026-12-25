@@ -4,9 +4,9 @@
  * @module Protocol/EditorFlow/Handler/Parse/Function/ParseDiffPayload
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import EditorIdOf from "../../../Normalize/Editor/Function/EditorIdOf.js";
+import EditorIDOf from "../../../Normalize/Editor/Function/EditorIDOf.js";
 
 /** Parses `$acceptEditorDiffInformation` arguments. */
 
@@ -14,7 +14,7 @@ export default (
 	Payload: any,
 
 	Method: string,
-): { Id: string; Diff: any } => {
+): { ID: string; Diff: any } => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -29,20 +29,20 @@ export default (
 			return {
 				Diff: Raw.length >= 2 ? Raw[1] : undefined,
 
-				Id: EditorIdOf(Raw[0], Method),
+				ID: EditorIDOf(Raw[0], Method),
 			};
 		}
 	}
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingEditorId:${Method}`,
 		);
 	}
 
-	const Id = EditorIdOf(Raw.id ?? Raw.editorId ?? Raw.editorID, Method);
+	const ID = EditorIDOf(Raw.id ?? Raw.editorId ?? Raw.editorID, Method);
 
 	const Diff =
 		Object.prototype.hasOwnProperty.call(Raw, "diffInformation") ||
@@ -51,5 +51,5 @@ export default (
 			? (Raw.diffInformation ?? Raw.diffInfo ?? Raw.diff)
 			: Raw.data;
 
-	return { Diff, Id };
+	return { Diff, ID };
 };

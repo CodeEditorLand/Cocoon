@@ -21,5 +21,5 @@ export default interface ReverseEditorMirror {
 	readonly Visible: Set<string>;
 
 	/** Next synthetic editor id counter. */
-	NextEditorId: number;
+	NextEditorID: number;
 }

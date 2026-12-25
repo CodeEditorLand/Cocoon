@@ -4,7 +4,7 @@
  * @module Protocol/InitData/Function/Normalize/NormalizeExtension
  */
 
-import NormalizeUri from "../Uri/NormalizeUri.js";
+import NormalizeURI from "../URI/NormalizeURI.js";
 
 /** Normalizes one extension description for the vanilla extension host. */
 export default (Extension: any): any => {
@@ -90,7 +90,7 @@ export default (Extension: any): any => {
 	}
 
 	if (Out.extensionLocation !== undefined) {
-		Out.extensionLocation = NormalizeUri(Out.extensionLocation);
+		Out.extensionLocation = NormalizeURI(Out.extensionLocation);
 	}
 
 	if (!Array.isArray(Out.activationEvents)) {

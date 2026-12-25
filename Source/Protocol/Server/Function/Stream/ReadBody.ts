@@ -7,8 +7,8 @@
 import * as http2 from "node:http2";
 
 import {
-	GrpcError,
-	GrpcStatus,
+	gRPCError,
+	gRPCStatus,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 /** Buffers the full request body of a unary stream. */
@@ -47,11 +47,11 @@ export default (Stream: http2.ServerHttp2Stream): Promise<Buffer> => {
 		Stream.on("error", (Failure: Error) => Finish(Failure));
 
 		Stream.on("aborted", () =>
-			Finish(new GrpcError(GrpcStatus.Canceled, "Cocoon:Server:Aborted")),
+			Finish(new gRPCError(gRPCStatus.Canceled, "Cocoon:Server:Aborted")),
 		);
 
 		Stream.on("close", () => {
-			Finish(new GrpcError(GrpcStatus.Canceled, "Cocoon:Server:Closed"));
+			Finish(new gRPCError(gRPCStatus.Canceled, "Cocoon:Server:Closed"));
 		});
 	});
 };

@@ -4,7 +4,7 @@
  * @module Protocol/InitData/Function/Normalize/NormalizeConfigurationData
  */
 
-import NormalizeUri from "../Uri/NormalizeUri.js";
+import NormalizeURI from "../URI/NormalizeURI.js";
 
 import NormalizeConfigurationModel from "./NormalizeConfigurationModel.js";
 
@@ -38,7 +38,7 @@ export default (Data: any): any => {
 			if (!Array.isArray(Entry) || Entry.length < 2) continue;
 
 			Folders.push([
-				NormalizeUri(Entry[0]),
+				NormalizeURI(Entry[0]),
 
 				NormalizeConfigurationModel(Entry[1]),
 			]);

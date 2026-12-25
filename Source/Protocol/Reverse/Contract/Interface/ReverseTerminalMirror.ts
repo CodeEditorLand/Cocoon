@@ -15,7 +15,7 @@ export default interface ReverseTerminalMirror {
 	/** Lifecycle phase per terminal id (including closed ids). */
 	readonly Phases: Map<string, ReverseTerminalPhase>;
 
-	/** Ids announced as closed, kept so late input/selection errors explicitly. */
+	/** IDs announced as closed, kept so late input/selection errors explicitly. */
 	readonly Closed: Set<string>;
 
 	/** Last default profile accepted from the workbench. */

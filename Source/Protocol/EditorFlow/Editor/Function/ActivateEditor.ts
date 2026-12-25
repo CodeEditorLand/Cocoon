@@ -10,18 +10,18 @@ import RequireEditor from "./RequireEditor.js";
 
 import TransitionEditor from "./TransitionEditor.js";
 
-/** Makes `Id` the active editor (or clears it) and updates editor phases. */
+/** Makes `ID` the active editor (or clears it) and updates editor phases. */
 
 export default (
 	Flow: EditorFlowState,
 
-	Id: string | null,
+	ID: string | null,
 
 	Method: string,
 ): void => {
 	const Previous = Flow.ActiveEditor;
 
-	if (Previous && Previous !== Id) {
+	if (Previous && Previous !== ID) {
 		const PrevEditor = Flow.Editors.get(Previous);
 
 		if (PrevEditor && PrevEditor.Phase === "Active") {
@@ -31,9 +31,9 @@ export default (
 		}
 	}
 
-	Flow.ActiveEditor = Id;
+	Flow.ActiveEditor = ID;
 
-	if (Id !== null) {
-		TransitionEditor(RequireEditor(Flow, Id, Method), "Active", Method);
+	if (ID !== null) {
+		TransitionEditor(RequireEditor(Flow, ID, Method), "Active", Method);
 	}
 };

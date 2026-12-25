@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Configuration/Delta/Function/DecorationRequestsOf
  */
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 /** Extracts a decoration-provider batch from a `decorations.provide` payload. */
 
@@ -28,7 +28,7 @@ export default (
 	)
 		.map((Raw: any, Index: number) => {
 			if (typeof Raw === "string") {
-				return { id: Index, uri: NormalizeUri(Raw) };
+				return { id: Index, uri: NormalizeURI(Raw) };
 			}
 
 			return {
@@ -37,7 +37,7 @@ export default (
 						? Raw.id
 						: Index,
 
-				uri: NormalizeUri(Raw?.uri ?? Raw?.resource ?? Raw),
+				uri: NormalizeURI(Raw?.uri ?? Raw?.resource ?? Raw),
 			};
 		})
 		.filter(

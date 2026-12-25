@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Core/Dispatch/Function/ParseParameters
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Parses the gRPC handler's JSON parameter text. */
 
@@ -16,8 +16,8 @@ export default (Parameters: string, Method: string): any => {
 	try {
 		return JSON.parse(Parameters);
 	} catch {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidJson:${Method}`,
 		);

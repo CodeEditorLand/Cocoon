@@ -14,13 +14,13 @@ import AttachLegacyEditor from "../../../Legacy/Function/AttachLegacyEditor.js";
 
 import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
 
-import LegacyUriOf from "../../../Legacy/Function/LegacyUriOf.js";
+import LegacyURIOf from "../../../Legacy/Function/LegacyURIOf.js";
 
 import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
 
-import EditorIdOf from "../../../Normalize/Editor/Function/EditorIdOf.js";
+import EditorIDOf from "../../../Normalize/Editor/Function/EditorIDOf.js";
 
-import RangeDtosOf from "../../../Normalize/Selection/Function/RangeDtosOf.js";
+import RangeDTOsOf from "../../../Normalize/Selection/Function/RangeDTOsOf.js";
 
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
@@ -39,7 +39,7 @@ export default async (
 
 	let Record: any;
 
-	let Id: string | undefined;
+	let ID: string | undefined;
 
 	let RangesRaw: any;
 
@@ -48,32 +48,32 @@ export default async (
 		Payload.length >= 2 &&
 		(typeof Payload[0] === "string" || typeof Payload[0] === "number")
 	) {
-		Id = EditorIdOf(Payload[0], Method);
+		ID = EditorIDOf(Payload[0], Method);
 
 		RangesRaw = Payload[1];
 	} else {
 		Record = EditorEventRecordOf(Payload);
 
-		const RawId = Record?.id ?? Record?.editorId;
+		const RawID = Record?.id ?? Record?.editorId;
 
-		if (RawId !== undefined) {
-			Id = EditorIdOf(RawId, Method);
+		if (RawID !== undefined) {
+			ID = EditorIDOf(RawID, Method);
 
 			RangesRaw = Record?.visibleRanges ?? Record?.ranges;
 		}
 	}
 
-	if (Id !== undefined) {
-		const Editor = RequireEditor(Flow, Id, Method);
+	if (ID !== undefined) {
+		const Editor = RequireEditor(Flow, ID, Method);
 
-		const Ranges = RangeDtosOf(RangesRaw);
+		const Ranges = RangeDTOsOf(RangesRaw);
 
 		Editor.VisibleRanges = Ranges;
 
 		TransitionEditor(Editor, "PropertiesChanged", Method);
 
 		await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
-			Id,
+			ID,
 
 			{
 				visibleRanges: Ranges,
@@ -88,21 +88,21 @@ export default async (
 
 		Flow,
 
-		LegacyUriOf(Record, Method),
+		LegacyURIOf(Record, Method),
 
 		LegacyViewColumnOf(Record) ?? 0,
 	);
 
 	if (!Editor) return;
 
-	const Ranges = RangeDtosOf(Record?.visibleRanges ?? Record?.ranges);
+	const Ranges = RangeDTOsOf(Record?.visibleRanges ?? Record?.ranges);
 
 	Editor.VisibleRanges = Ranges;
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
 	await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
-		Editor.Id,
+		Editor.ID,
 
 		{
 			visibleRanges: Ranges,

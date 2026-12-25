@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Workspace/Accept/Function/WorkspaceAcceptSignature
  */
 
-import StableConfigurationJson from "../../../Configuration/Function/StableConfigurationJson.js";
+import StableConfigurationJSON from "../../../Configuration/Function/StableConfigurationJSON.js";
 
-import WorkspaceUriKey from "./WorkspaceUriKey.js";
+import WorkspaceURIKey from "./WorkspaceURIKey.js";
 
 /** Canonical key of the accepted workspace folders, configuration and mode. */
 
@@ -16,14 +16,14 @@ export default (Workspace: any, Mode: number): string => {
 	const Folders = Array.isArray(Workspace?.folders) ? Workspace.folders : [];
 
 	const Key: any = {
-		configuration: Configuration ? WorkspaceUriKey(Configuration) : null,
+		configuration: Configuration ? WorkspaceURIKey(Configuration) : null,
 
 		folders: Folders.map((Folder: any) => ({
 			index: typeof Folder?.index === "number" ? Folder.index : 0,
 
 			name: typeof Folder?.name === "string" ? Folder.name : "",
 
-			uri: WorkspaceUriKey(Folder?.uri),
+			uri: WorkspaceURIKey(Folder?.uri),
 		})),
 
 		mode: Mode,
@@ -34,5 +34,5 @@ export default (Workspace: any, Mode: number): string => {
 	// has no configuration, so the flag does not affect the extension API.
 	if (Configuration) Key.isUntitled = Workspace?.isUntitled === true;
 
-	return StableConfigurationJson(Key);
+	return StableConfigurationJSON(Key);
 };

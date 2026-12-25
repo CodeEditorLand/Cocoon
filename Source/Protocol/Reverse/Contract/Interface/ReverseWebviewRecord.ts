@@ -11,7 +11,7 @@ export default interface ReverseWebviewRecord {
 
 	readonly Kind: "panel" | "view";
 
-	ViewId?: string;
+	ViewID?: string;
 
 	ViewType?: string;
 

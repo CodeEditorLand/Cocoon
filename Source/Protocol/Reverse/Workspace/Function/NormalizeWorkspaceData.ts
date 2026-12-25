@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Workspace/Function/NormalizeWorkspaceData
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import NormalizeWorkspaceFolder from "./NormalizeWorkspaceFolder.js";
 
@@ -20,7 +20,7 @@ export default (Data: any): any => {
 		: [];
 
 	if (typeof Workspace.configuration === "string") {
-		Workspace.configuration = NormalizeUri(Workspace.configuration);
+		Workspace.configuration = NormalizeURI(Workspace.configuration);
 	}
 
 	return Workspace;

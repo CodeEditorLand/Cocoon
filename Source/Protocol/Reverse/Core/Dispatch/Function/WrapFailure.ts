@@ -4,17 +4,17 @@
  * @module Protocol/Reverse/Core/Dispatch/Function/WrapFailure
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-/** Wraps a handler failure while preserving explicit `GrpcError`s. */
+/** Wraps a handler failure while preserving explicit `gRPCError`s. */
 
-export default (Method: string, Failure: unknown): GrpcError => {
-	if (Failure instanceof GrpcError) {
+export default (Method: string, Failure: unknown): gRPCError => {
+	if (Failure instanceof gRPCError) {
 		return Failure;
 	}
 
-	return new GrpcError(
-		GrpcStatus.Internal,
+	return new gRPCError(
+		gRPCStatus.Internal,
 
 		`Cocoon:Reverse:Failed:${Method}:${Failure instanceof Error ? Failure.message : String(Failure)}`,
 	);

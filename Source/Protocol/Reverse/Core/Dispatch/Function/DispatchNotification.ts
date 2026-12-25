@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Core/Dispatch/Function/DispatchNotification
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
@@ -26,8 +26,8 @@ export default async (
 	const Route = ReverseNotifications[Method];
 
 	if (!Route) {
-		throw new GrpcError(
-			GrpcStatus.Unimplemented,
+		throw new gRPCError(
+			gRPCStatus.Unimplemented,
 
 			`Cocoon:Reverse:UnmappedNotification:${Method}`,
 		);

@@ -4,11 +4,11 @@
  * @module Protocol/Reverse/FileSystem/Event/Function/FileWatcherEventsOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import FileEventSessionOfHandle from "./FileEventSessionOfHandle.js";
 
-import FileEventUriOf from "./FileEventUriOf.js";
+import FileEventURIOf from "./FileEventURIOf.js";
 
 /** Builds vanilla `$onFileEvent` arguments from Mountain's watcher event. */
 
@@ -20,8 +20,8 @@ export default (
 	const Record = Array.isArray(Payload) ? Payload[0] : Payload;
 
 	if (!Record || typeof Record !== "object") {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidFileEvent:${Method}`,
 		);
@@ -48,8 +48,8 @@ export default (
 					: NaN;
 
 		if (!Number.isFinite(Session)) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidFileEventSession:${Method}`,
 			);
@@ -65,8 +65,8 @@ export default (
 			typeof Handle !== "string" &&
 			typeof Handle !== "number"
 		) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidFileEventHandle:${Method}`,
 			);
@@ -93,15 +93,15 @@ export default (
 			HasArrays = true;
 
 			for (const Entry of Raw) {
-				Events[Kind].push(FileEventUriOf(Entry, Method));
+				Events[Kind].push(FileEventURIOf(Entry, Method));
 			}
 
 			if (Events[Kind].length > 0) {
 				HasArrayEntries = true;
 			}
 		} else if (Raw !== undefined && Raw !== null) {
-			throw new GrpcError(
-				GrpcStatus.InvalidArgument,
+			throw new gRPCError(
+				gRPCStatus.InvalidArgument,
 
 				`Cocoon:Reverse:InvalidFileEvent:${Method}`,
 			);
@@ -133,14 +133,14 @@ export default (
 		Kind !== "update" &&
 		Kind !== "updated"
 	) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidFileEventKind:${Method}`,
 		);
 	}
 
-	const Uri = FileEventUriOf(PathRaw, Method);
+	const Uri = FileEventURIOf(PathRaw, Method);
 
 	if (
 		Kind === "create" ||

@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Provider/Route/ProviderRequestRoutes
  */
 
-import { NormalizeUri } from "../../../InitData.js";
+import { NormalizeURI } from "../../../InitData.js";
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
@@ -108,7 +108,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 			return ProxyOf(State, "ExtHostChatProvider").$isFileIgnored(
 				Handle,
 
-				UriRaw === undefined ? undefined : NormalizeUri(UriRaw),
+				UriRaw === undefined ? undefined : NormalizeURI(UriRaw),
 
 				CancellationTokenStub,
 			);
@@ -151,12 +151,12 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$provideTokenLength",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ModelId = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
+			const ModelID = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
 
 			const Value = ProviderArgumentOf(Payload, 1, "value") ?? "";
 
 			return ProxyOf(State, "ExtHostChatProvider").$provideTokenLength(
-				ModelId,
+				ModelID,
 
 				Value,
 
@@ -173,9 +173,9 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$startChatRequest",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ModelId = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
+			const ModelID = ProviderArgumentOf(Payload, 0, "modelId") ?? "";
 
-			const RequestId = ProviderArgumentOf(Payload, 1, "requestId") ?? 0;
+			const RequestID = ProviderArgumentOf(Payload, 1, "requestId") ?? 0;
 
 			const From = ProviderArgumentOf(Payload, 2, "from");
 
@@ -191,9 +191,9 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 			const Options = ProviderArgumentOf(Payload, 4, "options") ?? {};
 
 			await ProxyOf(State, "ExtHostChatProvider").$startChatRequest(
-				ModelId,
+				ModelID,
 
-				RequestId,
+				RequestID,
 
 				From,
 
@@ -265,7 +265,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$countTokensForInvocation",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const CallId = ProviderArgumentOf(Payload, 0, "callId") ?? "";
+			const CallID = ProviderArgumentOf(Payload, 0, "callId") ?? "";
 
 			const Input = ProviderArgumentOf(Payload, 1, "input") ?? "";
 
@@ -274,7 +274,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 				"ExtHostLanguageModelTools",
 			).$countTokensForInvocation(
-				CallId,
+				CallID,
 
 				Input,
 
@@ -291,7 +291,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$handleToolStream",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ToolId = ProviderArgumentOf(Payload, 0, "toolId") ?? "";
+			const ToolID = ProviderArgumentOf(Payload, 0, "toolId") ?? "";
 
 			const Context = ProviderArgumentOf(Payload, 1, "context") ?? {};
 
@@ -300,7 +300,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 				"ExtHostLanguageModelTools",
 			).$handleToolStream(
-				ToolId,
+				ToolID,
 
 				Context,
 
@@ -337,7 +337,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$prepareToolInvocation",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const ToolId = ProviderArgumentOf(Payload, 0, "toolId") ?? "";
+			const ToolID = ProviderArgumentOf(Payload, 0, "toolId") ?? "";
 
 			const Context = ProviderArgumentOf(Payload, 1, "context") ?? {};
 
@@ -346,7 +346,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 				"ExtHostLanguageModelTools",
 			).$prepareToolInvocation(
-				ToolId,
+				ToolID,
 
 				Context,
 

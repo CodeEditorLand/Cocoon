@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Terminal/Arguments/Function/TerminalStringOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Extracts a required string terminal argument (empty string is valid). */
 
@@ -17,8 +17,8 @@ export default (
 ): string => {
 	if (typeof Value === "string") return Value;
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
 		`Cocoon:Reverse:Missing${Field}:${Method}`,
 	);

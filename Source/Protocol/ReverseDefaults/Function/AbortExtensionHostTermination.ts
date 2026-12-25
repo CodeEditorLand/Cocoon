@@ -14,7 +14,7 @@ export default (): void => {
 
 	State.LifecycleCell.Method = null;
 
-	State.LifecycleCell.SessionId = null;
+	State.LifecycleCell.SessionID = null;
 
 	State.LifecycleCell.TerminateSent = false;
 

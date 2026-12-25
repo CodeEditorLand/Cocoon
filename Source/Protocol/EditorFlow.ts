@@ -8,8 +8,8 @@
  * - One `EditorFlowState` is kept per `ReverseState` (initialized by
  *   `CreateState` and stored on `State.EditorFlow`) and tracks:
  *   - `Documents`: document key -> `{ Uri, Version, IsDirty, IsReadonly,
- *     LanguageId, Lines, Phase }`.
- *   - `Editors`: editor id -> `{ Id, Uri, Key, ViewColumn, Selections,
+ *     LanguageID, Lines, Phase }`.
+ *   - `Editors`: editor id -> `{ ID, Uri, Key, ViewColumn, Selections,
  *     Options, VisibleRanges, DiffInfo, Phase, History }`.
  *   - `EditorByKey`: document key -> editor id.
  *   - `Visible`: editor ids currently announced through `addedEditors`.
@@ -42,7 +42,7 @@
  *     with `newActiveEditor: null`.
  *   - Unknown explicit editor ids, tab groups, tabs, and editors referencing a
  *     document that is not present in the delta raise
- *     `GrpcError(InvalidArgument, "Cocoon:Reverse:<Kind>:<method>:<detail>")`.
+ *     `gRPCError(InvalidArgument, "Cocoon:Reverse:<Kind>:<method>:<detail>")`.
  *     Unknown `removedEditors` / `removedDocuments` entries are idempotent
  *     (matching vanilla `$acceptDocumentsAndEditorsDelta`). Legacy URI-keyed
  *     events whose document was never announced are ignored (no editor can be
@@ -92,14 +92,14 @@
  *   in `Protocol/Reverse.ts`; the primary keys are the vanilla
  *   `ExtHost*$<method>` names and Mountain's legacy names are aliases to the
  *   same handlers.
- * - `ResolveEditorIdForUri(Uri, Position?, TimeoutMs?) -> Promise<string |
+ * - `ResolveEditorIDForURI(Uri, Position?, TimeoutMs?) -> Promise<string |
  *   undefined>`: resolves the ext-host editor id for a document URI after a
  *   `showTextDocument` request opened it. It first returns an already-mirrored
  *   editor for the URI, otherwise attaches one to a live flow whose document is
  *   mirrored and announces it through `$acceptDocumentsAndEditorsDelta`
  *   (`addedEditors`), waiting up to `TimeoutMs` for the document mirror to
  *   appear. State machine: `OpenRequested` -> `EditorShown` ->
- *   `EditorIdReturned`. `Protocol/Reverse` registers it with `Protocol/Relay`
+ *   `EditorIDReturned`. `Protocol/Reverse` registers it with `Protocol/Relay`
  *   (`RegisterShowTextDocumentResolver`) so `$tryShowTextDocument` replies with
  *   an id the ext host's `ExtHostDocumentsAndEditors.getEditor(id)` knows.
  *
@@ -156,6 +156,6 @@ export { default as CreateEditorFlowState } from "./EditorFlow/State/Function/Cr
 
 export { default as EditorFlowStateOf } from "./EditorFlow/State/Function/EditorFlowStateOf.js";
 
-export { default as ResolveEditorIdForUri } from "./EditorFlow/Editor/Function/ResolveEditorIdForUri.js";
+export { default as ResolveEditorIDForURI } from "./EditorFlow/Editor/Function/ResolveEditorIDForURI.js";
 
 export { default as BuildEditorFlowRoutes } from "./EditorFlow/Editor/Route/BuildEditorFlowRoutes.js";

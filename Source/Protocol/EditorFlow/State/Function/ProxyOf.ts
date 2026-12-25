@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/State/Function/ProxyOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -14,8 +14,8 @@ export default (State: ReverseState, Shape: string): any => {
 	const Identifier = State.ExtHostContext?.[Shape];
 
 	if (!Identifier) {
-		throw new GrpcError(
-			GrpcStatus.Unavailable,
+		throw new gRPCError(
+			gRPCStatus.Unavailable,
 
 			`Cocoon:Reverse:Context:Missing:${Shape}`,
 		);

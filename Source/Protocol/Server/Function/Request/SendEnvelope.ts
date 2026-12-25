@@ -16,13 +16,13 @@ export default (
 
 	Response: Buffer,
 
-	ChannelId: number,
+	ChannelID: number,
 ): void => {
 	if (Stream.destroyed || Stream.closed) {
 		return;
 	}
 
 	try {
-		Stream.write(Frame(EncodeEnvelopeResponse(Response, ChannelId)));
+		Stream.write(Frame(EncodeEnvelopeResponse(Response, ChannelID)));
 	} catch {}
 };

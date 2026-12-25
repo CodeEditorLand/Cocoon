@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Handler/Editor/Function/HandleDiffInformationChanged
  */
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -33,7 +33,7 @@ export default async (
 ): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
-	const Modified = NormalizeUri(
+	const Modified = NormalizeURI(
 		Record?.modifiedUri ??
 			Record?.modified ??
 			Record?.uri ??
@@ -63,7 +63,7 @@ export default async (
 
 	if (!Editor) return;
 
-	const Original = NormalizeUri(Record?.originalUri ?? Record?.original);
+	const Original = NormalizeURI(Record?.originalUri ?? Record?.original);
 
 	const DiffInfo =
 		Original &&
@@ -95,7 +95,7 @@ export default async (
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
 	await ProxyOf(State, "ExtHostEditors").$acceptEditorDiffInformation(
-		Editor.Id,
+		Editor.ID,
 
 		DiffInfo,
 	);

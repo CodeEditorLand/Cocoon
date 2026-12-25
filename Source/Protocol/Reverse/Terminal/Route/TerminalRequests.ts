@@ -71,7 +71,7 @@ export default (): Record<string, ReverseRoute> => {
 		"$startExtensionTerminal",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(
+			const ID = RequireLiveTerminal(
 				State,
 
 				Payload,
@@ -108,7 +108,7 @@ export default (): Record<string, ReverseRoute> => {
 				}
 			}
 
-			return [Id, InitialDimensions];
+			return [ID, InitialDimensions];
 		},
 	);
 
@@ -118,11 +118,11 @@ export default (): Record<string, ReverseRoute> => {
 		"$provideLinks",
 
 		(Payload: any, State: ReverseState) => {
-			const Id = RequireLiveTerminal(State, Payload, "$provideLinks");
+			const ID = RequireLiveTerminal(State, Payload, "$provideLinks");
 
 			const LineRaw = TerminalArgumentOf(Payload, 1, "line");
 
-			return [Id, typeof LineRaw === "string" ? LineRaw : ""];
+			return [ID, typeof LineRaw === "string" ? LineRaw : ""];
 		},
 	);
 
@@ -138,7 +138,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					"$provideTerminalCompletions",
 
-					"ProviderId",
+					"ProviderID",
 				),
 				TerminalArgumentOf(Payload, 1, "options") ?? {},
 				CancellationTokenStub,
@@ -158,7 +158,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					"$provideTerminalQuickFixes",
 
-					"ProviderId",
+					"ProviderID",
 				),
 				TerminalArgumentOf(Payload, 1, "matchResult") ?? {},
 				CancellationTokenStub,
@@ -178,7 +178,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					"$createContributedProfileTerminal",
 
-					"ProviderId",
+					"ProviderID",
 				),
 				TerminalArgumentOf(Payload, 1, "options") ?? {},
 			];

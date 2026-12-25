@@ -6,7 +6,7 @@
 
 import UnwrapValue from "../../Core/Identity/Function/UnwrapValue.js";
 
-import DebugSessionDtoOf from "./DebugSessionDtoOf.js";
+import DebugSessionDTOOf from "./DebugSessionDTOOf.js";
 
 // =====================================================================
 // Debug session active/custom-event notifications.
@@ -31,7 +31,7 @@ import DebugSessionDtoOf from "./DebugSessionDtoOf.js";
 //   `$acceptDebugSessionCustomEvent(sessionDto, event)`; Mountain's
 //   `Configuration/Source/Environment/DebugProvider.rs` emits both under the
 //   `ExtHostDebugService$` prefix. Session DTOs are normalized by
-//   `DebugSessionDtoOf` (`folderUri` becomes URI components for `URI.revive`).
+//   `DebugSessionDTOOf` (`folderUri` becomes URI components for `URI.revive`).
 // =====================================================================
 
 /** Extracts the optional active debug-session DTO (`null` clears it). */
@@ -55,5 +55,5 @@ export default (Payload: any, Method: string): any => {
 		return undefined;
 	}
 
-	return DebugSessionDtoOf(Raw, Method);
+	return DebugSessionDTOOf(Raw, Method);
 };

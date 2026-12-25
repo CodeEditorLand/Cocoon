@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Handler/Editor/Function/HandleEditorPropertiesChanged
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
 
@@ -12,11 +12,11 @@ import RequireEditor from "../../../Editor/Function/RequireEditor.js";
 
 import TransitionEditor from "../../../Editor/Function/TransitionEditor.js";
 
-import EditorOptionsDtoOf from "../../../Normalize/Selection/Function/EditorOptionsDtoOf.js";
+import EditorOptionsDTOOf from "../../../Normalize/Selection/Function/EditorOptionsDTOOf.js";
 
-import RangeDtosOf from "../../../Normalize/Selection/Function/RangeDtosOf.js";
+import RangeDTOsOf from "../../../Normalize/Selection/Function/RangeDTOsOf.js";
 
-import SelectionDtosOf from "../../../Normalize/Selection/Function/SelectionDtosOf.js";
+import SelectionDTOsOf from "../../../Normalize/Selection/Function/SelectionDTOsOf.js";
 
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
@@ -33,14 +33,14 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-	const { Id, Props } = ParsePropertiesPayload(Payload, Method);
+	const { ID, Props } = ParsePropertiesPayload(Payload, Method);
 
-	const Editor = RequireEditor(EditorFlowStateOf(State), Id, Method);
+	const Editor = RequireEditor(EditorFlowStateOf(State), ID, Method);
 
 	const Out: any = {};
 
 	if (Props.options !== undefined) {
-		Editor.Options = EditorOptionsDtoOf(Props.options, Editor.Options);
+		Editor.Options = EditorOptionsDTOOf(Props.options, Editor.Options);
 
 		Out.options = Editor.Options;
 	}
@@ -48,7 +48,7 @@ export default async (
 	if (Props.selections !== undefined) {
 		const RawSelections = Props.selections;
 
-		const Selections = SelectionDtosOf(
+		const Selections = SelectionDTOsOf(
 			Array.isArray(RawSelections)
 				? RawSelections
 				: (RawSelections?.selections ?? []),
@@ -65,23 +65,23 @@ export default async (
 	}
 
 	if (Props.visibleRanges !== undefined) {
-		Editor.VisibleRanges = RangeDtosOf(Props.visibleRanges);
+		Editor.VisibleRanges = RangeDTOsOf(Props.visibleRanges);
 
 		Out.visibleRanges = Editor.VisibleRanges;
 	}
 
 	if (Object.keys(Out).length === 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:EmptyEditorProperties:${Method}:${Id}`,
+			`Cocoon:Reverse:EmptyEditorProperties:${Method}:${ID}`,
 		);
 	}
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
 	await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
-		Id,
+		ID,
 
 		Out,
 	);

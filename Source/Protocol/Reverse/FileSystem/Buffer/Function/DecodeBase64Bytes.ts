@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/FileSystem/Buffer/Function/DecodeBase64Bytes
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Decodes a base64 (or byte-array) content field into bytes. */
 
@@ -33,8 +33,8 @@ export default (Value: any, Method: string): Uint8Array => {
 		}
 	}
 
-	throw new GrpcError(
-		GrpcStatus.InvalidArgument,
+	throw new gRPCError(
+		gRPCStatus.InvalidArgument,
 
 		`Cocoon:Reverse:MissingContent:${Method}`,
 	);

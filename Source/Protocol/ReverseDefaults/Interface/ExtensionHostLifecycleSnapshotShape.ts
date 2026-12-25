@@ -14,7 +14,7 @@ export default interface ExtensionHostLifecycleSnapshotShape {
 
 	readonly Method: string | null;
 
-	readonly SessionId: string | null;
+	readonly SessionID: string | null;
 
 	readonly Since: number;
 

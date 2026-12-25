@@ -43,7 +43,7 @@ export default (): void => {
 
 	State.QuickInputInputPending.clear();
 
-	State.QuickInputInputId = 0;
+	State.QuickInputInputID = 0;
 
 	State.TestEvents.length = 0;
 

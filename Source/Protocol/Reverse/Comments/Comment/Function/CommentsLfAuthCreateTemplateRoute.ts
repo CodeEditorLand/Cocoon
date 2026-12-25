@@ -16,7 +16,7 @@ import CommentsLfAuthFirstOf from "../../Helper/Function/CommentsLfAuthFirstOf.j
 
 import CommentsLfAuthHandleOf from "../../Helper/Function/CommentsLfAuthHandleOf.js";
 
-import CommentsLfAuthUriOf from "../../Helper/Function/CommentsLfAuthUriOf.js";
+import CommentsLfAuthURIOf from "../../Helper/Function/CommentsLfAuthURIOf.js";
 
 /** Create-comment-thread-template route. */
 
@@ -41,7 +41,7 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const Uri = CommentsLfAuthUriOf(
+			const Uri = CommentsLfAuthURIOf(
 				CommentsLfAuthFirstOf(Payload, 1, ["uri", "resource"]),
 
 				Method,
@@ -55,7 +55,7 @@ export default (): ReverseRoute => {
 				"range",
 			);
 
-			const EditorId = CommentsLfAuthArgumentOf(
+			const EditorID = CommentsLfAuthArgumentOf(
 				Payload,
 
 				3,
@@ -74,7 +74,7 @@ export default (): ReverseRoute => {
 
 				Range ?? null,
 
-				EditorId,
+				EditorID,
 			);
 
 			return undefined;

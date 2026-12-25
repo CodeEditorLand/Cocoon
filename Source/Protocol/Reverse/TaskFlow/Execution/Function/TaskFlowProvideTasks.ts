@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/TaskFlow/Execution/Function/TaskFlowProvideTasks
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
@@ -12,9 +12,9 @@ import type TaskFlowProviderRef from "../../../Contract/Interface/TaskFlowProvid
 
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 
-import NoteTaskDtos from "../../../Task/Function/NoteTaskDtos.js";
+import NoteTaskDTOs from "../../../Task/Function/NoteTaskDTOs.js";
 
-import TaskFlowDtosOf from "../../Function/TaskFlowDtosOf.js";
+import TaskFlowDTOsOf from "../../Function/TaskFlowDTOsOf.js";
 
 import TaskFlowFailureText from "../../Function/TaskFlowFailureText.js";
 
@@ -48,7 +48,7 @@ export default async (
 	for (const Provider of Selected) {
 		try {
 			Tasks.push(
-				...TaskFlowDtosOf(
+				...TaskFlowDTOsOf(
 					await ExtHostTask.$provideTasks(
 						Provider.Handle,
 
@@ -62,14 +62,14 @@ export default async (
 	}
 
 	if (FirstError !== undefined && Tasks.length === 0) {
-		throw new GrpcError(
-			GrpcStatus.Internal,
+		throw new gRPCError(
+			gRPCStatus.Internal,
 
 			`Cocoon:Reverse:TaskProviderFailed:fetchTasks:${TaskFlowFailureText(FirstError)}`,
 		);
 	}
 
-	NoteTaskDtos(State, Tasks);
+	NoteTaskDTOs(State, Tasks);
 
 	return Tasks;
 };

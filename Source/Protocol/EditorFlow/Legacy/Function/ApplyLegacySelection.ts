@@ -12,7 +12,7 @@ import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
 
 import TransitionEditor from "../../Editor/Function/TransitionEditor.js";
 
-import SelectionDtosOf from "../../Normalize/Selection/Function/SelectionDtosOf.js";
+import SelectionDTOsOf from "../../Normalize/Selection/Function/SelectionDTOsOf.js";
 
 import ProxyOf from "../../State/Function/ProxyOf.js";
 
@@ -29,7 +29,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-	const Selections = SelectionDtosOf(Record?.selections ?? Record?.selection);
+	const Selections = SelectionDTOsOf(Record?.selections ?? Record?.selection);
 
 	Editor.Selections = Selections;
 
@@ -44,7 +44,7 @@ export default async (
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
 	await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
-		Editor.Id,
+		Editor.ID,
 
 		{
 			selections: SelectionsDto,

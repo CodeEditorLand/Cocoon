@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Testing/Route/Function/TestingGetTestsRelatedToCodeRoute
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import { NormalizeUri } from "../../../../InitData.js";
+import { NormalizeURI } from "../../../../InitData.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
@@ -30,8 +30,8 @@ export default (): ReverseRoute => {
 			const UriRaw = TestingArgumentOf(Payload, 0, "uri");
 
 			if (UriRaw === undefined || UriRaw === null || UriRaw === "") {
-				throw new GrpcError(
-					GrpcStatus.InvalidArgument,
+				throw new gRPCError(
+					gRPCStatus.InvalidArgument,
 
 					"Cocoon:Reverse:MissingUri:ExtHostTesting$getTestsRelatedToCode",
 				);
@@ -48,7 +48,7 @@ export default (): ReverseRoute => {
 			);
 
 			return ProxyOf(State, "ExtHostTesting").$getTestsRelatedToCode(
-				NormalizeUri(UriRaw),
+				NormalizeURI(UriRaw),
 
 				{
 					column: Number.isFinite(Column) && Column > 0 ? Column : 1,

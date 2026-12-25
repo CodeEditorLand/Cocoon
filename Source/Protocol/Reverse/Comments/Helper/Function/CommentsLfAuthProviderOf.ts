@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Comments/Helper/Function/CommentsLfAuthProviderOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 import CommentsLfAuthFirstOf from "./CommentsLfAuthFirstOf.js";
 
@@ -24,8 +24,8 @@ export default (
 	]);
 
 	if (typeof Raw !== "string" || Raw.length === 0) {
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:MissingProviderId:${Method}`,
 		);

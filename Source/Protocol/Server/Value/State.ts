@@ -7,8 +7,8 @@
 import * as http2 from "node:http2";
 
 import {
-	GrpcError,
-	GrpcStatus,
+	gRPCError,
+	gRPCStatus,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import type ExtHostSink from "../Interface/ExtHostSink.js";
@@ -40,16 +40,16 @@ const State: {
 	ExtHost: undefined,
 
 	HandleMountainNotification: async (Method: string) => {
-		throw new GrpcError(
-			GrpcStatus.Unimplemented,
+		throw new gRPCError(
+			gRPCStatus.Unimplemented,
 
 			`Cocoon:Server:UnmappedNotification:${Method}`,
 		);
 	},
 
 	HandleMountainRequest: async (Method: string) => {
-		throw new GrpcError(
-			GrpcStatus.NotFound,
+		throw new gRPCError(
+			gRPCStatus.NotFound,
 
 			`Cocoon:Server:UnmappedRequest:${Method}`,
 		);

@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Normalize/Selection/Function/DiffLineChangeOf
  */
 
-import { GrpcError, GrpcStatus } from "../../../../Server.js";
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Converts one Monaco `ILineChange` or vanilla tuple into an exclusive range tuple. */
 
@@ -25,8 +25,8 @@ export default (Change: any, Method: string): number[] => {
 			return [OriginalStart, OriginalEnd, ModifiedStart, ModifiedEnd];
 		}
 
-		throw new GrpcError(
-			GrpcStatus.InvalidArgument,
+		throw new gRPCError(
+			gRPCStatus.InvalidArgument,
 
 			`Cocoon:Reverse:InvalidDiffChange:${Method}`,
 		);
