@@ -1,13 +1,13 @@
-# Changelog - Cocoon
+# Changelog - [Cocoon][Cocoon] 🦋
 
-Cocoon is our extension-host sidecar - the Node.js process Mountain spawns to
+[Cocoon][Cocoon] 🦋 is our extension-host sidecar - the Node.js process [Mountain][Mountain] ⛰️ spawns to
 run VS Code extensions through our Effect-TS-driven `vscode` API shim. This file
 records what we built in our voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.2] - Bundled-Electron Profile: Correctness Pass
 
-We brought Cocoon to parity with the bundled workbench profile. Everything in
+We brought [Cocoon][Cocoon] 🦋 to parity with the bundled workbench profile. Everything in
 this section was about making sure events and shapes the workbench reaches for
 actually arrive.
 
@@ -21,7 +21,7 @@ actually arrive.
   (RPC-error path + catch path) and
   `Services/Handler/VSCodeAPI/WorkspaceNamespace/FileSystemNamespace.ts`. We
   honour the JSON-RPC code first; the regex stays as a fallback for older
-  Mountain builds. Classifier matches `no such file or directory`,
+  [Mountain][Mountain] ⛰️ builds. Classifier matches `no such file or directory`,
   `entity not found`, `os error 2`,
   `path is outside of the registered workspace`,
   `permission denied for operation`, and `workspace is not trusted`.
@@ -30,7 +30,7 @@ actually arrive.
 
 ### Fixed
 
-- **`BuildOpenTextDocument` now decodes Mountain's `Vec<u8>` body** to a UTF-8
+- **`BuildOpenTextDocument` now decodes [Mountain][Mountain] ⛰️'s `Vec<u8>` body** to a UTF-8
   string and exposes the full `TextDocument` API (`positionAt`, `offsetAt`,
   `lineAt`, `getWordRangeAtPosition`, `validateRange`, `validatePosition`). The
   npm extension's `readScripts` calls `positionAt` once per script entry; it was
@@ -67,10 +67,10 @@ extensions need.
   `didChangeTextDocument`, `didCloseTextDocument`, `didSaveTextDocument`.
 - **`DocumentContentHandler`**: `BuildTextDocument()` with 35+ language
   identifier mappings, document version tracking, `HandleDocumentSave()`.
-- **Extension storage, secrets, and window messaging** wired to Mountain (~221
+- **Extension storage, secrets, and window messaging** wired to [Mountain][Mountain] ⛰️ (~221
   lines added to `GRPCServerService`).
-- **Bidirectional language-provider sync** with Mountain (~116 lines):
-  registration round-trips so the workbench sees the same provider list Cocoon
+- **Bidirectional language-provider sync** with [Mountain][Mountain] ⛰️ (~116 lines):
+  registration round-trips so the workbench sees the same provider list [Cocoon][Cocoon] 🦋
   does.
 - **Platform abstraction layer** under `Source/Platform/`: `Environment.ts`,
   `Logger.ts`, `OS.ts`, `Process.ts`, `Service.ts`, `TypeConverter.ts`.
@@ -82,13 +82,13 @@ extensions need.
 ### Fixed
 
 - **`executeCommand` field-name** correction so command dispatch reaches
-  Mountain's command registry.
+  [Mountain][Mountain] ⛰️'s command registry.
 - **Document-state parsing refinement** so an extension reading the same buffer
   the workbench paints sees consistent revisions.
 
 ## [v2.0] - Editor Launch (Effect-TS Rewrite)
 
-The Effect-TS rewrite quarter. We took Cocoon from a hand-rolled imperative
+The Effect-TS rewrite quarter. We took [Cocoon][Cocoon] 🦋 from a hand-rolled imperative
 bootstrap to a layered runtime where every async boundary is structured.
 
 ### Added (core migration)
@@ -98,7 +98,7 @@ bootstrap to a layered runtime where every async boundary is structured.
     - `Extension.ts` (415 lines) - extension lifecycle via `SubscriptionRef`.
     - `Health.ts` (266 lines) - periodic health checks and service status.
     - `MountainClient.ts` (433 lines) - gRPC client with retry logic.
-    - `RPCServer.ts` (397 lines) - gRPC server for inbound Mountain requests.
+    - `RPCServer.ts` (397 lines) - gRPC server for inbound [Mountain][Mountain] ⛰️ requests.
     - `Telemetry.ts` (375 lines) - unified logging, metrics, span
       instrumentation.
     - `index.ts` (96 lines) - `Layer.compose` exports.
@@ -113,7 +113,7 @@ bootstrap to a layered runtime where every async boundary is structured.
 - **`Effect/ModuleInterceptor.ts`** (493 lines) - security sandboxing for
   `require('vscode')` and friends.
 - **`Services/EchoActionClient.ts`** (530 lines) - bidirectional action dispatch
-  into the Echo scheduler.
+  into the [Echo][Echo] 📣 scheduler.
 - **`Generated/Vine.ts`** (693 lines) - proto-loader generated types.
 - **`Scripts/compile-grpc-protocol.js`** (263 lines) - proto-compile helper.
 - **13 service interfaces** in `Interfaces/`: `IAPIFactory`,
@@ -145,9 +145,9 @@ We added `Source/IPC/` with `Generated.ts` (gRPC stubs) and the
 structural reorganisation. Effect 3.16.10 → 3.18.1, `@effect/platform` 0.87.1 →
 0.92.1, `@effect/platform-node` 0.88.3 → 0.98.2.
 
-## [v1.1] - Architecture Buildout (Cocoon born from scratch)
+## [v1.1] - Architecture Buildout ([Cocoon][Cocoon] 🦋 born from scratch)
 
-The first quarter Cocoon existed - roughly 400 commits and ~33k lines landed.
+The first quarter [Cocoon][Cocoon] 🦋 existed - roughly 400 commits and ~33k lines landed.
 
 ### Added
 
@@ -161,10 +161,34 @@ The first quarter Cocoon existed - roughly 400 commits and ~33k lines landed.
 - **`TypeConverter` layer**: `TypeConverter/Command.ts`, `Main/Range.ts`,
   `Main/TextEdit.ts`, `Main/URI.ts`, `Dialog/OpenDialogOption.ts`,
   `Dialog/SaveDialogOption.ts`, `Task.ts`.
-- **Mountain handshake** - our first gRPC integration end-to-end.
+- **[Mountain][Mountain] ⛰️ handshake** - our first gRPC integration end-to-end.
 - **`Skeleton/L1.ts`** (166 lines) for Layer-1 init.
 
 ### First-release dependencies
 
 - Effect 3.16.10, `@effect/platform` 0.87.1, `@effect/platform-node` 0.88.3,
   `@types/node` 24.0.8.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

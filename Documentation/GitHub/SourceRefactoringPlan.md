@@ -1,6 +1,6 @@
-# Cocoon Source Reference
+# [Cocoon][Cocoon] 🦋 Source Reference
 
-This reference maps the Cocoon source tree: where each module lives, how data
+This reference maps the [Cocoon][Cocoon] 🦋 source tree: where each module lives, how data
 moves through the process and protocol boundaries, and what each subsystem owns.
 It describes the current paths under `Source/` and the generated boundaries that
 surround them.
@@ -66,11 +66,11 @@ Source/
 | `Source/Configuration` | 56    | `Route.ts`, `Variants.ts`, `BundlePlan.ts`                                                                                     | Route policy mirror, build/hosting/transport variants, bundle plan                                                         |
 | `Source/Debug`         | 16    | `Server.ts`                                                                                                                    | Loopback inspection server and command hooks                                                                               |
 | `Source/Hooks`         | 16    | `Enabled.ts`, `Telemetry.ts`, `Debug.ts`, `DevLog.ts`                                                                          | Optional hooks gated by `LAND_COCOON_HOOKS`                                                                                |
-| `Source/Protocol`      | 762   | 13 top-level module barrels plus `Source/Protocol/Generated/`                                                                  | MainContext, Relay, Reverse, Drive, InitData, Handshake, Socket, Server, Rest, Tiles, Latency, EditorFlow, ReverseDefaults |
+| `Source/Protocol`      | 762   | 13 top-level module barrels plus `Source/Protocol/Generated/`                                                                  | MainContext, Relay, Reverse, Drive, InitData, Handshake, Socket, Server, [Rest][Rest] ⛱️, Tiles, Latency, EditorFlow, ReverseDefaults |
 | `Source/Services`      | 2     | `Source/Services/Dev/Log.ts`                                                                                                   | `[DEV:<TAG>]` diagnostic logger                                                                                            |
 | `Source/Telemetry`     | 15    | `Configuration.ts`, `OTLPBridge.ts`                                                                                            | OTLP configuration and fire-and-forget span export                                                                         |
 | `Source/Utility`       | 1     | `Source/Utility/Land/Fix/Log.ts`                                                                                               | `[LandFix:<Tag>]` structured logger                                                                                        |
-| `Source/Export.ts`     | 1     | —                                                                                                                              | Export dialect and payload contracts scanned by Exchange                                                                   |
+| `Source/Export.ts`     | 1     | —                                                                                                                              | Export dialect and payload contracts scanned by [Exchange][Exchange] 🔁                                                                   |
 
 > [!NOTE]
 >
@@ -90,7 +90,7 @@ Source/
   `Source/prepublishOnly.sh` to write the define and target files for
   `Rest Bundle`.
 - `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs` are the
-  Cocoon build and smoke scripts. Maintain owns the build/update/format CLI.
+  [Cocoon][Cocoon] 🦋 build and smoke scripts. [Maintain][Maintain] 💪🏻 owns the build/update/format CLI.
 
 ---
 
@@ -108,11 +108,11 @@ directory.
 | `InitData.ts`                | 23    | `BuildInitData`, `NormalizeInitData`, `ScanExtensions`, `ReadInitDataFile`, `VerifyCommit`, `VerifyPackaging`, `ResolveProduct`, language and URI helpers | InitData construction, normalization, and product verification                                           |
 | `Latency.ts`                 | 2     | `LatencyBudgets`, `Measure`                                                                                                                               | Declared latency budgets and wall-clock measurement                                                      |
 | `MainContext.ts`             | 22    | `Classify`, `RegisterMainContext`, `NativeHandlers`, `Generated`, `NewLedger`, `Snapshot`, `SetExtensionSnapshot`, `ExtensionDescriptionOf`               | MainContext classification, native bootstrap replies, handler registration, and ledger                   |
-| `Relay.ts`                   | 53    | `CreateRelay`, `RelayAddress`, `RelayMethod`, `RelayParameters`, codec, capture, and queue helpers                                                        | Route-aware gRPC transport to Mountain and binary payload handling                                       |
-| `Rest.ts`                    | 2     | `Entry`, `ResolveOut`                                                                                                                                     | Rest output resolution and required extension-host entry                                                 |
+| `Relay.ts`                   | 53    | `CreateRelay`, `RelayAddress`, `RelayMethod`, `RelayParameters`, codec, capture, and queue helpers                                                        | Route-aware gRPC transport to [Mountain][Mountain] ⛰️ and binary payload handling                                       |
+| `Rest.ts`                    | 2     | `Entry`, `ResolveOut`                                                                                                                                     | [Rest][Rest] ⛱️ output resolution and required extension-host entry                                                 |
 | `Reverse.ts`                 | 461   | `CreateReverse`, `DispatchRequest`, `DispatchNotification`, `ReverseRequests`, `ReverseNotifications`                                                     | Reverse dispatch from Mountain/Sky methods onto `ExtHostContext` proxies                                 |
 | `ReverseDefaults.ts`         | 27    | `LoadBridgeRuntime`, buffer helpers, `SendExtensionHostTerminate`, lifecycle helpers, `WaitForExtensionHostStorageFlush`                                  | Buffer conversion, terminate-frame send, lifecycle cell, and storage-call tracking                       |
-| `Server.ts`                  | 48    | `Start`, `Stop`, `SetMountainHandlers`, `AttachExtHost`, `DetachExtHost`, `SendToExtHost`, `GrpcError`, `GrpcStatus`                                      | Cocoon Vine gRPC server, authentication, cancellation, and ext-host sink                                 |
+| `Server.ts`                  | 48    | `Start`, `Stop`, `SetMountainHandlers`, `AttachExtHost`, `DetachExtHost`, `SendToExtHost`, `GrpcError`, `GrpcStatus`                                      | [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server, authentication, cancellation, and ext-host sink                                 |
 | `Socket.ts`                  | 8     | `TransportPlan`, `SocketSource`, `Listen`, `Inherited`, `PipePath`                                                                                        | Named pipe or Unix socket listener, inherited descriptor, and transport plan                             |
 | `Tiles.ts`                   | 13    | `CocoonTiles`, `InitDataDefaults`, `Known`, `Handle`, `Evidence_Of`, `Evidence_Errors`, `Path_Errors`                                                     | Tile registry, evidence checks, and InitData default projection                                          |
 | `Source/Protocol/Generated/` | 2     | `ReversePolicy.ts` (policy + `RouteFacts`), `ReverseRoutes.ts` (generated)                                                                                | Authored reverse-route policy, parity facts, and generated route rows                                    |
@@ -134,7 +134,7 @@ directory.
 
 1. `Source/Bootstrap/Implementation/Cocoon/Main.ts` calls `HostingPlan()` from
    `Source/Bootstrap/Implementation/Cocoon/Hosting.ts`.
-2. `ResolveOut()` in `Source/Protocol/Rest.ts` returns the first Rest output
+2. `ResolveOut()` in `Source/Protocol/Rest.ts` returns the first [Rest][Rest] ⛱️ output
    containing the `extensionHostProcess.js` entry.
 3. `BuildInitData(Out)` in `Source/Protocol/InitData.ts` reads
    `LAND_INIT_DATA_FILE` when present or synthesizes the payload, then
@@ -142,7 +142,7 @@ directory.
 4. `Source/Protocol/Socket.ts` selects and opens the transport. For `Pipe` and
    `Bridge`, `Listen` creates the listener; for `InheritedSocket`, `Inherited`
    wraps the inherited descriptor.
-5. `StartServer()` in `Source/Protocol/Server.ts` starts the Cocoon Vine gRPC
+5. `StartServer()` in `Source/Protocol/Server.ts` starts the [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC
    server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}` for the listener path.
 6. `RunPort()` in `Source/Bootstrap/Implementation/Cocoon/Port.ts` runs
    `CreateHandshake` over the accepted connection. `Ready` sends InitData;
@@ -150,7 +150,7 @@ directory.
 7. `StartHost` resets Relay state and the lifecycle cell, registers MainContext
    handlers through `RegisterBridge`, creates the reverse dispatcher with
    `CreateReverse`, and starts `Drive`.
-8. `Main.ts` sets the extension-host environment and imports Rest's
+8. `Main.ts` sets the extension-host environment and imports [Rest][Rest] ⛱️'s
    `extensionHostProcess.js` in-process.
 
 ```mermaid
@@ -170,14 +170,14 @@ graph LR
 
 ### MainContext call flow
 
-1. Rest's extension host calls a `MainThread*Shape` method over `RPCProtocol`.
+1. [Rest][Rest] ⛱️'s extension host calls a `MainThread*Shape` method over `RPCProtocol`.
 2. `Source/Protocol/MainContext.ts` classifies the method with `Classify`.
 3. `Native` runs one of the six `NativeHandlers`; `Relay` calls the hook from
    `Source/Protocol/Relay.ts` `CreateRelay`; `Upstream` and `Discard` record a
    reason and resolve `undefined`.
 4. `Source/Protocol/Relay.ts` applies the route policy from
    `Source/Configuration/Route.ts`, POSTs
-   `/Vine.CocoonService/ProcessMountainRequest` to Mountain, and returns the
+   `/Vine.CocoonService/ProcessMountainRequest` to [Mountain][Mountain] ⛰️, and returns the
    JSON `Result`.
 5. The ledger records the kind and reason. `Snapshot(Ledger)` is exposed on the
    debug `/health` route at `bridge.MainContext`.
@@ -206,14 +206,14 @@ sequenceDiagram
 
 ### Reverse call flow
 
-1. Mountain or Sky calls `/Vine.CocoonService/ProcessMountainRequest` or
-   `/Vine.CocoonService/SendMountainNotification` on the Cocoon server.
+1. [Mountain][Mountain] ⛰️ or [Sky][Sky] 🌌 calls `/Vine.CocoonService/ProcessMountainRequest` or
+   `/Vine.CocoonService/SendMountainNotification` on the [Cocoon][Cocoon] 🦋 server.
 2. `Source/Protocol/Server.ts` decodes the method and parameters and forwards
    them to the reverse dispatcher created by `Source/Protocol/Reverse.ts`
    `CreateReverse`.
 3. `DispatchRequest` looks up `ReverseRequests[Method]`; `DispatchNotification`
    looks up `ReverseNotifications[Method]`.
-4. The route calls the matching `ExtHostContext` proxy on Rest's extension host.
+4. The route calls the matching `ExtHostContext` proxy on [Rest][Rest] ⛱️'s extension host.
 5. The result is serialized to JSON and returned in `GenericResponse.Result`.
 
 Unmapped methods answer `Cocoon:Reverse:UnmappedRequest:<method>` or
@@ -281,7 +281,7 @@ does not classify methods, open transport, or keep state.
 ### Configuration
 
 `Source/Configuration` owns the route mirror, variant selection, and bundle
-plan. `Route.ts` mirrors Vine's route record and policy; `Variants.ts` maps
+plan. `Route.ts` mirrors [Vine][Vine] 🌿's route record and policy; `Variants.ts` maps
 content variants, hosting rows, and transport rows; `BundlePlan.ts` writes the
 define and target files that `Rest Bundle` reads.
 
@@ -291,8 +291,8 @@ define and target files that `Rest Bundle` reads.
 
 - **MainContext** classifies every method, runs the six native bootstrap
   replies, records a ledger, and exposes a snapshot.
-- **Relay** applies route policy and transports `Relay` calls to Mountain.
-- **Server** receives Mountain's reverse requests and notifications, validates
+- **Relay** applies route policy and transports `Relay` calls to [Mountain][Mountain] ⛰️.
+- **Server** receives [Mountain][Mountain] ⛰️'s reverse requests and notifications, validates
   the token, handles cancellation, and relays ext-host frames.
 - **Reverse** maps `cocoon:notify` and `cocoon:request` methods onto
   `ExtHostContext` proxies with per-dispatcher state.
@@ -301,7 +301,7 @@ define and target files that `Rest Bundle` reads.
 - **InitData** builds and normalizes the handshake payload.
 - **Handshake** and **Socket** own the handshake state machine and transport
   selection.
-- **Rest** resolves the compiled extension host.
+- [**Rest**][Rest] ⛱️ resolves the compiled extension host.
 - **Tiles** declares the tile registry and InitData defaults.
 - **Latency** declares budgets and measures elapsed time.
 - **EditorFlow** owns the editor, selection, and tab mirror.
@@ -341,8 +341,8 @@ and once-only variants. They are separate loggers: `Trace` controls DevLog tags;
 ### Export and Test
 
 `Source/Export.ts` declares the export dialect and payload contracts scanned by
-Exchange. `Test` owns the gates and fixtures; `Test/Fixtures/Rest` holds minimal
-Rest fixtures and is not a real Rest output.
+[Exchange][Exchange] 🔁. `Test` owns the gates and fixtures; `Test/Fixtures/Rest` holds minimal
+[Rest][Rest] ⛱️ fixtures and is not a real [Rest][Rest] ⛱️ output.
 
 ---
 
@@ -362,10 +362,10 @@ Rest fixtures and is not a real Rest output.
 The lifecycle cell is process-wide and observes one extension host at a time. A
 new protocol session resets it to `Running`. `Reattached` records a session
 attached after `Exited`; the vanilla extension host calls `process.exit` after
-deactivation, so Mountain reports the post-reload session.
+deactivation, so [Mountain][Mountain] ⛰️ reports the post-reload session.
 
 The exit gate in `Main.ts` covers the in-process `CocoonInProcess` path. It
-wraps `process.exit` before Rest's extension host is imported, waits up to 1500
+wraps `process.exit` before [Rest][Rest] ⛱️'s extension host is imported, waits up to 1500
 ms for tracked storage RPCs to settle, marks `Flushed` and `Exited`, and then
 calls the native exit. A non-terminate exit bypasses the gate.
 
@@ -375,12 +375,12 @@ calls the native exit. A non-terminate exit bypasses the gate.
 
 | File                                                                                 | Owner                        | Kind         | Change process                                                                 |
 | ------------------------------------------------------------------------------------ | ---------------------------- | ------------ | ------------------------------------------------------------------------------ |
-| `Configuration/Generated/MainContext.ts`                                             | Water Emit                   | Generated    | Regenerate from Water; do not hand-edit                                        |
-| `Configuration/Generated/.Water_Emit.json`                                           | Water Emit                   | Generated    | Regenerate; manifest for the emitted table                                     |
-| `Source/Protocol/Generated/ReversePolicy.ts`                                         | Cocoon                       | Authored     | Edit the policy, then run `Maintain Codegen Reverse`                           |
-| `Source/Protocol/Generated/ReverseRoutes.ts`                                         | Maintain Codegen Reverse     | Generated    | Regenerate from the policy, Rest protocol facts, and Mountain/Vine sender scan |
-| `Configuration/Route.js`, `Configuration/Variants.js`, `Configuration/BundlePlan.js` | Rest Compile                 | Compiled     | Build from `Source/Configuration`; do not hand-edit                            |
-| `Target/**`                                                                          | Rest Compile and Rest Bundle | Build output | Produced by `Source/prepublishOnly.sh`; not source                             |
+| `Configuration/Generated/MainContext.ts`                                             | [Water][Water] 💧 Emit                   | Generated    | Regenerate from [Water][Water]; do not hand-edit                                        |
+| `Configuration/Generated/.Water_Emit.json`                                           | [Water][Water] 💧 Emit                   | Generated    | Regenerate; manifest for the emitted table                                     |
+| `Source/Protocol/Generated/ReversePolicy.ts`                                         | [Cocoon][Cocoon] 🦋                       | Authored     | Edit the policy, then run `Maintain Codegen Reverse`                           |
+| `Source/Protocol/Generated/ReverseRoutes.ts`                                         | [Maintain][Maintain] 💪🏻 Codegen Reverse     | Generated    | Regenerate from the policy, [Rest][Rest] ⛱️ protocol facts, and Mountain/Vine sender scan |
+| `Configuration/Route.js`, `Configuration/Variants.js`, `Configuration/BundlePlan.js` | [Rest][Rest] ⛱️ Compile                 | Compiled     | Build from `Source/Configuration`; do not hand-edit                            |
+| `Target/**`                                                                          | [Rest][Rest] ⛱️ Compile and [Rest][Rest] Bundle | Build output | Produced by `Source/prepublishOnly.sh`; not source                             |
 
 `Configuration/Generated/MainContext.ts` reports 89 shapes, 565 methods, 565
 `Relay` rows, 0 `Upstream` rows, and a digest over the canonical method rows.
@@ -427,7 +427,7 @@ The test suite is split by boundary: `MainContext`, `Tiles`, `Observed`, and
 - [README](./README.md) - current shape, source map, and boundaries
 - [Architecture](./Architecture.md) - layer map and startup sequence
 - [DeepDive](./DeepDive.md) - module contracts and limits
-- [Integration Reference](./CocoonImplementationPlan.md) - Wind and Mountain
+- [Integration Reference](./CocoonImplementationPlan.md) - [Wind][Wind] 🍃 and [Mountain][Mountain] ⛰️
   integration contract
 - [Implementation Summary](./CocoonImplementationSummary.md) - subsystem map and
   capabilities
@@ -436,13 +436,13 @@ The test suite is split by boundary: `MainContext`, `Tiles`, `Observed`, and
 - [Batch and Ownership Map](./RefactoringBatchPlan.md) - module groupings and
   change boundaries
 - [VS Code Validation Checklist](./VsCodeValidationChecklist.md) - parity checks
-- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) ⛱️ -
   compiled VS Code tree owner
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   native host and process supervisor
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
   gRPC contract
-- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) 🌳 -
   Rust/WASM extension host
 
 ---
@@ -451,3 +451,27 @@ The test suite is split by boundary: `MainContext`, `Tiles`, `Observed`, and
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Cocoon) |
 [Report an Issue](https://github.com/CodeEditorLand/Cocoon/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

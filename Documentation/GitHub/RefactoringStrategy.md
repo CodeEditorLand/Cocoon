@@ -1,6 +1,6 @@
-# Cocoon Source Conventions
+# [Cocoon][Cocoon] 🦋 Source Conventions
 
-This document records the source conventions the Cocoon tree follows: file and
+This document records the source conventions the [Cocoon][Cocoon] 🦋 tree follows: file and
 export shape, directory taxonomy, naming, module headers, barrel and import
 rules, ownership boundaries, error and state conventions, and the gates that
 keep them true. It is the style and boundary reference for changes under
@@ -34,15 +34,15 @@ directories, and 18 test files under `Test/`.
 
 The authority order for a change is:
 
-1. **Rest's compiled tree and protocol facts.** The `MainContext` and
-   `ExtHostContext` method sets come from Rest's output.
-2. **Water Emit output.** `Configuration/Generated/MainContext.ts` is the
+1. **[Rest][Rest] ⛱️'s compiled tree and protocol facts.** The `MainContext` and
+   `ExtHostContext` method sets come from [Rest][Rest] ⛱️'s output.
+2. **[Water][Water] 💧 Emit output.** `Configuration/Generated/MainContext.ts` is the
    generated table for MainContext identifiers, methods, kinds, and evidence.
-3. **Authored Cocoon policy.** `Source/Protocol/Generated/ReversePolicy.ts`
+3. **Authored [Cocoon][Cocoon] 🦋 policy.** `Source/Protocol/Generated/ReversePolicy.ts`
    (authored policy plus the regenerated `RouteFacts` parity section),
    `Source/Configuration/Route.ts`, and `Source/Configuration/Variants.ts` hold
-   the policy Cocoon applies.
-4. **Cocoon implementation and tests.** Module headers, source, and `Test/`
+   the policy [Cocoon][Cocoon] 🦋 applies.
+4. **[Cocoon][Cocoon] 🦋 implementation and tests.** Module headers, source, and `Test/`
    gates prove the current behavior.
 
 > [!IMPORTANT]
@@ -191,7 +191,7 @@ Two directories are deliberate exceptions:
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Land-owned             | `LAND_COCOON_VARIANT`, `LAND_COCOON_BUILD`, `LAND_EXTHOST_CHILD`, `LAND_EXTHOST_TRANSPORT`, `LAND_VSCODE_OUT`, `LAND_INIT_DATA_FILE`, `LAND_ACTIVATE_EVENT`, `LAND_DRIVE_DELAY_MS` |
 | Upstream compatibility | `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_EXTHOST_FD`, `VSCODE_PARENT_PID`, `VSCODE_RECONNECTION_GRACE_TIME`, `VSCODE_NLS_CONFIG`                                                         |
-| Mountain and Vine      | `MOUNTAIN_GRPC_HOST`, `MOUNTAIN_GRPC_PORT`, `MOUNTAIN_ENABLE_TLS`, `MOUNTAIN_TLS_CA`, `VINE_AUTH_TOKEN`, `LAND_MOUNTAIN_GRPC`                                                      |
+| [Mountain][Mountain] ⛰️ and [Vine][Vine] 🌿      | `MOUNTAIN_GRPC_HOST`, `MOUNTAIN_GRPC_PORT`, `MOUNTAIN_ENABLE_TLS`, `MOUNTAIN_TLS_CA`, `VINE_AUTH_TOKEN`, `LAND_MOUNTAIN_GRPC`                                                      |
 | Diagnostics            | `DebugServer`, `DebugServerPortCocoon`, `Trace`, `Mend`, `Emit`, `Capture`, `Pipe`, `Record`                                                                                       |
 
 Keep the exact casing. Environment names are part of the contract and are read
@@ -212,7 +212,7 @@ at process start or module load, so a spelling change is a behavior change.
 
 - MainContext surfaces are `ExtHostRPC/<Shape>`; methods are `$<method>`, for
   example `ExtHostRPC/MainThreadCommandsShape/$getCommands`.
-- Reverse keys are the method names Mountain or Sky sends on `cocoon:notify` or
+- Reverse keys are the method names [Mountain][Mountain] ⛰️ or [Sky][Sky] 🌌 sends on `cocoon:notify` or
   `cocoon:request`; keep the exact spelling, including compatibility aliases.
 - `@module` paths omit the `Source/` prefix and the `.ts` suffix, for example
   `@module Protocol/Relay/Function/Transport/CreateRelay` and
@@ -301,9 +301,9 @@ header, and `Source/Export.ts` uses a `//` header.
   `Configuration/Generated/MainContext.ts` (the source import uses the ESM `.js`
   specifier); it does not copy the table.
 - `Source/Export.ts` is a scanned contract file. Keep its dialect and payload
-  rows stable; Exchange reads it and it is not a runtime registry.
+  rows stable; [Exchange][Exchange] 🔁 reads it and it is not a runtime registry.
 - Generated files are imported, not edited. Regenerate them through their owner:
-  Water Emit for `Configuration/Generated/MainContext.ts`, and
+  [Water][Water] 💧 Emit for `Configuration/Generated/MainContext.ts`, and
   `Maintain Codegen Reverse` for `Source/Protocol/Generated/ReverseRoutes.ts`.
 
 > [!IMPORTANT]
@@ -318,17 +318,17 @@ header, and `Source/Export.ts` uses a `//` header.
 
 ### Cross-Element ownership
 
-| Area                                                                      | Owner                    | Cocoon's role                                | Change rule                                                                      |
+| Area                                                                      | Owner                    | [Cocoon][Cocoon] 🦋's role                                | Change rule                                                                      |
 | ------------------------------------------------------------------------- | ------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------- |
-| Compiled VS Code tree                                                     | Rest                     | Consumer and host                            | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it        |
-| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | Rest                     | Hosted code                                  | Do not reimplement the `vscode` API in Cocoon                                    |
-| MainContext generated table                                               | Water Emit               | Consumer                                     | Regenerate; do not hand-edit `Configuration/Generated/MainContext.ts`            |
-| Reverse route facts                                                       | Maintain Codegen Reverse | Policy author                                | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts` |
-| Route record and policy                                                   | Vine and Mountain        | Mirror in `Source/Configuration/Route.ts`    | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                  |
-| Policy, state, health, restart                                            | Mountain                 | Client and server boundary                   | Do not move policy or health ownership into Cocoon                               |
-| UI and channel bridge                                                     | Wind and Sky             | Consumer                                     | Do not render UI in Cocoon; window and dialog calls travel through Mountain      |
-| Rust/WASM extension host                                                  | Grove                    | Separate Element                             | Do not fold Grove into Cocoon's Node host                                        |
-| Build, update, and format CLI                                             | Maintain                 | Cocoon keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`          |
+| Compiled VS Code tree                                                     | [Rest][Rest] ⛱️                     | Consumer and host                            | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it        |
+| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [Rest][Rest] ⛱️                     | Hosted code                                  | Do not reimplement the `vscode` API in [Cocoon][Cocoon] 🦋                                    |
+| MainContext generated table                                               | [Water][Water] 💧 Emit               | Consumer                                     | Regenerate; do not hand-edit `Configuration/Generated/MainContext.ts`            |
+| Reverse route facts                                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse | Policy author                                | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts` |
+| Route record and policy                                                   | [Vine][Vine] 🌿 and [Mountain][Mountain] ⛰️        | Mirror in `Source/Configuration/Route.ts`    | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                  |
+| Policy, state, health, restart                                            | [Mountain][Mountain] ⛰️                 | Client and server boundary                   | Do not move policy or health ownership into [Cocoon][Cocoon] 🦋                               |
+| UI and channel bridge                                                     | [Wind][Wind] 🍃 and [Sky][Sky] 🌌             | Consumer                                     | Do not render UI in [Cocoon][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️      |
+| Rust/WASM extension host                                                  | [Grove][Grove] 🌳                    | Separate Element                             | Do not fold [Grove][Grove] into [Cocoon][Cocoon] 🦋's Node host                                        |
+| Build, update, and format CLI                                             | [Maintain][Maintain] 💪🏻                 | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`          |
 
 ### Cocoon-internal ownership
 
@@ -336,7 +336,7 @@ header, and `Source/Export.ts` uses a `//` header.
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `Source/Configuration`    | Route mirror, variants, hosting/transport selection, bundle plan                                                           | Runtime protocol state or transport                        |
 | `Source/Bootstrap`        | Process entry, hosting selection, handshake port, child/worker/stdio entries, lifecycle helpers                            | MainContext classification or reverse dispatch             |
-| `Source/Protocol`         | MainContext, Relay, Reverse, Drive, InitData, Handshake, Socket, Server, Rest, Tiles, Latency, EditorFlow, ReverseDefaults | Process entry policy or build scripts                      |
+| `Source/Protocol`         | MainContext, Relay, Reverse, Drive, InitData, Handshake, Socket, Server, [Rest][Rest] ⛱️, Tiles, Latency, EditorFlow, ReverseDefaults | Process entry policy or build scripts                      |
 | `Source/Bridge`           | `RegisterBridge` handler wiring                                                                                            | Classification, transport, or state                        |
 | `Source/Debug`            | Loopback inspection server and command hooks                                                                               | Production gating or extension-host control                |
 | `Source/Telemetry`        | OTLP configuration and span export                                                                                         | Batching, retry, or exit flush                             |
@@ -363,7 +363,7 @@ header, and `Source/Export.ts` uses a `//` header.
 - gRPC boundaries use `GrpcError(GrpcStatus.<Status>, "Cocoon:...")`. Unmapped
   reverse methods answer `Cocoon:Reverse:UnmappedRequest:<method>` or
   `Cocoon:Reverse:UnmappedNotification:<method>`.
-- A MainContext `Relay` call that Mountain reports as `-32601`, `Unimplemented`,
+- A MainContext `Relay` call that [Mountain][Mountain] ⛰️ reports as `-32601`, `Unimplemented`,
   or `Method ... not found` is a compatibility case: record
   `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
   resolve `undefined`. Other Relay failures record
@@ -371,7 +371,7 @@ header, and `Source/Export.ts` uses a `//` header.
 - `Source/Protocol/Server.ts` answers `Cocoon:Server:UnmappedRequest:<method>`
   or `Cocoon:Server:UnmappedNotification:<method>` before the handshake, and
   `Cocoon:Reverse:Unmapped*` after it.
-- A missing Rest output throws `Rest output not found; set LAND_VSCODE_OUT`.
+- A missing [Rest][Rest] ⛱️ output throws `Rest output not found; set LAND_VSCODE_OUT`.
 - A handshake timeout closes the port and logs
   `[cocoon] Cocoon:Handshake:Timeout:<ms>ms`; it does not leave the caller
   waiting.
@@ -393,7 +393,7 @@ route.
 - **Process-wide:** Relay provider and quick-input capture is the fallback for
   handles a dispatcher has not seen. `StartHost` resets Relay state for a new
   protocol session.
-- **Lifecycle cell:** one cell per Cocoon process records
+- **Lifecycle cell:** one cell per [Cocoon][Cocoon] 🦋 process records
   `Running -> ShutdownRequested|Reloading -> Deactivating -> Flushed -> Exited`,
   plus `Reattached`. `StartHost` resets it for each session. Invalid transitions
   log a warning instead of corrupting the cell.
@@ -401,7 +401,7 @@ route.
   `MainThreadStorageShape` RPCs; the exit gate waits up to 1500 ms for them to
   settle before `process.exit`.
 - **Buffers:** base64 crosses the JSON boundary; `ReverseDefaults` revives it
-  into Rest's `VSBuffer`, and `SerializableObjectWithBuffers` carries binary
+  into [Rest][Rest] ⛱️'s `VSBuffer`, and `SerializableObjectWithBuffers` carries binary
   entries to the ext host.
 
 > [!WARNING]
@@ -434,8 +434,8 @@ server checks do not race.
   `@module Test/<Name>`, `## Contract`, and `## Limits`.
 - Tests that read generated tables read the real file, for example
   `Configuration/Generated/MainContext.ts`, rather than copying its rows.
-- `Test/Fixtures/Rest` holds minimal Rest fixtures for tests; it is not a real
-  Rest output.
+- `Test/Fixtures/Rest` holds minimal [Rest][Rest] ⛱️ fixtures for tests; it is not a real
+  [Rest][Rest] ⛱️ output.
 - A behavior change updates the matching gate:
     - MainContext classification: `Test/MainContext.test.ts`,
       `Test/Tiles.test.ts`, and `Test/Observed.test.ts`.
@@ -456,7 +456,7 @@ server checks do not race.
 
 > [!NOTE]
 >
-> `Test/MainContext.test.ts` proves the generated table against Water's protocol
+> `Test/MainContext.test.ts` proves the generated table against [Water][Water] 💧's protocol
 > facts and the generated digest. It also proves the runtime split: 6 `Native`
 > methods, 559 `Relay` methods, 0 `Upstream`, and 0 `Discard` for declared
 > methods.
@@ -481,7 +481,7 @@ server checks do not race.
   the route smokes, and writes `Target/receipts/Build.json`.
 - `Target/**` and `Configuration/**` are build outputs. Do not edit them by
   hand.
-- Maintain owns the build/update/format CLI. Cocoon keeps its own build and
+- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI. [Cocoon][Cocoon] 🦋 keeps its own build and
   smoke scripts: `Source/Run.sh`, `Source/prepublishOnly.sh`, and
   `Source/Smoke.mjs`.
 
@@ -506,7 +506,7 @@ server checks do not race.
 ## Change Checklist ✅
 
 - [ ] The change is in the owning area; cross-Element changes were coordinated
-      with Rest, Mountain, Vine, Wind/Sky, or Grove as needed.
+      with [Rest][Rest] ⛱️, [Mountain][Mountain] ⛰️, [Vine][Vine] 🌿, Wind/Sky, or [Grove][Grove] 🌳 as needed.
 - [ ] An implementation file has one default export; a new public symbol is
       added to the module barrel.
 - [ ] The module header `## Contract` and `## Limits` match the behavior.
@@ -528,7 +528,7 @@ server checks do not race.
 - [README](./README.md) - current shape, source map, and boundaries
 - [Architecture](./Architecture.md) - layer map and startup sequence
 - [DeepDive](./DeepDive.md) - module contracts and limits
-- [Integration Reference](./CocoonImplementationPlan.md) - Wind and Mountain
+- [Integration Reference](./CocoonImplementationPlan.md) - [Wind][Wind] 🍃 and [Mountain][Mountain] ⛰️
   integration contract
 - [Implementation Summary](./CocoonImplementationSummary.md) - subsystem map and
   capabilities
@@ -536,13 +536,13 @@ server checks do not race.
 - [Batch and Ownership Map](./RefactoringBatchPlan.md) - module groupings and
   change boundaries
 - [VS Code Validation Checklist](./VsCodeValidationChecklist.md) - parity checks
-- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) ⛱️ -
   compiled VS Code tree owner
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   native host and process supervisor
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
   gRPC contract
-- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) 🌳 -
   Rust/WASM extension host
 
 ---
@@ -551,3 +551,27 @@ server checks do not race.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Cocoon) |
 [Report an Issue](https://github.com/CodeEditorLand/Cocoon/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
