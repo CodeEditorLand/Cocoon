@@ -1,15 +1,16 @@
 # Changelog - [Cocoon][Cocoon] 🦋
 
-[Cocoon][Cocoon] 🦋 is our extension-host sidecar - the Node.js process [Mountain][Mountain] ⛰️ spawns to
-run VS Code extensions through our Effect-TS-driven `vscode` API shim. This file
-records what we built in our voice, version by version. Format adapted from
+[Cocoon][Cocoon] 🦋 is our extension-host sidecar - the Node.js process
+[Mountain][Mountain] ⛰️ spawns to run VS Code extensions through our
+Effect-TS-driven `vscode` API shim. This file records what we built in our
+voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.2] - Bundled-Electron Profile: Correctness Pass
 
-We brought [Cocoon][Cocoon] 🦋 to parity with the bundled workbench profile. Everything in
-this section was about making sure events and shapes the workbench reaches for
-actually arrive.
+We brought [Cocoon][Cocoon] 🦋 to parity with the bundled workbench profile.
+Everything in this section was about making sure events and shapes the workbench
+reaches for actually arrive.
 
 ### Added
 
@@ -21,8 +22,8 @@ actually arrive.
   (RPC-error path + catch path) and
   `Services/Handler/VSCodeAPI/WorkspaceNamespace/FileSystemNamespace.ts`. We
   honour the JSON-RPC code first; the regex stays as a fallback for older
-  [Mountain][Mountain] ⛰️ builds. Classifier matches `no such file or directory`,
-  `entity not found`, `os error 2`,
+  [Mountain][Mountain] ⛰️ builds. Classifier matches
+  `no such file or directory`, `entity not found`, `os error 2`,
   `path is outside of the registered workspace`,
   `permission denied for operation`, and `workspace is not trusted`.
 - **`FileWatcher.Register` benign classifier**: a watcher install on an absent
@@ -30,13 +31,13 @@ actually arrive.
 
 ### Fixed
 
-- **`BuildOpenTextDocument` now decodes [Mountain][Mountain] ⛰️'s `Vec<u8>` body** to a UTF-8
-  string and exposes the full `TextDocument` API (`positionAt`, `offsetAt`,
-  `lineAt`, `getWordRangeAtPosition`, `validateRange`, `validatePosition`). The
-  npm extension's `readScripts` calls `positionAt` once per script entry; it was
-  throwing `is not a function`, which `getScripts` wrapped as a user-visible
-  "failed to parse the file" error. We pre-compute line-start offsets in the
-  shim and binary-search in `positionAt`.
+- **`BuildOpenTextDocument` now decodes [Mountain][Mountain] ⛰️'s `Vec<u8>`
+  body** to a UTF-8 string and exposes the full `TextDocument` API
+  (`positionAt`, `offsetAt`, `lineAt`, `getWordRangeAtPosition`,
+  `validateRange`, `validatePosition`). The npm extension's `readScripts` calls
+  `positionAt` once per script entry; it was throwing `is not a function`, which
+  `getScripts` wrapped as a user-visible "failed to parse the file" error. We
+  pre-compute line-start offsets in the shim and binary-search in `positionAt`.
 
 ## [v2.1] - Full Workbench Lift, Effect-TS Namespace Split
 
@@ -67,11 +68,11 @@ extensions need.
   `didChangeTextDocument`, `didCloseTextDocument`, `didSaveTextDocument`.
 - **`DocumentContentHandler`**: `BuildTextDocument()` with 35+ language
   identifier mappings, document version tracking, `HandleDocumentSave()`.
-- **Extension storage, secrets, and window messaging** wired to [Mountain][Mountain] ⛰️ (~221
-  lines added to `GRPCServerService`).
-- **Bidirectional language-provider sync** with [Mountain][Mountain] ⛰️ (~116 lines):
-  registration round-trips so the workbench sees the same provider list [Cocoon][Cocoon] 🦋
-  does.
+- **Extension storage, secrets, and window messaging** wired to
+  [Mountain][Mountain] ⛰️ (~221 lines added to `GRPCServerService`).
+- **Bidirectional language-provider sync** with [Mountain][Mountain] ⛰️ (~116
+  lines): registration round-trips so the workbench sees the same provider list
+  [Cocoon][Cocoon] 🦋 does.
 - **Platform abstraction layer** under `Source/Platform/`: `Environment.ts`,
   `Logger.ts`, `OS.ts`, `Process.ts`, `Service.ts`, `TypeConverter.ts`.
   Decouples cross-platform paths and process primitives from the Effect-TS
@@ -88,8 +89,9 @@ extensions need.
 
 ## [v2.0] - Editor Launch (Effect-TS Rewrite)
 
-The Effect-TS rewrite quarter. We took [Cocoon][Cocoon] 🦋 from a hand-rolled imperative
-bootstrap to a layered runtime where every async boundary is structured.
+The Effect-TS rewrite quarter. We took [Cocoon][Cocoon] 🦋 from a hand-rolled
+imperative bootstrap to a layered runtime where every async boundary is
+structured.
 
 ### Added (core migration)
 
@@ -98,7 +100,8 @@ bootstrap to a layered runtime where every async boundary is structured.
     - `Extension.ts` (415 lines) - extension lifecycle via `SubscriptionRef`.
     - `Health.ts` (266 lines) - periodic health checks and service status.
     - `MountainClient.ts` (433 lines) - gRPC client with retry logic.
-    - `RPCServer.ts` (397 lines) - gRPC server for inbound [Mountain][Mountain] ⛰️ requests.
+    - `RPCServer.ts` (397 lines) - gRPC server for inbound
+      [Mountain][Mountain] ⛰️ requests.
     - `Telemetry.ts` (375 lines) - unified logging, metrics, span
       instrumentation.
     - `index.ts` (96 lines) - `Layer.compose` exports.
@@ -147,7 +150,8 @@ structural reorganisation. Effect 3.16.10 → 3.18.1, `@effect/platform` 0.87.1 
 
 ## [v1.1] - Architecture Buildout ([Cocoon][Cocoon] 🦋 born from scratch)
 
-The first quarter [Cocoon][Cocoon] 🦋 existed - roughly 400 commits and ~33k lines landed.
+The first quarter [Cocoon][Cocoon] 🦋 existed - roughly 400 commits and ~33k
+lines landed.
 
 ### Added
 

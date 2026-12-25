@@ -23,15 +23,17 @@
 
 [`Cocoon`][Cocoon] 🦋 is the Node.js extension host of [`Land`][Land] 🏞️.
 
-- [`Cocoon`][Cocoon] 🦋 runs the vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️ in a
-  single Node process on its default `CocoonInProcess` route.
+- [`Cocoon`][Cocoon] 🦋 runs the vanilla VS Code extension host compiled by
+  [`Rest`][Rest] ⛱️ in a single Node process on its default `CocoonInProcess`
+  route.
 - It does not implement or translate the `vscode` API itself.
 - The hosted extension host communicates over VS Code's `RPCProtocol`, with
-  `MainContext` handlers supplied by [Cocoon][Cocoon] 🦋 and `ExtHostContext` proxies driven
-  by [Cocoon][Cocoon] 🦋.
-- Native work crosses the [Vine][Vine] 🌿 gRPC contract to [`Mountain`][Mountain] ⛰️: loopback only,
-  token-authenticated, optionally TLS-wrapped. [Cocoon][Cocoon] 🦋 also serves the inbound
-  `Vine.CocoonService` endpoints on loopback.
+  `MainContext` handlers supplied by [Cocoon][Cocoon] 🦋 and `ExtHostContext`
+  proxies driven by [Cocoon][Cocoon] 🦋.
+- Native work crosses the [Vine][Vine] 🌿 gRPC contract to
+  [`Mountain`][Mountain] ⛰️: loopback only, token-authenticated, optionally
+  TLS-wrapped. [Cocoon][Cocoon] 🦋 also serves the inbound `Vine.CocoonService`
+  endpoints on loopback.
 
 ---
 
@@ -82,21 +84,21 @@ graph TB
 
 ## Overview 📋
 
-[`Cocoon`][Cocoon] 🦋 is a small TypeScript/Node wrapper around the compiled VS Code
-extension host. The Element owns process startup, extension-host handshake,
-init-data construction, the reverse bridge, the Cocoon-side [Vine][Vine] 🌿 gRPC server,
-telemetry, diagnostics, and build configuration. The extension API
+[`Cocoon`][Cocoon] 🦋 is a small TypeScript/Node wrapper around the compiled VS
+Code extension host. The Element owns process startup, extension-host handshake,
+init-data construction, the reverse bridge, the Cocoon-side [Vine][Vine] 🌿 gRPC
+server, telemetry, diagnostics, and build configuration. The extension API
 implementation itself comes from Microsoft's code compiled by [Rest][Rest] ⛱️.
 
-| Attribute   | Value                                                                                                                  |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Language    | `TypeScript` on Node.js                                                                                                |
-| Role        | Single-process host of vanilla `extensionHostProcess.js` (default `CocoonInProcess`)                                   |
-| Hosted code | [Rest][Rest] ⛱️'s compiled tree (`@codeeditorland/rest`, `Target/Microsoft/VSCode/out`)                                           |
-| RPC         | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                                                                 |
+| Attribute   | Value                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language    | `TypeScript` on Node.js                                                                                                                        |
+| Role        | Single-process host of vanilla `extensionHostProcess.js` (default `CocoonInProcess`)                                                           |
+| Hosted code | [Rest][Rest] ⛱️'s compiled tree (`@codeeditorland/rest`, `Target/Microsoft/VSCode/out`)                                                        |
+| RPC         | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                                                                                         |
 | Native link | [Vine][Vine] 🌿 gRPC, loopback + token + optional TLS; [Cocoon][Cocoon] 🦋 serves `Vine.CocoonService` on `COCOON_GRPC_PORT` (default `50052`) |
-| Telemetry   | OTLP only, dev-opt-in                                                                                                  |
-| Scripts     | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI             |
+| Telemetry   | OTLP only, dev-opt-in                                                                                                                          |
+| Scripts     | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                      |
 
 ---
 
@@ -156,7 +158,7 @@ tsconfig.check.json                       type-check project
 
 | Path                                                  | Purpose                                                                                                                                                                                                                                                                              |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts`      | Composition root: resolves [Rest][Rest] ⛱️ output, selects hosting/transport, starts the [Vine][Vine] 🌿 gRPC server, wires `Protocol/*` and `Hooks/*`, imports `extensionHostProcess.js`, and installs the storage-flush exit gate                                                                        |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts`      | Composition root: resolves [Rest][Rest] ⛱️ output, selects hosting/transport, starts the [Vine][Vine] 🌿 gRPC server, wires `Protocol/*` and `Hooks/*`, imports `extensionHostProcess.js`, and installs the storage-flush exit gate                                                  |
 | `Source/Bootstrap/Implementation/Cocoon/Port.ts`      | `RunPort` - shared `Ready` -> `InitData` -> `Initialized` -> `RPCProtocol` handshake over a `MessagePortLike`; resets the Relay capture on close                                                                                                                                     |
 | `Source/Bootstrap/Implementation/Cocoon/Hosting.ts`   | `HostingPlan` - runtime hosting selection (`CocoonInProcess` default, `CocoonChild`, `WebWorker`, `ServerChild` external, `None`, `WASM`/unsupported)                                                                                                                                |
 | `Source/Bootstrap/Implementation/Cocoon/Child.ts`     | `RunChild`/`ChildEnvironment` - optional child hosting variant (`LAND_EXTHOST_CHILD=1`)                                                                                                                                                                                              |
@@ -164,7 +166,7 @@ tsconfig.check.json                       type-check project
 | `Source/Bootstrap/Implementation/Cocoon/Stdio.ts`     | `StdioChildSource`/`RunStdio` - length-prefixed stdio child hosting                                                                                                                                                                                                                  |
 | `Source/Bootstrap/Implementation/Cocoon/Lifecycle.ts` | Exit-code naming, termination budget, parent watch, and child terminate helpers                                                                                                                                                                                                      |
 | `Source/Protocol/MainContext.ts`                      | Classifies every `MainContext` method (generated `Relay` by default, `Upstream` reserved + authored `Native` 6 bootstrap override, `Discard` for unknown), keeps the `Ledger`, registers handlers                                                                                    |
-| `Source/Protocol/Relay.ts`                            | `CreateRelay` route-aware gRPC transport to [Mountain][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest` (policy from `LandRoute*`/`LandTransport`, `x-vine-auth-token`, TLS/CA on Remote, explicit error mapping)                                                                         |
+| `Source/Protocol/Relay.ts`                            | `CreateRelay` route-aware gRPC transport to [Mountain][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest` (policy from `LandRoute*`/`LandTransport`, `x-vine-auth-token`, TLS/CA on Remote, explicit error mapping)                                                          |
 | `Source/Protocol/Reverse.ts`                          | `CreateReverse`/`DispatchRequest`/`DispatchNotification` - maps `cocoon:notify`/`cocoon:request` methods onto `ExtHostContext` proxies; backed by generated route tables and `EditorFlow`                                                                                            |
 | `Source/Protocol/Generated/ReverseRoutes.ts`          | Generated reverse-route table (`Maintain Codegen Reverse`)                                                                                                                                                                                                                           |
 | `Source/Protocol/Generated/ReversePolicy.ts`          | Authored reverse-route policy and derived route facts                                                                                                                                                                                                                                |
@@ -172,7 +174,7 @@ tsconfig.check.json                       type-check project
 | `Source/Protocol/Drive.ts`                            | `DriveCalls` + `DeltaCalls`; `Drive` initializes workspace/configuration, sends the initial `$acceptConfigurationChanged`, starts the extension host, activates events, and applies `LAND_EXTENSION_DELTA_FILE`                                                                      |
 | `Source/Protocol/EditorFlow.ts`                       | Full-state editor/selection/active-editor/tab mirror and `DocumentOpened -> EditorAttached -> Active -> PropertiesChanged -> EditorDetached` state machine                                                                                                                           |
 | `Source/Protocol/InitData.ts`                         | `BuildInitData` - `LAND_INIT_DATA_FILE` normalization or product/extension scan, explicit defaults, `VerifyCommit`/`VerifyPackaging`                                                                                                                                                 |
-| `Source/Protocol/Rest.ts`                             | `ResolveOut` - [Rest][Rest] ⛱️ output resolution                                                                                                                                                                                                                                                |
+| `Source/Protocol/Rest.ts`                             | `ResolveOut` - [Rest][Rest] ⛱️ output resolution                                                                                                                                                                                                                                     |
 | `Source/Protocol/Socket.ts`                           | `TransportPlan`/`SocketSource`/`Inherited`/`PipePath`/`Listen`/`Cleanup` - transport selection and IPC listener lifecycle                                                                                                                                                            |
 | `Source/Protocol/Handshake.ts`                        | `CreateHandshake` - `Ready` -> `Initialized` -> `RPC` state machine                                                                                                                                                                                                                  |
 | `Source/Protocol/Tiles.ts`                            | `CocoonTiles` (12 rows: 5 `DriveCalls` + 1 `DeltaCalls` + 6 `Native`), registry API (`Known`/`Handle`/`Evidence_Of`/`Evidence_Errors`/`Path_Errors`), `InitDataDefaults`                                                                                                             |
@@ -181,14 +183,14 @@ tsconfig.check.json                       type-check project
 | `Source/Configuration/Route.ts`                       | Route record + Vine/Mountain policy, profile/overlay, preset and branch mirror shared by Relay and build configs                                                                                                                                                                     |
 | `Source/Configuration/Variants.ts`                    | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + hosting/transport rows) and selection                                                                                                                                                     |
 | `Source/Configuration/BundlePlan.ts`                  | Bundle inputs and defines for one content variant; writes the define and target plan files consumed by `Rest Bundle`                                                                                                                                                                 |
-| `Source/Bridge/MainContext.ts`                        | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to [Mountain][Mountain] ⛰️                                                                                                                                                                                             |
+| `Source/Bridge/MainContext.ts`                        | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to [Mountain][Mountain] ⛰️                                                                                                                                                                              |
 | `Source/Hooks/`                                       | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` (`none`, or a comma-separated hook list; unset/empty enables all)                                                                                                                                           |
 | `Source/Telemetry/OTLPBridge.ts`                      | Fire-and-forget OTLP span export; disables itself on the first failure and never retries                                                                                                                                                                                             |
 | `Source/Telemetry/Configuration.ts`                   | Reads `Pipe`, `Emit`, `Capture`, and `NODE_ENV`                                                                                                                                                                                                                                      |
 | `Source/Debug/Server.ts`                              | `DebugServer`-gated HTTP server bound to loopback; `/health` carries `bridge` (`MainContext`/`Lifecycle`) and `build`                                                                                                                                                                |
 | `Source/Services/Dev/Log.ts`                          | Tag-filtered diagnostic logger                                                                                                                                                                                                                                                       |
 | `Source/Utility/Land/Fix/Log.ts`                      | Structured synchronous logger with once-only variants                                                                                                                                                                                                                                |
-| `Source/Export.ts`                                    | [Cocoon][Cocoon] 🦋 export dialect and payload contract declarations scanned by [Exchange][Exchange] 🔁                                                                                                                                                                                                          |
+| `Source/Export.ts`                                    | [Cocoon][Cocoon] 🦋 export dialect and payload contract declarations scanned by [Exchange][Exchange] 🔁                                                                                                                                                                              |
 | `Source/Run.sh`                                       | Dev compile + watch entry (`pnpm Run`)                                                                                                                                                                                                                                               |
 | `Source/prepublishOnly.sh`                            | Builds configuration, source, and the content bundles                                                                                                                                                                                                                                |
 | `Source/Smoke.mjs`                                    | Variant load checks, route smokes, and `Target/receipts/Build.json`                                                                                                                                                                                                                  |
@@ -200,9 +202,9 @@ tsconfig.check.json                       type-check project
 1. `Source/Protocol/Rest.ts` `ResolveOut()` picks the first candidate containing
    the compiled `extensionHostProcess.js` entry: `LAND_VSCODE_OUT`, the
    `@codeeditorland/rest` package's `Target/Microsoft/VSCode/out`, or the
-   relative [Rest][Rest] ⛱️ output and Static application candidates. A missing [Rest][Rest] ⛱️ output
-   throws `Rest output not found; set LAND_VSCODE_OUT` with the tried
-   candidates.
+   relative [Rest][Rest] ⛱️ output and Static application candidates. A missing
+   [Rest][Rest] ⛱️ output throws `Rest output not found; set LAND_VSCODE_OUT`
+   with the tried candidates.
 2. `HostingPlan()` selects hosting from `Source/Configuration/Variants.ts`:
    `CocoonInProcess` is the default for `CocoonNode`; `CocoonChild` is selected
    by `LAND_EXTHOST_CHILD=1`; `WebWorker` hosts in a `worker_threads` Worker;
@@ -214,9 +216,9 @@ tsconfig.check.json                       type-check project
    the resolved extensions root), creates `globalStorage`, `workspaceStorage`,
    and log directories under `LAND_STORAGE_HOME`/`LAND_LOGS_DIR` (or temp
    defaults), and assembles the init payload. `VerifyCommit` checks the init and
-   product commits, and `VerifyPackaging` checks the [Rest][Rest] ⛱️ tree's module
-   packaging. The composition root then creates the `MainContext` ledger and
-   registers the debug health hooks (`Lifecycle` and `MainContext`).
+   product commits, and `VerifyPackaging` checks the [Rest][Rest] ⛱️ tree's
+   module packaging. The composition root then creates the `MainContext` ledger
+   and registers the debug health hooks (`Lifecycle` and `MainContext`).
 4. `TransportPlan()` selects the transport from
    `Source/Configuration/Variants.ts`: `Pipe`/`Bridge` listen on
    `LAND_EXTHOST_SOCKET` or `PipePath()`; `InheritedSocket` wraps the inherited
@@ -229,10 +231,10 @@ tsconfig.check.json                       type-check project
    stops the server and closes the listener. `OnConnection` registers
    `HandleConnection`.
 6. `HandleConnection` loads `PersistentProtocol`, `NodeSocket`, and `VSBuffer`
-   from the [Rest][Rest] ⛱️ output, attaches the accepted ext-host protocol as the
-   `Source/Protocol/Server.ts` sink (`AttachExtHost`), installs the [Mountain][Mountain] ⛰️
-   request and notification handlers (`SetMountainHandlers`), and runs `RunPort`
-   over the connection.
+   from the [Rest][Rest] ⛱️ output, attaches the accepted ext-host protocol as
+   the `Source/Protocol/Server.ts` sink (`AttachExtHost`), installs the
+   [Mountain][Mountain] ⛰️ request and notification handlers
+   (`SetMountainHandlers`), and runs `RunPort` over the connection.
 7. On the connection, the host sends `Ready`; `Source/Protocol/Handshake.ts`
    `CreateHandshake` sends init data once. When the host sends `Initialized`,
    `RunPort` creates `RPCProtocol` and calls `StartHost`. `StartHost` resets the
@@ -280,16 +282,16 @@ sequenceDiagram
 
 `MainContext` handlers are classified by `Source/Protocol/MainContext.ts`:
 
-| Handler                       | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Handler                       | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `$getInitialState`            | Forwards through the Relay hook to [Mountain][Mountain] ⛰️'s `getInitialState` route (the main-window state recorded from Tauri `Focused` events) and returns the recorded `{ isActive, isFocused }`; falls back to `{ isActive: true, isFocused: true }` only when no hook is registered, the route is unmapped, or the reply is not an object (`Native`)                                                                                                                                                                    |
 | `$getTools` / `$getCommands`  | Forward through the Relay hook to [Mountain][Mountain] ⛰️'s `getTools`/`getCommands`; return `[]` only without a hook or when the route is unmapped (`Native`). `$getTools` records are normalized to the ext-host `id`/`modelDescription` DTO shape                                                                                                                                                                                                                                                                          |
-| `$getExtension`               | Answers from the extension snapshot seeded by `Drive` (`ExtensionDescriptionOf`), or `null` when the id is not installed (`Native`)                                                                                                                                                                                                                                                                                                                                                                            |
-| `$asBrowserUri`               | Echoes its argument (`Native`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `$logExtensionHostMessage`    | Prints `[exthost:console]` (`Native`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `$getExtension`               | Answers from the extension snapshot seeded by `Drive` (`ExtensionDescriptionOf`), or `null` when the id is not installed (`Native`)                                                                                                                                                                                                                                                                                                                                                                                           |
+| `$asBrowserUri`               | Echoes its argument (`Native`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `$logExtensionHostMessage`    | Prints `[exthost:console]` (`Native`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `Relay` (all other declared)  | Generated `Configuration/Generated/MainContext.ts` row: 89 shapes / 565 methods, 565 `Relay`, 0 `Upstream`. Forwards through `Source/Protocol/Relay.ts` `CreateRelay()` to [Mountain][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest` with the `x-vine-auth-token` metadata; failures record `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagate, except `-32601`/`Unimplemented`/`Method ... not found`, which record `Cocoon:MainContext:Relay:Passthrough:...` and resolve `undefined` |
-| `Discard` (undeclared method) | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` in the `Ledger` and resolves `undefined`                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `Upstream`                    | Reserved; 0 generated rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `Discard` (undeclared method) | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` in the `Ledger` and resolves `undefined`                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `Upstream`                    | Reserved; 0 generated rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 [Cocoon][Cocoon] 🦋 drives `ExtHostWorkspace`, `ExtHostConfiguration`, and
 `ExtHostExtensionService` through `RPCProtocol` proxies
@@ -313,7 +315,8 @@ shapes), `Test/Tiles.test.ts`, and `Test/Relay.test.ts`.
 
 ## Reverse Bridge and [Vine][Vine] 🌿 Server 🔁
 
-`Source/Protocol/Server.ts` exposes the inbound side of the [Vine][Vine] 🌿 contract:
+`Source/Protocol/Server.ts` exposes the inbound side of the [Vine][Vine] 🌿
+contract:
 
 - `Start()` binds a cleartext HTTP/2 (`node:http2`) server to
   `127.0.0.1:${COCOON_GRPC_PORT || 50052}` (port `0` is accepted; an invalid
@@ -361,9 +364,10 @@ editor/selection/active-editor/tab flow owned by
 the buffer conversion (`SerializableObjectWithBuffers`, base64 payloads) and the
 graceful lifecycle state machine. `$shutdown`, `extensionHost.close`, and
 `extensionHost.reload` send the vanilla `MessageType.Terminate` frame so the
-extension host deactivates extensions and flushes storage; [Mountain][Mountain] ⛰️ owns the
-hard-kill timeout and any relaunch. `extensionHostMessage` and the reverse
-`extensionHostMessage` relay remain the only raw-frame paths.
+extension host deactivates extensions and flushes storage;
+[Mountain][Mountain] ⛰️ owns the hard-kill timeout and any relaunch.
+`extensionHostMessage` and the reverse `extensionHostMessage` relay remain the
+only raw-frame paths.
 
 ```mermaid
 flowchart LR
@@ -389,8 +393,9 @@ flowchart LR
 
 ## [Rest][Rest] ⛱️ Output Resolution 📦
 
-[Rest][Rest] ⛱️ owns the compiled VS Code tree. [Cocoon][Cocoon] 🦋 only locates it and imports the
-extension-host entry. `Source/Protocol/Rest.ts` `ResolveOut()` tries, in order:
+[Rest][Rest] ⛱️ owns the compiled VS Code tree. [Cocoon][Cocoon] 🦋 only locates
+it and imports the extension-host entry. `Source/Protocol/Rest.ts`
+`ResolveOut()` tries, in order:
 
 1. `LAND_VSCODE_OUT`
 2. the `@codeeditorland/rest` package root + `Target/Microsoft/VSCode/out`
@@ -416,8 +421,8 @@ pipe.
   (case-insensitive), and `Capture=false` disables `Emit`.
 - The telemetry overlay sets `Emit=false` and `Capture=false`; code fallbacks
   are `Emit=true` and `Capture=true`. `Trace` is read from the environment
-  (empty when unset), and `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an
-  OTLP payload mirror.
+  (empty when unset), and `Record` gates [Mountain][Mountain] ⛰️'s dev-log file
+  sink, not an OTLP payload mirror.
 - `Source/Telemetry/OTLPBridge.ts` POSTs one `resourceSpans` payload to
   `<Pipe>/v1/traces` with a 200 ms timeout, swallows failures, disables export
   for the process on the first failure, and never retries. `WithSpan` emits
@@ -436,7 +441,8 @@ pipe.
 
 ## Debug Server 🐞
 
-`Source/Debug/Server.ts` is an HTTP inspection server for the [Cocoon][Cocoon] 🦋 layer.
+`Source/Debug/Server.ts` is an HTTP inspection server for the
+[Cocoon][Cocoon] 🦋 layer.
 
 - It starts only when `DebugServer` selects `cocoon` or `both`.
 - It binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`; `0` =
@@ -449,8 +455,8 @@ pipe.
   and `build` from `Source/Configuration/Variants.ts` `Compiled()`.
 - `RegisterHooks()` supplies `ListCommands`, `ExecuteCommand`, `ListExtensions`,
   and `Health`; without hooks the lists report `unavailable`.
-- `/execute` evaluates JavaScript in the [Cocoon][Cocoon] 🦋 process with no isolation or
-  timeout; it is a development tool.
+- `/execute` evaluates JavaScript in the [Cocoon][Cocoon] 🦋 process with no
+  isolation or timeout; it is a development tool.
 - It has no production guard; the `DebugServer` value alone decides whether the
   listener starts.
 
@@ -495,9 +501,10 @@ pipe.
 - `pnpm run gate` = `pnpm test` (`vitest --run` over `Test/`, 20 files / 170
   tests, sequential `vitest.config.ts`) + `pnpm type-check`
   (`tsc --noEmit -p tsconfig.check.json`) + `pnpm smoke`.
-- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI (`Maintain Build --Profile <name>` /
-  `--Variant <name>`); [Cocoon][Cocoon] 🦋 keeps its own `Source/Run.sh`,
-  `Source/prepublishOnly.sh`, and `Source/Smoke.mjs` scripts.
+- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI
+  (`Maintain Build --Profile <name>` / `--Variant <name>`); [Cocoon][Cocoon] 🦋
+  keeps its own `Source/Run.sh`, `Source/prepublishOnly.sh`, and
+  `Source/Smoke.mjs` scripts.
 
 ---
 

@@ -21,11 +21,12 @@
 
 # [**Cocoon**][Cocoon] 🦋&#x2001;Deep Dive&#x2001;
 
-[Cocoon][Cocoon] 🦋 is the single-process Node host for the vanilla VS Code extension host
-compiled by [Rest][Rest] ⛱️. It is deliberately thin: it owns startup, the IPC listener,
-the `Ready`/`Initialized` handshake, `MainContext` handlers, the reverse bridge,
-the Cocoon-side [Vine][Vine] 🌿 gRPC server, and the small set of telemetry, logging,
-diagnostic, and build modules around that host.
+[Cocoon][Cocoon] 🦋 is the single-process Node host for the vanilla VS Code
+extension host compiled by [Rest][Rest] ⛱️. It is deliberately thin: it owns
+startup, the IPC listener, the `Ready`/`Initialized` handshake, `MainContext`
+handlers, the reverse bridge, the Cocoon-side [Vine][Vine] 🌿 gRPC server, and
+the small set of telemetry, logging, diagnostic, and build modules around that
+host.
 
 ---
 
@@ -41,15 +42,15 @@ diagnostic, and build modules around that host.
 
 ## Core Architecture Principles 🧭
 
-| Principle                    | Description                                                                                                                                                                                                                 | Key Components                                                                                          |
-| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
-| **Single process (default)** | The process that owns the pipe/socket imports `extensionHostProcess.js`; the default `CocoonInProcess` route has no child spawn or parent/child relay. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants. | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Source/Configuration/Variants.ts`                    |
-| **Vanilla host**             | Extensions run against Microsoft's compiled extension host from [Rest][Rest] ⛱️, not a local API reimplementation                                                                                                                      | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext`                                            |
-| **[Rest][Rest] ⛱️ owns compiled code**  | [Rest][Rest] produces `Target/Microsoft/VSCode/out`; [Cocoon][Cocoon] 🦋 only resolves and imports it                                                                                                                                            | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                                                               |
-| **Minimal bridge**           | [Cocoon][Cocoon] 🦋 classifies every `MainContext` method (6 authored `Native` bootstrap replies, [Water][Water] 💧 Emit generated `Relay` by default with `Upstream` reserved, explicit `Discard` for unknown) and drives `ExtHostContext` proxies  | `Source/Protocol/MainContext.ts`, `Source/Protocol/Drive.ts`                                            |
-| **Reverse bridge**           | Mountain/Sky calls dispatch onto `ExtHostContext` proxies through generated route tables; the Cocoon-side `Vine.CocoonService` server exposes the inbound side                                                              | `Source/Protocol/Reverse.ts`, `Source/Protocol/Server.ts`, `Source/Protocol/Generated/ReverseRoutes.ts` |
-| **Dev-opt-in telemetry**     | OTLP spans only; disabled in production and by `Emit`/`Capture`; OTLP is the only telemetry pipe                                                                                                                            | `Source/Telemetry/OTLPBridge.ts`, `Source/Telemetry/Configuration.ts`                                   |
-| **[Cocoon][Cocoon] 🦋 scripts**           | [Cocoon][Cocoon] keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                                                                                                 | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                                         |
+| Principle                              | Description                                                                                                                                                                                                                                         | Key Components                                                                                          |
+| :------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| **Single process (default)**           | The process that owns the pipe/socket imports `extensionHostProcess.js`; the default `CocoonInProcess` route has no child spawn or parent/child relay. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants.                         | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Source/Configuration/Variants.ts`                    |
+| **Vanilla host**                       | Extensions run against Microsoft's compiled extension host from [Rest][Rest] ⛱️, not a local API reimplementation                                                                                                                                   | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext`                                            |
+| **[Rest][Rest] ⛱️ owns compiled code** | [Rest][Rest] produces `Target/Microsoft/VSCode/out`; [Cocoon][Cocoon] 🦋 only resolves and imports it                                                                                                                                               | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                                                               |
+| **Minimal bridge**                     | [Cocoon][Cocoon] 🦋 classifies every `MainContext` method (6 authored `Native` bootstrap replies, [Water][Water] 💧 Emit generated `Relay` by default with `Upstream` reserved, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Source/Protocol/MainContext.ts`, `Source/Protocol/Drive.ts`                                            |
+| **Reverse bridge**                     | Mountain/Sky calls dispatch onto `ExtHostContext` proxies through generated route tables; the Cocoon-side `Vine.CocoonService` server exposes the inbound side                                                                                      | `Source/Protocol/Reverse.ts`, `Source/Protocol/Server.ts`, `Source/Protocol/Generated/ReverseRoutes.ts` |
+| **Dev-opt-in telemetry**               | OTLP spans only; disabled in production and by `Emit`/`Capture`; OTLP is the only telemetry pipe                                                                                                                                                    | `Source/Telemetry/OTLPBridge.ts`, `Source/Telemetry/Configuration.ts`                                   |
+| **[Cocoon][Cocoon] 🦋 scripts**        | [Cocoon][Cocoon] keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                                                                                                | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                                         |
 
 ---
 
@@ -110,8 +111,8 @@ tsconfig.check.json                       type-check project
 protocol boundaries:
 
 - `Source/Protocol/Rest.ts` `ResolveOut()` walks `LAND_VSCODE_OUT`,
-  `@codeeditorland/rest`'s `Target/Microsoft/VSCode/out`, and the relative [Rest][Rest] ⛱️
-  and Static application candidates until it finds the compiled
+  `@codeeditorland/rest`'s `Target/Microsoft/VSCode/out`, and the relative
+  [Rest][Rest] ⛱️ and Static application candidates until it finds the compiled
   `extensionHostProcess.js` entry.
 - `HostingPlan()` selects `CocoonInProcess` (default), `CocoonChild`,
   `WebWorker`, `ServerChild` (External), `None`, or an unsupported
@@ -127,13 +128,13 @@ protocol boundaries:
 - `TransportPlan()` selects `Pipe`/`Bridge` (listen), `InheritedSocket`
   (inherited fd), `MessagePort` (WebWorker), or `Stdio`.
 - In Listen mode, `Source/Protocol/Socket.ts` `Listen()` creates the Windows
-  named pipe or Unix socket, `StartServer()` starts the Cocoon-side [Vine][Vine] 🌿 gRPC
-  server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}`, and `SIGINT`/`SIGTERM`
-  cleanup stops the server and closes the listener.
+  named pipe or Unix socket, `StartServer()` starts the Cocoon-side
+  [Vine][Vine] 🌿 gRPC server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}`, and
+  `SIGINT`/`SIGTERM` cleanup stops the server and closes the listener.
 - `HandleConnection` loads `PersistentProtocol`, `NodeSocket`, and `VSBuffer`
-  from the [Rest][Rest] ⛱️ output, wraps the accepted socket, attaches the ext-host sink
-  (`AttachExtHost`), installs the [Mountain][Mountain] ⛰️ handlers (`SetMountainHandlers`), and
-  runs `RunPort` over the connection.
+  from the [Rest][Rest] ⛱️ output, wraps the accepted socket, attaches the
+  ext-host sink (`AttachExtHost`), installs the [Mountain][Mountain] ⛰️ handlers
+  (`SetMountainHandlers`), and runs `RunPort` over the connection.
 - `RunPort` uses `Source/Protocol/Handshake.ts` `CreateHandshake()` for the
   `Ready` -> `Initialized` -> RPC sequence; on `Initialized` it creates
   `RPCProtocol` and calls `StartHost`, which resets the process-wide Relay
@@ -156,7 +157,8 @@ protocol boundaries:
 > [!NOTE]
 >
 > Because hosting is in-process by default, an extension-host crash exits the
-> [Cocoon][Cocoon] 🦋 process. [Mountain][Mountain] ⛰️'s health monitor owns restart.
+> [Cocoon][Cocoon] 🦋 process. [Mountain][Mountain] ⛰️'s health monitor owns
+> restart.
 
 ### Source/Protocol/MainContext.ts
 
@@ -164,27 +166,29 @@ protocol boundaries:
 and classifies each call through `Classify(Name, Method)`:
 
 - `Native` (6 bootstrap replies, authored override): `$getInitialState` forwards
-  through the active Relay hook to [Mountain][Mountain] ⛰️'s `getInitialState` route (the real
-  main-window state recorded from Tauri `Focused` events) and answers
-  `{ isActive, isFocused }` from that reply, falling back to
+  through the active Relay hook to [Mountain][Mountain] ⛰️'s `getInitialState`
+  route (the real main-window state recorded from Tauri `Focused` events) and
+  answers `{ isActive, isFocused }` from that reply, falling back to
   `{ isActive: true, isFocused: true }` only when no hook is registered, the
   route is unmapped, or the reply is not an object; `$getTools`/`$getCommands`
-  forward through the active Relay hook to [Mountain][Mountain] ⛰️'s `getTools`/`getCommands`
-  routes and answer `[]` only when no hook is registered or the route is
-  unmapped (`$getTools` records are normalized to the ext-host
-  `id`/`modelDescription` DTO shape); `$getExtension` answers from the extension
-  snapshot seeded by `Drive` (`ExtensionDescriptionOf`), or `null` when the id
-  is not installed; `$asBrowserUri` echoes its first argument;
+  forward through the active Relay hook to [Mountain][Mountain] ⛰️'s
+  `getTools`/`getCommands` routes and answer `[]` only when no hook is
+  registered or the route is unmapped (`$getTools` records are normalized to the
+  ext-host `id`/`modelDescription` DTO shape); `$getExtension` answers from the
+  extension snapshot seeded by `Drive` (`ExtensionDescriptionOf`), or `null`
+  when the id is not installed; `$asBrowserUri` echoes its first argument;
   `$logExtensionHostMessage` prints `[exthost:console]`.
 - `Relay` (from the [Water][Water] 💧 Emit generated
   `Configuration/Generated/MainContext.ts`; every declared method is `Relay` by
   default and `Upstream` is reserved): 89 shapes / 565 methods, 565 `Relay`, 0
   `Upstream`. Forwards through `Source/Protocol/Relay.ts` `CreateRelay()` to
-  [Mountain][Mountain] ⛰️'s loopback gRPC `Vine.CocoonService/ProcessMountainRequest` with the
-  `x-vine-auth-token` metadata; evidence is `observed:Harness/Events.json:<key>`
-  when observed, else `Rest:extHost.protocol:<key>`. A rejection records
+  [Mountain][Mountain] ⛰️'s loopback gRPC
+  `Vine.CocoonService/ProcessMountainRequest` with the `x-vine-auth-token`
+  metadata; evidence is `observed:Harness/Events.json:<key>` when observed, else
+  `Rest:extHost.protocol:<key>`. A rejection records
   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagates,
-  except [Mountain][Mountain] ⛰️'s `-32601`/`Unimplemented`/`Method ... not found` (records
+  except [Mountain][Mountain] ⛰️'s
+  `-32601`/`Unimplemented`/`Method ... not found` (records
   `Cocoon:MainContext:Relay:Passthrough:...` and resolves `undefined`).
 - `Discard` (undeclared method): records
   `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`.
@@ -193,11 +197,12 @@ and classifies each call through `Classify(Name, Method)`:
   for the debug server and gates.
 
 Gates: `Test/MainContext.test.ts` proves the generated table (89 shapes / 565
-methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water] 💧
-`Target/Protocol.json`, the route partition and Policy rows;
+methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against
+[Water][Water] 💧 `Target/Protocol.json`, the route partition and Policy rows;
 `Test/Relay.test.ts` proves the gRPC wire codec/headers/error mapping;
-`Test/Observed.test.ts` classifies the observed MainThread shapes from [Water][Water] 💧
-`Target/Harness/Events.json`; `Test/Tiles.test.ts` proves the tile table.
+`Test/Observed.test.ts` classifies the observed MainThread shapes from
+[Water][Water] 💧 `Target/Harness/Events.json`; `Test/Tiles.test.ts` proves the
+tile table.
 
 ### Source/Protocol/Relay.ts and Source/Protocol/Server.ts
 
@@ -222,18 +227,18 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
   `Result` bytes. Error frames, non-zero `grpc-status`, connect errors, and
   timeouts reject with explicit `Relay:<kind>:<detail>` errors. The default
   timeout is 5 s; `$showMessage` uses 300 s.
-- `RelayMethod` maps `<Shape>/$<method>` to [Mountain][Mountain] ⛰️'s canonical wire names
-  (dialogs, file system, commands, terminal, tree views, webviews, SCM,
-  QuickDiff, status bar, output, workspace, configuration, and ambiguous-name
-  fallbacks). `RelayParameters` normalizes positional ext-host arguments into
-  [Mountain][Mountain] ⛰️'s object payloads.
+- `RelayMethod` maps `<Shape>/$<method>` to [Mountain][Mountain] ⛰️'s canonical
+  wire names (dialogs, file system, commands, terminal, tree views, webviews,
+  SCM, QuickDiff, status bar, output, workspace, configuration, and
+  ambiguous-name fallbacks). `RelayParameters` normalizes positional ext-host
+  arguments into [Mountain][Mountain] ⛰️'s object payloads.
 - Provider and UI captures: decoration, URI-handler, and task-provider
-  registrations; quick-input and testing event queues for [Sky][Sky] 🌌; local quick-open
-  answers; `showTextDocument` editor-id resolution through `EditorFlow`; base64
-  encoding for webview `$postMessage` buffers and chat buffers;
-  `DecodeDropFileData` revival of `VSBuffer` replies. `ResetRelayState()` clears
-  every process-wide capture and pending promise when a new session starts or a
-  port closes.
+  registrations; quick-input and testing event queues for [Sky][Sky] 🌌; local
+  quick-open answers; `showTextDocument` editor-id resolution through
+  `EditorFlow`; base64 encoding for webview `$postMessage` buffers and chat
+  buffers; `DecodeDropFileData` revival of `VSBuffer` replies.
+  `ResetRelayState()` clears every process-wide capture and pending promise when
+  a new session starts or a port closes.
 - Codec/framing wrappers use the shared proto3 codec in
   `@codeeditorland/wind/Target/Transport/Codec.js`; no generated protobuf
   runtime is used.
@@ -286,10 +291,11 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
   known-method failures are wrapped as
   `GrpcError(Internal, "Cocoon:Reverse:Failed:<method>:<detail>")`.
 - Route tables are generated (`Source/Protocol/Generated/ReverseRoutes.ts`) from
-  the authored policy (`Source/Protocol/Generated/ReversePolicy.ts`), the [Rest][Rest] ⛱️
-  protocol facts, and the Mountain/Vine sender scan. `Maintain Codegen Reverse`
-  regenerates the table; `Test/Protocol/ReverseRoutes.test.ts` and
-  `Test/Protocol/ReverseAudit.test.ts` prove parity and policy coverage.
+  the authored policy (`Source/Protocol/Generated/ReversePolicy.ts`), the
+  [Rest][Rest] ⛱️ protocol facts, and the Mountain/Vine sender scan.
+  `Maintain Codegen Reverse` regenerates the table;
+  `Test/Protocol/ReverseRoutes.test.ts` and `Test/Protocol/ReverseAudit.test.ts`
+  prove parity and policy coverage.
 - The dispatcher covers webview messages/view state/disposal/resolution,
   `progress.cancel`, configuration and workspace acceptance/deltas, activation
   and extension deltas, tree drag/drop and interaction, SCM callbacks/history,
@@ -303,10 +309,10 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
   (documents, editors keyed by id with selections/options/visible ranges/diff
   info, visible editors, active editor, tab groups/tabs) and enforces
   `DocumentOpened -> EditorAttached -> Active -> PropertiesChanged -> EditorDetached`
-  for both vanilla `ExtHost*` names and [Mountain][Mountain] ⛰️ aliases. An editor id must be
-  announced before properties reach `ExtHostEditors`; removing a document
-  detaches its editors and clears a removed active editor; unknown explicit ids
-  raise `Cocoon:Reverse:<Kind>:<method>:<detail>`.
+  for both vanilla `ExtHost*` names and [Mountain][Mountain] ⛰️ aliases. An
+  editor id must be announced before properties reach `ExtHostEditors`; removing
+  a document detaches its editors and clears a removed active editor; unknown
+  explicit ids raise `Cocoon:Reverse:<Kind>:<method>:<detail>`.
 - `Source/Protocol/ReverseDefaults.ts` supplies `VSBuffer`/
   `SerializableObjectWithBuffers` helpers, base64 buffer conversion, the
   `MessageType.Terminate` sender, the process-wide lifecycle state machine
@@ -315,8 +321,9 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
 - `$shutdown`, `extensionHost.close`, and `extensionHost.reload` send the
   vanilla `MessageType.Terminate` frame so the extension host deactivates every
   extension, flushes storage, and exits; duplicate requests are idempotent.
-  [Mountain][Mountain] ⛰️ owns the hard-kill timeout and relaunch after a reload.
-  `extensionHostMessage` and its reverse relay remain the only raw-frame paths.
+  [Mountain][Mountain] ⛰️ owns the hard-kill timeout and relaunch after a
+  reload. `extensionHostMessage` and its reverse relay remain the only raw-frame
+  paths.
 
 ### Source/Protocol/Drive.ts and Source/Protocol/InitData.ts
 
@@ -332,10 +339,10 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
   `LAND_EXTENSION_DELTA_FILE` when that file exists.
 - `Source/Protocol/InitData.ts` reads, parses, and normalizes
   `LAND_INIT_DATA_FILE` when set and present; otherwise `BuildInitData` resolves
-  the [Rest][Rest] ⛱️ product metadata, scans extension manifests (`LAND_EXTENSION_DIRS` or
-  the resolved extensions root), creates storage/log directories, and returns
-  explicit defaults (`autoStart: false`, `uiKind: 1`, `workspace: null`,
-  `remote.isRemote: false`, version/commit/ quality/appName,
+  the [Rest][Rest] ⛱️ product metadata, scans extension manifests
+  (`LAND_EXTENSION_DIRS` or the resolved extensions root), creates storage/log
+  directories, and returns explicit defaults (`autoStart: false`, `uiKind: 1`,
+  `workspace: null`, `remote.isRemote: false`, version/commit/ quality/appName,
   `environment.appLanguage`, `environment.appUriScheme`). `NormalizeInitData`
   forces `autoStart` off so `Drive` owns the single start call; `VerifyCommit`
   rejects a commit mismatch with
@@ -351,8 +358,8 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
   `Emit`.
 - The telemetry overlay sets `Emit=false` and `Capture=false`; code fallbacks
   are `Emit=true` and `Capture=true`. `Trace` is read from the environment
-  (empty when unset), and `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an
-  OTLP payload mirror.
+  (empty when unset), and `Record` gates [Mountain][Mountain] ⛰️'s dev-log file
+  sink, not an OTLP payload mirror.
 - `CaptureSpan()` builds a `resourceSpans` payload and starts a 200 ms HTTP(S)
   request; `WithSpan()` times a body and emits `<Name>` or `<Name>:error`.
 - `OTLPAvailable` starts from `Emit`, flips to `false` on the first non-2xx,
@@ -374,9 +381,9 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
   `bridge` from `Hooks.Health?.() ?? null` (`MainContext` and `Lifecycle` when
   wired by the composition root) and `build` from
   `Source/Configuration/Variants.ts` `Compiled()`.
-- `/execute` evaluates JavaScript in the [Cocoon][Cocoon] 🦋 process with no isolation or
-  timeout; it is a development tool. There is no production guard; the
-  `DebugServer` value alone decides whether the listener starts.
+- `/execute` evaluates JavaScript in the [Cocoon][Cocoon] 🦋 process with no
+  isolation or timeout; it is a development tool. There is no production guard;
+  the `DebugServer` value alone decides whether the listener starts.
 
 ### Source/Services/Dev/Log.ts and Source/Utility/Land/Fix/Log.ts
 
@@ -414,21 +421,22 @@ methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against [Water][Water]
   `Target/receipts/Build.json`.
 - `pnpm run gate` = `pnpm test` (`vitest --run`, 20 files / 170 tests) +
   `pnpm type-check` (`tsc --noEmit -p tsconfig.check.json`) + `pnpm smoke`.
-- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI (`Maintain Build --Profile <name>` /
-  `--Variant <name>`); [Cocoon][Cocoon] 🦋 keeps its own `Source/Run.sh`,
-  `Source/prepublishOnly.sh`, and `Source/Smoke.mjs` scripts.
+- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI
+  (`Maintain Build --Profile <name>` / `--Variant <name>`); [Cocoon][Cocoon] 🦋
+  keeps its own `Source/Run.sh`, `Source/prepublishOnly.sh`, and
+  `Source/Smoke.mjs` scripts.
 
 ---
 
 ## Process and Transport Boundaries 🔀
 
-| Boundary                       | Owner    | Notes                                                                                                                                      |
-| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Compiled VS Code tree          | [Rest][Rest] ⛱️     | `Target/Microsoft/VSCode/out`, exposed as `@codeeditorland/rest`                                                                           |
-| Extension host process         | [Cocoon][Cocoon] 🦋   | Default `CocoonInProcess`; hosts `extensionHostProcess.js`. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants            |
-| Native host and restart policy | [Mountain][Mountain] ⛰️ | [Mountain][Mountain] supervises the [Cocoon][Cocoon] 🦋 process and owns native handlers                                                                            |
-| RPC to [Mountain][Mountain] ⛰️                | [Vine][Vine] 🌿     | Loopback gRPC, token-authenticated, optional TLS; [Cocoon][Cocoon] 🦋 calls `Vine.CocoonService/ProcessMountainRequest` and serves `Vine.CocoonService` |
-| Rust/WASM extension host       | [Grove][Grove] 🌳    | Separate host, `Provides: ["extension-host"]`, Wasmtime sandbox; not a store                                                               |
+| Boundary                       | Owner                   | Notes                                                                                                                                                   |
+| ------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compiled VS Code tree          | [Rest][Rest] ⛱️         | `Target/Microsoft/VSCode/out`, exposed as `@codeeditorland/rest`                                                                                        |
+| Extension host process         | [Cocoon][Cocoon] 🦋     | Default `CocoonInProcess`; hosts `extensionHostProcess.js`. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants                         |
+| Native host and restart policy | [Mountain][Mountain] ⛰️ | [Mountain][Mountain] supervises the [Cocoon][Cocoon] 🦋 process and owns native handlers                                                                |
+| RPC to [Mountain][Mountain] ⛰️ | [Vine][Vine] 🌿         | Loopback gRPC, token-authenticated, optional TLS; [Cocoon][Cocoon] 🦋 calls `Vine.CocoonService/ProcessMountainRequest` and serves `Vine.CocoonService` |
+| Rust/WASM extension host       | [Grove][Grove] 🌳       | Separate host, `Provides: ["extension-host"]`, Wasmtime sandbox; not a store                                                                            |
 | Build/update/format CLI        | [Maintain][Maintain] 💪🏻 | Owns the CLI (`Maintain Build --Profile` / `--Variant`); [Cocoon][Cocoon] 🦋 keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`      |
 
 | Hosting                     | Selected by                            | Behaviour                                                                                     |
