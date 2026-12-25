@@ -66,9 +66,7 @@ const Fn = (Value: any): Uint8Array | undefined => {
 				(Key) => /^\d+$/.test(Key) && typeof Value[Key] === "number",
 			)
 		) {
-			const Length = Math.max(...Keys.map(Number)) + 1;
-
-			const Bytes = new Uint8Array(Length);
+			const Bytes = new Uint8Array(Math.max(...Keys.map(Number)) + 1);
 
 			for (const Key of Keys) {
 				Bytes[Number(Key)] = Number(Value[Key]) & 0xff;

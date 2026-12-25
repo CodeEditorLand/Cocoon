@@ -24,14 +24,15 @@ import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
  * never announced.
  */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Flow: EditorFlowState,
 
 	Uri: any,
 
-	Position: number,): Promise<EditorFlowEditor | undefined> => {
+	Position: number,
+): Promise<EditorFlowEditor | undefined> => {
 	if (!Flow.Documents.has(KeyOf(Uri))) return undefined;
 
 	const { Added, Editor } = AttachEditor(Flow, Uri, Position);
@@ -43,4 +44,4 @@ export default (async (
 	}
 
 	return Editor;
-});
+};

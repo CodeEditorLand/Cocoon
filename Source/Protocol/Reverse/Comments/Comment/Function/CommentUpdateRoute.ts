@@ -51,9 +51,7 @@ export default (): ReverseRoute => {
 
 			const Changes = CallbackArgumentOf(Payload, 2, "changes") ?? {};
 
-			const Comments = ProxyOf(State, "ExtHostComments");
-
-			await Comments.$updateCommentThread(
+			await ProxyOf(State, "ExtHostComments").$updateCommentThread(
 				ControllerHandle,
 
 				ThreadHandle,

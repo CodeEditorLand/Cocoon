@@ -15,7 +15,8 @@ export default (
 
 	FallbackUri: any,
 
-	Method: string,): any => {
+	Method: string,
+): any => {
 	if (
 		Input &&
 		typeof Input === "object" &&

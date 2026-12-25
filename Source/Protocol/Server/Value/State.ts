@@ -35,17 +35,17 @@ const State: {
 
 	HandleMountainNotification: MountainNotificationHandler;
 } = {
-	ExtHost: undefined,
-
-	ReplyQueue: Promise.resolve(),
-
-	LastReplyError: "",
-
 	Active: undefined,
 
-	Sessions: new Set(),
+	ExtHost: undefined,
 
-	PendingRequests: new Map(),
+	HandleMountainNotification: async (Method: string) => {
+		throw new GrpcError(
+			GrpcStatus.Unimplemented,
+
+			`Cocoon:Server:UnmappedNotification:${Method}`,
+		);
+	},
 
 	HandleMountainRequest: async (Method: string) => {
 		throw new GrpcError(
@@ -55,13 +55,13 @@ const State: {
 		);
 	},
 
-	HandleMountainNotification: async (Method: string) => {
-		throw new GrpcError(
-			GrpcStatus.Unimplemented,
+	LastReplyError: "",
 
-			`Cocoon:Server:UnmappedNotification:${Method}`,
-		);
-	},
+	PendingRequests: new Map(),
+
+	ReplyQueue: Promise.resolve(),
+
+	Sessions: new Set(),
 };
 
 export default State;

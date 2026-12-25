@@ -17,10 +17,8 @@ export default (State: ReverseState): any => {
 		State.WorkspaceSeeded = true;
 
 		try {
-			const InitData = ReadInitDataFile();
-
 			State.Workspace = NormalizeWorkspaceData(
-				InitData?.workspace ?? null,
+				ReadInitDataFile()?.workspace ?? null,
 			);
 		} catch {
 			State.Workspace = null;

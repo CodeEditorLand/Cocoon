@@ -20,12 +20,13 @@ import ParsePositionEntries from "../../Parse/Function/ParsePositionEntries.js";
 
 /** Handles vanilla `ExtHostEditors$acceptEditorPositionData`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Entries = ParsePositionEntries(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
@@ -44,7 +45,5 @@ export default (async (
 		Out[Id] = Position;
 	}
 
-	const Editors = ProxyOf(State, "ExtHostEditors");
-
-	await Editors.$acceptEditorPositionData(Out);
-});
+	await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData(Out);
+};

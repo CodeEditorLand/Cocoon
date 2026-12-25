@@ -16,22 +16,21 @@ import TaskFlowEnd from "./TaskFlowEnd.js";
 
 /** Handles `ExtHostTaskService$terminateTask` and its vanilla aliases. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Payload: any,
 
-	Method: string,): Promise<any> => {
+	Method: string,
+): Promise<any> => {
 	const Raw = Array.isArray(Payload)
 		? Payload[0]
 		: (Payload?.execution ?? Payload);
 
 	const Options = TaskFlowOptionsOf(Payload);
 
-	const Task = Raw && typeof Raw === "object" ? Raw : undefined;
-
 	const ExecutionId = TaskFlowIdOf(
-		Task,
+		Raw && typeof Raw === "object" ? Raw : undefined,
 
 		typeof Raw === "string" || typeof Raw === "number"
 			? Raw
@@ -60,4 +59,4 @@ export default (async (
 	await TaskFlowEnd(State, ExecutionId, ExitCode, StartId);
 
 	return { id: ExecutionId, terminated: true };
-});
+};

@@ -55,11 +55,11 @@ export default (Data: any, Product?: any): any => {
 			? Extensions.allExtensions.map(NormalizeExtension)
 			: [];
 
-		const RawMy = Array.isArray(Extensions.myExtensions)
-			? Extensions.myExtensions
-			: All.map((Extension: any) => Extension.identifier);
-
-		const My = RawMy.map((Each: any) => {
+		const My = (
+			Array.isArray(Extensions.myExtensions)
+				? Extensions.myExtensions
+				: All.map((Extension: any) => Extension.identifier)
+		).map((Each: any) => {
 			if (typeof Each === "string") {
 				return { _lower: Each.toLowerCase(), value: Each };
 			}

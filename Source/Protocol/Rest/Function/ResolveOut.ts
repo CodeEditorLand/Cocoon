@@ -16,7 +16,11 @@ import Entry from "../Value/Entry.js";
 
 // Preserve the original module-relative base (`Source/Protocol`) so the
 // candidate paths below stay byte-identical after the move into `Rest/Function`.
-const Here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const Here = path.resolve(
+	path.dirname(fileURLToPath(import.meta.url)),
+
+	"../..",
+);
 
 /** Returns the first candidate containing `Entry`, or throws. */
 export default (): string => {

@@ -15,7 +15,7 @@ import { ResetRelayState } from "../../../../../Protocol/Relay.js";
 import type PortRunOptions from "../Interface/PortRunOptions.js";
 
 /** Runs the Ready/Initialized/RPC handshake over `Port`. */
-export default (async (Options: PortRunOptions): Promise<() => void> => {
+export default async (Options: PortRunOptions): Promise<() => void> => {
 	const { VSBuffer } = await Options.Load(
 		Options.Out,
 
@@ -201,4 +201,4 @@ export default (async (Options: PortRunOptions): Promise<() => void> => {
 	});
 
 	return Close;
-});
+};

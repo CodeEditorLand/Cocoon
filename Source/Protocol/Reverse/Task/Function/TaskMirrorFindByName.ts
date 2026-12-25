@@ -12,9 +12,7 @@ export default (State: ReverseState, Name: unknown): any => {
 	if (typeof Name !== "string" || Name.length === 0) return undefined;
 
 	for (const Task of State.Tasks.Tasks.values()) {
-		const Candidate = Task?.name ?? Task?.definition?.name;
-
-		if (Candidate === Name) return Task;
+		if ((Task?.name ?? Task?.definition?.name) === Name) return Task;
 	}
 
 	return undefined;

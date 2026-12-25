@@ -25,19 +25,19 @@ export default (): ReverseRoute => {
 		Proxy: "$acceptLinkPresentation",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$acceptLinkPresentation";
-
 			const Handle = CallbackHandleOf(
 				CallbackFirstOf(Payload, 0, ["handle"]),
 
-				Method,
+				"$acceptLinkPresentation",
 			);
 
 			const Data = CallbackArgumentOf(Payload, 1, "data");
 
-			const DataChannels = ProxyOf(State, "ExtHostDataChannels");
+			await ProxyOf(State, "ExtHostDataChannels").$acceptLinkPresentation(
+				Handle,
 
-			await DataChannels.$acceptLinkPresentation(Handle, Data);
+				Data,
+			);
 		},
 
 		Shape: "ExtHostDataChannels",

@@ -22,12 +22,13 @@ import TaskFlowProvideTasks from "./TaskFlowProvideTasks.js";
 
 /** Handles `ExtHostTaskService$fetchTasks` and its vanilla aliases. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Payload: any,
 
-	_Method: string,): Promise<any[]> => {
+	_Method: string,
+): Promise<any[]> => {
 	const DirectHandle = Array.isArray(Payload) ? Payload[0] : Payload?.handle;
 
 	const DirectValidTypes = Array.isArray(Payload)
@@ -45,15 +46,13 @@ export default (async (
 		const Handle = Number(DirectHandle);
 
 		if (Number.isFinite(Handle)) {
-			const ExtHostTask = ProxyOf(State, "ExtHostTask");
+			const Dtos = TaskFlowDtosOf(
+				await ProxyOf(State, "ExtHostTask").$provideTasks(
+					Handle,
 
-			const Result = await ExtHostTask.$provideTasks(
-				Handle,
-
-				DirectValidTypes,
+					DirectValidTypes,
+				),
 			);
-
-			const Dtos = TaskFlowDtosOf(Result);
 
 			NoteTaskDtos(State, Dtos);
 
@@ -79,4 +78,4 @@ export default (async (
 	}
 
 	return TaskFlowProvideTasks(State, Providers, FilterType);
-});
+};

@@ -68,12 +68,11 @@ const TestRunnerRequestRoutes: Record<string, ReverseRoute> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Raw = TestRunnerBufferOf(Payload);
 
-			const Bytes =
+			const Packed = await WrapVSBuffer(
 				Raw instanceof Uint8Array
 					? Raw
-					: DecodeBase64Bytes(Raw, "$test_up");
-
-			const Packed = await WrapVSBuffer(Bytes);
+					: DecodeBase64Bytes(Raw, "$test_up"),
+			);
 
 			return ProxyOf(State, "ExtHostExtensionService").$test_up(Packed);
 		},

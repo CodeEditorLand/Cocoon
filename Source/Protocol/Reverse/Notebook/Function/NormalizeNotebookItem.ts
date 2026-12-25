@@ -12,7 +12,7 @@ import VSBufferOf from "../../FileSystem/Buffer/Function/VSBufferOf.js";
  * shape), dropping the textual `value` alias.
  */
 
-export default (async (Item: any): Promise<any> => {
+export default async (Item: any): Promise<any> => {
 	if (!Item || typeof Item !== "object") return Item;
 
 	const Out: Record<string, any> = { ...Item };
@@ -35,4 +35,4 @@ export default (async (Item: any): Promise<any> => {
 	}
 
 	return Out;
-});
+};

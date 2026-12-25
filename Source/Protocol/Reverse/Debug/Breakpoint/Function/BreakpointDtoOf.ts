@@ -17,18 +17,19 @@ export default (Raw: any): any => {
 
 	if (!Id) return undefined;
 
-	const TypeRaw =
+	const Type = (
 		typeof Raw.type === "string"
 			? Raw.type
 			: typeof Raw.kind === "string"
 				? Raw.kind
-				: "";
+				: ""
+	).toLowerCase();
 
-	const Type = TypeRaw.toLowerCase();
+	const Out: any = {
+		enabled: typeof Raw.enabled === "boolean" ? Raw.enabled : true,
 
-	const Enabled = typeof Raw.enabled === "boolean" ? Raw.enabled : true;
-
-	const Out: any = { enabled: Enabled, id: Id };
+		id: Id,
+	};
 
 	if (typeof Raw.condition === "string") Out.condition = Raw.condition;
 

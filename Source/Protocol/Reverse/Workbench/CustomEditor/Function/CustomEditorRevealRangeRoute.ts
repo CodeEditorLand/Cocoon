@@ -49,9 +49,11 @@ export default (): ReverseRoute => {
 				false,
 			);
 
-			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+			await ProxyOf(
+				State,
 
-			await CustomEditors.$revealCustomTextEditorRange(
+				"ExtHostCustomEditors",
+			).$revealCustomTextEditorRange(
 				Handle,
 
 				Range,

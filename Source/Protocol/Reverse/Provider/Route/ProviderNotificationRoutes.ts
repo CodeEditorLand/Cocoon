@@ -43,9 +43,11 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const Message = ProviderArgumentOf(Payload, 2, "message");
 
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
+			ProxyOf(
+				State,
 
-			Kernels.$acceptKernelMessageFromRenderer(
+				"ExtHostNotebookKernels",
+			).$acceptKernelMessageFromRenderer(
 				Handle,
 
 				EditorId,
@@ -75,9 +77,7 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const Value = ProviderArgumentOf(Payload, 2, "value") ?? false;
 
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
-
-			Kernels.$acceptNotebookAssociation(
+			ProxyOf(State, "ExtHostNotebookKernels").$acceptNotebookAssociation(
 				Handle,
 
 				NormalizeUri(UriRaw),
@@ -121,9 +121,7 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const Error = ProviderArgumentOf(Payload, 1, "error");
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			await ChatProvider.$acceptResponseDone(
+			await ProxyOf(State, "ExtHostChatProvider").$acceptResponseDone(
 				RequestId,
 
 				Error ?? undefined,
@@ -150,9 +148,11 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 					? ChunkRaw
 					: { value: ProviderArrayOf(ChunkRaw) };
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+			await ProxyOf(State, "ExtHostChatProvider").$acceptResponsePart(
+				RequestId,
 
-			await ChatProvider.$acceptResponsePart(RequestId, Chunk);
+				Chunk,
+			);
 
 			return undefined;
 		},
@@ -168,9 +168,11 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const RequestId = ProviderArgumentOf(Payload, 0, "requestId") ?? 0;
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+			ProxyOf(
+				State,
 
-			ChatProvider.$cancelLanguageModelChatRequest(RequestId);
+				"ExtHostChatProvider",
+			).$cancelLanguageModelChatRequest(RequestId);
 
 			return undefined;
 		},
@@ -190,9 +192,11 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const IsDirty = ProviderArgumentOf(Payload, 1, "isDirty") ?? false;
 
-			const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
+			ProxyOf(State, "ExtHostNotebookDocuments").$acceptDirtyStateChanged(
+				NormalizeUri(UriRaw),
 
-			Documents.$acceptDirtyStateChanged(NormalizeUri(UriRaw), IsDirty);
+				IsDirty,
+			);
 
 			return undefined;
 		},
@@ -219,9 +223,7 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
 
-			const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
-
-			Documents.$acceptModelChanged(
+			ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(
 				NormalizeUri(UriRaw),
 
 				Event,
@@ -245,9 +247,9 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
 
-			const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
-
-			Documents.$acceptModelSaved(NormalizeUri(UriRaw));
+			ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelSaved(
+				NormalizeUri(UriRaw),
+			);
 
 			return undefined;
 		},
@@ -265,9 +267,11 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const Data = ProviderArgumentOf(Payload, 1, "data") ?? {};
 
-			const Editors = ProxyOf(State, "ExtHostNotebookEditors");
+			ProxyOf(
+				State,
 
-			Editors.$acceptEditorPropertiesChanged(Id, Data);
+				"ExtHostNotebookEditors",
+			).$acceptEditorPropertiesChanged(Id, Data);
 
 			return undefined;
 		},
@@ -285,9 +289,9 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 				? Payload[0]
 				: (Payload?.data ?? Payload ?? {});
 
-			const Editors = ProxyOf(State, "ExtHostNotebookEditors");
-
-			Editors.$acceptEditorViewColumns(Data);
+			ProxyOf(State, "ExtHostNotebookEditors").$acceptEditorViewColumns(
+				Data,
+			);
 
 			return undefined;
 		},
@@ -311,9 +315,11 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const Message = ProviderArgumentOf(Payload, 2, "message");
 
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
+			ProxyOf(
+				State,
 
-			Kernels.$acceptKernelMessageFromRenderer(
+				"ExtHostNotebookKernels",
+			).$acceptKernelMessageFromRenderer(
 				Handle,
 
 				EditorId,
@@ -343,9 +349,7 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const Value = ProviderArgumentOf(Payload, 2, "value") ?? false;
 
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
-
-			Kernels.$acceptNotebookAssociation(
+			ProxyOf(State, "ExtHostNotebookKernels").$acceptNotebookAssociation(
 				Handle,
 
 				NormalizeUri(UriRaw),

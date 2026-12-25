@@ -13,7 +13,8 @@ import EditorIdOf from "../../../Normalize/Editor/Function/EditorIdOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Id: string; Diff: any } => {
+	Method: string,
+): { Id: string; Diff: any } => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -43,14 +44,12 @@ export default (
 
 	const Id = EditorIdOf(Raw.id ?? Raw.editorId ?? Raw.editorID, Method);
 
-	const HasDiff =
+	const Diff =
 		Object.prototype.hasOwnProperty.call(Raw, "diffInformation") ||
 		Object.prototype.hasOwnProperty.call(Raw, "diffInfo") ||
-		Object.prototype.hasOwnProperty.call(Raw, "diff");
-
-	const Diff = HasDiff
-		? (Raw.diffInformation ?? Raw.diffInfo ?? Raw.diff)
-		: Raw.data;
+		Object.prototype.hasOwnProperty.call(Raw, "diff")
+			? (Raw.diffInformation ?? Raw.diffInfo ?? Raw.diff)
+			: Raw.data;
 
 	return { Diff, Id };
 };

@@ -13,7 +13,8 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 export default (
 	State: ReverseState,
 
-	SessionId: number,): ReverseQuickInputSession => {
+	SessionId: number,
+): ReverseQuickInputSession => {
 	const Key = String(SessionId);
 
 	let Session = State.QuickInput.Sessions.get(Key);

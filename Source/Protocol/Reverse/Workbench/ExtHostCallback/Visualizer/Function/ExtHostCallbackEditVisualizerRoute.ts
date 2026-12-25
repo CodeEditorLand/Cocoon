@@ -25,9 +25,11 @@ export default (): ReverseRoute => {
 
 			const Value = ExtHostCallbackArgumentOf(Payload, 1, "value");
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			return ProxyOf(
+				State,
 
-			return Debug.$editVisualizerTreeItem(Element, Value);
+				"ExtHostDebugService",
+			).$editVisualizerTreeItem(Element, Value);
 		},
 
 		Shape: "ExtHostDebugService",

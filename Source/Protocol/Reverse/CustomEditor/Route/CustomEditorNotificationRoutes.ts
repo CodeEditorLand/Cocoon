@@ -40,9 +40,11 @@ export default (): Record<string, ReverseRoute> => {
 					"ExtHostCustomEditors$disposeCustomDocument",
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+				await ProxyOf(
+					State,
 
-				await CustomEditors.$disposeCustomDocument(
+					"ExtHostCustomEditors",
+				).$disposeCustomDocument(
 					Resource,
 
 					ViewType,
@@ -76,9 +78,7 @@ export default (): Record<string, ReverseRoute> => {
 
 				const EditIds = Array.isArray(EditIdsRaw) ? EditIdsRaw : [];
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				await CustomEditors.$disposeEdits(
+				await ProxyOf(State, "ExtHostCustomEditors").$disposeEdits(
 					Resource,
 
 					ViewType,
@@ -119,9 +119,11 @@ export default (): Record<string, ReverseRoute> => {
 					Method,
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+				await ProxyOf(
+					State,
 
-				await CustomEditors.$onMoveCustomEditor(
+					"ExtHostCustomEditors",
+				).$onMoveCustomEditor(
 					Handle,
 
 					NewResource,
@@ -148,9 +150,11 @@ export default (): Record<string, ReverseRoute> => {
 						"ExtHostCustomEditors$resolveCustomEditor",
 					);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+				await ProxyOf(
+					State,
 
-				await CustomEditors.$resolveCustomEditor(
+					"ExtHostCustomEditors",
+				).$resolveCustomEditor(
 					Resource,
 
 					Handle,

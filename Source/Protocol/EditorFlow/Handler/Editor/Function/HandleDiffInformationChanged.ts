@@ -24,12 +24,13 @@ import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptTextEditorDiffInformationChanged`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
 	const Modified = NormalizeUri(
@@ -50,15 +51,19 @@ export default (async (
 
 	const Flow = EditorFlowStateOf(State);
 
-	const Position = LegacyViewColumnOf(Record) ?? 0;
+	const Editor = await AttachLegacyEditor(
+		State,
 
-	const Editor = await AttachLegacyEditor(State, Flow, Modified, Position);
+		Flow,
+
+		Modified,
+
+		LegacyViewColumnOf(Record) ?? 0,
+	);
 
 	if (!Editor) return;
 
 	const Original = NormalizeUri(Record?.originalUri ?? Record?.original);
-
-	const Changes = Array.isArray(Record?.changes) ? Record.changes : [];
 
 	const DiffInfo =
 		Original &&
@@ -67,9 +72,10 @@ export default (async (
 		typeof Original.path === "string"
 			? [
 					{
-						changes: Changes.map((Each: any) =>
-							DiffLineChangeOf(Each, Method),
-						),
+						changes: (Array.isArray(Record?.changes)
+							? Record.changes
+							: []
+						).map((Each: any) => DiffLineChangeOf(Each, Method)),
 
 						documentVersion:
 							typeof Record?.documentVersion === "number" &&
@@ -88,7 +94,9 @@ export default (async (
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
-	const Editors = ProxyOf(State, "ExtHostEditors");
+	await ProxyOf(State, "ExtHostEditors").$acceptEditorDiffInformation(
+		Editor.Id,
 
-	await Editors.$acceptEditorDiffInformation(Editor.Id, DiffInfo);
-});
+		DiffInfo,
+	);
+};

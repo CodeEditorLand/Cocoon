@@ -21,9 +21,9 @@ const EmbeddingNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptEmbeddingModels",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
-
-			await Embeddings.$acceptEmbeddingModels(EmbeddingModelsOf(Payload));
+			await ProxyOf(State, "ExtHostEmbeddings").$acceptEmbeddingModels(
+				EmbeddingModelsOf(Payload),
+			);
 
 			return undefined;
 		},
@@ -37,9 +37,9 @@ const EmbeddingNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptEmbeddingModels",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
-
-			await Embeddings.$acceptEmbeddingModels(EmbeddingModelsOf(Payload));
+			await ProxyOf(State, "ExtHostEmbeddings").$acceptEmbeddingModels(
+				EmbeddingModelsOf(Payload),
+			);
 
 			return undefined;
 		},

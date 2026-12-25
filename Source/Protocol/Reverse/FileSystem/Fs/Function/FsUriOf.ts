@@ -13,7 +13,8 @@ export default (
 
 	Keys: string[],
 
-	Method: string,): any => {
+	Method: string,
+): any => {
 	const Record =
 		Array.isArray(Payload) && Payload[0] && typeof Payload[0] === "object"
 			? Payload[0]

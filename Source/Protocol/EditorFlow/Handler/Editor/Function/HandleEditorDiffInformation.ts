@@ -20,17 +20,16 @@ import ParseDiffPayload from "../../Parse/Function/ParseDiffPayload.js";
 
 /** Handles vanilla `ExtHostEditors$acceptEditorDiffInformation`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const { Id, Diff } = ParseDiffPayload(Payload, Method);
 
-	const Flow = EditorFlowStateOf(State);
-
-	const Editor = RequireEditor(Flow, Id, Method);
+	const Editor = RequireEditor(EditorFlowStateOf(State), Id, Method);
 
 	const DiffInfo = NormalizeDiffInformation(Diff, Method);
 
@@ -38,7 +37,9 @@ export default (async (
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
-	const Editors = ProxyOf(State, "ExtHostEditors");
+	await ProxyOf(State, "ExtHostEditors").$acceptEditorDiffInformation(
+		Id,
 
-	await Editors.$acceptEditorDiffInformation(Id, DiffInfo);
-});
+		DiffInfo,
+	);
+};

@@ -9,7 +9,8 @@
 export default (
 	Payload: any,
 
-	ExtensionID: string,): {
+	ExtensionID: string,
+): {
 	startup: boolean;
 
 	extensionId: { value: string };
@@ -27,26 +28,24 @@ export default (
 			? RawReason
 			: {};
 
-	const Event =
-		typeof RawReason === "string"
-			? RawReason
-			: typeof ReasonObject.activationEvent === "string"
-				? ReasonObject.activationEvent
-				: "*";
-
-	const RootID =
-		typeof ReasonObject.extensionId === "string"
-			? ReasonObject.extensionId
-			: ReasonObject.extensionId &&
-				  typeof ReasonObject.extensionId === "object" &&
-				  typeof ReasonObject.extensionId.value === "string"
-				? ReasonObject.extensionId.value
-				: ExtensionID;
-
 	return {
-		activationEvent: Event,
+		activationEvent:
+			typeof RawReason === "string"
+				? RawReason
+				: typeof ReasonObject.activationEvent === "string"
+					? ReasonObject.activationEvent
+					: "*",
 
-		extensionId: { value: RootID },
+		extensionId: {
+			value:
+				typeof ReasonObject.extensionId === "string"
+					? ReasonObject.extensionId
+					: ReasonObject.extensionId &&
+						  typeof ReasonObject.extensionId === "object" &&
+						  typeof ReasonObject.extensionId.value === "string"
+						? ReasonObject.extensionId.value
+						: ExtensionID,
+		},
 
 		startup: ReasonObject.startup === true,
 	};

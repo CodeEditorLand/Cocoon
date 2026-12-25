@@ -46,9 +46,7 @@ export default (): Record<string, ReverseRoute> => {
 					"ExtHostCustomEditors$backup",
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$backup(
+				return ProxyOf(State, "ExtHostCustomEditors").$backup(
 					Resource,
 
 					ViewType,
@@ -73,9 +71,11 @@ export default (): Record<string, ReverseRoute> => {
 						"ExtHostCustomEditors$createCustomDocument",
 					);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+				return ProxyOf(
+					State,
 
-				return CustomEditors.$createCustomDocument(
+					"ExtHostCustomEditors",
+				).$createCustomDocument(
 					Resource,
 
 					ViewType,
@@ -103,9 +103,7 @@ export default (): Record<string, ReverseRoute> => {
 					"ExtHostCustomEditors$onSave",
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$onSave(
+				return ProxyOf(State, "ExtHostCustomEditors").$onSave(
 					Resource,
 
 					ViewType,
@@ -138,9 +136,7 @@ export default (): Record<string, ReverseRoute> => {
 					Method,
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$onSaveAs(
+				return ProxyOf(State, "ExtHostCustomEditors").$onSaveAs(
 					Resource,
 
 					ViewType,
@@ -167,9 +163,7 @@ export default (): Record<string, ReverseRoute> => {
 						"ExtHostCustomEditors$redo",
 					);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$redo(
+				return ProxyOf(State, "ExtHostCustomEditors").$redo(
 					Resource,
 
 					ViewType,
@@ -226,9 +220,11 @@ export default (): Record<string, ReverseRoute> => {
 					CustomEditorArgumentOf(Payload, 5, "position"),
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+				return ProxyOf(
+					State,
 
-				return CustomEditors.$resolveCustomEditorInlineDiff(
+					"ExtHostCustomEditors",
+				).$resolveCustomEditorInlineDiff(
 					Original,
 
 					Modified,
@@ -276,9 +272,11 @@ export default (): Record<string, ReverseRoute> => {
 					Method,
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+				return ProxyOf(
+					State,
 
-				return CustomEditors.$resolveCustomEditorOutline(
+					"ExtHostCustomEditors",
+				).$resolveCustomEditorOutline(
 					Handle,
 
 					ViewType,
@@ -358,9 +356,11 @@ export default (): Record<string, ReverseRoute> => {
 					CustomEditorArgumentOf(Payload, 5, "position"),
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+				return ProxyOf(
+					State,
 
-				return CustomEditors.$resolveCustomEditorSideBySideDiff(
+					"ExtHostCustomEditors",
+				).$resolveCustomEditorSideBySideDiff(
 					Original,
 
 					Modified,
@@ -392,9 +392,7 @@ export default (): Record<string, ReverseRoute> => {
 					"ExtHostCustomEditors$revert",
 				);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$revert(
+				return ProxyOf(State, "ExtHostCustomEditors").$revert(
 					Resource,
 
 					ViewType,
@@ -419,9 +417,7 @@ export default (): Record<string, ReverseRoute> => {
 						"ExtHostCustomEditors$undo",
 					);
 
-				const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-				return CustomEditors.$undo(
+				return ProxyOf(State, "ExtHostCustomEditors").$undo(
 					Resource,
 
 					ViewType,

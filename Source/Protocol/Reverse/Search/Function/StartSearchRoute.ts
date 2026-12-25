@@ -21,9 +21,9 @@ export default (): ReverseRoute => {
 		Proxy: "$startSearch",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Settings = ProxyOf(State, "ExtHostAiSettingsSearch");
-
-			return Settings.$startSearch(...StartSearchArgs(Payload));
+			return ProxyOf(State, "ExtHostAiSettingsSearch").$startSearch(
+				...StartSearchArgs(Payload),
+			);
 		},
 
 		Shape: "ExtHostAiSettingsSearch",

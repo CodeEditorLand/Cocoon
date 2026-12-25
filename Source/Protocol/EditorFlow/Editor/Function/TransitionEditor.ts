@@ -19,7 +19,8 @@ export default (
 
 	To: EditorLifecyclePhase,
 
-	Method: string,): void => {
+	Method: string,
+): void => {
 	const From = Editor.Phase;
 
 	if (From === To) return;

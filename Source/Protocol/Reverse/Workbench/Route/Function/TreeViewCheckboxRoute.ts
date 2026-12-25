@@ -23,15 +23,15 @@ export default (): ReverseRoute => {
 		Proxy: "$changeCheckboxState",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$changeCheckboxState";
-
-			const ViewId = CallbackViewIdOf(Payload, Method);
+			const ViewId = CallbackViewIdOf(Payload, "$changeCheckboxState");
 
 			const Updates = CheckboxUpdatesOf(Payload);
 
-			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
+			await ProxyOf(State, "ExtHostTreeViews").$changeCheckboxState(
+				ViewId,
 
-			await TreeViews.$changeCheckboxState(ViewId, Updates);
+				Updates,
+			);
 		},
 
 		Shape: "ExtHostTreeViews",

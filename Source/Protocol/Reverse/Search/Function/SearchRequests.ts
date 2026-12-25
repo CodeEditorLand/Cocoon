@@ -118,20 +118,12 @@ export default (): Record<string, ReverseRoute> => {
 			Proxy,
 
 			Run: async (Payload: any, State: ReverseState) => {
-				const Search = ProxyOf(State, "ExtHostSearch");
+				return ProxyOf(State, "ExtHostSearch")[Proxy](
+					SearchHandleOf(Payload, Method),
 
-				const Handle = SearchHandleOf(Payload, Method);
+					SearchSessionOf(Payload, Method),
 
-				const Session = SearchSessionOf(Payload, Method);
-
-				const Query = SearchQueryOf(Payload, Method);
-
-				return Search[Proxy](
-					Handle,
-
-					Session,
-
-					Query,
+					SearchQueryOf(Payload, Method),
 
 					CancellationTokenStub,
 				);
@@ -187,9 +179,7 @@ export default (): Record<string, ReverseRoute> => {
 				);
 			}
 
-			const Search = ProxyOf(State, "ExtHostSearch");
-
-			return Search.$clearCache(CacheKey);
+			return ProxyOf(State, "ExtHostSearch").$clearCache(CacheKey);
 		},
 
 		Shape: "ExtHostSearch",
@@ -209,9 +199,7 @@ export default (): Record<string, ReverseRoute> => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Handle = SearchHandleOf(Payload, "search.getAIName");
 
-			const Search = ProxyOf(State, "ExtHostSearch");
-
-			return Search.$getAIName(Handle);
+			return ProxyOf(State, "ExtHostSearch").$getAIName(Handle);
 		},
 
 		Shape: "ExtHostSearch",
@@ -229,9 +217,7 @@ export default (): Record<string, ReverseRoute> => {
 		Proxy: "$enableExtensionHostSearch",
 
 		Run: async (_Payload: any, State: ReverseState) => {
-			const Search = ProxyOf(State, "ExtHostSearch");
-
-			return Search.$enableExtensionHostSearch();
+			return ProxyOf(State, "ExtHostSearch").$enableExtensionHostSearch();
 		},
 
 		Shape: "ExtHostSearch",
@@ -261,9 +247,11 @@ export default (): Record<string, ReverseRoute> => {
 				1,
 			);
 
-			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
+			return ProxyOf(State, "ExtHostTunnelService").$forwardPort(
+				TunnelOptions,
 
-			return Tunnels.$forwardPort(TunnelOptions, CreationOptions);
+				CreationOptions,
+			);
 		},
 
 		Shape: "ExtHostTunnelService",

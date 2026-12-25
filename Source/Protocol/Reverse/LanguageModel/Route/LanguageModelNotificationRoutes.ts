@@ -23,9 +23,7 @@ const LanguageModelNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$onChatModelsChange",
 
 		Run: async (_Payload: any, State: ReverseState) => {
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			await ChatProvider.$onChatModelsChange();
+			await ProxyOf(State, "ExtHostChatProvider").$onChatModelsChange();
 
 			return undefined;
 		},
@@ -43,9 +41,9 @@ const LanguageModelNotificationRoutes: Record<string, ReverseRoute> = {
 				LanguageModelAccessEntryOf,
 			);
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			await ChatProvider.$updateModelAccesslist(Entries);
+			await ProxyOf(State, "ExtHostChatProvider").$updateModelAccesslist(
+				Entries,
+			);
 
 			return undefined;
 		},
@@ -67,13 +65,11 @@ const LanguageModelNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const Tools = Array.isArray(ToolsRaw) ? ToolsRaw : [];
 
-			const ToolService = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostLanguageModelTools",
-			);
-
-			await ToolService.$onDidChangeTools(Tools);
+			).$onDidChangeTools(Tools);
 
 			return undefined;
 		},

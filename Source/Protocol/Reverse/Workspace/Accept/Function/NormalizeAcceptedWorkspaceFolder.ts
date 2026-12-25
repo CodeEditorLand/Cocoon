@@ -11,7 +11,8 @@ import NormalizeWorkspaceUriValue from "./NormalizeWorkspaceUriValue.js";
 export default (
 	Folder: any,
 
-	Position: number,): any => {
+	Position: number,
+): any => {
 	if (!Folder || typeof Folder !== "object") return undefined;
 
 	const Uri = NormalizeWorkspaceUriValue(Folder.uri);

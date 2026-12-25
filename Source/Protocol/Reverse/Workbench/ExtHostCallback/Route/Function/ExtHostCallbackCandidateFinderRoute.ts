@@ -29,9 +29,11 @@ export default (): ReverseRoute => {
 				false,
 			);
 
-			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
+			await ProxyOf(
+				State,
 
-			await Tunnels.$registerCandidateFinder(Enable);
+				"ExtHostTunnelService",
+			).$registerCandidateFinder(Enable);
 
 			return undefined;
 		},

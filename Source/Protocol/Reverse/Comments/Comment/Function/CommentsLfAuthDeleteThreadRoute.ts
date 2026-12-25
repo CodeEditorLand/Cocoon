@@ -47,9 +47,11 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const Comments = ProxyOf(State, "ExtHostComments");
+			ProxyOf(State, "ExtHostComments").$deleteCommentThread(
+				Handle,
 
-			Comments.$deleteCommentThread(Handle, ThreadHandle);
+				ThreadHandle,
+			);
 
 			return undefined;
 		},

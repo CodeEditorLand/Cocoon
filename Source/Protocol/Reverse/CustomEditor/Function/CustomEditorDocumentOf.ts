@@ -13,7 +13,8 @@ import { NormalizeUri } from "../../../InitData.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Resource: any; ViewType: string } => {
+	Method: string,
+): { Resource: any; ViewType: string } => {
 	const Identifier = Array.isArray(Payload)
 		? Payload[0]
 		: (Payload?.document ?? Payload?.identifier ?? Payload);

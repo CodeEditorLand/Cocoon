@@ -14,12 +14,13 @@ import LifecycleSessionIdOf from "./LifecycleSessionIdOf.js";
 
 /** Sends one terminate frame and records the lifecycle transition. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Method: string,
 
-	Payload: any,): Promise<void> => {
+	Payload: any,
+): Promise<void> => {
 	const {
 		AbortExtensionHostTermination,
 
@@ -28,10 +29,8 @@ export default (async (
 		MarkExtensionHostDeactivating,
 	} = await import("../../../../ReverseDefaults.js");
 
-	const SessionId = LifecycleSessionIdOf(Payload);
-
 	// Already terminating or exited: idempotent, never a second frame.
-	if (!BeginExtensionHostTermination(Method, SessionId)) {
+	if (!BeginExtensionHostTermination(Method, LifecycleSessionIdOf(Payload))) {
 		return;
 	}
 
@@ -58,4 +57,4 @@ export default (async (
 	MarkExtensionHostDeactivating();
 
 	return undefined;
-});
+};

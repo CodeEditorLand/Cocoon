@@ -160,15 +160,13 @@ describe("Handshake boundary", () => {
 
 			let TimedOut = 0;
 
-			const Handshake = CreateHandshake(Hooks, {
+			CreateHandshake(Hooks, {
 				OnTimeout: () => {
 					TimedOut += 1;
 				},
 
 				TimeoutMs: 50,
-			});
-
-			Handshake.Dispose();
+			}).Dispose();
 
 			vi.advanceTimersByTime(1000);
 

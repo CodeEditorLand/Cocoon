@@ -40,9 +40,11 @@ export default (): ReverseRoute => {
 					"ExtHostEditorInsets$onDidReceiveMessage",
 				);
 
-				const Insets = ProxyOf(State, "ExtHostEditorInsets");
+				await ProxyOf(
+					State,
 
-				await Insets.$onDidReceiveMessage(
+					"ExtHostEditorInsets",
+				).$onDidReceiveMessage(
 					Handle,
 
 					InsetMessageOf(Payload),

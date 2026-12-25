@@ -29,9 +29,11 @@ export default (): ReverseRoute => {
 				"$supportsAutomaticNewSymbolNamesTriggerKind",
 			);
 
-			const Features = ProxyOf(State, "ExtHostLanguageFeatures");
+			return ProxyOf(
+				State,
 
-			return Features.$supportsAutomaticNewSymbolNamesTriggerKind(Handle);
+				"ExtHostLanguageFeatures",
+			).$supportsAutomaticNewSymbolNamesTriggerKind(Handle);
 		},
 
 		Shape: "ExtHostLanguageFeatures",

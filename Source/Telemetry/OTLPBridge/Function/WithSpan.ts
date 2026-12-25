@@ -14,7 +14,7 @@ import NowNano from "./NowNano.js";
  * Times `Body` and emits a span named `Name` on success, or `<Name>:error`
  * with an `error` attribute when it throws. Rethrows the error unchanged.
  */
-export default (async <Result>(
+export default async <Result>(
 	Name: string,
 
 	Body: () => Promise<Result>,
@@ -38,4 +38,4 @@ export default (async <Result>(
 
 		throw Error;
 	}
-});
+};

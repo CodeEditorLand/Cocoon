@@ -11,7 +11,8 @@ import { GrpcError, GrpcStatus } from "../../../../Server.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Profile: any; AutomationProfile: any } => {
+	Method: string,
+): { Profile: any; AutomationProfile: any } => {
 	let Profile: any;
 
 	let AutomationProfile: any;

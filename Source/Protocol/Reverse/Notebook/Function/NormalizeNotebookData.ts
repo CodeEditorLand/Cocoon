@@ -8,7 +8,7 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 
 /** Normalizes a `NotebookData` payload's cells/output items in place-safe copies. */
 
-export default (async (Data: any): Promise<any> => {
+export default async (Data: any): Promise<any> => {
 	if (!Data || typeof Data !== "object") return Data;
 
 	const Raw =
@@ -65,4 +65,4 @@ export default (async (Data: any): Promise<any> => {
 	}
 
 	return Out;
-});
+};

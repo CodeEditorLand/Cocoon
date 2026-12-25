@@ -16,12 +16,13 @@ import DocumentBooleanMetadataOf from "./DocumentBooleanMetadataOf.js";
 
 /** Handles `$acceptDirtyStateChanged` and its ext-host alias. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,) => {
+	Method: string,
+) => {
 	const Uri = DocumentUriOf(Payload, Method);
 
 	const IsDirty = DocumentBooleanMetadataOf(
@@ -36,11 +37,13 @@ export default (async (
 
 	const Mirror = DocumentMirrorOf(State, Uri, Method);
 
-	const Documents = ProxyOf(State, "ExtHostDocuments");
+	await ProxyOf(State, "ExtHostDocuments").$acceptDirtyStateChanged(
+		Uri,
 
-	await Documents.$acceptDirtyStateChanged(Uri, IsDirty);
+		IsDirty,
+	);
 
 	Mirror.IsDirty = IsDirty;
 
 	return undefined;
-});
+};

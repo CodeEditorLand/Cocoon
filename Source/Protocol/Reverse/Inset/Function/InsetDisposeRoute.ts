@@ -29,9 +29,7 @@ export default (): ReverseRoute => {
 				"ExtHostEditorInsets$onDidDispose",
 			);
 
-			const Insets = ProxyOf(State, "ExtHostEditorInsets");
-
-			await Insets.$onDidDispose(Handle);
+			await ProxyOf(State, "ExtHostEditorInsets").$onDidDispose(Handle);
 		},
 
 		Shape: "ExtHostEditorInsets",

@@ -26,12 +26,13 @@ import TabOperationKind from "../../../State/Value/TabOperationKind.js";
 
 /** Handles `$acceptTabOperation`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -264,9 +265,7 @@ export default (async (
 			for (const Tab of Group.Tabs) Tab.IsActive = false;
 		}
 	} else if (Kind === TabOperationKind.Move) {
-		const OldIndex = Math.floor(Raw.oldIndex);
-
-		const [Moved] = Group.Tabs.splice(OldIndex, 1);
+		const [Moved] = Group.Tabs.splice(Math.floor(Raw.oldIndex), 1);
 
 		if (!Moved) {
 			throw new GrpcError(
@@ -313,7 +312,5 @@ export default (async (
 		Operation.oldIndex = Math.floor(Raw.oldIndex);
 	}
 
-	const EditorTabs = ProxyOf(State, "ExtHostEditorTabs");
-
-	await EditorTabs.$acceptTabOperation(Operation);
-});
+	await ProxyOf(State, "ExtHostEditorTabs").$acceptTabOperation(Operation);
+};

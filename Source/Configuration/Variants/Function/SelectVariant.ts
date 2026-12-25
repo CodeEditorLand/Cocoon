@@ -13,7 +13,9 @@ import BuildMode from "./BuildMode.js";
 import ContentVariant from "./ContentVariant.js";
 
 /** Resolved content and build rows for the environment. */
-export default (Env: NodeJS.ProcessEnv = process.env): {
+export default (
+	Env: NodeJS.ProcessEnv = process.env,
+): {
 	readonly Content: VariantRow;
 
 	readonly Build: VariantRow;

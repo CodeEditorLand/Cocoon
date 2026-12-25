@@ -23,8 +23,6 @@ export default (): ReverseRoute => {
 		Proxy: "$setActiveComment",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$setActiveComment";
-
 			const Handle = CommentsLfAuthHandleOf(
 				CommentsLfAuthFirstOf(Payload, 0, [
 					"handle",
@@ -34,7 +32,7 @@ export default (): ReverseRoute => {
 					"controllerHandle",
 				]),
 
-				Method,
+				"$setActiveComment",
 			);
 
 			const CommentInfo = CommentsLfAuthFirstOf(Payload, 1, [
@@ -43,9 +41,7 @@ export default (): ReverseRoute => {
 				"comment",
 			]);
 
-			const Comments = ProxyOf(State, "ExtHostComments");
-
-			await Comments.$setActiveComment(
+			await ProxyOf(State, "ExtHostComments").$setActiveComment(
 				Handle,
 
 				CommentInfo === null ? undefined : CommentInfo,

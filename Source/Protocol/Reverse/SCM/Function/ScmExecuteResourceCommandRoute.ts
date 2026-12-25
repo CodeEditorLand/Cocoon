@@ -54,9 +54,7 @@ export default (): ReverseRoute => {
 			const PreserveFocus =
 				RawFocus === true || RawFocus === "true" || RawFocus === 1;
 
-			const SCM = ProxyOf(State, "ExtHostSCM");
-
-			return SCM.$executeResourceCommand(
+			return ProxyOf(State, "ExtHostSCM").$executeResourceCommand(
 				SourceControlHandle,
 
 				GroupHandle,

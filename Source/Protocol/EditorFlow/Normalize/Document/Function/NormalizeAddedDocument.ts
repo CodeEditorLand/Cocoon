@@ -67,17 +67,15 @@ export default (Raw: any, Method: string): any => {
 				? Raw.eol
 				: "\n";
 
-	const Encoding =
-		typeof Raw.encoding === "string"
-			? Raw.encoding
-			: typeof Raw.Encoding === "string"
-				? Raw.Encoding
-				: "utf8";
-
 	return {
 		EOL,
 
-		encoding: Encoding,
+		encoding:
+			typeof Raw.encoding === "string"
+				? Raw.encoding
+				: typeof Raw.Encoding === "string"
+					? Raw.Encoding
+					: "utf8",
 
 		isDirty: Raw.isDirty === true || Raw.IsDirty === true,
 

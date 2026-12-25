@@ -25,9 +25,7 @@ import ParseMode from "./ParseMode.js";
  */
 export default (): number | null => {
 	if (State.ServerInstance)
-		return State.ServerInstance.listening
-			? BoundPort()
-			: CocoonPort();
+		return State.ServerInstance.listening ? BoundPort() : CocoonPort();
 
 	const Mode = ParseMode();
 

@@ -27,12 +27,13 @@ import SendDocumentsDelta from "./SendDocumentsDelta.js";
  * State machine: `OpenRequested` -> `EditorShown` -> `EditorIdReturned`.
  */
 
-export default (async (
+export default async (
 	RawUri: any,
 
 	Position = 0,
 
-	TimeoutMs = 4000,): Promise<string | undefined> => {
+	TimeoutMs = 4000,
+): Promise<string | undefined> => {
 	const Uri = NormalizeUri(RawUri);
 
 	if (
@@ -81,4 +82,4 @@ export default (async (
 			setTimeout(() => Resolve(), 25);
 		});
 	}
-});
+};

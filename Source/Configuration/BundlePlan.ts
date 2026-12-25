@@ -73,30 +73,31 @@ const TierDefines = (() => {
 
 const Target = BundleTarget(env);
 
-const Defines: Record<string, string> = {
-	...ResolveDefines(env),
-
-	...TierDefines,
-
-	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
-
-	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor(undefined, env).Name),
-
-	__LAND_COCOON_TRANSPORT__: JSON.stringify(
-		TransportFor(undefined, env).Name,
-	),
-
-	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
-
-	"process.env.NODE_ENV": JSON.stringify(
-		process.env.NODE_ENV || (On === "true" ? "development" : "production"),
-	),
-};
-
 writeFileSync(
 	DefineFile,
 
-	Object.entries(Defines)
+	Object.entries({
+		...ResolveDefines(env),
+
+		...TierDefines,
+
+		__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
+
+		__LAND_COCOON_HOSTING__: JSON.stringify(
+			HostingFor(undefined, env).Name,
+		),
+
+		__LAND_COCOON_TRANSPORT__: JSON.stringify(
+			TransportFor(undefined, env).Name,
+		),
+
+		__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
+
+		"process.env.NODE_ENV": JSON.stringify(
+			process.env.NODE_ENV ||
+				(On === "true" ? "development" : "production"),
+		),
+	} satisfies Record<string, string>)
 		.map(([Key, Value]) => `${Key}=${Value}`)
 		.join("\n") + "\n",
 );

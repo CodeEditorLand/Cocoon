@@ -16,12 +16,13 @@ import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
 /** Handles `$acceptModelAdded` / `$acceptDocumentsAndEditorsDelta`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -50,4 +51,4 @@ export default (async (
 	const Delta = ApplyDocumentsAndEditorsDelta(State, Flow, Raw, Method);
 
 	if (Delta) await SendDocumentsDelta(State, Delta);
-});
+};

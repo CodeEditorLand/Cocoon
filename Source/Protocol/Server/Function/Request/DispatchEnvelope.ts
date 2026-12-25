@@ -27,7 +27,7 @@ import RunCancellableRequest from "./RunCancellableRequest.js";
 import SendEnvelope from "./SendEnvelope.js";
 
 /** Dispatches one Envelope frame received on `OpenChannelFromMountain`. */
-export default (async (
+export default async (
 	Stream: http2.ServerHttp2Stream,
 
 	Bytes: Buffer,
@@ -54,20 +54,22 @@ export default (async (
 		let Remote: { Code: number; Message: string } | undefined;
 
 		try {
-			const Text = await RunCancellableRequest(
-				Request.RequestIdentifier,
+			Result = Buffer.from(
+				(await RunCancellableRequest(
+					Request.RequestIdentifier,
 
-				(Token) =>
-					State.HandleMountainRequest(
-						Request.Method,
+					(Token) =>
+						State.HandleMountainRequest(
+							Request.Method,
 
-						Request.Parameter.toString("utf8"),
+							Request.Parameter.toString("utf8"),
 
-						Token,
-					),
+							Token,
+						),
+				)) ?? "",
+
+				"utf8",
 			);
-
-			Result = Buffer.from(Text ?? "", "utf8");
 		} catch (Failure: unknown) {
 			Remote = {
 				Code: StatusOf(Failure),
@@ -76,15 +78,19 @@ export default (async (
 			};
 		}
 
-		const Response = EncodeResponse(
-			Request.RequestIdentifier,
+		SendEnvelope(
+			Stream,
 
-			Result,
+			EncodeResponse(
+				Request.RequestIdentifier,
 
-			Remote,
+				Result,
+
+				Remote,
+			),
+
+			Envelope.ChannelId,
 		);
-
-		SendEnvelope(Stream, Response, Envelope.ChannelId);
 
 		return;
 	}
@@ -106,4 +112,4 @@ export default (async (
 			);
 		}
 	}
-});
+};

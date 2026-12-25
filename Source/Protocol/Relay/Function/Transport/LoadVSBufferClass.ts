@@ -22,19 +22,18 @@ export default (): Promise<any> => {
 
 	const Loading = (async () => {
 		try {
-			const Root =
-				(globalThis as any)._VSCODE_FILE_ROOT ?? ResolveOut();
+			const Root = (globalThis as any)._VSCODE_FILE_ROOT ?? ResolveOut();
 
 			if (typeof Root !== "string" || Root.length === 0) {
 				return undefined;
 			}
 
-			const Module = await import(
-				pathToFileURL(path.join(Root, "vs/base/common/buffer.js"))
-					.href
-			);
-
-			return Module?.VSBuffer;
+			return (
+				await import(
+					pathToFileURL(path.join(Root, "vs/base/common/buffer.js"))
+						.href
+				)
+			)?.VSBuffer;
 		} catch {
 			return undefined;
 		}

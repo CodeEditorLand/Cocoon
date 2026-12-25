@@ -23,11 +23,9 @@ import SendUnary from "../Stream/SendUnary.js";
 import StatusOf from "../Stream/StatusOf.js";
 
 /** Handles `CancelOperation` (unary CancelOperationRequest -> Empty). */
-export default (async (Stream: http2.ServerHttp2Stream): Promise<void> => {
+export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 	try {
-		const Body = await ReadBody(Stream);
-
-		const Message = Unframe(Body);
+		const Message = Unframe(await ReadBody(Stream));
 
 		if (Message && Message.length > 0) {
 			const Decoded = DecodeCancelOperation(Message);
@@ -37,9 +35,7 @@ export default (async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 			);
 
 			if (Cancel) {
-				State.PendingRequests.delete(
-					Decoded.RequestIdentifierToCancel,
-				);
+				State.PendingRequests.delete(Decoded.RequestIdentifierToCancel);
 
 				Cancel(
 					`Cocoon:Server:Canceled:${Decoded.RequestIdentifierToCancel}`,
@@ -51,4 +47,4 @@ export default (async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 	} catch (Failure: unknown) {
 		SendTrailersOnly(Stream, StatusOf(Failure), MessageOf(Failure));
 	}
-});
+};

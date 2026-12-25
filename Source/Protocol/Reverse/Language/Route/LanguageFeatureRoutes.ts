@@ -450,18 +450,16 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 
 	$provideFileDecoration: {
 		Build: (Args: any[], Method: string) => {
-			const Handle = HandleOf({ handle: Args[0] }, Method);
-
-			const Resources = DecorationResourcesOf(Args, Method);
-
 			return [
-				Handle,
+				HandleOf({ handle: Args[0] }, Method),
 
-				Resources.map((Resource: any, Index: number) => ({
-					id: String(Index),
+				DecorationResourcesOf(Args, Method).map(
+					(Resource: any, Index: number) => ({
+						id: String(Index),
 
-					uri: Resource,
-				})),
+						uri: Resource,
+					}),
+				),
 
 				CancellationTokenStub,
 			];
@@ -836,16 +834,17 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 
 	$provideWorkspaceSymbols: {
 		Build: (Args: any[], Method: string) => {
-			const Handle = HandleOf({ handle: Args[0] }, Method);
+			return [
+				HandleOf({ handle: Args[0] }, Method),
 
-			const Search =
 				typeof Args[1] === "string"
 					? Args[1]
 					: typeof Args[1]?.query === "string"
 						? Args[1].query
-						: "";
+						: "",
 
-			return [Handle, Search, CancellationTokenStub];
+				CancellationTokenStub,
+			];
 		},
 
 		Proxy: "$provideWorkspaceSymbols",

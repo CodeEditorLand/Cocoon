@@ -18,12 +18,13 @@ import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptTabGroupUpdate`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -104,7 +105,7 @@ export default (async (
 
 	Flow.TabGroups[Index] = Normalized;
 
-	const EditorTabs = ProxyOf(State, "ExtHostEditorTabs");
-
-	await EditorTabs.$acceptTabGroupUpdate(TabGroupDtoOf(Normalized));
-});
+	await ProxyOf(State, "ExtHostEditorTabs").$acceptTabGroupUpdate(
+		TabGroupDtoOf(Normalized),
+	);
+};

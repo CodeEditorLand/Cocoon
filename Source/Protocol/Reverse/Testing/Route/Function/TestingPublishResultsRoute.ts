@@ -31,9 +31,7 @@ export default (): ReverseRoute => {
 				Results = [Payload];
 			}
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
-
-			Testing.$publishTestResults(Results);
+			ProxyOf(State, "ExtHostTesting").$publishTestResults(Results);
 
 			return undefined;
 		},

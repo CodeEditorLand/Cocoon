@@ -35,9 +35,7 @@ export default (): ReverseRoute => {
 
 			const Context = ProviderArgumentOf(Payload, 2, "context") ?? {};
 
-			const ChatAgents = ProxyOf(State, "ExtHostChatAgents2");
-
-			return ChatAgents.$providePromptFiles(
+			return ProxyOf(State, "ExtHostChatAgents2").$providePromptFiles(
 				Handle,
 
 				Type,

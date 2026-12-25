@@ -13,7 +13,8 @@ export default (
 
 	Method: string,
 
-	Field: string,): string => {
+	Field: string,
+): string => {
 	if (typeof Value === "string") return Value;
 
 	throw new GrpcError(

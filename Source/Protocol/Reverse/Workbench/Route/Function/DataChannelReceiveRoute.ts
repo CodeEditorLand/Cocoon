@@ -43,9 +43,11 @@ export default (): ReverseRoute => {
 
 			const Data = CallbackArgumentOf(Payload, 1, "data");
 
-			const DataChannels = ProxyOf(State, "ExtHostDataChannels");
+			await ProxyOf(State, "ExtHostDataChannels").$onDidReceiveData(
+				ChannelId,
 
-			await DataChannels.$onDidReceiveData(ChannelId, Data);
+				Data,
+			);
 		},
 
 		Shape: "ExtHostDataChannels",

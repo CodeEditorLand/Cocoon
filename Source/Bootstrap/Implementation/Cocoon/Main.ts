@@ -493,11 +493,11 @@ function InstallExitGate(): void {
 
 		void (async () => {
 			try {
-				const Flushed = await WaitForExtensionHostStorageFlush(
-					StorageFlushTimeoutMs,
-				);
-
-				if (Flushed) {
+				if (
+					await WaitForExtensionHostStorageFlush(
+						StorageFlushTimeoutMs,
+					)
+				) {
 					MarkExtensionHostFlushed();
 				} else {
 					console.warn(
@@ -712,9 +712,9 @@ await (async (): Promise<void> => {
 		SetMountainHandlers({
 			Notification: async (Method: string, Parameters: string) => {
 				if (Method === ExtensionHostMessageMethod) {
-					const Bytes = DecodeExtensionHostMessage(Parameters);
-
-					if (!SendToExtHost(Bytes)) {
+					if (
+						!SendToExtHost(DecodeExtensionHostMessage(Parameters))
+					) {
 						throw new GrpcError(
 							GrpcStatus.Unavailable,
 

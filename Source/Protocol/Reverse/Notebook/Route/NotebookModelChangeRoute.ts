@@ -38,25 +38,19 @@ const NotebookModelChangeRoute: ReverseRoute = {
 		const Source =
 			EventValue && typeof EventValue === "object" ? EventValue : {};
 
-		const RawEvents = await NormalizeNotebookModelChangeEvents(
-			Source.rawEvents,
-		);
-
-		const VersionId =
-			typeof Source.versionId === "number" ? Source.versionId : 0;
-
 		const Wrapped = await WrapSerializable({
-			rawEvents: RawEvents,
-			versionId: VersionId,
+			rawEvents: await NormalizeNotebookModelChangeEvents(
+				Source.rawEvents,
+			),
+			versionId:
+				typeof Source.versionId === "number" ? Source.versionId : 0,
 		});
 
 		const IsDirty = ProviderArgumentOf(Payload, 2, "isDirty") ?? false;
 
 		const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
 
-		const Documents = ProxyOf(State, "ExtHostNotebookDocuments");
-
-		Documents.$acceptModelChanged(
+		ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(
 			NormalizeUri(UriRaw),
 
 			Wrapped,

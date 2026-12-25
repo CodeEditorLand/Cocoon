@@ -6,11 +6,6 @@
 
 /** Runtime hosting mode. */
 type Type =
-	| "InProcess"
-	| "Child"
-	| "Worker"
-	| "External"
-	| "None"
-	| "Unsupported";
+	"InProcess" | "Child" | "Worker" | "External" | "None" | "Unsupported";
 
 export type { Type as default };

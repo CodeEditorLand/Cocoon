@@ -13,7 +13,8 @@ import EditorIdOf from "../../../Normalize/Editor/Function/EditorIdOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Id: string; Props: any } => {
+	Method: string,
+): { Id: string; Props: any } => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {

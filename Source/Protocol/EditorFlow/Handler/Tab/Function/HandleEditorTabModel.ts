@@ -16,12 +16,13 @@ import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptTabsChanged` / `$acceptEditorTabModel`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Flow = EditorFlowStateOf(State);
 
 	const Groups = NormalizeTabGroups(Payload, Flow, Method);
@@ -30,7 +31,7 @@ export default (async (
 
 	if (Groups.length === 0) return;
 
-	const EditorTabs = ProxyOf(State, "ExtHostEditorTabs");
-
-	await EditorTabs.$acceptEditorTabModel(Groups.map(TabGroupDtoOf));
-});
+	await ProxyOf(State, "ExtHostEditorTabs").$acceptEditorTabModel(
+		Groups.map(TabGroupDtoOf),
+	);
+};

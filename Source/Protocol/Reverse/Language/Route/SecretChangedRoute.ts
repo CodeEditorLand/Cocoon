@@ -42,9 +42,7 @@ export default (): ReverseRoute => {
 				);
 			}
 
-			const Secrets = ProxyOf(State, "ExtHostSecretState");
-
-			await Secrets.$onDidChangePassword({
+			await ProxyOf(State, "ExtHostSecretState").$onDidChangePassword({
 				extensionId: ExtensionId,
 
 				key: Key,

@@ -31,9 +31,9 @@ export default (): ReverseRoute => {
 
 			const Definitions = Array.isArray(Raw) ? Raw : [];
 
-			const Features = ProxyOf(State, "ExtHostLanguageFeatures");
-
-			await Features.$setWordDefinitions(Definitions);
+			await ProxyOf(State, "ExtHostLanguageFeatures").$setWordDefinitions(
+				Definitions,
+			);
 		},
 
 		Shape: "ExtHostLanguageFeatures",

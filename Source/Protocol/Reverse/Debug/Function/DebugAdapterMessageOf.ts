@@ -11,7 +11,8 @@ import DebugHandleOf from "./DebugHandleOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Handle: number; Message: any } => {
+	Method: string,
+): { Handle: number; Message: any } => {
 	let HandleRaw: any;
 
 	let Message: any;

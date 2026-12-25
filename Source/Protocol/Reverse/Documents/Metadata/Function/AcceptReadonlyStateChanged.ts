@@ -16,12 +16,13 @@ import DocumentBooleanMetadataOf from "./DocumentBooleanMetadataOf.js";
 
 /** Handles `$acceptReadonlyStateChanged` and its ext-host alias. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,) => {
+	Method: string,
+) => {
 	const Uri = DocumentUriOf(Payload, Method);
 
 	const IsReadonly = DocumentBooleanMetadataOf(
@@ -36,11 +37,13 @@ export default (async (
 
 	const Mirror = DocumentMirrorOf(State, Uri, Method);
 
-	const Documents = ProxyOf(State, "ExtHostDocuments");
+	await ProxyOf(State, "ExtHostDocuments").$acceptReadonlyStateChanged(
+		Uri,
 
-	await Documents.$acceptReadonlyStateChanged(Uri, IsReadonly);
+		IsReadonly,
+	);
 
 	Mirror.IsReadonly = IsReadonly;
 
 	return undefined;
-});
+};

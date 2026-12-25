@@ -40,22 +40,20 @@ export default (Payload: any): any => {
 		}
 	}
 
-	const MyToAdd = Array.isArray(Payload?.myToAdd)
-		? Payload.myToAdd.map(NormalizeIdentifier).filter(Boolean)
-		: ToAdd.map((Extension: any) => Extension?.identifier).filter(Boolean);
-
-	const MyToRemove = Array.isArray(Payload?.myToRemove)
-		? Payload.myToRemove.map(NormalizeIdentifier).filter(Boolean)
-		: ToRemove.map((Extension: any) => Extension?.identifier).filter(
-				Boolean,
-			);
-
 	return {
 		addActivationEvents: AddActivationEvents,
 
-		myToAdd: MyToAdd,
+		myToAdd: Array.isArray(Payload?.myToAdd)
+			? Payload.myToAdd.map(NormalizeIdentifier).filter(Boolean)
+			: ToAdd.map((Extension: any) => Extension?.identifier).filter(
+					Boolean,
+				),
 
-		myToRemove: MyToRemove,
+		myToRemove: Array.isArray(Payload?.myToRemove)
+			? Payload.myToRemove.map(NormalizeIdentifier).filter(Boolean)
+			: ToRemove.map((Extension: any) => Extension?.identifier).filter(
+					Boolean,
+				),
 
 		toAdd: ToAdd,
 

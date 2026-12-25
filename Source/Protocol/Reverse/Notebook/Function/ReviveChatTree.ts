@@ -33,9 +33,7 @@ const Fn = async (Value: any): Promise<any> => {
 		typeof Value.byteLength === "number" &&
 		Object.keys(Value).length <= 2
 	) {
-		const Buffer = await VSBufferOf(Value);
-
-		return Buffer ?? Value;
+		return (await VSBufferOf(Value)) ?? Value;
 	}
 
 	const Out: Record<string, any> = {};
@@ -46,9 +44,7 @@ const Fn = async (Value: any): Promise<any> => {
 			(Value.type === "data" ||
 				(Value.mimeType !== undefined && Value.mimeType !== null))
 		) {
-			const Buffer = await VSBufferOf(Field);
-
-			Out[Key] = Buffer ?? Field;
+			Out[Key] = (await VSBufferOf(Field)) ?? Field;
 		} else {
 			Out[Key] = await Fn(Field);
 		}

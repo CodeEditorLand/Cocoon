@@ -15,7 +15,8 @@ import FileEventUriOf from "./FileEventUriOf.js";
 export default (
 	Payload: any,
 
-	Method: string = "$fileWatcher:event",): any => {
+	Method: string = "$fileWatcher:event",
+): any => {
 	const Record = Array.isArray(Payload) ? Payload[0] : Payload;
 
 	if (!Record || typeof Record !== "object") {

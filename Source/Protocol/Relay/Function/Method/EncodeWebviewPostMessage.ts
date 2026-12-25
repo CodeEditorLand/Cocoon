@@ -11,7 +11,9 @@ import EncodeBufferBase64 from "../../../ReverseDefaults/Function/EncodeBufferBa
  * ...buffers)` into `{ handle, message, buffers: [base64...] }` so
  * extension-to-webview binary payloads survive the JSON/Tauri boundary.
  */
-export default (Arguments: any[]): {
+export default (
+	Arguments: any[],
+): {
 	handle: any;
 
 	message: any;

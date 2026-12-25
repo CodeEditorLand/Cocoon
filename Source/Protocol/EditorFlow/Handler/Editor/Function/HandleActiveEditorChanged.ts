@@ -30,27 +30,27 @@ import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `window.didChangeActiveTextEditor`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
 	const Flow = EditorFlowStateOf(State);
 
-	const RawUri = Record?.uri ?? Record?.resource ?? Record?.uriComponents;
+	const Normalized = NormalizeUri(
+		Record?.uri ?? Record?.resource ?? Record?.uriComponents,
+	);
 
-	const Normalized = NormalizeUri(RawUri);
-
-	const HasUri =
+	if (!(
 		Normalized &&
 		typeof Normalized === "object" &&
 		typeof Normalized.scheme === "string" &&
-		typeof Normalized.path === "string";
-
-	if (!HasUri) {
+		typeof Normalized.path === "string"
+	)) {
 		await SendDocumentsDelta(State, { newActiveEditor: null });
 
 		ActivateEditor(Flow, null, Method);
@@ -58,9 +58,7 @@ export default (async (
 		return;
 	}
 
-	const Key = KeyOf(Normalized);
-
-	if (!Flow.Documents.has(Key)) {
+	if (!Flow.Documents.has(KeyOf(Normalized))) {
 		if (Flow.ActiveEditor !== null) {
 			await SendDocumentsDelta(State, { newActiveEditor: null });
 
@@ -70,9 +68,13 @@ export default (async (
 		return;
 	}
 
-	const Position = LegacyViewColumnOf(Record) ?? 0;
+	const { Added, Editor } = AttachEditor(
+		Flow,
 
-	const { Added, Editor } = AttachEditor(Flow, Normalized, Position);
+		Normalized,
+
+		LegacyViewColumnOf(Record) ?? 0,
+	);
 
 	if (Added) {
 		await SendDocumentsDelta(State, {
@@ -97,10 +99,8 @@ export default (async (
 	if (ViewColumn !== undefined && Editor.ViewColumn !== ViewColumn) {
 		Editor.ViewColumn = ViewColumn;
 
-		const Editors = ProxyOf(State, "ExtHostEditors");
-
-		await Editors.$acceptEditorPositionData({
+		await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData({
 			[Editor.Id]: ViewColumn,
 		});
 	}
-});
+};

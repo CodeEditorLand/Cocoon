@@ -10,11 +10,14 @@ import ProxyOf from "../../State/Function/ProxyOf.js";
 
 /** Sends one normalized `$acceptDocumentsAndEditorsDelta`. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
-	Delta: any,): Promise<void> => {
-	const DocumentsAndEditors = ProxyOf(State, "ExtHostDocumentsAndEditors");
+	Delta: any,
+): Promise<void> => {
+	await ProxyOf(
+		State,
 
-	await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta(Delta);
-});
+		"ExtHostDocumentsAndEditors",
+	).$acceptDocumentsAndEditorsDelta(Delta);
+};

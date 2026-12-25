@@ -12,7 +12,7 @@ import NoteTaskExecutionStarted from "../../../Task/Function/NoteTaskExecutionSt
 
 /** Emits the ext-host task start lifecycle for one execution. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Task: any,
@@ -23,7 +23,8 @@ export default (async (
 
 	TerminalId: number,
 
-	ProcessId: number,): Promise<void> => {
+	ProcessId: number,
+): Promise<void> => {
 	const ExtHostTask = ProxyOf(State, "ExtHostTask");
 
 	const Definition =
@@ -62,4 +63,4 @@ export default (async (
 		id: ExecutionId,
 		processId: ProcessId,
 	});
-});
+};

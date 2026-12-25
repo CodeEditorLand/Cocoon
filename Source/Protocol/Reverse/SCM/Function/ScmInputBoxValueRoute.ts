@@ -23,8 +23,6 @@ export default (): ReverseRoute => {
 		Proxy: "$onInputBoxValueChange",
 
 		Run: (Payload: any, State: ReverseState) => {
-			const Method = "$onInputBoxValueChange";
-
 			const Handle = ScmCallbackHandleOf(
 				ScmArgumentOf(Payload, 0, [
 					"handle",
@@ -34,7 +32,7 @@ export default (): ReverseRoute => {
 					"scmHandle",
 				]),
 
-				Method,
+				"$onInputBoxValueChange",
 			);
 
 			const RawValue = ScmArgumentOf(Payload, 1, ["value"]);
@@ -44,9 +42,11 @@ export default (): ReverseRoute => {
 					? RawValue
 					: String(RawValue ?? "");
 
-			const SCM = ProxyOf(State, "ExtHostSCM");
+			return ProxyOf(State, "ExtHostSCM").$onInputBoxValueChange(
+				Handle,
 
-			return SCM.$onInputBoxValueChange(Handle, Value);
+				Value,
+			);
 		},
 
 		Shape: "ExtHostSCM",

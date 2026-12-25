@@ -9,7 +9,7 @@ import ConfigurationData from "./ConfigurationData.js";
 import EmptyConfigurationChange from "../Value/EmptyConfigurationChange.js";
 
 /** Sends a runtime configuration update through `$acceptConfigurationChanged`. */
-export default (async (
+export default async (
 	RPC: any,
 
 	ExtHostContext: any,
@@ -21,4 +21,4 @@ export default (async (
 	await RPC.getProxy(
 		ExtHostContext.ExtHostConfiguration,
 	).$acceptConfigurationChanged(Data, Change);
-});
+};

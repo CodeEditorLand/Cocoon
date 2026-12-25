@@ -31,9 +31,11 @@ export default (): ReverseRoute => {
 
 			const Rules = Array.isArray(Raw) ? Raw : [];
 
-			const DataChannels = ProxyOf(State, "ExtHostDataChannels");
+			await ProxyOf(
+				State,
 
-			await DataChannels.$acceptLinkPresentationRules(Rules);
+				"ExtHostDataChannels",
+			).$acceptLinkPresentationRules(Rules);
 		},
 
 		Shape: "ExtHostDataChannels",

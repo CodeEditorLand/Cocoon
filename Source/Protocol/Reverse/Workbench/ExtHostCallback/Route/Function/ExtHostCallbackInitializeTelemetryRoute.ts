@@ -52,9 +52,7 @@ export default (): ReverseRoute => {
 						}
 					: { error: true, usage: true };
 
-			const Telemetry = ProxyOf(State, "ExtHostTelemetry");
-
-			Telemetry.$initializeTelemetryLevel(
+			ProxyOf(State, "ExtHostTelemetry").$initializeTelemetryLevel(
 				Level,
 
 				Supports,

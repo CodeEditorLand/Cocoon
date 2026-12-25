@@ -31,7 +31,8 @@ export default (
 
 	Method: string,
 
-	UsedIds: Set<string>,): EditorFlowTab => {
+	UsedIds: Set<string>,
+): EditorFlowTab => {
 	const Raw =
 		Tab && typeof Tab === "object" && !Array.isArray(Tab) ? Tab : {};
 

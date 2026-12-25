@@ -43,29 +43,29 @@ const State: {
 
 	VSBufferClassPromise: Promise<any> | undefined;
 } = {
-	ShowTextDocumentResolver: undefined,
-
 	Counter: 0,
 
 	DecorationProviders: new Map(),
 
-	UriHandlers: new Map(),
-
-	TaskProviders: new Map(),
-
 	QuickInputEvents: [],
-
-	QuickInputWaiters: [],
-
-	QuickInputShowPending: new Map(),
-
-	QuickInputInputPending: new Map(),
 
 	QuickInputInputId: 0,
 
-	TestEvents: [],
+	QuickInputInputPending: new Map(),
+
+	QuickInputShowPending: new Map(),
+
+	QuickInputWaiters: [],
+
+	ShowTextDocumentResolver: undefined,
+
+	TaskProviders: new Map(),
 
 	TestEventWaiters: [],
+
+	TestEvents: [],
+
+	UriHandlers: new Map(),
 
 	VSBufferClassPromise: undefined,
 };

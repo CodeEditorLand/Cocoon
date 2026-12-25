@@ -20,8 +20,7 @@ export default (): Promise<BridgeRuntime | undefined> => {
 
 	const Loading = (async () => {
 		try {
-			const Root =
-				(globalThis as any)._VSCODE_FILE_ROOT ?? ResolveOut();
+			const Root = (globalThis as any)._VSCODE_FILE_ROOT ?? ResolveOut();
 
 			if (typeof Root !== "string" || Root.length === 0) {
 				return undefined;

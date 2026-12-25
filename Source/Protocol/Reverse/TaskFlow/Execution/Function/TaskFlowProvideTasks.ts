@@ -22,12 +22,13 @@ import TaskFlowValidTypesOf from "../../Function/TaskFlowValidTypesOf.js";
 
 /** Invokes `$provideTasks` for every selected provider and merges the DTOs. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Providers: TaskFlowProviderRef[],
 
-	FilterType?: string,): Promise<any[]> => {
+	FilterType?: string,
+): Promise<any[]> => {
 	const Selected = FilterType
 		? Providers.filter(
 				(Provider) => !Provider.Type || Provider.Type === FilterType,
@@ -46,13 +47,15 @@ export default (async (
 
 	for (const Provider of Selected) {
 		try {
-			const Result = await ExtHostTask.$provideTasks(
-				Provider.Handle,
+			Tasks.push(
+				...TaskFlowDtosOf(
+					await ExtHostTask.$provideTasks(
+						Provider.Handle,
 
-				ValidTypes,
+						ValidTypes,
+					),
+				),
 			);
-
-			Tasks.push(...TaskFlowDtosOf(Result));
 		} catch (Failure) {
 			if (FirstError === undefined) FirstError = Failure;
 		}
@@ -69,4 +72,4 @@ export default (async (
 	NoteTaskDtos(State, Tasks);
 
 	return Tasks;
-});
+};

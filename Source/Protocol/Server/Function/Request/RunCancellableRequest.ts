@@ -21,7 +21,7 @@ import State from "../../Value/State.js";
  * `GrpcStatus.Canceled`; the handler promise keeps running but its eventual
  * settlement is consumed by the race.
  */
-export default (<T>(
+export default <T>(
 	RequestIdentifier: number,
 
 	Start: (Token: MountainRequestCancellationToken) => Promise<T>,
@@ -85,4 +85,4 @@ export default (<T>(
 			State.PendingRequests.delete(RequestIdentifier);
 		}
 	});
-});
+};

@@ -29,9 +29,11 @@ export default (): ReverseRoute => {
 				"$disposeLinkPresentationWatcher",
 			);
 
-			const DataChannels = ProxyOf(State, "ExtHostDataChannels");
+			await ProxyOf(
+				State,
 
-			await DataChannels.$disposeLinkPresentationWatcher(Handle);
+				"ExtHostDataChannels",
+			).$disposeLinkPresentationWatcher(Handle);
 		},
 
 		Shape: "ExtHostDataChannels",

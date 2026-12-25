@@ -23,9 +23,7 @@ export default (): ReverseRoute => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const ViewId = CallbackViewIdOf(Payload, "$hasResolve");
 
-			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
-
-			return TreeViews.$hasResolve(ViewId);
+			return ProxyOf(State, "ExtHostTreeViews").$hasResolve(ViewId);
 		},
 
 		Shape: "ExtHostTreeViews",

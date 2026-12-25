@@ -52,13 +52,11 @@ export default (): ReverseRoute => {
 					? TargetRaw
 					: CallbackUriOf(TargetRaw, Method);
 
-			const Handlers = ProxyOf(
+			return ProxyOf(
 				State,
 
 				"ExtHostProfileContentHandlers",
-			);
-
-			return Handlers.$readProfile(ID, Target, CancellationTokenStub);
+			).$readProfile(ID, Target, CancellationTokenStub);
 		},
 
 		Shape: "ExtHostProfileContentHandlers",

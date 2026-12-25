@@ -21,7 +21,8 @@ import DispatchRequest from "./DispatchRequest.js";
 export default (
 	RPC: any,
 
-	ExtHostContext: any,): ReverseDispatcher => {
+	ExtHostContext: any,
+): ReverseDispatcher => {
 	if (!RPC || typeof RPC.getProxy !== "function") {
 		throw new GrpcError(
 			GrpcStatus.Unavailable,

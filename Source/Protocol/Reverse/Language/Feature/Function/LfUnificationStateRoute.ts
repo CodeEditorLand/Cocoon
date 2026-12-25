@@ -27,9 +27,11 @@ export default (): ReverseRoute => {
 						? Payload.state
 						: Payload;
 
-			const Features = ProxyOf(State, "ExtHostLanguageFeatures");
+			await ProxyOf(
+				State,
 
-			await Features.$acceptInlineCompletionsUnificationState(StateValue);
+				"ExtHostLanguageFeatures",
+			).$acceptInlineCompletionsUnificationState(StateValue);
 		},
 
 		Shape: "ExtHostLanguageFeatures",

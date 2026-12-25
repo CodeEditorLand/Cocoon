@@ -44,12 +44,12 @@ export default (Value: any, Method: string): any => {
 			Method,
 		);
 
-		const Changes = Array.isArray(Entry.changes)
-			? Entry.changes.map((Each: any) => DiffLineChangeOf(Each, Method))
-			: [];
-
 		return {
-			changes: Changes,
+			changes: Array.isArray(Entry.changes)
+				? Entry.changes.map((Each: any) =>
+						DiffLineChangeOf(Each, Method),
+					)
+				: [],
 
 			documentVersion:
 				typeof Entry.documentVersion === "number" &&

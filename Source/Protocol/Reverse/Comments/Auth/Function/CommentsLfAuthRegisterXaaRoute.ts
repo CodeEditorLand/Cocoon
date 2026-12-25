@@ -75,9 +75,11 @@ export default (): ReverseRoute => {
 				"initialTokens",
 			);
 
-			const Authentication = ProxyOf(State, "ExtHostAuthentication");
+			return ProxyOf(
+				State,
 
-			return Authentication.$registerXaaAuthProvider(
+				"ExtHostAuthentication",
+			).$registerXaaAuthProvider(
 				Issuer,
 
 				ServerMetadata ?? {},

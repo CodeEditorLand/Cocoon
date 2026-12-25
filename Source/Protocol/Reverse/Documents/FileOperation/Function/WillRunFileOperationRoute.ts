@@ -50,9 +50,11 @@ export default (): ReverseRoute => {
 
 			const Timeout = ParticipantTimeoutOf(Payload);
 
-			const Events = ProxyOf(State, "ExtHostFileSystemEventService");
+			return ProxyOf(
+				State,
 
-			return Events.$onWillRunFileOperation(
+				"ExtHostFileSystemEventService",
+			).$onWillRunFileOperation(
 				Operation,
 
 				Files,

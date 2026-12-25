@@ -11,7 +11,8 @@ import RequiredUriOf from "../../Documents/Function/RequiredUriOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { FolderUri: any; Configuration: any } => {
+	Method: string,
+): { FolderUri: any; Configuration: any } => {
 	let FolderRaw: any;
 
 	let Configuration: any;

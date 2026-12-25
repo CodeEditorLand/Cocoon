@@ -86,11 +86,13 @@ export default (
 	});
 
 	try {
-		const Base = Configuration.Pipe.endsWith("/")
-			? Configuration.Pipe
-			: `${Configuration.Pipe}/`;
+		const Address = new URL(
+			"v1/traces",
 
-		const Address = new URL("v1/traces", Base);
+			Configuration.Pipe.endsWith("/")
+				? Configuration.Pipe
+				: `${Configuration.Pipe}/`,
+		);
 
 		const Request = (
 			Address.protocol === "https:" ? NodeHTTPS : NodeHTTP

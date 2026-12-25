@@ -13,11 +13,9 @@ export default (Method: string, Failure: unknown): GrpcError => {
 		return Failure;
 	}
 
-	const Detail = Failure instanceof Error ? Failure.message : String(Failure);
-
 	return new GrpcError(
 		GrpcStatus.Internal,
 
-		`Cocoon:Reverse:Failed:${Method}:${Detail}`,
+		`Cocoon:Reverse:Failed:${Method}:${Failure instanceof Error ? Failure.message : String(Failure)}`,
 	);
 };

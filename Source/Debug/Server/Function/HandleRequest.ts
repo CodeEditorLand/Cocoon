@@ -165,7 +165,9 @@ export default async (
 		try {
 			return SendJSON(OutgoingResponse, 200, {
 				ok: true,
-				result: SafeSerialize(await State.Hooks.ExecuteCommand(ID, Args)),
+				result: SafeSerialize(
+					await State.Hooks.ExecuteCommand(ID, Args),
+				),
 			});
 		} catch (Err) {
 			return SendJSON(OutgoingResponse, 500, {

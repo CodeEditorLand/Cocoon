@@ -7,7 +7,7 @@
 import ExtensionDelta from "./ExtensionDelta.js";
 
 /** Sends the computed snapshot delta through `$deltaExtensions`. */
-export default (async (
+export default async (
 	RPC: any,
 
 	ExtHostContext: any,
@@ -19,4 +19,4 @@ export default (async (
 	await RPC.getProxy(ExtHostContext.ExtHostExtensionService).$deltaExtensions(
 		ExtensionDelta(Previous, Next),
 	);
-});
+};

@@ -28,12 +28,13 @@ import TaskFlowProvideTasks from "./TaskFlowProvideTasks.js";
 
 /** Handles `ExtHostTaskService$getTaskExecution` and its aliases. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Payload: any,
 
-	Method: string,): Promise<any> => {
+	Method: string,
+): Promise<any> => {
 	const Task = TaskFlowTaskOf(Payload);
 
 	if (!Task || typeof Task !== "object") {
@@ -50,9 +51,7 @@ export default (async (
 
 	for (const Provider of Providers) NoteTaskProvider(State, Provider);
 
-	const Type = TaskFlowTypeOf(Task);
-
-	const Provider = TaskFlowProviderForType(Providers, Type);
+	const Provider = TaskFlowProviderForType(Providers, TaskFlowTypeOf(Task));
 
 	const KnownId = TaskFlowIdOf(Task, Options.runId ?? Options.RunId);
 
@@ -70,10 +69,10 @@ export default (async (
 
 			if (CandidateId && CandidateId === KnownId) return true;
 
-			const CandidateName =
-				Candidate?.name ?? Candidate?.definition?.name;
-
-			return Boolean(Name && CandidateName === Name);
+			return Boolean(
+				Name &&
+				(Candidate?.name ?? Candidate?.definition?.name) === Name,
+			);
 		});
 
 		if (Match) {
@@ -114,4 +113,4 @@ export default (async (
 	}
 
 	return { id: ExecutionId, task: { ...Task, _id: ExecutionId } };
-});
+};

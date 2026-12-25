@@ -145,9 +145,7 @@ describe("reverse defaults and helpers", () => {
 	it("plain webview.message keeps the empty buffer wrapper", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"webview.message",
 
 			JSON.stringify({ handle: "panel-1", message: "hi" }),
@@ -170,10 +168,12 @@ describe("reverse defaults and helpers", () => {
 
 			"extensionHost.reload",
 		]) {
-			const Reverse = CreateReverse(FakeRPC(), ExtHostContext);
-
 			await expect(
-				Reverse.Notification(Method, "{}"),
+				CreateReverse(FakeRPC(), ExtHostContext).Notification(
+					Method,
+
+					"{}",
+				),
 			).rejects.toMatchObject({
 				message: `Cocoon:Reverse:Shutdown:Unavailable:${Method}`,
 			});
@@ -223,15 +223,13 @@ describe("reverse defaults and helpers", () => {
 
 		const SingleRPC = FakeRPC(Reply);
 
-		const Single = CreateReverse(SingleRPC, ExtHostContext);
+		expect(
+			await CreateReverse(SingleRPC, ExtHostContext).Request(
+				"$provideFileDecoration",
 
-		const SingleResult = await Single.Request(
-			"$provideFileDecoration",
-
-			JSON.stringify([7, Uri]),
-		);
-
-		expect(SingleResult).toEqual({
+				JSON.stringify([7, Uri]),
+			),
+		).toEqual({
 			badge: "!",
 
 			color: "red",
@@ -251,15 +249,13 @@ describe("reverse defaults and helpers", () => {
 
 		const MultiRPC = FakeRPC(Reply);
 
-		const Multi = CreateReverse(MultiRPC, ExtHostContext);
+		expect(
+			await CreateReverse(MultiRPC, ExtHostContext).Request(
+				"$provideFileDecoration",
 
-		const MultiResult = await Multi.Request(
-			"$provideFileDecoration",
-
-			JSON.stringify([7, Uri, Uri]),
-		);
-
-		expect(MultiResult).toEqual([
+				JSON.stringify([7, Uri, Uri]),
+			),
+		).toEqual([
 			{
 				badge: "!",
 
@@ -287,10 +283,12 @@ describe("reverse defaults and helpers", () => {
 	});
 
 	it("decorations.provide with no URI rejects MissingUri", async () => {
-		const Reverse = CreateReverse(FakeRPC(), ExtHostContext);
-
 		await expect(
-			Reverse.Request("decorations.provide", JSON.stringify({})),
+			CreateReverse(FakeRPC(), ExtHostContext).Request(
+				"decorations.provide",
+
+				JSON.stringify({}),
+			),
 		).rejects.toMatchObject({
 			message: "Cocoon:Reverse:MissingUri:decorations.provide",
 		});

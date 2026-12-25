@@ -24,21 +24,28 @@ import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptTextEditorOptionsChanged`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
 	const Uri = LegacyUriOf(Record, Method);
 
 	const Flow = EditorFlowStateOf(State);
 
-	const Position = LegacyViewColumnOf(Record) ?? 0;
+	const Editor = await AttachLegacyEditor(
+		State,
 
-	const Editor = await AttachLegacyEditor(State, Flow, Uri, Position);
+		Flow,
+
+		Uri,
+
+		LegacyViewColumnOf(Record) ?? 0,
+	);
 
 	if (!Editor) return;
 
@@ -52,9 +59,11 @@ export default (async (
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
-	const Editors = ProxyOf(State, "ExtHostEditors");
+	await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
+		Editor.Id,
 
-	await Editors.$acceptEditorPropertiesChanged(Editor.Id, {
-		options: Options,
-	});
-});
+		{
+			options: Options,
+		},
+	);
+};

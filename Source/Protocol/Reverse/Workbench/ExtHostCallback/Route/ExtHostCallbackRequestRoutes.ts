@@ -68,9 +68,9 @@ const ExtHostCallbackRequestRoutes: Record<string, ReverseRoute> = {
 				? Payload
 				: ExtHostCallbackArrayOf(Raw ?? Payload);
 
-			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
-
-			return Tunnels.$applyCandidateFilter(Candidates);
+			return ProxyOf(State, "ExtHostTunnelService").$applyCandidateFilter(
+				Candidates,
+			);
 		},
 
 		Shape: "ExtHostTunnelService",
@@ -100,9 +100,11 @@ const ExtHostCallbackRequestRoutes: Record<string, ReverseRoute> = {
 				"commandLine",
 			);
 
-			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
+			return ProxyOf(
+				State,
 
-			return Tunnels.$providePortAttributes(
+				"ExtHostTunnelService",
+			).$providePortAttributes(
 				Handles,
 
 				Ports,

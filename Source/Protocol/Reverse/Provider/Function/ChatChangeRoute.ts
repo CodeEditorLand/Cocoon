@@ -19,9 +19,7 @@ export default (Method: string): ReverseRoute => {
 		Proxy: Method,
 
 		Run: async (_Payload: any, State: ReverseState) => {
-			const ChatAgents = ProxyOf(State, "ExtHostChatAgents2");
-
-			await ChatAgents[Method]();
+			await ProxyOf(State, "ExtHostChatAgents2")[Method]();
 
 			return undefined;
 		},

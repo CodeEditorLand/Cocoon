@@ -19,7 +19,8 @@ import ReverseNotifications from "../../../Route/Value/ReverseNotifications.js";
 export default (
 	Canonical: string,
 
-	Proxy: string,): ReverseRoute => {
+	Proxy: string,
+): ReverseRoute => {
 	return {
 		Kind: "Notification",
 

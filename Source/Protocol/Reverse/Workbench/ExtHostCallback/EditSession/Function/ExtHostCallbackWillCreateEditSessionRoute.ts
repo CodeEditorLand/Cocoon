@@ -40,9 +40,11 @@ export default (): ReverseRoute => {
 					? RawTimeout
 					: 10_000;
 
-			const Workspace = ProxyOf(State, "ExtHostWorkspace");
+			return ProxyOf(
+				State,
 
-			return Workspace.$onWillCreateEditSessionIdentity(
+				"ExtHostWorkspace",
+			).$onWillCreateEditSessionIdentity(
 				Folder,
 
 				CancellationTokenStub,

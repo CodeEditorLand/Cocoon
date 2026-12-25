@@ -27,12 +27,10 @@ export default (): ReverseRoute => {
 		Proxy: "$searchInNotebooks",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostNotebook$searchInNotebooks";
-
 			const Handle = CommentsLfAuthHandleOf(
 				CommentsLfAuthFirstOf(Payload, 0, ["handle", "providerHandle"]),
 
-				Method,
+				"ExtHostNotebook$searchInNotebooks",
 			);
 
 			const TextQuery = CommentsLfAuthArgumentOf(
@@ -59,9 +57,7 @@ export default (): ReverseRoute => {
 				"otherViewTypeFileTargets",
 			);
 
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
-
-			return Notebook.$searchInNotebooks(
+			return ProxyOf(State, "ExtHostNotebook").$searchInNotebooks(
 				Handle,
 
 				TextQuery,

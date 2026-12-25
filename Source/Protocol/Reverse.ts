@@ -904,7 +904,7 @@
  *   plus 1-based line and 0-based column (function name/condition and data
  *   id/label for the other kinds). Notebook cell status-bar `cacheId`s are
  *   released through `ExtHostNotebook$releaseNotebookCellStatusBarItems`.
-  *
+ *
  * The implementation lives in `Protocol/Reverse/`; this module is the
  * compatibility barrel re-exporting the public interfaces, types, values and functions.
  */

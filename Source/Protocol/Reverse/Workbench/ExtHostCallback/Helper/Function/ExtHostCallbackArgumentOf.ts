@@ -107,7 +107,8 @@ export default (
 
 	Index: number,
 
-	Key: string,): any => {
+	Key: string,
+): any => {
 	if (Array.isArray(Payload)) {
 		return Payload[Index];
 	}

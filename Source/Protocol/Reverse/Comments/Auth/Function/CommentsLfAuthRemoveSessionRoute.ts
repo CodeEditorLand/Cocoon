@@ -43,9 +43,11 @@ export default (): ReverseRoute => {
 				);
 			}
 
-			const Authentication = ProxyOf(State, "ExtHostAuthentication");
+			await ProxyOf(State, "ExtHostAuthentication").$removeSession(
+				ProviderId,
 
-			await Authentication.$removeSession(ProviderId, SessionId);
+				SessionId,
+			);
 
 			return undefined;
 		},

@@ -11,7 +11,8 @@ import { GrpcError, GrpcStatus } from "../../../../Server.js";
 export default (
 	Handle: any,
 
-	Method: string,): number | undefined => {
+	Method: string,
+): number | undefined => {
 	if (typeof Handle !== "string" || Handle.length === 0) {
 		return undefined;
 	}

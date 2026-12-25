@@ -12,13 +12,12 @@ import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
 /** Sends the vanilla ext-host terminate frame for a lifecycle notification. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
-	const Sent = await SendExtensionHostTerminate(State.RPC);
-
-	if (!Sent) {
+	Method: string,
+): Promise<void> => {
+	if (!(await SendExtensionHostTerminate(State.RPC))) {
 		throw new GrpcError(
 			GrpcStatus.Unavailable,
 
@@ -27,4 +26,4 @@ export default (async (
 	}
 
 	return undefined;
-});
+};

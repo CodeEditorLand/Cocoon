@@ -8,42 +8,44 @@ import { NormalizeUri } from "../../../../InitData.js";
 
 /** Extracts a decoration-provider batch from a `decorations.provide` payload. */
 
-export default (Payload: any): {
+export default (
+	Payload: any,
+): {
 	Handles: number[];
 
 	Requests: Array<{ id: number; uri: any }>;
 } => {
-	const RawList: any[] = Array.isArray(Payload)
-		? Payload
-		: Array.isArray(Payload?.requests)
-			? Payload.requests
-			: Array.isArray(Payload?.uris)
-				? Payload.uris
-				: Payload?.uri
-					? [Payload]
-					: [];
+	const Requests = (
+		Array.isArray(Payload)
+			? Payload
+			: Array.isArray(Payload?.requests)
+				? Payload.requests
+				: Array.isArray(Payload?.uris)
+					? Payload.uris
+					: Payload?.uri
+						? [Payload]
+						: ([] satisfies any[])
+	)
+		.map((Raw: any, Index: number) => {
+			if (typeof Raw === "string") {
+				return { id: Index, uri: NormalizeUri(Raw) };
+			}
 
-	const Requests = RawList.map((Raw: any, Index: number) => {
-		if (typeof Raw === "string") {
-			return { id: Index, uri: NormalizeUri(Raw) };
-		}
+			return {
+				id:
+					typeof Raw?.id === "number" && Number.isFinite(Raw.id)
+						? Raw.id
+						: Index,
 
-		const Id =
-			typeof Raw?.id === "number" && Number.isFinite(Raw.id)
-				? Raw.id
-				: Index;
-
-		return {
-			id: Id,
-
-			uri: NormalizeUri(Raw?.uri ?? Raw?.resource ?? Raw),
-		};
-	}).filter(
-		(Request: any) =>
-			Request.uri &&
-			typeof Request.uri === "object" &&
-			typeof Request.uri.scheme === "string",
-	);
+				uri: NormalizeUri(Raw?.uri ?? Raw?.resource ?? Raw),
+			};
+		})
+		.filter(
+			(Request: any) =>
+				Request.uri &&
+				typeof Request.uri === "object" &&
+				typeof Request.uri.scheme === "string",
+		);
 
 	const Handles = (Array.isArray(Payload?.handles) ? Payload.handles : [])
 		.map((Handle: any) =>

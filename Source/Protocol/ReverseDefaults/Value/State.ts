@@ -20,11 +20,11 @@ const State: {
 
 	StorageFlushWaiters: Array<() => void>;
 } = {
-	RuntimePromise: undefined,
-
 	LifecycleCell: NewLifecycleCell(),
 
 	PendingStorageCalls: 0,
+
+	RuntimePromise: undefined,
 
 	StorageFlushWaiters: [],
 };

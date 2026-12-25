@@ -13,7 +13,8 @@ import HandleOf from "../../Core/Identity/Function/HandleOf.js";
 export default (
 	Args: any[],
 
-	Method: string,): [any, string, string] => {
+	Method: string,
+): [any, string, string] => {
 	const Handle = HandleOf({ handle: Args[0] }, Method);
 
 	let SessionId = Args[1];

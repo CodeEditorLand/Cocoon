@@ -28,12 +28,13 @@ import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptVisibleRangesChanged` and the legacy visible-ranges alias. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Flow = EditorFlowStateOf(State);
 
 	let Record: any;
@@ -71,20 +72,26 @@ export default (async (
 
 		TransitionEditor(Editor, "PropertiesChanged", Method);
 
-		const Editors = ProxyOf(State, "ExtHostEditors");
+		await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
+			Id,
 
-		await Editors.$acceptEditorPropertiesChanged(Id, {
-			visibleRanges: Ranges,
-		});
+			{
+				visibleRanges: Ranges,
+			},
+		);
 
 		return;
 	}
 
-	const Uri = LegacyUriOf(Record, Method);
+	const Editor = await AttachLegacyEditor(
+		State,
 
-	const Position = LegacyViewColumnOf(Record) ?? 0;
+		Flow,
 
-	const Editor = await AttachLegacyEditor(State, Flow, Uri, Position);
+		LegacyUriOf(Record, Method),
+
+		LegacyViewColumnOf(Record) ?? 0,
+	);
 
 	if (!Editor) return;
 
@@ -94,9 +101,11 @@ export default (async (
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
-	const Editors = ProxyOf(State, "ExtHostEditors");
+	await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
+		Editor.Id,
 
-	await Editors.$acceptEditorPropertiesChanged(Editor.Id, {
-		visibleRanges: Ranges,
-	});
-});
+		{
+			visibleRanges: Ranges,
+		},
+	);
+};

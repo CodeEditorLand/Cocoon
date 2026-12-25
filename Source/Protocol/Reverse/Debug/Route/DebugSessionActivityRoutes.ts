@@ -23,13 +23,17 @@ const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptDebugSessionActiveChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostDebug$onDidChangeActiveDebugSession";
+			const Session = DebugActiveSessionOf(
+				Payload,
 
-			const Session = DebugActiveSessionOf(Payload, Method);
+				"ExtHostDebug$onDidChangeActiveDebugSession",
+			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionActiveChanged(Session);
+				"ExtHostDebugService",
+			).$acceptDebugSessionActiveChanged(Session);
 
 			return undefined;
 		},
@@ -43,13 +47,17 @@ const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptDebugSessionCustomEvent",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostDebug$onDidReceiveDebugSessionCustomEvent";
+			const { Event, Session } = DebugCustomEventOf(
+				Payload,
 
-			const { Event, Session } = DebugCustomEventOf(Payload, Method);
+				"ExtHostDebug$onDidReceiveDebugSessionCustomEvent",
+			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionCustomEvent(Session, Event);
+				"ExtHostDebugService",
+			).$acceptDebugSessionCustomEvent(Session, Event);
 
 			return undefined;
 		},
@@ -63,14 +71,17 @@ const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptDebugSessionActiveChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method =
-				"ExtHostDebugService$acceptDebugSessionActiveChanged";
+			const Session = DebugActiveSessionOf(
+				Payload,
 
-			const Session = DebugActiveSessionOf(Payload, Method);
+				"ExtHostDebugService$acceptDebugSessionActiveChanged",
+			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionActiveChanged(Session);
+				"ExtHostDebugService",
+			).$acceptDebugSessionActiveChanged(Session);
 
 			return undefined;
 		},
@@ -84,13 +95,17 @@ const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptDebugSessionCustomEvent",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostDebugService$acceptDebugSessionCustomEvent";
+			const { Event, Session } = DebugCustomEventOf(
+				Payload,
 
-			const { Event, Session } = DebugCustomEventOf(Payload, Method);
+				"ExtHostDebugService$acceptDebugSessionCustomEvent",
+			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionCustomEvent(Session, Event);
+				"ExtHostDebugService",
+			).$acceptDebugSessionCustomEvent(Session, Event);
 
 			return undefined;
 		},

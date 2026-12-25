@@ -21,19 +21,17 @@ export default (Payload: any): unknown[] => {
 
 	const QueryRaw = ProviderArgumentOf(Payload, 1, "query");
 
-	const Option = ProviderArgumentOf(Payload, 2, "option") ??
-		ProviderArgumentOf(Payload, 2, "options") ?? {
-			embeddingsOnly: false,
-
-			limit: 5,
-		};
-
 	return [
 		Handle,
 
 		typeof QueryRaw === "string" ? QueryRaw : "",
 
-		Option,
+		ProviderArgumentOf(Payload, 2, "option") ??
+			ProviderArgumentOf(Payload, 2, "options") ?? {
+				embeddingsOnly: false,
+
+				limit: 5,
+			},
 
 		CancellationTokenStub,
 	];

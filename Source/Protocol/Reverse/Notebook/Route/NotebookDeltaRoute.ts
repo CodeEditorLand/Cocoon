@@ -21,9 +21,11 @@ export default (): ReverseRoute => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Delta = Payload?.value ?? Payload;
 
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
+			await ProxyOf(
+				State,
 
-			await Notebook.$acceptDocumentAndEditorsDelta({ value: Delta });
+				"ExtHostNotebook",
+			).$acceptDocumentAndEditorsDelta({ value: Delta });
 
 			return undefined;
 		},

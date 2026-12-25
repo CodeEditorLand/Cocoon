@@ -26,17 +26,16 @@ import ParsePropertiesPayload from "../../Parse/Function/ParsePropertiesPayload.
 
 /** Handles vanilla `ExtHostEditors$acceptEditorPropertiesChanged`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const { Id, Props } = ParsePropertiesPayload(Payload, Method);
 
-	const Flow = EditorFlowStateOf(State);
-
-	const Editor = RequireEditor(Flow, Id, Method);
+	const Editor = RequireEditor(EditorFlowStateOf(State), Id, Method);
 
 	const Out: any = {};
 
@@ -49,11 +48,11 @@ export default (async (
 	if (Props.selections !== undefined) {
 		const RawSelections = Props.selections;
 
-		const List = Array.isArray(RawSelections)
-			? RawSelections
-			: (RawSelections?.selections ?? []);
-
-		const Selections = SelectionDtosOf(List);
+		const Selections = SelectionDtosOf(
+			Array.isArray(RawSelections)
+				? RawSelections
+				: (RawSelections?.selections ?? []),
+		);
 
 		Editor.Selections = Selections;
 
@@ -81,7 +80,9 @@ export default (async (
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
-	const Editors = ProxyOf(State, "ExtHostEditors");
+	await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
+		Id,
 
-	await Editors.$acceptEditorPropertiesChanged(Id, Out);
-});
+		Out,
+	);
+};

@@ -47,9 +47,7 @@ export default (): ReverseRoute => {
 				PositionRaw?.column ?? PositionRaw?.character ?? 1,
 			);
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
-
-			return Testing.$getTestsRelatedToCode(
+			return ProxyOf(State, "ExtHostTesting").$getTestsRelatedToCode(
 				NormalizeUri(UriRaw),
 
 				{

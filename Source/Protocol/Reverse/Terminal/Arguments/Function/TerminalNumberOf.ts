@@ -13,7 +13,8 @@ export default (
 
 	Method: string,
 
-	Field: string,): number => {
+	Field: string,
+): number => {
 	const Parsed =
 		typeof Value === "number"
 			? Value

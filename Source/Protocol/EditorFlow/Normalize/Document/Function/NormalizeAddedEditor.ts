@@ -35,7 +35,8 @@ export default (
 
 	NextEditors: Map<string, EditorFlowEditor>,
 
-	NextDocuments: Map<string, EditorFlowDocument>,): EditorFlowEditor => {
+	NextDocuments: Map<string, EditorFlowDocument>,
+): EditorFlowEditor => {
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
 		throw new GrpcError(
 			GrpcStatus.InvalidArgument,

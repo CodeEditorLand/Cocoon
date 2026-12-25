@@ -92,21 +92,19 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Options = ProviderArgumentOf(Payload, 3, "options") ?? {};
 
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
+			return JsonSafe(
+				await ProxyOf(State, "ExtHostNotebook").$saveNotebook(
+					Handle,
 
-			const Answer = await Notebook.$saveNotebook(
-				Handle,
+					NormalizeUri(UriRaw),
 
-				NormalizeUri(UriRaw),
+					VersionId,
 
-				VersionId,
+					Options,
 
-				Options,
-
-				CancellationTokenStub,
+					CancellationTokenStub,
+				),
 			);
-
-			return JsonSafe(Answer);
 		},
 
 		Shape: "ExtHostNotebook",
@@ -124,9 +122,11 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 				"ExtHostNotebookKernels$provideKernelSourceActions",
 			);
 
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
+			return ProxyOf(
+				State,
 
-			return Kernels.$provideKernelSourceActions(
+				"ExtHostNotebookKernels",
+			).$provideKernelSourceActions(
 				Handle,
 
 				CancellationTokenStub,
@@ -170,9 +170,7 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Start = ProviderArgumentOf(Payload, 5, "start") ?? 0;
 
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
-
-			await Kernels.$provideVariables(
+			await ProxyOf(State, "ExtHostNotebookKernels").$provideVariables(
 				Handle,
 
 				RequestId,

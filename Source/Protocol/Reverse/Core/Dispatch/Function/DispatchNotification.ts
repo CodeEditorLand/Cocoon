@@ -16,12 +16,13 @@ import WrapFailure from "./WrapFailure.js";
 
 /** Dispatches one notification; resolves after the ext-host proxy call. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Method: string,
 
-	Parameters: string,): Promise<void> => {
+	Parameters: string,
+): Promise<void> => {
 	const Route = ReverseNotifications[Method];
 
 	if (!Route) {
@@ -32,11 +33,9 @@ export default (async (
 		);
 	}
 
-	const Payload = ParseParameters(Parameters, Method);
-
 	try {
-		await Route.Run(Payload, State);
+		await Route.Run(ParseParameters(Parameters, Method), State);
 	} catch (Failure: unknown) {
 		throw WrapFailure(Method, Failure);
 	}
-});
+};

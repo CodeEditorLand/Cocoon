@@ -25,9 +25,11 @@ export default (): ReverseRoute => {
 		Proxy: "$createSessionFromChallenges",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$createSessionFromChallenges";
+			const ProviderId = CommentsLfAuthProviderOf(
+				Payload,
 
-			const ProviderId = CommentsLfAuthProviderOf(Payload, Method);
+				"$createSessionFromChallenges",
+			);
 
 			const Constraint = CommentsLfAuthArgumentOf(
 				Payload,
@@ -41,9 +43,11 @@ export default (): ReverseRoute => {
 				CommentsLfAuthArgumentOf(Payload, 2, "options"),
 			);
 
-			const Authentication = ProxyOf(State, "ExtHostAuthentication");
+			return ProxyOf(
+				State,
 
-			return Authentication.$createSessionFromChallenges(
+				"ExtHostAuthentication",
+			).$createSessionFromChallenges(
 				ProviderId,
 
 				Constraint,

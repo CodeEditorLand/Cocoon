@@ -17,9 +17,7 @@ import type WorkerRunOptions from "../Interface/WorkerRunOptions.js";
 import WorkerSource from "./WorkerSource.js";
 
 /** Runs the extension host in a worker_threads Worker over MessagePort. */
-export default (async (
-	Options: WorkerRunOptions,
-): Promise<() => void> => {
+export default async (Options: WorkerRunOptions): Promise<() => void> => {
 	const Channel = new MessageChannel();
 
 	const CloseListeners = new Set<() => void>();
@@ -119,4 +117,4 @@ export default (async (
 	};
 
 	return RunPort({ ...Options, Port });
-});
+};

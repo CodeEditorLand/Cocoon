@@ -36,9 +36,11 @@ export default (): ReverseRoute => {
 			const Context =
 				ExtHostCallbackArgumentOf(Payload, 2, "context") ?? {};
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			return ProxyOf(
+				State,
 
-			return Debug.$provideDebugVisualizers(
+				"ExtHostDebugService",
+			).$provideDebugVisualizers(
 				ExtensionId,
 
 				Id,

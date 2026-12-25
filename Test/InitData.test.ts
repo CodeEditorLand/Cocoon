@@ -787,27 +787,27 @@ describe("Drive boundary", () => {
 	});
 
 	it("ConfigurationInspect walks nested contents and keeps flat fallback", () => {
-		const Nested = {
-			...ConfigurationData(),
+		expect(
+			ConfigurationInspect("editor.fontSize", {
+				...ConfigurationData(),
 
-			defaults: {
-				contents: { editor: { fontSize: 12 } },
+				defaults: {
+					contents: { editor: { fontSize: 12 } },
 
-				keys: ["editor.fontSize"],
+					keys: ["editor.fontSize"],
 
-				overrides: [],
-			},
+					overrides: [],
+				},
 
-			workspace: {
-				contents: { editor: { fontSize: 16 } },
+				workspace: {
+					contents: { editor: { fontSize: 16 } },
 
-				keys: ["editor.fontSize"],
+					keys: ["editor.fontSize"],
 
-				overrides: [],
-			},
-		};
-
-		expect(ConfigurationInspect("editor.fontSize", Nested)).toMatchObject({
+					overrides: [],
+				},
+			}),
+		).toMatchObject({
 			defaultValue: 12,
 
 			value: 16,

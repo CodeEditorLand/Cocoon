@@ -24,13 +24,11 @@ const ActivateRoute: ReverseRoute = {
 
 		const Reason = ActivateReasonOf(Payload, ExtensionID);
 
-		const ExtensionService = ProxyOf(
+		return ProxyOf(
 			State,
 
 			"ExtHostExtensionService",
-		);
-
-		return ExtensionService.$activate(ExtensionID, Reason);
+		).$activate(ExtensionID, Reason);
 	},
 
 	Shape: "ExtHostExtensionService",

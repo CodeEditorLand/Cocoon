@@ -30,15 +30,17 @@ export default (Method: string): ReverseRoute => {
 			const Browsers = ProxyOf(State, "ExtHostBrowsers");
 
 			if (Method === "$onCDPSessionMessage") {
-				const Message = ExtHostCallbackArgumentOf(
-					Payload,
+				Browsers.$onCDPSessionMessage(
+					SessionId,
 
-					1,
+					ExtHostCallbackArgumentOf(
+						Payload,
 
-					"message",
+						1,
+
+						"message",
+					),
 				);
-
-				Browsers.$onCDPSessionMessage(SessionId, Message);
 			} else {
 				Browsers.$onCDPSessionClosed(SessionId);
 			}

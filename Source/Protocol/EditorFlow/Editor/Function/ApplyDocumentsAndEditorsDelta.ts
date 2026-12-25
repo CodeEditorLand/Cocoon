@@ -42,7 +42,8 @@ export default (
 
 	Raw: any,
 
-	Method: string,): any | undefined => {
+	Method: string,
+): any | undefined => {
 	const RemovedDocumentUris: any[] = [];
 
 	const RemovedDocumentKeys = new Set<string>();
@@ -50,15 +51,16 @@ export default (
 	for (const Each of Array.isArray(Raw.removedDocuments)
 		? Raw.removedDocuments
 		: []) {
-		const Candidate =
+		const Uri = NormalizeRequiredUri(
 			Each &&
-			typeof Each === "object" &&
-			!Array.isArray(Each) &&
-			(Each.uri !== undefined || Each.resource !== undefined)
+				typeof Each === "object" &&
+				!Array.isArray(Each) &&
+				(Each.uri !== undefined || Each.resource !== undefined)
 				? (Each.uri ?? Each.resource)
-				: Each;
+				: Each,
 
-		const Uri = NormalizeRequiredUri(Candidate, Method);
+			Method,
+		);
 
 		const Key = KeyOf(Uri);
 

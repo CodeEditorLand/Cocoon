@@ -20,8 +20,7 @@ import CommentsLfAuthUriOf from "../../Helper/Function/CommentsLfAuthUriOf.js";
 
 /** Notebook kernel cell-execution route (`$executeCells`/`$cancelCells`). */
 
-export default (
-	Method: "$executeCells" | "$cancelCells",): ReverseRoute => {
+export default (Method: "$executeCells" | "$cancelCells"): ReverseRoute => {
 	return {
 		Kind: "Request",
 
@@ -50,9 +49,7 @@ export default (
 				"handles",
 			);
 
-			const Kernels = ProxyOf(State, "ExtHostNotebookKernels");
-
-			await Kernels[Method](
+			await ProxyOf(State, "ExtHostNotebookKernels")[Method](
 				Handle,
 
 				Uri,

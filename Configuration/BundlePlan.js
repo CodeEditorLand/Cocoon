@@ -50,22 +50,15 @@ const TierDefines = (() => {
 
 const Target = BundleTarget(env);
 
-const Defines = {
+writeFileSync(DefineFile, Object.entries({
 	...ResolveDefines(env),
 	...TierDefines,
-
 	__LAND_COCOON_BUILD__: JSON.stringify(BuildMode(env)),
-
 	__LAND_COCOON_HOSTING__: JSON.stringify(HostingFor(undefined, env).Name),
-
 	__LAND_COCOON_TRANSPORT__: JSON.stringify(TransportFor(undefined, env).Name),
-
 	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
-
 	"process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || (On === "true" ? "development" : "production"))
-};
-
-writeFileSync(DefineFile, Object.entries(Defines).map(([Key, Value]) => `${Key}=${Value}`).join("\n") + "\n");
+}).map(([Key, Value]) => `${Key}=${Value}`).join("\n") + "\n");
 
 const OutFile = posix.join(Target.Outdir, relative(Target.Outbase, Target.Entry).replaceAll("\\", "/").replace(/\.ts$/, ".js"));
 

@@ -33,9 +33,9 @@ export default (): ReverseRoute => {
 				]),
 			);
 
-			const SCM = ProxyOf(State, "ExtHostSCM");
-
-			return SCM.$setSelectedSourceControl(Handle);
+			return ProxyOf(State, "ExtHostSCM").$setSelectedSourceControl(
+				Handle,
+			);
 		},
 
 		Shape: "ExtHostSCM",

@@ -497,9 +497,9 @@ describe("Route policy parity", () => {
 	it("every generated Water combination maps to the expected policy", async () => {
 		const Route = await import("../Source/Configuration/Route.js");
 
-		const Text = fs.readFileSync(GeneratedRoute, "utf8");
-
-		const Blocks = Text.split("\n    Row {")
+		const Blocks = fs
+			.readFileSync(GeneratedRoute, "utf8")
+			.split("\n    Row {")
 			.slice(1)
 			.map((Block) => Block.split("},")[0]!);
 
@@ -554,19 +554,21 @@ describe("Route policy parity", () => {
 				Field(Block, "ID"),
 			).toEqual(Expected);
 
-			const Record = Route.RouteFromEnv({
-				LandCompile: Field(Block, "Compile"),
+			expect(
+				Route.RouteFromEnv({
+					LandCompile: Field(Block, "Compile"),
 
-				LandExtensionHost: Field(Block, "ExtensionHost"),
+					LandExtensionHost: Field(Block, "ExtensionHost"),
 
-				LandShell: Field(Block, "Shell"),
+					LandShell: Field(Block, "Shell"),
 
-				LandTransport: Field(Block, "Transport"),
+					LandTransport: Field(Block, "Transport"),
 
-				LandWorkbench: Field(Block, "Workbench"),
-			});
+					LandWorkbench: Field(Block, "Workbench"),
+				}),
 
-			expect(Record, Field(Block, "ID")).toMatchObject({
+				Field(Block, "ID"),
+			).toMatchObject({
 				Compile: Field(Block, "Compile").split(",").filter(Boolean),
 
 				ExtensionHost: Field(Block, "ExtensionHost"),

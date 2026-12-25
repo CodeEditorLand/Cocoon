@@ -19,16 +19,15 @@ export default (
 
 	Proxy: string,
 
-	Build: (Payload: any, State: ReverseState) => unknown[],): ReverseRoute => {
+	Build: (Payload: any, State: ReverseState) => unknown[],
+): ReverseRoute => {
 	return {
 		Kind,
 
 		Proxy,
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Target = ProxyOf(State, Shape);
-
-			return Target[Proxy](...Build(Payload, State));
+			return ProxyOf(State, Shape)[Proxy](...Build(Payload, State));
 		},
 
 		Shape,

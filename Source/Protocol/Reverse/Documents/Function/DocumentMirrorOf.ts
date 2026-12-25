@@ -17,7 +17,8 @@ export default (
 
 	Uri: any,
 
-	Method: string,): any => {
+	Method: string,
+): any => {
 	const Mirror = State.EditorFlow?.Documents.get(DocumentKeyOf(Uri));
 
 	if (!Mirror) {

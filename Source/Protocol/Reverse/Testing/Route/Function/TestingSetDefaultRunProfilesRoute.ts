@@ -32,9 +32,7 @@ export default (): ReverseRoute => {
 						? Payload
 						: {};
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
-
-			Testing.$setDefaultRunProfiles(Profiles);
+			ProxyOf(State, "ExtHostTesting").$setDefaultRunProfiles(Profiles);
 
 			return undefined;
 		},

@@ -49,13 +49,11 @@ export default (): ReverseRoute => {
 				);
 			}
 
-			const Handlers = ProxyOf(
+			return ProxyOf(
 				State,
 
 				"ExtHostProfileContentHandlers",
-			);
-
-			return Handlers.$saveProfile(
+			).$saveProfile(
 				ID,
 
 				Name,

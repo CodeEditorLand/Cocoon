@@ -21,34 +21,26 @@ import WorkspaceModeOf from "./WorkspaceModeOf.js";
 export default (
 	Payload: any,
 
-	State: ReverseState,): { Workspace: any; Mode: number; Phase: ReverseWorkspacePhase } => {
-	const Mirror = WorkspaceMirrorOf(State);
-
-	const Mode = WorkspaceModeOf(Payload?.mode, Mirror.Mode);
+	State: ReverseState,
+): { Workspace: any; Mode: number; Phase: ReverseWorkspacePhase } => {
+	const Mode = WorkspaceModeOf(Payload?.mode, WorkspaceMirrorOf(State).Mode);
 
 	const Workspace = NormalizeAcceptedWorkspace(
 		WorkspaceDataOf(Payload, State),
 	);
 
-	const Added = Array.isArray(Payload?.added) && Payload.added.length > 0;
-
-	const Removed =
-		Array.isArray(Payload?.removed) && Payload.removed.length > 0;
-
-	const HasSnapshot =
-		Payload &&
-		typeof Payload === "object" &&
-		Object.prototype.hasOwnProperty.call(Payload, "workspace");
-
 	// `WorkspaceDataOf` removes first and appends additions, so an addition
 	// wins when one delta carries both lists.
-	const Phase: ReverseWorkspacePhase = Added
-		? "FolderAdded"
-		: Removed
-			? "FolderRemoved"
-			: HasSnapshot
-				? "WorkspaceDataAccepted"
-				: "WorkspaceLoaded";
+	const Phase: ReverseWorkspacePhase =
+		Array.isArray(Payload?.added) && Payload.added.length > 0
+			? "FolderAdded"
+			: Array.isArray(Payload?.removed) && Payload.removed.length > 0
+				? "FolderRemoved"
+				: Payload &&
+					  typeof Payload === "object" &&
+					  Object.prototype.hasOwnProperty.call(Payload, "workspace")
+					? "WorkspaceDataAccepted"
+					: "WorkspaceLoaded";
 
 	return { Mode, Phase, Workspace };
 };

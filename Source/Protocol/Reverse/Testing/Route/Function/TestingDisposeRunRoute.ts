@@ -33,9 +33,7 @@ export default (): ReverseRoute => {
 				);
 			}
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
-
-			await Testing.$disposeRun(RunId);
+			await ProxyOf(State, "ExtHostTesting").$disposeRun(RunId);
 
 			return undefined;
 		},

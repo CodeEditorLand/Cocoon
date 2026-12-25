@@ -11,9 +11,9 @@ import { NormalizeUri } from "../../../../InitData.js";
 /** Extracts and normalizes a URI payload (`uri`, `uriComponents` or `resource`). */
 
 export default (Payload: any, Method: string): any => {
-	const Raw = Payload?.uri ?? Payload?.uriComponents ?? Payload?.resource;
-
-	const Uri = NormalizeUri(Raw);
+	const Uri = NormalizeUri(
+		Payload?.uri ?? Payload?.uriComponents ?? Payload?.resource,
+	);
 
 	if (
 		!Uri ||

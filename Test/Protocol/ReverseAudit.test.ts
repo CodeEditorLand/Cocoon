@@ -380,9 +380,7 @@ function FindCalls(Text: string, Pattern: RegExp): RustCall[] {
 	for (const Match of Text.matchAll(Regex)) {
 		const Index = Match.index ?? 0;
 
-		const Preceding = Text.slice(Math.max(0, Index - 8), Index);
-
-		if (/fn\s+$/.test(Preceding)) continue;
+		if (/fn\s+$/.test(Text.slice(Math.max(0, Index - 8), Index))) continue;
 
 		const Open = Text.indexOf("(", Index + Match[0].length - 1);
 
@@ -526,9 +524,7 @@ function ResolveFormat(
 
 	Before: number,
 ): string | undefined {
-	const Calls = FindCalls(Expr, /format!/);
-
-	const Call = Calls[0];
+	const Call = FindCalls(Expr, /format!/)[0];
 
 	if (!Call || Call.Args.length < 1) return undefined;
 
@@ -583,7 +579,9 @@ function ResolveDirect(
 			: { Kind: "Dynamic", Value };
 	}
 
-	if (Value.includes("Store::Foundation::Vocabulary::IPC::Url_Open_External")) {
+	if (
+		Value.includes("Store::Foundation::Vocabulary::IPC::Url_Open_External")
+	) {
 		return { Kind: "Method", Value: "url:openExternal" };
 	}
 
@@ -765,12 +763,10 @@ async function CollectExtHostProtocol(): Promise<{
 		const Text = Line.trim();
 
 		if (Text.startsWith('"ID":')) {
-			const Match =
+			Current =
 				/^"ID": "vs\/workbench\/api\/common\/extHost\.protocol\.ts#([^"]+)"/.exec(
 					Text,
-				);
-
-			Current = Match?.[1];
+				)?.[1];
 
 			Kind = "";
 
@@ -824,9 +820,7 @@ async function CollectExtHostProtocol(): Promise<{
 				continue;
 			}
 
-			const Match = /^"Name": "([^"]+)"/.exec(Text);
-
-			const Value = Match?.[1];
+			const Value = /^"Name": "([^"]+)"/.exec(Text)?.[1];
 
 			if (Value?.startsWith("$") && Current) {
 				Shapes.get(Current)?.add(Value);
@@ -898,17 +892,6 @@ function CollectMountainSenders(): {
 		Dynamic.push({ Expression: Expression.trim(), File });
 	};
 
-	const SendPattern =
-		/(?:SendNotificationToSideCar|SendRequestToSideCar|SendNotification::Fn|SendRequest::Fn|ProxyCocoon|SendRequest|SendNotification)\s*\(/;
-
-	const HelperPattern =
-		/(?:SendCocoonNotification|SendDocumentMetadata|SendTerminalProviderRequest)\s*\(/;
-
-	const LanguagePattern =
-		/(?:Forward::Request_Method_With_Handle|Forward::Request_Method|Hierarchy::Request)\s*\(/;
-
-	const ResolvePattern = /Resolve::Fn\s*\(/;
-
 	for (const File of WalkFiles(
 		MountainSource,
 
@@ -931,7 +914,11 @@ function CollectMountainSenders(): {
 
 		const Text = StripRustComments(Raw);
 
-		for (const Call of FindCalls(Text, SendPattern)) {
+		for (const Call of FindCalls(
+			Text,
+
+			/(?:SendNotificationToSideCar|SendRequestToSideCar|SendNotification::Fn|SendRequest::Fn|ProxyCocoon|SendRequest|SendNotification)\s*\(/,
+		)) {
 			const Name = Call.Name;
 
 			if (Call.Args.length < 2) continue;
@@ -979,7 +966,11 @@ function CollectMountainSenders(): {
 			}
 		}
 
-		for (const Call of FindCalls(Text, HelperPattern)) {
+		for (const Call of FindCalls(
+			Text,
+
+			/(?:SendCocoonNotification|SendDocumentMetadata|SendTerminalProviderRequest)\s*\(/,
+		)) {
 			if (Call.Args.length < 2) continue;
 
 			const Resolved = ResolveMethodExpr(
@@ -997,7 +988,11 @@ function CollectMountainSenders(): {
 			}
 		}
 
-		for (const Call of FindCalls(Text, LanguagePattern)) {
+		for (const Call of FindCalls(
+			Text,
+
+			/(?:Forward::Request_Method_With_Handle|Forward::Request_Method|Hierarchy::Request)\s*\(/,
+		)) {
 			if (Call.Args.length < 4) continue;
 
 			const Resolved = ResolveMethodExpr(
@@ -1015,7 +1010,7 @@ function CollectMountainSenders(): {
 			}
 		}
 
-		for (const Call of FindCalls(Text, ResolvePattern)) {
+		for (const Call of FindCalls(Text, /Resolve::Fn\s*\(/)) {
 			if (Call.Args.length < 3) continue;
 
 			const Resolved = ResolveMethodExpr(
@@ -1151,17 +1146,21 @@ describe("Cocoon reverse audit", () => {
 			"legacy file-scoped allowlist entries",
 		).toEqual([]);
 
-		const Files = Object.keys(WorkbenchOnlyFileMethods).sort();
+		expect(
+			Object.keys(WorkbenchOnlyFileMethods).sort().length,
 
-		expect(Files.length, "WorkbenchOnlyFileMethods files").toBe(15);
+			"WorkbenchOnlyFileMethods files",
+		).toBe(15);
 
-		const Methods = Object.values(WorkbenchOnlyFileMethods).reduce(
-			(Total, Entry) => Total + Entry.Methods.length,
+		expect(
+			Object.values(WorkbenchOnlyFileMethods).reduce(
+				(Total, Entry) => Total + Entry.Methods.length,
 
-			0,
-		);
+				0,
+			),
 
-		expect(Methods, "WorkbenchOnlyFileMethods methods").toBe(77);
+			"WorkbenchOnlyFileMethods methods",
+		).toBe(77);
 
 		expect(
 			Object.keys(WorkbenchOnlyCallbacks).length,
@@ -1232,61 +1231,53 @@ describe("Cocoon reverse audit", () => {
 
 		expect(Classified.length).toBe(Callers.size);
 
-		const UnusedCallbacks = Object.keys(WorkbenchOnlyCallbacks)
-			.filter((Method) => !Callers.has(Method))
-			.sort();
-
 		expect(
-			UnusedCallbacks,
+			Object.keys(WorkbenchOnlyCallbacks)
+				.filter((Method) => !Callers.has(Method))
+				.sort(),
 
 			"WorkbenchOnlyCallbacks entries that no compiled caller uses",
 		).toEqual([]);
 
-		const MappedCallbacks = Object.keys(WorkbenchOnlyCallbacks)
-			.filter((Method) => Targets.has(Method))
-			.sort();
-
 		expect(
-			MappedCallbacks,
+			Object.keys(WorkbenchOnlyCallbacks)
+				.filter((Method) => Targets.has(Method))
+				.sort(),
 
 			"WorkbenchOnlyCallbacks entries that now have a reverse target",
 		).toEqual([]);
 
-		const UnusedFileMethods = Object.entries(WorkbenchOnlyFileMethods)
-			.flatMap(([File, Entry]) =>
-				Entry.Methods.filter(
-					(Method) =>
-						!Callers.get(Method)?.includes(File) ||
-						Targets.has(Method),
-				).map((Method) => `${File}:${Method}`),
-			)
-			.sort();
-
 		expect(
-			UnusedFileMethods,
+			Object.entries(WorkbenchOnlyFileMethods)
+				.flatMap(([File, Entry]) =>
+					Entry.Methods.filter(
+						(Method) =>
+							!Callers.get(Method)?.includes(File) ||
+							Targets.has(Method),
+					).map((Method) => `${File}:${Method}`),
+				)
+				.sort(),
 
 			"WorkbenchOnlyFileMethods entries that are not live unmapped callers of that file",
 		).toEqual([]);
 
-		const UnusedFiles = Object.keys(WorkbenchOnlyReasons)
-			.filter(
-				(File) =>
-					![...Callers.entries()].some(
-						([Method, Files]) =>
-							Files.includes(File) &&
-							!Targets.has(Method) &&
-							!WorkbenchOnlyCallbacks[Method]?.Files.includes(
-								File,
-							) &&
-							!WorkbenchOnlyFileMethods[File]?.Methods.includes(
-								Method,
-							),
-					),
-			)
-			.sort();
-
 		expect(
-			UnusedFiles,
+			Object.keys(WorkbenchOnlyReasons)
+				.filter(
+					(File) =>
+						![...Callers.entries()].some(
+							([Method, Files]) =>
+								Files.includes(File) &&
+								!Targets.has(Method) &&
+								!WorkbenchOnlyCallbacks[Method]?.Files.includes(
+									File,
+								) &&
+								!WorkbenchOnlyFileMethods[
+									File
+								]?.Methods.includes(Method),
+						),
+				)
+				.sort(),
 
 			"WorkbenchOnlyReasons files with no unmapped caller",
 		).toEqual([]);
@@ -1324,19 +1315,17 @@ describe("Cocoon reverse audit", () => {
 				continue;
 			}
 
-			const Intentional = IntentionalUnmappedSenders[Method];
-
-			if (Intentional) {
+			if (IntentionalUnmappedSenders[Method]) {
 				Classified.push({ Method, Result: "Allowlisted" });
 
 				continue;
 			}
 
-			const Tier = TierChannelPrefixes.find(([Prefix]) =>
-				Method.startsWith(Prefix),
-			);
-
-			if (Tier) {
+			if (
+				TierChannelPrefixes.find(([Prefix]) =>
+					Method.startsWith(Prefix),
+				)
+			) {
 				Classified.push({ Method, Result: "Allowlisted" });
 
 				continue;
@@ -1355,35 +1344,40 @@ describe("Cocoon reverse audit", () => {
 
 		expect(Classified.length).toBe(Methods.size);
 
-		const LifecycleWitnesses = [
-			"$prepareCallHierarchy",
-			"$prepareTypeHierarchy",
-			"$resolveCodeAction",
-			"$resolveCodeLens",
-			"$resolveCompletionItem",
-			"$resolveDocumentLink",
-			"$resolveDropEdit",
-			"$resolveInlayHint",
-			"$resolvePasteEdit",
-			"$resolveWorkspaceSymbol",
-		];
-
 		expect(
-			LifecycleWitnesses.filter((Key) => !Methods.has(Key)),
+			[
+				"$prepareCallHierarchy",
+
+				"$prepareTypeHierarchy",
+
+				"$resolveCodeAction",
+
+				"$resolveCodeLens",
+
+				"$resolveCompletionItem",
+
+				"$resolveDocumentLink",
+
+				"$resolveDropEdit",
+
+				"$resolveInlayHint",
+
+				"$resolvePasteEdit",
+
+				"$resolveWorkspaceSymbol",
+			].filter((Key) => !Methods.has(Key)),
 
 			"language-feature prepare/resolve senders not witnessed by the Mountain scan",
 		).toEqual([]);
 
-		const UnknownDynamic = [
-			...new Set(
-				Dynamic.map(({ File }) => File).filter(
-					(File) => !DynamicSenderReasons[File],
-				),
-			),
-		].sort();
-
 		expect(
-			UnknownDynamic,
+			[
+				...new Set(
+					Dynamic.map(({ File }) => File).filter(
+						(File) => !DynamicSenderReasons[File],
+					),
+				),
+			].sort(),
 
 			"dynamic Mountain sender files without an audit reason",
 		).toEqual([]);
@@ -1434,13 +1428,15 @@ describe("Cocoon reverse audit", () => {
 
 				const Bare = Method.startsWith("$") ? Method.slice(1) : Method;
 
-				const Routed = [...Names].some(
-					(Name) =>
-						Pairs.has(`${Name}|${Method}`) ||
-						Keys.has(`${Name}$${Bare}`),
-				);
-
-				if (Routed || Allowlisted.has(Method)) continue;
+				if (
+					[...Names].some(
+						(Name) =>
+							Pairs.has(`${Name}|${Method}`) ||
+							Keys.has(`${Name}$${Bare}`),
+					) ||
+					Allowlisted.has(Method)
+				)
+					continue;
 
 				const Explicit = [...Names]
 					.map((Name) => `${Name}$${Bare}`)

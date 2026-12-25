@@ -6,7 +6,10 @@
 
 import { GrpcError, GrpcStatus } from "../../../Server.js";
 
-import { CreateSerializableBuffers, NormalizeBufferList } from "../../../ReverseDefaults.js";
+import {
+	CreateSerializableBuffers,
+	NormalizeBufferList,
+} from "../../../ReverseDefaults.js";
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
@@ -28,12 +31,13 @@ import NoteWebviewMessage from "./NoteWebviewMessage.js";
  * `{ value: [] }`.
  */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Handle = Array.isArray(Payload)
 		? HandleOf({ handle: Payload[0] }, Method)
 		: HandleOf(Payload, Method);
@@ -51,17 +55,19 @@ export default (async (
 		typeof RawMessage === "object" &&
 		!Array.isArray(RawMessage)
 	) {
-		const HasMessage = Object.prototype.hasOwnProperty.call(
-			RawMessage,
+		if (
+			Object.prototype.hasOwnProperty.call(
+				RawMessage,
 
-			"message",
-		);
+				"message",
+			) &&
+			(Object.prototype.hasOwnProperty.call(RawMessage, "transfer") ||
+				Object.prototype.hasOwnProperty.call(
+					RawMessage,
 
-		const HasBuffers =
-			Object.prototype.hasOwnProperty.call(RawMessage, "transfer") ||
-			Object.prototype.hasOwnProperty.call(RawMessage, "arrayBuffers");
-
-		if (HasMessage && HasBuffers) {
+					"arrayBuffers",
+				))
+		) {
 			RawBuffers =
 				RawBuffers ?? RawMessage.transfer ?? RawMessage.arrayBuffers;
 
@@ -69,9 +75,9 @@ export default (async (
 		}
 	}
 
-	const BytesList = NormalizeBufferList(RawBuffers);
-
-	const Buffers = await CreateSerializableBuffers(BytesList);
+	const Buffers = await CreateSerializableBuffers(
+		NormalizeBufferList(RawBuffers),
+	);
 
 	if (Buffers === undefined) {
 		throw new GrpcError(
@@ -81,9 +87,7 @@ export default (async (
 		);
 	}
 
-	const Webviews = ProxyOf(State, "ExtHostWebviews");
-
-	await Webviews.$onMessage(
+	await ProxyOf(State, "ExtHostWebviews").$onMessage(
 		Handle,
 
 		SerializeMessage(RawMessage),
@@ -92,4 +96,4 @@ export default (async (
 	);
 
 	NoteWebviewMessage(State, Handle);
-});
+};

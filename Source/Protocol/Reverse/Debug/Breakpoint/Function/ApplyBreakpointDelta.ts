@@ -12,19 +12,18 @@ import BreakpointDeltaOf from "./BreakpointDeltaOf.js";
 
 /** Applies one normalized debug breakpoint delta to the ext host. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<undefined> => {
+	Method: string,
+): Promise<undefined> => {
 	const Delta = BreakpointDeltaOf(Payload, Method);
 
 	if (!Delta) return undefined;
 
-	const Debug = ProxyOf(State, "ExtHostDebugService");
-
-	await Debug.$acceptBreakpointsDelta(Delta);
+	await ProxyOf(State, "ExtHostDebugService").$acceptBreakpointsDelta(Delta);
 
 	return undefined;
-});
+};

@@ -17,7 +17,8 @@ import WebviewInitDataOf from "./WebviewInitDataOf.js";
 const Fn = (
 	Payload: any,
 
-	Method: string,): {
+	Method: string,
+): {
 	Handle: string | number;
 
 	InitData: any;

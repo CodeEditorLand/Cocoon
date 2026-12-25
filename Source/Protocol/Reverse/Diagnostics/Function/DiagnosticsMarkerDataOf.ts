@@ -31,7 +31,7 @@ export default (Payload: any): any[] => {
 				Payload[1] === null ||
 				Payload[1] === undefined);
 
-		const LooksLikeLegacyRecord =
+		if (
 			Payload.length === 1 &&
 			First &&
 			typeof First === "object" &&
@@ -42,9 +42,8 @@ export default (Payload: any): any[] => {
 				First.changedURIs !== undefined ||
 				First.data !== undefined ||
 				First.markers !== undefined ||
-				First.changes !== undefined);
-
-		if (LooksLikeLegacyRecord) {
+				First.changes !== undefined)
+		) {
 			Record = First;
 		} else if (LooksLikeSinglePair) {
 			RawEntries = [Payload];

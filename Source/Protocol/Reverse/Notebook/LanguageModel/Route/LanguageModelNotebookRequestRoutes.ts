@@ -49,22 +49,19 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 
 			const MessagesRaw = ProviderArgumentOf(Payload, 3, "messages");
 
-			const RawValue =
-				MessagesRaw &&
-				typeof MessagesRaw === "object" &&
-				"value" in MessagesRaw
-					? MessagesRaw.value
-					: ProviderArrayOf(MessagesRaw);
-
-			const Revived = await ReviveChatTree(RawValue);
-
-			const Messages = await WrapSerializable(Revived);
+			const Messages = await WrapSerializable(
+				await ReviveChatTree(
+					MessagesRaw &&
+						typeof MessagesRaw === "object" &&
+						"value" in MessagesRaw
+						? MessagesRaw.value
+						: ProviderArrayOf(MessagesRaw),
+				),
+			);
 
 			const Options = ProviderArgumentOf(Payload, 4, "options") ?? {};
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			await ChatProvider.$startChatRequest(
+			await ProxyOf(State, "ExtHostChatProvider").$startChatRequest(
 				ModelId,
 
 				RequestId,
@@ -96,17 +93,18 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				"ExtHostNotebook$dataToNotebook",
 			);
 
-			const RawBytes =
-				ProviderArgumentOf(Payload, 1, "bytes") ??
-				ProviderArgumentOf(Payload, 1, "data");
+			const Buffer = await WrapVSBuffer(
+				BytesOf(
+					ProviderArgumentOf(Payload, 1, "bytes") ??
+						ProviderArgumentOf(Payload, 1, "data"),
+				) ?? new Uint8Array(0),
+			);
 
-			const Bytes = BytesOf(RawBytes) ?? new Uint8Array(0);
+			const Answer = await ProxyOf(
+				State,
 
-			const Buffer = await WrapVSBuffer(Bytes);
-
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
-
-			const Answer = await Notebook.$dataToNotebook(
+				"ExtHostNotebook",
+			).$dataToNotebook(
 				Handle,
 
 				Buffer,
@@ -114,15 +112,14 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				CancellationTokenStub,
 			);
 
-			const Reply =
+			return JsonSafe(
 				Answer &&
-				typeof Answer === "object" &&
-				"value" in Answer &&
-				!Array.isArray(Answer.cells)
+					typeof Answer === "object" &&
+					"value" in Answer &&
+					!Array.isArray(Answer.cells)
 					? Answer.value
-					: Answer;
-
-			return JsonSafe(Reply);
+					: Answer,
+			);
 		},
 
 		Shape: "ExtHostNotebook",
@@ -140,25 +137,22 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				"ExtHostNotebook$notebookToData",
 			);
 
-			const RawData =
-				ProviderArgumentOf(Payload, 1, "data") ??
-				ProviderArgumentOf(Payload, 1, "notebookData");
-
-			const Normalized = await NormalizeNotebookData(RawData);
-
-			const Wrapped = await WrapSerializable(Normalized);
-
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
-
-			const Answer = await Notebook.$notebookToData(
-				Handle,
-
-				Wrapped,
-
-				CancellationTokenStub,
+			const Wrapped = await WrapSerializable(
+				await NormalizeNotebookData(
+					ProviderArgumentOf(Payload, 1, "data") ??
+						ProviderArgumentOf(Payload, 1, "notebookData"),
+				),
 			);
 
-			return JsonSafe(Answer);
+			return JsonSafe(
+				await ProxyOf(State, "ExtHostNotebook").$notebookToData(
+					Handle,
+
+					Wrapped,
+
+					CancellationTokenStub,
+				),
+			);
 		},
 
 		Shape: "ExtHostNotebook",
@@ -180,9 +174,11 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Index = ProviderArgumentOf(Payload, 2, "index") ?? 0;
 
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
+			return ProxyOf(
+				State,
 
-			return Notebook.$provideNotebookCellStatusBarItems(
+				"ExtHostNotebook",
+			).$provideNotebookCellStatusBarItems(
 				Handle,
 
 				NormalizeUri(UriRaw),

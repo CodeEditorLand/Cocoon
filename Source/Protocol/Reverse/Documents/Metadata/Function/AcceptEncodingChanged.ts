@@ -16,12 +16,13 @@ import DocumentStringMetadataOf from "./DocumentStringMetadataOf.js";
 
 /** Handles `$acceptEncodingChanged` and its ext-host alias. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,) => {
+	Method: string,
+) => {
 	const Uri = DocumentUriOf(Payload, Method);
 
 	const Encoding = DocumentStringMetadataOf(
@@ -36,9 +37,11 @@ export default (async (
 
 	DocumentMirrorOf(State, Uri, Method);
 
-	const Documents = ProxyOf(State, "ExtHostDocuments");
+	await ProxyOf(State, "ExtHostDocuments").$acceptEncodingChanged(
+		Uri,
 
-	await Documents.$acceptEncodingChanged(Uri, Encoding);
+		Encoding,
+	);
 
 	return undefined;
-});
+};

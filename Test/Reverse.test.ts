@@ -2299,35 +2299,39 @@ describe("Cocoon reverse bridge", () => {
 
 		const Range = new Uint32Array([0, 1, 2, 7, 8]);
 
-		const RPC = {
-			getProxy: () => ({
-				$provideDocumentRangeSemanticTokens: async (...Args: any[]) => {
-					Calls.push({
-						Args,
+		const Reverse = CreateReverse(
+			{
+				getProxy: () => ({
+					$provideDocumentRangeSemanticTokens: async (
+						...Args: any[]
+					) => {
+						Calls.push({
+							Args,
 
-						Method: "$provideDocumentRangeSemanticTokens",
+							Method: "$provideDocumentRangeSemanticTokens",
 
-						Shape: "ExtHostLanguageFeatures",
-					});
+							Shape: "ExtHostLanguageFeatures",
+						});
 
-					return { buffer: new Uint8Array(Range.buffer) };
-				},
+						return { buffer: new Uint8Array(Range.buffer) };
+					},
 
-				$provideDocumentSemanticTokens: async (...Args: any[]) => {
-					Calls.push({
-						Args,
+					$provideDocumentSemanticTokens: async (...Args: any[]) => {
+						Calls.push({
+							Args,
 
-						Method: "$provideDocumentSemanticTokens",
+							Method: "$provideDocumentSemanticTokens",
 
-						Shape: "ExtHostLanguageFeatures",
-					});
+							Shape: "ExtHostLanguageFeatures",
+						});
 
-					return { buffer: new Uint8Array(Full.buffer) };
-				},
-			}),
-		};
+						return { buffer: new Uint8Array(Full.buffer) };
+					},
+				}),
+			},
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
+			ExtHostContext,
+		);
 
 		const FullResult = await Reverse.Request(
 			"$provideDocumentSemanticTokens",
@@ -2515,25 +2519,25 @@ describe("Cocoon reverse bridge", () => {
 	it("language-feature file decoration batches and unwraps the reply", async () => {
 		const Calls: Call[] = [];
 
-		const RPC = {
-			getProxy: () => ({
-				$provideDecorations: async (...Args: any[]) => {
-					Calls.push({
-						Args,
+		const Result = await CreateReverse(
+			{
+				getProxy: () => ({
+					$provideDecorations: async (...Args: any[]) => {
+						Calls.push({
+							Args,
 
-						Method: "$provideDecorations",
+							Method: "$provideDecorations",
 
-						Shape: "ExtHostDecorations",
-					});
+							Shape: "ExtHostDecorations",
+						});
 
-					return { "0": [true, "tip", "M", "#fff"] };
-				},
-			}),
-		};
+						return { "0": [true, "tip", "M", "#fff"] };
+					},
+				}),
+			},
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		const Result = await Reverse.Request(
+			ExtHostContext,
+		).Request(
 			"$provideFileDecoration",
 
 			JSON.stringify([4, { $mid: 1, external: "file:///e.ts" }]),
@@ -2655,15 +2659,13 @@ describe("Cocoon reverse bridge", () => {
 	it("webview.resolveView calls ExtHostWebviewViews.$resolveWebviewView with a cancellation stub", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
+		expect(
+			await CreateReverse(RPC, ExtHostContext).Request(
+				"webview.resolveView",
 
-		const Result = await Reverse.Request(
-			"webview.resolveView",
-
-			JSON.stringify({ handle: "view-1", viewId: "land.view" }),
-		);
-
-		expect(Result).toBe("null");
+				JSON.stringify({ handle: "view-1", viewId: "land.view" }),
+			),
+		).toBe("null");
 
 		expect(RPC.Calls).toHaveLength(1);
 
@@ -2693,9 +2695,7 @@ describe("Cocoon reverse bridge", () => {
 	it("webview.viewState for panels builds the handle map and converts viewColumn", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"webview.viewState",
 
 			JSON.stringify({
@@ -2995,10 +2995,8 @@ describe("Cocoon reverse bridge", () => {
 	});
 
 	it("configuration.changed without data or cache is an explicit error", async () => {
-		const Reverse = CreateReverse(FakeRPC(), ExtHostContext);
-
 		await expect(
-			Reverse.Notification(
+			CreateReverse(FakeRPC(), ExtHostContext).Notification(
 				"configuration.changed",
 
 				JSON.stringify({
@@ -3016,9 +3014,7 @@ describe("Cocoon reverse bridge", () => {
 	it("$deltaWorkSpaceFolders calls ExtHostWorkspace.$acceptWorkspaceData", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$deltaWorkSpaceFolders",
 
 			JSON.stringify({
@@ -3142,9 +3138,7 @@ describe("Cocoon reverse bridge", () => {
 	it("$deltaWorkSpaceFolders with workspace null sends null", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$deltaWorkSpaceFolders",
 
 			JSON.stringify({ added: [], removed: [], workspace: null }),
@@ -3158,31 +3152,31 @@ describe("Cocoon reverse bridge", () => {
 	it("$deltaExtensions builds a vanilla delta and calls ExtHostExtensionService", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
+		expect(
+			await CreateReverse(RPC, ExtHostContext).Request(
+				"$deltaExtensions",
 
-		const Result = await Reverse.Request(
-			"$deltaExtensions",
+				JSON.stringify({
+					toAdd: [
+						{
+							activationEvents: ["onStartup"],
 
-			JSON.stringify({
-				toAdd: [
-					{
-						activationEvents: ["onStartup"],
+							extensionLocation: {
+								path: "/ext/alpha",
 
-						extensionLocation: {
-							path: "/ext/alpha",
+								scheme: "file",
+							},
 
-							scheme: "file",
+							identifier: { value: "acme.alpha" },
 						},
+					],
 
-						identifier: { value: "acme.alpha" },
-					},
-				],
-
-				toRemove: [{ activationEvents: [], identifier: "acme.old" }],
-			}),
-		);
-
-		expect(Result).toBe("null");
+					toRemove: [
+						{ activationEvents: [], identifier: "acme.old" },
+					],
+				}),
+			),
+		).toBe("null");
 
 		expect(RPC.Calls).toHaveLength(1);
 
@@ -3520,21 +3514,21 @@ describe("Cocoon reverse bridge", () => {
 	});
 
 	it("scm.validateInput returns the ext host's validation tuple unchanged", async () => {
-		const Result = await CreateReverse(
-			{
-				getProxy: () => ({
-					$validateInput: async () => [{ value: "bad" }, 2],
-				}),
-			},
+		expect(
+			await CreateReverse(
+				{
+					getProxy: () => ({
+						$validateInput: async () => [{ value: "bad" }, 2],
+					}),
+				},
 
-			ExtHostContext,
-		).Request(
-			"scm.validateInput",
+				ExtHostContext,
+			).Request(
+				"scm.validateInput",
 
-			JSON.stringify({ cursorPosition: 1, handle: 7, value: "x" }),
-		);
-
-		expect(Result).toBe('[{"value":"bad"},2]');
+				JSON.stringify({ cursorPosition: 1, handle: 7, value: "x" }),
+			),
+		).toBe('[{"value":"bad"},2]');
 	});
 
 	it("language-feature and SCM history routes reach their proxies", async () => {
@@ -4003,18 +3997,20 @@ describe("Cocoon reverse bridge", () => {
 	});
 
 	it("known-method failures are wrapped with the method name", async () => {
-		const RPC = {
-			getProxy: () => ({
-				$resolveWebviewView: async () => {
-					throw new Error("No view provider found for 'land.view'");
-				},
-			}),
-		};
-
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
 		await expect(
-			Reverse.Request(
+			CreateReverse(
+				{
+					getProxy: () => ({
+						$resolveWebviewView: async () => {
+							throw new Error(
+								"No view provider found for 'land.view'",
+							);
+						},
+					}),
+				},
+
+				ExtHostContext,
+			).Request(
 				"webview.resolveView",
 
 				JSON.stringify({ handle: "v", viewId: "land.view" }),
@@ -4726,20 +4722,22 @@ describe("Cocoon reverse bridge", () => {
 			},
 		];
 
-		const RPC = {
-			getProxy: (Identifier: any) =>
-				Identifier.sid === "ExtHostAuthentication"
-					? {
-							$getSessions: async (...Args: any[]) => {
-								Calls.push(Args);
+		const Reverse = CreateReverse(
+			{
+				getProxy: (Identifier: any) =>
+					Identifier.sid === "ExtHostAuthentication"
+						? {
+								$getSessions: async (...Args: any[]) => {
+									Calls.push(Args);
 
-								return Sessions;
-							},
-						}
-					: undefined,
-		};
+									return Sessions;
+								},
+							}
+						: undefined,
+			},
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
+			ExtHostContext,
+		);
 
 		expect(
 			JSON.parse(
@@ -4779,35 +4777,38 @@ describe("Cocoon reverse bridge", () => {
 	it("tree child requests adapt ExtHostTreeViews.$getChildren replies", async () => {
 		const Calls: any[] = [];
 
-		const RPC = {
-			getProxy: (Identifier: any) =>
-				Identifier.sid === "ExtHostTreeViews"
-					? {
-							$getChildren: async (...Args: any[]) => {
-								Calls.push(Args);
+		const Reverse = CreateReverse(
+			{
+				getProxy: (Identifier: any) =>
+					Identifier.sid === "ExtHostTreeViews"
+						? {
+								$getChildren: async (...Args: any[]) => {
+									Calls.push(Args);
 
-								return [
-									[
-										0,
-										{
-											collapsibleState: 1,
+									return [
+										[
+											0,
+											{
+												collapsibleState: 1,
 
-											handle: "child-1",
+												handle: "child-1",
 
-											icon: {
-												external: "file:///icon.png",
+												icon: {
+													external:
+														"file:///icon.png",
+												},
+
+												label: { label: "Child" },
 											},
+										],
+									];
+								},
+							}
+						: undefined,
+			},
 
-											label: { label: "Child" },
-										},
-									],
-								];
-							},
-						}
-					: undefined,
-		};
-
-		const Reverse = CreateReverse(RPC, ExtHostContext);
+			ExtHostContext,
+		);
 
 		const Expected = {
 			collapsibleState: 1,
@@ -4871,40 +4872,42 @@ describe("Cocoon reverse bridge", () => {
 	});
 
 	it("preserves a { light, dark } tree icon pair as icon + iconDark", async () => {
-		const RPC = {
-			getProxy: (Identifier: any) =>
-				Identifier.sid === "ExtHostTreeViews"
-					? {
-							$getChildren: async () => [
-								[
-									0,
-									{
-										collapsibleState: 0,
-
-										handle: "child-1",
-
-										icon: {
-											dark: {
-												external: "file:///dark.svg",
-											},
-
-											light: {
-												external: "file:///light.svg",
-											},
-										},
-
-										label: { label: "Child" },
-									},
-								],
-							],
-						}
-					: undefined,
-		};
-
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
 		const Result = JSON.parse(
-			await Reverse.Request(
+			await CreateReverse(
+				{
+					getProxy: (Identifier: any) =>
+						Identifier.sid === "ExtHostTreeViews"
+							? {
+									$getChildren: async () => [
+										[
+											0,
+											{
+												collapsibleState: 0,
+
+												handle: "child-1",
+
+												icon: {
+													dark: {
+														external:
+															"file:///dark.svg",
+													},
+
+													light: {
+														external:
+															"file:///light.svg",
+													},
+												},
+
+												label: { label: "Child" },
+											},
+										],
+									],
+								}
+							: undefined,
+				},
+
+				ExtHostContext,
+			).Request(
 				"$provideTreeChildren",
 
 				JSON.stringify({ treeItemHandle: "root", viewId: "v" }),
@@ -4921,46 +4924,48 @@ describe("Cocoon reverse bridge", () => {
 	it("fs.* requests call ExtHostFileSystem and convert base64 buffers", async () => {
 		const Calls: any[] = [];
 
-		const RPC = {
-			getProxy: (Identifier: any) =>
-				Identifier.sid === "ExtHostFileSystem"
-					? new Proxy(
-							{},
+		const Reverse = CreateReverse(
+			{
+				getProxy: (Identifier: any) =>
+					Identifier.sid === "ExtHostFileSystem"
+						? new Proxy(
+								{},
 
-							{
-								get: (
-									_Target: any,
+								{
+									get: (
+										_Target: any,
 
-									Name: string | symbol,
-								) => {
-									if (
-										typeof Name !== "string" ||
-										Name.charCodeAt(0) !== 36
-									) {
-										return undefined;
-									}
-
-									return async (...Args: any[]) => {
-										Calls.push({ Args, Method: Name });
-
-										if (Name === "$readFile") {
-											return {
-												buffer: Uint8Array.from([
-													104, 105,
-												]),
-												byteLength: 2,
-											};
+										Name: string | symbol,
+									) => {
+										if (
+											typeof Name !== "string" ||
+											Name.charCodeAt(0) !== 36
+										) {
+											return undefined;
 										}
 
-										return undefined;
-									};
-								},
-							},
-						)
-					: undefined,
-		};
+										return async (...Args: any[]) => {
+											Calls.push({ Args, Method: Name });
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
+											if (Name === "$readFile") {
+												return {
+													buffer: Uint8Array.from([
+														104, 105,
+													]),
+													byteLength: 2,
+												};
+											}
+
+											return undefined;
+										};
+									},
+								},
+							)
+						: undefined,
+			},
+
+			ExtHostContext,
+		);
 
 		const Resource = {
 			authority: "",
@@ -5448,7 +5453,7 @@ describe("Cocoon reverse bridge", () => {
 
 					{ $mid: 1, external: "file:///r.ts" },
 
-					{ line: 2, character: 3 },
+					{ character: 3, line: 2 },
 				],
 			},
 
@@ -5513,7 +5518,11 @@ describe("Cocoon reverse bridge", () => {
 			if (Case.Kind === "Request") {
 				await Reverse.Request(Case.Key, JSON.stringify(Case.Payload));
 			} else {
-				await Reverse.Notification(Case.Key, JSON.stringify(Case.Payload));
+				await Reverse.Notification(
+					Case.Key,
+
+					JSON.stringify(Case.Payload),
+				);
 			}
 		}
 
@@ -6445,9 +6454,7 @@ describe("Cocoon reverse bridge", () => {
 	it("notebook document changes revive output buffers and forward metadata", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"ExtHostNotebookDocuments$acceptModelChanged",
 
 			JSON.stringify([
@@ -6520,11 +6527,9 @@ describe("Cocoon reverse bridge", () => {
 
 		expect(Kind8.outputs[0].items[0].value).toBeUndefined();
 
-		const Kind9 = Call.Args[1].value.rawEvents[1];
-
-		expect(Kind9.outputItems[0].valueBytes.buffer).toBeInstanceOf(
-			Uint8Array,
-		);
+		expect(
+			Call.Args[1].value.rawEvents[1].outputItems[0].valueBytes.buffer,
+		).toBeInstanceOf(Uint8Array);
 
 		expect(Call.Args[1].value.rawEvents[2]).toEqual({
 			cell: { handle: 1 },
@@ -6540,9 +6545,7 @@ describe("Cocoon reverse bridge", () => {
 	it("notebook ModelChange outputs revive valueBytes and forward metadata", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"ExtHostNotebookDocuments$acceptModelChanged",
 
 			JSON.stringify([
@@ -6968,87 +6971,7 @@ describe("Cocoon reverse bridge", () => {
 	it("maps Sky tab input descriptors to vanilla TabInputKind DTOs", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		const Tabs = [
-			{
-				id: "g1~diff",
-
-				input: {
-					kind: 2,
-
-					modified: "file:///b.ts",
-
-					original: "file:///a.ts",
-				},
-
-				isActive: true,
-
-				isDirty: false,
-
-				isPinned: false,
-
-				isPreview: false,
-
-				label: "a.ts <-> b.ts",
-
-				uri: "file:///b.ts",
-			},
-
-			{
-				id: "g1~terminal",
-
-				input: { kind: 8 },
-
-				isActive: false,
-
-				isDirty: false,
-
-				isPinned: false,
-
-				isPreview: false,
-
-				label: "Terminal",
-
-				uri: "",
-			},
-
-			{
-				id: "g1~unknown",
-
-				input: { kind: 0 },
-
-				isActive: false,
-
-				isDirty: false,
-
-				isPinned: false,
-
-				isPreview: false,
-
-				label: "Unknown",
-
-				uri: "file:///u.ts",
-			},
-
-			{
-				id: "g1~legacy",
-
-				isActive: false,
-
-				isDirty: false,
-
-				isPinned: false,
-
-				isPreview: false,
-
-				label: "Legacy",
-
-				uri: "file:///legacy.ts",
-			},
-		];
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptTabsChanged",
 
 			JSON.stringify({
@@ -7058,7 +6981,83 @@ describe("Cocoon reverse bridge", () => {
 
 						isActive: true,
 
-						tabs: Tabs,
+						tabs: [
+							{
+								id: "g1~diff",
+
+								input: {
+									kind: 2,
+
+									modified: "file:///b.ts",
+
+									original: "file:///a.ts",
+								},
+
+								isActive: true,
+
+								isDirty: false,
+
+								isPinned: false,
+
+								isPreview: false,
+
+								label: "a.ts <-> b.ts",
+
+								uri: "file:///b.ts",
+							},
+
+							{
+								id: "g1~terminal",
+
+								input: { kind: 8 },
+
+								isActive: false,
+
+								isDirty: false,
+
+								isPinned: false,
+
+								isPreview: false,
+
+								label: "Terminal",
+
+								uri: "",
+							},
+
+							{
+								id: "g1~unknown",
+
+								input: { kind: 0 },
+
+								isActive: false,
+
+								isDirty: false,
+
+								isPinned: false,
+
+								isPreview: false,
+
+								label: "Unknown",
+
+								uri: "file:///u.ts",
+							},
+
+							{
+								id: "g1~legacy",
+
+								isActive: false,
+
+								isDirty: false,
+
+								isPinned: false,
+
+								isPreview: false,
+
+								label: "Legacy",
+
+								uri: "file:///legacy.ts",
+							},
+						],
 
 						viewColumn: 0,
 					},
@@ -7072,9 +7071,7 @@ describe("Cocoon reverse bridge", () => {
 
 		expect(RPC.Calls[0]!.Method).toBe("$acceptEditorTabModel");
 
-		const Groups = RPC.Calls[0]!.Args[0];
-
-		const Dtos = Groups[0].tabs;
+		const Dtos = RPC.Calls[0]!.Args[0][0].tabs;
 
 		expect(Dtos[0].input).toEqual({
 			kind: 2,

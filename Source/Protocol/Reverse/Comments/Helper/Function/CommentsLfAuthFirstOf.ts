@@ -13,7 +13,8 @@ export default (
 
 	Index: number,
 
-	Keys: string[],): any => {
+	Keys: string[],
+): any => {
 	for (const Key of Keys) {
 		const Value = CommentsLfAuthArgumentOf(Payload, Index, Key);
 

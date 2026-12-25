@@ -11,7 +11,8 @@ import RequiredUriOf from "./RequiredUriOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Uri: any; Event: any } => {
+	Method: string,
+): { Uri: any; Event: any } => {
 	let UriRaw: any;
 
 	let Event: any;

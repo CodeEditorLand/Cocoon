@@ -15,16 +15,15 @@ import ProxyOf from "../../../../Core/Dispatch/Function/ProxyOf.js";
 export default (
 	Method: string,
 
-	Read: (Payload: any) => any,): ReverseRoute => {
+	Read: (Payload: any) => any,
+): ReverseRoute => {
 	return {
 		Kind: "Notification",
 
 		Proxy: Method,
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Browsers = ProxyOf(State, "ExtHostBrowsers");
-
-			await Browsers[Method](Read(Payload));
+			await ProxyOf(State, "ExtHostBrowsers")[Method](Read(Payload));
 
 			return undefined;
 		},

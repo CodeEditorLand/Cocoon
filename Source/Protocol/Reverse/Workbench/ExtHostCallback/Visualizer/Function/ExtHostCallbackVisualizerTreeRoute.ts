@@ -17,7 +17,8 @@ import ExtHostCallbackArgumentOf from "../../Helper/Function/ExtHostCallbackArgu
 export default (
 	Method: string,
 
-	FirstKey: string,): ReverseRoute => {
+	FirstKey: string,
+): ReverseRoute => {
 	return {
 		Kind: "Request",
 
@@ -28,9 +29,7 @@ export default (
 
 			const Second = ExtHostCallbackArgumentOf(Payload, 1, "element");
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
-
-			return Debug[Method](First, Second);
+			return ProxyOf(State, "ExtHostDebugService")[Method](First, Second);
 		},
 
 		Shape: "ExtHostDebugService",

@@ -90,9 +90,11 @@ export default (): ReverseRoute => {
 				"id",
 			]);
 
-			const Authentication = ProxyOf(State, "ExtHostAuthentication");
+			return ProxyOf(
+				State,
 
-			return Authentication.$registerDynamicAuthProvider(
+				"ExtHostAuthentication",
+			).$registerDynamicAuthProvider(
 				AuthorizationServer,
 
 				ServerMetadata ?? {},

@@ -37,7 +37,8 @@ export default (
 
 	Index: number,
 
-	Keys: string[],): any => {
+	Keys: string[],
+): any => {
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object") {

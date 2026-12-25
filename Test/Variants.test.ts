@@ -1702,42 +1702,42 @@ PortPromise.then((Port) => {
 
 		let Closed = 0;
 
-		const StubLoad = async (_Out: string, Relative: string) => {
-			if (Relative.includes("buffer.js")) {
-				return {
-					VSBuffer: {
-						fromString: (Value: string) => ({
-							buffer: Buffer.from(Value),
-						}),
-
-						wrap: (Value: any) => ({ buffer: Buffer.from(Value) }),
-					},
-				};
-			}
-
-			if (Relative.includes("rpcProtocol.js")) {
-				return { RPCProtocol: class {} };
-			}
-
-			if (Relative.includes("extHost.protocol.js")) {
-				return { ExtHostContext: {}, MainContext: {} };
-			}
-
-			if (Relative.includes("extensionHostProtocol.js")) {
-				return {
-					MessageType: { Initialized: 0, Ready: 1 },
-
-					isMessageOfType: () => false,
-				};
-			}
-
-			throw new Error(`unexpected Load: ${Relative}`);
-		};
-
 		const Close = await Port.RunPort({
 			InitData: { commit: "test" },
 
-			Load: StubLoad,
+			Load: async (_Out: string, Relative: string) => {
+				if (Relative.includes("buffer.js")) {
+					return {
+						VSBuffer: {
+							fromString: (Value: string) => ({
+								buffer: Buffer.from(Value),
+							}),
+
+							wrap: (Value: any) => ({
+								buffer: Buffer.from(Value),
+							}),
+						},
+					};
+				}
+
+				if (Relative.includes("rpcProtocol.js")) {
+					return { RPCProtocol: class {} };
+				}
+
+				if (Relative.includes("extHost.protocol.js")) {
+					return { ExtHostContext: {}, MainContext: {} };
+				}
+
+				if (Relative.includes("extensionHostProtocol.js")) {
+					return {
+						MessageType: { Initialized: 0, Ready: 1 },
+
+						isMessageOfType: () => false,
+					};
+				}
+
+				throw new Error(`unexpected Load: ${Relative}`);
+			},
 
 			Out: "/tmp/cocoon-port-timeout",
 

@@ -11,9 +11,9 @@ import { NormalizeUri } from "../../../InitData.js";
 export default (Payload: any): any[] => {
 	const Record = Array.isArray(Payload) ? { groups: Payload } : Payload;
 
-	const Groups = Record && Array.isArray(Record.groups) ? Record.groups : [];
-
-	const Out = Groups.map((Group: any, Index: number) => {
+	const Out = (
+		Record && Array.isArray(Record.groups) ? Record.groups : []
+	).map((Group: any, Index: number) => {
 		const GroupId = String(Group?.id ?? Group?.groupId ?? Index);
 
 		const Tabs = (Array.isArray(Group?.tabs) ? Group.tabs : []).map(

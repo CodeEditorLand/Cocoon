@@ -16,9 +16,11 @@ export default (Raw: any, Method: string): any => {
 	let Uri: any;
 
 	if (typeof Raw === "string" && Raw.length > 0) {
-		const IsUrl = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(Raw);
-
-		Uri = NormalizeUri(IsUrl ? Raw : pathToFileURL(Raw).href);
+		Uri = NormalizeUri(
+			/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(Raw)
+				? Raw
+				: pathToFileURL(Raw).href,
+		);
 	} else {
 		Uri = NormalizeUri(Raw);
 	}

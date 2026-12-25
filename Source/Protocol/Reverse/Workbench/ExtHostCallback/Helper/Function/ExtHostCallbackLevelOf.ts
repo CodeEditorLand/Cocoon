@@ -13,9 +13,7 @@ export default (Value: any): number => {
 		return Math.max(0, Math.min(3, Math.trunc(Value)));
 	}
 
-	const Text = ExtHostCallbackTextOf(Value).toLowerCase();
-
-	switch (Text) {
+	switch (ExtHostCallbackTextOf(Value).toLowerCase()) {
 		case "crash":
 			return 1;
 

@@ -15,7 +15,8 @@ import TerminalMirrorOf from "./TerminalMirrorOf.js";
 export default (
 	State: ReverseState,
 
-	Id: string | number,): void => {
+	Id: string | number,
+): void => {
 	const Mirror = TerminalMirrorOf(State);
 
 	const Key = TerminalKeyOf(Id);

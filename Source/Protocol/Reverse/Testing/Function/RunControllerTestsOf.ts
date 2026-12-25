@@ -19,12 +19,13 @@ import TestIdValueOf from "./TestIdValueOf.js";
  * `{ error }` envelopes into Mountain's `TestResult` records.
  */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Payload: any,
 
-	Method: string,): Promise<any[]> => {
+	Method: string,
+): Promise<any[]> => {
 	const Record =
 		Payload && typeof Payload === "object" && !Array.isArray(Payload)
 			? Payload
@@ -115,9 +116,7 @@ export default (async (
 		];
 	}
 
-	const Testing = ProxyOf(State, "ExtHostTesting");
-
-	const Results = await Testing.$runControllerTests(
+	const Results = await ProxyOf(State, "ExtHostTesting").$runControllerTests(
 		Reqs,
 
 		CancellationTokenStub,
@@ -149,4 +148,4 @@ export default (async (
 	}
 
 	return Out;
-});
+};

@@ -15,7 +15,7 @@ import ConfigurationData from "./ConfigurationData.js";
 import EmptyConfigurationChange from "../Value/EmptyConfigurationChange.js";
 
 /** Drives the hosted extension host after the RPC handshake. */
-export default (async (
+export default async (
 	RPC: any,
 
 	ExtHostContext: any,
@@ -81,4 +81,4 @@ export default (async (
 	}
 
 	console.log("[cocoon] vanilla extension host started");
-});
+};

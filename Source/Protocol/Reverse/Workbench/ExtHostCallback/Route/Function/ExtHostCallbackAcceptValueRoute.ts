@@ -49,9 +49,7 @@ export default (): ReverseRoute => {
 
 			const Raw = ExtHostCallbackArgumentOf(Payload, 2, "value");
 
-			const Storage = ProxyOf(State, "ExtHostStorage");
-
-			Storage.$acceptValue(
+			ProxyOf(State, "ExtHostStorage").$acceptValue(
 				Shared,
 
 				Key,

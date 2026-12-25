@@ -28,9 +28,7 @@ export default (): ReverseRoute => {
 
 			const Diff = Array.isArray(Raw) ? Raw : [];
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
-
-			Testing.$acceptDiff(Diff);
+			ProxyOf(State, "ExtHostTesting").$acceptDiff(Diff);
 
 			return undefined;
 		},

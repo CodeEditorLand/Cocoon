@@ -15,7 +15,8 @@ import CustomEditorInitDataOf from "./CustomEditorInitDataOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): {
+	Method: string,
+): {
 	Resource: any;
 
 	ViewType: string;

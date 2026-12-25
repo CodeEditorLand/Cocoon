@@ -13,7 +13,8 @@ import DebugHandleOf from "./DebugHandleOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Handle: number; FolderUri: any } => {
+	Method: string,
+): { Handle: number; FolderUri: any } => {
 	let HandleRaw: any;
 
 	let FolderRaw: any;

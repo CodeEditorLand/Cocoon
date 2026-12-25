@@ -15,16 +15,17 @@ import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 export default (
 	Proxy: string,
 
-	Build: (Payload: any) => unknown[],): ReverseRoute => {
+	Build: (Payload: any) => unknown[],
+): ReverseRoute => {
 	return {
 		Kind: "Request",
 
 		Proxy,
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Openers = ProxyOf(State, "ExtHostUriOpeners");
-
-			return Openers[Proxy](...Build(Payload));
+			return ProxyOf(State, "ExtHostUriOpeners")[Proxy](
+				...Build(Payload),
+			);
 		},
 
 		Shape: "ExtHostUriOpeners",

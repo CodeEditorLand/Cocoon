@@ -52,9 +52,11 @@ export default (): ReverseRoute => {
 				false,
 			);
 
-			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+			await ProxyOf(
+				State,
 
-			await CustomEditors.$revealCustomEditorOutlineSymbol(
+				"ExtHostCustomEditors",
+			).$revealCustomEditorOutlineSymbol(
 				Handle,
 
 				Version,

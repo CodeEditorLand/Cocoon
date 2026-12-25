@@ -57,9 +57,11 @@ export default (): ReverseRoute => {
 				"range",
 			);
 
-			const Comments = ProxyOf(State, "ExtHostComments");
+			await ProxyOf(
+				State,
 
-			await Comments.$updateCommentThreadTemplate(
+				"ExtHostComments",
+			).$updateCommentThreadTemplate(
 				Handle,
 
 				ThreadHandle,

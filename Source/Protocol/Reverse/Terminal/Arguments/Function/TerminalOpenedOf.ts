@@ -13,7 +13,8 @@ import TerminalRecordOf from "./TerminalRecordOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): {
+	Method: string,
+): {
 	Id: string | number;
 
 	ExtHostTerminalId: string | undefined;
@@ -24,12 +25,11 @@ export default (
 
 	Pid: any;
 } => {
-	const Positional =
+	if (
 		Array.isArray(Payload) &&
 		Payload.length >= 3 &&
-		typeof Payload[2] === "string";
-
-	if (Positional) {
+		typeof Payload[2] === "string"
+	) {
 		const Id = TerminalIdOf([Payload[0]], Method);
 
 		const Name = Payload[2] as string;

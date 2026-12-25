@@ -11,7 +11,7 @@ import UriOf from "../../Core/Identity/Function/UriOf.js";
 export default (Args: any[], Method: string): any[] => {
 	const Resources: any[] = [];
 
-	const Add = (Value: any): void => {
+	((Value: any): void => {
 		if (Array.isArray(Value)) {
 			for (const Each of Value) {
 				Resources.push(UriOf({ uri: Each }, Method));
@@ -27,9 +27,7 @@ export default (Args: any[], Method: string): any[] => {
 		} else {
 			Resources.push(UriOf({ uri: Value }, Method));
 		}
-	};
-
-	Add(Args[1]);
+	})(Args[1]);
 
 	for (let Index = 2; Index < Args.length; Index += 1) {
 		const Raw = Args[Index];

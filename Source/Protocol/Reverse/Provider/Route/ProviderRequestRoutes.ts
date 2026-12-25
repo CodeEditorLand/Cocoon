@@ -43,9 +43,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 				ProviderArgumentOf(Payload, 1, "strings"),
 			);
 
-			const Vectors = ProxyOf(State, "ExtHostAiEmbeddingVector");
+			return ProxyOf(
+				State,
 
-			return Vectors.$provideAiEmbeddingVector(
+				"ExtHostAiEmbeddingVector",
+			).$provideAiEmbeddingVector(
 				Handle,
 
 				Strings,
@@ -71,9 +73,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Query = ProviderArgumentOf(Payload, 1, "query") ?? {};
 
-			const Related = ProxyOf(State, "ExtHostAiRelatedInformation");
+			return ProxyOf(
+				State,
 
-			return Related.$provideAiRelatedInformation(
+				"ExtHostAiRelatedInformation",
+			).$provideAiRelatedInformation(
 				Handle,
 
 				Query,
@@ -101,9 +105,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			return ChatProvider.$isFileIgnored(
+			return ProxyOf(State, "ExtHostChatProvider").$isFileIgnored(
 				Handle,
 
 				UriRaw === undefined ? undefined : NormalizeUri(UriRaw),
@@ -125,9 +127,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Options = ProviderArgumentOf(Payload, 1, "options") ?? {};
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
+			return ProxyOf(
+				State,
 
-			return ChatProvider.$provideLanguageModelChatInfo(
+				"ExtHostChatProvider",
+			).$provideLanguageModelChatInfo(
 				Vendor,
 
 				Options,
@@ -151,9 +155,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Value = ProviderArgumentOf(Payload, 1, "value") ?? "";
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			return ChatProvider.$provideTokenLength(
+			return ProxyOf(State, "ExtHostChatProvider").$provideTokenLength(
 				ModelId,
 
 				Value,
@@ -188,9 +190,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Options = ProviderArgumentOf(Payload, 4, "options") ?? {};
 
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			await ChatProvider.$startChatRequest(
+			await ProxyOf(State, "ExtHostChatProvider").$startChatRequest(
 				ModelId,
 
 				RequestId,
@@ -220,9 +220,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 				? Payload[0]
 				: (Payload?.dto ?? Payload);
 
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+			return ProxyOf(State, "ExtHostLanguageModelTools").$invokeTool(
+				Dto,
 
-			return Tools.$invokeTool(Dto, CancellationTokenStub);
+				CancellationTokenStub,
+			);
 		},
 
 		Shape: "ExtHostLanguageModelTools",
@@ -245,9 +247,7 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 			const Input =
 				Raw === undefined ? [] : Array.isArray(Raw) ? Raw : [Raw];
 
-			const Embeddings = ProxyOf(State, "ExtHostEmbeddings");
-
-			return Embeddings.$provideEmbeddings(
+			return ProxyOf(State, "ExtHostEmbeddings").$provideEmbeddings(
 				Handle,
 
 				Input,
@@ -269,9 +269,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Input = ProviderArgumentOf(Payload, 1, "input") ?? "";
 
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+			return ProxyOf(
+				State,
 
-			return Tools.$countTokensForInvocation(
+				"ExtHostLanguageModelTools",
+			).$countTokensForInvocation(
 				CallId,
 
 				Input,
@@ -293,9 +295,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Context = ProviderArgumentOf(Payload, 1, "context") ?? {};
 
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+			return ProxyOf(
+				State,
 
-			return Tools.$handleToolStream(
+				"ExtHostLanguageModelTools",
+			).$handleToolStream(
 				ToolId,
 
 				Context,
@@ -317,9 +321,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 				? Payload[0]
 				: (Payload?.dto ?? Payload);
 
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+			return ProxyOf(State, "ExtHostLanguageModelTools").$invokeTool(
+				Dto,
 
-			return Tools.$invokeTool(Dto, CancellationTokenStub);
+				CancellationTokenStub,
+			);
 		},
 
 		Shape: "ExtHostLanguageModelTools",
@@ -335,9 +341,11 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 			const Context = ProviderArgumentOf(Payload, 1, "context") ?? {};
 
-			const Tools = ProxyOf(State, "ExtHostLanguageModelTools");
+			return ProxyOf(
+				State,
 
-			return Tools.$prepareToolInvocation(
+				"ExtHostLanguageModelTools",
+			).$prepareToolInvocation(
 				ToolId,
 
 				Context,

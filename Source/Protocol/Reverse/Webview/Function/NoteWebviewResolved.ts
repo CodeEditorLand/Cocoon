@@ -27,7 +27,8 @@ export default (
 		State?: any;
 
 		Position?: number;
-	},): void => {
+	},
+): void => {
 	const Record = EnsureWebviewRecord(State, Input.Handle, Input.Kind);
 
 	if (Input.ViewId !== undefined) Record.ViewId = Input.ViewId;

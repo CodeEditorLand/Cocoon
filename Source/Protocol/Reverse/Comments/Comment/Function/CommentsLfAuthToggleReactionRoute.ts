@@ -73,9 +73,7 @@ export default (): ReverseRoute => {
 				"reaction",
 			);
 
-			const Comments = ProxyOf(State, "ExtHostComments");
-
-			return Comments.$toggleReaction(
+			return ProxyOf(State, "ExtHostComments").$toggleReaction(
 				Handle,
 
 				ThreadHandle,

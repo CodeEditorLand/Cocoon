@@ -9,16 +9,14 @@ import LowFrequencyArgumentOf from "./LowFrequencyArgumentOf.js";
 /** Normalizes the `$handleTextSearchResult` result and request id. */
 
 export default (Payload: any): any[] => {
-	const Result =
+	return [
 		LowFrequencyArgumentOf(Payload, 0, "result") ??
-		LowFrequencyArgumentOf(Payload, 0, "match") ??
-		(Payload && typeof Payload === "object" && !Array.isArray(Payload)
-			? Payload
-			: undefined);
+			LowFrequencyArgumentOf(Payload, 0, "match") ??
+			(Payload && typeof Payload === "object" && !Array.isArray(Payload)
+				? Payload
+				: undefined),
 
-	const RequestId =
 		LowFrequencyArgumentOf(Payload, 1, "requestId") ??
-		LowFrequencyArgumentOf(Payload, 1, "id");
-
-	return [Result, RequestId];
+			LowFrequencyArgumentOf(Payload, 1, "id"),
+	];
 };

@@ -10,11 +10,9 @@ export default (Value: unknown): string => {
 
 	if (Raw.length === 0) return "en";
 
-	const WithoutEncoding = Raw.split(".")[0] ?? "";
-
-	const WithoutModifier = WithoutEncoding.split("@")[0] ?? "";
-
-	const Normalized = WithoutModifier.replace(/_/g, "-").toLowerCase();
+	const Normalized = ((Raw.split(".")[0] ?? "").split("@")[0] ?? "")
+		.replace(/_/g, "-")
+		.toLowerCase();
 
 	if (Normalized.length === 0 || Normalized === "c" || Normalized === "posix")
 		return "en";

@@ -18,10 +18,11 @@ import EditorMirrorOf from "./EditorMirrorOf.js";
 
 /** Reconciles the ext-host visible-editor set with Mountain's URI snapshot. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
-	Uris: any[],): Promise<void> => {
+	Uris: any[],
+): Promise<void> => {
 	const Mirror = EditorMirrorOf(State);
 
 	const NextIds = new Set<string>();
@@ -80,7 +81,9 @@ export default (async (
 
 	if (RemovedEditors.length > 0) Delta.removedEditors = RemovedEditors;
 
-	const DocumentsAndEditors = ProxyOf(State, "ExtHostDocumentsAndEditors");
+	await ProxyOf(
+		State,
 
-	await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta(Delta);
-});
+		"ExtHostDocumentsAndEditors",
+	).$acceptDocumentsAndEditorsDelta(Delta);
+};

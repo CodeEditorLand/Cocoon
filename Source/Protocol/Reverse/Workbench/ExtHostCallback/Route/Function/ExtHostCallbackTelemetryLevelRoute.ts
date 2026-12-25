@@ -27,9 +27,9 @@ export default (): ReverseRoute => {
 				ExtHostCallbackArgumentOf(Payload, 0, "level"),
 			);
 
-			const Telemetry = ProxyOf(State, "ExtHostTelemetry");
-
-			Telemetry.$onDidChangeTelemetryLevel(Level);
+			ProxyOf(State, "ExtHostTelemetry").$onDidChangeTelemetryLevel(
+				Level,
+			);
 
 			return undefined;
 		},

@@ -12,14 +12,11 @@ const Fn = (Value: any): string => {
 	}
 
 	if (Value && typeof Value === "object") {
-		const Keys = Object.keys(Value)
+		return `{${Object.keys(Value)
 			.filter((Key) => Value[Key] !== undefined)
-			.sort();
-
-		return `{${Keys.map(
-			(Key) =>
-				`${JSON.stringify(Key)}:${Fn(Value[Key])}`,
-		).join(",")}}`;
+			.sort()
+			.map((Key) => `${JSON.stringify(Key)}:${Fn(Value[Key])}`)
+			.join(",")}}`;
 	}
 
 	const Text = JSON.stringify(Value);

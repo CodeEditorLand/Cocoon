@@ -10,7 +10,7 @@ import State from "../Value/State.js";
  * Waits for every tracked storage RPC to settle, after one event-loop tick so
  * a zero-delay memento scheduler can enqueue its `$setValue` call.
  */
-export default (async (TimeoutMilliseconds: number): Promise<boolean> => {
+export default async (TimeoutMilliseconds: number): Promise<boolean> => {
 	const Budget = Math.max(
 		0,
 
@@ -52,4 +52,4 @@ export default (async (TimeoutMilliseconds: number): Promise<boolean> => {
 	}
 
 	return Result;
-});
+};

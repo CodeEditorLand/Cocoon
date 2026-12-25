@@ -43,9 +43,11 @@ export default (): ReverseRoute => {
 				"identity2",
 			);
 
-			const Workspace = ProxyOf(State, "ExtHostWorkspace");
+			return ProxyOf(
+				State,
 
-			return Workspace.$provideEditSessionIdentityMatch(
+				"ExtHostWorkspace",
+			).$provideEditSessionIdentityMatch(
 				Folder,
 
 				Identity1,

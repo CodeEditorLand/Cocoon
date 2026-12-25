@@ -39,9 +39,7 @@ export default (): ReverseRoute => {
 
 			const TestId = ProviderArgumentOf(Payload, 1, "testId");
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
-
-			return Testing.$getCoverageDetails(
+			return ProxyOf(State, "ExtHostTesting").$getCoverageDetails(
 				CoverageId,
 
 				TestId ?? undefined,

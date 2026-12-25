@@ -30,9 +30,11 @@ export default (Method: string): ReverseRoute => {
 
 			const Handle = HandleOf({ handle: Args[0] }, Method);
 
-			const Target = ProxyOf(State, "ExtHostLanguageFeatures");
+			await ProxyOf(State, "ExtHostLanguageFeatures")[Method](
+				Handle,
 
-			await Target[Method](Handle, Args[1]);
+				Args[1],
+			);
 
 			return undefined;
 		},

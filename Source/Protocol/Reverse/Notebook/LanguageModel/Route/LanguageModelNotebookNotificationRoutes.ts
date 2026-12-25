@@ -29,15 +29,15 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptDocumentAndEditorsDelta",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Delta = Payload?.value ?? Payload;
+			const Wrapped = await WrapSerializable(
+				await NormalizeNotebookDelta(Payload?.value ?? Payload),
+			);
 
-			const Normalized = await NormalizeNotebookDelta(Delta);
+			await ProxyOf(
+				State,
 
-			const Wrapped = await WrapSerializable(Normalized);
-
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
-
-			await Notebook.$acceptDocumentAndEditorsDelta(Wrapped);
+				"ExtHostNotebook",
+			).$acceptDocumentAndEditorsDelta(Wrapped);
 
 			return undefined;
 		},
@@ -55,18 +55,21 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 
 			const ChunkRaw = ProviderArgumentOf(Payload, 1, "chunk");
 
-			const RawValue =
-				ChunkRaw && typeof ChunkRaw === "object" && "value" in ChunkRaw
-					? ChunkRaw.value
-					: ProviderArrayOf(ChunkRaw);
+			const Chunk = await WrapSerializable(
+				await ReviveChatTree(
+					ChunkRaw &&
+						typeof ChunkRaw === "object" &&
+						"value" in ChunkRaw
+						? ChunkRaw.value
+						: ProviderArrayOf(ChunkRaw),
+				),
+			);
 
-			const Revived = await ReviveChatTree(RawValue);
+			await ProxyOf(State, "ExtHostChatProvider").$acceptResponsePart(
+				RequestId,
 
-			const Chunk = await WrapSerializable(Revived);
-
-			const ChatProvider = ProxyOf(State, "ExtHostChatProvider");
-
-			await ChatProvider.$acceptResponsePart(RequestId, Chunk);
+				Chunk,
+			);
 
 			return undefined;
 		},
@@ -80,15 +83,15 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptDocumentAndEditorsDelta",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Delta = Payload?.value ?? Payload;
+			const Wrapped = await WrapSerializable(
+				await NormalizeNotebookDelta(Payload?.value ?? Payload),
+			);
 
-			const Normalized = await NormalizeNotebookDelta(Delta);
+			await ProxyOf(
+				State,
 
-			const Wrapped = await WrapSerializable(Normalized);
-
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
-
-			await Notebook.$acceptDocumentAndEditorsDelta(Wrapped);
+				"ExtHostNotebook",
+			).$acceptDocumentAndEditorsDelta(Wrapped);
 
 			return undefined;
 		},
@@ -107,9 +110,11 @@ const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
 				Payload?.cacheId ??
 				"";
 
-			const Notebook = ProxyOf(State, "ExtHostNotebook");
+			ProxyOf(
+				State,
 
-			Notebook.$releaseNotebookCellStatusBarItems(CacheId);
+				"ExtHostNotebook",
+			).$releaseNotebookCellStatusBarItems(CacheId);
 
 			return undefined;
 		},

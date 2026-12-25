@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import ChildEnvironment from "./ChildEnvironment.js";
 
 /** Runs the extension-host child variant against the resolved Rest output. */
-export default (async (
+export default async (
 	Out: string,
 
 	ParentPid: number = process.pid,
@@ -33,4 +33,4 @@ export default (async (
 			),
 		).href
 	);
-});
+};

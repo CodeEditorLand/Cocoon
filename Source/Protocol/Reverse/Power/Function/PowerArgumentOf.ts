@@ -39,11 +39,13 @@
 
 /** Reads one positional or named argument for a power/logger route. */
 
-const Fn = function (Payload: any,
+const Fn = function (
+	Payload: any,
 
 	Index: number,
 
-	Key: string,): any {
+	Key: string,
+): any {
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object") {

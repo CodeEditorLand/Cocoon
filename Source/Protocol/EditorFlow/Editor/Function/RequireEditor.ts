@@ -19,7 +19,8 @@ export default (
 
 	Id: any,
 
-	Method: string,): EditorFlowEditor => {
+	Method: string,
+): EditorFlowEditor => {
 	const Key = EditorIdOf(Id, Method);
 
 	const Editor = Flow.Editors.get(Key);

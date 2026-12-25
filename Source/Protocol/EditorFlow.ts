@@ -133,7 +133,7 @@
  *   map to the same handlers.
  * - Empty `$acceptTabsChanged` snapshots are recorded but not forwarded
  *   because vanilla `$acceptEditorTabModel` asserts an active group.
-  *
+ *
  * The implementation lives in `Protocol/EditorFlow/`; this module is the
  * compatibility barrel re-exporting the public interfaces, types and functions.
  */

@@ -29,7 +29,7 @@ import HandleProcessRequest from "./HandleProcessRequest.js";
 import HandleSendNotification from "./HandleSendNotification.js";
 
 /** Routes one HTTP/2 stream by path after auth validation. */
-export default (async (
+export default async (
 	Stream: http2.ServerHttp2Stream,
 
 	Headers: http2.IncomingHttpHeaders,
@@ -80,4 +80,4 @@ export default (async (
 				`Cocoon:Server:UnknownMethod:${Path}`,
 			);
 	}
-});
+};

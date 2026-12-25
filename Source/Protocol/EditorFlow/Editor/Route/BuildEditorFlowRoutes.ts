@@ -91,10 +91,12 @@ export default (): Record<string, ReverseRoute> => {
 			"$acceptDocumentsAndEditorsDelta",
 
 			(Payload: any, State: ReverseState) => {
-				const Raw = Array.isArray(Payload) ? Payload[0] : Payload;
-
 				return HandleDocumentsAndEditorsDelta(
-					{ addedDocuments: [Raw] },
+					{
+						addedDocuments: [
+							Array.isArray(Payload) ? Payload[0] : Payload,
+						],
+					},
 
 					State,
 

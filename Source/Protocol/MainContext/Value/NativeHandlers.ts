@@ -79,13 +79,13 @@ const NativeHandlers: Readonly<Record<string, Handler>> = {
 				[],
 			);
 
-			const List = Array.isArray(Result)
-				? Result
-				: Array.isArray(Result?.tools)
-					? Result.tools
-					: [];
-
-			return List.map(NormalizeToolRecord);
+			return (
+				Array.isArray(Result)
+					? Result
+					: Array.isArray(Result?.tools)
+						? Result.tools
+						: []
+			).map(NormalizeToolRecord);
 		} catch (Failure: unknown) {
 			if (IsUnmapped(Failure)) return [];
 

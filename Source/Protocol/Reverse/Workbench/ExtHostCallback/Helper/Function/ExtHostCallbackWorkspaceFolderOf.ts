@@ -11,11 +11,10 @@ import ExtHostCallbackArgumentOf from "./ExtHostCallbackArgumentOf.js";
 /** Reads the workspace-folder URI argument for an edit-session route. */
 
 export default (Payload: any): any => {
-	const Raw =
+	return NormalizeUri(
 		ExtHostCallbackArgumentOf(Payload, 0, "workspaceFolder") ??
-		ExtHostCallbackArgumentOf(Payload, 0, "folder") ??
-		ExtHostCallbackArgumentOf(Payload, 0, "uri") ??
-		(Array.isArray(Payload) ? Payload[0] : Payload);
-
-	return NormalizeUri(Raw);
+			ExtHostCallbackArgumentOf(Payload, 0, "folder") ??
+			ExtHostCallbackArgumentOf(Payload, 0, "uri") ??
+			(Array.isArray(Payload) ? Payload[0] : Payload),
+	);
 };

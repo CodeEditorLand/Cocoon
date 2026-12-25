@@ -11,7 +11,8 @@ export default (
 
 	Changes: any[],
 
-	Content: any,): string[] => {
+	Content: any,
+): string[] => {
 	if (typeof Content === "string" && Changes.length === 0) {
 		return Content.split(/\r\n|\r|\n/);
 	}
@@ -50,17 +51,16 @@ export default (
 
 		const EndText = Next[EndLine - 1] ?? "";
 
-		const Merged =
-			StartText.slice(0, Math.max(0, StartColumn - 1)) +
-			Text +
-			EndText.slice(Math.max(0, EndColumn - 1));
-
 		Next.splice(
 			StartLine - 1,
 
 			EndLine - StartLine + 1,
 
-			...Merged.split(/\r\n|\r|\n/),
+			...(
+				StartText.slice(0, Math.max(0, StartColumn - 1)) +
+				Text +
+				EndText.slice(Math.max(0, EndColumn - 1))
+			).split(/\r\n|\r|\n/),
 		);
 	}
 

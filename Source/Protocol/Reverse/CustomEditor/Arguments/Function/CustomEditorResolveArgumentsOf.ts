@@ -21,7 +21,8 @@ import LooksLikeCustomEditorHandle from "../../Function/LooksLikeCustomEditorHan
 export default (
 	Payload: any,
 
-	Method: string,): {
+	Method: string,
+): {
 	Resource: any;
 
 	ViewType: string;

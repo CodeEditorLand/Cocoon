@@ -203,9 +203,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			State.WorkspaceSeeded = true;
 
-			const ExtHostWorkspace = ProxyOf(State, "ExtHostWorkspace");
-
-			await ExtHostWorkspace.$acceptWorkspaceData(
+			await ProxyOf(State, "ExtHostWorkspace").$acceptWorkspaceData(
 				Workspace,
 
 				WorkspaceMode,
@@ -360,9 +358,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				: "$onDidDisposeWebviewPanel",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "webview.dispose";
-
-			const Handle = HandleOf(Payload, Method);
+			const Handle = HandleOf(Payload, "webview.dispose");
 
 			const Key = String(Handle);
 
@@ -377,9 +373,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					return undefined;
 				}
 
-				const Views = ProxyOf(State, "ExtHostWebviewViews");
-
-				await Views.$disposeWebviewView(Handle);
+				await ProxyOf(State, "ExtHostWebviewViews").$disposeWebviewView(
+					Handle,
+				);
 
 				State.ResolvedViews.delete(Key);
 
@@ -390,9 +386,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				return undefined;
 			}
 
-			const Panels = ProxyOf(State, "ExtHostWebviewPanels");
+			await ProxyOf(
+				State,
 
-			await Panels.$onDidDisposeWebviewPanel(Handle);
+				"ExtHostWebviewPanels",
+			).$onDidDisposeWebviewPanel(Handle);
 
 			return undefined;
 		},
@@ -448,16 +446,20 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					return undefined;
 				}
 
-				const Views = ProxyOf(State, "ExtHostWebviewViews");
+				await ProxyOf(
+					State,
 
-				await Views.$onDidChangeWebviewViewVisibility(Handle, Visible);
+					"ExtHostWebviewViews",
+				).$onDidChangeWebviewViewVisibility(Handle, Visible);
 
 				return undefined;
 			}
 
-			const Panels = ProxyOf(State, "ExtHostWebviewPanels");
+			await ProxyOf(
+				State,
 
-			await Panels.$onDidChangeWebviewPanelViewStates({
+				"ExtHostWebviewPanels",
+			).$onDidChangeWebviewPanelViewStates({
 				[String(Handle)]: {
 					active: Boolean(Payload?.active),
 
@@ -499,9 +501,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					"ExtHostCustomEditors$resolveCustomEditor",
 				);
 
-			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
-
-			await CustomEditors.$resolveCustomEditor(
+			await ProxyOf(State, "ExtHostCustomEditors").$resolveCustomEditor(
 				Resource,
 
 				Handle,
@@ -694,13 +694,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				...Document.lines,
 			]);
 
-			const DocumentsAndEditors = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostDocumentsAndEditors",
-			);
-
-			await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta({
+			).$acceptDocumentsAndEditorsDelta({
 				addedDocuments: [Document],
 			});
 
@@ -716,9 +714,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptModelChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$acceptModelChanged";
+			const { Event, Uri } = ModelChangedOf(
+				Payload,
 
-			const { Event, Uri } = ModelChangedOf(Payload, Method);
+				"$acceptModelChanged",
+			);
 
 			const Key = DocumentKeyOf(Uri);
 
@@ -729,15 +729,14 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				: [];
 
 			if (typeof Event.content === "string" && Changes.length === 0) {
-				const LastLine =
-					Previous.length > 0
-						? (Previous[Previous.length - 1] ?? "")
-						: "";
-
 				Changes = [
 					{
 						range: {
-							endColumn: LastLine.length + 1,
+							endColumn:
+								(Previous.length > 0
+									? (Previous[Previous.length - 1] ?? "")
+									: ""
+								).length + 1,
 
 							endLineNumber: Math.max(1, Previous.length),
 
@@ -770,9 +769,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				ApplyDocumentChanges(Previous, Changes, Event.content),
 			);
 
-			const Documents = ProxyOf(State, "ExtHostDocuments");
+			await ProxyOf(State, "ExtHostDocuments").$acceptModelChanged(
+				Uri,
 
-			await Documents.$acceptModelChanged(Uri, Events, IsDirty);
+				Events,
+
+				IsDirty,
+			);
 
 			return undefined;
 		},
@@ -788,9 +791,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Uri = DocumentUriOf(Payload, "$acceptModelSaved");
 
-			const Documents = ProxyOf(State, "ExtHostDocuments");
-
-			await Documents.$acceptModelSaved(Uri);
+			await ProxyOf(State, "ExtHostDocuments").$acceptModelSaved(Uri);
 
 			return undefined;
 		},
@@ -808,13 +809,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			State.Documents.delete(DocumentKeyOf(Uri));
 
-			const DocumentsAndEditors = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostDocumentsAndEditors",
-			);
-
-			await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta({
+			).$acceptDocumentsAndEditorsDelta({
 				removedDocuments: [Uri],
 			});
 
@@ -830,9 +829,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$participateInSave",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "document.willSave";
-
-			const Uri = DocumentUriOf(Payload, Method);
+			const Uri = DocumentUriOf(Payload, "document.willSave");
 
 			const Reason =
 				typeof Payload?.reason === "number" &&
@@ -840,13 +837,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? Payload.reason
 					: 1;
 
-			const SaveParticipant = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostDocumentSaveParticipant",
-			);
-
-			await SaveParticipant.$participateInSave(Uri, Reason);
+			).$participateInSave(Uri, Reason);
 
 			return undefined;
 		},
@@ -866,14 +861,12 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"$acceptDidCreateFiles",
 			);
 
-			const Events = ProxyOf(
+			// FileOperation.CREATE = 0.
+			await ProxyOf(
 				State,
 
 				"ExtHostFileSystemEventService",
-			);
-
-			// FileOperation.CREATE = 0.
-			await Events.$onDidRunFileOperation(0, Files);
+			).$onDidRunFileOperation(0, Files);
 
 			return undefined;
 		},
@@ -893,14 +886,12 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"$acceptDidDeleteFiles",
 			);
 
-			const Events = ProxyOf(
+			// FileOperation.DELETE = 1.
+			await ProxyOf(
 				State,
 
 				"ExtHostFileSystemEventService",
-			);
-
-			// FileOperation.DELETE = 1.
-			await Events.$onDidRunFileOperation(1, Files);
+			).$onDidRunFileOperation(1, Files);
 
 			return undefined;
 		},
@@ -920,14 +911,12 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"$acceptDidRenameFiles",
 			);
 
-			const Events = ProxyOf(
+			// FileOperation.MOVE = 2.
+			await ProxyOf(
 				State,
 
 				"ExtHostFileSystemEventService",
-			);
-
-			// FileOperation.MOVE = 2.
-			await Events.$onDidRunFileOperation(2, Files);
+			).$onDidRunFileOperation(2, Files);
 
 			return undefined;
 		},
@@ -963,9 +952,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 							? "hcLight"
 							: "dark";
 
-			const Theming = ProxyOf(State, "ExtHostTheming");
-
-			await Theming.$onColorThemeChange(Type);
+			await ProxyOf(State, "ExtHostTheming").$onColorThemeChange(Type);
 
 			return undefined;
 		},
@@ -979,15 +966,15 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptTerminalProcessData",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$acceptTerminalProcessData";
-
-			const Id = TerminalIdOf(Payload, Method);
+			const Id = TerminalIdOf(Payload, "$acceptTerminalProcessData");
 
 			const Data = Array.isArray(Payload) ? Payload[1] : Payload?.data;
 
-			const Terminal = ProxyOf(State, "ExtHostTerminalService");
+			await ProxyOf(
+				State,
 
-			await Terminal.$acceptTerminalProcessData(
+				"ExtHostTerminalService",
+			).$acceptTerminalProcessData(
 				Id,
 
 				typeof Data === "string" ? Data : String(Data ?? ""),
@@ -1011,9 +998,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"$acceptTerminalProcessExit",
 			);
 
-			const Terminal = ProxyOf(State, "ExtHostTerminalService");
+			await ProxyOf(
+				State,
 
-			await Terminal.$acceptTerminalClosed(
+				"ExtHostTerminalService",
+			).$acceptTerminalClosed(
 				Id,
 
 				undefined,
@@ -1053,9 +1042,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? Record.exitReason
 					: undefined;
 
-			const Terminal = ProxyOf(State, "ExtHostTerminalService");
+			await ProxyOf(
+				State,
 
-			await Terminal.$acceptTerminalClosed(Id, ExitCode, ExitReason);
+				"ExtHostTerminalService",
+			).$acceptTerminalClosed(Id, ExitCode, ExitReason);
 
 			NoteTerminalClosed(State, Id);
 
@@ -1071,10 +1062,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptTerminalOpened",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$acceptTerminalOpened";
-
 			const { Id, ExtHostTerminalId, Name, LaunchConfig, Pid } =
-				TerminalOpenedOf(Payload, Method);
+				TerminalOpenedOf(Payload, "$acceptTerminalOpened");
 
 			const Terminal = ProxyOf(State, "ExtHostTerminalService");
 
@@ -1121,9 +1110,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? null
 					: TerminalIdOf(Payload, "$acceptActiveTerminalChanged");
 
-			const Terminal = ProxyOf(State, "ExtHostTerminalService");
+			await ProxyOf(
+				State,
 
-			await Terminal.$acceptActiveTerminalChanged(Id);
+				"ExtHostTerminalService",
+			).$acceptActiveTerminalChanged(Id);
 
 			return undefined;
 		},
@@ -1155,9 +1146,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"$acceptTerminalStateChanged",
 			);
 
-			const Terminal = ProxyOf(State, "ExtHostTerminalService");
+			await ProxyOf(
+				State,
 
-			await Terminal.$acceptTerminalInteraction(Id);
+				"ExtHostTerminalService",
+			).$acceptTerminalInteraction(Id);
 
 			return undefined;
 		},
@@ -1177,13 +1170,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"$acceptTerminalShellIntegrationActivated",
 			);
 
-			const ShellIntegration = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostTerminalShellIntegration",
-			);
-
-			await ShellIntegration.$shellIntegrationChange(Id, false);
+			).$shellIntegrationChange(Id, false);
 
 			return undefined;
 		},
@@ -1207,13 +1198,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			const Cwd = typeof Record?.cwd === "string" ? Record.cwd : "";
 
-			const ShellIntegration = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostTerminalShellIntegration",
-			);
-
-			await ShellIntegration.$cwdChange(Id, Cwd);
+			).$cwdChange(Id, Cwd);
 
 			return undefined;
 		},
@@ -1253,13 +1242,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Cwd =
 				typeof Record?.cwd === "string" ? Record.cwd : undefined;
 
-			const ShellIntegration = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostTerminalShellIntegration",
-			);
-
-			await ShellIntegration.$shellExecutionStart(
+			).$shellExecutionStart(
 				Id,
 
 				false,
@@ -1314,13 +1301,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? Record.exitCode
 					: undefined;
 
-			const ShellIntegration = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostTerminalShellIntegration",
-			);
-
-			await ShellIntegration.$shellExecutionEnd(
+			).$shellExecutionEnd(
 				Id,
 
 				CommandLine,
@@ -1374,9 +1359,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 						: undefined,
 			};
 
-			const Terminal = ProxyOf(State, "ExtHostTerminalService");
+			await ProxyOf(
+				State,
 
-			await Terminal.$acceptDidExecuteCommand(Id, Command);
+				"ExtHostTerminalService",
+			).$acceptDidExecuteCommand(Id, Command);
 
 			return undefined;
 		},
@@ -1392,9 +1379,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = Array.isArray(Payload) ? Payload : [Payload];
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$onDidStartTask(
+			await ProxyOf(State, "ExtHostTask").$onDidStartTask(
 				Args[0],
 
 				Args[1] ?? 0,
@@ -1418,9 +1403,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Value = UnwrapValue(Payload) ?? {};
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$onDidStartTaskProcess(Value);
+			await ProxyOf(State, "ExtHostTask").$onDidStartTaskProcess(Value);
 
 			return undefined;
 		},
@@ -1436,9 +1419,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Value = UnwrapValue(Payload) ?? {};
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$onDidEndTaskProcess(Value);
+			await ProxyOf(State, "ExtHostTask").$onDidEndTaskProcess(Value);
 
 			return undefined;
 		},
@@ -1454,9 +1435,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = Array.isArray(Payload) ? Payload : [Payload];
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$OnDidEndTask(Args[0], Args[1]);
+			await ProxyOf(State, "ExtHostTask").$OnDidEndTask(Args[0], Args[1]);
 
 			return undefined;
 		},
@@ -1494,13 +1473,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				? Record.extensionIdFilter.map((Each: any) => String(Each))
 				: undefined;
 
-			const Authentication = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostAuthentication",
-			);
-
-			await Authentication.$onDidChangeAuthenticationSessions(
+			).$onDidChangeAuthenticationSessions(
 				RawId,
 
 				Label,
@@ -1526,9 +1503,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDebug$onDidStartDebugSession",
 			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionStarted(Session);
+				"ExtHostDebugService",
+			).$acceptDebugSessionStarted(Session);
 
 			return undefined;
 		},
@@ -1548,9 +1527,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDebug$onDidTerminateDebugSession",
 			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionTerminated(Session);
+				"ExtHostDebugService",
+			).$acceptDebugSessionTerminated(Session);
 
 			return undefined;
 		},
@@ -1564,9 +1545,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$setSelectionAndFocus",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$treeView:selectionChanged";
+			const ViewId = TreeViewIdOf(
+				Payload,
 
-			const ViewId = TreeViewIdOf(Payload, Method, "viewId");
+				"$treeView:selectionChanged",
+
+				"viewId",
+			);
 
 			const Handles =
 				StringListOf(Payload?.selectedHandles ?? Payload?.selection) ??
@@ -1581,9 +1566,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 						? String(FocusRaw)
 						: undefined;
 
-			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
-
-			await TreeViews.$setSelectionAndFocus(
+			await ProxyOf(State, "ExtHostTreeViews").$setSelectionAndFocus(
 				ViewId,
 
 				Handles,
@@ -1617,9 +1600,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				);
 			}
 
-			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
+			await ProxyOf(State, "ExtHostTreeViews").$setExpanded(
+				ViewId,
 
-			await TreeViews.$setExpanded(ViewId, HandleRaw, false);
+				HandleRaw,
+
+				false,
+			);
 
 			return undefined;
 		},
@@ -1647,9 +1634,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				);
 			}
 
-			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
+			await ProxyOf(State, "ExtHostTreeViews").$setExpanded(
+				ViewId,
 
-			await TreeViews.$setExpanded(ViewId, HandleRaw, true);
+				HandleRaw,
+
+				true,
+			);
 
 			return undefined;
 		},
@@ -1673,9 +1664,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			const Visible = Payload?.visible === true;
 
-			const TreeViews = ProxyOf(State, "ExtHostTreeViews");
+			await ProxyOf(State, "ExtHostTreeViews").$setVisible(
+				ViewId,
 
-			await TreeViews.$setVisible(ViewId, Visible);
+				Visible,
+			);
 
 			return undefined;
 		},
@@ -1699,13 +1692,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Events = FileWatcherEventsOf(Payload);
 
-			const FileSystemEvents = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostFileSystemEventService",
-			);
-
-			await FileSystemEvents.$onFileEvent(Events);
+			).$onFileEvent(Events);
 
 			return undefined;
 		},
@@ -1723,9 +1714,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			if (Markers.length === 0) return undefined;
 
-			const Diagnostics = ProxyOf(State, "ExtHostDiagnostics");
-
-			await Diagnostics.$acceptMarkersChange(Markers);
+			await ProxyOf(State, "ExtHostDiagnostics").$acceptMarkersChange(
+				Markers,
+			);
 
 			return undefined;
 		},
@@ -1758,9 +1749,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			if (Markers.length === 0) return undefined;
 
-			const Diagnostics = ProxyOf(State, "ExtHostDiagnostics");
-
-			await Diagnostics.$acceptMarkersChange(Markers);
+			await ProxyOf(State, "ExtHostDiagnostics").$acceptMarkersChange(
+				Markers,
+			);
 
 			return undefined;
 		},
@@ -1774,9 +1765,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDocumentsAndEditorsDelta",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Uris = VisibleEditorUrisOf(Payload);
-
-			await SyncVisibleEditors(State, Uris);
+			await SyncVisibleEditors(State, VisibleEditorUrisOf(Payload));
 
 			return undefined;
 		},
@@ -1794,9 +1783,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			if (TabGroups.length === 0) return undefined;
 
-			const EditorTabs = ProxyOf(State, "ExtHostEditorTabs");
-
-			await EditorTabs.$acceptEditorTabModel(TabGroups);
+			await ProxyOf(State, "ExtHostEditorTabs").$acceptEditorTabModel(
+				TabGroups,
+			);
 
 			return undefined;
 		},
@@ -1812,25 +1801,25 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const Uri = EditorEventUriOf(
-				Record,
-
-				"$acceptVisibleRangesChanged",
-			);
-
 			const EditorId = await EnsureEditorForUri(
 				State,
 
-				Uri,
+				EditorEventUriOf(
+					Record,
+
+					"$acceptVisibleRangesChanged",
+				),
 
 				EditorPositionOf(Record),
 			);
 
 			if (EditorId === undefined) return undefined;
 
-			const Editors = ProxyOf(State, "ExtHostEditors");
+			await ProxyOf(
+				State,
 
-			await Editors.$acceptEditorPropertiesChanged(EditorId, {
+				"ExtHostEditors",
+			).$acceptEditorPropertiesChanged(EditorId, {
 				visibleRanges: RangeDtosOf(
 					Record?.visibleRanges ?? Record?.ranges,
 				),
@@ -1850,25 +1839,25 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const Uri = EditorEventUriOf(
-				Record,
-
-				"$acceptTextEditorOptionsChanged",
-			);
-
 			const EditorId = await EnsureEditorForUri(
 				State,
 
-				Uri,
+				EditorEventUriOf(
+					Record,
+
+					"$acceptTextEditorOptionsChanged",
+				),
 
 				EditorPositionOf(Record),
 			);
 
 			if (EditorId === undefined) return undefined;
 
-			const Editors = ProxyOf(State, "ExtHostEditors");
+			await ProxyOf(
+				State,
 
-			await Editors.$acceptEditorPropertiesChanged(EditorId, {
+				"ExtHostEditors",
+			).$acceptEditorPropertiesChanged(EditorId, {
 				options: EditorOptionsDtoOf(Record?.options ?? Record),
 			});
 
@@ -1905,16 +1894,15 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? undefined
 					: NormalizeUri(OriginalRaw);
 
-			const Changes = Array.isArray(Record?.changes)
-				? Record.changes
-				: [];
-
 			const DiffInformation =
 				!OriginalUri || typeof OriginalUri.scheme !== "string"
 					? undefined
 					: [
 							{
-								changes: Changes.map(DiffLineChangeOf),
+								changes: (Array.isArray(Record?.changes)
+									? Record.changes
+									: []
+								).map(DiffLineChangeOf),
 
 								documentVersion:
 									typeof Record?.documentVersion === "number"
@@ -1927,9 +1915,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 							},
 						];
 
-			const Editors = ProxyOf(State, "ExtHostEditors");
-
-			await Editors.$acceptEditorDiffInformation(
+			await ProxyOf(State, "ExtHostEditors").$acceptEditorDiffInformation(
 				EditorId,
 
 				DiffInformation,
@@ -1949,25 +1935,21 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const Uri = EditorEventUriOf(
-				Record,
-
-				"$acceptTextEditorViewColumnChanged",
-			);
-
 			const EditorId = await EnsureEditorForUri(
 				State,
 
-				Uri,
+				EditorEventUriOf(
+					Record,
+
+					"$acceptTextEditorViewColumnChanged",
+				),
 
 				EditorPositionOf(Record),
 			);
 
 			if (EditorId === undefined) return undefined;
 
-			const Editors = ProxyOf(State, "ExtHostEditors");
-
-			await Editors.$acceptEditorPositionData({
+			await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData({
 				[EditorId]: EditorPositionOf(Record),
 			});
 
@@ -1985,16 +1967,14 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const Uri = EditorEventUriOf(
-				Record,
-
-				"window.didChangeTextEditorSelection",
-			);
-
 			const EditorId = await EnsureEditorForUri(
 				State,
 
-				Uri,
+				EditorEventUriOf(
+					Record,
+
+					"window.didChangeTextEditorSelection",
+				),
 
 				EditorPositionOf(Record),
 			);
@@ -2061,9 +2041,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				newActiveEditor: EditorId,
 			});
 
-			const Editors = ProxyOf(State, "ExtHostEditors");
+			await ProxyOf(
+				State,
 
-			await Editors.$acceptEditorPropertiesChanged(EditorId, {
+				"ExtHostEditors",
+			).$acceptEditorPropertiesChanged(EditorId, {
 				selections: {
 					selections: SelectionDtosOf(
 						Record?.selections ?? Record?.selection,
@@ -2089,9 +2071,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDebug$sendDAMessage",
 			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(State, "ExtHostDebugService").$sendDAMessage(
+				Handle,
 
-			await Debug.$sendDAMessage(Handle, Message);
+				Message,
+			);
 
 			return undefined;
 		},
@@ -2117,9 +2101,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDebugService$acceptDebugSessionStarted",
 			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionStarted(Session);
+				"ExtHostDebugService",
+			).$acceptDebugSessionStarted(Session);
 
 			return undefined;
 		},
@@ -2139,9 +2125,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDebugService$acceptDebugSessionTerminated",
 			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(
+				State,
 
-			await Debug.$acceptDebugSessionTerminated(Session);
+				"ExtHostDebugService",
+			).$acceptDebugSessionTerminated(Session);
 
 			return undefined;
 		},
@@ -2161,9 +2149,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDebugService$sendDAMessage",
 			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			await ProxyOf(State, "ExtHostDebugService").$sendDAMessage(
+				Handle,
 
-			await Debug.$sendDAMessage(Handle, Message);
+				Message,
+			);
 
 			return undefined;
 		},
@@ -2183,9 +2173,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDebugService$acceptStackFrameFocus",
 			);
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
-
-			await Debug.$acceptStackFrameFocus(Focus);
+			await ProxyOf(State, "ExtHostDebugService").$acceptStackFrameFocus(
+				Focus,
+			);
 
 			return undefined;
 		},
@@ -2207,13 +2197,11 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Events = FileWatcherEventsOf(Payload, "$onFileEvent");
 
-			const FileSystemEvents = ProxyOf(
+			await ProxyOf(
 				State,
 
 				"ExtHostFileSystemEventService",
-			);
-
-			await FileSystemEvents.$onFileEvent(Events);
+			).$onFileEvent(Events);
 
 			return undefined;
 		},
@@ -2525,9 +2513,7 @@ Object.assign(
 
 				const Uri = NormalizeUri(UriRaw);
 
-				const Openers = ProxyOf(State, "ExtHostUriOpeners");
-
-				await Openers.$openUri(
+				await ProxyOf(State, "ExtHostUriOpeners").$openUri(
 					OpenerId,
 
 					{ resolvedUri: Uri, sourceUri: Uri },

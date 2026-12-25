@@ -21,12 +21,11 @@ export default (
 
 	Payload: any,
 
-	Method: string,): string | number => {
+	Method: string,
+): string | number => {
 	const Id = TerminalIdOf(Payload, Method);
 
-	const Mirror = TerminalMirrorOf(State);
-
-	if (!Mirror.Live.has(TerminalKeyOf(Id))) {
+	if (!TerminalMirrorOf(State).Live.has(TerminalKeyOf(Id))) {
 		throw new GrpcError(
 			GrpcStatus.NotFound,
 

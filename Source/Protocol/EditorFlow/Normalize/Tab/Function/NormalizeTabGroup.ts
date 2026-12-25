@@ -21,7 +21,8 @@ export default (
 
 	Method: string,
 
-	ExistingGroup?: EditorFlowTabGroup,): EditorFlowTabGroup => {
+	ExistingGroup?: EditorFlowTabGroup,
+): EditorFlowTabGroup => {
 	const Raw =
 		Group && typeof Group === "object" && !Array.isArray(Group)
 			? Group
@@ -61,13 +62,13 @@ export default (
 
 	const UsedIds = new Set<string>();
 
-	const RawTabs: any[] = Array.isArray(Raw.tabs)
-		? Raw.tabs
-		: ExistingGroup
-			? ExistingGroup.Tabs
-			: [];
-
-	Shell.Tabs = RawTabs.map((Tab: any, TabIndex: number) =>
+	Shell.Tabs = (
+		Array.isArray(Raw.tabs)
+			? Raw.tabs
+			: ExistingGroup
+				? ExistingGroup.Tabs
+				: ([] satisfies any[])
+	).map((Tab: any, TabIndex: number) =>
 		NormalizeTabDto(Tab, Shell, TabIndex, Flow, Method, UsedIds),
 	);
 

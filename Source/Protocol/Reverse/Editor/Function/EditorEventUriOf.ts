@@ -11,9 +11,9 @@ import { NormalizeUri } from "../../../InitData.js";
 /** Extracts and normalizes the URI of an editor event. */
 
 export default (Record: any, Method: string): any => {
-	const Raw = Record?.uri ?? Record?.resource ?? Record?.uriComponents;
-
-	const Uri = NormalizeUri(Raw);
+	const Uri = NormalizeUri(
+		Record?.uri ?? Record?.resource ?? Record?.uriComponents,
+	);
 
 	if (
 		!Uri ||

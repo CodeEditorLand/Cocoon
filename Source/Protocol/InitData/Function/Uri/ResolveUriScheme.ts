@@ -10,10 +10,11 @@ import NormalizeUriScheme from "./NormalizeUriScheme.js";
 export default (Product?: any): string => {
 	const FromEnv = process.env["ProductUrlProtocol"];
 
-	const Candidate =
+	return NormalizeUriScheme(
 		typeof FromEnv === "string" && FromEnv.trim().length > 0
 			? FromEnv
-			: Product?.urlProtocol;
+			: Product?.urlProtocol,
 
-	return NormalizeUriScheme(Candidate, "fiddee");
+		"fiddee",
+	);
 };

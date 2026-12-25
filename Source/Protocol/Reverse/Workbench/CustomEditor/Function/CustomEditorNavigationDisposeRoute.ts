@@ -29,9 +29,11 @@ export default (): ReverseRoute => {
 				"$disposeCustomTextEditorNavigation",
 			);
 
-			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+			await ProxyOf(
+				State,
 
-			await CustomEditors.$disposeCustomTextEditorNavigation(Handle);
+				"ExtHostCustomEditors",
+			).$disposeCustomTextEditorNavigation(Handle);
 		},
 
 		Shape: "ExtHostCustomEditors",

@@ -25,9 +25,11 @@ export default (): ReverseRoute => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Id = ExtHostCallbackArgumentOf(Payload, 0, "id");
 
-			const Debug = ProxyOf(State, "ExtHostDebugService");
+			return ProxyOf(
+				State,
 
-			return Debug.$resolveDebugVisualizer(Id, CancellationTokenStub);
+				"ExtHostDebugService",
+			).$resolveDebugVisualizer(Id, CancellationTokenStub);
 		},
 
 		Shape: "ExtHostDebugService",

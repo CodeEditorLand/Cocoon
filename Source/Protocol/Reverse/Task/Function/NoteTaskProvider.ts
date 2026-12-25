@@ -13,7 +13,8 @@ import type TaskFlowProviderRef from "../../Contract/Interface/TaskFlowProviderR
 export default (
 	State: ReverseState,
 
-	Provider: TaskFlowProviderRef,): void => {
+	Provider: TaskFlowProviderRef,
+): void => {
 	State.Tasks.Providers.set(Provider.Handle, {
 		Handle: Provider.Handle,
 

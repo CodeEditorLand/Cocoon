@@ -14,12 +14,13 @@ import ConfigurationSignatureOf from "./ConfigurationSignatureOf.js";
 
 /** Applies one full configuration + change, suppressing duplicate senders. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Data: any,
 
-	Change: { keys: any[]; overrides: any[] },): Promise<void> => {
+	Change: { keys: any[]; overrides: any[] },
+): Promise<void> => {
 	const Mirror = ConfigurationMirrorOf(State);
 
 	const Signature = ConfigurationSignatureOf(Data, Change);
@@ -35,9 +36,11 @@ export default (async (
 	State.Configuration = Data;
 
 	try {
-		const Configuration = ProxyOf(State, "ExtHostConfiguration");
+		await ProxyOf(
+			State,
 
-		await Configuration.$acceptConfigurationChanged(Data, Change);
+			"ExtHostConfiguration",
+		).$acceptConfigurationChanged(Data, Change);
 	} catch (Failure: unknown) {
 		Mirror.Signature = PreviousSignature;
 
@@ -45,4 +48,4 @@ export default (async (
 
 		throw Failure;
 	}
-});
+};

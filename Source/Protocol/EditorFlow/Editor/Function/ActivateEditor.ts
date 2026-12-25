@@ -17,7 +17,8 @@ export default (
 
 	Id: string | null,
 
-	Method: string,): void => {
+	Method: string,
+): void => {
 	const Previous = Flow.ActiveEditor;
 
 	if (Previous && Previous !== Id) {

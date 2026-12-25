@@ -8,7 +8,7 @@ import LoadSerializableWrapper from "./LoadSerializableWrapper.js";
 
 /** Wraps `Value` in the ext-host `SerializableObjectWithBuffers` when loadable. */
 
-export default (async (Value: any): Promise<any> => {
+export default async (Value: any): Promise<any> => {
 	const Ctor = await LoadSerializableWrapper();
 
 	if (Ctor) {
@@ -20,4 +20,4 @@ export default (async (Value: any): Promise<any> => {
 	}
 
 	return { value: Value };
-});
+};

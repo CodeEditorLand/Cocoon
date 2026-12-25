@@ -13,9 +13,11 @@ import UriOpenerUriOf from "./UriOpenerUriOf.js";
 /** Builds the `$canOpenUri` argument list. */
 
 export default (Payload: any): unknown[] => {
-	const Id = UriOpenerIdOf(Payload, "ExtHostUriOpeners$canOpenUri");
+	return [
+		UriOpenerIdOf(Payload, "ExtHostUriOpeners$canOpenUri"),
 
-	const Uri = UriOpenerUriOf(Payload, "ExtHostUriOpeners$canOpenUri");
+		UriOpenerUriOf(Payload, "ExtHostUriOpeners$canOpenUri"),
 
-	return [Id, Uri, CancellationTokenStub];
+		CancellationTokenStub,
+	];
 };

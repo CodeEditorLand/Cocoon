@@ -42,9 +42,11 @@ export default (): Readonly<Record<string, ReverseRoute>> => {
 						)
 					: TaskId;
 
-			const ExtHostTask = ProxyOf(State, "ExtHostTask");
+			await ProxyOf(State, "ExtHostTask").$onWillStartTask(
+				TaskId,
 
-			await ExtHostTask.$onWillStartTask(TaskId, StartId);
+				StartId,
+			);
 
 			return undefined;
 		},
@@ -60,9 +62,7 @@ export default (): Readonly<Record<string, ReverseRoute>> => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = Array.isArray(Payload) ? Payload : [Payload];
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$onDidStartTask(
+			await ProxyOf(State, "ExtHostTask").$onDidStartTask(
 				Args[0],
 
 				Args[1] ?? 0,
@@ -86,9 +86,7 @@ export default (): Readonly<Record<string, ReverseRoute>> => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Value = UnwrapValue(Payload) ?? {};
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$onDidStartTaskProcess(Value);
+			await ProxyOf(State, "ExtHostTask").$onDidStartTaskProcess(Value);
 
 			return undefined;
 		},
@@ -104,9 +102,7 @@ export default (): Readonly<Record<string, ReverseRoute>> => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Value = UnwrapValue(Payload) ?? {};
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$onDidEndTaskProcess(Value);
+			await ProxyOf(State, "ExtHostTask").$onDidEndTaskProcess(Value);
 
 			return undefined;
 		},
@@ -122,9 +118,7 @@ export default (): Readonly<Record<string, ReverseRoute>> => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = Array.isArray(Payload) ? Payload : [Payload];
 
-			const Task = ProxyOf(State, "ExtHostTask");
-
-			await Task.$OnDidEndTask(Args[0], Args[1]);
+			await ProxyOf(State, "ExtHostTask").$OnDidEndTask(Args[0], Args[1]);
 
 			return undefined;
 		},

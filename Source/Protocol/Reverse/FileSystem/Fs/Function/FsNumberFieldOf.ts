@@ -17,7 +17,8 @@ export default (
 
 	Method: string,
 
-	Required: boolean,): number => {
+	Required: boolean,
+): number => {
 	const Record = FsRecordOf(Payload);
 
 	let Raw: any;

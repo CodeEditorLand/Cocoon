@@ -37,7 +37,7 @@ import EncodeNotification from "./EncodeNotification.js";
  * `Vine.MountainService/SendCocoonNotification` using the Relay HTTP/2 client
  * pattern and route policy.
  */
-export default (async (Method: string, Parameter: Buffer): Promise<void> => {
+export default async (Method: string, Parameter: Buffer): Promise<void> => {
 	const Record = RouteFromEnv();
 
 	const Policy = PolicyOf(Record);
@@ -46,9 +46,7 @@ export default (async (Method: string, Parameter: Buffer): Promise<void> => {
 		throw new Error(`Relay:Policy:Disabled:${Record.Route}`);
 	}
 
-	const Address = RelayAddress();
-
-	const { Host, Port } = SplitAddress(Address);
+	const { Host, Port } = SplitAddress(RelayAddress());
 
 	if (!AllowsPeer(Policy, Host)) {
 		throw new Error(`Relay:Address:non_loopback:${Host}`);
@@ -225,4 +223,4 @@ export default (async (Method: string, Parameter: Buffer): Promise<void> => {
 
 		Request.end(Body);
 	});
-});
+};

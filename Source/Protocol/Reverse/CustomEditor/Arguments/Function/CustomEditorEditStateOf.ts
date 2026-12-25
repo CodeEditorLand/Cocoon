@@ -13,7 +13,8 @@ import CustomEditorDocumentOf from "../../Function/CustomEditorDocumentOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Resource: any; ViewType: string; EditId: number; IsDirty: boolean } => {
+	Method: string,
+): { Resource: any; ViewType: string; EditId: number; IsDirty: boolean } => {
 	const { Resource, ViewType } = CustomEditorDocumentOf(Payload, Method);
 
 	const EditIdRaw = CustomEditorArgumentOf(Payload, 2, "editId");

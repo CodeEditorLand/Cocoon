@@ -24,12 +24,13 @@ import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
 /** Handles `$acceptVisibleEditorsChanged` / visible-editor reconciliation. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Flow = EditorFlowStateOf(State);
 
 	const NextIds = new Set<string>();
@@ -48,11 +49,9 @@ export default (async (
 			continue;
 		}
 
-		const Key = KeyOf(Uri);
-
 		// Non-text editors (webviews, terminals) have no mirrored document and
 		// therefore no ext-host text editor.
-		if (!Flow.Documents.has(Key)) continue;
+		if (!Flow.Documents.has(KeyOf(Uri))) continue;
 
 		const { Added, Editor } = AttachEditor(Flow, Uri, 0);
 
@@ -94,4 +93,4 @@ export default (async (
 	if (ClearedActive) Delta.newActiveEditor = null;
 
 	await SendDocumentsDelta(State, Delta);
-});
+};

@@ -34,13 +34,11 @@ import StatusOf from "../Stream/StatusOf.js";
 import RunCancellableRequest from "./RunCancellableRequest.js";
 
 /** Handles `ProcessMountainRequest` (unary GenericRequest). */
-export default (async (Stream: http2.ServerHttp2Stream): Promise<void> => {
+export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 	let Decoded: DecodedRequest;
 
 	try {
-		const Body = await ReadBody(Stream);
-
-		const Message = Unframe(Body);
+		const Message = Unframe(await ReadBody(Stream));
 
 		if (!Message) {
 			throw new GrpcError(
@@ -71,26 +69,34 @@ export default (async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 				),
 		);
 
-		const Payload = EncodeResponse(
-			Decoded.RequestIdentifier,
+		SendUnary(
+			Stream,
 
-			Buffer.from(Result ?? "", "utf8"),
+			EncodeResponse(
+				Decoded.RequestIdentifier,
+
+				Buffer.from(Result ?? "", "utf8"),
+			),
 		);
-
-		SendUnary(Stream, Payload);
 	} catch (Failure: unknown) {
 		const Status = StatusOf(Failure);
 
 		const Message = MessageOf(Failure);
 
-		const Payload = EncodeResponse(
-			Decoded.RequestIdentifier,
+		SendUnary(
+			Stream,
 
-			Buffer.alloc(0),
+			EncodeResponse(
+				Decoded.RequestIdentifier,
 
-			{ Code: Status, Message },
+				Buffer.alloc(0),
+
+				{ Code: Status, Message },
+			),
+
+			Status,
+
+			Message,
 		);
-
-		SendUnary(Stream, Payload, Status, Message);
 	}
-});
+};

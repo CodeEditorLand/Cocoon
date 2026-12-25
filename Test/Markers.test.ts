@@ -128,9 +128,7 @@ describe("diagnostics marker reverse routes", () => {
 	it("forwards vanilla marker pairs with normalized markers", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptMarkersChange",
 
 			JSON.stringify([[Uri, [Marker]]]),
@@ -159,9 +157,7 @@ describe("diagnostics marker reverse routes", () => {
 		for (const Payload of Payloads) {
 			const RPC = FakeRPC();
 
-			const Reverse = CreateReverse(RPC, ExtHostContext);
-
-			await Reverse.Notification(
+			await CreateReverse(RPC, ExtHostContext).Notification(
 				"$acceptMarkersChange",
 
 				JSON.stringify(Payload),
@@ -176,9 +172,7 @@ describe("diagnostics marker reverse routes", () => {
 	it("forwards empty marker arrays as a clear", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptMarkersChange",
 
 			JSON.stringify([[Uri, []]]),
@@ -188,9 +182,7 @@ describe("diagnostics marker reverse routes", () => {
 
 		const Legacy = FakeRPC();
 
-		const LegacyReverse = CreateReverse(Legacy, ExtHostContext);
-
-		await LegacyReverse.Notification(
+		await CreateReverse(Legacy, ExtHostContext).Notification(
 			"$acceptDiagnosticsChanged",
 
 			JSON.stringify({ owner: "ts", uris: [Uri] }),
@@ -206,9 +198,7 @@ describe("diagnostics marker reverse routes", () => {
 	it("forwards each changed URI once with the last marker set winning", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptMarkersChange",
 
 			JSON.stringify([
@@ -232,9 +222,7 @@ describe("diagnostics marker reverse routes", () => {
 	it("drops malformed markers and applies vanilla defaults", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptMarkersChange",
 
 			JSON.stringify([
@@ -242,9 +230,7 @@ describe("diagnostics marker reverse routes", () => {
 			]),
 		);
 
-		const Pairs = RPC.Calls[0]!.Args[0];
-
-		expect(Pairs[0][1]).toEqual([
+		expect(RPC.Calls[0]!.Args[0][0][1]).toEqual([
 			{
 				endColumn: 1,
 
@@ -264,9 +250,7 @@ describe("diagnostics marker reverse routes", () => {
 	it("skips entries with an unusable URI", async () => {
 		const RPC = FakeRPC();
 
-		const Reverse = CreateReverse(RPC, ExtHostContext);
-
-		await Reverse.Notification(
+		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptMarkersChange",
 
 			JSON.stringify([

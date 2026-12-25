@@ -22,21 +22,28 @@ import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `window.didChangeTextEditorSelection`. */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
 	const Uri = LegacyUriOf(Record, Method);
 
 	const Flow = EditorFlowStateOf(State);
 
-	const Position = LegacyViewColumnOf(Record) ?? 0;
+	const Editor = await AttachLegacyEditor(
+		State,
 
-	const Editor = await AttachLegacyEditor(State, Flow, Uri, Position);
+		Flow,
+
+		Uri,
+
+		LegacyViewColumnOf(Record) ?? 0,
+	);
 
 	if (!Editor) return;
 
@@ -47,10 +54,8 @@ export default (async (
 	if (ViewColumn !== undefined) {
 		Editor.ViewColumn = ViewColumn;
 
-		const Editors = ProxyOf(State, "ExtHostEditors");
-
-		await Editors.$acceptEditorPositionData({
+		await ProxyOf(State, "ExtHostEditors").$acceptEditorPositionData({
 			[Editor.Id]: ViewColumn,
 		});
 	}
-});
+};

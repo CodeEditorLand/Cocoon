@@ -15,13 +15,13 @@ export default (ExtensionId: any): any => {
 	if (!Id || !Array.isArray(State.ExtensionDescriptions)) return undefined;
 
 	return State.ExtensionDescriptions.find((Extension: any) => {
-		const Value = String(
-			Extension?.identifier?.value ??
-				Extension?.identifier?.Value ??
-				Extension?.id ??
-				"",
-		).toLowerCase();
-
-		return Value === Id;
+		return (
+			String(
+				Extension?.identifier?.value ??
+					Extension?.identifier?.Value ??
+					Extension?.id ??
+					"",
+			).toLowerCase() === Id
+		);
 	});
 };

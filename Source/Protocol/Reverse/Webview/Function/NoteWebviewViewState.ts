@@ -25,7 +25,8 @@ export default (
 		Active: boolean;
 
 		Position: number;
-	},): void => {
+	},
+): void => {
 	const Record = EnsureWebviewRecord(State, Handle, Input.Kind);
 
 	Record.Visible = Input.Visible;

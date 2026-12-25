@@ -17,7 +17,8 @@ export default (
 
 	Flow: EditorFlowState,
 
-	Method: string,): EditorFlowTabGroup[] => {
+	Method: string,
+): EditorFlowTabGroup[] => {
 	let RawList: any[];
 
 	if (Array.isArray(Payload)) {

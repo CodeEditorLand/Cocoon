@@ -39,9 +39,11 @@ export default (): ReverseRoute => {
 				0,
 			);
 
-			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+			await ProxyOf(
+				State,
 
-			await CustomEditors.$restoreCustomTextEditorViewState(
+				"ExtHostCustomEditors",
+			).$restoreCustomTextEditorViewState(
 				Handle,
 
 				StateId,

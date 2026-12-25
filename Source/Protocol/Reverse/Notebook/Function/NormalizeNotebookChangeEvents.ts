@@ -278,7 +278,7 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 
 /** Revives output-item buffers in kind 8/9 notebook raw change events. */
 
-export default (async (RawEvents: any): Promise<any[]> => {
+export default async (RawEvents: any): Promise<any[]> => {
 	if (!Array.isArray(RawEvents)) return [];
 
 	const Out: any[] = [];
@@ -332,4 +332,4 @@ export default (async (RawEvents: any): Promise<any[]> => {
 	}
 
 	return Out;
-});
+};

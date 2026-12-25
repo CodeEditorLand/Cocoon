@@ -13,7 +13,8 @@ import EditorIdOf from "../../../Normalize/Editor/Function/EditorIdOf.js";
 const Fn = (
 	Payload: any,
 
-	Method: string,): Array<[string, any]> => {
+	Method: string,
+): Array<[string, any]> => {
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {

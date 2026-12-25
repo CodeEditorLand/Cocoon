@@ -25,9 +25,7 @@ export default (): ReverseRoute => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Folder = ExtHostCallbackWorkspaceFolderOf(Payload);
 
-			const Workspace = ProxyOf(State, "ExtHostWorkspace");
-
-			return Workspace.$getEditSessionIdentifier(
+			return ProxyOf(State, "ExtHostWorkspace").$getEditSessionIdentifier(
 				Folder,
 
 				CancellationTokenStub,

@@ -16,13 +16,15 @@ import WorkspaceAcceptSignature from "./WorkspaceAcceptSignature.js";
 
 /** Applies one normalized workspace snapshot, suppressing duplicate accepts. */
 
-const Fn = async function (State: ReverseState,
+const Fn = async function (
+	State: ReverseState,
 
 	Workspace: any,
 
 	Mode: number,
 
-	Phase: ReverseWorkspacePhase,): Promise<void> {
+	Phase: ReverseWorkspacePhase,
+): Promise<void> {
 	const Mirror = WorkspaceMirrorOf(State);
 
 	const Signature = WorkspaceAcceptSignature(Workspace, Mode);
@@ -63,9 +65,11 @@ const Fn = async function (State: ReverseState,
 	State.WorkspaceSeeded = true;
 
 	try {
-		const ExtHostWorkspace = ProxyOf(State, "ExtHostWorkspace");
+		await ProxyOf(State, "ExtHostWorkspace").$acceptWorkspaceData(
+			Workspace,
 
-		await ExtHostWorkspace.$acceptWorkspaceData(Workspace, Mode);
+			Mode,
+		);
 	} catch (Failure: unknown) {
 		Mirror.Mode = PreviousMode;
 

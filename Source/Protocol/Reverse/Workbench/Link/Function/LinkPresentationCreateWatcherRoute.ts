@@ -45,9 +45,11 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const DataChannels = ProxyOf(State, "ExtHostDataChannels");
+			return ProxyOf(
+				State,
 
-			return DataChannels.$createLinkPresentationWatcher(
+				"ExtHostDataChannels",
+			).$createLinkPresentationWatcher(
 				Handle,
 
 				ProviderHandle,

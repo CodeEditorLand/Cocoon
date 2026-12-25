@@ -16,7 +16,7 @@ import ExplicitLocalEditorId from "./ExplicitLocalEditorId.js";
  * URI. State machine: `OpenRequested` (Mountain opened) -> `EditorShown` (URI
  * reply) -> `EditorIdReturned` (local editor id).
  */
-export default (async (
+export default async (
 	Arguments: any[],
 
 	Value: unknown,
@@ -38,17 +38,14 @@ export default (async (
 	const Options =
 		Arguments[1] && typeof Arguments[1] === "object" ? Arguments[1] : {};
 
-	const Position =
-		typeof Options.position === "number" && Options.position >= 0
-			? Options.position
-			: 0;
-
 	if (State.ShowTextDocumentResolver) {
 		try {
 			const EditorId = await State.ShowTextDocumentResolver(
 				Arguments[0],
 
-				Position,
+				typeof Options.position === "number" && Options.position >= 0
+					? Options.position
+					: 0,
 
 				4000,
 			);
@@ -60,4 +57,4 @@ export default (async (
 	}
 
 	return ExplicitLocalEditorId(Value);
-});
+};

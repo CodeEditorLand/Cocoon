@@ -11,7 +11,8 @@ import type TaskFlowProviderRef from "../../Contract/Interface/TaskFlowProviderR
 export default (
 	Providers: TaskFlowProviderRef[],
 
-	Type: string,): TaskFlowProviderRef | undefined => {
+	Type: string,
+): TaskFlowProviderRef | undefined => {
 	if (Type) {
 		const Match = Providers.find((Provider) => Provider.Type === Type);
 

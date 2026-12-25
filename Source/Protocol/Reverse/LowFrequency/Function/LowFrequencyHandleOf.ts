@@ -7,12 +7,11 @@
 /** Normalizes a provider handle that may arrive as a DTO or a number. */
 
 export default (Raw: any): number => {
-	const Value =
+	const NumberValue = Number(
 		Raw && typeof Raw === "object"
 			? (Raw.value ?? Raw.Value ?? Raw.handle ?? Raw.Handle)
-			: Raw;
-
-	const NumberValue = Number(Value);
+			: Raw,
+	);
 
 	return Number.isFinite(NumberValue) ? NumberValue : 0;
 };

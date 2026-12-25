@@ -19,12 +19,13 @@ import EditorMirrorOf from "./EditorMirrorOf.js";
  * the document is mirrored and no editor exists yet.
  */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Uri: any,
 
-	Position?: number,): Promise<string | undefined> => {
+	Position?: number,
+): Promise<string | undefined> => {
 	const Key = DocumentKeyOf(Uri);
 
 	if (!State.Documents.has(Key)) return undefined;
@@ -41,11 +42,13 @@ export default (async (
 
 	Mirror.EditorUris.set(Id, Key);
 
-	const DocumentsAndEditors = ProxyOf(State, "ExtHostDocumentsAndEditors");
+	await ProxyOf(
+		State,
 
-	await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta({
+		"ExtHostDocumentsAndEditors",
+	).$acceptDocumentsAndEditorsDelta({
 		addedEditors: [EditorDtoOf(Id, Uri, Position ?? 0)],
 	});
 
 	return Id;
-});
+};

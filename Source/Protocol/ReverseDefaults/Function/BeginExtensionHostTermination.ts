@@ -23,10 +23,14 @@ export default (Method: string, SessionId?: string): boolean => {
 
 	if (IsExtensionHostTerminating()) return false;
 
-	const Target: ExtensionHostLifecycleState =
-		Method === "extensionHost.reload" ? "Reloading" : "ShutdownRequested";
-
-	if (!TransitionLifecycle(Target)) return false;
+	if (
+		!TransitionLifecycle(
+			Method === "extensionHost.reload"
+				? "Reloading"
+				: ("ShutdownRequested" satisfies ExtensionHostLifecycleState),
+		)
+	)
+		return false;
 
 	State.LifecycleCell.Method = Method;
 

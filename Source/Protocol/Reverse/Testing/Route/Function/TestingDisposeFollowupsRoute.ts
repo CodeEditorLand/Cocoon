@@ -33,9 +33,7 @@ export default (): ReverseRoute => {
 				Ids = Payload.ids;
 			}
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
-
-			Testing.$disposeTestFollowups(Ids);
+			ProxyOf(State, "ExtHostTesting").$disposeTestFollowups(Ids);
 
 			return undefined;
 		},

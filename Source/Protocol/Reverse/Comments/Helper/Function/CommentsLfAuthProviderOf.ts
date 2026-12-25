@@ -13,7 +13,8 @@ import CommentsLfAuthFirstOf from "./CommentsLfAuthFirstOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): string => {
+	Method: string,
+): string => {
 	const Raw = CommentsLfAuthFirstOf(Payload, 0, [
 		"providerId",
 

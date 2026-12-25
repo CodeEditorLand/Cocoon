@@ -25,12 +25,13 @@ export default (): Promise<any> => {
 					return undefined;
 				}
 
-				const Module = await import(
-					pathToFileURL(path.join(Root, "vs/base/common/buffer.js"))
-						.href
-				);
-
-				return Module?.VSBuffer;
+				return (
+					await import(
+						pathToFileURL(
+							path.join(Root, "vs/base/common/buffer.js"),
+						).href
+					)
+				)?.VSBuffer;
 			} catch {
 				return undefined;
 			}

@@ -16,12 +16,13 @@ import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
 /** Handles `$acceptModelRemoved` (removes editors before the document). */
 
-export default (async (
+export default async (
 	Payload: any,
 
 	State: ReverseState,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Uri = DocumentUriFromPayload(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
@@ -37,4 +38,4 @@ export default (async (
 	);
 
 	if (Delta) await SendDocumentsDelta(State, Delta);
-});
+};

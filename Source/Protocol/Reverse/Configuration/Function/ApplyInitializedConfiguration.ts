@@ -14,15 +14,17 @@ import ConfigurationSignatureOf from "./ConfigurationSignatureOf.js";
 
 /** Applies `$initializeConfiguration` once per identical snapshot. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
-	Data: any,): Promise<void> => {
+	Data: any,
+): Promise<void> => {
 	const Mirror = ConfigurationMirrorOf(State);
 
-	const EmptyChange = { keys: [], overrides: [] };
-
-	const Signature = ConfigurationSignatureOf(Data, EmptyChange);
+	const Signature = ConfigurationSignatureOf(Data, {
+		keys: [],
+		overrides: [],
+	});
 
 	if (Mirror.Initialized && Mirror.Signature === Signature) return;
 
@@ -39,9 +41,9 @@ export default (async (
 	State.Configuration = Data;
 
 	try {
-		const Configuration = ProxyOf(State, "ExtHostConfiguration");
-
-		await Configuration.$initializeConfiguration(Data);
+		await ProxyOf(State, "ExtHostConfiguration").$initializeConfiguration(
+			Data,
+		);
 	} catch (Failure: unknown) {
 		Mirror.Initialized = PreviousInitialized;
 
@@ -51,4 +53,4 @@ export default (async (
 
 		throw Failure;
 	}
-});
+};

@@ -14,7 +14,7 @@ import LoadVSBufferClass from "./LoadVSBufferClass.js";
  * be decoded or revived rejects explicitly (`Relay:DropFileData:*`) instead of
  * handing the ext host a broken raw JSON value.
  */
-export default (async (
+export default async (
 	Value: unknown,
 
 	VSBufferClass?: any,
@@ -84,4 +84,4 @@ export default (async (
 	if (typeof Ctor.wrap === "function") return Ctor.wrap(Bytes);
 
 	return new Ctor(Bytes);
-});
+};

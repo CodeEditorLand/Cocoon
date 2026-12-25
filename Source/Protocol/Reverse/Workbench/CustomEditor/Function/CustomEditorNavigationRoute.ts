@@ -50,9 +50,11 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const CustomEditors = ProxyOf(State, "ExtHostCustomEditors");
+			return ProxyOf(
+				State,
 
-			return CustomEditors.$resolveCustomTextEditorNavigation(
+				"ExtHostCustomEditors",
+			).$resolveCustomTextEditorNavigation(
 				Handle,
 
 				ViewType,

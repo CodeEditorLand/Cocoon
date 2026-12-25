@@ -23,9 +23,7 @@ export default (): ReverseRoute => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Ids = LanguageIdsOf(Payload, "$acceptLanguageIds");
 
-			const Languages = ProxyOf(State, "ExtHostLanguages");
-
-			await Languages.$acceptLanguageIds(Ids);
+			await ProxyOf(State, "ExtHostLanguages").$acceptLanguageIds(Ids);
 
 			return undefined;
 		},

@@ -15,7 +15,9 @@ import WaitForEvents from "./WaitForEvents.js";
 export default (TimeoutMs: number): Promise<any[]> => {
 	return WaitForEvents(
 		State.QuickInputEvents,
+
 		State.QuickInputWaiters,
+
 		TimeoutMs,
 	);
 };

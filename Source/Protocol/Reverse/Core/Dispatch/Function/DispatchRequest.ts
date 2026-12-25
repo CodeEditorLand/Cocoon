@@ -20,14 +20,15 @@ import WrapFailure from "./WrapFailure.js";
 
 /** Dispatches one request; returns the JSON text for `GenericResponse.Result`. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Method: string,
 
 	Parameters: string,
 
-	Token?: ReverseCancellationToken,): Promise<string> => {
+	Token?: ReverseCancellationToken,
+): Promise<string> => {
 	const Route = ReverseRequests[Method];
 
 	if (!Route) {
@@ -43,12 +44,11 @@ export default (async (
 	const Run = () => Route.Run(Payload, State);
 
 	try {
-		const Result = Token
-			? await RequestCancellation.run(Token, Run)
-			: await Run();
-
-		return JSON.stringify(Result ?? null);
+		return JSON.stringify(
+			(Token ? await RequestCancellation.run(Token, Run) : await Run()) ??
+				null,
+		);
 	} catch (Failure: unknown) {
 		throw WrapFailure(Method, Failure);
 	}
-});
+};

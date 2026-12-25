@@ -41,19 +41,21 @@ const SemanticTokenRoutes: Record<string, ReverseRoute> = {
 				"$provideDocumentRangeSemanticTokens",
 			);
 
-			const Target = ProxyOf(State, "ExtHostLanguageFeatures");
+			return DecodeSemanticTokens(
+				await ProxyOf(
+					State,
 
-			const Result = await Target.$provideDocumentRangeSemanticTokens(
-				Handle,
+					"ExtHostLanguageFeatures",
+				).$provideDocumentRangeSemanticTokens(
+					Handle,
 
-				Resource,
+					Resource,
 
-				Args[2],
+					Args[2],
 
-				CancellationTokenStub,
+					CancellationTokenStub,
+				),
 			);
-
-			return DecodeSemanticTokens(Result);
 		},
 
 		Shape: "ExtHostLanguageFeatures",
@@ -77,19 +79,21 @@ const SemanticTokenRoutes: Record<string, ReverseRoute> = {
 				"$provideDocumentSemanticTokens",
 			);
 
-			const Target = ProxyOf(State, "ExtHostLanguageFeatures");
+			return DecodeSemanticTokens(
+				await ProxyOf(
+					State,
 
-			const Result = await Target.$provideDocumentSemanticTokens(
-				Handle,
+					"ExtHostLanguageFeatures",
+				).$provideDocumentSemanticTokens(
+					Handle,
 
-				Resource,
+					Resource,
 
-				SemanticTokenPreviousResultOf(Args[2]),
+					SemanticTokenPreviousResultOf(Args[2]),
 
-				CancellationTokenStub,
+					CancellationTokenStub,
+				),
 			);
-
-			return DecodeSemanticTokens(Result);
 		},
 
 		Shape: "ExtHostLanguageFeatures",

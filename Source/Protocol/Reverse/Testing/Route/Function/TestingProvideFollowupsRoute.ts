@@ -38,9 +38,11 @@ export default (): ReverseRoute => {
 				);
 			}
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
+			return ProxyOf(State, "ExtHostTesting").$provideTestFollowups(
+				Req,
 
-			return Testing.$provideTestFollowups(Req, CancellationTokenStub);
+				CancellationTokenStub,
+			);
 		},
 
 		Shape: "ExtHostTesting",

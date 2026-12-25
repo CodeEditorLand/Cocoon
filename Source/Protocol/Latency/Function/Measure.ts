@@ -5,7 +5,7 @@
  */
 
 /** Awaits `Fn` and reports its result plus elapsed milliseconds. */
-export default (async <T>(
+export default async <T>(
 	Fn: () => T | Promise<T>,
 ): Promise<{ Result: T; Ms: number }> => {
 	const Start = performance.now();
@@ -13,4 +13,4 @@ export default (async <T>(
 	const Result = await Fn();
 
 	return { Ms: performance.now() - Start, Result };
-});
+};

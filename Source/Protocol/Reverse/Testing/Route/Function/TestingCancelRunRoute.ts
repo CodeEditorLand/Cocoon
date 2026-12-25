@@ -35,9 +35,11 @@ export default (): ReverseRoute => {
 					? undefined
 					: TaskRaw;
 
-			const Testing = ProxyOf(State, "ExtHostTesting");
+			ProxyOf(State, "ExtHostTesting").$cancelExtensionTestRun(
+				RunId,
 
-			Testing.$cancelExtensionTestRun(RunId, TaskId);
+				TaskId,
+			);
 
 			return undefined;
 		},

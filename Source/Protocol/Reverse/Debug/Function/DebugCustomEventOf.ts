@@ -13,7 +13,8 @@ import DebugSessionDtoOf from "./DebugSessionDtoOf.js";
 export default (
 	Payload: any,
 
-	Method: string,): { Event: any; Session: any } => {
+	Method: string,
+): { Event: any; Session: any } => {
 	let SessionRaw: any;
 
 	let EventRaw: any;

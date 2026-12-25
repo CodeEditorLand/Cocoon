@@ -47,9 +47,7 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const Comments = ProxyOf(State, "ExtHostComments");
-
-			return Comments.$provideCommentingRanges(
+			return ProxyOf(State, "ExtHostComments").$provideCommentingRanges(
 				Handle,
 
 				Uri,

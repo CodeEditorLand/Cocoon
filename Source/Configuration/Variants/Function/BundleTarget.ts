@@ -7,7 +7,9 @@
 import ContentVariant from "./ContentVariant.js";
 
 /** Bootstrap entry and output paths for the selected content variant. */
-export default (Env: NodeJS.ProcessEnv = process.env): {
+export default (
+	Env: NodeJS.ProcessEnv = process.env,
+): {
 	readonly Entry: string;
 
 	readonly Outbase: string;

@@ -10,7 +10,7 @@ import LoadBridgeRuntime from "./LoadBridgeRuntime.js";
  * Builds the `$onMessage` buffer argument: `{ value: [] }` for an empty list or
  * a `SerializableObjectWithBuffers` holding real `VSBuffer` entries.
  */
-export default (async (BytesList: Uint8Array[]): Promise<any | undefined> => {
+export default async (BytesList: Uint8Array[]): Promise<any | undefined> => {
 	if (BytesList.length === 0) return { value: [] };
 
 	const Runtime = await LoadBridgeRuntime();
@@ -21,9 +21,7 @@ export default (async (BytesList: Uint8Array[]): Promise<any | undefined> => {
 
 	const VSBuffer = Runtime.VSBuffer!;
 
-	const Wrapper = Runtime.SerializableObjectWithBuffers!;
-
-	const Buffers = BytesList.map((Bytes) => VSBuffer.wrap(Bytes));
-
-	return new Wrapper(Buffers);
-});
+	return new Runtime.SerializableObjectWithBuffers!(
+		BytesList.map((Bytes) => VSBuffer.wrap(Bytes)),
+	);
+};

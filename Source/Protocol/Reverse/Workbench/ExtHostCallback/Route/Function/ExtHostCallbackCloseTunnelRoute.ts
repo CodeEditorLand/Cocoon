@@ -40,9 +40,11 @@ export default (): ReverseRoute => {
 				false,
 			);
 
-			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
+			await ProxyOf(State, "ExtHostTunnelService").$closeTunnel(
+				Remote,
 
-			await Tunnels.$closeTunnel(Remote, Silent);
+				Silent,
+			);
 
 			return undefined;
 		},

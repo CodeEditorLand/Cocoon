@@ -19,9 +19,11 @@ export default (): ReverseRoute => {
 		Proxy: "$acceptSyntaxHighlightingThemeChanged",
 
 		Run: async (_Payload: any, State: ReverseState) => {
-			const Languages = ProxyOf(State, "ExtHostLanguages");
+			await ProxyOf(
+				State,
 
-			await Languages.$acceptSyntaxHighlightingThemeChanged();
+				"ExtHostLanguages",
+			).$acceptSyntaxHighlightingThemeChanged();
 
 			return undefined;
 		},

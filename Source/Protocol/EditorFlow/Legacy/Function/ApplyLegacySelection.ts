@@ -18,7 +18,7 @@ import ProxyOf from "../../State/Function/ProxyOf.js";
 
 /** Applies legacy selection properties and optional position update. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	_Flow: EditorFlowState,
@@ -27,7 +27,8 @@ export default (async (
 
 	Record: any,
 
-	Method: string,): Promise<void> => {
+	Method: string,
+): Promise<void> => {
 	const Selections = SelectionDtosOf(Record?.selections ?? Record?.selection);
 
 	Editor.Selections = Selections;
@@ -42,9 +43,11 @@ export default (async (
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
 
-	const Editors = ProxyOf(State, "ExtHostEditors");
+	await ProxyOf(State, "ExtHostEditors").$acceptEditorPropertiesChanged(
+		Editor.Id,
 
-	await Editors.$acceptEditorPropertiesChanged(Editor.Id, {
-		selections: SelectionsDto,
-	});
-});
+		{
+			selections: SelectionsDto,
+		},
+	);
+};

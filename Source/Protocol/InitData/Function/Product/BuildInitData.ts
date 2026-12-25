@@ -70,79 +70,89 @@ export default (
 
 	fs.mkdirSync(LogsRoot, { recursive: true });
 
-	const Payload = {
-		autoStart: false,
+	return ResolveInitDataEnvironment(
+		{
+			autoStart: false,
 
-		commit: Product.commit ?? process.env["ProductCommit"] ?? "dev",
+			commit: Product.commit ?? process.env["ProductCommit"] ?? "dev",
 
-		consoleForward: { includeStack: false, logNative: false },
+			consoleForward: { includeStack: false, logNative: false },
 
-		environment: {
-			appHost: "desktop",
+			environment: {
+				appHost: "desktop",
 
-			appLanguage: ResolveLanguage(),
+				appLanguage: ResolveLanguage(),
 
-			appName: Product.nameLong ?? Product.nameShort ?? "Land",
+				appName: Product.nameLong ?? Product.nameShort ?? "Land",
 
-			appRoot: URI(path.resolve(Out, "..")),
+				appRoot: URI(path.resolve(Out, "..")),
 
-			appUriScheme: ResolveUriScheme(Product),
+				appUriScheme: ResolveUriScheme(Product),
 
-			globalStorageHome: URI(path.join(StorageRoot, "globalStorage")),
+				globalStorageHome: URI(path.join(StorageRoot, "globalStorage")),
 
-			isExtensionDevelopmentDebug: false,
+				isExtensionDevelopmentDebug: false,
 
-			isExtensionTelemetryLoggingOnly: true,
+				isExtensionTelemetryLoggingOnly: true,
 
-			useHostProxy: false,
+				useHostProxy: false,
 
-			workspaceStorageHome: URI(
-				path.join(StorageRoot, "workspaceStorage"),
-			),
+				workspaceStorageHome: URI(
+					path.join(StorageRoot, "workspaceStorage"),
+				),
+			},
+
+			extensions: {
+				activationEvents: Extensions.activationEvents,
+
+				allExtensions: Extensions.all,
+
+				myExtensions: Extensions.my,
+
+				versionId: 1,
+			},
+
+			logLevel: 3,
+
+			loggers: [],
+
+			logsLocation: URI(LogsRoot),
+
+			parentPid: process.pid,
+
+			quality:
+				Product.quality ?? process.env["ProductQuality"] ?? "stable",
+
+			remote: {
+				authority: undefined,
+				connectionData: null,
+				isRemote: false,
+			},
+
+			telemetryInfo: {
+				devDeviceId: "land-dev-device",
+
+				firstSessionDate: new Date().toISOString(),
+
+				machineId: "land-machine",
+
+				msftInternal: false,
+
+				sessionId: crypto.randomUUID(),
+
+				sqmId: "land-sqm",
+			},
+
+			uiKind: 1,
+
+			version:
+				Product.version ?? process.env["ProductVersion"] ?? "1.118.0",
+
+			workspace: null,
 		},
 
-		extensions: {
-			activationEvents: Extensions.activationEvents,
+		Product,
 
-			allExtensions: Extensions.all,
-
-			myExtensions: Extensions.my,
-
-			versionId: 1,
-		},
-
-		logLevel: 3,
-
-		loggers: [],
-
-		logsLocation: URI(LogsRoot),
-
-		parentPid: process.pid,
-
-		quality: Product.quality ?? process.env["ProductQuality"] ?? "stable",
-
-		remote: { authority: undefined, connectionData: null, isRemote: false },
-
-		telemetryInfo: {
-			devDeviceId: "land-dev-device",
-
-			firstSessionDate: new Date().toISOString(),
-
-			machineId: "land-machine",
-
-			msftInternal: false,
-
-			sessionId: crypto.randomUUID(),
-
-			sqmId: "land-sqm",
-		},
-
-		uiKind: 1,
-
-		version: Product.version ?? process.env["ProductVersion"] ?? "1.118.0",
-
-		workspace: null,
-	};
-
-	return ResolveInitDataEnvironment(Payload, Product, Lifecycle);
+		Lifecycle,
+	);
 };

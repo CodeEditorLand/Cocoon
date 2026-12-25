@@ -63,9 +63,11 @@ export default (): ReverseRoute => {
 				"editorId",
 			);
 
-			const Comments = ProxyOf(State, "ExtHostComments");
+			await ProxyOf(
+				State,
 
-			await Comments.$createCommentThreadTemplate(
+				"ExtHostComments",
+			).$createCommentThreadTemplate(
 				Handle,
 
 				Uri,

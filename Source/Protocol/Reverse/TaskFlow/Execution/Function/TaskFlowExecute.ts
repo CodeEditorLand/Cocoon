@@ -30,12 +30,13 @@ import TaskFlowStart from "./TaskFlowStart.js";
 
 /** Handles `ExtHostTaskService$executeTask` and its vanilla aliases. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	Payload: any,
 
-	Method: string,): Promise<any> => {
+	Method: string,
+): Promise<any> => {
 	const Task = TaskFlowTaskOf(Payload);
 
 	if (!Task || typeof Task !== "object") {
@@ -104,9 +105,7 @@ export default (async (
 
 	if (Provider) {
 		try {
-			const ExtHostTask = ProxyOf(State, "ExtHostTask");
-
-			const Resolved = await ExtHostTask.$resolveTask(
+			const Resolved = await ProxyOf(State, "ExtHostTask").$resolveTask(
 				Provider.Handle,
 
 				Task,
@@ -147,4 +146,4 @@ export default (async (
 	);
 
 	return { id: ExecutionId, task: Resolved };
-});
+};

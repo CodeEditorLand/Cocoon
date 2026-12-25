@@ -30,9 +30,7 @@ export default (): Record<string, ReverseRoute> => {
 			Run: async (Payload: any, State: ReverseState) => {
 				const Args = LanguageArgumentsOf(Payload, Method);
 
-				const Target = ProxyOf(State, Shape);
-
-				const Result = await Target[Spec.Proxy](
+				const Result = await ProxyOf(State, Shape)[Spec.Proxy](
 					...Spec.Build(Args, Method),
 				);
 

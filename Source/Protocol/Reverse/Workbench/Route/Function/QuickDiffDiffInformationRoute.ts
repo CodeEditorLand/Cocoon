@@ -27,12 +27,10 @@ export default (): ReverseRoute => {
 		Proxy: "$acceptSourceControlDiffInformation",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$acceptSourceControlDiffInformation";
-
 			const Handle = CallbackHandleOf(
 				CallbackFirstOf(Payload, 0, ["handle"]),
 
-				Method,
+				"$acceptSourceControlDiffInformation",
 			);
 
 			let DiffInformation = CallbackArgumentOf(

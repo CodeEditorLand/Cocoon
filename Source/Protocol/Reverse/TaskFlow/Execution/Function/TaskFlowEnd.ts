@@ -12,14 +12,15 @@ import NoteTaskExecutionEnded from "../../../Task/Function/NoteTaskExecutionEnde
 
 /** Emits the ext-host task end lifecycle for one execution. */
 
-export default (async (
+export default async (
 	State: ReverseState,
 
 	ExecutionId: string,
 
 	ExitCode?: number,
 
-	StartId?: string,): Promise<void> => {
+	StartId?: string,
+): Promise<void> => {
 	const ExtHostTask = ProxyOf(State, "ExtHostTask");
 
 	if (typeof ExitCode === "number" && Number.isFinite(ExitCode)) {
@@ -33,4 +34,4 @@ export default (async (
 	await ExtHostTask.$OnDidEndTask({ id: ExecutionId }, StartId);
 
 	NoteTaskExecutionEnded(State, ExecutionId);
-});
+};

@@ -23,17 +23,17 @@ export default (): Promise<any> => {
 					return undefined;
 				}
 
-				const Module = await import(
-					pathToFileURL(
-						path.join(
-							Root,
+				return (
+					await import(
+						pathToFileURL(
+							path.join(
+								Root,
 
-							"vs/workbench/services/extensions/common/proxyIdentifier.js",
-						),
-					).href
-				);
-
-				return Module?.SerializableObjectWithBuffers;
+								"vs/workbench/services/extensions/common/proxyIdentifier.js",
+							),
+						).href
+					)
+				)?.SerializableObjectWithBuffers;
 			} catch {
 				return undefined;
 			}

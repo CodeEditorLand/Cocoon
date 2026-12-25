@@ -17,7 +17,8 @@ export default (
 
 	StartId: string,
 
-	TerminalId: number,): void => {
+	TerminalId: number,
+): void => {
 	State.Tasks.Executions.set(ExecutionId, {
 		Phase: "Started",
 

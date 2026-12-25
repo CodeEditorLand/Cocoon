@@ -16,9 +16,7 @@ export default (Next: ExtensionHostLifecycleState): boolean => {
 
 	if (Current === Next) return true;
 
-	const Allowed = LifecycleTransitions[Current] ?? [];
-
-	if (!Allowed.includes(Next)) {
+	if (!(LifecycleTransitions[Current] ?? []).includes(Next)) {
 		console.warn(
 			`[cocoon] ext-host lifecycle: refused ${Current} -> ${Next}`,
 		);

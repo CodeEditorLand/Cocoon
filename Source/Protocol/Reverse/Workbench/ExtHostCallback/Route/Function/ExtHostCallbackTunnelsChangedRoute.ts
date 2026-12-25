@@ -19,9 +19,7 @@ export default (): ReverseRoute => {
 		Proxy: "$onDidTunnelsChange",
 
 		Run: async (_Payload: any, State: ReverseState) => {
-			const Tunnels = ProxyOf(State, "ExtHostTunnelService");
-
-			await Tunnels.$onDidTunnelsChange();
+			await ProxyOf(State, "ExtHostTunnelService").$onDidTunnelsChange();
 
 			return undefined;
 		},

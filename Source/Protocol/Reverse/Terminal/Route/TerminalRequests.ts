@@ -53,11 +53,15 @@ export default (): Record<string, ReverseRoute> => {
 		"$acceptProcessRequestLatency",
 
 		(Payload: any, State: ReverseState) => {
-			const Method = "$acceptProcessRequestLatency";
+			return [
+				RequireLiveTerminal(
+					State,
 
-			const Id = RequireLiveTerminal(State, Payload, Method);
+					Payload,
 
-			return [Id];
+					"$acceptProcessRequestLatency",
+				),
+			];
 		},
 	);
 
@@ -67,9 +71,13 @@ export default (): Record<string, ReverseRoute> => {
 		"$startExtensionTerminal",
 
 		(Payload: any, State: ReverseState) => {
-			const Method = "$startExtensionTerminal";
+			const Id = RequireLiveTerminal(
+				State,
 
-			const Id = RequireLiveTerminal(State, Payload, Method);
+				Payload,
+
+				"$startExtensionTerminal",
+			);
 
 			const RawDimensions = TerminalArgumentOf(
 				Payload,
@@ -110,15 +118,11 @@ export default (): Record<string, ReverseRoute> => {
 		"$provideLinks",
 
 		(Payload: any, State: ReverseState) => {
-			const Method = "$provideLinks";
-
-			const Id = RequireLiveTerminal(State, Payload, Method);
+			const Id = RequireLiveTerminal(State, Payload, "$provideLinks");
 
 			const LineRaw = TerminalArgumentOf(Payload, 1, "line");
 
-			const Line = typeof LineRaw === "string" ? LineRaw : "";
-
-			return [Id, Line];
+			return [Id, typeof LineRaw === "string" ? LineRaw : ""];
 		},
 	);
 
@@ -128,19 +132,17 @@ export default (): Record<string, ReverseRoute> => {
 		"$provideTerminalCompletions",
 
 		(Payload: any) => {
-			const Method = "$provideTerminalCompletions";
+			return [
+				TerminalStringOf(
+					TerminalArgumentOf(Payload, 0, "id", "providerId"),
 
-			const Id = TerminalStringOf(
-				TerminalArgumentOf(Payload, 0, "id", "providerId"),
+					"$provideTerminalCompletions",
 
-				Method,
-
-				"ProviderId",
-			);
-
-			const Options = TerminalArgumentOf(Payload, 1, "options") ?? {};
-
-			return [Id, Options, CancellationTokenStub];
+					"ProviderId",
+				),
+				TerminalArgumentOf(Payload, 1, "options") ?? {},
+				CancellationTokenStub,
+			];
 		},
 	);
 
@@ -150,20 +152,17 @@ export default (): Record<string, ReverseRoute> => {
 		"$provideTerminalQuickFixes",
 
 		(Payload: any) => {
-			const Method = "$provideTerminalQuickFixes";
+			return [
+				TerminalStringOf(
+					TerminalArgumentOf(Payload, 0, "id", "providerId"),
 
-			const Id = TerminalStringOf(
-				TerminalArgumentOf(Payload, 0, "id", "providerId"),
+					"$provideTerminalQuickFixes",
 
-				Method,
-
-				"ProviderId",
-			);
-
-			const MatchResult =
-				TerminalArgumentOf(Payload, 1, "matchResult") ?? {};
-
-			return [Id, MatchResult, CancellationTokenStub];
+					"ProviderId",
+				),
+				TerminalArgumentOf(Payload, 1, "matchResult") ?? {},
+				CancellationTokenStub,
+			];
 		},
 	);
 
@@ -173,19 +172,16 @@ export default (): Record<string, ReverseRoute> => {
 		"$createContributedProfileTerminal",
 
 		(Payload: any) => {
-			const Method = "$createContributedProfileTerminal";
+			return [
+				TerminalStringOf(
+					TerminalArgumentOf(Payload, 0, "id", "providerId"),
 
-			const Id = TerminalStringOf(
-				TerminalArgumentOf(Payload, 0, "id", "providerId"),
+					"$createContributedProfileTerminal",
 
-				Method,
-
-				"ProviderId",
-			);
-
-			const Options = TerminalArgumentOf(Payload, 1, "options") ?? {};
-
-			return [Id, Options];
+					"ProviderId",
+				),
+				TerminalArgumentOf(Payload, 1, "options") ?? {},
+			];
 		},
 	);
 

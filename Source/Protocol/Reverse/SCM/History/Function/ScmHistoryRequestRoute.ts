@@ -17,16 +17,17 @@ export default (
 
 	Proxy: string,
 
-	Build: (Payload: any, Method: string) => any[],): ReverseRoute => {
+	Build: (Payload: any, Method: string) => any[],
+): ReverseRoute => {
 	return {
 		Kind: "Request",
 
 		Proxy,
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const SCM = ProxyOf(State, "ExtHostSCM");
-
-			return SCM[Proxy](...Build(Payload, Method));
+			return ProxyOf(State, "ExtHostSCM")[Proxy](
+				...Build(Payload, Method),
+			);
 		},
 
 		Shape: "ExtHostSCM",
