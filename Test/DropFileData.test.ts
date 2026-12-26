@@ -37,15 +37,18 @@ const OriginalRoot = (globalThis as any)._VSCODE_FILE_ROOT;
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
+
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
+
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
+
 		else process.env[Key] = Value;
 	}
 

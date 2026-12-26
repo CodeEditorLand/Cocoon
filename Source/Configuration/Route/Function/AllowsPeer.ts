@@ -10,6 +10,7 @@ import IsLoopback from "./IsLoopback.js";
 
 /** Whether `Host` may be connected under `Policy`. */
 export default (Policy: RelayPolicy, Host: string): boolean => {
+
 	if (IsLoopback(Host)) return true;
 
 	return (

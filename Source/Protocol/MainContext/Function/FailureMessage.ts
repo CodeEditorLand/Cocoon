@@ -6,5 +6,6 @@
 
 /** Extracts a human-readable message from a thrown value. */
 export default (Failure: unknown): string => {
+
 	return Failure instanceof Error ? Failure.message : String(Failure);
 };

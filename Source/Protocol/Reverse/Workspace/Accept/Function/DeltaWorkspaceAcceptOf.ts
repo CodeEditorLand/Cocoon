@@ -23,6 +23,7 @@ export default (
 
 	State: ReverseState,
 ): { Workspace: any; Mode: number; Phase: ReverseWorkspacePhase } => {
+
 	const Mode = WorkspaceModeOf(Payload?.mode, WorkspaceMirrorOf(State).Mode);
 
 	const Workspace = NormalizeAcceptedWorkspace(
@@ -39,6 +40,7 @@ export default (
 				: Payload &&
 					  typeof Payload === "object" &&
 					  Object.prototype.hasOwnProperty.call(Payload, "workspace")
+
 					? "WorkspaceDataAccepted"
 					: "WorkspaceLoaded";
 

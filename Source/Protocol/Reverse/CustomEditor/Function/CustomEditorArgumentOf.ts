@@ -30,8 +30,10 @@
 /** Reads a custom-editor positional or named argument. */
 
 export default (Payload: any, Index: number, Key: string): any => {
+
 	const Source =
 		!Array.isArray(Payload) && Array.isArray(Payload?.args)
+
 			? Payload.args
 			: Payload;
 

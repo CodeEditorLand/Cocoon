@@ -17,6 +17,7 @@ export default (
 
 	Method: string,
 ): { ClearedActive: boolean; Detached: boolean } => {
+
 	const Editor = Flow.Editors.get(ID);
 
 	if (!Editor) return { ClearedActive: false, Detached: false };

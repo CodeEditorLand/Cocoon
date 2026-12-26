@@ -6,6 +6,7 @@
 
 /** `file` URI component record. */
 export default (Value: string): Record<string, string> => {
+
 	return {
 		authority: "",
 

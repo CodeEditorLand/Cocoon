@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Extracts a required SCM handle, coercing numeric strings. */
 
 export default (Payload: any, Method: string): string | number => {
+
 	const Raw =
 		Payload?.handle ?? Payload?.sourceControlHandle ?? Payload?.scmHandle;
 

@@ -19,6 +19,7 @@ import AcceptReadonlyStateChanged from "./AcceptReadonlyStateChanged.js";
 /** Builds the document metadata notification routes and their aliases. */
 
 export default (): Record<string, ReverseRoute> => {
+
 	const Routes: Record<string, ReverseRoute> = {};
 
 	const Add = (

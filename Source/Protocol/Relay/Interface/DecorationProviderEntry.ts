@@ -6,6 +6,7 @@
 
 /** One decoration provider registration tracked from the ext host. */
 export default interface DecorationProviderEntry {
+
 	readonly Handle: number;
 
 	readonly Label: string;

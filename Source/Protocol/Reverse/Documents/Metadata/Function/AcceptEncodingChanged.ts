@@ -23,6 +23,7 @@ export default async (
 
 	Method: string,
 ) => {
+
 	const Uri = DocumentURIOf(Payload, Method);
 
 	const Encoding = DocumentStringMetadataOf(

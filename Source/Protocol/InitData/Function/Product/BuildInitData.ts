@@ -36,6 +36,7 @@ export default (
 
 	Lifecycle: InitDataLifecycle = CreateInitDataLifecycle(),
 ): any => {
+
 	const File = process.env["LAND_INIT_DATA_FILE"];
 
 	if (File && fs.existsSync(File)) {

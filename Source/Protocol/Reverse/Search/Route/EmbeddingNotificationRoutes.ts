@@ -15,6 +15,7 @@ import EmbeddingModelsOf from "../Function/EmbeddingModelsOf.js";
 /** Embedding-model notification routes. */
 
 const EmbeddingNotificationRoutes: Record<string, ReverseRoute> = {
+
 	$acceptEmbeddingModels: {
 		Kind: "Notification",
 

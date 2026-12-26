@@ -17,6 +17,7 @@ import CallbackHandleOf from "../../Helper/Function/CallbackHandleOf.js";
 /** Link-presentation watcher disposal route (notification). */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

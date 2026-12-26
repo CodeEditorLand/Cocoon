@@ -15,6 +15,7 @@ import TestingArgumentOf from "../../Function/TestingArgumentOf.js";
 /** Builds the `$setDefaultRunProfiles` notification route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 
@@ -25,10 +26,12 @@ export default (): ReverseRoute => {
 
 			const Profiles =
 				Raw && typeof Raw === "object" && !Array.isArray(Raw)
+
 					? Raw
 					: Payload &&
 						  typeof Payload === "object" &&
 						  !Array.isArray(Payload)
+
 						? Payload
 						: {};
 

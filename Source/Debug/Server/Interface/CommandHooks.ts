@@ -10,6 +10,7 @@
  * Register it through `RegisterHooks` after the command service is ready.
  */
 export default interface CommandHooks {
+
 	/** Returns an array of registered command IDs. */
 	ListCommands?(): string[];
 

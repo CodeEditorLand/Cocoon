@@ -21,6 +21,7 @@ import WrapSerializable from "../Serialization/Function/WrapSerializable.js";
 /** Buffer-reviving override for `ExtHostNotebookDocuments$acceptModelChanged`. */
 
 const NotebookModelChangeRoute: ReverseRoute = {
+
 	Kind: "Notification",
 
 	Proxy: "$acceptModelChanged",

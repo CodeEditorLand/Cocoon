@@ -24,6 +24,8 @@ import RelayAddress from "../../../Relay/Function/Address/RelayAddress.js";
 
 import SplitAddress from "../../../Relay/Function/Address/SplitAddress.js";
 
+import AcquireSession from "../../../Relay/Function/Transport/AcquireSession.js";
+
 import Frame from "../../../Relay/Function/Codec/Frame.js";
 
 import RelayTokenHeader from "../../../Relay/Value/RelayTokenHeader.js";
@@ -38,6 +40,7 @@ import EncodeNotification from "./EncodeNotification.js";
  * pattern and route policy.
  */
 export default async (Method: string, Parameter: Buffer): Promise<void> => {
+
 	const Record = RouteFromEnv();
 
 	const Policy = PolicyOf(Record);
@@ -111,6 +114,7 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 
 		Options = Ca
 			? { ca: Ca, rejectUnauthorized: true }
+
 			: { rejectUnauthorized: false };
 
 		URL = `https://${Formatted}:${Port}`;
@@ -121,33 +125,47 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 	const Timeout = 5000;
 
 	await new Promise<void>((Resolve, Reject) => {
-		const Client = http2.connect(URL, Options);
+		const Client = AcquireSession(URL, Options);
 
 		let Settled = false;
 
-		const Fail = (Failure: Error): void => {
+		let Timer: ReturnType<typeof setTimeout> | undefined;
+
+		let Request: http2.ClientHttp2Stream | undefined;
+
+		let Fail: (Failure: Error) => void;
+
+		const OnSessionError = (Failure: Error): void => {
+			Fail(new Error(`Relay:Connect:${Failure.message}`));
+		};
+
+		const Cleanup = (): void => {
+			if (Timer) clearTimeout(Timer);
+
+			Client.off?.("error", OnSessionError);
+		};
+
+		Fail = (Failure: Error): void => {
 			if (Settled) return;
 
 			Settled = true;
 
+			Cleanup();
+
 			try {
-				Client.destroy();
+				Request?.close(http2.constants.NGHTTP2_CANCEL);
 			} catch {}
 
 			Reject(Failure);
 		};
 
-		const Timer = setTimeout(() => {
+		Timer = setTimeout(() => {
 			Fail(
 				new Error(`Relay:Timeout:Notification/${Method}:${Timeout}ms`),
 			);
 		}, Timeout);
 
-		Client.on("error", (Failure: Error) => {
-			clearTimeout(Timer);
-
-			Fail(new Error(`Relay:Connect:${Failure.message}`));
-		});
+		Client.on?.("error", OnSessionError);
 
 		const Headers: Record<string, string> = {
 			":method": "POST",
@@ -163,7 +181,21 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 			Headers[RelayTokenHeader] = Token;
 		}
 
-		const Request = Client.request(Headers);
+		try {
+			Request = Client.request(Headers);
+		} catch (Failure) {
+			Fail(
+				new Error(
+					`Relay:Stream:${Failure instanceof Error ? Failure.message : String(Failure)}`,
+				),
+			);
+
+			return;
+		}
+
+		const Stream = Request;
+
+		if (!Stream) return;
 
 		let Status = "0";
 
@@ -179,25 +211,21 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 			}
 		};
 
-		Request.on("response", (ResponseHeaders: Record<string, any>) => {
+		Stream.on("response", (ResponseHeaders: Record<string, any>) => {
 			ReadStatus(ResponseHeaders);
 		});
 
-		Request.on("data", () => {});
+		Stream.on("data", () => {});
 
-		Request.on("trailers", (Trailers: Record<string, any>) => {
+		Stream.on("trailers", (Trailers: Record<string, any>) => {
 			ReadStatus(Trailers);
 		});
 
-		Request.on("error", (Failure: Error) => {
-			clearTimeout(Timer);
-
+		Stream.on("error", (Failure: Error) => {
 			Fail(new Error(`Relay:Stream:${Failure.message}`));
 		});
 
-		Request.on("end", () => {
-			clearTimeout(Timer);
-
+		Stream.on("end", () => {
 			if (Settled) return;
 
 			if (Status !== "0") {
@@ -214,13 +242,11 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 
 			Settled = true;
 
-			try {
-				Client.close();
-			} catch {}
+			Cleanup();
 
 			Resolve();
 		});
 
-		Request.end(Body);
+		Stream.end(Body);
 	});
 };

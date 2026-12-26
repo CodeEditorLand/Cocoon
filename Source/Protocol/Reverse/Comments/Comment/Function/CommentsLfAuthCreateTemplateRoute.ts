@@ -21,6 +21,7 @@ import CommentsLfAuthURIOf from "../../Helper/Function/CommentsLfAuthURIOf.js";
 /** Create-comment-thread-template route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

@@ -10,6 +10,7 @@
  */
 
 const Fn = (Value: any): Uint8Array | undefined => {
+
 	if (Value === null || Value === undefined) return undefined;
 
 	if (typeof Value === "string") {

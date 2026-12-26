@@ -9,6 +9,7 @@ import StableConfigurationJSON from "./StableConfigurationJSON.js";
 /** Signature of one `(configuration, change)` accept. */
 
 export default (Data: any, Change: any): string => {
+
 	return StableConfigurationJSON({
 		change: {
 			keys: Array.isArray(Change?.keys) ? Change.keys : [],

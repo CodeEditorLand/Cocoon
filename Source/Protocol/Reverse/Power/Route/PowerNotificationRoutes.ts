@@ -19,6 +19,7 @@ import SetLogLevelArgsOf from "../Function/SetLogLevelArgsOf.js";
 /** Power-event and logger-level notification routes. */
 
 const PowerNotificationRoutes: Record<string, ReverseRoute> = {
+
 	$onDidChangeOnBatteryPower: CallRoute(
 		"Notification",
 

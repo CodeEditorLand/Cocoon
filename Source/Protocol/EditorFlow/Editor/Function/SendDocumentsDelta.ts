@@ -15,6 +15,7 @@ export default async (
 
 	Delta: any,
 ): Promise<void> => {
+
 	await ProxyOf(
 		State,
 

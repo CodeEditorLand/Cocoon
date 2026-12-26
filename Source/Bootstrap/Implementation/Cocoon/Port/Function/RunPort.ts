@@ -16,6 +16,7 @@ import type PortRunOptions from "../Interface/PortRunOptions.js";
 
 /** Runs the Ready/Initialized/RPC handshake over `Port`. */
 export default async (Options: PortRunOptions): Promise<() => void> => {
+
 	const { VSBuffer } = await Options.Load(
 		Options.Out,
 

@@ -36,6 +36,8 @@ import RequireTLS from "../Address/RequireTLS.js";
 
 import SplitAddress from "../Address/SplitAddress.js";
 
+import AcquireSession from "./AcquireSession.js";
+
 import DecodeResponse from "../Codec/DecodeResponse.js";
 
 import EncodeRequest from "../Codec/EncodeRequest.js";
@@ -61,6 +63,7 @@ import ResolveShowTextDocumentEditor from "./ResolveShowTextDocumentEditor.js";
  * Mountain's `Vine.CocoonService/ProcessMountainRequest` over loopback gRPC.
  */
 export default (Options: RelayOptions = {}): RelayHook => {
+
 	const Timeout = Options.Timeout ?? 5000;
 
 	// `$showMessage` with actions waits for the user to click or dismiss a
@@ -87,6 +90,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		const Parameters =
 			WireMethod === "webview.postMessage"
 				? EncodeWebviewPostMessage(Arguments)
+
 				: RelayParameters(Method, Arguments);
 
 		const Body = Frame(
@@ -136,7 +140,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				return;
 			}
 
-			const Client = http2.connect(
+			const Client = AcquireSession(
 				ConnectionInfo.URL,
 
 				ConnectionInfo.Options,
@@ -144,19 +148,37 @@ export default (Options: RelayOptions = {}): RelayHook => {
 
 			let Settled = false;
 
-			const Fail = (Failure: Error): void => {
+			let Timer: ReturnType<typeof setTimeout> | undefined;
+
+			let Request: http2.ClientHttp2Stream | undefined;
+
+			let Fail: (Failure: Error) => void;
+
+			const OnSessionError = (Failure: Error): void => {
+				Fail(new Error(`Relay:Connect:${Failure.message}`));
+			};
+
+			const Cleanup = (): void => {
+				if (Timer) clearTimeout(Timer);
+
+				Client.off?.("error", OnSessionError);
+			};
+
+			Fail = (Failure: Error): void => {
 				if (Settled) return;
 
 				Settled = true;
 
+				Cleanup();
+
 				try {
-					Client.destroy();
+					Request?.close(http2.constants.NGHTTP2_CANCEL);
 				} catch {}
 
 				Reject(Failure);
 			};
 
-			const Timer = setTimeout(() => {
+			Timer = setTimeout(() => {
 				Fail(
 					new Error(
 						`Relay:Timeout:${Surface}/${Method}:${MethodTimeout}ms`,
@@ -164,11 +186,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				);
 			}, MethodTimeout);
 
-			Client.on("error", (Failure: Error) => {
-				clearTimeout(Timer);
-
-				Fail(new Error(`Relay:Connect:${Failure.message}`));
-			});
+			Client.on?.("error", OnSessionError);
 
 			const Headers: Record<string, string> = {
 				":method": "POST",
@@ -184,7 +202,21 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				Headers[RelayTokenHeader] = Token;
 			}
 
-			const Request = Client.request(Headers);
+			try {
+				Request = Client.request(Headers);
+			} catch (Failure) {
+				Fail(
+					new Error(
+						`Relay:Stream:${Failure instanceof Error ? Failure.message : String(Failure)}`,
+					),
+				);
+
+				return;
+			}
+
+			const Stream = Request;
+
+			if (!Stream) return;
 
 			const Chunks: Buffer[] = [];
 
@@ -202,11 +234,11 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				}
 			};
 
-			Request.on("response", (ResponseHeaders: Record<string, any>) => {
+			Stream.on("response", (ResponseHeaders: Record<string, any>) => {
 				ReadStatus(ResponseHeaders);
 			});
 
-			Request.on("data", (Chunk: Buffer | string) => {
+			Stream.on("data", (Chunk: Buffer | string) => {
 				Chunks.push(
 					typeof Chunk === "string"
 						? Buffer.from(Chunk)
@@ -214,19 +246,15 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				);
 			});
 
-			Request.on("trailers", (Trailers: Record<string, any>) => {
+			Stream.on("trailers", (Trailers: Record<string, any>) => {
 				ReadStatus(Trailers);
 			});
 
-			Request.on("error", (Failure: Error) => {
-				clearTimeout(Timer);
-
+			Stream.on("error", (Failure: Error) => {
 				Fail(new Error(`Relay:Stream:${Failure.message}`));
 			});
 
-			Request.on("end", () => {
-				clearTimeout(Timer);
-
+			Stream.on("end", () => {
 				if (Settled) return;
 
 				if (Status !== "0") {
@@ -269,11 +297,11 @@ export default (Options: RelayOptions = {}): RelayHook => {
 					}
 
 					const Finish = (Final: unknown): void => {
+						if (Settled) return;
+
 						Settled = true;
 
-						try {
-							Client.close();
-						} catch {}
+						Cleanup();
 
 						Resolve(Final);
 					};
@@ -325,7 +353,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				}
 			});
 
-			Request.end(Body);
+			Stream.end(Body);
 		});
 	};
 };

@@ -27,6 +27,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
+
 	const { ID, Diff } = ParseDiffPayload(Payload, Method);
 
 	const Editor = RequireEditor(EditorFlowStateOf(State), ID, Method);

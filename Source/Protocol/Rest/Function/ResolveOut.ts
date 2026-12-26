@@ -24,6 +24,7 @@ const Here = path.resolve(
 
 /** Returns the first candidate containing `Entry`, or throws. */
 export default (): string => {
+
 	const Candidates: string[] = [];
 
 	if (process.env["LAND_VSCODE_OUT"]) {

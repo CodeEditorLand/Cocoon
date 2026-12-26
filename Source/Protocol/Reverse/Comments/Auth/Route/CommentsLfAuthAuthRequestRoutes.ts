@@ -23,6 +23,7 @@ import CommentsLfAuthRemoveSessionRoute from "../Function/CommentsLfAuthRemoveSe
 /** Auth reverse request routes. */
 
 const CommentsLfAuthAuthRequestRoutes: Record<string, ReverseRoute> = {
+
 	ExtHostAuthentication$createSession: CommentsLfAuthCreateSessionRoute(),
 
 	ExtHostAuthentication$createSessionFromChallenges:

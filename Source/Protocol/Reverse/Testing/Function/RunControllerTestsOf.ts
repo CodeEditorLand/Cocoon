@@ -26,8 +26,10 @@ export default async (
 
 	Method: string,
 ): Promise<any[]> => {
+
 	const Record =
 		Payload && typeof Payload === "object" && !Array.isArray(Payload)
+
 			? Payload
 			: {};
 
@@ -88,11 +90,15 @@ export default async (
 		}
 
 		const Include = Array.isArray(Request?.include)
+
 			? Request.include.map(TestIDValueOf)
+
 			: [];
 
 		const Exclude = Array.isArray(Request?.exclude)
+
 			? Request.exclude.map(TestIDValueOf)
+
 			: [];
 
 		const RunIDRaw = Record.RunIdentifier ?? Record.runId ?? Request?.runId;

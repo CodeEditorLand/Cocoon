@@ -17,6 +17,7 @@ export default (
 
 	Method: string = "$fileWatcher:event",
 ): any => {
+
 	const Record = Array.isArray(Payload) ? Payload[0] : Payload;
 
 	if (!Record || typeof Record !== "object") {
@@ -45,6 +46,7 @@ export default (
 				: typeof Record.session === "string" &&
 					  Record.session.trim().length > 0
 					? Number(Record.session)
+
 					: NaN;
 
 		if (!Number.isFinite(Session)) {

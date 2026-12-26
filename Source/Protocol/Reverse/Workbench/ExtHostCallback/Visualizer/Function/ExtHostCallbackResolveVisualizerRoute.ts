@@ -17,6 +17,7 @@ import ExtHostCallbackArgumentOf from "../../Helper/Function/ExtHostCallbackArgu
 /** Builds the `ExtHostDebugService.$resolveDebugVisualizer` request route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

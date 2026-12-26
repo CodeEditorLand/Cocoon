@@ -21,6 +21,7 @@ import CommentsLfAuthFirstOf from "../../Helper/Function/CommentsLfAuthFirstOf.j
 /** Auth `$registerDynamicAuthProvider` route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

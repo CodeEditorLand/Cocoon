@@ -19,6 +19,7 @@ import ExtHostCallbackLevelOf from "../../Helper/Function/ExtHostCallbackLevelOf
 /** Builds the `ExtHostTelemetry.$initializeTelemetryLevel` notification route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 
@@ -50,6 +51,7 @@ export default (): ReverseRoute => {
 
 							usage: RawConfig.usage !== false,
 						}
+
 					: { error: true, usage: true };
 
 			ProxyOf(State, "ExtHostTelemetry").$initializeTelemetryLevel(

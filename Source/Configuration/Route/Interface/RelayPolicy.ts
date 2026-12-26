@@ -10,6 +10,7 @@ import type RelayTransport from "../Type/RelayTransport.js";
 
 /** Resolved transport and security policy for one route (mirrors `Route::Policy`). */
 export default interface RelayPolicy {
+
 	readonly Transport: RelayTransport;
 
 	readonly RequireToken: boolean;

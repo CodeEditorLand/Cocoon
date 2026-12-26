@@ -9,10 +9,12 @@ import ConfigurationChangeOf from "./ConfigurationChangeOf.js";
 /** Extracts a change from object or positional payloads. */
 
 const Fn = function (Payload: any): {
+
 	keys: any[];
 
 	overrides: any[];
 } {
+
 	if (Array.isArray(Payload)) {
 		const Change = Payload[1];
 
@@ -24,6 +26,7 @@ const Fn = function (Payload: any): {
 			keys: Array.isArray(Change?.keys) ? [...Change.keys] : [],
 
 			overrides: Array.isArray(Change?.overrides)
+
 				? [...Change.overrides]
 				: [],
 		};

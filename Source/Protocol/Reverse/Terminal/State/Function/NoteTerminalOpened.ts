@@ -17,6 +17,7 @@ export default (
 
 	ID: string | number,
 ): void => {
+
 	const Mirror = TerminalMirrorOf(State);
 
 	const Key = TerminalKeyOf(ID);

@@ -9,6 +9,7 @@ import type DocumentLifecyclePhase from "../Type/DocumentLifecyclePhase.js";
 /** One mirrored document. */
 
 export default interface EditorFlowDocument {
+
 	Uri: any;
 
 	Key: string;

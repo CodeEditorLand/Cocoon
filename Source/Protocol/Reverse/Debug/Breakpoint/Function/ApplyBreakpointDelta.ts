@@ -19,6 +19,7 @@ export default async (
 
 	Method: string,
 ): Promise<undefined> => {
+
 	const Delta = BreakpointDeltaOf(Payload, Method);
 
 	if (!Delta) return undefined;

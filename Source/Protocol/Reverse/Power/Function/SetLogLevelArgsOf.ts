@@ -13,6 +13,7 @@ import PowerArgumentOf from "./PowerArgumentOf.js";
 /** Builds `$setLogLevel(logLevel, resource?)` arguments. */
 
 export default (Payload: any): unknown[] => {
+
 	const Level = LogLevelOf(Payload);
 
 	const ResourceRaw = PowerArgumentOf(Payload, 1, "resource");

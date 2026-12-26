@@ -13,6 +13,7 @@ import TaskFlowProviderOf from "./TaskFlowProviderOf.js";
 /** Resolves the provider list from a payload, then from Relay capture. */
 
 export default (Payload: any): TaskFlowProviderRef[] => {
+
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {

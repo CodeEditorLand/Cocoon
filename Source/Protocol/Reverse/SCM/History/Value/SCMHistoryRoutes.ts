@@ -21,6 +21,7 @@ import SCMHistoryMethodTable from "./SCMHistoryMethodTable.js";
 const SCMHistoryRoutes: Record<string, ReverseRoute> = {};
 
 for (const Entry of SCMHistoryMethodTable) {
+
 	const Route = SCMHistoryRequestRoute(
 		Entry.Wire,
 

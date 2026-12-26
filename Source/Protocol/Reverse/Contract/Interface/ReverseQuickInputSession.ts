@@ -7,6 +7,7 @@
 /** One mirrored quick-input session. */
 
 export default interface ReverseQuickInputSession {
+
 	readonly SessionID: number;
 
 	Visible: boolean;

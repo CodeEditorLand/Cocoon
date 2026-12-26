@@ -25,6 +25,7 @@ export default async (
 
 	ProcessID: number,
 ): Promise<void> => {
+
 	const ExtHostTask = ProxyOf(State, "ExtHostTask");
 
 	const Definition =

@@ -23,6 +23,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
+
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];

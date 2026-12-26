@@ -11,10 +11,12 @@ import { NormalizeURI } from "../../../../InitData.js";
 export default (
 	Payload: any,
 ): {
+
 	Handles: number[];
 
 	Requests: Array<{ id: number; uri: any }>;
 } => {
+
 	const Requests = (
 		Array.isArray(Payload)
 			? Payload
@@ -34,6 +36,7 @@ export default (
 			return {
 				id:
 					typeof Raw?.id === "number" && Number.isFinite(Raw.id)
+
 						? Raw.id
 						: Index,
 

@@ -6,6 +6,7 @@
 
 /** Parses the configured listen port or throws on an invalid value. */
 export default (): number => {
+
 	const Raw = process.env["COCOON_GRPC_PORT"]?.trim();
 
 	if (!Raw) {

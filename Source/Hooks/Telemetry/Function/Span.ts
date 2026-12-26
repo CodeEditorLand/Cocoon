@@ -20,6 +20,7 @@ export default (
 
 	Attributes?: SpanAttributes,
 ): void => {
+
 	if (!Active()) return;
 
 	CaptureSpan(Name, Start, End, Attributes);

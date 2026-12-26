@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Normalizes a custom-editor webview handle, rejecting a missing value. */
 
 export default (Value: any, Method: string): string | number => {
+
 	if (
 		Value === undefined ||
 		Value === null ||

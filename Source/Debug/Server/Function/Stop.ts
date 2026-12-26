@@ -8,6 +8,7 @@ import State from "../Value/State.js";
 
 /** Stops the listener and resolves when the socket is closed. */
 export default (): Promise<void> => {
+
 	const Server = State.ServerInstance;
 
 	State.ServerInstance = null;

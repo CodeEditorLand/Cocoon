@@ -10,6 +10,7 @@ import State from "../../Value/State.js";
 
 /** Return the URI handlers currently registered by the ext host. */
 export default (): URIHandlerEntry[] => {
+
 	return [...State.UriHandlers.entries()].map(([Handle, Handler]) => ({
 		DisplayName: Handler.DisplayName,
 		ExtensionID: Handler.ExtensionID,

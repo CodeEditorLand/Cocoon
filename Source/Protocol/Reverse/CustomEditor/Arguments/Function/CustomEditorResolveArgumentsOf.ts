@@ -23,6 +23,7 @@ export default (
 
 	Method: string,
 ): {
+
 	Resource: any;
 
 	ViewType: string;
@@ -33,6 +34,7 @@ export default (
 
 	Position: number;
 } => {
+
 	if (!Array.isArray(Payload) && Array.isArray(Payload?.args)) {
 		Payload = Payload.args;
 	}

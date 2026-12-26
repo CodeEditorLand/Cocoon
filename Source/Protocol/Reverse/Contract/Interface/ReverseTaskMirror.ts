@@ -17,6 +17,7 @@
 /** Per-dispatcher task mirror (providers, fetched tasks, active executions). */
 
 export default interface ReverseTaskMirror {
+
 	/** Providers learned from payloads or Relay capture, keyed by handle. */
 	readonly Providers: Map<number, { Handle: number; Type: string }>;
 
@@ -26,6 +27,7 @@ export default interface ReverseTaskMirror {
 	/** Executions started through the reverse task flow. */
 	readonly Executions: Map<
 		string,
+
 		{
 			Task: any;
 
@@ -35,6 +37,7 @@ export default interface ReverseTaskMirror {
 
 			Phase: "Started" | "Ended";
 		}
+
 	>;
 
 	/** Number of task DTOs captured from provider replies. */

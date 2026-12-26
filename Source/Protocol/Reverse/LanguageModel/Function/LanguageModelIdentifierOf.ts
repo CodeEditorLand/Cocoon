@@ -7,6 +7,7 @@
 /** Normalizes an extension identifier to the ext-host `{ value, _lower }` record. */
 
 export default (Value: any): any => {
+
 	if (typeof Value === "string") {
 		return { _lower: Value.toLowerCase(), value: Value };
 	}

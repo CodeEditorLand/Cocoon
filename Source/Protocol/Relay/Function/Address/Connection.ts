@@ -22,10 +22,12 @@ export default (
 
 	Policy: RelayPolicy,
 ): {
+
 	URL: string;
 
 	Options: http2.SecureClientSessionOptions | undefined;
 } => {
+
 	const { Host, Port } = SplitAddress(Address);
 
 	if (!AllowsPeer(Policy, Host)) {
@@ -61,6 +63,7 @@ export default (
 	return {
 		Options: Ca
 			? { ca: Ca, rejectUnauthorized: true }
+
 			: { rejectUnauthorized: false },
 
 		URL: `https://${Formatted}:${Port}`,

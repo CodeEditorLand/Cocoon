@@ -17,6 +17,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
+
 	if (!(await SendExtensionHostTerminate(State.RPC))) {
 		throw new gRPCError(
 			gRPCStatus.Unavailable,

@@ -9,8 +9,10 @@ import type EditorFlowTab from "../../../Contract/Interface/EditorFlowTab.js";
 /** Merges a partial tab DTO with the existing mirrored tab. */
 
 export default (TabRaw: any, Base: EditorFlowTab): any => {
+
 	const Raw =
 		TabRaw && typeof TabRaw === "object" && !Array.isArray(TabRaw)
+
 			? TabRaw
 			: {};
 

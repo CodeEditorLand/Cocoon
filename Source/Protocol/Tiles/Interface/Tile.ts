@@ -8,6 +8,7 @@ import type Kind from "../Type/Kind.js";
 
 /** One Cocoon tile row. */
 export default interface Tile {
+
 	readonly ID: string;
 
 	readonly Surface: string;

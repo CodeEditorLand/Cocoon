@@ -15,6 +15,7 @@ const Fn = (
 
 	Method: string,
 ): Array<[string, any]> => {
+
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {

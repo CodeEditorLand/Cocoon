@@ -9,13 +9,16 @@ import PositiveIntOr from "../../Editor/Function/PositiveIntOr.js";
 /** Builds a complete vanilla `TextEditorOptions` DTO, preserving `Fallback` fields. */
 
 export default (Value: any, Fallback?: any): any => {
+
 	const Raw =
 		Value && typeof Value === "object" && !Array.isArray(Value)
+
 			? Value
 			: {};
 
 	const Base =
 		Fallback && typeof Fallback === "object" && !Array.isArray(Fallback)
+
 			? Fallback
 			: {};
 

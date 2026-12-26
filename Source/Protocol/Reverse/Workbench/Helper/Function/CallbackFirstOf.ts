@@ -9,6 +9,7 @@ import CallbackArgumentOf from "./CallbackArgumentOf.js";
 /** Reads the first defined named argument from a list of aliases. */
 
 export default (Payload: any, Index: number, Keys: string[]): any => {
+
 	for (const Key of Keys) {
 		const Value = CallbackArgumentOf(Payload, Index, Key);
 

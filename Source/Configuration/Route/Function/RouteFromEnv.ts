@@ -14,6 +14,7 @@ import PresetOfProfile from "./PresetOfProfile.js";
 
 /** Reads the route record from the environment with the Sidecar defaults. */
 export default (Env: NodeJS.ProcessEnv = process.env): RouteRecord => {
+
 	const RouteEnv = Env["LandRoute"]?.trim();
 
 	const ProfileEnv = Env["LandProfile"]?.trim();
@@ -23,6 +24,7 @@ export default (Env: NodeJS.ProcessEnv = process.env): RouteRecord => {
 			? RouteEnv
 			: ProfileEnv && ProfileEnv.length > 0
 				? (PresetOfProfile(ProfileEnv) ?? ProfileEnv)
+
 				: DefaultRoute;
 
 	return {

@@ -11,6 +11,7 @@ import NormalizeIdentifier from "./NormalizeIdentifier.js";
 /** Builds the vanilla `IExtensionDescriptionDelta` for `$deltaExtensions`. */
 
 export default (Payload: any): any => {
+
 	const ToAdd = (Array.isArray(Payload?.toAdd) ? Payload.toAdd : []).map(
 		NormalizeExtension,
 	);
@@ -23,7 +24,9 @@ export default (Payload: any): any => {
 		Payload?.addActivationEvents &&
 		typeof Payload.addActivationEvents === "object" &&
 		!Array.isArray(Payload.addActivationEvents)
+
 			? { ...Payload.addActivationEvents }
+
 			: {};
 
 	for (const Extension of ToAdd) {
@@ -35,6 +38,7 @@ export default (Payload: any): any => {
 			AddActivationEvents[Key] = Array.isArray(
 				Extension?.activationEvents,
 			)
+
 				? Extension.activationEvents
 				: [];
 		}
@@ -44,13 +48,17 @@ export default (Payload: any): any => {
 		addActivationEvents: AddActivationEvents,
 
 		myToAdd: Array.isArray(Payload?.myToAdd)
+
 			? Payload.myToAdd.map(NormalizeIdentifier).filter(Boolean)
+
 			: ToAdd.map((Extension: any) => Extension?.identifier).filter(
 					Boolean,
 				),
 
 		myToRemove: Array.isArray(Payload?.myToRemove)
+
 			? Payload.myToRemove.map(NormalizeIdentifier).filter(Boolean)
+
 			: ToRemove.map((Extension: any) => Extension?.identifier).filter(
 					Boolean,
 				),

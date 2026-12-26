@@ -11,6 +11,7 @@ import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js"
 /** Normalizes one `$acceptModelAdded` payload into a vanilla `addedDocuments` entry. */
 
 export default (Raw: any, Method: string): any => {
+
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
@@ -26,8 +27,10 @@ export default (Raw: any, Method: string): any => {
 	);
 
 	const LinesRaw = Array.isArray(Raw.lines)
+
 		? Raw.lines
 		: Array.isArray(Raw.Lines)
+
 			? Raw.Lines
 			: undefined;
 
@@ -40,14 +43,17 @@ export default (Raw: any, Method: string): any => {
 
 	const Lines = LinesRaw
 		? LinesRaw.map((Each: any) => String(Each ?? ""))
+
 		: Content !== undefined
 			? Content.split(/\r\n|\r|\n/)
+
 			: [];
 
 	const VersionRaw = Raw.versionId ?? Raw.version ?? Raw.Version;
 
 	const Version =
 		typeof VersionRaw === "number" && Number.isFinite(VersionRaw)
+
 			? VersionRaw
 			: 1;
 

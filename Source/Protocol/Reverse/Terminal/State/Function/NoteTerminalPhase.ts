@@ -21,5 +21,6 @@ export default (
 
 	Phase: ReverseTerminalPhase,
 ): void => {
+
 	TerminalMirrorOf(State).Phases.set(TerminalKeyOf(ID), Phase);
 };

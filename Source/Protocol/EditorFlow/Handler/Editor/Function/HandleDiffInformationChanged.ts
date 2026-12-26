@@ -31,6 +31,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
+
 	const Record = EditorEventRecordOf(Payload);
 
 	const Modified = NormalizeURI(
@@ -80,6 +81,7 @@ export default async (
 						documentVersion:
 							typeof Record?.documentVersion === "number" &&
 							Number.isFinite(Record.documentVersion)
+
 								? Record.documentVersion
 								: 0,
 

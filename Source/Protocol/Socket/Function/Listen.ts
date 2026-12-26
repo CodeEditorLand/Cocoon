@@ -14,6 +14,7 @@ import PipePath from "./PipePath.js";
 
 /** Listens on `Pipe` and returns a listener with cleanup. */
 export default async (Pipe: string = PipePath()): Promise<Listener> => {
+
 	const Server = net.createServer();
 
 	await new Promise<void>((Resolve, Reject) => {

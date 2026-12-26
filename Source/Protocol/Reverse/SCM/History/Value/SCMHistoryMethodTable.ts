@@ -17,6 +17,7 @@ import SCMHistoryParentIDOf from "../Function/SCMHistoryParentIDOf.js";
 import SCMHistoryRefsOf from "../Function/SCMHistoryRefsOf.js";
 
 const SCMHistoryMethodTable: ReadonlyArray<{
+
 	Wire: string;
 
 	Proxy: string;
@@ -24,6 +25,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 	Build: (Payload: any, Method: string) => any[];
 }> = [
 	{
+
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 
@@ -40,6 +42,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 	},
 
 	{
+
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 
@@ -54,6 +57,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 	},
 
 	{
+
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 
@@ -68,6 +72,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 	},
 
 	{
+
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 
@@ -82,6 +87,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 	},
 
 	{
+
 		Build: (Payload, Method) => {
 			const Path = typeof Payload?.path === "string" ? Payload.path : "";
 
@@ -112,6 +118,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 	},
 
 	{
+
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 

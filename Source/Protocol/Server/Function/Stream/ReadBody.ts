@@ -13,6 +13,7 @@ import {
 
 /** Buffers the full request body of a unary stream. */
 export default (Stream: http2.ServerHttp2Stream): Promise<Buffer> => {
+
 	return new Promise((Resolve, Reject) => {
 		const Chunks: Buffer[] = [];
 

@@ -7,6 +7,7 @@
 /** Vanilla `TabModelOperationKind` values. */
 
 const TabOperationKind = {
+
 	Close: 1,
 
 	Move: 3,

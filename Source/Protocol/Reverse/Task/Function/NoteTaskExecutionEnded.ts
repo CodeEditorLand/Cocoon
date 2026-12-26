@@ -13,6 +13,7 @@ export default (
 
 	ExecutionID: string,
 ): void => {
+
 	const Execution = State.Tasks.Executions.get(ExecutionID);
 
 	if (Execution) Execution.Phase = "Ended";

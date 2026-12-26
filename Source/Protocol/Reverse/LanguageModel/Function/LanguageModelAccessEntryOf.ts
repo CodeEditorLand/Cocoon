@@ -9,6 +9,7 @@ import LanguageModelIdentifierOf from "./LanguageModelIdentifierOf.js";
 /** Normalizes one `{ from, to, enabled }` access-list entry. */
 
 export default (Entry: any): any => {
+
 	if (!Entry || typeof Entry !== "object") return Entry;
 
 	return {

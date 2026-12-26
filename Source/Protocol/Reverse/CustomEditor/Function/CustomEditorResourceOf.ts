@@ -11,6 +11,7 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Normalizes a custom-editor resource argument, rejecting a missing URI. */
 
 export default (Value: any, Method: string): any => {
+
 	const Resource = NormalizeURI(Value);
 
 	if (

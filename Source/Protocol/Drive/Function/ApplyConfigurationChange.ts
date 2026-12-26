@@ -18,6 +18,7 @@ export default async (
 
 	Change: any = EmptyConfigurationChange,
 ): Promise<void> => {
+
 	await RPC.getProxy(
 		ExtHostContext.ExtHostConfiguration,
 	).$acceptConfigurationChanged(Data, Change);

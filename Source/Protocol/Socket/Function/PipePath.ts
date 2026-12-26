@@ -16,6 +16,7 @@ export default (
 
 	ID: string = crypto.randomUUID(),
 ): string => {
+
 	return Platform === "win32"
 		? `\\\\.\\pipe\\land-exthost-${ID}`
 		: path.join(os.tmpdir(), `land-exthost-${ID}.sock`);

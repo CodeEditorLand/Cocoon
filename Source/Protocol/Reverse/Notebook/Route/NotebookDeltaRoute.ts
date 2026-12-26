@@ -13,6 +13,7 @@ import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 /** Builds the shared notebook document/editor delta notification route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

@@ -7,6 +7,7 @@
 /** Extracts the 0-based editor position from a legacy 1-based `viewColumn`. */
 
 export default (Record: any): number | undefined => {
+
 	const Raw =
 		Record?.viewColumn ?? Record?.position ?? Record?.editorPosition;
 

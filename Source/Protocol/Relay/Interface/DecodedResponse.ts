@@ -6,6 +6,7 @@
 
 /** Decoded `Vine.GenericResponse`. */
 export default interface DecodedResponse {
+
 	readonly RequestIdentifier: number;
 
 	readonly Result: Buffer;

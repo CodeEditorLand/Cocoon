@@ -7,6 +7,7 @@
 /** Reads the buffer argument of a `$test_up` payload. */
 
 export default (Payload: any): any => {
+
 	if (Array.isArray(Payload)) {
 		return Payload[0];
 	}

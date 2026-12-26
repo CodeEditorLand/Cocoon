@@ -13,6 +13,7 @@ import TrustMCPArgumentOf from "../Function/TrustMCPArgumentOf.js";
 /** MCP launch-resolution request routes. */
 
 const TrustMCPRequestRoutes: Record<string, ReverseRoute> = {
+
 	$resolveMcpLaunch: CallRoute(
 		"Request",
 

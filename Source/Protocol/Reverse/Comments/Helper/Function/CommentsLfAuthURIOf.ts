@@ -11,6 +11,7 @@ import { NormalizeURI } from "../../../../InitData.js";
 /** Requires a URI-shaped value and normalizes it to URI components. */
 
 export default (Value: any, Method: string): any => {
+
 	const Uri = NormalizeURI(Value);
 
 	if (Uri === undefined || Uri === null) {

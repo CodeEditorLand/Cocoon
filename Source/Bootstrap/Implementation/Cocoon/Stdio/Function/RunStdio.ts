@@ -22,6 +22,7 @@ import StdioChildSource from "./StdioChildSource.js";
 
 /** Spawns the extension-host child and runs the handshake over stdio framing. */
 export default async (Options: StdioRunOptions): Promise<() => void> => {
+
 	const Child = spawn(
 		process.execPath,
 

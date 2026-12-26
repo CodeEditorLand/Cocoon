@@ -33,6 +33,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
+
 	const { ID, Props } = ParsePropertiesPayload(Payload, Method);
 
 	const Editor = RequireEditor(EditorFlowStateOf(State), ID, Method);
@@ -61,6 +62,7 @@ export default async (
 		Out.selections =
 			typeof SourceRaw === "string" && SourceRaw.length > 0
 				? { selections: Selections, source: SourceRaw }
+
 				: { selections: Selections };
 	}
 

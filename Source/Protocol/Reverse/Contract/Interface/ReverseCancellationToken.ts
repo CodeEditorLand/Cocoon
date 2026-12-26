@@ -12,6 +12,7 @@
  */
 
 export default interface ReverseCancellationToken {
+
 	readonly isCancellationRequested: boolean;
 
 	onCancellationRequested(Listener: () => void): { dispose(): void };

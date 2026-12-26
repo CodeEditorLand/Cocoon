@@ -6,5 +6,6 @@
 
 /** Strip the proxy `$` prefix from one method name. */
 export default (Method: string): string => {
+
 	return Method.startsWith("$") ? Method.slice(1) : Method;
 };

@@ -8,6 +8,7 @@ import State from "../Value/State.js";
 
 /** Reverts a shutdown/reload request whose terminate frame was not sent. */
 export default (): void => {
+
 	State.LifecycleCell.Previous = State.LifecycleCell.State;
 
 	State.LifecycleCell.State = "Running";

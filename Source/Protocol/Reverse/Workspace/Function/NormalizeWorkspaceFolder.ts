@@ -9,6 +9,7 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Normalizes one workspace folder wire entry (`{ index, name, uri }`). */
 
 export default (Folder: any): any => {
+
 	if (!Folder || typeof Folder !== "object") return Folder;
 
 	return {

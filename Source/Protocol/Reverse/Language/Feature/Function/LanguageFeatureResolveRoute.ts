@@ -27,6 +27,7 @@ import LanguageArgumentsOf from "../../Function/LanguageArgumentsOf.js";
  */
 
 export default (Method: string): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

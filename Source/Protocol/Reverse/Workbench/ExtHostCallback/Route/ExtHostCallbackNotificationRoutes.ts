@@ -35,6 +35,7 @@ import ExtHostCallbackTunnelsChangedRoute from "./Function/ExtHostCallbackTunnel
 /** Reverse notifications for the grouped ext-host callbacks. */
 
 const ExtHostCallbackNotificationRoutes: Record<string, ReverseRoute> = {
+
 	$acceptValue: ExtHostCallbackAcceptValueRoute(),
 
 	$closeTunnel: ExtHostCallbackCloseTunnelRoute(),

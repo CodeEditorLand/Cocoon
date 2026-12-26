@@ -15,6 +15,7 @@ import TrackLiveFlow from "./TrackLiveFlow.js";
 /** Returns (creating on first use) the editor-flow state attached to `State`. */
 
 export default (State: ReverseState): EditorFlowState => {
+
 	const Host = State as any;
 
 	if (Host.EditorFlow) {

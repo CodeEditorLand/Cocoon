@@ -13,6 +13,7 @@ import AuthMCPArgumentOf from "../Function/AuthMCPArgumentOf.js";
 /** MCP transport request routes. */
 
 const AuthMCPRequestRoutes: Record<string, ReverseRoute> = {
+
 	$expandEnvironmentVariables: CallRoute(
 		"Request",
 

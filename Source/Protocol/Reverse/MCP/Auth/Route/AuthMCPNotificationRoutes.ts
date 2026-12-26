@@ -15,6 +15,7 @@ import AuthMCPStartOptionsOf from "../Function/AuthMCPStartOptionsOf.js";
 /** Authentication and MCP transport notification routes. */
 
 const AuthMCPNotificationRoutes: Record<string, ReverseRoute> = {
+
 	$onDidChangeDynamicAuthProviderTokens: CallRoute(
 		"Notification",
 

@@ -23,6 +23,7 @@ import SemanticTokenPreviousResultOf from "../Function/SemanticTokenPreviousResu
 /** Semantic-token reverse routes with the corrected previousResultId coercion. */
 
 const SemanticTokenRoutes: Record<string, ReverseRoute> = {
+
 	$provideDocumentRangeSemanticTokens: {
 		Kind: "Request",
 

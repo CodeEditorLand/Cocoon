@@ -8,6 +8,7 @@ import type ExtensionHostLifecycleState from "../Type/ExtensionHostLifecycleStat
 
 /** Plain JSON view of the current extension-host lifecycle. */
 export default interface ExtensionHostLifecycleSnapshotShape {
+
 	readonly State: ExtensionHostLifecycleState;
 
 	readonly Previous: ExtensionHostLifecycleState | null;

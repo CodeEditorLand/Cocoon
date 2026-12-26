@@ -189,12 +189,12 @@ Two directories are deliberate exceptions:
 
 ### Environment variables
 
-| Family                                      | Examples                                                                                                                                                                           |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Land-owned                                  | `LAND_COCOON_VARIANT`, `LAND_COCOON_BUILD`, `LAND_EXTHOST_CHILD`, `LAND_EXTHOST_TRANSPORT`, `LAND_VSCODE_OUT`, `LAND_INIT_DATA_FILE`, `LAND_ACTIVATE_EVENT`, `LAND_DRIVE_DELAY_MS` |
-| Upstream compatibility                      | `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_EXTHOST_FD`, `VSCODE_PARENT_PID`, `VSCODE_RECONNECTION_GRACE_TIME`, `VSCODE_NLS_CONFIG`                                                         |
+| Family                                     | Examples                                                                                                                                                                           |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Land-owned                                 | `LAND_COCOON_VARIANT`, `LAND_COCOON_BUILD`, `LAND_EXTHOST_CHILD`, `LAND_EXTHOST_TRANSPORT`, `LAND_VSCODE_OUT`, `LAND_INIT_DATA_FILE`, `LAND_ACTIVATE_EVENT`, `LAND_DRIVE_DELAY_MS` |
+| Upstream compatibility                     | `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_EXTHOST_FD`, `VSCODE_PARENT_PID`, `VSCODE_RECONNECTION_GRACE_TIME`, `VSCODE_NLS_CONFIG`                                                         |
 | [Mountain][Mountain] ⛰️ and [Vine][Vine] 🌿 | `MOUNTAIN_GRPC_HOST`, `MOUNTAIN_GRPC_PORT`, `MOUNTAIN_ENABLE_TLS`, `MOUNTAIN_TLS_CA`, `VINE_AUTH_TOKEN`, `LAND_MOUNTAIN_GRPC`                                                      |
-| Diagnostics                                 | `DebugServer`, `DebugServerPortCocoon`, `Trace`, `Mend`, `Emit`, `Capture`, `Pipe`, `Record`                                                                                       |
+| Diagnostics                                | `DebugServer`, `DebugServerPortCocoon`, `Trace`, `Mend`, `Emit`, `Capture`, `Pipe`, `Record`                                                                                       |
 
 Keep the exact casing. Environment names are part of the contract and are read
 at process start or module load, so a spelling change is a behavior change.
@@ -322,17 +322,17 @@ header, and `Source/Export.ts` uses a `//` header.
 
 ### Cross-Element ownership
 
-| Area                                                                      | Owner                                       | [Cocoon][Cocoon] 🦋's role                                | Change rule                                                                                             |
-| ------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Compiled VS Code tree                                                     | [Rest][Rest] ⛱️                             | Consumer and host                                         | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it                               |
-| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [Rest][Rest] ⛱️                             | Hosted code                                               | Do not reimplement the `vscode` API in [Cocoon][Cocoon] 🦋                                              |
-| MainContext generated table                                               | [Water][Water] 💧 Emit                      | Consumer                                                  | Regenerate; do not hand-edit `Configuration/Generated/MainContext.ts`                                   |
-| Reverse route facts                                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse     | Policy author                                             | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                        |
-| Route record and policy                                                   | [Vine][Vine] 🌿 and [Mountain][Mountain] ⛰️ | Mirror in `Source/Configuration/Route.ts`                 | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                         |
-| Policy, state, health, restart                                            | [Mountain][Mountain] ⛰️                     | Client and server boundary                                | Do not move policy or health ownership into [Cocoon][Cocoon] 🦋                                         |
-| UI and channel bridge                                                     | [Wind][Wind] 🍃 and [Sky][Sky] 🌌           | Consumer                                                  | Do not render UI in [Cocoon][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️ |
-| Rust/WASM extension host                                                  | [Grove][Grove] 🌳                           | Separate Element                                          | Do not fold [Grove][Grove] into [Cocoon][Cocoon] 🦋's Node host                                         |
-| Build, update, and format CLI                                             | [Maintain][Maintain] 💪🏻                     | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                 |
+| Area                                                                      | Owner                                      | [Cocoon][Cocoon] 🦋's role                                | Change rule                                                                                            |
+| ------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Compiled VS Code tree                                                     | [Rest][Rest] ⛱️                            | Consumer and host                                        | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it                              |
+| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [Rest][Rest] ⛱️                            | Hosted code                                              | Do not reimplement the `vscode` API in [Cocoon][Cocoon] 🦋                                              |
+| MainContext generated table                                               | [Water][Water] 💧 Emit                      | Consumer                                                 | Regenerate; do not hand-edit `Configuration/Generated/MainContext.ts`                                  |
+| Reverse route facts                                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse    | Policy author                                            | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                       |
+| Route record and policy                                                   | [Vine][Vine] 🌿 and [Mountain][Mountain] ⛰️ | Mirror in `Source/Configuration/Route.ts`                | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                        |
+| Policy, state, health, restart                                            | [Mountain][Mountain] ⛰️                    | Client and server boundary                               | Do not move policy or health ownership into [Cocoon][Cocoon] 🦋                                         |
+| UI and channel bridge                                                     | [Wind][Wind] 🍃 and [Sky][Sky] 🌌            | Consumer                                                 | Do not render UI in [Cocoon][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️ |
+| Rust/WASM extension host                                                  | [Grove][Grove] 🌳                           | Separate Element                                         | Do not fold [Grove][Grove] into [Cocoon][Cocoon] 🦋's Node host                                         |
+| Build, update, and format CLI                                             | [Maintain][Maintain] 💪🏻                    | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                |
 
 ### Cocoon-internal ownership
 

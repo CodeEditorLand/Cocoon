@@ -8,6 +8,7 @@ import type RelayPolicy from "../Interface/RelayPolicy.js";
 
 /** Loopback policy: token required, TLS optional, loopback only. */
 const LoopbackPolicy: RelayPolicy = {
+
 	LoopbackOnly: true,
 
 	RequireToken: true,

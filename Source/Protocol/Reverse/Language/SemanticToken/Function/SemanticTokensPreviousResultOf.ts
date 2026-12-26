@@ -7,6 +7,7 @@
 /** Reads an optional semantic-token previous result id (number or DTO field). */
 
 export default (Value: any): number => {
+
 	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
 
 	if (

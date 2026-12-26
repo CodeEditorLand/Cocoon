@@ -11,6 +11,7 @@ import StableConfigurationJSON from "../../../Configuration/Function/StableConfi
 /** Canonical URI key for workspace comparison (all URI components). */
 
 export default (Value: any): string => {
+
 	const Uri = NormalizeURI(Value);
 
 	if (!Uri || typeof Uri !== "object") return "";

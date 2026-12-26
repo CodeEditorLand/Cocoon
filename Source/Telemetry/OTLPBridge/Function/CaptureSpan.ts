@@ -28,6 +28,7 @@ export default (
 
 	Attributes: SpanAttributes = [],
 ): void => {
+
 	// Build-time gate: esbuild folds `process.env.NODE_ENV` to the
 	// literal `"production"` for prod, this comparison becomes
 	// `"production" !== "production"` → `false` → early-return. Every

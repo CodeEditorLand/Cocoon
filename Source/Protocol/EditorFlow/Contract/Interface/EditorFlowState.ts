@@ -13,6 +13,7 @@ import type EditorFlowTabGroup from "./EditorFlowTabGroup.js";
 /** Complete editor/tab state for one reverse dispatcher. */
 
 export default interface EditorFlowState {
+
 	Documents: Map<string, EditorFlowDocument>;
 
 	Editors: Map<string, EditorFlowEditor>;

@@ -7,6 +7,7 @@
 /** Converts Mountain's selection list into vanilla `Selection` DTOs. */
 
 export default (Value: any): any[] => {
+
 	const Out = (Array.isArray(Value) ? Value : Value ? [Value] : [])
 		.map((Each: any) => {
 			if (!Each || typeof Each !== "object") return undefined;

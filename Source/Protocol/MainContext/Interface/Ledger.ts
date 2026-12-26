@@ -6,6 +6,7 @@
 
 /** In-memory call ledger for the MainContext boundary. */
 export default interface Ledger {
+
 	Native: number;
 
 	Relay: number;
@@ -16,7 +17,9 @@ export default interface Ledger {
 
 	Surfaces: Record<
 		string,
+
 		{ Native: number; Relay: number; Upstream: number; Discard: number }
+
 	>;
 
 	Reasons: Record<string, string>;

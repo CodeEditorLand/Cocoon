@@ -14,6 +14,7 @@ export default (
 
 	Body: unknown,
 ): void => {
+
 	const Text = JSON.stringify(Body);
 
 	OutgoingResponse.statusCode = Status;

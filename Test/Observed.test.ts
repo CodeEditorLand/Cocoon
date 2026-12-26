@@ -131,6 +131,7 @@ describe("Observed MainThread gate", () => {
 					Row.Reason.length > 0
 				) {
 					if (Row.Kind === "Relay") Relay += 1;
+
 					else Upstream += 1;
 				} else {
 					Unclassified.push(`${Shape}/${Method}`);

@@ -10,6 +10,7 @@ import BoundPort from "./BoundPort.js";
 
 /** Resolves the actual bound port once the listener is ready. */
 export default (): Promise<number> => {
+
 	if (!State.ServerInstance) {
 		return Promise.reject(new Error("Debug:Server:NotStarted"));
 	}

@@ -17,6 +17,7 @@ import CustomEditorHandleOf from "../../../CustomEditor/Function/CustomEditorHan
 /** Custom-editor navigation disposal route (notification). */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

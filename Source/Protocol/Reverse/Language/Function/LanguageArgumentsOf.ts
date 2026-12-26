@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Extracts Mountain's positional language-feature argument array. */
 
 const Fn = function (Payload: any, Method: string): any[] {
+
 	if (Array.isArray(Payload)) return Payload;
 
 	if (Payload && typeof Payload === "object") {

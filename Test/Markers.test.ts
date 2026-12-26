@@ -32,6 +32,7 @@ import {
 } from "../Source/Protocol/Reverse.js";
 
 interface Call {
+
 	Shape: string;
 
 	Method: string;
@@ -40,10 +41,12 @@ interface Call {
 }
 
 const ExtHostContext: Record<string, { nid: number; sid: string }> = {
+
 	ExtHostDiagnostics: { nid: 27, sid: "ExtHostDiagnostics" },
 };
 
 function FakeRPC(): { Calls: Call[]; getProxy(Identifier: any): any } {
+
 	const Calls: Call[] = [];
 
 	const Proxies = new Map<string, any>();
@@ -83,6 +86,7 @@ function FakeRPC(): { Calls: Call[]; getProxy(Identifier: any): any } {
 }
 
 const Uri = {
+
 	authority: "",
 
 	fragment: "",
@@ -95,6 +99,7 @@ const Uri = {
 };
 
 const Marker = {
+
 	code: "E1",
 
 	endColumn: 7,

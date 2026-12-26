@@ -22,6 +22,7 @@ declare const __LAND_COCOON_TRANSPORT__: string | undefined;
 
 /** Build-time defines baked by the bundle plan. */
 export default (): {
+
 	readonly Variant: string;
 
 	readonly Build: string;
@@ -32,6 +33,7 @@ export default (): {
 
 	readonly Baked: boolean;
 } => {
+
 	const Variant =
 		typeof __LAND_COCOON_VARIANT__ === "string"
 			? __LAND_COCOON_VARIANT__

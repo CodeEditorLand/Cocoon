@@ -28,6 +28,7 @@ export default async (
 
 	OutgoingResponse: HTTP.ServerResponse,
 ): Promise<void> => {
+
 	const Path = new URL(IncomingRequest.url ?? "/", "http://127.0.0.1")
 		.pathname;
 
@@ -87,6 +88,7 @@ export default async (
 		const JavaScriptSource = String(Body.js ?? "");
 
 		if (!JavaScriptSource)
+
 			return SendJSON(OutgoingResponse, 400, { error: "missing js" });
 
 		const Target = Body.target ?? "extension-host";
@@ -96,6 +98,7 @@ export default async (
 			Target !== "eh" &&
 			Target !== "cocoon"
 		)
+
 			return SendJSON(OutgoingResponse, 400, {
 				error: `unsupported target: ${Target}`,
 			});
@@ -155,9 +158,11 @@ export default async (
 		const Args = Array.isArray(Body.args) ? Body.args : [];
 
 		if (!ID)
+
 			return SendJSON(OutgoingResponse, 400, { error: "missing id" });
 
 		if (!State.Hooks.ExecuteCommand)
+
 			return SendJSON(OutgoingResponse, 503, {
 				error: "ExecuteCommand hook not registered",
 			});

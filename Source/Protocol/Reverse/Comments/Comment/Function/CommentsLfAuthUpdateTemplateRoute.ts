@@ -19,6 +19,7 @@ import CommentsLfAuthHandleOf from "../../Helper/Function/CommentsLfAuthHandleOf
 /** Update-comment-thread-template route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

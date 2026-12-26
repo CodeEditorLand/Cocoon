@@ -41,6 +41,7 @@
 /** Whether a bare `$onDidReceiveMessage` payload addresses an editor inset. */
 
 export default (Payload: any): boolean => {
+
 	if (!Payload || typeof Payload !== "object" || Array.isArray(Payload)) {
 		return false;
 	}

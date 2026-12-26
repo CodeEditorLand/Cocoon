@@ -15,7 +15,9 @@ export default (
 
 	Method: string,
 ): { Resource: any; ViewType: string } => {
+
 	const Identifier = Array.isArray(Payload)
+
 		? Payload[0]
 		: (Payload?.document ?? Payload?.identifier ?? Payload);
 

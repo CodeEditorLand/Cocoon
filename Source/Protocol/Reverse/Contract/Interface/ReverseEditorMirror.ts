@@ -11,6 +11,7 @@
 /** Per-dispatcher synthetic ext-host editor mirror. */
 
 export default interface ReverseEditorMirror {
+
 	/** Document key -> synthetic ext-host editor id. */
 	readonly Editors: Map<string, string>;
 

@@ -13,6 +13,7 @@ import State from "../../Value/State.js";
  * quick-input promises from the previous session.
  */
 export default (): void => {
+
 	State.DecorationProviders.clear();
 
 	State.UriHandlers.clear();

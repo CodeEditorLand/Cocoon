@@ -15,6 +15,7 @@ export default (
 
 	Method: string,
 ): [any, string, string] => {
+
 	const Handle = HandleOf({ handle: Args[0] }, Method);
 
 	let SessionID = Args[1];

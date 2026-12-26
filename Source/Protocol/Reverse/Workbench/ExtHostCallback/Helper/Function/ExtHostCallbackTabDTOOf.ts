@@ -11,6 +11,7 @@ import ExtHostCallbackTextOf from "./ExtHostCallbackTextOf.js";
 /** Normalizes a browser-tab DTO for `ExtHostBrowsers`. */
 
 export default (Payload: any): any => {
+
 	const Raw =
 		ExtHostCallbackArgumentOf(Payload, 0, "dto") ??
 		ExtHostCallbackArgumentOf(Payload, 0, "tab") ??

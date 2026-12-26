@@ -9,6 +9,7 @@ import type ReverseWebviewMirror from "../../Contract/Interface/ReverseWebviewMi
 /** Creates an empty per-dispatcher webview mirror. */
 
 export default (): ReverseWebviewMirror => {
+
 	return {
 		Disposed: 0,
 

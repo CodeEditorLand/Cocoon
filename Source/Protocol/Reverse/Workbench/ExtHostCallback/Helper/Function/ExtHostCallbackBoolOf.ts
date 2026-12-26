@@ -7,6 +7,7 @@
 /** Coerces a boolean-ish payload value. */
 
 export default (Value: any, Fallback: boolean): boolean => {
+
 	if (typeof Value === "boolean") {
 		return Value;
 	}

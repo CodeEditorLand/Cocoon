@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Converts one Monaco `ILineChange` or vanilla tuple into an exclusive range tuple. */
 
 export default (Change: any, Method: string): number[] => {
+
 	if (Array.isArray(Change)) {
 		const [OriginalStart, OriginalEnd, ModifiedStart, ModifiedEnd] = Change;
 

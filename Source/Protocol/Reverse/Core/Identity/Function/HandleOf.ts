@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Extracts a non-empty webview handle from a payload. */
 
 export default (Payload: any, Method: string): string | number => {
+
 	const Handle = Payload?.handle;
 
 	if (

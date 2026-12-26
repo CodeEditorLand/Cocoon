@@ -63,6 +63,7 @@ import {
 } from "../Source/Protocol/ReverseDefaults.js";
 
 interface Call {
+
 	Shape: string;
 
 	Method: string;
@@ -71,6 +72,7 @@ interface Call {
 }
 
 const ExtHostContext: Record<string, { nid: number; sid: string }> = {
+
 	ExtHostDebugService: { nid: 9, sid: "ExtHostDebugService" },
 
 	ExtHostDecorations: { nid: 12, sid: "ExtHostDecorations" },
@@ -81,10 +83,12 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 };
 
 function FakeRPC(Reply?: any): {
+
 	Calls: Call[];
 
 	getProxy(Identifier: any): any;
 } {
+
 	const Calls: Call[] = [];
 
 	const Proxies = new Map<string, any>();
@@ -130,6 +134,7 @@ function FakeRPC(Reply?: any): {
 }
 
 const Uri = {
+
 	authority: "",
 
 	fragment: "",

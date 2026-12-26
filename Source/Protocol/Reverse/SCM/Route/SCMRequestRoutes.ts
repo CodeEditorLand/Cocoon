@@ -11,6 +11,7 @@ import SCMExecuteResourceCommandRoute from "../Function/SCMExecuteResourceComman
 /** SCM resource-command request routes. */
 
 const SCMRequestRoutes: Record<string, ReverseRoute> = {
+
 	$executeResourceCommand: SCMExecuteResourceCommandRoute(),
 
 	ExtHostSCM$executeResourceCommand: SCMExecuteResourceCommandRoute(),

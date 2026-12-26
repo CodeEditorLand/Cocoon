@@ -6,6 +6,7 @@
 
 /** Normalizes one URI scheme, falling back to `Fallback` when invalid. */
 export default (Value: unknown, Fallback: string = "fiddee"): string => {
+
 	const Candidate =
 		typeof Value === "string" ? Value.trim().toLowerCase() : "";
 

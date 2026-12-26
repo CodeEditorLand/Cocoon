@@ -13,6 +13,7 @@ import { NormalizeURI } from "../../../../InitData.js";
 /** Normalizes one raw file-event URI (string or component record). */
 
 export default (Raw: any, Method: string): any => {
+
 	let Uri: any;
 
 	if (typeof Raw === "string" && Raw.length > 0) {

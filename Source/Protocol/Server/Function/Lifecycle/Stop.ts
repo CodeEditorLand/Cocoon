@@ -11,6 +11,7 @@ import State from "../../Value/State.js";
  * listener, and resolves when closed.
  */
 export default (): Promise<void> => {
+
 	const Server = State.Active;
 
 	State.Active = undefined;

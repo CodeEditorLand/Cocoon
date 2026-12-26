@@ -6,6 +6,7 @@
 
 /** Accepted ext-host connection surface used by the Mountain bridge. */
 export default interface ExtHostSink {
+
 	/** Writes one ext-host protocol frame to the accepted socket. */
 	Send(Bytes: Uint8Array): void;
 

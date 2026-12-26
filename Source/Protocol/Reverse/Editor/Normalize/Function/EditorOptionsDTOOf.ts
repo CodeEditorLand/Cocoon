@@ -7,8 +7,10 @@
 /** Builds a complete vanilla `TextEditorOptions` DTO from Mountain's options. */
 
 export default (Value: any): any => {
+
 	const Raw =
 		Value && typeof Value === "object" && !Array.isArray(Value)
+
 			? Value
 			: {};
 
@@ -17,6 +19,7 @@ export default (Value: any): any => {
 		Number.isFinite(Raw.tabSize) &&
 		Raw.tabSize > 0
 			? Math.floor(Raw.tabSize)
+
 			: 4;
 
 	const IndentRaw = Raw.indentSize ?? Raw.originalIndentSize ?? TabSize;
@@ -26,6 +29,7 @@ export default (Value: any): any => {
 		Number.isFinite(IndentRaw) &&
 		IndentRaw > 0
 			? Math.floor(IndentRaw)
+
 			: TabSize;
 
 	return {

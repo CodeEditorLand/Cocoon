@@ -37,6 +37,7 @@ export default async (
 
 	Method: string,
 ): Promise<any> => {
+
 	const Task = TaskFlowTaskOf(Payload);
 
 	if (!Task || typeof Task !== "object") {
@@ -87,17 +88,21 @@ export default async (
 	const TerminalID =
 		typeof Options.terminalId === "number" &&
 		Number.isFinite(Options.terminalId)
+
 			? Options.terminalId
 			: 0;
 
 	const ProcessID =
 		typeof Options.processId === "number" &&
 		Number.isFinite(Options.processId)
+
 			? Options.processId
 			: typeof Options.pid === "number" && Number.isFinite(Options.pid)
+
 				? Options.pid
 				: typeof Task.processId === "number" &&
 					  Number.isFinite(Task.processId)
+
 					? Task.processId
 					: 0;
 

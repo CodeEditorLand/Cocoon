@@ -19,6 +19,7 @@ const SCMSurfaces = new Set(["MainThreadSCMShape", "MainThreadQuickDiffShape"]);
  * the surface is never sent on the wire.
  */
 const MethodTable: Readonly<Record<string, string>> = {
+
 	"MainThreadCommandsShape/$executeCommand": "executeCommand",
 
 	"MainThreadCommandsShape/$getCommands": "getCommands",

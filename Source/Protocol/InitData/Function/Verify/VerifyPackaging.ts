@@ -10,6 +10,7 @@ import ReadJSON from "../Product/ReadJSON.js";
 
 /** Refuses a non-ESM Rest tree or a `main` outside `out/`. */
 export default (Out: string): void => {
+
 	for (const Candidate of [
 		path.join(Out, "package.json"),
 

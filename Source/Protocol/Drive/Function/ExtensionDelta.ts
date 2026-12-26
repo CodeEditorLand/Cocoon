@@ -12,6 +12,7 @@ export default (
 
 	Next: any,
 ): {
+
 	addActivationEvents: Record<string, string[]>;
 
 	myToAdd: any[];
@@ -24,6 +25,7 @@ export default (
 
 	versionId: number;
 } => {
+
 	const PreviousAll: any[] = Previous?.allExtensions ?? [];
 
 	const NextAll: any[] = Next?.allExtensions ?? [];

@@ -7,6 +7,7 @@
 /** Coerces a wire workbench mode to a positive number, else `Fallback`. */
 
 export default (Raw: any, Fallback: number): number => {
+
 	if (typeof Raw === "number" && Number.isFinite(Raw) && Raw > 0) {
 		return Raw;
 	}

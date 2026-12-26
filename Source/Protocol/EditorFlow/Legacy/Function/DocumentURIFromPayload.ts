@@ -9,6 +9,7 @@ import NormalizeRequiredURI from "../../Normalize/Editor/Function/NormalizeRequi
 /** Extracts a document URI from Mountain's array, object or bare-URI payloads. */
 
 export default (Payload: any, Method: string): any => {
+
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {
@@ -16,7 +17,9 @@ export default (Payload: any, Method: string): any => {
 
 		Raw =
 			First && typeof First === "object" && !Array.isArray(First)
+
 				? (First.uri ?? First.resource ?? First.uriComponents ?? First)
+
 				: First;
 	} else if (Payload && typeof Payload === "object") {
 		Raw =

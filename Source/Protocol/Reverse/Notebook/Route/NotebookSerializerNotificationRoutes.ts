@@ -13,6 +13,7 @@ import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 import ProviderArgumentOf from "../../Provider/Function/ProviderArgumentOf.js";
 
 const NotebookSerializerNotificationRoutes: Record<string, ReverseRoute> = {
+
 	ExtHostNotebookRenderers$postRendererMessage: {
 		Kind: "Notification",
 

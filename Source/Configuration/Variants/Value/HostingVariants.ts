@@ -8,6 +8,7 @@ import type HostingRow from "../Interface/HostingRow.js";
 
 /** Every extension-host hosting variant, preserved as a mapping. */
 const HostingVariants: Readonly<Record<string, HostingRow>> = {
+
 	CocoonChild: {
 		ExtensionHost: ["CocoonNode"],
 

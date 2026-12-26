@@ -7,6 +7,7 @@
 /** Converts one Monaco `ILineChange` into a vanilla exclusive range tuple. */
 
 export default (Change: any): number[] => {
+
 	const OriginalStart =
 		typeof Change?.originalStartLineNumber === "number"
 			? Change.originalStartLineNumber

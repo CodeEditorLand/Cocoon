@@ -60,7 +60,9 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Normalizes the `$acceptLanguageIds` payload into the vanilla string list. */
 
 export default (Payload: any, Method: string): string[] => {
+
 	const Raw = Array.isArray(Payload)
+
 		? Payload
 		: (Payload?.ids ?? Payload?.languageIds ?? Payload?.value);
 

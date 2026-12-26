@@ -9,6 +9,7 @@ import EncodeBufferReply from "../../FileSystem/Buffer/Function/EncodeBufferRepl
 /** Converts a reply containing `VSBuffer` instances into JSON-safe records. */
 
 const Fn = (Value: any, Depth = 0): any => {
+
 	if (Value === null || Value === undefined) return Value;
 
 	if (typeof Value !== "object") return Value;

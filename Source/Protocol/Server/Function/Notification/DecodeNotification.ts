@@ -10,6 +10,7 @@ import type DecodedNotification from "../../Interface/DecodedNotification.js";
 
 /** Decodes `Vine.GenericNotification`. */
 export default (Bytes: Buffer): DecodedNotification => {
+
 	const Decoded = DecodeGenericNotification(Bytes);
 
 	return {

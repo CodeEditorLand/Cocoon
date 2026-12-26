@@ -8,5 +8,6 @@ import TransportVariants from "../Value/TransportVariants.js";
 
 /** Whether `Name` is a declared transport variant. */
 export default (Name: string): boolean => {
+
 	return Object.hasOwn(TransportVariants, Name);
 };

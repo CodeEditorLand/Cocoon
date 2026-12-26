@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Extracts a required tree-view id (`Primary`, falling back to `viewId`). */
 
 export default (Payload: any, Method: string, Primary: string): string => {
+
 	const Raw = Payload?.[Primary] ?? Payload?.viewId;
 
 	if (

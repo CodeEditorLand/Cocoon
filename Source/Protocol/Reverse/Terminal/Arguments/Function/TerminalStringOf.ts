@@ -15,6 +15,7 @@ export default (
 
 	Field: string,
 ): string => {
+
 	if (typeof Value === "string") return Value;
 
 	throw new gRPCError(

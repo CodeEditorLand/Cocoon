@@ -9,6 +9,7 @@ import ExtHostCallbackTextOf from "./ExtHostCallbackTextOf.js";
 /** Maps a telemetry level number or setting string to `TelemetryLevel`. */
 
 export default (Value: any): number => {
+
 	if (typeof Value === "number" && Number.isFinite(Value)) {
 		return Math.max(0, Math.min(3, Math.trunc(Value)));
 	}

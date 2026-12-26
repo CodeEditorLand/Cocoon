@@ -21,6 +21,7 @@ export default async (
 
 	Change: { keys: any[]; overrides: any[] },
 ): Promise<void> => {
+
 	const Mirror = ConfigurationMirrorOf(State);
 
 	const Signature = ConfigurationSignatureOf(Data, Change);

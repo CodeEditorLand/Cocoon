@@ -29,6 +29,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
+
 	const Selections = SelectionDTOsOf(Record?.selections ?? Record?.selection);
 
 	Editor.Selections = Selections;

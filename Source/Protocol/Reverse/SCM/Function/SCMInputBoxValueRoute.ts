@@ -17,6 +17,7 @@ import SCMCallbackHandleOf from "./SCMCallbackHandleOf.js";
 /** Builds the `$onInputBoxValueChange` route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

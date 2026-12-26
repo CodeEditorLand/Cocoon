@@ -85,6 +85,7 @@
 /** Unwraps a `{ value: [...] }` serializable-buffer envelope or a bare array. */
 
 export default (Value: any): any[] => {
+
 	if (Array.isArray(Value)) {
 		return Value;
 	}

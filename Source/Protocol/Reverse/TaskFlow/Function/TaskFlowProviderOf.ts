@@ -9,11 +9,14 @@ import type TaskFlowProviderRef from "../../Contract/Interface/TaskFlowProviderR
 /** Normalizes one provider reference (`{handle,type}`, `[handle,type]`). */
 
 export default (Raw: any): TaskFlowProviderRef | undefined => {
+
 	if (Array.isArray(Raw)) {
 		const Handle = Number(Raw[0]);
 
 		return Number.isFinite(Handle)
+
 			? { Handle, Type: String(Raw[1] ?? "") }
+
 			: undefined;
 	}
 

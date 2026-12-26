@@ -8,6 +8,7 @@ import type Kind from "../Type/Kind.js";
 
 /** Classification of one `MainContext` method. */
 export default interface Classification {
+
 	readonly Surface: string;
 
 	readonly Method: string;

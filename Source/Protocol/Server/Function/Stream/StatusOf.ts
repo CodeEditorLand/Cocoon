@@ -11,6 +11,7 @@ import {
 
 /** Maps a thrown value to a gRPC status code. */
 export default (Failure: unknown): number => {
+
 	if (Failure instanceof gRPCError) {
 		return Failure.Status;
 	}

@@ -52,6 +52,7 @@ export default (
 
 	Key: string,
 ): any => {
+
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object" && Key in Payload) {

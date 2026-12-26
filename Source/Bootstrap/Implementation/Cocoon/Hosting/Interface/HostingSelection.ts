@@ -8,6 +8,7 @@ import type HostingMode from "../Type/HostingMode.js";
 
 /** Resolved hosting plan for one run. */
 export default interface HostingSelection {
+
 	readonly Name: string;
 
 	readonly Mode: HostingMode;

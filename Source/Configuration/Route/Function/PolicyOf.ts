@@ -20,6 +20,7 @@ import RoutePolicies from "../Value/RoutePolicies.js";
 
 /** Resolves the Relay policy for one route record (Vine `Route::Policy_Of`). */
 export default (Record: RouteRecord): RelayPolicy => {
+
 	const Named = RoutePolicies.find(([Name]) => Name === Record.Route);
 
 	if (Named) return Named[1];

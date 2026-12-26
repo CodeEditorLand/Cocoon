@@ -18,6 +18,7 @@ export default (
 
 	Method: string,
 ): { Handle: number; Session: any } => {
+
 	let HandleRaw: any;
 
 	let SessionRaw: any;

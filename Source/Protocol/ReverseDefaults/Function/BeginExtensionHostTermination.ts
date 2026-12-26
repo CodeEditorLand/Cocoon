@@ -19,6 +19,7 @@ import TransitionLifecycle from "./TransitionLifecycle.js";
  * duplicate/retried notification is a no-op and never sends a second frame.
  */
 export default (Method: string, SessionID?: string): boolean => {
+
 	if (State.LifecycleCell.State === "Exited") return false;
 
 	if (IsExtensionHostTerminating()) return false;
@@ -30,6 +31,7 @@ export default (Method: string, SessionID?: string): boolean => {
 				: ("ShutdownRequested" satisfies ExtensionHostLifecycleState),
 		)
 	)
+
 		return false;
 
 	State.LifecycleCell.Method = Method;

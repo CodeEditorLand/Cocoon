@@ -9,6 +9,7 @@ import URIOf from "../../Core/Identity/Function/URIOf.js";
 /** Extracts every URI from a `$provideFileDecoration` argument list. */
 
 export default (Args: any[], Method: string): any[] => {
+
 	const Resources: any[] = [];
 
 	((Value: any): void => {

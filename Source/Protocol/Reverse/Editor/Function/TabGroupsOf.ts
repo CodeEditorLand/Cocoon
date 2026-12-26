@@ -9,6 +9,7 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Builds vanilla `ITabGroup` DTOs from Mountain's `{ groups }` snapshot. */
 
 export default (Payload: any): any[] => {
+
 	const Record = Array.isArray(Payload) ? { groups: Payload } : Payload;
 
 	const Out = (

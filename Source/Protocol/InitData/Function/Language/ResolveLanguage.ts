@@ -8,6 +8,7 @@ import NormalizeLanguage from "./NormalizeLanguage.js";
 
 /** Resolves the UI language; mirrors Mountain's `EnvironmentProvider::ResolveLanguage`. */
 export default (Configured?: unknown): string => {
+
 	if (typeof Configured === "string" && Configured.trim().length > 0) {
 		return NormalizeLanguage(Configured);
 	}

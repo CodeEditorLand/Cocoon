@@ -7,7 +7,9 @@
 /** Extracts the item-handle list from an active/selection change payload. */
 
 export default (Payload: any): number[] => {
+
 	const Raw = Array.isArray(Payload)
+
 		? Payload
 		: (Payload?.handles ??
 			Payload?.items ??

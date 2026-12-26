@@ -12,6 +12,7 @@ import PresetOfProfile from "./PresetOfProfile.js";
 
 /** Maps a build profile name onto its Vine policy. */
 export default (Profile: string): RelayPolicy | undefined => {
+
 	const Preset = PresetOfProfile(Profile);
 
 	return Preset ? PolicyByName(Preset) : undefined;

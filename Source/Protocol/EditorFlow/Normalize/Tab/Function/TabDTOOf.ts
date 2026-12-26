@@ -9,6 +9,7 @@ import type EditorFlowTab from "../../../Contract/Interface/EditorFlowTab.js";
 /** Converts one internal tab to the vanilla `ITabDto` wire shape. */
 
 export default (Tab: EditorFlowTab): any => {
+
 	return {
 		id: Tab.ID,
 

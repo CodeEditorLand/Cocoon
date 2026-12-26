@@ -7,6 +7,7 @@
 /** Converts Mountain's 1-based `viewColumn` into a 0-based editor position. */
 
 export default (Record: any): number => {
+
 	const Raw =
 		Record?.viewColumn ?? Record?.position ?? Record?.editorPosition;
 

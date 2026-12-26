@@ -8,6 +8,7 @@ import type Ledger from "../Interface/Ledger.js";
 
 /** Creates an empty ledger. */
 export default (): Ledger => {
+
 	return {
 		Discard: 0,
 

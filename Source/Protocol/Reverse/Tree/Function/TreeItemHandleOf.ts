@@ -7,7 +7,9 @@
 /** Extracts the item handle from a tree-child payload. */
 
 export default (Payload: any): string | undefined => {
+
 	const Raw = Array.isArray(Payload)
+
 		? Payload[1]
 		: (Payload?.treeItemHandle ?? Payload?.elementHandle);
 

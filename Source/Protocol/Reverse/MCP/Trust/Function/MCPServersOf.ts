@@ -7,6 +7,7 @@
 /** Normalizes an MCP definition payload to its `servers` array. */
 
 export default (Payload: any): any[] => {
+
 	if (Array.isArray(Payload)) return Payload;
 
 	if (

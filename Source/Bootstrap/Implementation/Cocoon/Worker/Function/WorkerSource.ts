@@ -8,6 +8,7 @@ import ProtocolEnvironment from "../../Port/Value/ProtocolEnvironment.js";
 
 /** Inline worker bootstrap source (ESM). */
 export default (): string => {
+
 	return `import { parentPort, workerData } from "node:worker_threads";
 import path from "node:path";
 import { pathToFileURL } from "node:url";

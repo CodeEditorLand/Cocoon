@@ -7,5 +7,6 @@
 /** Extracts the optional toggle checked state of a quick-input button. */
 
 export default (Payload: any): boolean | undefined => {
+
 	return typeof Payload?.checked === "boolean" ? Payload.checked : undefined;
 };

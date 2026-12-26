@@ -8,6 +8,7 @@ import State from "../Value/State.js";
 
 /** Finds one extension description by identifier value (case-insensitive). */
 export default (ExtensionID: any): any => {
+
 	const ID = String(
 		ExtensionID?.value ?? ExtensionID?.Value ?? ExtensionID ?? "",
 	).toLowerCase();

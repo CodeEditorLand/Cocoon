@@ -14,6 +14,7 @@ import DispatchEnvelope from "./DispatchEnvelope.js";
 
 /** Handles `OpenChannelFromMountain` (bidirectional Envelope stream). */
 export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
+
 	try {
 		Stream.respond(
 			{ ":status": 200, "content-type": "application/grpc" },

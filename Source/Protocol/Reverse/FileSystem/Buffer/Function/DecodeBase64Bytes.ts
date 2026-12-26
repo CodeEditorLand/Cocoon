@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Decodes a base64 (or byte-array) content field into bytes. */
 
 export default (Value: any, Method: string): Uint8Array => {
+
 	if (typeof Value === "string") {
 		return new Uint8Array(Buffer.from(Value, "base64"));
 	}

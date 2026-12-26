@@ -9,6 +9,7 @@ import PowerArgumentOf from "./PowerArgumentOf.js";
 /** Normalizes a boolean power flag (`isOnBattery`) from a payload. */
 
 export default (Payload: any, Key: string): boolean => {
+
 	const Raw = PowerArgumentOf(Payload, 0, Key);
 
 	if (typeof Raw === "boolean") return Raw;

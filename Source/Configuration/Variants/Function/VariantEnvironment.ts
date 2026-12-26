@@ -14,5 +14,6 @@ export default (
 
 	Fallback: string,
 ): string => {
+
 	return EnvValue(Env, Name, Fallback);
 };

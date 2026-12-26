@@ -17,6 +17,7 @@ import type ShowTextDocumentResolver from "../Type/ShowTextDocumentResolver.js";
  * `Protocol/Reverse` hand them to the Sky bridge without touching Mountain.
  */
 const State: {
+
 	ShowTextDocumentResolver: ShowTextDocumentResolver | undefined;
 
 	Counter: number;
@@ -43,6 +44,7 @@ const State: {
 
 	VSBufferClassPromise: Promise<any> | undefined;
 } = {
+
 	Counter: 0,
 
 	DecorationProviders: new Map(),

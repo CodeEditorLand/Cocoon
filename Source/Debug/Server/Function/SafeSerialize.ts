@@ -10,6 +10,7 @@
  * BigInt).
  */
 export default (V: unknown): unknown => {
+
 	if (V === undefined) return null;
 
 	try {

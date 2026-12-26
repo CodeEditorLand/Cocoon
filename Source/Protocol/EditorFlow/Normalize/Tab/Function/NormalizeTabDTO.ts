@@ -33,6 +33,7 @@ export default (
 
 	UsedIDs: Set<string>,
 ): EditorFlowTab => {
+
 	const Raw =
 		Tab && typeof Tab === "object" && !Array.isArray(Tab) ? Tab : {};
 
@@ -49,8 +50,10 @@ export default (
 	const Input =
 		RawInput !== undefined
 			? NormalizeTabInput(RawInput, HasUri ? Uri : undefined, Method)
+
 			: HasUri
 				? { kind: TabInputKind.TextInput, uri: Uri }
+
 				: { kind: TabInputKind.Unknown };
 
 	const Label =
@@ -66,7 +69,9 @@ export default (
 		typeof RawID === "string" && RawID.length > 0
 			? RawID
 			: typeof RawID === "number" && Number.isFinite(RawID)
+
 				? String(RawID)
+
 				: "";
 
 	if (!ID) {

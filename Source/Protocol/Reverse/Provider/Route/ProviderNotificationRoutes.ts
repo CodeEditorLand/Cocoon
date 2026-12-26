@@ -25,6 +25,7 @@ import ProviderHandleOf from "../Function/ProviderHandleOf.js";
 /** Reverse notifications for chat change, LM stream and notebook acceptance. */
 
 const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
+
 	$acceptDocumentAndEditorsDelta: NotebookDeltaRoute(),
 
 	$acceptKernelMessageFromRenderer: {
@@ -286,6 +287,7 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Data = Array.isArray(Payload)
+
 				? Payload[0]
 				: (Payload?.data ?? Payload ?? {});
 

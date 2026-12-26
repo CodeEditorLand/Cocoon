@@ -21,6 +21,7 @@ import CallbackURIOf from "../../Helper/Function/CallbackURIOf.js";
 /** Profile read route (request). */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

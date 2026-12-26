@@ -12,6 +12,7 @@ import type ContentVariantName from "../Type/ContentVariantName.js";
 
 /** Resolved content variant for the build environment. */
 export default (Env: NodeJS.ProcessEnv = process.env): ContentVariantName => {
+
 	const Explicit = Env["LAND_COCOON_VARIANT"]?.trim();
 
 	if (

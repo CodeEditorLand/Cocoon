@@ -6,6 +6,7 @@
 
 /** Declared snapshot-delta call used by `ApplyExtensionDelta`. */
 const DeltaCalls: ReadonlyArray<{
+
 	readonly Shape: string;
 
 	readonly Method: string;

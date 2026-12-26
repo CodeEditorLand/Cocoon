@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Extracts the view id from a payload (`viewId`, falling back to `viewType`). */
 
 export default (Payload: any, Method: string): string => {
+
 	const ViewID = Payload?.viewId ?? Payload?.viewType;
 
 	if (

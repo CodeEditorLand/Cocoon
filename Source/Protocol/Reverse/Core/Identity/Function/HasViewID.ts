@@ -7,6 +7,7 @@
 /** Whether a payload addresses a webview view (it carries `viewId`). */
 
 export default (Payload: any): boolean => {
+
 	const ViewID = Payload?.viewId;
 
 	return (
