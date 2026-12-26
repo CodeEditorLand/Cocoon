@@ -5,18 +5,18 @@
  *
  * ## Contract
  *
- * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: POSTs one `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`; timestamps are Unix-epoch nanoseconds (`Date.now() * 1_000_000`) and a `Pipe` path prefix (for example `http://host/otlp`) is preserved.
+ * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: queues one span and POSTs a `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`; timestamps are Unix-epoch nanoseconds (`Date.now() * 1_000_000`) and a `Pipe` path prefix (for example `http://host/otlp`) is preserved. When the exporter is idle the span is sent immediately; spans queued while a request is in flight or waiting for a retry are coalesced into one payload with multiple spans (bounded queue of 256, oldest dropped first).
  * - `WithSpan(Name, Body, Attributes?) -> Promise<Result>`: times `Body`, emits `<Name>` on success and `<Name>:error` with an `error` attribute on throw, then rethrows.
  * - `TraceIdentifier() -> string`: lazily generates and caches one 32-hex-character trace ID per process.
  * - `MUST NOT` emit when `NODE_ENV === "production"` or the `Emit` configuration flag is false (mechanism: early return folded by esbuild `define`).
- * - Disables export for the rest of the process on a non-2xx/undefined status, a request error, or a synchronous throw (mechanism: `OTLPAvailable = false`); `MUST NOT` retry.
+ * - Transient failures (request error, timeout, synchronous throw, HTTP 408/429/5xx or undefined status) requeue the batch and retry with exponential backoff (100 ms doubling, capped at 2 s) for at most 4 total attempts per batch; after the budget is spent the batch is dropped but export stays available for newer spans. A non-retryable 4xx status (other than 408/429) disables export for the rest of the process (`OTLPAvailable = false`) and drops queued spans.
  * - Status code MUST be `2` when `Name` contains `error`, else `1`.
  *
  * ## Limits
  *
- * - Does not batch, queue, retry, or flush pending spans on exit; request timeout is 200 ms and failures are swallowed.
- * - Does not re-enable export once disabled, and does not validate span IDs or timestamps.
- * - Does not guarantee delivery: the HTTP request is started and not awaited.
+ * - Does not flush pending spans on exit; request timeout is 200 ms and failures are swallowed. Retry timers are unref'd so they never keep the process alive.
+ * - Does not re-enable export once a non-retryable 4xx disabled it, and does not validate span IDs or timestamps.
+ * - Does not guarantee delivery: the HTTP request is started and not awaited; a batch that exhausts its retry budget is dropped.
  * - `OTLPAvailable` starts from `Configuration.Emit`; there is no OTLP-specific enable flag.
  *
  * The implementation lives in `Telemetry/OTLPBridge/`; this module is the

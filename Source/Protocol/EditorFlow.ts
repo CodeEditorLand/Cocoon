@@ -131,8 +131,12 @@
  * - Both the vanilla `ExtHostEditorTabs$*` names and the bare Mountain names
  *   (`$acceptEditorTabModel`, `$acceptTabGroupUpdate`, `$acceptTabOperation`)
  *   map to the same handlers.
- * - Empty `$acceptTabsChanged` snapshots are recorded but not forwarded
- *   because vanilla `$acceptEditorTabModel` asserts an active group.
+ * - Empty `$acceptTabsChanged` snapshots are recorded; they are forwarded to
+ *   `$acceptEditorTabModel` only when the ext host accepts an empty model. The
+ *   first empty snapshot while no group is mirrored probes support (stock
+ *   vanilla asserts an active group and is remembered as unsupported, so later
+ *   empty snapshots stay recorded-only instead of wiping ext-host tab state
+ *   without firing `onDidChangeTabGroups`).
  *
  * The implementation lives in `Protocol/EditorFlow/`; this module is the
  * compatibility barrel re-exporting the public interfaces, types and functions.

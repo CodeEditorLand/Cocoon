@@ -586,7 +586,13 @@
  *   and Mountain's `CancelOperation` (or the `cocoon:request` 30 s timeout)
  *   cancels the ext-host continuous run and settles the request with the
  *   ext-host's per-request result envelope. Sky's `startContinuousRun` adapter
- *   does not yet keep its own workbench token linked to this request.
+ *   now links its workbench token to the request: cancelling the token sends
+ *   Mountain's `Cancel` envelope for the request's correlation id (through
+ *   `RequestWithCorrelation`), abandoning the pending `cocoon:request` and
+ *   settling the workbench call with the per-request fallback results. The
+ *   ext-host run still ends through Mountain's 30 s reply-timeout cancellation
+ *   because Mountain's `cocoon:request` handler does not bind the IPC cancel
+ *   token to its in-flight gRPC call yet.
  * - Webview message buffers must be base64 (or byte arrays) on the wire; Sky's
  *   `InstallWebView` and Mountain's `WebviewProvider` senders must encode
  *   `ArrayBuffer` payloads as base64 and consume the base64 `buffers` field on

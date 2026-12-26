@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts: POSTs one OTLP span.
+ * # Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts: queues, batches and POSTs OTLP spans with bounded retry.
  *
  * @module Telemetry/OTLPBridge/Function/CaptureSpan
  */
@@ -18,31 +18,42 @@ import RandomHex from "./RandomHex.js";
 
 import TraceIdentifier from "./TraceIdentifier.js";
 
-/** POSTs one OTLP span to `<Pipe>/v1/traces` unless production or export was disabled. */
-export default (
-	Name: string,
+/** One finished span waiting to be exported. */
+interface PendingSpan {
+	Attributes: SpanAttributes;
 
-	StartNano: bigint,
+	EndNano: bigint;
 
-	EndNano: bigint,
+	Name: string;
 
-	Attributes: SpanAttributes = [],
-): void => {
-	// Build-time gate: esbuild folds `process.env.NODE_ENV` to the
-	// literal `"production"` for prod, this comparison becomes
-	// `"production" !== "production"` → `false` → early-return. Every
-	// JSON.stringify / span payload below is then dead-coded in prod.
-	if (process.env["NODE_ENV"] === "production") return;
+	StartNano: bigint;
+}
 
-	if (!State.OTLPAvailable) return;
+/** Maximum number of spans kept while the collector is slow or retrying. */
+const MAX_QUEUED_SPANS = 256;
 
-	const SpanIdentifier = RandomHex(8);
+/** Total attempts (initial + retries) for one batch before it is dropped. */
+const MAX_ATTEMPTS = 4;
 
+/** First retry delay; doubled per consecutive failure. */
+const RETRY_BASE_MS = 100;
+
+/** Ceiling for the exponential retry delay. */
+const RETRY_CAP_MS = 2_000;
+
+let QueuedSpans: PendingSpan[] = [];
+
+let InFlight = false;
+
+let Attempts = 0;
+
+let RetryTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Build the OTLP/HTTP JSON body for one batch of spans. */
+const BuildPayload = (Spans: PendingSpan[]): string => {
 	const TraceIdentifierResolved = TraceIdentifier();
 
-	const StatusCode = Name.includes("error") ? 2 : 1;
-
-	const Payload = JSON.stringify({
+	return JSON.stringify({
 		resourceSpans: [
 			{
 				resource: {
@@ -64,26 +75,95 @@ export default (
 				scopeSpans: [
 					{
 						scope: { name: "land.cocoon", version: "1.0.0" },
-						spans: [
-							{
-								attributes: Attributes.map(([Key, Value]) => ({
-									key: Key,
-									value: { stringValue: Value },
-								})),
-								endTimeUnixNano: EndNano.toString(),
-								kind: 1,
-								name: Name,
-								spanId: SpanIdentifier,
-								startTimeUnixNano: StartNano.toString(),
-								status: { code: StatusCode },
-								traceId: TraceIdentifierResolved,
+						spans: Spans.map((Span) => ({
+							attributes: Span.Attributes.map(([Key, Value]) => ({
+								key: Key,
+								value: { stringValue: Value },
+							})),
+							endTimeUnixNano: Span.EndNano.toString(),
+							kind: 1,
+							name: Span.Name,
+							spanId: RandomHex(8),
+							startTimeUnixNano: Span.StartNano.toString(),
+							status: {
+								code: Span.Name.includes("error") ? 2 : 1,
 							},
-						],
+							traceId: TraceIdentifierResolved,
+						})),
 					},
 				],
 			},
 		],
 	});
+};
+
+/** Schedule one pump after `DelayMs`; later calls while a timer is pending keep it. */
+const SchedulePump = (DelayMs: number): void => {
+	if (RetryTimer !== undefined) return;
+
+	RetryTimer = setTimeout(() => {
+		RetryTimer = undefined;
+
+		Pump();
+	}, DelayMs);
+
+	// Never keep the extension-host process alive just for telemetry.
+	(RetryTimer as unknown as { unref?: () => void }).unref?.();
+};
+
+/** Requeue `Batch` and retry with backoff, or drop it once the attempt budget is spent. */
+const FailBatch = (Batch: PendingSpan[]): void => {
+	InFlight = false;
+
+	Attempts += 1;
+
+	if (Attempts < MAX_ATTEMPTS) {
+		QueuedSpans = [...Batch, ...QueuedSpans].slice(-MAX_QUEUED_SPANS);
+
+		SchedulePump(
+			Math.min(RETRY_CAP_MS, RETRY_BASE_MS * 2 ** (Attempts - 1)),
+		);
+
+		return;
+	}
+
+	// Exhausted the budget for this batch: drop it but keep the exporter
+	// usable for newer spans (a fresh cycle starts at the base delay).
+	Attempts = 0;
+
+	if (QueuedSpans.length > 0) SchedulePump(RETRY_BASE_MS);
+};
+
+/** Send one batch when no request is in flight and no retry is pending. */
+const Pump = (): void => {
+	if (InFlight || RetryTimer !== undefined || QueuedSpans.length === 0) {
+		return;
+	}
+
+	if (process.env["NODE_ENV"] === "production") return;
+
+	if (!State.OTLPAvailable) {
+		QueuedSpans = [];
+
+		return;
+	}
+
+	const Batch = QueuedSpans;
+
+	QueuedSpans = [];
+
+	InFlight = true;
+
+	let Settled = false;
+
+	/** Run the first settlement handler for this request only. */
+	const Settle = (Handler: () => void): void => {
+		if (Settled) return;
+
+		Settled = true;
+
+		Handler();
+	};
 
 	try {
 		const Address = new URL(
@@ -93,6 +173,8 @@ export default (
 				? Configuration.Pipe
 				: `${Configuration.Pipe}/`,
 		);
+
+		const Payload = BuildPayload(Batch);
 
 		const Request = (
 			Address.protocol === "https:" ? NodeHTTPS : NodeHTTP
@@ -111,19 +193,47 @@ export default (
 			},
 
 			(Response) => {
-				if (
-					Response.statusCode === undefined ||
-					Response.statusCode >= 300
-				) {
-					State.OTLPAvailable = false;
-				}
+				const Status = Response.statusCode;
 
 				Response.resume();
+
+				Settle(() => {
+					if (Status !== undefined && Status >= 200 && Status < 300) {
+						InFlight = false;
+
+						Attempts = 0;
+
+						if (QueuedSpans.length > 0) Pump();
+
+						return;
+					}
+
+					// 4xx other than 408/429 means the collector rejected the
+					// payload itself: retrying cannot help, so disable export.
+					if (
+						Status !== undefined &&
+						Status >= 400 &&
+						Status < 500 &&
+						Status !== 408 &&
+						Status !== 429
+					) {
+						State.OTLPAvailable = false;
+
+						QueuedSpans = [];
+
+						InFlight = false;
+
+						return;
+					}
+
+					// 5xx/408/429/undefined are transient: retry the batch.
+					FailBatch(Batch);
+				});
 			},
 		);
 
 		Request.on("error", () => {
-			State.OTLPAvailable = false;
+			Settle(() => FailBatch(Batch));
 		});
 
 		Request.on("timeout", () => {
@@ -134,6 +244,37 @@ export default (
 
 		Request.end();
 	} catch {
-		State.OTLPAvailable = false;
+		Settle(() => FailBatch(Batch));
 	}
+};
+
+/**
+ * Queue one finished span and flush immediately when the exporter is idle.
+ * Spans queued while a request is in flight (or waiting for a retry) are
+ * coalesced into one `resourceSpans` POST with multiple spans.
+ */
+export default (
+	Name: string,
+
+	StartNano: bigint,
+
+	EndNano: bigint,
+
+	Attributes: SpanAttributes = [],
+): void => {
+	// Build-time gate: esbuild folds `process.env.NODE_ENV` to the
+	// literal `"production"` for prod, this comparison becomes
+	// `"production" !== "production"` → `false` → early-return. Every
+	// JSON.stringify / span payload below is then dead-coded in prod.
+	if (process.env["NODE_ENV"] === "production") return;
+
+	if (!State.OTLPAvailable) return;
+
+	QueuedSpans.push({ Attributes, EndNano, Name, StartNano });
+
+	if (QueuedSpans.length > MAX_QUEUED_SPANS) {
+		QueuedSpans.splice(0, QueuedSpans.length - MAX_QUEUED_SPANS);
+	}
+
+	Pump();
 };
