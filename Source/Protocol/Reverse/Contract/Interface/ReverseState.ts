@@ -17,7 +17,6 @@ import type ReverseWebviewMirror from "./ReverseWebviewMirror.js";
 /** Per-dispatcher reverse state (views, documents, editors/tabs, terminals, tasks, webviews, quick input). */
 
 export default interface ReverseState {
-
 	readonly RPC: any;
 
 	readonly ExtHostContext: any;

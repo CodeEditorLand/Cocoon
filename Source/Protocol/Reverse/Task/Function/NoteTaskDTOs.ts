@@ -11,7 +11,6 @@ import TaskFlowIDOf from "../../TaskFlow/Function/TaskFlowIDOf.js";
 /** Records task DTOs captured from provider replies. */
 
 export default (State: ReverseState, Tasks: any[]): void => {
-
 	for (const Task of Tasks) {
 		const ID = TaskFlowIDOf(Task);
 

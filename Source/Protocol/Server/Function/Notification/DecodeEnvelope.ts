@@ -10,7 +10,6 @@ import type DecodedEnvelope from "../../Interface/DecodedEnvelope.js";
 
 /** Decodes `Vine.Envelope`. */
 export default (Bytes: Buffer): DecodedEnvelope => {
-
 	const Decoded = DecodeEnvelopeBytes(Bytes);
 
 	const Out: {

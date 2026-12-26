@@ -19,7 +19,6 @@ export default (
 
 	Build: (Payload: any, Method: string) => any[],
 ): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

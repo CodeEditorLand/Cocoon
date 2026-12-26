@@ -6,7 +6,6 @@
 
 /** One extension-host hosting variant row. */
 export default interface HostingRow {
-
 	readonly Name: string;
 
 	readonly ExtensionHost: readonly string[];

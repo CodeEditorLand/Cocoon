@@ -21,7 +21,6 @@ import CommentsLfAuthHandleOf from "../../Helper/Function/CommentsLfAuthHandleOf
 /** Notebook `$searchInNotebooks` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

@@ -22,7 +22,6 @@ export default (
 
 	OnGone: () => void = () => process.exit(0),
 ): (() => void) => {
-
 	if (!Number.isInteger(ParentPid) || ParentPid <= 0) return () => {};
 
 	let Stopped = false;

@@ -8,7 +8,6 @@ import type ExtensionHostLifecycleState from "../Type/ExtensionHostLifecycleStat
 
 /** Mutable lifecycle cell behind the snapshot. */
 export default interface LifecycleCell {
-
 	State: ExtensionHostLifecycleState;
 
 	Previous: ExtensionHostLifecycleState | null;

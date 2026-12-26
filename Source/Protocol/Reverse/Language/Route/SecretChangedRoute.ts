@@ -15,7 +15,6 @@ import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 /** Builds the shared `$onDidChangePassword` notification route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 
@@ -23,9 +22,7 @@ export default (): ReverseRoute => {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = Array.isArray(Payload)
-
 				? { extensionId: Payload[0], key: Payload[1] }
-
 				: (Payload ?? {});
 
 			const ExtensionID =

@@ -15,7 +15,6 @@ import ActivateExtensionIDOf from "../Function/ActivateExtensionIDOf.js";
 import ActivateReasonOf from "../Function/ActivateReasonOf.js";
 
 const ActivateRoute: ReverseRoute = {
-
 	Kind: "Request",
 
 	Proxy: "$activate",

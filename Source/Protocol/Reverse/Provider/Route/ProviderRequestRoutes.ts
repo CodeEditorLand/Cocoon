@@ -27,7 +27,6 @@ import ProviderHandleOf from "../Function/ProviderHandleOf.js";
 /** Reverse requests for chat, language-model, testing and notebook pulls. */
 
 const ProviderRequestRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostAiEmbeddingVector$provideAiEmbeddingVector: {
 		Kind: "Request",
 
@@ -218,7 +217,6 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Dto = Array.isArray(Payload)
-
 				? Payload[0]
 				: (Payload?.dto ?? Payload);
 
@@ -320,7 +318,6 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Dto = Array.isArray(Payload)
-
 				? Payload[0]
 				: (Payload?.dto ?? Payload);
 

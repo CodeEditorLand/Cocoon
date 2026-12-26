@@ -6,7 +6,6 @@
 
 /** Optional timeout configuration for a handshake. */
 export default interface HandshakeOptions {
-
 	/** Milliseconds before a stalled handshake calls `OnTimeout`; `0` disables. */
 	TimeoutMs?: number;
 

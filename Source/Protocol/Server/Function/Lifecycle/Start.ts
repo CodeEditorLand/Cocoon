@@ -23,7 +23,6 @@ import StatusOf from "../Stream/StatusOf.js";
  * Returns the active server (starting it if necessary).
  */
 export default (): http2.Http2Server => {
-
 	if (State.Active) {
 		return State.Active;
 	}

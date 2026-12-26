@@ -9,7 +9,6 @@ import LowFrequencyArgumentOf from "./LowFrequencyArgumentOf.js";
 /** Normalizes the `$acceptWorkspaceFolderLocations` data list. */
 
 export default (Payload: any): any[] => {
-
 	if (Array.isArray(Payload)) {
 		return Array.isArray(Payload[0]) ? Payload[0] : Payload;
 	}

@@ -143,7 +143,6 @@ const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
 const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 
 function Methods(Shape: string): string[] {
-
 	return (Protocol.shapeMethods[Shape] ?? []) as string[];
 }
 
@@ -182,7 +181,6 @@ describe("MainContext boundary", () => {
 		const MethodCounts: Record<
 			string,
 			{ Relay: number; Upstream: number }
-
 		> = {};
 
 		const Keys = new Set<string>();
@@ -364,9 +362,7 @@ describe("MainContext boundary", () => {
 					Match[2]!,
 				)!.Kind === "Relay"
 			)
-
 				NativeRelay += 1;
-
 			else NativeUpstream += 1;
 		}
 

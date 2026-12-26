@@ -17,7 +17,6 @@ import ExtHostCallbackTextOf from "../../Helper/Function/ExtHostCallbackTextOf.j
 /** Builds one `ExtHostBrowsers.$onCDP*` notification route. */
 
 export default (Method: string): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

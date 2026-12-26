@@ -7,7 +7,6 @@
 /** Unwraps a file-system request payload object. */
 
 export default (Payload: any): any => {
-
 	if (
 		Array.isArray(Payload) &&
 		Payload[0] &&
@@ -18,7 +17,6 @@ export default (Payload: any): any => {
 	}
 
 	return Payload && typeof Payload === "object" && !Array.isArray(Payload)
-
 		? Payload
 		: {};
 };

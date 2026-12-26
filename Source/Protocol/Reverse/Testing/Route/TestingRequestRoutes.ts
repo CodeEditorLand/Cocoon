@@ -15,7 +15,6 @@ import TestingProvideFollowupsRoute from "./Function/TestingProvideFollowupsRout
 /** Testing request routes (followup pulls and related tests). */
 
 const TestingRequestRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostTesting$executeTestFollowup: TestingExecuteFollowupRoute(),
 
 	ExtHostTesting$getTestsRelatedToCode: TestingGetTestsRelatedToCodeRoute(),

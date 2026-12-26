@@ -8,7 +8,6 @@ import LoadBridgeRuntime from "./LoadBridgeRuntime.js";
 
 /** Sends the vanilla ext-host `Terminate` frame through the RPC protocol. */
 export default async (RPC: any): Promise<boolean> => {
-
 	const Runtime = await LoadBridgeRuntime();
 
 	if (!Runtime) return false;

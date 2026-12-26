@@ -6,7 +6,6 @@
 
 /** Options for the worker hosting path. */
 export default interface WorkerRunOptions {
-
 	readonly Out: string;
 
 	readonly InitData: any;

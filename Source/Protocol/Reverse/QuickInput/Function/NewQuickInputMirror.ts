@@ -9,7 +9,6 @@ import type ReverseQuickInputMirror from "../../Contract/Interface/ReverseQuickI
 /** Creates an empty per-dispatcher quick-input mirror. */
 
 export default (): ReverseQuickInputMirror => {
-
 	return {
 		ResolvedInputs: 0,
 

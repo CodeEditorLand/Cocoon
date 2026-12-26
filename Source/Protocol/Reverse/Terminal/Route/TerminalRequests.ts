@@ -23,7 +23,6 @@ import RequireLiveTerminal from "../State/Function/RequireLiveTerminal.js";
 /** Builds the terminal reverse request routes (canonical and aliases). */
 
 export default (): Record<string, ReverseRoute> => {
-
 	const Routes: Record<string, ReverseRoute> = {};
 
 	const Add = (

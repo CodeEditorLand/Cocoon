@@ -13,7 +13,6 @@ import URIOpenerURIOf from "./URIOpenerURIOf.js";
 /** Builds the `$canOpenUri` argument list. */
 
 export default (Payload: any): unknown[] => {
-
 	return [
 		URIOpenerIDOf(Payload, "ExtHostUriOpeners$canOpenUri"),
 

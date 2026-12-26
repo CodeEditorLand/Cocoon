@@ -6,7 +6,6 @@
 
 /** Declared latency budgets in milliseconds. */
 export default {
-
 	DispatchMs: 50,
 
 	DriveDefaultMs: 300,

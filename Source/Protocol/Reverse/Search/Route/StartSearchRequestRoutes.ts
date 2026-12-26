@@ -11,7 +11,6 @@ import StartSearchRoute from "../Function/StartSearchRoute.js";
 /** AI settings-search request routes. */
 
 const StartSearchRequestRoutes: Record<string, ReverseRoute> = {
-
 	$startSearch: StartSearchRoute(),
 
 	ExtHostAiSettingsSearch$startSearch: StartSearchRoute(),

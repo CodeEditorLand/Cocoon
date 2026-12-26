@@ -9,7 +9,6 @@ import LowFrequencyArgumentOf from "./LowFrequencyArgumentOf.js";
 /** Normalizes the `$setVisibleChannel` channel id. */
 
 export default (Payload: any): string | null => {
-
 	if (Payload === null || Payload === undefined) return null;
 
 	if (typeof Payload === "string") return Payload;

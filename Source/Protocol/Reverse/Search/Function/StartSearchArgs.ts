@@ -13,7 +13,6 @@ import ProviderHandleOf from "../../Provider/Function/ProviderHandleOf.js";
 /** Builds the `$startSearch` argument list. */
 
 export default (Payload: any): unknown[] => {
-
 	const Handle = ProviderHandleOf(
 		ProviderArgumentOf(Payload, 0, "handle"),
 

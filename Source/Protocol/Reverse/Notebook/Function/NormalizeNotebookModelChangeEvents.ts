@@ -88,7 +88,6 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
  */
 
 export default async (RawEvents: any): Promise<any[]> => {
-
 	const Base = await NormalizeNotebookChangeEvents(RawEvents);
 
 	if (!Array.isArray(Base)) return [];

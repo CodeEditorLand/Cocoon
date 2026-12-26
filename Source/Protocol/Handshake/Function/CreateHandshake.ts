@@ -18,7 +18,6 @@ export default (
 
 	Options: HandshakeOptions = {},
 ): Handshake => {
-
 	let Phase: Phase = "wait-ready";
 
 	let Timer: ReturnType<typeof setTimeout> | undefined;

@@ -59,7 +59,6 @@ import {
 
 /** One generated reverse-route row. */
 interface Row {
-
 	readonly Family: string;
 
 	readonly HandlerId: string;
@@ -77,7 +76,6 @@ interface Row {
 
 /** One live hand route, reduced to the audited fields. */
 interface LiveRoute {
-
 	readonly Kind?: string;
 
 	readonly Proxy?: unknown;
@@ -95,7 +93,6 @@ function Compare(
 
 	Kind: "Notification" | "Request",
 ): void {
-
 	const Generated = new Map(
 		Rows.filter((Each) => Each.Kind === Kind).map((Each): [string, Row] => [
 			Each.Key,

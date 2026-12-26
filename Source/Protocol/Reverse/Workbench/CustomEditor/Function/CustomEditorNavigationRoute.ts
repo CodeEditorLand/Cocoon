@@ -23,7 +23,6 @@ import CustomEditorViewTypeOf from "../../../CustomEditor/Function/CustomEditorV
 /** Custom-editor navigation route (request). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

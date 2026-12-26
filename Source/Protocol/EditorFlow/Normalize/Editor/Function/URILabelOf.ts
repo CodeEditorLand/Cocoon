@@ -7,6 +7,5 @@
 /** Human-readable URI label used in explicit error messages. */
 
 export default (Uri: any): string => {
-
 	return `${Uri?.scheme ?? ""}://${Uri?.authority ?? ""}${Uri?.path ?? ""}`;
 };

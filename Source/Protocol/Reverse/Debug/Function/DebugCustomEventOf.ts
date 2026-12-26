@@ -15,7 +15,6 @@ export default (
 
 	Method: string,
 ): { Event: any; Session: any } => {
-
 	let SessionRaw: any;
 
 	let EventRaw: any;

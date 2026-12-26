@@ -31,7 +31,6 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-
 	const Record = EditorEventRecordOf(Payload);
 
 	const Uri = LegacyURIOf(Record, Method);

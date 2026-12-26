@@ -11,7 +11,6 @@ import NormalizeWorkspaceConfiguration from "./NormalizeWorkspaceConfiguration.j
 /** Normalizes a vanilla `IWorkspaceData` snapshot (`null` stays `null`). */
 
 export default (Data: any): any => {
-
 	if (!Data || typeof Data !== "object" || Array.isArray(Data)) return null;
 
 	const Source: any = { ...Data };

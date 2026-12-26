@@ -7,7 +7,6 @@
 /** Reads the raw bytes of a semantic-token reply (`VSBuffer`, view or array). */
 
 const Fn = (Value: any): Uint8Array | undefined => {
-
 	if (!Value) return undefined;
 
 	if (Value instanceof Uint8Array) return Value;

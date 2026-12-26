@@ -12,7 +12,6 @@ import QueueExtHostReply from "../Notification/QueueExtHostReply.js";
 
 /** Registers the ext-host sink and starts forwarding its frames to Mountain. */
 export default (Sink: ExtHostSink): void => {
-
 	State.ExtHost = Sink;
 
 	Sink.OnData((Bytes: Uint8Array) => {

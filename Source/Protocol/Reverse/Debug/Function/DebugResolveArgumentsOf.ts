@@ -20,7 +20,6 @@ export default (
 
 	Method: string,
 ): { Handle: number; FolderUri: any; Configuration: any } => {
-
 	let HandleRaw: any;
 
 	let FolderRaw: any;

@@ -7,7 +7,6 @@
 /** Returns the filter of a fetch payload. */
 
 export default (Payload: any): any => {
-
 	if (Array.isArray(Payload)) return Payload[0];
 
 	if (Payload && typeof Payload === "object") {

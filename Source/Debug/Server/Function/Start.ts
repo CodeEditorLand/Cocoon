@@ -24,9 +24,7 @@ import ParseMode from "./ParseMode.js";
  * resolved port (or `null` if the server did not start).
  */
 export default (): number | null => {
-
 	if (State.ServerInstance)
-
 		return State.ServerInstance.listening ? BoundPort() : CocoonPort();
 
 	const Mode = ParseMode();

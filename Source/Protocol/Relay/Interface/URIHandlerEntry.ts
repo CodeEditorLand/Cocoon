@@ -6,7 +6,6 @@
 
 /** One URI handler registration tracked from the ext host. */
 export default interface URIHandlerEntry {
-
 	readonly Handle: number;
 
 	readonly ExtensionID: string;

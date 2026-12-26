@@ -10,7 +10,6 @@ import HooksEnabled from "../../Enabled/Function/HooksEnabled.js";
 
 /** Stops the debug server when the optional Debug hook is enabled. */
 export default (): Promise<void> => {
-
 	if (!HooksEnabled("Debug")) return Promise.resolve();
 
 	return StopDebug();

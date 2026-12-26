@@ -14,7 +14,6 @@ export default (
 
 	Event: any,
 ): void => {
-
 	if (Events.length >= MaxQueuedEvents) {
 		Events.shift();
 	}

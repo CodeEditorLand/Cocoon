@@ -10,6 +10,5 @@ import ResolvePending from "./ResolvePending.js";
 
 /** Resolve one pending one-shot `$show` promise (`false` when unknown). */
 export default (Instance: number, Result: any): boolean => {
-
 	return ResolvePending(State.QuickInputShowPending, Instance, Result);
 };

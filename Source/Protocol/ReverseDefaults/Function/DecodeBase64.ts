@@ -6,7 +6,6 @@
 
 /** Decodes one base64 string into bytes (`undefined` when unsupported). */
 export default (Base64: string): Uint8Array | undefined => {
-
 	const NodeBuffer = (globalThis as any).Buffer;
 
 	if (NodeBuffer?.from) {

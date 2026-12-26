@@ -18,7 +18,6 @@ export default (
 
 	ChannelID: number,
 ): void => {
-
 	if (Stream.destroyed || Stream.closed) {
 		return;
 	}

@@ -7,7 +7,6 @@
 /** Generates a fresh webview panel handle for legacy restore payloads. */
 
 export default (): string => {
-
 	const Crypto = (globalThis as any).crypto;
 
 	if (Crypto && typeof Crypto.randomUUID === "function") {

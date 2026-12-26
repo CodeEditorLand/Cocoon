@@ -9,7 +9,6 @@ import type ReverseTaskMirror from "../../Contract/Interface/ReverseTaskMirror.j
 /** Creates an empty per-dispatcher task mirror. */
 
 export default (): ReverseTaskMirror => {
-
 	return {
 		Executions: new Map(),
 

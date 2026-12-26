@@ -11,7 +11,6 @@ import LoadBridgeRuntime from "./LoadBridgeRuntime.js";
  * a `SerializableObjectWithBuffers` holding real `VSBuffer` entries.
  */
 export default async (BytesList: Uint8Array[]): Promise<any | undefined> => {
-
 	if (BytesList.length === 0) return { value: [] };
 
 	const Runtime = await LoadBridgeRuntime();

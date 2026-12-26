@@ -19,7 +19,6 @@ export default (
 
 	Required: boolean,
 ): number => {
-
 	const Record = FSRecordOf(Payload);
 
 	let Raw: any;
@@ -36,9 +35,7 @@ export default (
 		typeof Raw === "number"
 			? Raw
 			: typeof Raw === "string" && /^-?\d+$/.test(Raw)
-
 				? Number(Raw)
-
 				: NaN;
 
 	if (!Number.isFinite(Num) || Num < 0) {

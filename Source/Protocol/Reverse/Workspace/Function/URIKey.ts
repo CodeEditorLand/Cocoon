@@ -9,7 +9,6 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Stable comparison key for a URI component record or string. */
 
 export default (Value: any): string => {
-
 	const Uri = NormalizeURI(Value);
 
 	if (!Uri || typeof Uri !== "object") return String(Uri);

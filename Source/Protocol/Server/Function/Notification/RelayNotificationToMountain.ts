@@ -40,7 +40,6 @@ import EncodeNotification from "./EncodeNotification.js";
  * pattern and route policy.
  */
 export default async (Method: string, Parameter: Buffer): Promise<void> => {
-
 	const Record = RouteFromEnv();
 
 	const Policy = PolicyOf(Record);
@@ -114,7 +113,6 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 
 		Options = Ca
 			? { ca: Ca, rejectUnauthorized: true }
-
 			: { rejectUnauthorized: false };
 
 		URL = `https://${Formatted}:${Port}`;

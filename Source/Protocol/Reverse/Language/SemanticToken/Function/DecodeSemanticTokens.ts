@@ -9,7 +9,6 @@ import SemanticTokenBytes from "./SemanticTokenBytes.js";
 /** Decodes the vanilla little-endian `encodeSemanticTokensDto` payload. */
 
 export default (Value: any): any => {
-
 	const Bytes = SemanticTokenBytes(Value);
 
 	if (!Bytes) return Value ?? null;

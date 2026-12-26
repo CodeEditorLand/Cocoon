@@ -22,7 +22,6 @@
 /** One task provider reference carried by a reverse payload or Relay. */
 
 export default interface TaskFlowProviderRef {
-
 	readonly Handle: number;
 
 	readonly Type: string;

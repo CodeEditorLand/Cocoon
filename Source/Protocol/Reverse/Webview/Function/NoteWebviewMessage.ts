@@ -15,7 +15,6 @@ export default (
 
 	Handle: string | number,
 ): void => {
-
 	for (const Kind of ["panel", "view"] as const) {
 		const Record = State.Webviews.Records.get(WebviewKeyOf(Kind, Handle));
 

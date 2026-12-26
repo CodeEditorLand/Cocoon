@@ -6,7 +6,6 @@
 
 /** Whether a host is loopback (`127.0.0.1`, `localhost`, `[::1]`, `::1`). */
 export default (Host: string): boolean => {
-
 	const Bare = Host.replace(/^\[|\]$/g, "").toLowerCase();
 
 	return (

@@ -21,7 +21,6 @@ import ResolveVariablesArgsOf from "../Function/ResolveVariablesArgsOf.js";
 /** Low-frequency ext-host request routes. */
 
 const LowFrequencyCallbackRequestRoutes: Record<string, ReverseRoute> = {
-
 	$findExecutable: CallRoute(
 		"Request",
 

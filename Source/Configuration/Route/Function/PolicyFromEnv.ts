@@ -12,6 +12,5 @@ import RouteFromEnv from "./RouteFromEnv.js";
 
 /** Resolves the Relay policy from the environment. */
 export default (Env: NodeJS.ProcessEnv = process.env): RelayPolicy => {
-
 	return PolicyOf(RouteFromEnv(Env));
 };

@@ -16,7 +16,6 @@ export default (
 
 	Arguments: any[],
 ): void => {
-
 	if (!Active()) return;
 
 	const Now = BigInt(Date.now()) * 1_000_000n;

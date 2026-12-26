@@ -18,7 +18,6 @@ import UnwrapValue from "../../Core/Identity/Function/UnwrapValue.js";
  */
 
 export default (Payload: any, Method: string): any => {
-
 	const Raw = UnwrapValue(Payload);
 
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
@@ -38,7 +37,6 @@ export default (Payload: any, Method: string): any => {
 			typeof FolderUri === "object" &&
 			typeof FolderUri.scheme === "string"
 				? { ...Raw, folderUri: FolderUri }
-
 				: Raw;
 
 		if (typeof ID === "string" && ID.length > 0) {

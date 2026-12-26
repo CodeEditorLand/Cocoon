@@ -21,7 +21,6 @@ import CallbackHandleOf from "../../Helper/Function/CallbackHandleOf.js";
 /** Quick-diff diff-information route (notification). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

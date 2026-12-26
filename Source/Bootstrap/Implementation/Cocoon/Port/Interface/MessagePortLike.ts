@@ -6,7 +6,6 @@
 
 /** Message-oriented byte transport used by the worker and stdio hosts. */
 export default interface MessagePortLike {
-
 	onMessage(Next: (Bytes: Uint8Array) => void): void;
 
 	Send(Bytes: Uint8Array): void;

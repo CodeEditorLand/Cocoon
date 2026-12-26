@@ -21,7 +21,6 @@ export default (
 
 	Method: string,
 ): EditorFlowEditor => {
-
 	const Key = EditorIDOf(ID, Method);
 
 	const Editor = Flow.Editors.get(Key);

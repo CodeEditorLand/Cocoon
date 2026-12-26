@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Normalizes a custom-editor view type, rejecting an empty value. */
 
 export default (Value: any, Method: string): string => {
-
 	const ViewType =
 		typeof Value === "string"
 			? Value

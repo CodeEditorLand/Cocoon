@@ -44,7 +44,6 @@ export default (
 
 	Method: string,
 ): any | undefined => {
-
 	const RemovedDocumentUris: any[] = [];
 
 	const RemovedDocumentKeys = new Set<string>();

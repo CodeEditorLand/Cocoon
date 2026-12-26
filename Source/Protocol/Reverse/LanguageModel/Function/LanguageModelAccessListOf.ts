@@ -9,10 +9,8 @@ import LanguageModelArgumentOf from "./LanguageModelArgumentOf.js";
 /** Normalizes the `$updateModelAccesslist` payload into the entry array. */
 
 export default (Payload: any): any[] => {
-
 	if (Array.isArray(Payload)) {
 		return Payload.length === 1 && Array.isArray(Payload[0])
-
 			? Payload[0]
 			: Payload;
 	}

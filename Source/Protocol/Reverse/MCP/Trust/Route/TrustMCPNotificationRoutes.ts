@@ -15,7 +15,6 @@ import TrustMCPArgumentOf from "../Function/TrustMCPArgumentOf.js";
 /** Workspace-trust and MCP notification routes. */
 
 const TrustMCPNotificationRoutes: Record<string, ReverseRoute> = {
-
 	$onDidChangeMcpServerDefinitions: CallRoute(
 		"Notification",
 

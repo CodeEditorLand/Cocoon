@@ -8,7 +8,6 @@ import type MessagePortLike from "./MessagePortLike.js";
 
 /** Options for running the extension-host protocol over one port. */
 export default interface PortRunOptions {
-
 	readonly Out: string;
 
 	readonly InitData: any;

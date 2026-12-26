@@ -12,7 +12,6 @@ export default (
 
 	TimeoutMs: number,
 ): Promise<any[]> => {
-
 	if (Events.length > 0) {
 		return Promise.resolve(Events.splice(0));
 	}

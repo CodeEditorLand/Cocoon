@@ -17,7 +17,6 @@ import LanguageFeatureRoutes from "../../Route/LanguageFeatureRoutes.js";
 /** Expands `LanguageFeatureRoutes` into reverse request routes. */
 
 export default (): Record<string, ReverseRoute> => {
-
 	const Out: Record<string, ReverseRoute> = {};
 
 	for (const [Method, Spec] of Object.entries(LanguageFeatureRoutes)) {

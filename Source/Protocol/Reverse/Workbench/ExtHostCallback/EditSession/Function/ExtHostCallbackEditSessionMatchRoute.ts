@@ -19,7 +19,6 @@ import ExtHostCallbackWorkspaceFolderOf from "../../Helper/Function/ExtHostCallb
 /** Builds the `ExtHostWorkspace.$provideEditSessionIdentityMatch` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

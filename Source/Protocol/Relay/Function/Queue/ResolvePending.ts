@@ -12,7 +12,6 @@ export default (
 
 	Value: any,
 ): boolean => {
-
 	const Resolve = Pending.get(Key);
 
 	if (!Resolve) return false;

@@ -10,7 +10,6 @@ import type InitDataPhase from "../../Type/InitDataPhase.js";
 
 /** Creates a lifecycle at `InitDataBuilt`. */
 export default (): InitDataLifecycle => {
-
 	let Phase: InitDataPhase = "InitDataBuilt";
 
 	const Transitions: InitDataPhase[] = [Phase];

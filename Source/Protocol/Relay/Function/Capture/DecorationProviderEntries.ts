@@ -10,7 +10,6 @@ import State from "../../Value/State.js";
 
 /** Return the decoration providers currently registered by the ext host. */
 export default (): DecorationProviderEntry[] => {
-
 	return [...State.DecorationProviders.entries()].map(([Handle, Label]) => ({
 		Handle,
 		Label,

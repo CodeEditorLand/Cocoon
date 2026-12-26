@@ -7,7 +7,6 @@
 /** `TerminalShellType` enum values from vanilla `extHostTypes`. */
 
 const TerminalShellTypeValues: Record<string, number> = {
-
 	bash: 2,
 
 	cmd: 7,

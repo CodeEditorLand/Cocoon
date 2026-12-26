@@ -35,7 +35,6 @@ import WrapSerializable from "../../Serialization/Function/WrapSerializable.js";
 /** LM binary-buffer and notebook serializer request routes. */
 
 const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostChatProvider$startChatRequest: {
 		Kind: "Request",
 

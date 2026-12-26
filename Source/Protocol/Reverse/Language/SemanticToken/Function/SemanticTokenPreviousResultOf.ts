@@ -32,7 +32,6 @@
  */
 
 const Fn = function (Value: any): number {
-
 	const DigitsOf = (Raw: any): string | null => {
 		if (typeof Raw === "number" && Number.isInteger(Raw) && Raw >= 0) {
 			return String(Raw);

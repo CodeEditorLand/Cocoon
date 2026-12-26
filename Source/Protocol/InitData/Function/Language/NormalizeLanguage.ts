@@ -6,7 +6,6 @@
 
 /** Locale normalization used by `environment.appLanguage`; mirrors Mountain. */
 export default (Value: unknown): string => {
-
 	const Raw = typeof Value === "string" ? Value.trim() : "";
 
 	if (Raw.length === 0) return "en";
@@ -16,14 +15,12 @@ export default (Value: unknown): string => {
 		.toLowerCase();
 
 	if (Normalized.length === 0 || Normalized === "c" || Normalized === "posix")
-
 		return "en";
 
 	if (Normalized === "en" || Normalized.startsWith("en-")) return "en";
 
 	if (Normalized === "zh" || Normalized.startsWith("zh-")) {
 		return Normalized.includes("hant") || /-(tw|hk|mo)$/.test(Normalized)
-
 			? "zh-tw"
 			: "zh-cn";
 	}

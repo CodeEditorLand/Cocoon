@@ -21,7 +21,6 @@ export default async (
 
 	StartID?: string,
 ): Promise<void> => {
-
 	const ExtHostTask = ProxyOf(State, "ExtHostTask");
 
 	if (typeof ExitCode === "number" && Number.isFinite(ExitCode)) {

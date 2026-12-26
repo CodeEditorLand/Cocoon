@@ -8,6 +8,5 @@ import ProfilePresets from "../Value/ProfilePresets.js";
 
 /** Maps a build profile name onto its preset name (mirrors Vine `Preset_Of_Profile`). */
 export default (Profile: string): string | undefined => {
-
 	return ProfilePresets.find(([Name]) => Name === Profile)?.[1];
 };

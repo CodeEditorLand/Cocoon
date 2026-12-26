@@ -8,7 +8,6 @@ import fs from "node:fs";
 
 /** Parses a JSON file or returns `undefined`. */
 export default (File: string): any => {
-
 	try {
 		return JSON.parse(fs.readFileSync(File, "utf8"));
 	} catch {

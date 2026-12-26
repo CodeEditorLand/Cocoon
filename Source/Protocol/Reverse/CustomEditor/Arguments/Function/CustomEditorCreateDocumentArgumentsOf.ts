@@ -15,7 +15,6 @@ export default (
 
 	Method: string,
 ): {
-
 	Resource: any;
 
 	ViewType: string;
@@ -24,13 +23,11 @@ export default (
 
 	UntitledDocumentData: any;
 } => {
-
 	if (!Array.isArray(Payload) && Array.isArray(Payload?.args)) {
 		Payload = Payload.args;
 	}
 
 	const ResourceRaw = Array.isArray(Payload)
-
 		? Payload[0]
 		: (Payload?.resource ??
 			Payload?.uri ??
@@ -38,21 +35,18 @@ export default (
 			Payload?.identifier?.resource);
 
 	const ViewTypeRaw = Array.isArray(Payload)
-
 		? Payload[1]
 		: (Payload?.viewType ??
 			Payload?.document?.viewType ??
 			Payload?.identifier?.viewType);
 
 	const BackupIDRaw = Array.isArray(Payload)
-
 		? Payload[2]
 		: (Payload?.backupId ??
 			Payload?.backupIdentifier ??
 			Payload?.document?.backupId);
 
 	const UntitledRaw = Array.isArray(Payload)
-
 		? Payload[3]
 		: (Payload?.untitledDocumentData ?? Payload?.untitledData);
 

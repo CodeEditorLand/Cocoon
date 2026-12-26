@@ -23,9 +23,7 @@ export default async (
 
 	Method: string,
 ): Promise<any> => {
-
 	const Raw = Array.isArray(Payload)
-
 		? Payload[0]
 		: (Payload?.execution ?? Payload);
 
@@ -50,7 +48,6 @@ export default async (
 	const ExitCode =
 		typeof Options.exitCode === "number" &&
 		Number.isFinite(Options.exitCode)
-
 			? Options.exitCode
 			: undefined;
 

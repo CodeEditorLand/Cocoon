@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Wraps a handler failure while preserving explicit `gRPCError`s. */
 
 export default (Method: string, Failure: unknown): gRPCError => {
-
 	if (Failure instanceof gRPCError) {
 		return Failure;
 	}

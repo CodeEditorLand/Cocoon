@@ -8,6 +8,5 @@ import { EncodeGenericNotification } from "@codeeditorland/wind/Target/Transport
 
 /** Encodes `Vine.GenericNotification`. */
 export default (Method: string, Parameter: Buffer): Buffer => {
-
 	return Buffer.from(EncodeGenericNotification({ Method, Parameter }));
 };

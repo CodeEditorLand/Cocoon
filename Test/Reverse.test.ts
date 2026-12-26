@@ -243,7 +243,6 @@ import { RelayMethod } from "../Source/Protocol/Relay.js";
 import { gRPCStatus } from "../Source/Protocol/Server.js";
 
 interface Call {
-
 	Shape: string;
 
 	Method: string;
@@ -252,7 +251,6 @@ interface Call {
 }
 
 const ExtHostContext: Record<string, { nid: number; sid: string }> = {
-
 	ExtHostAuthentication: { nid: 14, sid: "ExtHostAuthentication" },
 
 	ExtHostBrowsers: { nid: 29, sid: "ExtHostBrowsers" },
@@ -363,7 +361,6 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 };
 
 function FakeRPC(): { Calls: Call[]; getProxy(Identifier: any): any } {
-
 	const Calls: Call[] = [];
 
 	const Proxies = new Map<string, any>();
@@ -403,18 +400,14 @@ function FakeRPC(): { Calls: Call[]; getProxy(Identifier: any): any } {
 }
 
 function ShapeOf(Route: any, Payload: any): string {
-
 	return typeof Route?.Shape === "function"
 		? Route.Shape(Payload)
-
 		: String(Route?.Shape);
 }
 
 function RouteProxyOf(Route: any, Payload: any): string {
-
 	return typeof Route?.Proxy === "function"
 		? Route.Proxy(Payload)
-
 		: String(Route?.Proxy);
 }
 
@@ -4740,7 +4733,6 @@ describe("Cocoon reverse bridge", () => {
 									return Sessions;
 								},
 							}
-
 						: undefined,
 			},
 
@@ -4812,7 +4804,6 @@ describe("Cocoon reverse bridge", () => {
 									];
 								},
 							}
-
 						: undefined,
 			},
 
@@ -4912,7 +4903,6 @@ describe("Cocoon reverse bridge", () => {
 										],
 									],
 								}
-
 							: undefined,
 				},
 
@@ -4971,7 +4961,6 @@ describe("Cocoon reverse bridge", () => {
 									},
 								},
 							)
-
 						: undefined,
 			},
 

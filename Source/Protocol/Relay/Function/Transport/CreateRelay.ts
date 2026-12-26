@@ -63,7 +63,6 @@ import ResolveShowTextDocumentEditor from "./ResolveShowTextDocumentEditor.js";
  * Mountain's `Vine.CocoonService/ProcessMountainRequest` over loopback gRPC.
  */
 export default (Options: RelayOptions = {}): RelayHook => {
-
 	const Timeout = Options.Timeout ?? 5000;
 
 	// `$showMessage` with actions waits for the user to click or dismiss a
@@ -90,7 +89,6 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		const Parameters =
 			WireMethod === "webview.postMessage"
 				? EncodeWebviewPostMessage(Arguments)
-
 				: RelayParameters(Method, Arguments);
 
 		const Body = Frame(

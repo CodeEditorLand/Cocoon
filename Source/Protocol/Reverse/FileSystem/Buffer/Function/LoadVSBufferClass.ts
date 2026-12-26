@@ -15,7 +15,6 @@ import VSBufferClassPromise from "../../State/VSBufferClassPromise.js";
 /** Loads the Rest output's `VSBuffer` class (same module URL as the RPC). */
 
 export default (): Promise<any> => {
-
 	if (!VSBufferClassPromise.Value) {
 		VSBufferClassPromise.Value = (async () => {
 			try {

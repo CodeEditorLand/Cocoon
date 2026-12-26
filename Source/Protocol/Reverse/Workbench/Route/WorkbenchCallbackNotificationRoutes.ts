@@ -29,7 +29,6 @@ import TreeViewCheckboxRoute from "./Function/TreeViewCheckboxRoute.js";
 /** Workbench callback notification routes. */
 
 const WorkbenchCallbackNotificationRoutes: Record<string, ReverseRoute> = {
-
 	"$treeView:checkboxChanged": TreeViewCheckboxRoute(),
 
 	ExtHostCustomEditors$disposeCustomTextEditorNavigation:

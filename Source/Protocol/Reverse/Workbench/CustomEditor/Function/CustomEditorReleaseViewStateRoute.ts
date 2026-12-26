@@ -19,7 +19,6 @@ import CallbackNumberOr from "../../Helper/Function/CallbackNumberOr.js";
 /** Custom-editor view-state release route (notification). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

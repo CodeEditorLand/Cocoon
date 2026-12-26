@@ -6,7 +6,6 @@
 
 /** Decoded `Vine.GenericNotification`. */
 export default interface DecodedNotification {
-
 	readonly Method: string;
 
 	readonly Parameter: Buffer;

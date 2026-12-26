@@ -8,7 +8,6 @@ import ProtocolEnvironment from "../../Port/Value/ProtocolEnvironment.js";
 
 /** Inline child bootstrap source (ESM) implementing stdio MessagePort framing. */
 export default (): string => {
-
 	return `import path from "node:path";
 import { pathToFileURL } from "node:url";
 

@@ -15,7 +15,6 @@ export default (
 
 	Method: string,
 ): { ID: string; Props: any } => {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -34,7 +33,6 @@ export default (
 					Raw[1] &&
 					typeof Raw[1] === "object" &&
 					!Array.isArray(Raw[1])
-
 						? Raw[1]
 						: {},
 			};
@@ -58,7 +56,6 @@ export default (
 
 		Props:
 			Props && typeof Props === "object" && !Array.isArray(Props)
-
 				? Props
 				: {},
 	};

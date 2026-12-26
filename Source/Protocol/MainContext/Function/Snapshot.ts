@@ -10,7 +10,6 @@ import Generated from "../Value/Generated.js";
 
 /** Plain JSON view of a ledger for the debug server and gates. */
 export default (Ledger: Ledger): Record<string, unknown> => {
-
 	return {
 		Discard: Ledger.Discard,
 

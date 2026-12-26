@@ -8,6 +8,5 @@ import { Frame as FrameBytes } from "@codeeditorland/wind/Target/Transport/Codec
 
 /** Wraps one message in the gRPC 5-byte length-prefixed frame. */
 export default (Bytes: Buffer): Buffer => {
-
 	return Buffer.from(FrameBytes(Bytes));
 };

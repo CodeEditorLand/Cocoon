@@ -16,7 +16,6 @@ import SurfaceOf from "./SurfaceOf.js";
 
 /** Classifies one `MainContext` method from the generated table. */
 export default (Name: string, Method: string): Classification => {
-
 	const Surface = SurfaceOf(Name);
 
 	const Key = `${Surface}/${Method}`;

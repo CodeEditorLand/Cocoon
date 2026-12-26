@@ -7,7 +7,6 @@
 /** Encodes an ext-host `VSBuffer` / byte reply as `{ buffer: "<base64>" }`. */
 
 export default (Result: any): { buffer: string } => {
-
 	let Bytes: Uint8Array | undefined;
 
 	if (Result instanceof Uint8Array) {

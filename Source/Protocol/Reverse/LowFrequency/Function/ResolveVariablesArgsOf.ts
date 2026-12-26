@@ -9,7 +9,6 @@ import LowFrequencyArgumentOf from "./LowFrequencyArgumentOf.js";
 /** Normalizes the `$resolveVariables` workspace folder and resolve set. */
 
 export default (Payload: any): any[] => {
-
 	return [
 		LowFrequencyArgumentOf(Payload, 0, "workspaceFolder") ??
 			LowFrequencyArgumentOf(Payload, 0, "folder"),

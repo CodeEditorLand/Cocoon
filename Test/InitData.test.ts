@@ -110,7 +110,6 @@ import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!Saved.has(Key)) {
 		Saved.set(Key, process.env[Key]);
 	}
@@ -135,12 +134,10 @@ afterEach(() => {
 });
 
 function TempDir(): string {
-
 	return fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-boundary-"));
 }
 
 function Write(File: string, Body: string): void {
-
 	fs.mkdirSync(path.dirname(File), { recursive: true });
 
 	fs.writeFileSync(File, Body, "utf8");

@@ -7,7 +7,6 @@
 /** Converts Mountain's visible-range list into vanilla 1-based `Range` DTOs. */
 
 export default (Value: any): any[] => {
-
 	return (Array.isArray(Value) ? Value : Value ? [Value] : [])
 		.map((Each: any) => {
 			if (!Each || typeof Each !== "object") return undefined;

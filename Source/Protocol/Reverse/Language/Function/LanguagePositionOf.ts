@@ -7,7 +7,6 @@
 /** Rewrites Mountain's position spellings to vanilla `IPosition` keys. */
 
 export default (Value: any): any => {
-
 	if (!Value || typeof Value !== "object") return Value;
 
 	if (

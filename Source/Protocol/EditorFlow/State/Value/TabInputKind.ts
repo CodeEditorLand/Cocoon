@@ -7,7 +7,6 @@
 /** Vanilla `TabInputKind` values. */
 
 const TabInputKind = {
-
 	ChatEditor: 10,
 
 	CustomEditor: 6,

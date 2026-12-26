@@ -16,7 +16,6 @@ export default (
 
 	BudgetMs: number = TerminationBudgetMs,
 ): (() => void) => {
-
 	const Timer = setTimeout(() => {
 		try {
 			Child.kill("SIGKILL");

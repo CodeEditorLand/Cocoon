@@ -32,7 +32,6 @@ import State from "./State.js";
  * each round.
  */
 const NativeHandlers: Readonly<Record<string, Handler>> = {
-
 	"ExtHostRPC/MainThreadCommandsShape/$getCommands": async () => {
 		if (!State.ActiveRelay) return [];
 
@@ -60,7 +59,6 @@ const NativeHandlers: Readonly<Record<string, Handler>> = {
 			const Text =
 				typeof Message === "object" && Message !== null
 					? JSON.stringify(Message.arguments ?? Message)
-
 					: Message;
 
 			// Bypass the ext host's patched `console.*` and

@@ -7,10 +7,7 @@
 /** Normalizes an options argument to a plain object. */
 
 export default (Value: any): Record<string, any> => {
-
 	return Value && typeof Value === "object" && !Array.isArray(Value)
-
 		? { ...Value }
-
 		: {};
 };

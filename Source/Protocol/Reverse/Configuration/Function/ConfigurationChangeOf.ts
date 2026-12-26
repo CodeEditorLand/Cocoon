@@ -9,12 +9,10 @@
 export default (
 	Payload: any,
 ): {
-
 	keys: any[];
 
 	overrides: any[];
 } => {
-
 	const Change = Payload?.change;
 
 	return {

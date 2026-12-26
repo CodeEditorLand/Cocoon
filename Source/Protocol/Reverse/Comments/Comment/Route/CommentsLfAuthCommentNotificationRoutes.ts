@@ -11,7 +11,6 @@ import CommentsLfAuthDeleteThreadRoute from "../Function/CommentsLfAuthDeleteThr
 /** Comments reverse notification routes. */
 
 const CommentsLfAuthCommentNotificationRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostComments$deleteCommentThread: CommentsLfAuthDeleteThreadRoute(),
 };
 

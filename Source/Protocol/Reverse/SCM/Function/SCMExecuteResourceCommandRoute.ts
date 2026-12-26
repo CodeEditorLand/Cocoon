@@ -17,7 +17,6 @@ import SCMCallbackHandleOf from "./SCMCallbackHandleOf.js";
 /** Builds the `$executeResourceCommand` request route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

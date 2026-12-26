@@ -17,7 +17,6 @@ export default (
 
 	Method: string,
 ): any => {
-
 	if (
 		Input &&
 		typeof Input === "object" &&

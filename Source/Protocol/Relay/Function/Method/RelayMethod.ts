@@ -12,7 +12,6 @@ import SurfaceName from "./SurfaceName.js";
 
 /** Wire method name for one `MainThread*Shape/$method` Relay call. */
 export default (Surface: string, Method: string): string => {
-
 	const Shape = SurfaceName(Surface);
 
 	const Mapped = Mapping.MethodTable[`${Shape}/${Method}`];

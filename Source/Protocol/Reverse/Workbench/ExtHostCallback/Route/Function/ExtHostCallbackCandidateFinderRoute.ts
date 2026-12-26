@@ -17,7 +17,6 @@ import ExtHostCallbackBoolOf from "../../Helper/Function/ExtHostCallbackBoolOf.j
 /** Builds the `ExtHostTunnelService.$registerCandidateFinder(enable)` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

@@ -6,7 +6,6 @@
 
 /** Callbacks the composition root supplies to the handshake. */
 export default interface HandshakeHooks {
-
 	/** Whether the message is the extension host `Ready` signal. */
 	IsReady(Message: unknown): boolean;
 

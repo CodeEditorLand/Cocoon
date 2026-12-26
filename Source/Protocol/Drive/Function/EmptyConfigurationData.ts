@@ -6,7 +6,6 @@
 
 /** Empty vanilla configuration data shape. */
 export default (): Record<string, unknown> => {
-
 	const Empty = { contents: {}, keys: [], overrides: [] };
 
 	return {

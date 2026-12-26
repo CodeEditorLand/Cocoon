@@ -10,7 +10,6 @@ import type * as HTTP from "node:http";
 export default async (
 	IncomingRequest: HTTP.IncomingMessage,
 ): Promise<unknown> => {
-
 	const Chunks: Buffer[] = [];
 
 	for await (const C of IncomingRequest) Chunks.push(C as Buffer);

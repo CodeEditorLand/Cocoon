@@ -16,7 +16,6 @@ export default (Handlers: {
 
 	Notification?: MountainNotificationHandler;
 }): void => {
-
 	if (Handlers.Request) {
 		State.HandleMountainRequest = Handlers.Request;
 	}

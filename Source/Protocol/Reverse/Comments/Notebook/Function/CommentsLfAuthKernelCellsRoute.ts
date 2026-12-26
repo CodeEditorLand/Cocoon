@@ -21,7 +21,6 @@ import CommentsLfAuthURIOf from "../../Helper/Function/CommentsLfAuthURIOf.js";
 /** Notebook kernel cell-execution route (`$executeCells`/`$cancelCells`). */
 
 export default (Method: "$executeCells" | "$cancelCells"): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

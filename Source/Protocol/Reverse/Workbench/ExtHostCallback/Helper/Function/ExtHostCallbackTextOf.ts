@@ -7,7 +7,6 @@
 /** Coerces a string-ish payload value (URI objects included). */
 
 export default (Value: any): string => {
-
 	if (typeof Value === "string") {
 		return Value;
 	}

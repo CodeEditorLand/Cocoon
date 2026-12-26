@@ -11,7 +11,6 @@ import LanguageFeatureResolveRoute from "../Feature/Function/LanguageFeatureReso
 /** Resolve requests, keyed by the extHost method name. */
 
 const LanguageFeatureLifecycleRequestRoutes: Record<string, ReverseRoute> = {
-
 	$resolveCodeAction: LanguageFeatureResolveRoute("$resolveCodeAction"),
 
 	$resolveCodeLens: LanguageFeatureResolveRoute("$resolveCodeLens"),

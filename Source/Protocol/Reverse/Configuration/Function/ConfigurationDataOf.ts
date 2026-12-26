@@ -9,7 +9,6 @@ import { NormalizeConfigurationData } from "../../../InitData.js";
 /** Extracts a full, normalized `IConfigurationInitData` from a payload. */
 
 export default (Payload: any): any => {
-
 	const Candidate =
 		Payload?.configuration ??
 		Payload?.data ??

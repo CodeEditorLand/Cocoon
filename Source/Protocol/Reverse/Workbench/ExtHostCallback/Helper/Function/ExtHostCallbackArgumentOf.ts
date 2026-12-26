@@ -109,7 +109,6 @@ export default (
 
 	Key: string,
 ): any => {
-
 	if (Array.isArray(Payload)) {
 		return Payload[Index];
 	}

@@ -15,14 +15,12 @@ export default (
 
 	Method: string,
 ): { Resource: any; ViewType: string; EditID: number; IsDirty: boolean } => {
-
 	const { Resource, ViewType } = CustomEditorDocumentOf(Payload, Method);
 
 	const EditIDRaw = CustomEditorArgumentOf(Payload, 2, "editId");
 
 	const EditID =
 		typeof EditIDRaw === "number" && Number.isFinite(EditIDRaw)
-
 			? EditIDRaw
 			: Number(EditIDRaw) || 0;
 

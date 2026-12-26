@@ -7,7 +7,6 @@
 /** Unwraps Mountain's positional or object editor-event payload. */
 
 export default (Payload: any): any => {
-
 	if (Array.isArray(Payload)) {
 		return Payload[0] && typeof Payload[0] === "object" ? Payload[0] : {};
 	}

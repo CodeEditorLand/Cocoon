@@ -23,7 +23,6 @@ import VisibleChannelOf from "../Function/VisibleChannelOf.js";
 /** Low-frequency ext-host notification routes. */
 
 const LowFrequencyCallbackNotificationRoutes: Record<string, ReverseRoute> = {
-
 	$acceptStaticEntries: CallRoute(
 		"Notification",
 

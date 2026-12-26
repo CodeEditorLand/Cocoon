@@ -12,7 +12,6 @@ import HooksEnabled from "../../Enabled/Function/HooksEnabled.js";
 
 /** Registers debug hooks when the optional Debug hook is enabled. */
 export default (Hooks: CommandHooks): void => {
-
 	if (!HooksEnabled("Debug")) return;
 
 	RegisterHooks(Hooks);

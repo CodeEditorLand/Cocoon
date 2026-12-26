@@ -41,7 +41,7 @@ between them.
 | Default process model   | Single Node process hosting `extensionHostProcess.js` in-process                  |
 | Hosted code             | [Rest][Rest] ⛱️'s compiled VS Code tree (`@codeeditorland/rest` or a local build) |
 | Extension-host RPC      | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                            |
-| Native link             | [Vine][Vine] 🌿 gRPC, loopback only, token-authenticated, optionally TLS-wrapped   |
+| Native link             | [Vine][Vine] 🌿 gRPC, loopback only, token-authenticated, optionally TLS-wrapped  |
 | Policy owner            | [Mountain][Mountain] ⛰️ owns policy, state, health, and restart                   |
 | Telemetry               | OTLP only, dev-opt-in                                                             |
 | Diagnostics             | Loopback debug server on `DebugServerPortCocoon`                                  |
@@ -100,14 +100,14 @@ Child, Worker, and Stdio variants remain available for explicit selection.
 `HostingPlan()` reads `HostingFor` and `HostingVariants` from
 `Source/Configuration/Variants.ts`.
 
-| Hosting row       | Mode                 | Selection                                               | Behavior                                                                                                 |
-| ----------------- | -------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `CocoonInProcess` | `InProcess`          | Default; `R9`/`R32`/`InProcess` and `CocoonNode` routes | `Main.ts` imports `extensionHostProcess.js` in-process                                                   |
-| `CocoonChild`     | `Child`              | `LAND_EXTHOST_CHILD=1`                                  | `RunChild` sets the child environment and imports `extensionHostProcess.js`; no listener or RPC handlers |
+| Hosting row       | Mode                  | Selection                                               | Behavior                                                                                                 |
+| ----------------- | --------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `CocoonInProcess` | `InProcess`           | Default; `R9`/`R32`/`InProcess` and `CocoonNode` routes | `Main.ts` imports `extensionHostProcess.js` in-process                                                   |
+| `CocoonChild`     | `Child`               | `LAND_EXTHOST_CHILD=1`                                  | `RunChild` sets the child environment and imports `extensionHostProcess.js`; no listener or RPC handlers |
 | `WebWorker`       | [`Worker`][Worker] 🍩 | `WebWorker` route                                       | `RunWorker` hosts the Node extension host in a `worker_threads` Worker over a MessagePort                |
-| `ServerChild`     | `External`           | `ServerNode` route                                      | The vanilla server owns the extension-host child; [Cocoon][Cocoon] 🦋 logs and returns                    |
-| `None`            | `None`               | `None` route                                            | No extension host on the route; [Cocoon][Cocoon] 🦋 logs and returns                                      |
-| `WASM`            | `Unsupported`        | `GroveWASM` route                                       | Refused with `Cocoon:Hosting:WASM:Unsupported`                                                           |
+| `ServerChild`     | `External`            | `ServerNode` route                                      | The vanilla server owns the extension-host child; [Cocoon][Cocoon] 🦋 logs and returns                   |
+| `None`            | `None`                | `None` route                                            | No extension host on the route; [Cocoon][Cocoon] 🦋 logs and returns                                     |
+| `WASM`            | `Unsupported`         | `GroveWASM` route                                       | Refused with `Cocoon:Hosting:WASM:Unsupported`                                                           |
 
 > [!NOTE]
 >
@@ -320,8 +320,8 @@ for [Mountain][Mountain] ⛰️'s reverse calls. The Relay client and the serv
 outgoing notification path apply the route policy from
 `Source/Configuration/Route.ts`; the server validates the token.
 
-| Direction                                     | Route                                          | Shape                                       | Purpose                                                                |
-| --------------------------------------------- | ---------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
+| Direction                                      | Route                                          | Shape                                       | Purpose                                                                |
+| ---------------------------------------------- | ---------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
 | [Mountain][Mountain] ⛰️ -> [Cocoon][Cocoon] 🦋 | `/Vine.CocoonService/ProcessMountainRequest`   | Unary `GenericRequest` -> `GenericResponse` | Reverse request to ExtHostContext or lifecycle                         |
 | [Mountain][Mountain] ⛰️ -> [Cocoon][Cocoon] 🦋 | `/Vine.CocoonService/SendMountainNotification` | Unary `GenericNotification` -> `Empty`      | Reverse notification                                                   |
 | [Mountain][Mountain] ⛰️ -> [Cocoon][Cocoon] 🦋 | `/Vine.CocoonService/CancelOperation`          | Unary `CancelOperationRequest` -> `Empty`   | Cancel a pending request with CANCELED                                 |
@@ -441,7 +441,7 @@ runtime classification yields 6 `Native` methods and 559 `Relay` methods.
 
 | Kind       | Source                                                         | Behavior                                                                                                                                                                                                                                                                                                                                   |
 | ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Native`   | `NativeHandlers` authored override (6 entries)                 | Runs the [Cocoon][Cocoon] 🦋 handler. `$getCommands`, `$getTools`, and `$getInitialState` forward through the active Relay hook to [Mountain][Mountain] ⛰️; `$getExtension` answers from the Drive snapshot; `$asBrowserUri` echoes its argument; `$logExtensionHostMessage` logs                                                           |
+| `Native`   | `NativeHandlers` authored override (6 entries)                 | Runs the [Cocoon][Cocoon] 🦋 handler. `$getCommands`, `$getTools`, and `$getInitialState` forward through the active Relay hook to [Mountain][Mountain] ⛰️; `$getExtension` answers from the Drive snapshot; `$asBrowserUri` echoes its argument; `$logExtensionHostMessage` logs                                                          |
 | `Relay`    | Generated row kind in `Configuration/Generated/MainContext.ts` | Calls the Relay hook and returns the result unchanged. An unmapped `-32601`, `Unimplemented`, or `Method ... not found` rejection records `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and resolves `undefined`; other failures record `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagate |
 | `Upstream` | Reserved; 0 rows                                               | Records `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                         |
 | `Discard`  | Undeclared method                                              | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                          |
@@ -701,10 +701,10 @@ allows loopback and allows non-loopback only for a `Remote` policy with
 | `LAND_EXTHOST_CHILD`                                                              | hosting selection           | `1` selects `CocoonChild`                                                               |
 | `LAND_EXTHOST_TRANSPORT`                                                          | transport selection         | Explicit transport name; otherwise `TransportFor` maps the route transport              |
 | `LandRoute` / `LandProfile`                                                       | route record                | Named route or build profile; `Sidecar` is the fallback                                 |
-| `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | route dimensions            | Route record fields mirrored from [Vine][Vine] 🌿                                        |
+| `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | route dimensions            | Route record fields mirrored from [Vine][Vine] 🌿                                       |
 | `LAND_MOUNTAIN_GRPC`                                                              | Relay client                | Full [Mountain][Mountain] ⛰️ `host:port` or URL; overrides host and port                |
 | `MOUNTAIN_GRPC_HOST` / `MOUNTAIN_GRPC_PORT`                                       | Relay client                | Defaults `127.0.0.1` and `50051`                                                        |
-| `COCOON_GRPC_PORT`                                                                | [Vine][Vine] 🌿 server       | [Cocoon][Cocoon] 🦋 listener port; default `50052` on `127.0.0.1`                        |
+| `COCOON_GRPC_PORT`                                                                | [Vine][Vine] 🌿 server      | [Cocoon][Cocoon] 🦋 listener port; default `50052` on `127.0.0.1`                       |
 | `VINE_AUTH_TOKEN`                                                                 | Relay and server            | Per-request `x-vine-auth-token`; when unset the server accepts loopback callers         |
 | `MOUNTAIN_ENABLE_TLS` / `MOUNTAIN_TLS_CA`                                         | Relay client                | Enable HTTPS and supply the CA for `Remote` routes                                      |
 | `LAND_INIT_DATA_FILE`                                                             | InitData                    | Mountain-supplied init payload; used when the file exists                               |
@@ -750,14 +750,14 @@ exits.
 
 ### Graceful shutdown
 
-| Route or signal           | Behavior                                                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `$shutdown`               | Moves `Running` to `ShutdownRequested`, sends `MessageType.Terminate`, and lets the ext host deactivate once           |
-| `extensionHost.close`     | Same graceful terminate path as `$shutdown`                                                                            |
-| `extensionHost.reload`    | Moves `Running` to `Reloading`, sends `MessageType.Terminate`, and lets [Mountain][Mountain] ⛰️ relaunch after exit    |
-| Duplicate terminate route | Returns without a second terminate frame while the host is already terminating                                         |
+| Route or signal           | Behavior                                                                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `$shutdown`               | Moves `Running` to `ShutdownRequested`, sends `MessageType.Terminate`, and lets the ext host deactivate once            |
+| `extensionHost.close`     | Same graceful terminate path as `$shutdown`                                                                             |
+| `extensionHost.reload`    | Moves `Running` to `Reloading`, sends `MessageType.Terminate`, and lets [Mountain][Mountain] ⛰️ relaunch after exit     |
+| Duplicate terminate route | Returns without a second terminate frame while the host is already terminating                                          |
 | `SIGINT` / `SIGTERM`      | Calls transport cleanup (stops the [Vine][Vine] 🌿 server and removes the socket file on the listener path) and exits 0 |
-| `LAND_SHIM_EXIT_AFTER_MS` | Test hook: schedules cleanup and a clean exit after the configured delay                                               |
+| `LAND_SHIM_EXIT_AFTER_MS` | Test hook: schedules cleanup and a clean exit after the configured delay                                                |
 
 The lifecycle cell in `Source/Protocol/ReverseDefaults.ts` records
 `Running -> ShutdownRequested|Reloading -> Deactivating -> Flushed -> Exited`,

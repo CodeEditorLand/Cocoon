@@ -34,7 +34,6 @@ export default async (
 
 	Headers: http2.IncomingHttpHeaders,
 ): Promise<void> => {
-
 	Stream.on("error", () => {});
 
 	const Path = typeof Headers[":path"] === "string" ? Headers[":path"] : "";

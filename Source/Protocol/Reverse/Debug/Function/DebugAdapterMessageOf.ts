@@ -13,7 +13,6 @@ export default (
 
 	Method: string,
 ): { Handle: number; Message: any } => {
-
 	let HandleRaw: any;
 
 	let Message: any;

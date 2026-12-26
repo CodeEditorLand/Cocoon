@@ -11,7 +11,6 @@ import {
 
 /** Decodes the JSON payload of an `extensionHostMessage` notification. */
 export default (Parameter: string): Uint8Array => {
-
 	let Payload: any;
 
 	try {

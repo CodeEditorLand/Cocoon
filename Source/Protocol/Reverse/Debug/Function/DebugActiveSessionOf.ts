@@ -37,7 +37,6 @@ import DebugSessionDTOOf from "./DebugSessionDTOOf.js";
 /** Extracts the optional active debug-session DTO (`null` clears it). */
 
 export default (Payload: any, Method: string): any => {
-
 	let Raw = UnwrapValue(Payload);
 
 	if (Raw && typeof Raw === "object" && !Array.isArray(Raw)) {

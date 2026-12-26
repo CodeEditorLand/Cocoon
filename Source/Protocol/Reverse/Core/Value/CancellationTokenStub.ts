@@ -26,7 +26,6 @@ const CancellationTokenStub = Object.freeze({
 
 		return Token
 			? Token.onCancellationRequested(Listener)
-
 			: { dispose: () => {} };
 	},
 });

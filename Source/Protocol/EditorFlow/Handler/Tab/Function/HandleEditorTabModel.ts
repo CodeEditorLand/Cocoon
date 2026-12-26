@@ -23,7 +23,6 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-
 	const Flow = EditorFlowStateOf(State);
 
 	const Groups = NormalizeTabGroups(Payload, Flow, Method);

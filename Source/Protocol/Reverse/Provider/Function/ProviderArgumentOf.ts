@@ -7,7 +7,6 @@
 /** Reads one positional or named payload argument. */
 
 export default (Payload: any, Index: number, Key: string): any => {
-
 	if (Array.isArray(Payload)) {
 		return Payload[Index];
 	}

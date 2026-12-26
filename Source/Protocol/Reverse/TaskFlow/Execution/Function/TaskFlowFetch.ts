@@ -29,11 +29,9 @@ export default async (
 
 	_Method: string,
 ): Promise<any[]> => {
-
 	const DirectHandle = Array.isArray(Payload) ? Payload[0] : Payload?.handle;
 
 	const DirectValidTypes = Array.isArray(Payload)
-
 		? Payload[1]
 		: Payload?.validTypes;
 

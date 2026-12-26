@@ -11,7 +11,6 @@ import URIOf from "../../Core/Identity/Function/URIOf.js";
 /** Reads `[handle, resource]` from Mountain's language-feature arguments. */
 
 export default (Args: any[], Method: string): [any, any] => {
-
 	return [
 		HandleOf({ handle: Args[0] }, Method),
 

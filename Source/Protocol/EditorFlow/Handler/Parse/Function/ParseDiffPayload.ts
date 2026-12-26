@@ -15,7 +15,6 @@ export default (
 
 	Method: string,
 ): { ID: string; Diff: any } => {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw)) {
@@ -49,9 +48,7 @@ export default (
 		Object.prototype.hasOwnProperty.call(Raw, "diffInformation") ||
 		Object.prototype.hasOwnProperty.call(Raw, "diffInfo") ||
 		Object.prototype.hasOwnProperty.call(Raw, "diff")
-
 			? (Raw.diffInformation ?? Raw.diffInfo ?? Raw.diff)
-
 			: Raw.data;
 
 	return { Diff, ID };

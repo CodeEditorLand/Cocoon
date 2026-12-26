@@ -17,7 +17,6 @@ import LanguageModelAccessListOf from "../Function/LanguageModelAccessListOf.js"
 /** Language-model notification routes (model list, access list, tool list). */
 
 const LanguageModelNotificationRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostChatProvider$onChatModelsChange: {
 		Kind: "Notification",
 
@@ -59,9 +58,7 @@ const LanguageModelNotificationRoutes: Record<string, ReverseRoute> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const ToolsRaw = Array.isArray(Payload)
-
 				? Payload.length === 1 && Array.isArray(Payload[0])
-
 					? Payload[0]
 					: Payload
 				: (Payload?.tools ?? Payload?.value);

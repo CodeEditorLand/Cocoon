@@ -19,7 +19,6 @@ export default (
 
 	Label: string,
 ): string => {
-
 	const Raw = DocumentMetadataValueOf(Payload, Keys);
 
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;

@@ -28,7 +28,6 @@ export default (
 
 	Position: number,
 ): { Added: boolean; Editor: EditorFlowEditor } => {
-
 	const Key = KeyOf(Uri);
 
 	const ExistingID = Flow.EditorByKey.get(Key);

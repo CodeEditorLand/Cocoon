@@ -19,7 +19,6 @@ import ProviderArgumentOf from "./ProviderArgumentOf.js";
 /** Builds the shared coverage-details pull route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

@@ -13,7 +13,6 @@ import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 /** Builds one `ExtHostChatAgents2.$onDidChange*` cache-clearing notification. */
 
 export default (Method: string): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

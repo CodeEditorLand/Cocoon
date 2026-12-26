@@ -6,7 +6,6 @@
 
 /** Canonical Mountain route preset rows (mirrors Mountain `Route::PRESETS`). */
 const MountainPresets: ReadonlyArray<{
-
 	readonly Name: string;
 
 	readonly Shell: string;
@@ -20,7 +19,6 @@ const MountainPresets: ReadonlyArray<{
 	readonly Compile: readonly string[];
 }> = [
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -35,7 +33,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -50,7 +47,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Desktop"],
 
 		ExtensionHost: "ServerNode",
@@ -65,7 +61,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -80,7 +75,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "GroveWASM",
@@ -95,7 +89,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "GroveWASM",
@@ -110,7 +103,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -125,7 +117,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHostWorker"],
 
 		ExtensionHost: "WebWorker",
@@ -140,7 +131,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["IPC"],
 
 		ExtensionHost: "CocoonNode",
@@ -155,7 +145,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static"],
 
 		ExtensionHost: "None",
@@ -170,7 +159,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static"],
 
 		ExtensionHost: "ServerNode",
@@ -185,7 +173,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Server"],
 
 		ExtensionHost: "ServerNode",
@@ -200,7 +187,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Server"],
 
 		ExtensionHost: "ServerNode",
@@ -215,7 +201,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Server"],
 
 		ExtensionHost: "ServerNode",
@@ -230,7 +215,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -245,7 +229,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -260,7 +243,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -275,7 +257,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static"],
 
 		ExtensionHost: "None",
@@ -290,7 +271,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -305,7 +285,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHost"],
 
 		ExtensionHost: "CocoonNode",
@@ -320,7 +299,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHostWorker"],
 
 		ExtensionHost: "WebWorker",
@@ -335,7 +313,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHostWorker"],
 
 		ExtensionHost: "WebWorker",
@@ -350,7 +327,6 @@ const MountainPresets: ReadonlyArray<{
 	},
 
 	{
-
 		Compile: ["Static", "ExtensionHostWorker"],
 
 		ExtensionHost: "WebWorker",

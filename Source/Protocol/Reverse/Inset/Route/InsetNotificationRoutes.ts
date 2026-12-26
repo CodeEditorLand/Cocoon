@@ -15,7 +15,6 @@ import OnDidReceiveMessageRoute from "../Function/OnDidReceiveMessageRoute.js";
 /** Editor-inset reverse notification routes. */
 
 const InsetNotificationRoutes: Record<string, ReverseRoute> = {
-
 	$onDidDispose: InsetDisposeRoute(),
 
 	$onDidReceiveMessage: OnDidReceiveMessageRoute(),

@@ -35,7 +35,6 @@ export default async (
 
 	Method: string,
 ): Promise<any> => {
-
 	const Task = TaskFlowTaskOf(Payload);
 
 	if (!Task || typeof Task !== "object") {

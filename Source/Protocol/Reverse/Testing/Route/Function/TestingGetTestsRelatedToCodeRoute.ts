@@ -21,7 +21,6 @@ import TestingArgumentOf from "../../Function/TestingArgumentOf.js";
 /** Builds the `$getTestsRelatedToCode` request route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

@@ -15,7 +15,6 @@ export default (
 
 	Method: string,
 ): {
-
 	ID: string | number;
 
 	ExtHostTerminalId: string | undefined;
@@ -26,7 +25,6 @@ export default (
 
 	Pid: any;
 } => {
-
 	if (
 		Array.isArray(Payload) &&
 		Payload.length >= 3 &&
@@ -40,13 +38,11 @@ export default (
 
 		const LaunchConfig =
 			Raw && typeof Raw === "object" && !Array.isArray(Raw)
-
 				? {
 						...Raw,
 
 						name: typeof Raw.name === "string" ? Raw.name : Name,
 					}
-
 				: { name: Name };
 
 		const ExtHostTerminalIDRaw = Payload[1];
@@ -82,7 +78,6 @@ export default (
 	const ExtHostTerminalIDRaw =
 		typeof Record === "object" && Record !== null
 			? (Record.extHostTerminalId ?? Record.extHostId)
-
 			: undefined;
 
 	const LaunchConfig: any = { name: Name };

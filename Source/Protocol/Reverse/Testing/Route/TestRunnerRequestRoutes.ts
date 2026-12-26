@@ -21,7 +21,6 @@ import TestRunnerBufferOf from "../TestRunner/Function/TestRunnerBufferOf.js";
 import TestRunnerScalarOf from "../TestRunner/Function/TestRunnerScalarOf.js";
 
 const TestRunnerRequestRoutes: Record<string, ReverseRoute> = {
-
 	$extensionTestsExecute: {
 		Kind: "Request",
 

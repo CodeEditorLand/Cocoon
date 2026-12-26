@@ -21,7 +21,6 @@ import CallbackNumberOr from "../../Helper/Function/CallbackNumberOr.js";
 /** Custom-editor view-state restore route (request). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

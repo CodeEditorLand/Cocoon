@@ -17,7 +17,6 @@ export default (
 
 	Method: string,
 ): {
-
 	Resource: any;
 
 	ViewType: string;
@@ -28,7 +27,6 @@ export default (
 
 	Position: number;
 } => {
-
 	let ResourceRaw: any;
 
 	let ViewTypeRaw: any;

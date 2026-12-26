@@ -8,7 +8,6 @@ import State from "../Value/State.js";
 
 /** Whether a terminate frame was requested and the exit is still pending. */
 export default (): boolean => {
-
 	const State_ = State.LifecycleCell.State;
 
 	return (

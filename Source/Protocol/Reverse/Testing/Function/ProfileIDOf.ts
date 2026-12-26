@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Extracts a required test-profile id. */
 
 export default (Payload: any, Method: string): string | number => {
-
 	const Raw =
 		Payload?.profileId ??
 		Payload?.profileID ??

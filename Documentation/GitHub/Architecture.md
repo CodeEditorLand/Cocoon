@@ -90,15 +90,15 @@ init-data construction, the reverse bridge, the Cocoon-side [Vine][Vine] 🌿 
 server, telemetry, diagnostics, and build configuration. The extension API
 implementation itself comes from Microsoft's code compiled by [Rest][Rest] ⛱️.
 
-| Attribute   | Value                                                                                                                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language    | `TypeScript` on Node.js                                                                                                                      |
-| Role        | Single-process host of vanilla `extensionHostProcess.js` (default `CocoonInProcess`)                                                         |
-| Hosted code | [Rest][Rest] ⛱️'s compiled tree (`@codeeditorland/rest`, `Target/Microsoft/VSCode/out`)                                                      |
-| RPC         | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                                                                                       |
+| Attribute   | Value                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language    | `TypeScript` on Node.js                                                                                                                        |
+| Role        | Single-process host of vanilla `extensionHostProcess.js` (default `CocoonInProcess`)                                                           |
+| Hosted code | [Rest][Rest] ⛱️'s compiled tree (`@codeeditorland/rest`, `Target/Microsoft/VSCode/out`)                                                        |
+| RPC         | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                                                                                         |
 | Native link | [Vine][Vine] 🌿 gRPC, loopback + token + optional TLS; [Cocoon][Cocoon] 🦋 serves `Vine.CocoonService` on `COCOON_GRPC_PORT` (default `50052`) |
-| Telemetry   | OTLP only, dev-opt-in                                                                                                                        |
-| Scripts     | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                    |
+| Telemetry   | OTLP only, dev-opt-in                                                                                                                          |
+| Scripts     | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                      |
 
 ---
 
@@ -158,7 +158,7 @@ tsconfig.check.json                       type-check project
 
 | Path                                                  | Purpose                                                                                                                                                                                                                                                                              |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts`      | Composition root: resolves [Rest][Rest] ⛱️ output, selects hosting/transport, starts the [Vine][Vine] 🌿 gRPC server, wires `Protocol/*` and `Hooks/*`, imports `extensionHostProcess.js`, and installs the storage-flush exit gate                                                   |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts`      | Composition root: resolves [Rest][Rest] ⛱️ output, selects hosting/transport, starts the [Vine][Vine] 🌿 gRPC server, wires `Protocol/*` and `Hooks/*`, imports `extensionHostProcess.js`, and installs the storage-flush exit gate                                                  |
 | `Source/Bootstrap/Implementation/Cocoon/Port.ts`      | `RunPort` - shared `Ready` -> `InitData` -> `Initialized` -> `RPCProtocol` handshake over a `MessagePortLike`; resets the Relay capture on close                                                                                                                                     |
 | `Source/Bootstrap/Implementation/Cocoon/Hosting.ts`   | `HostingPlan` - runtime hosting selection (`CocoonInProcess` default, `CocoonChild`, `WebWorker`, `ServerChild` external, `None`, `WASM`/unsupported)                                                                                                                                |
 | `Source/Bootstrap/Implementation/Cocoon/Child.ts`     | `RunChild`/`ChildEnvironment` - optional child hosting variant (`LAND_EXTHOST_CHILD=1`)                                                                                                                                                                                              |
@@ -190,7 +190,7 @@ tsconfig.check.json                       type-check project
 | `Source/Debug/Server.ts`                              | `DebugServer`-gated HTTP server bound to loopback; `/health` carries `bridge` (`MainContext`/`Lifecycle`) and `build`                                                                                                                                                                |
 | `Source/Services/Dev/Log.ts`                          | Tag-filtered diagnostic logger                                                                                                                                                                                                                                                       |
 | `Source/Utility/Land/Fix/Log.ts`                      | Structured synchronous logger with once-only variants                                                                                                                                                                                                                                |
-| `Source/Export.ts`                                    | [Cocoon][Cocoon] 🦋 export dialect and payload contract declarations scanned by [Exchange][Exchange] 🔁                                                                                                                                                                                |
+| `Source/Export.ts`                                    | [Cocoon][Cocoon] 🦋 export dialect and payload contract declarations scanned by [Exchange][Exchange] 🔁                                                                                                                                                                              |
 | `Source/Run.sh`                                       | Dev compile + watch entry (`pnpm Run`)                                                                                                                                                                                                                                               |
 | `Source/prepublishOnly.sh`                            | Builds configuration, source, and the content bundles                                                                                                                                                                                                                                |
 | `Source/Smoke.mjs`                                    | Variant load checks, route smokes, and `Target/receipts/Build.json`                                                                                                                                                                                                                  |

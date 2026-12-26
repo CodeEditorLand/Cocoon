@@ -23,7 +23,6 @@ import ExtHostCallbackTextOf from "../../Helper/Function/ExtHostCallbackTextOf.j
 /** Builds the shared `ExtHostStorage.$acceptValue` notification route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

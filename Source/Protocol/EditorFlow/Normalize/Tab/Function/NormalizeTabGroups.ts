@@ -19,7 +19,6 @@ export default (
 
 	Method: string,
 ): EditorFlowTabGroup[] => {
-
 	let RawList: any[];
 
 	if (Array.isArray(Payload)) {
@@ -61,7 +60,6 @@ export default (
 		if (!Group.IsActive) continue;
 
 		if (ActiveSeen) Group.IsActive = false;
-
 		else ActiveSeen = true;
 	}
 
@@ -78,7 +76,6 @@ export default (
 			if (!Tab.IsActive) continue;
 
 			if (TabActiveSeen) Tab.IsActive = false;
-
 			else TabActiveSeen = true;
 		}
 	}

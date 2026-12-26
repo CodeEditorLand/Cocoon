@@ -7,7 +7,6 @@
 /** Stable map key for one URI component record (matches `Reverse.ts`). */
 
 export default (Uri: any): string => {
-
 	return JSON.stringify([
 		Uri?.scheme ?? "",
 

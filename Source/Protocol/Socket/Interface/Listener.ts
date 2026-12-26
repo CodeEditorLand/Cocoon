@@ -8,7 +8,6 @@ import type net from "node:net";
 
 /** Active IPC listener with idempotent cleanup. */
 export default interface Listener {
-
 	/** Underlying server. */
 	Server: net.Server;
 

@@ -33,7 +33,6 @@
 /** Reads a positional or named argument for one workspace-trust/MCP route payload. */
 
 export default (Payload: any, Index: number, Key: string): any => {
-
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object" && Key in Payload) {

@@ -24,7 +24,6 @@ export default async (
 
 	Delay: number = Number(process.env["LAND_DRIVE_DELAY_MS"] ?? 300),
 ): Promise<void> => {
-
 	// Seed the `$getExtension` snapshot before the ext host starts activating
 	// extensions, so `ExtHostExtensionService.getExtension` resolves real
 	// descriptions even if Mountain sends `$getExtension` during startup.

@@ -11,7 +11,6 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Extracts and normalizes the URI of a `$canOpenUri` payload. */
 
 export default (Payload: any, Method: string): any => {
-
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {

@@ -6,7 +6,6 @@
 
 /** Decoded `Vine.Envelope` (raw nested message bytes per arm). */
 export default interface DecodedEnvelope {
-
 	readonly Notification?: Buffer;
 
 	readonly Request?: Buffer;

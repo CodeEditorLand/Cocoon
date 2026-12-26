@@ -7,9 +7,7 @@
 /** Reads the participant timeout from the will-operation payload. */
 
 export default (Payload: any): number => {
-
 	const Raw = Array.isArray(Payload)
-
 		? Payload[2]
 		: (Payload?.timeout ?? Payload?.timeoutMs);
 

@@ -11,9 +11,7 @@ import CallbackFirstOf from "./CallbackFirstOf.js";
 /** Requires a non-empty view id from a positional array or named payload. */
 
 export default (Payload: any, Method: string): string => {
-
 	const Raw = Array.isArray(Payload)
-
 		? Payload[0]
 		: CallbackFirstOf(Payload, 0, ["viewId", "treeViewId", "id"]);
 

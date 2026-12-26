@@ -7,7 +7,6 @@
 /** Normalizes an optional list of tree-item handles. */
 
 export default (Value: any): string[] | undefined => {
-
 	if (!Array.isArray(Value)) return undefined;
 
 	return Value.map((Each: any) =>

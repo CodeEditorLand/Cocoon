@@ -13,7 +13,6 @@ import MarkerDTOOf from "./MarkerDTOOf.js";
 /** Builds vanilla `$acceptMarkersChange` data from a diagnostics payload. */
 
 export default (Payload: any): any[] => {
-
 	let Record: any;
 
 	let RawEntries: any[] | undefined;
@@ -59,19 +58,14 @@ export default (Payload: any): any[] => {
 
 	if (Record) {
 		RawEntries = Array.isArray(Record.entries)
-
 			? Record.entries
 			: Array.isArray(Record.data)
-
 				? Record.data
 				: Array.isArray(Record.markers)
-
 					? Record.markers
 					: Array.isArray(Record.changes)
-
 						? Record.changes
 						: Array.isArray(Record.changedURIs)
-
 							? Record.changedURIs
 							: undefined;
 	}
@@ -126,10 +120,8 @@ export default (Payload: any): any[] => {
 
 	if (Order.length === 0 && Record) {
 		const Uris = Array.isArray(Record.uris)
-
 			? Record.uris
 			: Array.isArray(Record.Uris)
-
 				? Record.Uris
 				: [];
 

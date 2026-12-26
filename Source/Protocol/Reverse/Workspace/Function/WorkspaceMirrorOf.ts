@@ -21,7 +21,6 @@ import WorkspaceMode from "../Value/WorkspaceMode.js";
 /** Returns (creating on first use) the workspace mirror for `State`. */
 
 export default (State: ReverseState): ReverseWorkspaceMirror => {
-
 	let Mirror = WorkspaceMirrors.get(State);
 
 	if (!Mirror) {

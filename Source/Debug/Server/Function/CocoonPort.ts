@@ -6,7 +6,6 @@
 
 /** Reads `DebugServerPortCocoon`, defaulting to 9934. */
 export default (): number => {
-
 	const V = process.env.DebugServerPortCocoon;
 
 	const N = V ? Number.parseInt(V, 10) : Number.NaN;

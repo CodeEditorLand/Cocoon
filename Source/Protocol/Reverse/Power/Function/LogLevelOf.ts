@@ -11,7 +11,6 @@ import PowerArgumentOf from "./PowerArgumentOf.js";
 /** Extracts the numeric VS Code `LogLevel` for `$setLogLevel`. */
 
 export default (Payload: any): number => {
-
 	const Raw =
 		PowerArgumentOf(Payload, 0, "logLevel") ??
 		PowerArgumentOf(Payload, 0, "level");
@@ -21,7 +20,6 @@ export default (Payload: any): number => {
 			? Raw
 			: typeof Raw === "string" && Raw.length > 0
 				? Number(Raw)
-
 				: NaN;
 
 	if (!Number.isFinite(Level)) {

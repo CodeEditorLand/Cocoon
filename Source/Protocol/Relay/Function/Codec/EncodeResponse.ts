@@ -17,7 +17,6 @@ export default (
 
 	Error?: { Code: number; Message: string; Data?: Buffer },
 ): Buffer => {
-
 	const Response: {
 		RequestIdentifier: number;
 

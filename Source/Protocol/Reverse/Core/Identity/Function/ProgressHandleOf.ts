@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Extracts a progress handle, coercing Sky's stringified numeric handles. */
 
 export default (Payload: any, Method: string): string | number => {
-
 	const Raw = Payload?.handle ?? Payload?.id;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) {

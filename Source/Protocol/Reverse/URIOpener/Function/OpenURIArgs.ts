@@ -15,7 +15,6 @@ import URIOpenerIDOf from "./URIOpenerIDOf.js";
 /** Builds the `$openUri` argument list (`{ resolvedUri, sourceUri, viewColumn }`). */
 
 export default (Payload: any): unknown[] => {
-
 	const ID = URIOpenerIDOf(Payload, "ExtHostUriOpeners$openUri");
 
 	const Context =
@@ -28,7 +27,6 @@ export default (Payload: any): unknown[] => {
 			: Payload;
 
 	const ResolvedRaw = Array.isArray(Payload)
-
 		? Payload[1]
 		: (Context?.resolvedUri ??
 			Context?.uri ??
@@ -49,9 +47,7 @@ export default (Payload: any): unknown[] => {
 	}
 
 	const SourceRaw = Array.isArray(Payload)
-
 		? (Payload[2] ?? ResolvedRaw)
-
 		: (Context?.sourceUri ?? Payload?.sourceUri ?? ResolvedRaw);
 
 	const ViewColumn =

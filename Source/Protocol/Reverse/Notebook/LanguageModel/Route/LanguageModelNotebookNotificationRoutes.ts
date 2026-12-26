@@ -23,7 +23,6 @@ import WrapSerializable from "../../Serialization/Function/WrapSerializable.js";
 /** LM binary-buffer and notebook delta notification routes. */
 
 const LanguageModelNotebookNotificationRoutes: Record<string, ReverseRoute> = {
-
 	$acceptDocumentAndEditorsDelta: {
 		Kind: "Notification",
 

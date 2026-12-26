@@ -8,6 +8,5 @@ import TLSEnv from "../Value/TLSEnv.js";
 
 /** Whether `MOUNTAIN_ENABLE_TLS` enables TLS on Vine servers/clients. */
 export default (): boolean => {
-
 	return /^(1|true|yes|on)$/i.test(process.env[TLSEnv]?.trim() ?? "");
 };

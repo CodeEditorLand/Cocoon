@@ -8,12 +8,10 @@ import type RelayHook from "../Type/RelayHook.js";
 
 /** Mutable module state shared by the MainContext leaves. */
 const State: {
-
 	ActiveRelay: RelayHook | undefined;
 
 	ExtensionDescriptions: any[] | undefined;
 } = {
-
 	ActiveRelay: undefined,
 
 	ExtensionDescriptions: undefined,

@@ -15,7 +15,6 @@ import SecretChangedRoute from "./SecretChangedRoute.js";
 /** Reverse notifications for languages, syntax highlighting and secrets. */
 
 const LanguageSecretNotificationRoutes: Record<string, ReverseRoute> = {
-
 	$acceptLanguageIds: AcceptLanguageIDsRoute(),
 
 	$acceptSyntaxHighlightingThemeChanged:

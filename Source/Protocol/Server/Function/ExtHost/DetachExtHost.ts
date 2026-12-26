@@ -10,7 +10,6 @@ import State from "../../Value/State.js";
 
 /** Clears the registered ext-host sink (optionally only when it is `Sink`). */
 export default (Sink?: ExtHostSink): void => {
-
 	if (!Sink || State.ExtHost === Sink) {
 		State.ExtHost = undefined;
 	}

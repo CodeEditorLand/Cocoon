@@ -8,7 +8,6 @@ import DecodeBase64 from "./DecodeBase64.js";
 
 /** Extracts bytes from one buffer-shaped value. */
 export default function BufferBytes(Value: unknown): Uint8Array | undefined {
-
 	if (Value === null || Value === undefined) return undefined;
 
 	if (typeof Value === "string") return DecodeBase64(Value);

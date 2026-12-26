@@ -19,7 +19,6 @@ import CallbackURIOf from "../../Helper/Function/CallbackURIOf.js";
 /** Link-presentation watcher creation route (request). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

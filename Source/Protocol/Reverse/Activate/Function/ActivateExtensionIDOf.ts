@@ -30,7 +30,6 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Extracts the extension id from a `$activate` payload. */
 
 export default (Payload: any): string => {
-
 	let Raw: any = Payload;
 
 	if (Array.isArray(Payload)) {
@@ -44,7 +43,6 @@ export default (Payload: any): string => {
 			? Raw
 			: Raw && typeof Raw === "object"
 				? (Raw.value ?? Raw.id)
-
 				: undefined;
 
 	if (typeof ID !== "string" || ID.trim().length === 0) {

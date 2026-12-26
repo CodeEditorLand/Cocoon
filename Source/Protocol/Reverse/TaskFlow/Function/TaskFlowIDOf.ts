@@ -7,7 +7,6 @@
 /** Extracts a stable task/execution id as a string. */
 
 export default (Task: any, Fallback?: any): string => {
-
 	const Raw =
 		Task?._id ?? Task?.id ?? Task?.taskId ?? Task?.executionId ?? Fallback;
 

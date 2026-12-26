@@ -10,6 +10,5 @@ import State from "../Value/State.js";
 
 /** Resets the lifecycle cell to `Running` for a new protocol session. */
 export default (): void => {
-
 	State.LifecycleCell = NewLifecycleCell();
 };

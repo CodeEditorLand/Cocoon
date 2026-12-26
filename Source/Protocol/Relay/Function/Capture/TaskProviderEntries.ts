@@ -10,7 +10,6 @@ import State from "../../Value/State.js";
 
 /** Return the task providers currently registered by the ext host. */
 export default (): TaskProviderEntry[] => {
-
 	return [...State.TaskProviders.entries()].map(([Handle, Type]) => ({
 		Handle,
 		Type,

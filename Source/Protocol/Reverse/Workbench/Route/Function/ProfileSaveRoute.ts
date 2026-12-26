@@ -19,7 +19,6 @@ import CallbackFirstOf from "../../Helper/Function/CallbackFirstOf.js";
 /** Profile save route (request). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

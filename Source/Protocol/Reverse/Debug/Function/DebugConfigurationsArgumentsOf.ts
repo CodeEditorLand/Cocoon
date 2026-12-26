@@ -15,7 +15,6 @@ export default (
 
 	Method: string,
 ): { Handle: number; FolderUri: any } => {
-
 	let HandleRaw: any;
 
 	let FolderRaw: any;

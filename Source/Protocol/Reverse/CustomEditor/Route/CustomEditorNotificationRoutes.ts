@@ -27,7 +27,6 @@ import CustomEditorViewTypeOf from "../Function/CustomEditorViewTypeOf.js";
 /** Builds the custom-editor notification routes. */
 
 export default (): Record<string, ReverseRoute> => {
-
 	return {
 		ExtHostCustomEditors$disposeCustomDocument: {
 			Kind: "Notification",

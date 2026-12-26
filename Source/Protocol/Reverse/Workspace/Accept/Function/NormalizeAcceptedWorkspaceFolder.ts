@@ -13,7 +13,6 @@ export default (
 
 	Position: number,
 ): any => {
-
 	if (!Folder || typeof Folder !== "object") return undefined;
 
 	const Uri = NormalizeWorkspaceURIValue(Folder.uri);
@@ -30,7 +29,6 @@ export default (
 	return {
 		index:
 			typeof Folder.index === "number" && Number.isFinite(Folder.index)
-
 				? Folder.index
 				: Position,
 

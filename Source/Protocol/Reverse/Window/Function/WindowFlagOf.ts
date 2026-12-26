@@ -42,15 +42,12 @@
 /** Normalizes one window focus/active boolean payload. */
 
 export default (Payload: any, Key: string): boolean => {
-
 	const Raw = Array.isArray(Payload)
-
 		? Payload[0]
 		: Payload && typeof Payload === "object"
 			? (Payload[Key] ??
 				Payload[Key === "focused" ? "isFocused" : "isActive"] ??
 				Payload.value)
-
 			: Payload;
 
 	if (typeof Raw === "boolean") return Raw;

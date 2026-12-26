@@ -19,7 +19,6 @@ export default (
 
 	Kind: "panel" | "view",
 ): ReverseWebviewRecord => {
-
 	const Key = WebviewKeyOf(Kind, Handle);
 
 	let Record = State.Webviews.Records.get(Key);

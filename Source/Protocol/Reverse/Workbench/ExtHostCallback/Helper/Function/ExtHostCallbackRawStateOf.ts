@@ -7,7 +7,6 @@
 /** Serializes the raw memento state text `$acceptValue` expects. */
 
 export default (Value: any): string => {
-
 	if (typeof Value === "string") {
 		return Value;
 	}

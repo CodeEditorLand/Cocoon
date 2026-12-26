@@ -7,10 +7,8 @@
 /** Normalizes a restored webview panel's `initData` for `$deserializeWebviewPanel`. */
 
 export default (Value: any): any => {
-
 	const Raw =
 		Value && typeof Value === "object" && !Array.isArray(Value)
-
 			? Value
 			: {};
 
@@ -27,7 +25,6 @@ export default (Value: any): any => {
 			PanelOptions &&
 			typeof PanelOptions === "object" &&
 			!Array.isArray(PanelOptions)
-
 				? PanelOptions
 				: {},
 
@@ -37,7 +34,6 @@ export default (Value: any): any => {
 			WebviewOptions &&
 			typeof WebviewOptions === "object" &&
 			!Array.isArray(WebviewOptions)
-
 				? WebviewOptions
 				: {},
 	};

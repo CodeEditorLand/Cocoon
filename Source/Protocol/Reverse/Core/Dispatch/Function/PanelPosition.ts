@@ -7,7 +7,6 @@
 /** Computes the 0-based `EditorGroupColumn` for a panel view state. */
 
 export default (Payload: any): number => {
-
 	if (typeof Payload?.position === "number" && Payload.position >= 0) {
 		return Payload.position;
 	}

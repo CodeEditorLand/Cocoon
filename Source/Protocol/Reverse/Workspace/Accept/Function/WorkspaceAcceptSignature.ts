@@ -11,7 +11,6 @@ import WorkspaceURIKey from "./WorkspaceURIKey.js";
 /** Canonical key of the accepted workspace folders, configuration and mode. */
 
 export default (Workspace: any, Mode: number): string => {
-
 	const Configuration = Workspace?.configuration ?? null;
 
 	const Folders = Array.isArray(Workspace?.folders) ? Workspace.folders : [];

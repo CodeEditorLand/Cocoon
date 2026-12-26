@@ -25,7 +25,6 @@ const Fn = async function (
 
 	Phase: ReverseWorkspacePhase,
 ): Promise<void> {
-
 	const Mirror = WorkspaceMirrorOf(State);
 
 	const Signature = WorkspaceAcceptSignature(Workspace, Mode);

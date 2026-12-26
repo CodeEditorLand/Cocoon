@@ -19,7 +19,6 @@ import TestingArgumentOf from "../../Function/TestingArgumentOf.js";
 /** Builds the `$provideTestFollowups` pull route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

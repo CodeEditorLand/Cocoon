@@ -12,7 +12,6 @@ export default (
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): string => {
-
 	const Value = Env[Name]?.trim();
 
 	return Value && Value.length > 0 ? Value : Fallback;

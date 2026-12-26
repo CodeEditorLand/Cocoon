@@ -18,7 +18,6 @@ export default (
 
 	Lifecycle: InitDataLifecycle,
 ): any => {
-
 	if (!Data || typeof Data !== "object") {
 		Lifecycle.Advance();
 

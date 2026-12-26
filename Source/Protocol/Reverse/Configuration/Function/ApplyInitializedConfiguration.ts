@@ -19,7 +19,6 @@ export default async (
 
 	Data: any,
 ): Promise<void> => {
-
 	const Mirror = ConfigurationMirrorOf(State);
 
 	const Signature = ConfigurationSignatureOf(Data, {

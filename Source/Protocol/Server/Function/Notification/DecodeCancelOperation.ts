@@ -10,6 +10,5 @@ import type DecodedCancelOperation from "../../Interface/DecodedCancelOperation.
 
 /** Decodes `Vine.CancelOperationRequest`. */
 export default (Bytes: Buffer): DecodedCancelOperation => {
-
 	return DecodeCancelOperationBytes(Bytes);
 };

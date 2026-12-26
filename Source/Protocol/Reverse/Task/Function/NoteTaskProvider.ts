@@ -15,7 +15,6 @@ export default (
 
 	Provider: TaskFlowProviderRef,
 ): void => {
-
 	State.Tasks.Providers.set(Provider.Handle, {
 		Handle: Provider.Handle,
 

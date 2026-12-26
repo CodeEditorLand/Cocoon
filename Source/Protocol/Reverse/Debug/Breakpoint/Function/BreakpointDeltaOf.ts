@@ -13,7 +13,6 @@ import BreakpointIDOf from "./BreakpointIDOf.js";
 /** Builds the vanilla `IBreakpointsDelta` for `$acceptBreakpointsDelta`. */
 
 export default (Payload: any, Method: string): any => {
-
 	let Raw = Payload;
 
 	if (Array.isArray(Raw) && Raw.length === 1) Raw = Raw[0];
@@ -56,9 +55,7 @@ export default (Payload: any, Method: string): any => {
 		Changed.length === 0 &&
 		Removed.length === 0 &&
 		Array.isArray(Raw.breakpoints)
-
 			? BreakpointDTOsOf(Raw.breakpoints)
-
 			: [];
 
 	const Out: any = {};

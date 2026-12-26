@@ -26,7 +26,6 @@ export default async (
 
 	Position?: number,
 ): Promise<string | undefined> => {
-
 	const Key = DocumentKeyOf(Uri);
 
 	if (!State.Documents.has(Key)) return undefined;

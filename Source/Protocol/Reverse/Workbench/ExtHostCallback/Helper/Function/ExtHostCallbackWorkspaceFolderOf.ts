@@ -11,7 +11,6 @@ import ExtHostCallbackArgumentOf from "./ExtHostCallbackArgumentOf.js";
 /** Reads the workspace-folder URI argument for an edit-session route. */
 
 export default (Payload: any): any => {
-
 	return NormalizeURI(
 		ExtHostCallbackArgumentOf(Payload, 0, "workspaceFolder") ??
 			ExtHostCallbackArgumentOf(Payload, 0, "folder") ??

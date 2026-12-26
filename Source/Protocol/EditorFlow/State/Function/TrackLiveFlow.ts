@@ -13,6 +13,5 @@ import LiveEditorFlows from "../Value/LiveEditorFlows.js";
 /** Records one live flow so URI lookups can reach its editors. */
 
 export default (Flow: EditorFlowState, State: ReverseState): void => {
-
 	if (!LiveEditorFlows.has(Flow)) LiveEditorFlows.set(Flow, State);
 };

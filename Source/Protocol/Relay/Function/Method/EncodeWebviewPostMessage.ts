@@ -14,14 +14,12 @@ import EncodeBufferBase64 from "../../../ReverseDefaults/Function/EncodeBufferBa
 export default (
 	Arguments: any[],
 ): {
-
 	handle: any;
 
 	message: any;
 
 	buffers: string[];
 } => {
-
 	const Args = Array.isArray(Arguments) ? Arguments : [];
 
 	const Buffers: string[] = [];

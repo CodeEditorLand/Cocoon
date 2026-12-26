@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Extracts a required test id. */
 
 export default (Payload: any, Method: string): string => {
-
 	const Raw =
 		Payload?.testId ??
 		Payload?.testID ??

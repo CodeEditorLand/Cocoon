@@ -10,7 +10,6 @@ import type ExtensionHostLifecycleState from "../Type/ExtensionHostLifecycleStat
 const LifecycleTransitions: Readonly<
 	Record<ExtensionHostLifecycleState, readonly ExtensionHostLifecycleState[]>
 > = {
-
 	Deactivating: ["Flushed", "Exited"],
 
 	Exited: ["Reattached", "Running"],

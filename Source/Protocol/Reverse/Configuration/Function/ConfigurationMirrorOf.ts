@@ -13,7 +13,6 @@ import ConfigurationMirrors from "../State/ConfigurationMirrors.js";
 /** Returns (creating on first use) the configuration mirror for `State`. */
 
 export default (State: ReverseState): ReverseConfigurationMirror => {
-
 	let Mirror = ConfigurationMirrors.get(State);
 
 	if (!Mirror) {

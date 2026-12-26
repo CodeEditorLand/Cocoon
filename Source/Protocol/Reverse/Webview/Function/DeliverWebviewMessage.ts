@@ -38,20 +38,15 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-
 	const Handle = Array.isArray(Payload)
-
 		? HandleOf({ handle: Payload[0] }, Method)
-
 		: HandleOf(Payload, Method);
 
 	let RawMessage: any = Array.isArray(Payload)
-
 		? Payload[1]
 		: Payload?.message;
 
 	let RawBuffers: any = Array.isArray(Payload)
-
 		? Payload[2]
 		: (Payload?.buffers ?? Payload?.buffer);
 

@@ -44,7 +44,6 @@ import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js"
 
 /** One generated reverse-route row, reduced to the audited fields. */
 interface Row {
-
 	readonly Key: string;
 
 	readonly Kind: "Notification" | "Request";

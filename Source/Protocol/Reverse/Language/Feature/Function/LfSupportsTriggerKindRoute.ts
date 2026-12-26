@@ -17,7 +17,6 @@ import CallbackHandleOf from "../../../Workbench/Helper/Function/CallbackHandleO
 /** LF new-symbol-names trigger-kind probe route (request). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

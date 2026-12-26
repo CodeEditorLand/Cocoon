@@ -18,14 +18,12 @@ import ResolveExtensionsRoot from "./ResolveExtensionsRoot.js";
 export default (
 	Out: string,
 ): {
-
 	all: any[];
 
 	activationEvents: Record<string, string[]>;
 
 	my: any[];
 } => {
-
 	const Roots = (
 		process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out)
 	)
@@ -78,7 +76,6 @@ export default (
 			const Identifier = { _lower: ID.toLowerCase(), value: ID };
 
 			const Events: string[] = Array.isArray(Manifest.activationEvents)
-
 				? Manifest.activationEvents
 				: [];
 

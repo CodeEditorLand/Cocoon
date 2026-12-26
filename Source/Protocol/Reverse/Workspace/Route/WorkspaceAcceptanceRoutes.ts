@@ -17,7 +17,6 @@ import WorkspaceAcceptPayloadOf from "../Accept/Function/WorkspaceAcceptPayloadO
 /** Appended workspace notification routes. */
 
 const WorkspaceAcceptanceRoutes: Record<string, ReverseRoute> = {
-
 	$acceptWorkspaceData: {
 		Kind: "Notification",
 

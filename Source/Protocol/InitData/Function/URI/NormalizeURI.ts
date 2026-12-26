@@ -6,7 +6,6 @@
 
 /** Converts a URI string or component record into URI components. */
 export default function NormalizeURI(Value: any): any {
-
 	if (Value === null || Value === undefined) return Value;
 
 	if (

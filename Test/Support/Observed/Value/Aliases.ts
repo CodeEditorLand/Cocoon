@@ -10,6 +10,5 @@
  * createProxyIdentifier("MainThreadChatSkills")`).
  */
 export default {
-
 	MainThreadChatSkills: "MainThreadLanguageModelToolsShape",
 } as Readonly<Record<string, string>>;

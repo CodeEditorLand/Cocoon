@@ -17,7 +17,6 @@ import TestingArgumentOf from "../../Function/TestingArgumentOf.js";
 /** Builds the `$disposeRun` notification route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

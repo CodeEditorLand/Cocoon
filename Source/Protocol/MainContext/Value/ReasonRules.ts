@@ -6,7 +6,6 @@
 
 /** Reason prefixes for non-native classifications. */
 export default {
-
 	Discard: "Cocoon:MainContext:Discard:",
 
 	Relay: "Cocoon:MainContext:Relay:",

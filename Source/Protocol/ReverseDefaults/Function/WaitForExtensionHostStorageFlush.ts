@@ -11,7 +11,6 @@ import State from "../Value/State.js";
  * a zero-delay memento scheduler can enqueue its `$setValue` call.
  */
 export default async (TimeoutMilliseconds: number): Promise<boolean> => {
-
 	const Budget = Math.max(
 		0,
 

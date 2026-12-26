@@ -14,7 +14,6 @@ import { NormalizeURI } from "../../../../InitData.js";
  */
 
 export default (Value: any): any => {
-
 	if (typeof Value === "string" && Value.length > 0) {
 		const Trimmed = Value.trim();
 

@@ -15,7 +15,6 @@ export default (
 
 	SessionID: number,
 ): ReverseQuickInputSession => {
-
 	const Key = String(SessionID);
 
 	let Session = State.QuickInput.Sessions.get(Key);

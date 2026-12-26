@@ -11,7 +11,6 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Normalizes a URI value and rejects a non-URI value. */
 
 export default (Value: any, Method: string): any => {
-
 	const Uri = NormalizeURI(Value);
 
 	if (

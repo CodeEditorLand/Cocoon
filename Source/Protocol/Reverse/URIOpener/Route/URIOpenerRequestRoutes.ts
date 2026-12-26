@@ -15,7 +15,6 @@ import URIOpenerRequestRoute from "../Function/URIOpenerRequestRoute.js";
 /** Reverse requests for external URI opener evaluation and opening. */
 
 const URIOpenerRequestRoutes: Record<string, ReverseRoute> = {
-
 	$canOpenUri: URIOpenerRequestRoute(
 		"$canOpenUri",
 

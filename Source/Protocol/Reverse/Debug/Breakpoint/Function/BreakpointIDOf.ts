@@ -19,7 +19,6 @@
 /** Extracts one breakpoint id (string, number or `{ id }`). */
 
 export default (Raw: any): string | undefined => {
-
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return String(Raw);

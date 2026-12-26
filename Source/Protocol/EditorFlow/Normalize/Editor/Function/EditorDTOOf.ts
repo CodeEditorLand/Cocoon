@@ -9,7 +9,6 @@ import type EditorFlowEditor from "../../../Contract/Interface/EditorFlowEditor.
 /** Builds the vanilla `addedEditors` DTO for one mirrored editor. */
 
 export default (Editor: EditorFlowEditor): any => {
-
 	return {
 		documentUri: Editor.Uri,
 
