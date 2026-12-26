@@ -60,21 +60,23 @@ function RegistryOf(
 
 	Requests: Record<string, ReverseRoute>,
 ): ReverseRegistry {
-	const Rows = [
-		...Object.keys(Notifications).map((Key) => ({
-			Key,
+	return CreateReverseRegistry(
+		[
+			...Object.keys(Notifications).map((Key) => ({
+				Key,
 
-			Kind: "Notification" as const,
-		})),
+				Kind: "Notification" as const,
+			})),
 
-		...Object.keys(Requests).map((Key) => ({
-			Key,
+			...Object.keys(Requests).map((Key) => ({
+				Key,
 
-			Kind: "Request" as const,
-		})),
-	];
-
-	return CreateReverseRegistry(Rows, Notifications, Requests);
+				Kind: "Request" as const,
+			})),
+		],
+		Notifications,
+		Requests,
+	);
 }
 
 /** One notification route whose `Run` throws `Failure`. */
@@ -354,20 +356,18 @@ describe("Cocoon reverse dispatch error semantics", () => {
 	});
 
 	it("propagates a real mapped notification failure through the default registry", async () => {
-		const Reverse = CreateReverse(
-			{
-				getProxy: () => ({
-					$onColorThemeChange: async () => {
-						throw new Error("theme mirror failed");
-					},
-				}),
-			},
-
-			{ ExtHostTheming: { sid: "ExtHostTheming" } },
-		);
-
 		await expect(
-			Reverse.Notification(
+			CreateReverse(
+				{
+					getProxy: () => ({
+						$onColorThemeChange: async () => {
+							throw new Error("theme mirror failed");
+						},
+					}),
+				},
+
+				{ ExtHostTheming: { sid: "ExtHostTheming" } },
+			).Notification(
 				"$acceptActiveColorTheme",
 
 				JSON.stringify({ kind: 2 }),

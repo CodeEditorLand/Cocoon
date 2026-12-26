@@ -328,17 +328,19 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 			...AuthenticationRequests,
 			...CommentsRequests,
 		]) {
-			const Entry = ManifestEntries.find(
-				(Each) => Each.Wire === Wire && Each.Kind === "Request",
-			);
+			expect(
+				ManifestEntries.find(
+					(Each) => Each.Wire === Wire && Each.Kind === "Request",
+				),
+				`${Wire} manifest request entry`,
+			).toBeDefined();
 
-			expect(Entry, `${Wire} manifest request entry`).toBeDefined();
-
-			const Row = Rows.find(
-				(Each) => Each.Key === Wire && Each.Kind === "Request",
-			);
-
-			expect(Row, `${Wire} generated request row`).toBeDefined();
+			expect(
+				Rows.find(
+					(Each) => Each.Key === Wire && Each.Kind === "Request",
+				),
+				`${Wire} generated request row`,
+			).toBeDefined();
 
 			expect(
 				ReverseRegistry.Requests[Wire],
@@ -365,17 +367,20 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 			...AuthenticationNotifications,
 			...CommentsNotifications,
 		]) {
-			const Entry = ManifestEntries.find(
-				(Each) => Each.Wire === Wire && Each.Kind === "Notification",
-			);
+			expect(
+				ManifestEntries.find(
+					(Each) =>
+						Each.Wire === Wire && Each.Kind === "Notification",
+				),
+				`${Wire} manifest notification entry`,
+			).toBeDefined();
 
-			expect(Entry, `${Wire} manifest notification entry`).toBeDefined();
-
-			const Row = Rows.find(
-				(Each) => Each.Key === Wire && Each.Kind === "Notification",
-			);
-
-			expect(Row, `${Wire} generated notification row`).toBeDefined();
+			expect(
+				Rows.find(
+					(Each) => Each.Key === Wire && Each.Kind === "Notification",
+				),
+				`${Wire} generated notification row`,
+			).toBeDefined();
 
 			expect(
 				ReverseRegistry.Notifications[Wire],
@@ -400,33 +405,38 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 			Method: string;
 		}> = [];
 
-		const RPC = {
-			getProxy: (Identifier: any) =>
-				new Proxy(
-					{},
+		const Reverse = CreateReverse(
+			{
+				getProxy: (Identifier: any) =>
+					new Proxy(
+						{},
 
-					{
-						get: (Target: any, Name: string | symbol) => {
-							if (
-								typeof Name !== "string" ||
-								Name.charCodeAt(0) !== 36
-							) {
-								return Target[Name];
-							}
+						{
+							get: (Target: any, Name: string | symbol) => {
+								if (
+									typeof Name !== "string" ||
+									Name.charCodeAt(0) !== 36
+								) {
+									return Target[Name];
+								}
 
-							return async (...Args: any[]) => {
-								Calls.push({ Args, Identifier, Method: Name });
+								return async (...Args: any[]) => {
+									Calls.push({
+										Args,
+										Identifier,
+										Method: Name,
+									});
 
-								return [{ score: 1, uri: "file:///a.ts" }];
-							};
+									return [{ score: 1, uri: "file:///a.ts" }];
+								};
+							},
 						},
-					},
-				),
-		};
-
-		const Reverse = CreateReverse(RPC, {
-			ExtHostAiSettingsSearch: { sid: "ExtHostAiSettingsSearch" },
-		});
+					),
+			},
+			{
+				ExtHostAiSettingsSearch: { sid: "ExtHostAiSettingsSearch" },
+			},
+		);
 
 		const Result = await Reverse.Request(
 			"ExtHostAiSettingsSearch$startSearch",

@@ -53,12 +53,6 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$onColorThemeChange"
 	},
 	{
-		"Key": "$acceptActiveTerminalChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptActiveTerminalChanged"
-	},
-	{
 		"Key": "$acceptConfigurationChanged",
 		"Kind": "Notification",
 		"Shape": "ExtHostConfiguration",
@@ -389,22 +383,10 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$shellIntegrationChange"
 	},
 	{
-		"Key": "$acceptTerminalShellType",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalShellType"
-	},
-	{
 		"Key": "$acceptTerminalStateChanged",
 		"Kind": "Notification",
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalInteraction"
-	},
-	{
-		"Key": "$acceptTerminalTitleChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalTitleChange"
 	},
 	{
 		"Key": "$acceptTextEditorDiffInformationChanged",
@@ -2178,7 +2160,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "ExtHostDebug$sendDAPRequest",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$sendDAMessage"
 	},
@@ -2297,34 +2279,10 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$getVisualizerTreeItemChildren"
 	},
 	{
-		"Key": "ExtHostDebugService$provideDebugAdapter",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$provideDebugAdapter"
-	},
-	{
-		"Key": "ExtHostDebugService$provideDebugConfigurations",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$provideDebugConfigurations"
-	},
-	{
 		"Key": "ExtHostDebugService$provideDebugVisualizers",
 		"Kind": "Request",
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$provideDebugVisualizers"
-	},
-	{
-		"Key": "ExtHostDebugService$resolveDebugConfiguration",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$resolveDebugConfiguration"
-	},
-	{
-		"Key": "ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$resolveDebugConfigurationWithSubstitutedVariables"
 	},
 	{
 		"Key": "ExtHostDebugService$resolveDebugVisualizer",
@@ -2343,24 +2301,6 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Kind": "Request",
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$sendDAMessage"
-	},
-	{
-		"Key": "ExtHostDebugService$startDASession",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$startDASession"
-	},
-	{
-		"Key": "ExtHostDebugService$stopDASession",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$stopDASession"
-	},
-	{
-		"Key": "ExtHostDebugService$substituteVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$substituteVariables"
 	},
 	{
 		"Key": "ExtHostDocumentContentProviders$provideTextDocumentContent",
@@ -4307,7 +4247,6 @@ export const LegacyAliasGroups: ReadonlyArray<{ readonly Methods: readonly strin
 	},
 	{
 		"Methods": [
-			"$acceptTerminalProcessExit",
 			"$acceptTerminalCwdChange",
 			"$acceptTerminalShellExecutionStart",
 			"$acceptTerminalShellExecutionEnd",
@@ -4632,8 +4571,6 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 			"ExtHostChatAgents2$onDidChangeSkills",
 			"ExtHostChatAgents2$onDidChangeSlashCommands",
 			"ExtHostChatAgents2$providePromptFiles",
-			"ExtHostChatProvider$acceptResponseDone",
-			"ExtHostChatProvider$acceptResponsePart",
 			"ExtHostChatProvider$isFileIgnored",
 			"ExtHostChatProvider$provideLanguageModelChatInfo",
 			"ExtHostChatProvider$provideTokenLength",
@@ -4829,6 +4766,29 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 			"ExtHostAuthentication$registerDynamicAuthProvider",
 			"ExtHostAuthentication$registerXaaAuthProvider",
 			"ExtHostAuthentication$removeSession"
+		]
+	},
+	{
+		"Reason": "Legacy terminal notification aliases mapped by RouteBindings to canonical ext-host methods; senders use dynamic terminal notification macros the static scan does not resolve",
+		"Keys": [
+			"$acceptExecutedTerminalCommand",
+			"$acceptTerminalCwdChange",
+			"$acceptTerminalShellExecutionEnd",
+			"$acceptTerminalShellExecutionStart",
+			"$acceptTerminalShellIntegrationActivated",
+			"$acceptTerminalStateChanged"
+		]
+	},
+	{
+		"Reason": "FileDecoration provider relay derived by ReactorProviders from the manifest/Water facts; its dynamic provider dispatch sender is not resolved by the static sender scan",
+		"Keys": [
+			"$provideFileDecoration"
+		]
+	},
+	{
+		"Reason": "ReverseBindings legacy aliases and dynamic senders not resolved by the static sender scan",
+		"Keys": [
+			"ExtHostDebug$sendDAPRequest"
 		]
 	}
 ];

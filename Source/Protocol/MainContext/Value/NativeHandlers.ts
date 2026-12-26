@@ -56,15 +56,17 @@ const NativeHandlers: Readonly<Record<string, Handler>> = {
 		Message: any,
 	) => {
 		try {
-			const Text =
-				typeof Message === "object" && Message !== null
-					? JSON.stringify(Message.arguments ?? Message)
-					: Message;
-
 			// Bypass the ext host's patched `console.*` and
 			// `process.stdout.write`: both forward back into this handler, so
 			// printing the forwarded line through them recurses without bound.
-			fs.writeSync(1, `[exthost:console] ${Text ?? ""}\n`);
+			fs.writeSync(
+				1,
+				`[exthost:console] ${
+					(typeof Message === "object" && Message !== null
+						? JSON.stringify(Message.arguments ?? Message)
+						: Message) ?? ""
+				}\n`,
+			);
 		} catch {}
 
 		return undefined;

@@ -31,15 +31,6 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "Mountain:IPC/WindServiceHandlers/Editor/UI/Themes/ThemesSet.rs"
 	},
 	{
-		"Key": "$acceptActiveTerminalChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptActiveTerminalChanged",
-		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptActiveTerminalChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
-	},
-	{
 		"Key": "$acceptConfigurationChanged",
 		"Kind": "Notification",
 		"Shape": "ExtHostConfiguration",
@@ -64,7 +55,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDefaultProfile",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$acceptDefaultProfile",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Profiles/Default/SendDefaultProfile.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$acceptDiagnosticsChanged",
@@ -424,7 +415,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptTerminalClosed",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$acceptTerminalClosed",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$acceptTerminalCwdChange",
@@ -478,7 +469,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptTerminalProcessData",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$acceptTerminalProcessData",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$acceptTerminalProcessExit",
@@ -487,7 +478,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptTerminalClosed",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$acceptTerminalProcessExit",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$acceptTerminalProcessId",
@@ -535,30 +526,12 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
-		"Key": "$acceptTerminalShellType",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalShellType",
-		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalShellType",
-		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
-	},
-	{
 		"Key": "$acceptTerminalStateChanged",
 		"Kind": "Notification",
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalInteraction",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$acceptTerminalStateChanged",
-		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
-	},
-	{
-		"Key": "$acceptTerminalTitleChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalTitleChange",
-		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalTitleChange",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
@@ -658,7 +631,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$activateLink",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$activateLink",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ActivateTerminalLink.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$canOpenUri",
@@ -739,7 +712,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$createContributedProfileTerminal",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$createContributedProfileTerminal",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/CreateContributedProfileTerminal.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$createLinkPresentationWatcher",
@@ -1063,7 +1036,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptBreakpointsDelta",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#$onDidChangeBreakpoints",
-		"Source": "Mountain:Environment/Runtime/DebugProvider/Helpers/FanOutBreakpointsChanged.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$onDidChangeDynamicAuthProviderTokens",
@@ -1675,7 +1648,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$provideLinks",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$provideLinks",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalLinks.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$provideMultiDocumentHighlights",
@@ -1774,7 +1747,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$provideTerminalCompletions",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$provideTerminalCompletions",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalCompletions.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$provideTerminalQuickFixes",
@@ -1783,7 +1756,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$provideTerminalQuickFixes",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$provideTerminalQuickFixes",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalQuickFixes.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$provideTextDocumentContent",
@@ -2323,7 +2296,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$startExtensionTerminal",
 		"Family": "TerminalService",
 		"HandlerId": "Reverse.ts#$startExtensionTerminal",
-		"Source": "Mountain:Environment/Runtime/TerminalProvider/Profiles/Launch/StartExtensionTerminal.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$startMcp",
@@ -2359,7 +2332,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$substituteVariables",
 		"Family": "Mcp",
 		"HandlerId": "Reverse.ts#$substituteVariables",
-		"Source": "HandTable"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "$supportsAutomaticNewSymbolNamesTriggerKind",
@@ -2494,7 +2467,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$provideAiRelatedInformation",
 		"Family": "AiRelatedInformation",
 		"HandlerId": "Reverse.ts#ExtHostAiRelatedInformation$provideAiRelatedInformation",
-		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostAiSettingsSearch$startSearch",
@@ -2728,7 +2701,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptResponseDone",
 		"Family": "ChatProvider",
 		"HandlerId": "Reverse.ts#ExtHostChatProvider$acceptResponseDone",
-		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostChatProvider$acceptResponsePart",
@@ -2737,7 +2710,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptResponsePart",
 		"Family": "ChatProvider",
 		"HandlerId": "Reverse.ts#ExtHostChatProvider$acceptResponsePart",
-		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostChatProvider$cancelLanguageModelChatRequest",
@@ -2791,7 +2764,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$provideTokenLength",
 		"Family": "ChatProvider",
 		"HandlerId": "Reverse.ts#ExtHostChatProvider$provideTokenLength",
-		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostChatProvider$startChatRequest",
@@ -2800,7 +2773,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$startChatRequest",
 		"Family": "ChatProvider",
 		"HandlerId": "Reverse.ts#ExtHostChatProvider$startChatRequest",
-		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostChatProvider$updateModelAccesslist",
@@ -3218,12 +3191,12 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	},
 	{
 		"Key": "ExtHostDebug$sendDAPRequest",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$sendDAMessage",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#ExtHostDebug$sendDAPRequest",
-		"Source": "Policy:LegacyAlias"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostDebug$startDASession",
@@ -3268,7 +3241,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDebugSessionActiveChanged",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionActiveChanged",
-		"Source": "HandTable"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostDebugService$acceptDebugSessionCustomEvent",
@@ -3277,7 +3250,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDebugSessionCustomEvent",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionCustomEvent",
-		"Source": "HandTable"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostDebugService$acceptDebugSessionNameChanged",
@@ -3313,7 +3286,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDebugSessionTerminated",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
-		"Source": "HandTable"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostDebugService$acceptDebugSessionTerminated",
@@ -3322,7 +3295,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDebugSessionTerminated",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
-		"Source": "HandTable"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostDebugService$acceptStackFrameFocus",
@@ -3397,48 +3370,12 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "HandTable"
 	},
 	{
-		"Key": "ExtHostDebugService$provideDebugAdapter",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$provideDebugAdapter",
-		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$provideDebugAdapter",
-		"Source": "HandTable"
-	},
-	{
-		"Key": "ExtHostDebugService$provideDebugConfigurations",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$provideDebugConfigurations",
-		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$provideDebugConfigurations",
-		"Source": "HandTable"
-	},
-	{
 		"Key": "ExtHostDebugService$provideDebugVisualizers",
 		"Kind": "Request",
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$provideDebugVisualizers",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#ExtHostDebugService$provideDebugVisualizers",
-		"Source": "HandTable"
-	},
-	{
-		"Key": "ExtHostDebugService$resolveDebugConfiguration",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$resolveDebugConfiguration",
-		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$resolveDebugConfiguration",
-		"Source": "HandTable"
-	},
-	{
-		"Key": "ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$resolveDebugConfigurationWithSubstitutedVariables",
-		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -3466,33 +3403,6 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$sendDAMessage",
 		"Family": "DebugService",
 		"HandlerId": "Reverse.ts#ExtHostDebugService$sendDAMessage",
-		"Source": "HandTable"
-	},
-	{
-		"Key": "ExtHostDebugService$startDASession",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$startDASession",
-		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$startDASession",
-		"Source": "HandTable"
-	},
-	{
-		"Key": "ExtHostDebugService$stopDASession",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$stopDASession",
-		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$stopDASession",
-		"Source": "HandTable"
-	},
-	{
-		"Key": "ExtHostDebugService$substituteVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$substituteVariables",
-		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$substituteVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -3691,7 +3601,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$countTokensForInvocation",
 		"Family": "LanguageModelTools",
 		"HandlerId": "Reverse.ts#ExtHostLanguageModelTools$countTokensForInvocation",
-		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels/CreateEffect.rs"
+		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
 		"Key": "ExtHostLanguageModelTools$handleToolStream",
@@ -5887,7 +5797,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$clearCache",
 		"Family": "Search",
 		"HandlerId": "Reverse.ts#search.clearCache",
-		"Source": "HandTable"
+		"Source": "Mountain:IPC/ReactorDomainCommands/Descriptor/All.rs"
 	},
 	{
 		"Key": "search.enableExtensionHostSearch",
@@ -6215,10 +6125,10 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	}
 ] as const;
 
-export const ReverseRowCount = 688;
+export const ReverseRowCount = 678;
 
-export const ReverseRouteCount = 684;
+export const ReverseRouteCount = 674;
 
-export const ReverseNotificationCount = 347;
+export const ReverseNotificationCount = 345;
 
-export const ReverseRequestCount = 341;
+export const ReverseRequestCount = 333;

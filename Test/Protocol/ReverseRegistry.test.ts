@@ -214,16 +214,19 @@ describe("Cocoon derived reverse dispatch registry", () => {
 			),
 		).rejects.toThrow("Cocoon:Reverse:UnmappedRequest:$testRequest");
 
-		const RowOnly = CreateReverseRegistry(
-			[{ Key: "$missingHandler", Kind: "Notification" }],
-
-			{},
-
-			{},
-		);
-
 		await expect(
-			DispatchNotification({} as any, "$missingHandler", "[]", RowOnly),
+			DispatchNotification(
+				{} as any,
+				"$missingHandler",
+				"[]",
+				CreateReverseRegistry(
+					[{ Key: "$missingHandler", Kind: "Notification" }],
+
+					{},
+
+					{},
+				),
+			),
 		).rejects.toThrow(
 			"Cocoon:Reverse:UnmappedNotification:$missingHandler",
 		);
