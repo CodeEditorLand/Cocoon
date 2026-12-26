@@ -797,8 +797,11 @@
  * - A task started through the reverse `executeTask` route passes
  *   `terminalId` `0` unless the payload supplies one; vanilla custom-execution
  *   tasks attach their PTY to that terminal id. The custom-execution callback
- *   itself is driven by the ext host's `$onDidStartTask`, and the reverse
- *   route does not await the task's completion. The reverse flow has no OS pid
+ *   itself is driven by the ext host's `$onWillStartTask`/`$onDidStartTask`
+ *   pair, and the reverse route does not await the task's completion. Sky's
+ *   workbench task bridge reserves the same pair for `CustomExecutionAccepted`
+ *   and passes the reserved `startId` as the fourth `$onDidStartTask` argument.
+ *   The reverse flow has no OS pid
  *   for extension/custom tasks, so `$onDidStartTaskProcess` carries the
  *   payload's `processId`/`pid` or `0`; a provider without `resolveTask` falls
  *   back to the supplied task DTO.
