@@ -74,7 +74,9 @@ function RegistryOf(
 				Kind: "Request" as const,
 			})),
 		],
+
 		Notifications,
+
 		Requests,
 	);
 }

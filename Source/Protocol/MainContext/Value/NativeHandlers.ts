@@ -61,6 +61,7 @@ const NativeHandlers: Readonly<Record<string, Handler>> = {
 			// printing the forwarded line through them recurses without bound.
 			fs.writeSync(
 				1,
+
 				`[exthost:console] ${
 					(typeof Message === "object" && Message !== null
 						? JSON.stringify(Message.arguments ?? Message)

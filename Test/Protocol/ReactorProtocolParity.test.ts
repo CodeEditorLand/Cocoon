@@ -332,6 +332,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 				ManifestEntries.find(
 					(Each) => Each.Wire === Wire && Each.Kind === "Request",
 				),
+
 				`${Wire} manifest request entry`,
 			).toBeDefined();
 
@@ -339,6 +340,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 				Rows.find(
 					(Each) => Each.Key === Wire && Each.Kind === "Request",
 				),
+
 				`${Wire} generated request row`,
 			).toBeDefined();
 
@@ -372,6 +374,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 					(Each) =>
 						Each.Wire === Wire && Each.Kind === "Notification",
 				),
+
 				`${Wire} manifest notification entry`,
 			).toBeDefined();
 
@@ -379,6 +382,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 				Rows.find(
 					(Each) => Each.Key === Wire && Each.Kind === "Notification",
 				),
+
 				`${Wire} generated notification row`,
 			).toBeDefined();
 
@@ -433,6 +437,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 						},
 					),
 			},
+
 			{
 				ExtHostAiSettingsSearch: { sid: "ExtHostAiSettingsSearch" },
 			},

@@ -217,8 +217,11 @@ describe("Cocoon derived reverse dispatch registry", () => {
 		await expect(
 			DispatchNotification(
 				{} as any,
+
 				"$missingHandler",
+
 				"[]",
+
 				CreateReverseRegistry(
 					[{ Key: "$missingHandler", Kind: "Notification" }],
 
