@@ -108,7 +108,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptDirtyStateChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptDirtyStateChanged"
 	},
@@ -144,7 +144,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptEncodingChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptEncodingChanged"
 	},
@@ -204,7 +204,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptModelLanguageChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptModelLanguageChanged"
 	},
@@ -270,7 +270,7 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 	},
 	{
 		"Key": "$acceptReadonlyStateChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptReadonlyStateChanged"
 	},
@@ -519,6 +519,12 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Kind": "Request",
 		"Shape": "ExtHostComments",
 		"Proxy": "$createCommentThreadTemplate"
+	},
+	{
+		"Key": "$createContributedProfileTerminal",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$createContributedProfileTerminal"
 	},
 	{
 		"Key": "$createLinkPresentationWatcher",
@@ -971,6 +977,18 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideCanonicalUri"
 	},
 	{
+		"Key": "$provideCodeActions",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideCodeActions"
+	},
+	{
+		"Key": "$provideCodeLenses",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideCodeLenses"
+	},
+	{
 		"Key": "$provideColorPresentations",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
@@ -983,16 +1001,88 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideCommentingRanges"
 	},
 	{
+		"Key": "$provideCompletionItems",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideCompletionItems"
+	},
+	{
+		"Key": "$provideDeclaration",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDeclaration"
+	},
+	{
+		"Key": "$provideDefinition",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDefinition"
+	},
+	{
+		"Key": "$provideDocumentColors",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentColors"
+	},
+	{
+		"Key": "$provideDocumentFormattingEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentFormattingEdits"
+	},
+	{
+		"Key": "$provideDocumentHighlights",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentHighlights"
+	},
+	{
+		"Key": "$provideDocumentLinks",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentLinks"
+	},
+	{
 		"Key": "$provideDocumentOnDropEdits",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentOnDropEdits"
 	},
 	{
+		"Key": "$provideDocumentRangeFormattingEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentRangeFormattingEdits"
+	},
+	{
+		"Key": "$provideDocumentRangeSemanticTokens",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentRangeSemanticTokens"
+	},
+	{
 		"Key": "$provideDocumentRangesFormattingEdits",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentRangesFormattingEdits"
+	},
+	{
+		"Key": "$provideDocumentSemanticTokens",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentSemanticTokens"
+	},
+	{
+		"Key": "$provideDocumentSymbols",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentSymbols"
+	},
+	{
+		"Key": "$provideEvaluatableExpression",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideEvaluatableExpression"
 	},
 	{
 		"Key": "$provideFileDecoration",
@@ -1007,10 +1097,40 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideFileSearchResults"
 	},
 	{
+		"Key": "$provideFoldingRanges",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideFoldingRanges"
+	},
+	{
+		"Key": "$provideHover",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideHover"
+	},
+	{
+		"Key": "$provideImplementation",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideImplementation"
+	},
+	{
+		"Key": "$provideInlayHints",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideInlayHints"
+	},
+	{
 		"Key": "$provideInlineCompletions",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideInlineCompletions"
+	},
+	{
+		"Key": "$provideInlineValues",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideInlineValues"
 	},
 	{
 		"Key": "$provideKernelSourceActions",
@@ -1019,10 +1139,34 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$provideKernelSourceActions"
 	},
 	{
+		"Key": "$provideLinkedEditingRanges",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideLinkedEditingRanges"
+	},
+	{
+		"Key": "$provideLinks",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$provideLinks"
+	},
+	{
 		"Key": "$provideMultiDocumentHighlights",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideMultiDocumentHighlights"
+	},
+	{
+		"Key": "$provideNewSymbolNames",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideNewSymbolNames"
+	},
+	{
+		"Key": "$provideOnTypeFormattingEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideOnTypeFormattingEdits"
 	},
 	{
 		"Key": "$providePasteEdits",
@@ -1031,10 +1175,52 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$providePasteEdits"
 	},
 	{
+		"Key": "$provideReferences",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideReferences"
+	},
+	{
+		"Key": "$provideRenameEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideRenameEdits"
+	},
+	{
+		"Key": "$provideSelectionRanges",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideSelectionRanges"
+	},
+	{
 		"Key": "$provideShare",
 		"Kind": "Request",
 		"Shape": "ExtHostShare",
 		"Proxy": "$provideShare"
+	},
+	{
+		"Key": "$provideSignatureHelp",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideSignatureHelp"
+	},
+	{
+		"Key": "$provideStructuralDiff",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideStructuralDiff"
+	},
+	{
+		"Key": "$provideTerminalCompletions",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$provideTerminalCompletions"
+	},
+	{
+		"Key": "$provideTerminalQuickFixes",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$provideTerminalQuickFixes"
 	},
 	{
 		"Key": "$provideTextDocumentContent",
@@ -1055,6 +1241,12 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$getChildren"
 	},
 	{
+		"Key": "$provideTypeDefinition",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideTypeDefinition"
+	},
+	{
 		"Key": "$provideTypeHierarchySubtypes",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
@@ -1071,6 +1263,12 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Kind": "Request",
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideVariables"
+	},
+	{
+		"Key": "$provideWorkspaceSymbols",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideWorkspaceSymbols"
 	},
 	{
 		"Key": "$readProfile",
@@ -4149,6 +4347,12 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 		"Keys": [
 			"$acceptEditorVisibleRangesChanged",
 			"$acceptTabsChanged",
+			"$acceptTextEditorDiffInformationChanged",
+			"window.didChangeTextEditorSelection",
+			"ExtHostLoggerService$setLogLevel",
+			"$acceptVisibleRangesChanged",
+			"$acceptVisibleEditorsChanged",
+			"$acceptTextEditorViewColumnChanged",
 			"$prepareCallHierarchyItems",
 			"$prepareTypeHierarchyItems",
 			"$provideTreeChildren",
@@ -4193,7 +4397,8 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 			"notebook.dataToNotebook",
 			"notebook.notebookToData",
 			"notebook.provideNotebookCellStatusBarItems",
-			"notebook.releaseNotebookCellStatusBarItems"
+			"notebook.releaseNotebookCellStatusBarItems",
+			"$acceptTextEditorOptionsChanged"
 		]
 	},
 	{
@@ -4570,6 +4775,61 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 			"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
 			"ExtHostWorkspace$onDidGrantWorkspaceTrust"
 		]
+	},
+	{
+		"Reason": "Language-feature `$provide*` routes invoked through Mountain's generated Provide_Method table; the static Mountain/Vine sender scan does not resolve that table entry",
+		"Keys": [
+			"$provideCodeActions",
+			"$provideCodeLenses",
+			"$provideCompletionItems",
+			"$provideDeclaration",
+			"$provideDefinition",
+			"$provideDocumentColors",
+			"$provideDocumentFormattingEdits",
+			"$provideDocumentHighlights",
+			"$provideDocumentLinks",
+			"$provideDocumentRangeFormattingEdits",
+			"$provideDocumentRangeSemanticTokens",
+			"$provideDocumentSemanticTokens",
+			"$provideDocumentSymbols",
+			"$provideEvaluatableExpression",
+			"$provideFoldingRanges",
+			"$provideHover",
+			"$provideImplementation",
+			"$provideInlayHints",
+			"$provideInlineValues",
+			"$provideLinkedEditingRanges",
+			"$provideNewSymbolNames",
+			"$provideOnTypeFormattingEdits",
+			"$provideReferences",
+			"$provideRenameEdits",
+			"$provideSelectionRanges",
+			"$provideSignatureHelp",
+			"$provideStructuralDiff",
+			"$provideTypeDefinition",
+			"$provideWorkspaceSymbols"
+		]
+	},
+	{
+		"Reason": "Terminal provider requests sent through Mountain's SendTerminalProviderRequest helper; the current static sender scan does not resolve this helper call",
+		"Keys": [
+			"$createContributedProfileTerminal",
+			"$provideLinks",
+			"$provideTerminalCompletions",
+			"$provideTerminalQuickFixes"
+		]
+	},
+	{
+		"Reason": "Authentication provider session requests forwarded dynamically through Mountain's AuthenticationProvider module; the static sender scan does not resolve the caller-supplied method",
+		"Keys": [
+			"ExtHostAuthentication$createSession",
+			"ExtHostAuthentication$createSessionFromChallenges",
+			"ExtHostAuthentication$getSessions",
+			"ExtHostAuthentication$getSessionsFromChallenges",
+			"ExtHostAuthentication$registerDynamicAuthProvider",
+			"ExtHostAuthentication$registerXaaAuthProvider",
+			"ExtHostAuthentication$removeSession"
+		]
 	}
 ];
 
@@ -4876,6 +5136,15 @@ export const RouteKindOverrides: ReadonlyArray<{ readonly Reason: string; readon
 			{ "Key": "fs.watch", "Kinds": ["Request"] },
 			{ "Key": "search.enableExtensionHostSearch", "Kinds": ["Request"] },
 			{ "Key": "test.configureRunProfile", "Kinds": ["Request"] }
+		]
+	},
+	{
+		"Reason": "Mountain sends these document metadata updates as notifications through SendDocumentMetadata::Fn; the live route kind is Notification",
+		"Routes": [
+			{ "Key": "$acceptDirtyStateChanged", "Kinds": ["Notification"] },
+			{ "Key": "$acceptEncodingChanged", "Kinds": ["Notification"] },
+			{ "Key": "$acceptModelLanguageChanged", "Kinds": ["Notification"] },
+			{ "Key": "$acceptReadonlyStateChanged", "Kinds": ["Notification"] }
 		]
 	}
 ];
@@ -5189,5 +5458,31 @@ export const DynamicSenderReasons: Readonly<Record<string, string>> = {
 	"Track/Effect/CreateEffectForRequest/Utilities/Proxy.rs": "ProxyCocoon builds the method from Target::Enum plus a caller suffix; concrete call sites are extracted as evidence",
 	"Vine/Client/Dispatch/SendNotification.rs": "Vine client helper; the method is supplied by its caller",
 	"Vine/Client/Dispatch/SendRequest.rs": "Vine client helper; the method is supplied by its caller",
-	"Vine/Server/MountainVinegRPCService.rs": "Vine server generic dispatch; literal $activateByEvent senders are extracted as evidence"
+	"Vine/Server/MountainVinegRPCService.rs": "Vine server generic dispatch; literal $activateByEvent senders are extracted as evidence",
+	"Environment/Language/LanguageModelProvider/ReverseRequest.rs": "ReverseRequest forwards a caller-supplied method name; its callers pass literals checked in source",
+	"Environment/Language/ReactorProviders/Protocols.rs": "Reactor protocol bridge sends caller-supplied methods through Vine SendRequest; concrete reverse senders are extracted at their call sites",
+	"Environment/Runtime/TerminalProvider/Profiles/Default/SendCocoonNotification.rs": "SendCocoonNotification forwards a literal method from its caller; the literal is extracted as evidence",
+	"Environment/Runtime/TerminalProvider/Providers/Requests/SendTerminalProviderRequest.rs": "SendTerminalProviderRequest forwards a literal method from its caller; the literal is extracted as evidence",
+	"Environment/Transport/IPCProvider/Contract/ImplIPCProvider.rs": "IPC provider trait implementation receives the method from its caller; concrete senders are extracted at their call sites",
+	"Environment/Transport/IPCProvider/Queue/Drain/Flush.rs": "offline notification queue flush replays the method supplied to Enqueue; concrete senders are extracted at their call sites",
+	"Environment/Transport/IPCProvider/ReactorBestEffort/VineTransport.rs": "best-effort transport forwards caller-supplied notifications; concrete senders are extracted at their call sites",
+	"Environment/Transport/IPCProvider/Requests/SendRequestRaw.rs": "raw request helper forwards a caller-supplied method through Vine SendRequest; concrete senders are extracted at their call sites",
+	"Environment/Workspace/CustomEditorProvider/Operations/ProxyCustomEditor.rs": "custom-editor proxy builds the method from Target::Enum plus a caller suffix; concrete call sites are extracted as evidence",
+	"Environment/Workspace/DocumentProvider/Notifications/SendDocumentMetadata.rs": "SendDocumentMetadata forwards a literal from NotifyModelLanguageChanged/NotifyDirtyStateChanged/NotifyReadonlyStateChanged/NotifyEncodingChanged; those literals are extracted as evidence",
+	"Environment/Workspace/FileSystemProvider/Bridge/Request/Send.rs": "Send forwards an fs.* literal from the bridge request leaves; those fs.* literals are extracted as evidence",
+	"ExtHostRPC/MainThreadCommandsShape/$executeCommand/Resolve.rs": "unrelated RPC::Family::Resolve::Fn path matched by the broad Resolve::Fn scan; not a reverse sender",
+	"IPC/DevLog/Path/AppDataPrefix/DetectAppDataPrefix.rs": "unrelated Common::Probe::Root::Lookup::Resolve::Fn path matched by the broad Resolve::Fn scan; not a reverse sender",
+	"IPC/ReactorCoverage/Dispatch/Delegate.rs": "reactor-coverage dispatch forwards caller-supplied commands through Vine SendRequest; concrete senders are extracted at their call sites",
+	"IPC/ReactorCoverage/Dispatch/Notification.rs": "reactor-coverage dispatch forwards caller-supplied notifications through Vine SendNotification; concrete senders are extracted at their call sites",
+	"IPC/WindServiceHandlers/DispatchMatch/Invoke/ForwardToCocoon.rs": "Wind generic dispatch passthrough; the method is supplied by the caller, not a fixed reverse route",
+	"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs": "Wind generic dispatch passthrough; literal $treeView:* methods are extracted as evidence, other methods are supplied by the caller",
+	"IPC/WindServiceHandlers/Shared/Utilities/Path/UserdataDir/Get.rs": "unrelated Common::Probe::Root::Lookup::Resolve::Fn path matched by the broad Resolve::Fn scan; not a reverse sender",
+	"IPC/WindServiceHandlers/SourceControl/Debug/ForwardToCocoon.rs": "Wind debug command passthrough; the method is supplied by the caller",
+	"Track/Effect/CreateEffectForRequest/Commands/Invocation/ExecuteCommandOrForward.rs": "Sky command fallback supplies Fallback_Method through ProxyCocoon; the default ExtHostCommands$ExecuteContributedCommand sender is extracted from CommandProvider",
+	"Track/Effect/CreateEffectForRequest/LanguageFeatures/CreateSupportEffect.rs": "language-feature support effect forwards a caller-supplied method through Forward::Request_Method; literal callers are extracted as evidence",
+	"Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/PromptFiles/NotifyPromptFileChange.rs": "NotifyPromptFileChange selects the ExtHostChatAgents2$onDidChange* method with a match over a type argument; those literal methods are mapped in Reverse.ts and checked in source",
+	"Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Transport/NotifyExtHost.rs": "NotifyExtHost forwards caller-supplied method names; their callers pass literals (ExtHostNotebook$*, ExtHostNotebookDocuments$*) checked in source",
+	"Track/Effect/CreateEffectForRequest/MainThread/Utilities/ReverseRequest.rs": "ReverseRequest forwards a caller-supplied method name; its callers pass literals checked in source",
+	"Vine/Server/MountainVinegRPCService/VineIPCProvider/ImplIPCProvider.rs": "Vine server generic dispatch; literal $activateByEvent senders are extracted as evidence"
+	,"Environment/Language/AuthenticationProvider.rs": "authentication provider forwards caller-supplied methods through ProxyCocoon and Vine SendNotification; concrete literal callers are extracted as evidence"
 };

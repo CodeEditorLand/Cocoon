@@ -23,9 +23,11 @@
  * - `MUST` stay deterministic and static: imports the generated manifest, the
  *   live tables and the shared policy; it does not build, run a server or
  *   execute an extension host.
- * - `MUST` stay until Phase 1 switches the dispatcher to the derived registry;
- *   the manifest is now derived from protocol facts and senders while
- *   `Protocol/Reverse.ts` keeps the handler behaviour.
+ * - `MUST` keep the manifest derived from the authored policy, protocol facts
+ *   and senders while `Protocol/Reverse.ts` keeps the handler behaviour; the
+ *   dispatcher now consumes the derived runtime registry
+ *   (`Reverse/Core/Registry/Value/ReverseRegistry.ts`), so this parity test
+ *   guards both the generated facts and the keys dispatch can reach.
  *
  * ## Limits
  *

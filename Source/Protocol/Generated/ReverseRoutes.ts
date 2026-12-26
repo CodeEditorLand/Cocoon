@@ -113,7 +113,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	},
 	{
 		"Key": "$acceptDirtyStateChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptDirtyStateChanged",
 		"Family": "Documents",
@@ -167,7 +167,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	},
 	{
 		"Key": "$acceptEncodingChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptEncodingChanged",
 		"Family": "Documents",
@@ -257,7 +257,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	},
 	{
 		"Key": "$acceptModelLanguageChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptModelLanguageChanged",
 		"Family": "Documents",
@@ -356,7 +356,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	},
 	{
 		"Key": "$acceptReadonlyStateChanged",
-		"Kind": "Request",
+		"Kind": "Notification",
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptReadonlyStateChanged",
 		"Family": "Documents",
@@ -731,6 +731,15 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Family": "Comments",
 		"HandlerId": "Reverse.ts#$createCommentThreadTemplate",
 		"Source": "HandTable"
+	},
+	{
+		"Key": "$createContributedProfileTerminal",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$createContributedProfileTerminal",
+		"Family": "TerminalService",
+		"HandlerId": "Reverse.ts#$createContributedProfileTerminal",
+		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/CreateContributedProfileTerminal.rs"
 	},
 	{
 		"Key": "$createLinkPresentationWatcher",
@@ -1408,6 +1417,24 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "HandTable"
 	},
 	{
+		"Key": "$provideCodeActions",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideCodeActions",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideCodeActions",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideCodeLenses",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideCodeLenses",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideCodeLenses",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
 		"Key": "$provideColorPresentations",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
@@ -1426,12 +1453,93 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "HandTable"
 	},
 	{
+		"Key": "$provideCompletionItems",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideCompletionItems",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideCompletionItems",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDeclaration",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDeclaration",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDeclaration",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDefinition",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDefinition",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDefinition",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDocumentColors",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentColors",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentColors",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDocumentFormattingEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentFormattingEdits",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentFormattingEdits",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDocumentHighlights",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentHighlights",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentHighlights",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDocumentLinks",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentLinks",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentLinks",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
 		"Key": "$provideDocumentOnDropEdits",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentOnDropEdits",
 		"Family": "LanguageFeatures",
 		"HandlerId": "Reverse.ts#$provideDocumentOnDropEdits",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDocumentRangeFormattingEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentRangeFormattingEdits",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentRangeFormattingEdits",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDocumentRangeSemanticTokens",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentRangeSemanticTokens",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentRangeSemanticTokens",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1442,6 +1550,33 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Family": "LanguageFeatures",
 		"HandlerId": "Reverse.ts#$provideDocumentRangesFormattingEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Document/ProvideDocumentRangesFormattingEdits.rs"
+	},
+	{
+		"Key": "$provideDocumentSemanticTokens",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentSemanticTokens",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentSemanticTokens",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideDocumentSymbols",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideDocumentSymbols",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideDocumentSymbols",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideEvaluatableExpression",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideEvaluatableExpression",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideEvaluatableExpression",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
 		"Key": "$provideFileDecoration",
@@ -1462,12 +1597,57 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "HandTable"
 	},
 	{
+		"Key": "$provideFoldingRanges",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideFoldingRanges",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideFoldingRanges",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideHover",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideHover",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideHover",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideImplementation",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideImplementation",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideImplementation",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideInlayHints",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideInlayHints",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideInlayHints",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
 		"Key": "$provideInlineCompletions",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideInlineCompletions",
 		"Family": "LanguageFeatures",
 		"HandlerId": "Reverse.ts#$provideInlineCompletions",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideInlineValues",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideInlineValues",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideInlineValues",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1480,12 +1660,48 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "HandTable"
 	},
 	{
+		"Key": "$provideLinkedEditingRanges",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideLinkedEditingRanges",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideLinkedEditingRanges",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideLinks",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$provideLinks",
+		"Family": "TerminalService",
+		"HandlerId": "Reverse.ts#$provideLinks",
+		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalLinks.rs"
+	},
+	{
 		"Key": "$provideMultiDocumentHighlights",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideMultiDocumentHighlights",
 		"Family": "LanguageFeatures",
 		"HandlerId": "Reverse.ts#$provideMultiDocumentHighlights",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideNewSymbolNames",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideNewSymbolNames",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideNewSymbolNames",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideOnTypeFormattingEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideOnTypeFormattingEdits",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideOnTypeFormattingEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1498,6 +1714,33 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
+		"Key": "$provideReferences",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideReferences",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideReferences",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideRenameEdits",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideRenameEdits",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideRenameEdits",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideSelectionRanges",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideSelectionRanges",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideSelectionRanges",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
 		"Key": "$provideShare",
 		"Kind": "Request",
 		"Shape": "ExtHostShare",
@@ -1505,6 +1748,42 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Family": "Share",
 		"HandlerId": "Reverse.ts#$provideShare",
 		"Source": "HandTable"
+	},
+	{
+		"Key": "$provideSignatureHelp",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideSignatureHelp",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideSignatureHelp",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideStructuralDiff",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideStructuralDiff",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideStructuralDiff",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
+		"Key": "$provideTerminalCompletions",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$provideTerminalCompletions",
+		"Family": "TerminalService",
+		"HandlerId": "Reverse.ts#$provideTerminalCompletions",
+		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalCompletions.rs"
+	},
+	{
+		"Key": "$provideTerminalQuickFixes",
+		"Kind": "Request",
+		"Shape": "ExtHostTerminalService",
+		"Proxy": "$provideTerminalQuickFixes",
+		"Family": "TerminalService",
+		"HandlerId": "Reverse.ts#$provideTerminalQuickFixes",
+		"Source": "Mountain:Environment/Runtime/TerminalProvider/Providers/Requests/ProvideTerminalQuickFixes.rs"
 	},
 	{
 		"Key": "$provideTextDocumentContent",
@@ -1534,6 +1813,15 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "Policy:LegacyAlias"
 	},
 	{
+		"Key": "$provideTypeDefinition",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideTypeDefinition",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideTypeDefinition",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
+	},
+	{
 		"Key": "$provideTypeHierarchySubtypes",
 		"Kind": "Request",
 		"Shape": "ExtHostLanguageFeatures",
@@ -1559,6 +1847,15 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Family": "NotebookKernels",
 		"HandlerId": "Reverse.ts#$provideVariables",
 		"Source": "HandTable"
+	},
+	{
+		"Key": "$provideWorkspaceSymbols",
+		"Kind": "Request",
+		"Shape": "ExtHostLanguageFeatures",
+		"Proxy": "$provideWorkspaceSymbols",
+		"Family": "LanguageFeatures",
+		"HandlerId": "Reverse.ts#$provideWorkspaceSymbols",
+		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
 		"Key": "$readProfile",
@@ -5918,10 +6215,10 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	}
 ] as const;
 
-export const ReverseRowCount = 655;
+export const ReverseRowCount = 688;
 
-export const ReverseRouteCount = 651;
+export const ReverseRouteCount = 684;
 
-export const ReverseNotificationCount = 343;
+export const ReverseNotificationCount = 347;
 
-export const ReverseRequestCount = 312;
+export const ReverseRequestCount = 341;

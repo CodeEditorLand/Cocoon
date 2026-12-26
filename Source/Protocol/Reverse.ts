@@ -5,6 +5,12 @@
  *
  * ## Contract
  *
+ * - `ReverseRegistry` / `CreateReverseRegistry`: runtime dispatch tables
+ *   derived from the generated `ReverseRoutes` manifest and the hand handler
+ *   tables below. Generated rows own which keys and kinds are dispatchable;
+ *   the hand tables supply `Run` (payload normalization and dynamic
+ *   selectors). `DispatchNotification` / `DispatchRequest` read the derived
+ *   registry and keep the unmapped `Unimplemented` / `NotFound` errors.
  * - `ReverseNotifications` / `ReverseRequests`: tables keyed by the Mountain
  *   method name (the string Sky passes to `cocoon:notify` / `cocoon:request`)
  *   mapping each method to the `ExtHostContext` shape and `$` method on the
@@ -924,6 +930,12 @@ export { default as ParseParameters } from "./Reverse/Core/Dispatch/Function/Par
 export { default as ReverseNotifications } from "./Reverse/Route/Value/ReverseNotifications.js";
 
 export { default as ReverseRequests } from "./Reverse/Route/Value/ReverseRequests.js";
+
+export type { default as ReverseRegistryContract } from "./Reverse/Contract/Interface/ReverseRegistry.js";
+
+export { default as CreateReverseRegistry } from "./Reverse/Core/Registry/Function/CreateReverseRegistry.js";
+
+export { default as ReverseRegistry } from "./Reverse/Core/Registry/Value/ReverseRegistry.js";
 
 export type { default as ReverseDispatcher } from "./Reverse/Contract/Interface/ReverseDispatcher.js";
 

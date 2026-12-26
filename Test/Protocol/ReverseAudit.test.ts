@@ -20,7 +20,8 @@
  *   `ProxyCocoon`, the `SendCocoonNotification` / `SendDocumentMetadata`
  *   helpers, the language-feature `Forward::Request_Method` /
  *   `Forward::Request_Method_With_Handle` / `Hierarchy::Request` /
- *   `Resolve::Fn` literals, the `FallbackMethod` table, Bridge's `fs.*` routes
+ *   `Resolve::Fn` literals, the `FallbackMethod` / `InvokeProviderMethod` /
+ *   Prepare / language-feature routing literal tables, Bridge's `fs.*` routes
  *   and the `$treeView:*` literals.
  * - `classifies every evidence method`: each reverse key, compiled workbench
  *   caller and Mountain sender is `Mapped`, `LegacyAlias` or
@@ -904,6 +905,32 @@ function CollectMountainSenders(): {
 
 		const Raw = fs.readFileSync(File, "utf8");
 
+		const Text = StripRustComments(Raw);
+
+		if (
+			Relative.endsWith(
+				"FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs",
+			) ||
+			Relative.endsWith(
+				"FeatureMethods/Dispatch/InvokeProviderMethod.rs",
+			) ||
+			Relative.endsWith(
+				"FeatureMethods/Prepare/PrepareCallHierarchy.rs",
+			) ||
+			Relative.endsWith(
+				"FeatureMethods/Prepare/PrepareTypeHierarchy.rs",
+			) ||
+			Relative.endsWith(
+				"IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
+			)
+		) {
+			for (const Match of Text.matchAll(
+				/"(\$(?:provide|prepare|resolve)[A-Za-z0-9]+)"/g,
+			)) {
+				AddMethod(Match[1]!, Relative);
+			}
+		}
+
 		if (
 			!/(?:SendNotification|SendRequest|ProxyCocoon|SendCocoonNotification|SendDocumentMetadata|Request_Method|Hierarchy::Request|Resolve::Fn|DispatchSideCarRequest|FallbackMethod|"fs\.|"\$treeView:)/.test(
 				Raw,
@@ -911,8 +938,6 @@ function CollectMountainSenders(): {
 		) {
 			continue;
 		}
-
-		const Text = StripRustComments(Raw);
 
 		for (const Call of FindCalls(
 			Text,
@@ -1025,14 +1050,6 @@ function CollectMountainSenders(): {
 				AddMethod(Resolved.Value, Relative);
 			} else {
 				AddDynamic(Relative, Resolved.Value);
-			}
-		}
-
-		if (Relative.endsWith("FeatureMethods/InvokeProvider.rs")) {
-			for (const Match of Text.matchAll(
-				/"(\$(?:provide|prepare|resolveRenameLocation)[A-Za-z0-9]+)"/g,
-			)) {
-				AddMethod(Match[1]!, Relative);
 			}
 		}
 
