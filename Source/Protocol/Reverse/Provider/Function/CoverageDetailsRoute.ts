@@ -26,7 +26,7 @@ export default (): ReverseRoute => {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const CoverageID =
-				ProviderArgumentOf(Payload, 0, "coverageId") ??
+				ProviderArgumentOf(Payload, 0, "coverageID") ??
 				ProviderArgumentOf(Payload, 0, "id");
 
 			if (typeof CoverageID !== "string" || CoverageID.length === 0) {
@@ -37,7 +37,7 @@ export default (): ReverseRoute => {
 				);
 			}
 
-			const TestID = ProviderArgumentOf(Payload, 1, "testId");
+			const TestID = ProviderArgumentOf(Payload, 1, "testID");
 
 			return ProxyOf(State, "ExtHostTesting").$getCoverageDetails(
 				CoverageID,

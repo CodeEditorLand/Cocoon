@@ -30,10 +30,10 @@
 //   defaults to `""`, `option` defaults to `{ embeddingsOnly: false, limit: 5 }`
 //   (vanilla `AiSettingsSearchService.MAX_PICKS`). The ext host streams results
 //   back through the existing `handleSearchResult` MainThread effect. Mountain
-//   sends it from the `startAiSettingsSearch` Track effect in
+//   sends it from the `startAISettingsSearch` Track effect in
 //   `MainThreadLanguageModels` to every registered settings-search provider;
 //   state machine: ProviderRegistered -> SearchStarted -> ResultsStreamed.
-// - Limits: Sky's `InstallSearch` bridge dispatches `startAiSettingsSearch`
+// - Limits: Sky's `InstallSearch` bridge dispatches `startAISettingsSearch`
 //   through `DispatchFrontendCommand` (the workbench settings editor reaches
 //   the sender through that effect); the `token` argument is the
 //   request-scoped `CancellationTokenStub`, but Mountain's fan-out does not

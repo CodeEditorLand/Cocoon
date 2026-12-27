@@ -971,7 +971,7 @@ export { default as CreateReverse } from "./Reverse/Core/Dispatch/Function/Creat
 // The `ExtHostAiSettingsSearch$startSearch` Limits comment above
 // (~24339-24347) says Mountain's fan-out does not link its `searchId` cancel
 // dispatch to the in-flight `$startSearch` request. That is no longer true:
-// Mountain's `StartAiSettingsSearch` now passes a per-search watch receiver to
+// Mountain's `StartAISettingsSearch` now passes a per-search watch receiver to
 // Vine's `SendRequest::Cancellable`, and a `{ cancel: true, searchId }`
 // dispatch wakes it so Vine sends `CancelOperation` for the request id. The
 // route's request-scoped `CancellationTokenStub` (final argument) therefore

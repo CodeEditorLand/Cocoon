@@ -10,7 +10,6 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 export default (Payload: any, Method: string): string => {
 	const Raw =
-		Payload?.testId ??
 		Payload?.testID ??
 		Payload?.extId ??
 		Payload?.id ??

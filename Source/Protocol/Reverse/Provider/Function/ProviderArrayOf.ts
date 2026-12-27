@@ -45,11 +45,11 @@
 //
 // Testing coverage details:
 //   `test.getCoverageDetails` (alias `ExtHostTesting$getCoverageDetails`) ->
-//   `ExtHostTesting.$getCoverageDetails(coverageId, testId, token)`, the
+//   `ExtHostTesting.$getCoverageDetails(coverageID, testID, token)`, the
 //   vanilla `$getCoverageDetails` pull used by Rest's `ApplyTestCoverage`
 //   workbench `TestCoverage` callback and by Mountain's MainThreadTesting
 //   `getCoverageDetails` handler. A missing coverage id rejects with
-//   MissingCoverageID; `testId` defaults to `undefined`.
+//   MissingCoverageID; `testID` defaults to `undefined`.
 //
 // Notebook acceptance notifications:
 //   `ExtHostNotebook$acceptDocumentAndEditorsDelta` (alias
