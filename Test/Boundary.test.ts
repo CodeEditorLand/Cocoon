@@ -604,7 +604,7 @@ describe("Cocoon product-plane boundary", () => {
 				"Protocol/InitData/Function/Product/BuildInitData.ts",
 			],
 
-			ProductUrlProtocol: [
+			ProductURLProtocol: [
 				"Protocol/InitData/Function/URI/ResolveURIScheme.ts",
 			],
 

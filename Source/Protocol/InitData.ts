@@ -36,7 +36,7 @@
  *   input to the same value.
  * - `NormalizeURIScheme(Value, Fallback?) -> string`: lowercases and validates
  *   one RFC 3986 scheme, returning `Fallback` (`fiddee`) when invalid.
- * - `ResolveURIScheme(Product?) -> string`: runtime `ProductUrlProtocol` env,
+ * - `ResolveURIScheme(Product?) -> string`: runtime `ProductURLProtocol` env,
  *   else `Product.urlProtocol`, else `fiddee`, lowercased and validated;
  *   mirrors Mountain's `EnvironmentProvider::ResolveURIScheme`.
  * - `InitDataPhase` / `CreateInitDataLifecycle() -> InitDataLifecycle`:
@@ -106,7 +106,7 @@
  *   manifest fields.
  * - `ResolveLanguage` reads the host environment and does not inspect installed
  *   language packs; `ResolveURIScheme` prefers the runtime
- *   `ProductUrlProtocol` override over `product.json`.
+ *   `ProductURLProtocol` override over `product.json`.
  *
  * The implementation lives in `Protocol/InitData/`; this module is the
  * compatibility barrel re-exporting the types, interfaces and functions.

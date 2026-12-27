@@ -6,17 +6,17 @@
 
 import NormalizeURIScheme from "./NormalizeURIScheme.js";
 
-import { ProductUrlProtocol } from "../../../Generated/ProductIdentity.js";
+import { ProductURLProtocol } from "../../../Generated/ProductIdentity.js";
 
 /** Resolves the product URI scheme; mirrors Mountain's `ResolveURIScheme`. */
 export default (Product?: any): string => {
-	const FromEnv = process.env["ProductUrlProtocol"];
+	const FromEnv = process.env["ProductURLProtocol"];
 
 	return NormalizeURIScheme(
 		typeof FromEnv === "string" && FromEnv.trim().length > 0
 			? FromEnv
 			: Product?.urlProtocol,
 
-		ProductUrlProtocol,
+		ProductURLProtocol,
 	);
 };

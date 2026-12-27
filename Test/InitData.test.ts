@@ -55,7 +55,7 @@
  *   a configured locale wins, then `VSCODE_NLS_CONFIG`
  *   (`resolvedLanguage`), `VSLANG`, `LC_ALL`, `LANG`, default `en`;
  *   `zh-TW`/`zh-Hant-HK` normalize to `zh-tw`, `pt_BR` to `pt-br`, `C` to `en`.
- * - `ResolveURIScheme prefers ProductUrlProtocol and validates the scheme`:
+ * - `ResolveURIScheme prefers ProductURLProtocol and validates the scheme`:
  *   the environment override wins over `product.json`, invalid schemes fall
  *   back to `fiddee`.
  * - `BuildInitData resolves appLanguage/appUriScheme and advances the lifecycle`:
@@ -1043,12 +1043,12 @@ describe("Drive boundary", () => {
 		expect(ResolveLanguage()).toBe("en");
 	});
 
-	it("ResolveURIScheme prefers ProductUrlProtocol and validates the scheme", () => {
-		SetEnv("ProductUrlProtocol", "Land-App");
+	it("ResolveURIScheme prefers ProductURLProtocol and validates the scheme", () => {
+		SetEnv("ProductURLProtocol", "Land-App");
 
 		expect(ResolveURIScheme({ urlProtocol: "vscode" })).toBe("land-app");
 
-		SetEnv("ProductUrlProtocol", "");
+		SetEnv("ProductURLProtocol", "");
 
 		expect(ResolveURIScheme({ urlProtocol: "vscode" })).toBe("vscode");
 
@@ -1082,7 +1082,7 @@ describe("Drive boundary", () => {
 
 		SetEnv("VSCODE_NLS_CONFIG", JSON.stringify({ resolvedLanguage: "fr" }));
 
-		SetEnv("ProductUrlProtocol", undefined);
+		SetEnv("ProductURLProtocol", undefined);
 
 		const Lifecycle = CreateInitDataLifecycle();
 

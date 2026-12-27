@@ -22,7 +22,7 @@ export const ProductCommit: string = "dev";
 /** Release quality ("stable" | "insider" | "development") */
 export const ProductQuality: string = "development";
 /** URL protocol scheme (e.g. "fiddee") */
-export const ProductUrlProtocol: string = "fiddee";
+export const ProductURLProtocol: string = "fiddee";
 /** Server application name (e.g. "fiddee-server") */
 export const ProductServerApplicationName: string = "fiddee-server";
 /** Embedder identifier (e.g. "fiddee-desktop") */

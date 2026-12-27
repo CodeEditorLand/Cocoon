@@ -4,10 +4,10 @@
  * @module Protocol/InitData/Function/URI/NormalizeURIScheme
  */
 
-import { ProductUrlProtocol } from "../../../Generated/ProductIdentity.js";
+import { ProductURLProtocol } from "../../../Generated/ProductIdentity.js";
 
 /** Normalizes one URI scheme, falling back to `Fallback` when invalid. */
-export default (Value: unknown, Fallback: string = ProductUrlProtocol): string => {
+export default (Value: unknown, Fallback: string = ProductURLProtocol): string => {
 	const Candidate =
 		typeof Value === "string" ? Value.trim().toLowerCase() : "";
 
