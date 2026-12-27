@@ -77,6 +77,7 @@ const SerializeContext = (
 	try {
 		return JSON.stringify(
 			Context,
+
 			function (
 				this: unknown,
 
