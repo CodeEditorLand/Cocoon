@@ -1,0 +1,186 @@
+/**
+ * # Cocoon/Test/NormalizeExtension.test.ts: extension metadata parity for the vanilla extension host.
+ *
+ * @module Test/NormalizeExtension
+ *
+ * ## Contract
+ *
+ * - Every PascalCase field Mountain's `ExtensionDescriptionStateDTO` can emit
+ *   is renamed to the camelCase key VS Code's `IExtensionDescription` reads,
+ *   and the PascalCase alias is removed.
+ * - `ModuleType`/`moduleType` become `type`; `PublisherID` becomes
+ *   `publisherId`; `UUID` becomes `uuid`; `Identifier` becomes the
+ *   `{ value, _lower }` object.
+ * - A camelCase DTO payload passes through unchanged and normalisation is
+ *   idempotent.
+ */
+
+import { describe, expect, it } from "vitest";
+
+import NormalizeExtension from "../Source/Protocol/InitData/Function/Normalize/NormalizeExtension.js";
+
+/** One complete PascalCase DTO description. */
+const PascalCase = {
+	Identifier: { value: "vscode.git", uuid: "uuid-1" },
+	Name: "git",
+	Version: "1.0.0",
+	Publisher: "vscode",
+	Engines: { vscode: "^1.80.0" },
+	EnabledApiProposals: ["workspaceFolderLocations"],
+	Main: "./out/main.js",
+	Browser: "./out/browser.js",
+	ModuleType: "module",
+	IsBuiltin: true,
+	IsUnderDevelopment: false,
+	ExtensionLocation: { scheme: "file", path: "/ext/git" },
+	ActivationEvents: ["onStartupFinished"],
+	Contributes: { languages: [{ id: "git-commit" }] },
+	Categories: ["SCM Providers"],
+	DisplayName: "Git",
+	Description: "Git integration",
+	Keywords: ["git"],
+	Repository: { url: "https://example.invalid/git" },
+	Bugs: { url: "https://example.invalid/git/issues" },
+	Homepage: "https://example.invalid/git",
+	License: "MIT",
+	Icon: "resources/icon.png",
+	AiKey: "ai-key",
+	ExtensionKind: ["workspace"],
+	Capabilities: { untrustedWorkspaces: { supported: "limited" } },
+	ExtensionDependencies: ["vscode.other"],
+	ExtensionPack: [],
+	TargetPlatform: "win32-x64",
+	PreRelease: true,
+	Pinned: false,
+	IsApplicationScoped: false,
+	IsMachineScoped: true,
+	IsWorkspaceScoped: false,
+	HasPreReleaseVersion: true,
+	InstalledTimestamp: 1234,
+	Source: "vsix",
+	PublisherID: "pub-1",
+	UUID: "uuid-1",
+	Validations: [{ scheme: "file" }],
+};
+
+describe("NormalizeExtension", () => {
+	it("renames every PascalCase DTO field to the camelCase VS Code key", () => {
+		const Out = NormalizeExtension(PascalCase);
+
+		expect(Out.identifier).toEqual({
+			value: "vscode.git",
+			uuid: "uuid-1",
+			_lower: "vscode.git",
+		});
+		expect(Out.name).toBe("git");
+		expect(Out.version).toBe("1.0.0");
+		expect(Out.publisher).toBe("vscode");
+		expect(Out.engines).toEqual({ vscode: "^1.80.0" });
+		expect(Out.enabledApiProposals).toEqual(["workspaceFolderLocations"]);
+		expect(Out.main).toBe("./out/main.js");
+		expect(Out.browser).toBe("./out/browser.js");
+		expect(Out.type).toBe("module");
+		expect(Out.isBuiltin).toBe(true);
+		expect(Out.isUnderDevelopment).toBe(false);
+		expect(Out.extensionLocation.scheme).toBe("file");
+		expect(Out.activationEvents).toEqual(["onStartupFinished"]);
+		expect(Out.contributes).toEqual({ languages: [{ id: "git-commit" }] });
+		expect(Out.categories).toEqual(["SCM Providers"]);
+		expect(Out.displayName).toBe("Git");
+		expect(Out.description).toBe("Git integration");
+		expect(Out.keywords).toEqual(["git"]);
+		expect(Out.repository).toEqual({
+			url: "https://example.invalid/git",
+		});
+		expect(Out.bugs).toEqual({
+			url: "https://example.invalid/git/issues",
+		});
+		expect(Out.homepage).toBe("https://example.invalid/git");
+		expect(Out.license).toBe("MIT");
+		expect(Out.icon).toBe("resources/icon.png");
+		expect(Out.aiKey).toBe("ai-key");
+		expect(Out.extensionKind).toEqual(["workspace"]);
+		expect(Out.capabilities).toEqual({
+			untrustedWorkspaces: { supported: "limited" },
+		});
+		expect(Out.extensionDependencies).toEqual(["vscode.other"]);
+		expect(Out.extensionPack).toEqual([]);
+		expect(Out.targetPlatform).toBe("win32-x64");
+		expect(Out.preRelease).toBe(true);
+		expect(Out.pinned).toBe(false);
+		expect(Out.isApplicationScoped).toBe(false);
+		expect(Out.isMachineScoped).toBe(true);
+		expect(Out.isWorkspaceScoped).toBe(false);
+		expect(Out.hasPreReleaseVersion).toBe(true);
+		expect(Out.installedTimestamp).toBe(1234);
+		expect(Out.source).toBe("vsix");
+		expect(Out.publisherId).toBe("pub-1");
+		expect(Out.uuid).toBe("uuid-1");
+		expect(Out.validations).toEqual([{ scheme: "file" }]);
+
+		for (const Key of [
+			"Identifier",
+			"Name",
+			"Publisher",
+			"ModuleType",
+			"moduleType",
+			"PublisherID",
+			"UUID",
+			"EnabledApiProposals",
+			"ExtensionLocation",
+		]) {
+			expect(Out[Key]).toBeUndefined();
+		}
+	});
+
+	it("keeps a camelCase DTO payload and is idempotent", () => {
+		const Camel = {
+			identifier: { value: "vscode.git", _lower: "vscode.git" },
+			name: "git",
+			publisher: "vscode",
+			version: "1.0.0",
+			type: "module",
+			moduleType: "module",
+			enabledApiProposals: ["workspaceFolderLocations"],
+			isBuiltin: true,
+			isUnderDevelopment: false,
+			extensionLocation: { scheme: "file", path: "/ext/git" },
+			contributes: { languages: [{ id: "git-commit" }] },
+			extensionKind: ["workspace"],
+			targetPlatform: "win32-x64",
+			publisherId: "pub-1",
+			uuid: "uuid-1",
+		};
+
+		const Once = NormalizeExtension(Camel);
+
+		expect(Once.type).toBe("module");
+		expect(Once.moduleType).toBeUndefined();
+		expect(Once.enabledApiProposals).toEqual(["workspaceFolderLocations"]);
+		expect(Once.extensionKind).toEqual(["workspace"]);
+		expect(Once.targetPlatform).toBe("win32-x64");
+		expect(Once.publisherId).toBe("pub-1");
+		expect(Once.uuid).toBe("uuid-1");
+		expect(Once.activationEvents).toEqual([]);
+
+		expect(NormalizeExtension(Once)).toEqual(Once);
+	});
+
+	it("maps the older moduleType spelling to type and tolerates non-objects", () => {
+		const Out = NormalizeExtension({
+			name: "x",
+			publisher: "p",
+			moduleType: "commonjs",
+		});
+
+		expect(Out.type).toBe("commonjs");
+		expect(Out.moduleType).toBeUndefined();
+		expect(Out.identifier).toEqual({
+			_lower: "p.x",
+			value: "p.x",
+		});
+
+		expect(NormalizeExtension(null)).toBeNull();
+		expect(NormalizeExtension(undefined)).toBeUndefined();
+	});
+});

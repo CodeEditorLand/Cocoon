@@ -12,7 +12,11 @@ export default (Extension: any): any => {
 
 	const Out: any = { ...Extension };
 
-	// Accept both camelCase (serde DTO) and PascalCase field spellings.
+	// Accept both camelCase (serde DTO) and PascalCase field spellings. Every
+	// field of Mountain's `ExtensionDescriptionStateDTO` is listed with the
+	// exact camelCase name the DTO serialises and VS Code's
+	// `IExtensionDescription` reads, so a PascalCase producer cannot silently
+	// drop extension metadata (`extensionKind`, `capabilities`, `icon`, ...).
 	const Aliases: [string, string][] = [
 		["Identifier", "identifier"],
 
@@ -27,6 +31,8 @@ export default (Extension: any): any => {
 		["Main", "main"],
 
 		["Browser", "browser"],
+
+		["ModuleType", "type"],
 
 		["IsBuiltin", "isBuiltin"],
 
@@ -44,11 +50,53 @@ export default (Extension: any): any => {
 
 		["Categories", "categories"],
 
+		["Keywords", "keywords"],
+
+		["Repository", "repository"],
+
+		["Bugs", "bugs"],
+
+		["Homepage", "homepage"],
+
+		["License", "license"],
+
+		["Icon", "icon"],
+
+		["AiKey", "aiKey"],
+
+		["ExtensionKind", "extensionKind"],
+
+		["Capabilities", "capabilities"],
+
 		["ExtensionDependencies", "extensionDependencies"],
 
 		["ExtensionPack", "extensionPack"],
 
 		["EnabledApiProposals", "enabledApiProposals"],
+
+		["TargetPlatform", "targetPlatform"],
+
+		["PreRelease", "preRelease"],
+
+		["Pinned", "pinned"],
+
+		["IsApplicationScoped", "isApplicationScoped"],
+
+		["IsMachineScoped", "isMachineScoped"],
+
+		["IsWorkspaceScoped", "isWorkspaceScoped"],
+
+		["HasPreReleaseVersion", "hasPreReleaseVersion"],
+
+		["InstalledTimestamp", "installedTimestamp"],
+
+		["Source", "source"],
+
+		["PublisherID", "publisherId"],
+
+		["UUID", "uuid"],
+
+		["Validations", "validations"],
 
 		["Preview", "preview"],
 
@@ -62,6 +110,14 @@ export default (Extension: any): any => {
 
 		delete Out[From];
 	}
+
+	// The DTO's `ModuleType` serialises as `type`; accept the older
+	// `moduleType` spelling too and never leak either alias.
+	if (Out.type === undefined && Out.moduleType !== undefined) {
+		Out.type = Out.moduleType;
+	}
+
+	delete Out.moduleType;
 
 	const Identifier = Out.identifier;
 
