@@ -35,6 +35,10 @@ import HostingFor from "./Variants/Function/HostingFor.js";
 
 import TransportFor from "./Variants/Function/TransportFor.js";
 
+import PolicyOf from "./Route/Function/PolicyOf.js";
+
+import RouteFromEnv from "./Route/Function/RouteFromEnv.js";
+
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
 
 if (!Variant || !DefineFile || !TargetFile) {
@@ -73,6 +77,8 @@ const TierDefines = (() => {
 
 const Target = BundleTarget(env);
 
+const Route = RouteFromEnv(env);
+
 writeFileSync(
 	DefineFile,
 
@@ -92,6 +98,10 @@ writeFileSync(
 		),
 
 		__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
+
+		__LAND_COCOON_ROUTE__: JSON.stringify(Route),
+
+		__LAND_COCOON_POLICY__: JSON.stringify(PolicyOf(Route)),
 
 		"process.env.NODE_ENV": JSON.stringify(
 			process.env.NODE_ENV ||

@@ -12,7 +12,10 @@
  *   `LandExtensionHost`, `LandTransport` and `LandCompile` (Sidecar defaults:
  *   `Sidecar`, `Tauri`, `Static`, `CocoonNode`, `TauriIPC`,
  *   `Static,ExtensionHost`), mirroring Vine `Route::From_Env`; `Env` defaults
- *   to `process.env`.
+ *   to `process.env`. When `Env` is omitted (or is `process.env`) and the
+ *   bundle baked `__LAND_COCOON_ROUTE__`, the precompiled record is returned
+ *   without reading the environment; `PolicyFromEnv` likewise returns the
+ *   baked `__LAND_COCOON_POLICY__`.
  * - `RoutePolicies`: every Vine `Route::ROUTES` row (R1-R43, R24-NodeBridge/
  *   R24-RustParent, canonical presets and profile names) with its policy
  *   (`DisabledPolicy`, `LoopbackPolicy`, `BridgePolicy`, `RemotePolicy`);
