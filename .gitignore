@@ -60,3 +60,14 @@ Configuration/ESBuild/Config/Target/
 # TypeScript declarations emitted next to the Water-generated table
 Configuration/Generated/*.d.ts
 Configuration/Generated/*.d.ts.map
+
+# Machine-local runtime state, databases, debug symbols and notes.
+*.redb
+*.sqlite
+*.sqlite3
+*.db
+*.pdb
+*.dmp
+*.node
+.notes/
+.inspections/
