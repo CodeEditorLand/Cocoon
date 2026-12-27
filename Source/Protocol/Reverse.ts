@@ -123,7 +123,7 @@
  *     `scm.resolveHistoryItemRefsCommonAncestor` ->
  *     `$resolveHistoryItemRefsCommonAncestor(handle, historyItemRefs, token)`.
  *     Each also accepts the vanilla `ExtHostSCM$<method>` spelling; a missing
- *     `historyItemId` rejects with `Cocoon:Reverse:MissingHistoryItemID:<method>`.
+ *     `historyItemID` rejects with `Cocoon:Reverse:MissingHistoryItemID:<method>`.
  *   - `scm.provideArtifactGroups` (request) ->
  *     `ExtHostSCM.$provideArtifactGroups(handle, CancellationTokenStub)`.
  *   - `scm.provideArtifacts` (request) ->

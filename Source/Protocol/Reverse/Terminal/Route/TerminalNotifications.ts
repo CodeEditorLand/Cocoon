@@ -405,7 +405,7 @@ export default (): Record<string, ReverseRoute> => {
 			return [
 				RequireLiveTerminal(State, Payload, Method),
 				TerminalNumberOf(
-					TerminalArgumentOf(Payload, 1, "linkId"),
+					TerminalArgumentOf(Payload, 1, "linkID"),
 
 					Method,
 

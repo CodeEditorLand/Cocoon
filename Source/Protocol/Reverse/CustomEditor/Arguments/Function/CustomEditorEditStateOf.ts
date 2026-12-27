@@ -8,7 +8,7 @@ import CustomEditorArgumentOf from "../../Function/CustomEditorArgumentOf.js";
 
 import CustomEditorDocumentOf from "../../Function/CustomEditorDocumentOf.js";
 
-/** Extracts `(resource, viewType, editId, isDirty)` for `$undo`/`$redo`. */
+/** Extracts `(resource, viewType, editID, isDirty)` for `$undo`/`$redo`. */
 
 export default (
 	Payload: any,
@@ -17,7 +17,7 @@ export default (
 ): { Resource: any; ViewType: string; EditID: number; IsDirty: boolean } => {
 	const { Resource, ViewType } = CustomEditorDocumentOf(Payload, Method);
 
-	const EditIDRaw = CustomEditorArgumentOf(Payload, 2, "editId");
+	const EditIDRaw = CustomEditorArgumentOf(Payload, 2, "editID");
 
 	const EditID =
 		typeof EditIDRaw === "number" && Number.isFinite(EditIDRaw)

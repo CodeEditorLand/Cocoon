@@ -73,7 +73,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					2,
 
-					"editIds",
+					"editIDs",
 				);
 
 				const EditIDs = Array.isArray(EditIDsRaw) ? EditIDsRaw : [];

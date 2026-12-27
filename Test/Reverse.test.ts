@@ -3587,7 +3587,7 @@ describe("Cocoon reverse bridge", () => {
 		await Reverse.Request(
 			"scm.provideHistoryItemChanges",
 
-			JSON.stringify({ handle: 7, historyItemId: "h1" }),
+			JSON.stringify({ handle: 7, historyItemID: "h1" }),
 		);
 
 		await Reverse.Request(
@@ -3599,19 +3599,19 @@ describe("Cocoon reverse bridge", () => {
 		await Reverse.Request(
 			"scm.resolveHistoryItem",
 
-			JSON.stringify({ handle: 7, historyItemId: "h1" }),
+			JSON.stringify({ handle: 7, historyItemID: "h1" }),
 		);
 
 		await Reverse.Request(
 			"scm.resolveHistoryItemChatContext",
 
-			JSON.stringify({ handle: 7, historyItemId: "h1" }),
+			JSON.stringify({ handle: 7, historyItemID: "h1" }),
 		);
 
 		await Reverse.Request(
 			"scm.resolveHistoryItemChangeRangeChatContext",
 
-			JSON.stringify({ handle: 7, historyItemId: "h1", path: "a.ts" }),
+			JSON.stringify({ handle: 7, historyItemID: "h1", path: "a.ts" }),
 		);
 
 		await Reverse.Request(

@@ -27,7 +27,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 
-			SCMHistoryItemIDOf(Payload, Method, "historyItemId"),
+			SCMHistoryItemIDOf(Payload, Method, "historyItemID"),
 
 			SCMHistoryParentIDOf(Payload),
 
@@ -57,7 +57,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 
-			SCMHistoryItemIDOf(Payload, Method, "historyItemId"),
+			SCMHistoryItemIDOf(Payload, Method, "historyItemID"),
 
 			CancellationTokenStub,
 		],
@@ -71,7 +71,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 		Build: (Payload, Method) => [
 			SCMHandleOf(Payload, Method),
 
-			SCMHistoryItemIDOf(Payload, Method, "historyItemId"),
+			SCMHistoryItemIDOf(Payload, Method, "historyItemID"),
 
 			CancellationTokenStub,
 		],
@@ -96,7 +96,7 @@ const SCMHistoryMethodTable: ReadonlyArray<{
 			return [
 				SCMHandleOf(Payload, Method),
 
-				SCMHistoryItemIDOf(Payload, Method, "historyItemId"),
+				SCMHistoryItemIDOf(Payload, Method, "historyItemID"),
 
 				SCMHistoryParentIDOf(Payload),
 

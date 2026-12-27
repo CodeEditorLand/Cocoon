@@ -2433,7 +2433,7 @@ Object.assign(
 // `$resolveCustomEditor`, `$disposeCustomDocument`, `$onSave`, `$onSaveAs`,
 // `$undo`, `$redo`, `$revert` and `$disposeEdits` routes below. The ext-host
 // `$onDidEdit`/`$onContentChange` relays still carry no text, so the
-// `sky://editor/apply-text-edits` metadata (phase/editId/label/dirty) is what
+// `sky://editor/apply-text-edits` metadata (phase/editID/label/dirty) is what
 // Sky's model consumes.
 // =========================================================================
 
