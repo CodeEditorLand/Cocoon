@@ -9,7 +9,7 @@
  * - `LandFixLog.{DebugOnce,InfoOnce}(Tag, Key, Message, Context?) -> void`: same output, at most once per `<Tag>:<Key>` per process.
  * - `IsEnabled()`, `IsDebugEnabled()`, `Mode() -> "off" | "short" | "long"`.
  * - `Mend` is read once at load: `off` silences all output; `short` (default) formats `HH:MM:SS.mmm`; `long` formats ISO-8601 and enables `Debug`; a comma-separated value acts as an exact tag allowlist while mode stays `short`.
- *   The mode words `off`/`short`/`long` are never treated as tag allowlists.
+ *   The mode words `off`/`short`/`long` (matched case-insensitively) are never treated as tag allowlists.
  * - `MUST` write via `process.stdout.write`/`process.stderr.write` and `MUST NOT` throw on a failed write (mechanism: try/catch in `Emit`).
  * - `DebugOnce`/`InfoOnce` MUST emit at most once per `<Tag>:<Key>` per process (mechanism: `SeenOnce` set).
  * - Context MUST serialize as JSON with `Error` -> `{ name, message }`, `bigint` -> string, function -> `"[Function]"`, cycles -> `"[Circular]"`, and failures -> `"[Unserializable]"`.
@@ -27,9 +27,11 @@ type LogLevel = "debug" | "info" | "warn" | "error";
 
 const Mode = (process.env["Mend"] ?? "short").trim();
 
-const Enabled = Mode !== "off";
+const ModeWord = Mode.toLowerCase();
 
-const Long = Mode === "long";
+const Enabled = ModeWord !== "off";
+
+const Long = ModeWord === "long";
 
 const DebugEnabled = Long;
 
@@ -70,10 +72,16 @@ const FormatTimestamp = (): string => {
 const SerializeContext = (
 	Context: Readonly<Record<string, unknown>>,
 ): string => {
-	const Seen = new WeakSet<object>();
+	const Ancestors: unknown[] = [];
 
 	try {
-		return JSON.stringify(Context, (_Key, Value: unknown) => {
+		return JSON.stringify(Context, function (
+			this: unknown,
+
+			_Key: string,
+
+			Value: unknown,
+		) {
 			if (Value instanceof Error) {
 				return { message: Value.message, name: Value.name };
 			}
@@ -83,9 +91,19 @@ const SerializeContext = (
 			if (typeof Value === "function") return "[Function]";
 
 			if (typeof Value === "object" && Value !== null) {
-				if (Seen.has(Value)) return "[Circular]";
+				// `this` is the holder of `Value`; unwind to it so only objects on
+				// the current path count as ancestors. A reference shared by two
+				// sibling properties is serialized twice, not reported as circular.
+				while (
+					Ancestors.length > 0 &&
+					Ancestors[Ancestors.length - 1] !== this
+				) {
+					Ancestors.pop();
+				}
 
-				Seen.add(Value);
+				if (Ancestors.includes(Value)) return "[Circular]";
+
+				Ancestors.push(Value);
 			}
 
 			return Value;
@@ -239,7 +257,7 @@ const LandFixLog = {
 	IsEnabled: (): boolean => Enabled,
 
 	Mode: (): "off" | "short" | "long" =>
-		Mode === "off" ? "off" : Long ? "long" : "short",
+		ModeWord === "off" ? "off" : Long ? "long" : "short",
 
 	Warn,
 } as const;

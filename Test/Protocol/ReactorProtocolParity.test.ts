@@ -10,13 +10,16 @@
  *   derives every `Reverse/...` entry's declared kind, shape and handler wire.
  * - Every manifest reverse entry (655: 546 `$` method wires and 109 legacy
  *   sender spellings such as `quickInput.*`/`scm.*`) is present in the
- *   generated `ReverseRoutes` manifest with the same `Key` and `Shape`, and is
- *   dispatchable through the derived `ReverseRegistry` table for its kind
- *   (with the same handler identity as the live hand table). The four pinned
- *   `$accept*Changed` rows are declared `Request` by the Rust transport
- *   manifest but `Notification` by the sender scan (`SendDocumentMetadata`
- *   calls `SendNotificationToSideCar`); Cocoon dispatches them as
- *   notifications and rejects any other kind drift.
+ *   effective rows (generated `ReverseRoutes` overlaid by `RetainedRoutes`)
+ *   with the same `Key` and `Shape`, and is dispatchable through the derived
+ *   `ReverseRegistry` table for its kind (with the same handler identity as
+ *   the live hand table). The four pinned `$accept*Changed` rows are declared
+ *   `Request` by the Rust transport manifest but `Notification` by the sender
+ *   scan (`SendDocumentMetadata` calls `SendNotificationToSideCar`);
+ *   `ExtHostDebug$sendDAPRequest` is declared `Notification` by the manifest
+ *   but sent as a Request through `DebugProvider/SendDebugRequest`; Cocoon
+ *   dispatches them with the sender-scan kind and rejects any other kind
+ *   drift.
  * - The Rust `Provider_Reverse_Request_Wires` list
  *   (`ExtHostChatProvider$provideLanguageModelChatInfo`,
  *   `ExtHostChatProvider$isFileIgnored`,
@@ -57,6 +60,7 @@ import { describe, expect, it } from "vitest";
 import {
 	CancellationTokenStub,
 	CreateReverse,
+	RetainedRoutes,
 	ReverseNotifications,
 	ReverseRegistry,
 	ReverseRequests,
@@ -106,6 +110,15 @@ const MountainManifest = path.join(
 
 const Rows = ReverseRoutes as readonly Row[];
 
+const RetainedKeys = new Set(RetainedRoutes.map((Each) => Each.Key));
+
+/** Generated rows with the live retained overlay applied by key. */
+const EffectiveRows: readonly Row[] = [
+	...Rows.filter((Each) => !RetainedKeys.has(Each.Key)),
+
+	...RetainedRoutes,
+];
+
 /** Manifest rows whose Rust `/Request` spelling is a sender-scan notification. */
 const SenderScanNotifications = [
 	"$acceptDirtyStateChanged",
@@ -116,6 +129,9 @@ const SenderScanNotifications = [
 
 	"$acceptReadonlyStateChanged",
 ];
+
+/** Manifest rows whose Rust `/Notification` spelling is a sender-scan request. */
+const SenderScanRequests = ["ExtHostDebug$sendDAPRequest"];
 
 /** Extracts every `Reverse/...` entry from the generated Rust manifest. */
 function ReadManifestReverseEntries(): ManifestEntry[] {
@@ -174,7 +190,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 
 /** Finds the generated rows that declare one manifest entry's wire. */
 function RowsFor(Entry: ManifestEntry): Row[] {
-	return Rows.filter(
+	return EffectiveRows.filter(
 		(Row) => Row.Key === Entry.Wire && Row.Shape === Entry.Shape,
 	);
 }
@@ -308,11 +324,19 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 		expect(
 			KindDrift.sort(),
 
-			"manifest/generated kind drift",
+			"manifest/effective kind drift",
 		).toEqual(
-			SenderScanNotifications.map(
-				(Key) => `${Key}: manifest Request vs generated Notification`,
-			).sort(),
+			[
+				...SenderScanNotifications.map(
+					(Key) =>
+						`${Key}: manifest Request vs generated Notification`,
+				),
+
+				...SenderScanRequests.map(
+					(Key) =>
+						`${Key}: manifest Notification vs effective Request`,
+				),
+			].sort(),
 		);
 
 		expect(

@@ -78,7 +78,7 @@ export default async (
 
 	// ---------- EH eval ---------------------------------------------------
 	if (Method === "POST" && Path === "/execute") {
-		const Body = (await ReadJSONBody(IncomingRequest)) as {
+		const Body = ((await ReadJSONBody(IncomingRequest)) ?? {}) as {
 			js?: string;
 
 			target?: string;
@@ -144,7 +144,7 @@ export default async (
 	}
 
 	if (Method === "POST" && Path === "/command") {
-		const Body = (await ReadJSONBody(IncomingRequest)) as {
+		const Body = ((await ReadJSONBody(IncomingRequest)) ?? {}) as {
 			id?: string;
 
 			args?: unknown[];

@@ -6,17 +6,21 @@
  * ## Contract
  *
  * - `ReverseRoutes`: the generated manifest (`Source/Protocol/Generated/ReverseRoutes.ts`)
- *   carries one row per live hand route: `Key`, `Kind`, `Shape`, `Proxy`,
- *   `Family`, `HandlerId` and `Source`.
- * - `parity with the live hand tables`: every generated row has the same
+ *   carries `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerId` and
+ *   `Source` for every row it derives from the authored policy, protocol facts
+ *   and Mountain sender scan.
+ * - `effective rows`: `RetainedRoutes` overlays live Mountain wires the
+ *   generated manifest dropped or misclassified (by `Key`, retained wins).
+ *   The effective rows carry one row per live hand route and keep the same
  *   `Kind`, `Shape` and `Proxy` as the matching live entry in
  *   `ReverseNotifications` / `ReverseRequests`; the four notification/request
  *   pairs (`ExtHostDebugService$sendDAMessage`,
  *   `$acceptDebugSessionStarted`, `$acceptDebugSessionTerminated`,
  *   `$acceptStackFrameFocus`) stay one row per table entry.
- * - `counts stay pinned`: `ReverseNotificationCount` is 347,
- *   `ReverseRequestCount` is 341, `ReverseRouteCount` (distinct keys) is 684
- *   and `ReverseRowCount` (table entries) is 688.
+ * - `counts stay pinned`: the generated manifest has 345 notification rows,
+ *   333 request rows, 674 distinct keys and 678 rows; after the retained
+ *   overlay the effective rows have 347 notification rows, 341 request rows,
+ *   684 distinct keys and 688 rows, matching the live hand tables.
  * - Dynamic selectors (`webview.dispose`, `webview.viewState`) compare against
  *   the shared `DynamicShapeTargets` / `DynamicProxyTargets` policy table in
  *   `Generated/ReversePolicy.ts`.
@@ -25,9 +29,10 @@
  *   execute an extension host.
  * - `MUST` keep the manifest derived from the authored policy, protocol facts
  *   and senders while `Protocol/Reverse.ts` keeps the handler behaviour; the
- *   dispatcher now consumes the derived runtime registry
- *   (`Reverse/Core/Registry/Value/ReverseRegistry.ts`), so this parity test
- *   guards both the generated facts and the keys dispatch can reach.
+ *   dispatcher now consumes the derived runtime registry with the
+ *   `RetainedRoutes` overlay (`Reverse/Core/Registry/Value/ReverseRegistry.ts`),
+ *   so this parity test guards the generated facts, the retained overlay and
+ *   the keys dispatch can reach.
  *
  * ## Limits
  *
@@ -40,6 +45,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+	RetainedRoutes,
 	ReverseNotifications,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
@@ -85,7 +91,16 @@ interface LiveRoute {
 
 const Rows = ReverseRoutes as readonly Row[];
 
-/** Compares one live table with the generated rows of the same kind. */
+const RetainedKeys = new Set(RetainedRoutes.map((Each) => Each.Key));
+
+/** Generated rows with the live retained overlay applied by key. */
+const EffectiveRows: readonly Row[] = [
+	...Rows.filter((Each) => !RetainedKeys.has(Each.Key)),
+
+	...RetainedRoutes,
+];
+
+/** Compares one live table with the effective rows of the same kind. */
 function Compare(
 	Label: string,
 
@@ -94,11 +109,9 @@ function Compare(
 	Kind: "Notification" | "Request",
 ): void {
 	const Generated = new Map(
-		Rows.filter((Each) => Each.Kind === Kind).map((Each): [string, Row] => [
-			Each.Key,
-
-			Each,
-		]),
+		EffectiveRows.filter((Each) => Each.Kind === Kind).map(
+			(Each): [string, Row] => [Each.Key, Each],
+		),
 	);
 
 	expect([...Generated.keys()].sort(), `${Label} keys`).toEqual(
@@ -134,32 +147,54 @@ function Compare(
 
 describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 	it("keeps the pinned counts and distinct keys", () => {
-		expect(Rows.length, "generated rows").toBe(688);
+		expect(Rows.length, "generated rows").toBe(678);
 
-		expect(ReverseRowCount, "row count").toBe(688);
+		expect(ReverseRowCount, "generated row count").toBe(678);
 
-		expect(ReverseNotificationCount, "notification count").toBe(347);
+		expect(ReverseNotificationCount, "generated notification count").toBe(
+			345,
+		);
 
-		expect(ReverseRequestCount, "request count").toBe(341);
+		expect(ReverseRequestCount, "generated request count").toBe(333);
 
-		expect(ReverseRouteCount, "distinct key count").toBe(684);
+		expect(ReverseRouteCount, "generated distinct key count").toBe(674);
 
 		expect(
 			Rows.filter((Each) => Each.Kind === "Notification").length,
 
 			"generated notification rows",
-		).toBe(347);
+		).toBe(345);
 
 		expect(
 			Rows.filter((Each) => Each.Kind === "Request").length,
 
 			"generated request rows",
-		).toBe(341);
+		).toBe(333);
 
 		expect(
 			new Set(Rows.map((Each) => Each.Key)).size,
 
 			"generated distinct keys",
+		).toBe(674);
+
+		expect(EffectiveRows.length, "effective rows").toBe(688);
+
+		expect(
+			EffectiveRows.filter((Each) => Each.Kind === "Notification").length,
+
+			"effective notification rows",
+		).toBe(347);
+
+		expect(
+			EffectiveRows.filter((Each) => Each.Kind === "Request").length,
+
+			"effective request rows",
+		).toBe(341);
+
+		expect(
+			new Set(EffectiveRows.map((Each) => Each.Key)).size,
+
+			"effective distinct keys",
 		).toBe(684);
 	});
 
@@ -181,8 +216,8 @@ describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 		);
 	});
 
-	it("keeps every generated row populated and classified", () => {
-		for (const Row of Rows) {
+	it("keeps every effective row populated and classified", () => {
+		for (const Row of EffectiveRows) {
 			expect(Row.Key.length, "row key").toBeGreaterThan(0);
 
 			expect(Row.Shape.length, `${Row.Key} shape`).toBeGreaterThan(0);

@@ -11,6 +11,14 @@
  *   the hand tables supply `Run` (payload normalization and dynamic
  *   selectors). `DispatchNotification` / `DispatchRequest` read the derived
  *   registry and keep the unmapped `Unimplemented` / `NotFound` errors.
+ *   The default runtime registry overlays `RetainedRoutes`
+ *   (`Reverse/Core/Registry/Value/RetainedRoutes.ts`) for live Mountain wires
+ *   the generated manifest dropped or misclassified: the three bare terminal
+ *   notifications (`$acceptActiveTerminalChanged`,
+ *   `$acceptTerminalShellType`, `$acceptTerminalTitleChange`), the seven
+ *   vanilla `ExtHostDebugService$*` debug requests, and
+ *   `ExtHostDebug$sendDAPRequest` as a Request. `CreateReverseRegistry` itself
+ *   stays gated by the rows it is given.
  * - `ReverseNotifications` / `ReverseRequests`: tables keyed by the Mountain
  *   method name (the string Sky passes to `cocoon:notify` / `cocoon:request`)
  *   mapping each method to the `ExtHostContext` shape and `$` method on the
@@ -945,6 +953,8 @@ export type { default as ReverseRegistryContract } from "./Reverse/Contract/Inte
 export { default as CreateReverseRegistry } from "./Reverse/Core/Registry/Function/CreateReverseRegistry.js";
 
 export { default as ReverseRegistry } from "./Reverse/Core/Registry/Value/ReverseRegistry.js";
+
+export { default as RetainedRoutes } from "./Reverse/Core/Registry/Value/RetainedRoutes.js";
 
 export type { default as ReverseDispatcher } from "./Reverse/Contract/Interface/ReverseDispatcher.js";
 

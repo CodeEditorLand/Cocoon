@@ -211,6 +211,20 @@ describe("Cocoon runtime boundaries", () => {
 		expect(Line).toContain('"Fn":"[Function]"');
 
 		expect(Line).toContain('"Circ":{"A":1,"Self":"[Circular]"}');
+
+		Out.mockClear();
+
+		const Shared = { Value: 1 };
+
+		Log.Info("Tag", "shared", { A: Shared, B: Shared });
+
+		const SharedLine = String(Out.mock.calls[0]?.[0] ?? "");
+
+		expect(SharedLine).toContain('"A":{"Value":1}');
+
+		expect(SharedLine).toContain('"B":{"Value":1}');
+
+		expect(SharedLine).not.toContain("[Circular]");
 	});
 
 	it("LandFixLog Mend=off silences and Mend=long enables Debug for every tag", async () => {
@@ -229,6 +243,22 @@ describe("Cocoon runtime boundaries", () => {
 		expect(Off.IsEnabled()).toBe(false);
 
 		expect(Off.Mode()).toBe("off");
+
+		expect(Out).not.toHaveBeenCalled();
+
+		SetEnv("Mend", "OFF");
+
+		vi.resetModules();
+
+		const UpperOff = (
+			await import("../Source/Utility/Land/Fix/Log.js")
+		).default;
+
+		expect(UpperOff.IsEnabled()).toBe(false);
+
+		expect(UpperOff.Mode()).toBe("off");
+
+		UpperOff.Info("long", "silent");
 
 		expect(Out).not.toHaveBeenCalled();
 
@@ -428,6 +458,29 @@ describe("Cocoon runtime boundaries", () => {
 				1_000_000_000_000_000_000n,
 			);
 
+			await expect(
+				Bridge.WithSpan("wrapped:error", async () => {
+					throw undefined;
+				}),
+			).rejects.toBeUndefined();
+
+			expect(Requests).toHaveLength(4);
+
+			const Fourth = JSON.parse(Requests[3]!.Body).resourceSpans[0]
+				.scopeSpans[0].spans[0];
+
+			expect(Fourth.name).toBe("wrapped:error");
+
+			expect(Fourth.status.code).toBe(2);
+
+			expect(
+				Fourth.attributes.some(
+					(Attribute: any) =>
+						Attribute.key === "error" &&
+						Attribute.value.stringValue === "undefined",
+				),
+			).toBe(true);
+
 			Requests.length = 0;
 
 			SetEnv("NODE_ENV", "production");
@@ -512,6 +565,26 @@ describe("Cocoon runtime boundaries", () => {
 						`http://127.0.0.1:${Port}/execute`,
 
 						{ body: "{}", method: "POST" },
+					)
+				).status,
+			).toBe(400);
+
+			expect(
+				(
+					await Fetch(
+						`http://127.0.0.1:${Port}/execute`,
+
+						{ body: "null", method: "POST" },
+					)
+				).status,
+			).toBe(400);
+
+			expect(
+				(
+					await Fetch(
+						`http://127.0.0.1:${Port}/command`,
+
+						{ body: "null", method: "POST" },
 					)
 				).status,
 			).toBe(400);

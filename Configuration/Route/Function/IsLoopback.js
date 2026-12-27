@@ -3,5 +3,5 @@ export default (Host) => {
 
 	const Bare = Host.replace(/^\[|\]$/g, "").toLowerCase();
 
-	return Bare === "127.0.0.1" || Bare === "localhost" || Bare === "::1" || Bare.startsWith("127.");
+	return Bare === "localhost" || Bare === "::1" || /^127(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(Bare);
 };

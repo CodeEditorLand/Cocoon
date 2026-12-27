@@ -33,7 +33,11 @@ export default async <Result>(
 		CaptureSpan(`${Name}:error`, StartNano, NowNano(), [
 			...Attributes,
 
-			["error", String((Error as Error).message ?? Error)],
+			[
+				"error",
+
+				String((Error as Error | null | undefined)?.message ?? Error),
+			],
 		]);
 
 		throw Error;

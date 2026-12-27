@@ -5,13 +5,16 @@
  *
  * ## Contract
  *
- * - `ReverseRegistry`: the runtime dispatch tables are derived from the
- *   generated `ReverseRoutes` manifest and the hand handler tables; a key is
- *   dispatchable only when the manifest has a row of that kind and the matching
- *   hand table supplies its `Run` handler.
+ * - `ReverseRegistry`: the default runtime dispatch tables are derived from the
+ *   generated `ReverseRoutes` manifest overlaid by `RetainedRoutes` (live
+ *   Mountain wires the manifest dropped or misclassified) and the hand handler
+ *   tables; a key is dispatchable only when the effective rows have a row of
+ *   that kind and the matching hand table supplies its `Run` handler.
  * - `CreateReverseRegistry`: the pure derivation used by the default registry
- *   and by these tests; removing a generated row removes the route from
- *   dispatch, and adding a row plus handler makes it dispatchable.
+ *   and by these tests; removing a generated row from the pure derivation
+ *   removes the route from dispatch, and adding a row plus handler makes it
+ *   dispatchable. `RetainedRoutes` is applied by `ReverseRegistry`, not by
+ *   `CreateReverseRegistry`.
  * - `DispatchNotification` / `DispatchRequest`: default to the derived
  *   registry and keep the existing `Unimplemented` / `NotFound` gRPC errors and
  *   `Cocoon:Reverse:UnmappedNotification:<Method>` /
@@ -33,6 +36,7 @@ import {
 	CreateReverseRegistry,
 	DispatchNotification,
 	DispatchRequest,
+	RetainedRoutes,
 	ReverseNotifications,
 	ReverseRegistry,
 	ReverseRequests,
@@ -51,31 +55,40 @@ interface Row {
 
 const Rows = ReverseRoutes as readonly Row[];
 
+const RetainedKeys = new Set(RetainedRoutes.map((Each) => Each.Key));
+
+/** Generated rows with the live retained overlay applied by key. */
+const EffectiveRows: readonly Row[] = [
+	...Rows.filter((Each) => !RetainedKeys.has(Each.Key)),
+
+	...RetainedRoutes,
+];
+
 const NotificationKey = "$acceptActiveColorTheme";
 
 const RequestKey = "$activateByEvent";
 
 describe("Cocoon derived reverse dispatch registry", () => {
 	it("derives the default dispatch tables from generated rows and hand handlers", () => {
-		const GeneratedNotifications = Rows.filter(
+		const EffectiveNotifications = EffectiveRows.filter(
 			(Each) => Each.Kind === "Notification",
 		).map((Each) => Each.Key);
 
-		const GeneratedRequests = Rows.filter(
+		const EffectiveRequests = EffectiveRows.filter(
 			(Each) => Each.Kind === "Request",
 		).map((Each) => Each.Key);
 
 		expect(
 			Object.keys(ReverseRegistry.Notifications).sort(),
 
-			"derived notification keys equal generated notification rows",
-		).toEqual([...new Set(GeneratedNotifications)].sort());
+			"derived notification keys equal effective notification rows",
+		).toEqual([...new Set(EffectiveNotifications)].sort());
 
 		expect(
 			Object.keys(ReverseRegistry.Requests).sort(),
 
-			"derived request keys equal generated request rows",
-		).toEqual([...new Set(GeneratedRequests)].sort());
+			"derived request keys equal effective request rows",
+		).toEqual([...new Set(EffectiveRequests)].sort());
 
 		expect(
 			Object.keys(ReverseRegistry.Notifications).sort(),
@@ -103,6 +116,74 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 				`${Key} request handler identity`,
 			).toBe(Route);
+		}
+	});
+
+	it("keeps live Mountain wires the generated manifest drops or misclassifies dispatchable", () => {
+		const RetainedNotifications = RetainedRoutes.filter(
+			(Each) => Each.Kind === "Notification",
+		)
+			.map((Each) => Each.Key)
+			.sort();
+
+		const RetainedRequests = RetainedRoutes.filter(
+			(Each) => Each.Kind === "Request",
+		)
+			.map((Each) => Each.Key)
+			.sort();
+
+		expect(RetainedNotifications, "retained notifications").toEqual([
+			"$acceptActiveTerminalChanged",
+
+			"$acceptTerminalShellType",
+
+			"$acceptTerminalTitleChange",
+		]);
+
+		expect(RetainedRequests, "retained requests").toEqual([
+			"ExtHostDebug$sendDAPRequest",
+
+			"ExtHostDebugService$provideDebugAdapter",
+
+			"ExtHostDebugService$provideDebugConfigurations",
+
+			"ExtHostDebugService$resolveDebugConfiguration",
+
+			"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+
+			"ExtHostDebugService$startDASession",
+
+			"ExtHostDebugService$stopDASession",
+
+			"ExtHostDebugService$substituteVariables",
+		]);
+
+		for (const Row of RetainedRoutes) {
+			const Table =
+				Row.Kind === "Request"
+					? ReverseRegistry.Requests
+					: ReverseRegistry.Notifications;
+
+			const Other =
+				Row.Kind === "Request"
+					? ReverseRegistry.Notifications
+					: ReverseRegistry.Requests;
+
+			const Hand =
+				Row.Kind === "Request"
+					? ReverseRequests[Row.Key]
+					: ReverseNotifications[Row.Key];
+
+			expect(Hand, `${Row.Key} hand route`).toBeDefined();
+
+			expect(Hand?.Kind, `${Row.Key} hand kind`).toBe(Row.Kind);
+
+			expect(Table[Row.Key], `${Row.Key} dispatchable`).toBe(Hand);
+
+			expect(
+				Other[Row.Key],
+				`${Row.Key} not dispatchable under the other kind`,
+			).toBeUndefined();
 		}
 	});
 

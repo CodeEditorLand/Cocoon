@@ -492,6 +492,26 @@ describe("Route policy parity", () => {
 		expect(Route.AllowsPeer(Route.RemotePolicy, "10.0.0.5")).toBe(true);
 
 		expect(Route.AllowsPeer(Route.RemotePolicy, "::1")).toBe(true);
+
+		// Only a real loopback address counts: a hostname that merely starts
+		// with `127.` must not bypass the non-loopback refusal.
+		for (const Policy of [
+			Route.LoopbackPolicy,
+
+			Route.BridgePolicy,
+
+			Route.DisabledPolicy,
+		]) {
+			expect(Route.AllowsPeer(Policy, "127.0.0.2")).toBe(true);
+
+			expect(Route.AllowsPeer(Policy, "127.example.test")).toBe(false);
+
+			expect(Route.AllowsPeer(Policy, "127.0.0.1.example.test")).toBe(
+				false,
+			);
+
+			expect(Route.AllowsPeer(Policy, "127.0.0.256")).toBe(false);
+		}
 	});
 
 	it("every generated Water combination maps to the expected policy", async () => {

@@ -12,10 +12,21 @@ import ReverseRequests from "../../../Route/Value/ReverseRequests.js";
 
 import CreateReverseRegistry from "../Function/CreateReverseRegistry.js";
 
-/** Runtime reverse dispatch tables derived from the generated route manifest. */
+import RetainedRoutes from "./RetainedRoutes.js";
+
+/** Runtime reverse dispatch tables derived from the generated route manifest overlaid by RetainedRoutes. */
+
+const IsRetained = (Key: string): boolean =>
+	RetainedRoutes.some((Row) => Row.Key === Key);
+
+const RuntimeRows = [
+	...ReverseRoutes.filter((Row) => !IsRetained(Row.Key)),
+
+	...RetainedRoutes,
+];
 
 export default CreateReverseRegistry(
-	ReverseRoutes,
+	RuntimeRows,
 
 	ReverseNotifications,
 
