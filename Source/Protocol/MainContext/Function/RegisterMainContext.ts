@@ -133,9 +133,21 @@ export default (
 										return Result.catch(Record);
 									}
 
-									return Result;
+									// The RPC protocol always awaits a Promise from a
+									// proxy method; normalize a synchronous hook
+									// value so callers cannot observe a bare value.
+									return Promise.resolve(Result);
 								} catch (Failure: any) {
-									return Record(Failure);
+									// A synchronous hook throw follows the same
+									// contract as a rejected hook: unmapped
+									// failures record passthrough and resolve
+									// `undefined`, other failures reject. Never
+									// return `undefined` synchronously (that made
+									// `await expect(call()).resolves` fail) and
+									// never throw synchronously out of a proxy.
+									return Promise.resolve().then(() =>
+										Record(Failure),
+									);
 								}
 							}
 
