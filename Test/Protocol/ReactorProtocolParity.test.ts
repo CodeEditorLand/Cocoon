@@ -8,18 +8,21 @@
  * - Reads the checked-in generated Mountain transport manifest
  *   (`Element/Mountain/Configuration/Generated/Transport/Manifest.rs`) and
  *   derives every `Reverse/...` entry's declared kind, shape and handler wire.
- * - Every manifest reverse entry (655: 546 `$` method wires and 109 legacy
- *   sender spellings such as `quickInput.*`/`scm.*`) is present in the
+ *   The generated manifest carries each reverse row as
+ *   `ID: String::from("Reverse/<wire>/<Request|Notification>")` with the
+ *   `ShapeRef::New("<shape>", "<source path>", ...)` and
+ *   `HandlerRef::New("<handler>", ...)` fields; the reader accepts both the
+ *   current `ID:` field layout and the older bare `String::from(...)` line and
+ *   derives the wire from the ID so the format cannot hide a row.
+ * - Every manifest reverse entry (678: 569 `$` method wires and 109 legacy
+ *   sender spellings such as `comments.*`/`configuration.*`) is present in the
  *   effective rows (generated `ReverseRoutes` overlaid by `RetainedRoutes`)
  *   with the same `Key` and `Shape`, and is dispatchable through the derived
  *   `ReverseRegistry` table for its kind (with the same handler identity as
- *   the live hand table). The four pinned `$accept*Changed` rows are declared
- *   `Request` by the Rust transport manifest but `Notification` by the sender
- *   scan (`SendDocumentMetadata` calls `SendNotificationToSideCar`);
- *   `ExtHostDebug$sendDAPRequest` is declared `Notification` by the manifest
- *   but sent as a Request through `DebugProvider/SendDebugRequest`; Cocoon
- *   dispatches them with the sender-scan kind and rejects any other kind
- *   drift.
+ *   the live hand table). `ExtHostDebug$sendDAPRequest` is declared
+ *   `Notification` by the manifest but sent as a Request through
+ *   `DebugProvider/SendDebugRequest`; Cocoon dispatches it with the sender-scan
+ *   Request kind (via `RetainedRoutes`) and rejects any other kind drift.
  * - The Rust `Provider_Reverse_Request_Wires` list
  *   (`ExtHostChatProvider$provideLanguageModelChatInfo`,
  *   `ExtHostChatProvider$isFileIgnored`,
@@ -119,17 +122,6 @@ const EffectiveRows: readonly Row[] = [
 	...RetainedRoutes,
 ];
 
-/** Manifest rows whose Rust `/Request` spelling is a sender-scan notification. */
-const SenderScanNotifications = [
-	"$acceptDirtyStateChanged",
-
-	"$acceptEncodingChanged",
-
-	"$acceptModelLanguageChanged",
-
-	"$acceptReadonlyStateChanged",
-];
-
 /** Manifest rows whose Rust `/Notification` spelling is a sender-scan request. */
 const SenderScanRequests = ["ExtHostDebug$sendDAPRequest"];
 
@@ -140,17 +132,38 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 	const Entries: ManifestEntry[] = [];
 
 	for (let Index = 0; Index < Lines.length; Index++) {
-		const ID = /^\s*String::from\("(Reverse\/[^"]+)"\)/.exec(
-			Lines[Index] ?? "",
+		const Line = Lines[Index] ?? "";
+
+		const Inline = /^\s*(?:ID:\s*)?String::from\("(Reverse\/[^"]+)"\)/.exec(
+			Line,
 		);
 
-		if (!ID) continue;
+		let Value = Inline?.[1];
 
-		const Value = ID[1]!;
+		if (!Value && /^\s*(?:ID:\s*)?String::from\(\s*$/.test(Line)) {
+			const Wrapped = /^\s*"(Reverse\/[^"]+)"\s*,?\s*$/.exec(
+				Lines[Index + 1] ?? "",
+			);
+
+			if (Wrapped) Value = Wrapped[1];
+		}
+
+		if (!Value) continue;
 
 		let Shape = "";
 
 		let Wire = "";
+
+		const Kind: "Notification" | "Request" = Value.endsWith("/Request")
+			? "Request"
+			: "Notification";
+
+		// `Reverse/<wire>/<Kind>`: the ID carries the wire verbatim, including
+		// legacy dotted spellings; strip only the prefix and kind suffix.
+		const DerivedWire = Value.replace(/^Reverse\//, "").replace(
+			/\/(Request|Notification)$/,
+			"",
+		);
 
 		for (
 			let Next = Index + 1;
@@ -162,13 +175,29 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 			if (!Shape) {
 				const Match = /ShapeRef::New\("([^"]+)"/.exec(Line);
 
-				if (Match) Shape = Match[1]!;
+				if (Match) Shape = Match[1]!.split("#").pop()!;
+
+				else if (/ShapeRef::New\(\s*$/.test(Line)) {
+					const Arg = /^\s*"([^"]+)"/.exec(
+						Lines[Next + 1] ?? "",
+					);
+
+					if (Arg) Shape = Arg[1]!.split("#").pop()!;
+				}
 			}
 
 			if (!Wire) {
 				const Match = /HandlerRef::New\("([^"]+)"/.exec(Line);
 
 				if (Match) Wire = Match[1]!;
+
+				else if (/HandlerRef::New\(\s*$/.test(Line)) {
+					const Arg = /^\s*"([^"]+)"/.exec(
+						Lines[Next + 1] ?? "",
+					);
+
+					if (Arg) Wire = Arg[1]!;
+				}
 			}
 
 			if (Line.includes("EffectClaim :")) break;
@@ -177,11 +206,11 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 		Entries.push({
 			ID: Value,
 
-			Kind: Value.endsWith("/Request") ? "Request" : "Notification",
+			Kind,
 
 			Shape,
 
-			Wire,
+			Wire: DerivedWire,
 		});
 	}
 
@@ -261,9 +290,9 @@ const CommentsNotifications = ["ExtHostComments$deleteCommentThread"];
 
 describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 	it("reads the generated Mountain manifest reverse entries", () => {
-		expect(ManifestEntries.length, "manifest reverse entries").toBe(655);
+		expect(ManifestEntries.length, "manifest reverse entries").toBe(678);
 
-		expect(MethodWires.length, "manifest method wires").toBe(546);
+		expect(MethodWires.length, "manifest method wires").toBe(569);
 
 		expect(LegacyWires.length, "manifest legacy sender wires").toBe(109);
 
@@ -327,14 +356,9 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 			"manifest/effective kind drift",
 		).toEqual(
 			[
-				...SenderScanNotifications.map(
-					(Key) =>
-						`${Key}: manifest Request vs generated Notification`,
-				),
-
 				...SenderScanRequests.map(
 					(Key) =>
-						`${Key}: manifest Notification vs effective Request`,
+						`${Key}: manifest Notification vs generated Request`,
 				),
 			].sort(),
 		);

@@ -3,7 +3,11 @@ import PolicyOf from "./PolicyOf.js";
 
 import RouteFromEnv from "./RouteFromEnv.js";
 
-export default (Env = process.env) => {
+export default (Env) => {
+
+	if ((Env === undefined || Env === process.env) && typeof __LAND_COCOON_POLICY__ === "object") {
+		return __LAND_COCOON_POLICY__;
+	}
 
 	return PolicyOf(RouteFromEnv(Env));
 };

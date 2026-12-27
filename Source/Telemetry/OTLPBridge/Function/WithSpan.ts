@@ -12,7 +12,8 @@ import NowNano from "./NowNano.js";
 
 /**
  * Times `Body` and emits a span named `Name` on success, or `<Name>:error`
- * with an `error` attribute when it throws. Rethrows the error unchanged.
+ * (without doubling an existing `:error` suffix) with an `error` attribute
+ * when it throws. Rethrows the error unchanged.
  */
 export default async <Result>(
 	Name: string,
@@ -30,7 +31,9 @@ export default async <Result>(
 
 		return Output;
 	} catch (Error) {
-		CaptureSpan(`${Name}:error`, StartNano, NowNano(), [
+		const ErrorName = Name.endsWith(":error") ? Name : `${Name}:error`;
+
+		CaptureSpan(ErrorName, StartNano, NowNano(), [
 			...Attributes,
 
 			[

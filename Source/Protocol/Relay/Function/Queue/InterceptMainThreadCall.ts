@@ -106,6 +106,14 @@ export default (
 
 				label: String(Args[1] ?? ""),
 			});
+		} else if (Name === "updateController") {
+			PushEvent(State.TestEvents, State.TestEventWaiters, {
+				controllerID: String(Args[0] ?? ""),
+
+				kind: "controller-updated",
+
+				patch: Args[1] && typeof Args[1] === "object" ? Args[1] : {},
+			});
 		} else if (Name === "unregisterTestController") {
 			PushEvent(State.TestEvents, State.TestEventWaiters, {
 				controllerID: String(Args[0] ?? ""),

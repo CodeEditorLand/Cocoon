@@ -7,13 +7,13 @@ import LoopbackPolicy from "../Value/LoopbackPolicy.js";
 
 import RemotePolicy from "../Value/RemotePolicy.js";
 
-import RoutePolicies from "../Value/RoutePolicies.js";
+import RoutePolicyMap from "../Value/RoutePolicyMap.js";
 
 export default (Record) => {
 
-	const Named = RoutePolicies.find(([Name]) => Name === Record.Route);
+	const Named = RoutePolicyMap.get(Record.Route);
 
-	if (Named) return Named[1];
+	if (Named) return Named;
 
 	if (Record.Workbench === "Server" || [
 		"None",

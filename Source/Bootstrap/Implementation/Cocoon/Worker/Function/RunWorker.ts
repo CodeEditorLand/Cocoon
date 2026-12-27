@@ -14,10 +14,26 @@ import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
 
 import type WorkerRunOptions from "../Interface/WorkerRunOptions.js";
 
+import ResolveWorkerEntry from "./ResolveWorkerEntry.js";
+
+import RunBrowserWorker from "./RunBrowserWorker.js";
+
 import WorkerSource from "./WorkerSource.js";
 
-/** Runs the extension host in a worker_threads Worker over MessagePort. */
+/**
+ * Runs the extension host in a worker_threads Worker over MessagePort.
+ *
+ * The upstream entry is selected once from the Rest output: the browser DOM
+ * worker original (`vs/workbench/api/worker/extensionHostWorker.js`) when the
+ * tree carries it, otherwise the Node `extensionHostProcess.js` entry. Every
+ * hosting plan and build flavor (Reactor and non-Reactor alike) reaches this
+ * one function through `RunWorker`.
+ */
 export default async (Options: WorkerRunOptions): Promise<() => void> => {
+	if (ResolveWorkerEntry(Options.Out).Kind === "Browser") {
+		return RunBrowserWorker(Options);
+	}
+
 	const Channel = new MessageChannel();
 
 	const CloseListeners = new Set<() => void>();

@@ -835,6 +835,25 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 					? Payload.reason
 					: 1;
 
+			// Upstream separates text-document save participants from notebook
+			// save participants. Mountain's save flows classify the saved URI
+			// against its open notebook documents and set `notebook: true` for
+			// a notebook; the vanilla `ExtHostNotebookDocumentSaveParticipant`
+			// fires `onWillSaveNotebookDocument` listeners and throws when the
+			// URI is not an open notebook document, so it is only reached for
+			// classified notebook payloads. Text saves keep the existing
+			// `ExtHostDocumentSaveParticipant.$participateInSave(uri, reason)`
+			// call unchanged.
+			if (Payload?.notebook === true) {
+				await ProxyOf(
+					State,
+
+					"ExtHostNotebookDocumentSaveParticipant",
+				).$participateInSave(URI, Reason, CancellationTokenStub);
+
+				return undefined;
+			}
+
 			await ProxyOf(
 				State,
 

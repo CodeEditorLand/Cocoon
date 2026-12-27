@@ -20,23 +20,45 @@
  *   closing the port and terminating the worker. Worker `error`/`exit` and
  *   MessagePort `messageerror` are logged; transport loss closes the port and
  *   notifies `RunPort` through `onClose`.
+ * - `ResolveWorkerEntry(Out) -> WorkerEntrySelection`: one selection rule for
+ *   every hosting plan and build flavor — the upstream browser DOM worker
+ *   original `vs/workbench/api/worker/extensionHostWorker.js` when the Rest
+ *   output carries it (flavor `ExtensionHostWorker`), otherwise the upstream
+ *   Node entry `vs/workbench/api/node/extensionHostProcess.js`.
+ * - `RunWorker({ Out, InitData, Load, Start }) -> Promise<() => void>`:
+ *   delegates to `RunBrowserWorker` when `ResolveWorkerEntry` selects the
+ *   browser entry (thin `BrowserWorkerSource` DOM-worker shim over the upstream
+ *   `extensionHostWorker.js` original, upstream `vscode.init` handshake, the
+ *   port it posts back wrapped as `MessagePortLike`, then `RunPort`); otherwise
+ *   runs the Node path described below.
  * - `MUST` refuse a non-MessagePort transport at the caller (`Main.ts` throws
  *   `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`).
  *
  * ## Limits
  *
- * - Hosts the Node `extensionHostProcess.js` entry inside a Node worker thread;
- *   the browser `vs/workbench/api/worker/extensionHostWorker.js` DOM variant is
- *   not wired.
+ * - The Node path hosts `extensionHostProcess.js` inside a Node worker thread;
+ *   the browser path hosts the upstream `extensionHostWorker.js` original
+ *   under the same `worker_threads` worker with a DOM-worker shim, so browser
+ *   globals it does not provide (`IndexedDB`, `caches`) remain unavailable.
  * - No worker restart/reconnect; a worker crash closes the transport and the
  *   composition root decides whether to exit.
  *
  * The implementation lives in `Bootstrap/Implementation/Cocoon/Worker/`; this
- * module is the compatibility barrel re-exporting the interface and functions.
+ * module is the compatibility barrel re-exporting the interfaces and functions.
  */
 
 export type { default as WorkerRunOptions } from "./Worker/Interface/WorkerRunOptions.js";
 
+export type { default as WorkerEntryKind } from "./Worker/Type/WorkerEntryKind.js";
+
+export type { default as WorkerEntrySelection } from "./Worker/Interface/WorkerEntrySelection.js";
+
 export { default as WorkerSource } from "./Worker/Function/WorkerSource.js";
+
+export { default as BrowserWorkerSource } from "./Worker/Function/BrowserWorkerSource.js";
+
+export { default as ResolveWorkerEntry } from "./Worker/Function/ResolveWorkerEntry.js";
+
+export { default as RunBrowserWorker } from "./Worker/Function/RunBrowserWorker.js";
 
 export { default as RunWorker } from "./Worker/Function/RunWorker.js";

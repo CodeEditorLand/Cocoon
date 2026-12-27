@@ -3781,7 +3781,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$notebookToData",
 		"Family": "Notebook",
 		"HandlerID": "Reverse.ts#ExtHostNotebook$notebookToData",
-		"Source": "HandTable"
+		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/SaveNotebook.rs"
 	},
 	{
 		"Key": "ExtHostNotebook$provideNotebookCellStatusBarItems",
@@ -3826,7 +3826,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptDirtyStateChanged",
 		"Family": "NotebookDocuments",
 		"HandlerID": "Reverse.ts#ExtHostNotebookDocuments$acceptDirtyStateChanged",
-		"Source": "HandTable"
+		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/SaveNotebook.rs"
 	},
 	{
 		"Key": "ExtHostNotebookDocuments$acceptModelChanged",
@@ -3844,7 +3844,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$acceptModelSaved",
 		"Family": "NotebookDocuments",
 		"HandlerID": "Reverse.ts#ExtHostNotebookDocuments$acceptModelSaved",
-		"Source": "HandTable"
+		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/SaveNotebook.rs"
 	},
 	{
 		"Key": "ExtHostNotebookEditors$acceptEditorPropertiesChanged",
@@ -5797,7 +5797,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Proxy": "$clearCache",
 		"Family": "Search",
 		"HandlerID": "Reverse.ts#search.clearCache",
-		"Source": "Mountain:IPC/ReactorDomainCommands/Descriptor/All.rs"
+		"Source": "Mountain:IPC/ReactorDomainCommands/Descriptor/Rows.rs"
 	},
 	{
 		"Key": "search.enableExtensionHostSearch",

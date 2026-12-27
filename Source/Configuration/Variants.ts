@@ -45,8 +45,10 @@
  *   plan files `Rest Bundle` reads).
  * - `WASM` (Grove) is the only retained hosting/transport row with
  *   `Supported: false`; `WebWorker`, `InheritedSocket`, `MessagePort` and
- *   `Stdio` are implemented and `Supported: true`. The browser
- *   `extensionHostWorker.js` DOM variant is not wired.
+ *   `Stdio` are implemented and `Supported: true`. `WebWorker` hosts the
+ *   upstream browser `extensionHostWorker.js` original when the Rest output
+ *   carries it (flavor `ExtensionHostWorker`), else the Node
+ *   `extensionHostProcess.js` entry.
  *
  * The implementation lives in `Configuration/Variants/`; this module is the
  * compatibility barrel re-exporting the types, interfaces, values and

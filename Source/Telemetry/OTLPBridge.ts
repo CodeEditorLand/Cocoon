@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: queues one span and POSTs a `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`; timestamps are Unix-epoch nanoseconds (`Date.now() * 1_000_000`) and a `Pipe` path prefix (for example `http://host/otlp`) is preserved. When the exporter is idle the span is sent immediately; spans queued while a request is in flight or waiting for a retry are coalesced into one payload with multiple spans (bounded queue of 256, oldest dropped first).
- * - `WithSpan(Name, Body, Attributes?) -> Promise<Result>`: times `Body`, emits `<Name>` on success and `<Name>:error` with an `error` attribute on throw, then rethrows.
+ * - `WithSpan(Name, Body, Attributes?) -> Promise<Result>`: times `Body`, emits `<Name>` on success and `<Name>:error` (not doubled when `Name` already ends with `:error`) with an `error` attribute on throw, then rethrows.
  * - `TraceIdentifier() -> string`: lazily generates and caches one 32-hex-character trace ID per process.
  * - `MUST NOT` emit when `NODE_ENV === "production"` or the `Emit` configuration flag is false (mechanism: early return folded by esbuild `define`).
  * - Transient failures (request error, timeout, synchronous throw, HTTP 408/429/5xx or undefined status) requeue the batch and retry with exponential backoff (100 ms doubling, capped at 2 s) for at most 4 total attempts per batch; after the budget is spent the batch is dropped but export stays available for newer spans. A non-retryable 4xx status (other than 408/429) disables export for the rest of the process (`OTLPAvailable = false`) and drops queued spans.

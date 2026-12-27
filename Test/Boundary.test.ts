@@ -539,6 +539,8 @@ describe("Cocoon product-plane boundary", () => {
 
 				"Bootstrap/Implementation/Cocoon/Stdio/Function/StdioChildSource.ts",
 
+				"Bootstrap/Implementation/Cocoon/Worker/Function/BrowserWorkerSource.ts",
+
 				"Bootstrap/Implementation/Cocoon/Worker/Function/WorkerSource.ts",
 
 				"Protocol/Rest/Function/ResolveOut.ts",

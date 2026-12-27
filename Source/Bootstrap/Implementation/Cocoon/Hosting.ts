@@ -27,8 +27,10 @@
  * - Selection only; `Main.ts` performs the `InProcess`/`Child`/`Worker`/
  *   `External`/`None` actions and refuses `Unsupported` before any socket or
  *   import.
- * - `WebWorker` hosts the Node `extensionHostProcess.js` entry in a worker
- *   thread; the browser `extensionHostWorker.js` DOM variant is not wired.
+ * - `WebWorker` hosts the upstream extension host in a worker thread over
+ *   MessagePort: `ResolveWorkerEntry` selects the browser DOM
+ *   `extensionHostWorker.js` original when the Rest output carries it, else the
+ *   Node `extensionHostProcess.js` entry.
  *
  * The implementation lives in `Bootstrap/Implementation/Cocoon/Hosting/`; this
  * module is the compatibility barrel re-exporting the type, interface and

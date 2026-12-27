@@ -617,7 +617,9 @@ await (async (): Promise<void> => {
 	}
 
 	if (Hosting.Mode === "Worker") {
-		if (Transport.Mode !== "MessagePort") {
+		// The unified hosting row (`HostingVariants.WebWorker.Transports`)
+		// declares the accepted transports; no second per-mode list here.
+		if (!Hosting.Transports.includes(Transport.Name)) {
 			throw new Error(
 				`Cocoon:Hosting:WebWorker:RequiresMessagePort:${Transport.Name}`,
 			);

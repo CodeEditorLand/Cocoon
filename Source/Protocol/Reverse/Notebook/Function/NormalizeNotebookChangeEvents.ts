@@ -113,10 +113,13 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   `reportStatistic` as a no-op and refuses `getStatistics` explicitly; the
 //   Rest gallery substitute still fetches readme/changelog directly and its
 //   contract header is aligned.
-// - Cocoon browser worker variant: still a documented limit. `WebWorker`
-//   hosting runs the Node `extensionHostProcess.js` in a `worker_threads`
-//   worker over MessagePort; the browser DOM `extensionHostWorker.js` variant
-//   is not wired and no browser Worker bundle is produced.
+// - Cocoon browser worker variant: `WebWorker` hosting runs `RunWorker`,
+//   which selects the upstream browser DOM `extensionHostWorker.js` original
+//   when the Rest output carries it (`ResolveWorkerEntry`, flavor
+//   `ExtensionHostWorker`) and hosts it in a `worker_threads` worker behind
+//   the thin `BrowserWorkerSource` DOM-worker shim; otherwise it runs the
+//   Node `extensionHostProcess.js` original. Cocoon itself still produces no
+//   browser Worker bundle; the original is compiled by Rest.
 // - Verification debt: these edits are static-only; no
 //   `Element/Water/Target/` ledger, Wind `Target/` bundle, build or test run was
 //   produced, so the checked-in receipts remain historical until regenerated.
@@ -212,11 +215,13 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   `$onDidChangeSpeedLimit` still have no direct Mountain sender (documented
 //   in their owning modules; `NotifySpeedLimit` is an exposed sender with no
 //   caller yet).
-// - Cocoon browser worker variant: still a documented limit. `WebWorker`
-//   hosting runs the Node `extensionHostProcess.js` in a `worker_threads`
-//   worker over MessagePort; the browser DOM `extensionHostWorker.js` variant
-//   is not wired and no browser Worker bundle is produced (`Port.ts`,
-//   `Worker.ts`, `Hosting.ts`, `Variants.ts`).
+// - Cocoon browser worker variant: `WebWorker` hosting runs `RunWorker`,
+//   which selects the upstream browser DOM `extensionHostWorker.js` original
+//   when the Rest output carries it and hosts it in a `worker_threads` worker
+//   behind the thin `BrowserWorkerSource` DOM-worker shim; otherwise it runs
+//   the Node `extensionHostProcess.js` original (`Port.ts`, `Worker.ts`,
+//   `Hosting.ts`, `Variants.ts`). Cocoon itself produces no browser Worker
+//   bundle; the original is compiled by Rest.
 //
 // ## Tree item icon pair
 //

@@ -11,13 +11,16 @@
  * - `Listen accepts a connection, delivers it once and cleans up`: a client
  *   connects to the explicit short pipe path, `OnConnection` fires with the
  *   server-side socket, data flows, and `Cleanup()` destroys the socket, closes
- *   the server and removes the pipe file; a second `Cleanup()` is a no-op.
+ *   the server and removes the pipe file on POSIX; a second `Cleanup()` is a
+ *   no-op. On win32 the listener uses the named-pipe path from `PipePath`.
  * - `MUST` remove the pipe file on cleanup.
  *
  * ## Limits
  *
  * - Uses an explicit short `/tmp` socket path because macOS limits unix socket
- *   paths to ~104 bytes and `os.tmpdir()` is long.
+ *   paths to ~104 bytes and `os.tmpdir()` is long. Windows named pipes are not
+ *   filesystem entries, so the on-disk existence assertions apply only to
+ *   POSIX sockets.
  * - Does not run the handshake or import the extension host.
  */
 
@@ -51,11 +54,17 @@ describe("Socket boundary", () => {
 	});
 
 	it("Listen accepts a connection, delivers it once and cleans up", async () => {
-		const Pipe = `/tmp/cocoon-socket-${process.pid}-${Date.now()}.sock`;
+		const ID = `cocoon-socket-${process.pid}-${Date.now()}`;
+
+		const IsWindows = process.platform === "win32";
+
+		const Pipe = IsWindows
+			? PipePath("win32", ID)
+			: `/tmp/${ID}.sock`;
 
 		const Listener = await Listen(Pipe);
 
-		expect(fs.existsSync(Pipe)).toBe(true);
+		if (!IsWindows) expect(fs.existsSync(Pipe)).toBe(true);
 
 		const Received = new Promise<net.Socket>((Resolve) => {
 			Listener.OnConnection((Socket) => Resolve(Socket));
@@ -89,7 +98,7 @@ describe("Socket boundary", () => {
 
 		Listener.Cleanup();
 
-		expect(fs.existsSync(Pipe)).toBe(false);
+		if (!IsWindows) expect(fs.existsSync(Pipe)).toBe(false);
 
 		expect(ServerSocket.destroyed).toBe(true);
 

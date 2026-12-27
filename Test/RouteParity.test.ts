@@ -99,12 +99,12 @@ function Block(Source: string, Name: string): string {
 	return Source.slice(Start, End);
 }
 
-/** Parses `("name", Policy)` rows. */
+/** Parses `("name", Policy)` rows, including qualified `Policy::<Name>::Const` paths. */
 function Pairs(Text: string): Array<[string, string]> {
 	const Rows: Array<[string, string]> = [];
 
 	for (const Match of Text.matchAll(
-		/\(\s*"([^"]+)"\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*,?\s*\)/g,
+		/\(\s*"([^"]+)"\s*,\s*(?:Policy::)?([A-Za-z_][A-Za-z0-9_]*)(?:::Const)?\s*,?\s*\)/g,
 	)) {
 		Rows.push([Match[1]!, Match[2]!]);
 	}
@@ -174,13 +174,13 @@ describe("Route policy parity", () => {
 		expect(RustRows.length).toBeGreaterThan(60);
 
 		const PolicyMap: Record<string, any> = {
-			Bridge_Policy: Route.BridgePolicy,
+			BridgePolicy: Route.BridgePolicy,
 
-			Disabled_Policy: Route.DisabledPolicy,
+			DisabledPolicy: Route.DisabledPolicy,
 
-			Loopback_Policy: Route.LoopbackPolicy,
+			LoopbackPolicy: Route.LoopbackPolicy,
 
-			Remote_Policy: Route.RemotePolicy,
+			RemotePolicy: Route.RemotePolicy,
 		};
 
 		expect(Route.RoutePolicies.length).toBe(RustRows.length);

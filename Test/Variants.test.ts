@@ -50,6 +50,15 @@
  *   worker_threads worker with a temp `extensionHostProcess.js` handshakes
  *   Ready -> InitData -> Initialized, creates `RPCProtocol` and round-trips
  *   `ping`/`pong`; cleanup terminates the worker.
+ * - `ResolveWorkerEntry prefers the upstream browser worker original when
+ *   present`: the single selection rule returns `Browser` for a tree carrying
+ *   `vs/workbench/api/worker/extensionHostWorker.js` and `Node` otherwise.
+ * - `RunWorker hosts a dummy browser extension-host worker over MessagePort`:
+ *   a real worker_threads worker running `BrowserWorkerSource` against a temp
+ *   upstream-shaped `extensionHostWorker.js` (`create()` factory, `vscode.init`
+ *   message, posted MessagePort) handshakes Ready -> InitData -> Initialized,
+ *   creates `RPCProtocol` and round-trips `ping`/`pong`; cleanup terminates the
+ *   worker.
  * - `RunStdio frames a dummy extension host over stdio`: a real spawned child
  *   with the same dummy entry handshakes and round-trips `ping`/`pong` over
  *   4-byte length-prefixed stdin/stdout frames; cleanup kills the child.
@@ -234,7 +243,37 @@ describe("Cocoon build variants", () => {
 			expect(Row.Reason.length, Row.Name).toBeGreaterThan(0);
 
 			expect(Row.ExtensionHost.length, Row.Name).toBeGreaterThan(0);
+
+			expect(typeof Row.Mode, Row.Name).toBe("string");
+
+			expect(typeof Row.Entry, Row.Name).toBe("string");
+
+			expect(Array.isArray(Row.Transports), Row.Name).toBe(true);
+
+			expect(Array.isArray(Row.Features), Row.Name).toBe(true);
+
+			if (
+				Row.Mode === "InProcess" ||
+				Row.Mode === "Child" ||
+				Row.Mode === "Worker"
+			) {
+				expect(Row.Transports.length, Row.Name).toBeGreaterThan(0);
+
+				expect(Row.Features.length, Row.Name).toBeGreaterThan(0);
+			}
 		}
+
+		expect(Variants.HostingVariants["WebWorker"]!.Entry).toBe(
+			"BrowserExtensionHost",
+		);
+
+		expect(Variants.HostingVariants["WebWorker"]!.Transports).toEqual([
+			"MessagePort",
+		]);
+
+		expect(Variants.HostingVariants["CocoonInProcess"]!.Entry).toBe(
+			"NodeExtensionHost",
+		);
 
 		for (const Row of Object.values(Variants.TransportVariants)) {
 			expect(typeof Row.Supported, Row.Name).toBe("boolean");
@@ -785,6 +824,30 @@ describe("Cocoon build variants", () => {
 		expect(Hosting.HostingPlan("WebWorker").Reason).toContain(
 			"worker_threads",
 		);
+
+		expect(Hosting.HostingPlan("WebWorker")).toMatchObject({
+			Entry: "BrowserExtensionHost",
+
+			Transports: ["MessagePort"],
+		});
+
+		expect(Hosting.HostingPlan("WebWorker").Features).toContain("reverse");
+
+		expect(Hosting.HostingPlan("CocoonInProcess").Features).toContain(
+			"exit-gate",
+		);
+
+		expect(Hosting.HostingPlan("UnknownHosting")).toMatchObject({
+			Entry: "None",
+
+			Features: [],
+
+			Mode: "Unsupported",
+
+			Supported: false,
+
+			Transports: [],
+		});
 
 		expect(Hosting.HostingPlan("WASM")).toMatchObject({
 			Mode: "Unsupported",
@@ -1445,6 +1508,214 @@ PortPromise.then((Port) => {
 	Port.postMessage(new Uint8Array([2]));
 	Port.start();
 });
+`,
+
+			"utf8",
+		);
+
+		const Worker =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
+
+		const StubLoad = async (_Out: string, Relative: string) => {
+			if (Relative.includes("buffer.js")) {
+				return {
+					VSBuffer: {
+						fromString: (Value: string) => ({
+							buffer: Buffer.from(Value),
+						}),
+
+						wrap: (Value: any) => ({ buffer: Buffer.from(Value) }),
+					},
+				};
+			}
+
+			if (Relative.includes("rpcProtocol.js")) {
+				return {
+					RPCProtocol: class {
+						MP: any;
+
+						Got: string[] = [];
+
+						constructor(MP: any) {
+							this.MP = MP;
+
+							MP.onMessage((Message: any) => {
+								this.Got.push(
+									Buffer.from(Message.buffer).toString(
+										"utf8",
+									),
+								);
+							});
+						}
+					},
+				};
+			}
+
+			if (Relative.includes("extHost.protocol.js")) {
+				return {
+					ExtHostContext: { ExtHostWorkspace: "w" },
+
+					MainContext: { MainThreadCommandsShape: "id" },
+				};
+			}
+
+			if (Relative.includes("extensionHostProtocol.js")) {
+				const MessageType = { Initialized: 0, Ready: 1, Terminate: 2 };
+
+				const Byte = (Type: number) =>
+					Type === MessageType.Ready
+						? 2
+						: Type === MessageType.Initialized
+							? 1
+							: 3;
+
+				return {
+					MessageType,
+
+					isMessageOfType: (Message: any, Type: number) =>
+						Message.buffer[0] === Byte(Type),
+				};
+			}
+
+			throw new Error(`unexpected Load: ${Relative}`);
+		};
+
+		let Started: (RPC: any) => void = () => {};
+
+		const Ready = new Promise<any>((Resolve) => {
+			Started = Resolve;
+		});
+
+		const Running = Worker.RunWorker({
+			InitData: { commit: "test" },
+
+			Load: StubLoad,
+
+			Out: Dir,
+
+			Start: (RPC: any) => {
+				Started(RPC);
+			},
+		});
+
+		const RPC: any = await Ready;
+
+		RPC.MP.send({ buffer: Buffer.from("ping") });
+
+		for (
+			let Attempt = 0;
+			Attempt < 200 && RPC.Got.length === 0;
+			Attempt++
+		) {
+			await new Promise((Resolve) => setTimeout(Resolve, 10));
+		}
+
+		expect(RPC.Got).toContain("pong");
+
+		(await Running)();
+
+		fs.rmSync(Dir, { force: true, recursive: true });
+	});
+
+	it("ResolveWorkerEntry prefers the upstream browser worker original when present", async () => {
+		ClearEnv();
+
+		const Worker =
+			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
+
+		const Dir = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-worker-entry-"));
+
+		try {
+			expect(Worker.ResolveWorkerEntry(Dir)).toEqual({
+				Kind: "Node",
+
+				Present: false,
+
+				Relative: "vs/workbench/api/node/extensionHostProcess.js",
+			});
+
+			const NodeEntry = path.join(
+				Dir,
+
+				"vs/workbench/api/node/extensionHostProcess.js",
+			);
+
+			fs.mkdirSync(path.dirname(NodeEntry), { recursive: true });
+
+			fs.writeFileSync(NodeEntry, "export {};\n", "utf8");
+
+			expect(Worker.ResolveWorkerEntry(Dir)).toEqual({
+				Kind: "Node",
+
+				Present: true,
+
+				Relative: "vs/workbench/api/node/extensionHostProcess.js",
+			});
+
+			const BrowserEntry = path.join(
+				Dir,
+
+				"vs/workbench/api/worker/extensionHostWorker.js",
+			);
+
+			fs.mkdirSync(path.dirname(BrowserEntry), { recursive: true });
+
+			fs.writeFileSync(
+				BrowserEntry,
+
+				"export function create() { return { onmessage() {} }; }\n",
+
+				"utf8",
+			);
+
+			expect(Worker.ResolveWorkerEntry(Dir)).toEqual({
+				Kind: "Browser",
+
+				Present: true,
+
+				Relative: "vs/workbench/api/worker/extensionHostWorker.js",
+			});
+		} finally {
+			fs.rmSync(Dir, { force: true, recursive: true });
+		}
+	});
+
+	it("RunWorker hosts a dummy browser extension-host worker over MessagePort", async () => {
+		ClearEnv();
+
+		const Dir = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-browser-worker-"));
+
+		const Entry = path.join(
+			Dir,
+
+			"vs/workbench/api/worker/extensionHostWorker.js",
+		);
+
+		fs.mkdirSync(path.dirname(Entry), { recursive: true });
+
+		fs.writeFileSync(
+			Entry,
+
+			`export function create() {
+	return {
+		onmessage(Message) {
+			if (!Message || Message.type !== "vscode.init" || !(Message.data instanceof Map)) return;
+			const Channel = new MessageChannel();
+			postMessage(Channel.port2, [Channel.port2]);
+			Channel.port1.on("message", (Data) => {
+				const Bytes = Data instanceof Uint8Array ? Data : new Uint8Array(Data);
+				const Text = Buffer.from(Bytes).toString("utf8");
+				if (Text.startsWith("{")) {
+					Channel.port1.postMessage(new Uint8Array([1]));
+				} else if (Text === "ping") {
+					Channel.port1.postMessage(Buffer.from("pong"));
+				}
+			});
+			Channel.port1.postMessage(new Uint8Array([2]));
+			Channel.port1.start();
+		},
+	};
+}
 `,
 
 			"utf8",

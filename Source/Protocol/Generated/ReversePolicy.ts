@@ -5392,10 +5392,13 @@ export const ProtocolShapeAliases: Readonly<Record<string, string>> = {
 export const UnmappedProtocolMethods: Readonly<Record<string, string>> = {
 	"ExtHostHeapService$onGarbageCollection": "Rest declares the interface but no proxy identifier or runtime implementation exists in this VS Code build; no sender",
 	"ExtHostLabelService$registerResourceLabelFormatter": "Ext-host internal entry point (the extension API calls it on the ext host; the ext host calls MainThreadLabelService.$registerResourceLabelFormatter); no reverse sender",
-	"ExtHostNotebookDocumentSaveParticipant$participateInSave": "Compiled mainThreadNotebookSaveParticipant.js calls it, but Mountain has no notebook-save sender; the document.willSave route targets ExtHostDocumentSaveParticipant only"
+	"ExtHostNotebookDocumentSaveParticipant$participateInSave": "Not a direct reverse route key: the document.willSave route invokes ExtHostNotebookDocumentSaveParticipant.$participateInSave(uri, reason, token) when Mountain classifies the saved URI as an open notebook document (payload notebook: true); text saves keep ExtHostDocumentSaveParticipant"
 };
 
 export const DynamicSenderReasons: Readonly<Record<string, string>> = {
+	"Environment/Runtime/DebugProvider/SendDebugRequest.rs": "reverse request sender forwards the caller-supplied ExtHostDebugService$*/ExtHostDebug$* wire; concrete literal wires are extracted at its call sites",
+	"FeatureAvailability/Report.rs": "not a reverse sender: the broad Resolve::Fn scan matches Common::Domain::FeatureAvailability::Resolve::Fn used for feature availability reports",
+	"IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs": "NotifyCocoon! macro forwards the caller-supplied method expression to the bounded best-effort proactor or SendNotification; concrete terminal notification literals are supplied at its macro call sites",
 	"Environment/Workspace/DocumentProvider/Notifications.rs": "SendDocumentMetadata forwards a literal from NotifyModelLanguageChanged/NotifyDirtyStateChanged/NotifyReadonlyStateChanged/NotifyEncodingChanged; those literals are extracted as evidence",
 	"Environment/Workspace/FileSystemProvider/Bridge.rs": "Send forwards an fs.* literal from Stat/ReadFile/ReadDirectory/WriteFile/CreateDirectory/Delete/Rename/Copy/Watch/Unwatch; those fs.* literals are extracted as evidence",
 	"Environment/Transport/IPCProvider.rs": "IPC provider trait implementation receives the method from its caller; concrete senders are extracted at their call sites",

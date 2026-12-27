@@ -44,14 +44,13 @@
  * - Resets `Protocol/Relay` state on port close, but does not wait for the
  *   ext host to finish deactivation: `Close` is synchronous and the reset
  *   only settles Relay's pending promises locally.
- * - The browser `vs/workbench/api/worker/extensionHostWorker.js` DOM variant
- *   is not a `MessagePortLike` host: it expects DOM `Worker` globals (`self`,
- *   `postMessage`) and the browser ESM bootstrap, while this module runs in
- *   Cocoon's Node hosting path (`worker_threads` MessagePort in `Worker.ts`
- *   or child stdio pipes in `Stdio.ts`). `RunPort` therefore runs only over
- *   those Node transports; wiring the browser DOM worker would need a
- *   separate browser-side hosting entry and a DOM MessagePort adapter, so it
- *   stays an explicit limit here.
+ * - The browser `vs/workbench/api/worker/extensionHostWorker.js` DOM original
+ *   is hosted through `RunBrowserWorker`, which installs the thin DOM-worker
+ *   shim in `BrowserWorkerSource`, sends the upstream `vscode.init` message
+ *   and wraps the `MessagePort` the original posts back as a
+ *   `MessagePortLike`; `RunPort` then runs the same Ready -> InitData ->
+ *   Initialized -> `RPCProtocol` handshake over it. The browser original's
+ *   `IndexedDB`/`caches` globals are not provided under Node `worker_threads`.
  *
  * The implementation lives in `Bootstrap/Implementation/Cocoon/Port/`; this
  * module is the compatibility barrel re-exporting the value, interfaces and

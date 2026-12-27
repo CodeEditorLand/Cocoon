@@ -224,10 +224,12 @@ describe("reverse defaults and helpers", () => {
 		const SingleRPC = FakeRPC(Reply);
 
 		expect(
-			await CreateReverse(SingleRPC, ExtHostContext).Request(
-				"$provideFileDecoration",
+			JSON.parse(
+				await CreateReverse(SingleRPC, ExtHostContext).Request(
+					"$provideFileDecoration",
 
-				JSON.stringify([7, URI]),
+					JSON.stringify([7, URI]),
+				),
 			),
 		).toEqual({
 			badge: "!",
@@ -250,10 +252,12 @@ describe("reverse defaults and helpers", () => {
 		const MultiRPC = FakeRPC(Reply);
 
 		expect(
-			await CreateReverse(MultiRPC, ExtHostContext).Request(
-				"$provideFileDecoration",
+			JSON.parse(
+				await CreateReverse(MultiRPC, ExtHostContext).Request(
+					"$provideFileDecoration",
 
-				JSON.stringify([7, URI, URI]),
+					JSON.stringify([7, URI, URI]),
+				),
 			),
 		).toEqual([
 			{

@@ -10,15 +10,15 @@ import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.j
 
 import type FlowRequest from "../Flow/Interface/FlowRequest.js";
 
-import DropFileDataMethod from "../Value/DropFileDataMethod.js";
+import DropFileDataMethod from "../../Value/DropFileDataMethod.js";
 
-import LanguageFileDataMethods from "../Value/LanguageFileDataMethods.js";
+import LanguageFileDataMethods from "../../Value/LanguageFileDataMethods.js";
 
-import RelayPath from "../Value/RelayPath.js";
+import RelayPath from "../../Value/RelayPath.js";
 
-import RelayTokenHeader from "../Value/RelayTokenHeader.js";
+import RelayTokenHeader from "../../Value/RelayTokenHeader.js";
 
-import State from "../Value/State.js";
+import State from "../../Value/State.js";
 
 import AcquireSession, { WatchSessionError } from "./AcquireSession.js";
 

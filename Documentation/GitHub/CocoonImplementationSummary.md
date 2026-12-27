@@ -285,9 +285,13 @@ to bundle the self-contained Bootstrap entries.
 - **No generic method-to-RPC mapping.** `ProcessMountainRequest` reaches the
   ext-host proxies only through the `Source/Protocol/Reverse.ts` table; unmapped
   methods answer explicit `Cocoon:Reverse:Unmapped*` errors.
-- **No browser DOM worker.** `WebWorker` hosts the Node
-  `extensionHostProcess.js` entry in a `worker_threads` Worker; the browser
-  `extensionHostWorker.js` DOM variant is not wired.
+- **Browser DOM worker via thin shim.** `WebWorker` runs `RunWorker`, which
+  selects the upstream browser `extensionHostWorker.js` original when the Rest
+  output carries it (`ResolveWorkerEntry`, flavor `ExtensionHostWorker`) and
+  hosts it in a `worker_threads` Worker behind `BrowserWorkerSource` (minimal
+  DOM-worker globals + fetch-backed `XMLHttpRequest`); otherwise it hosts the
+  Node `extensionHostProcess.js` entry. `IndexedDB`/`caches` are not provided
+  under Node `worker_threads`.
 - **No OTLP batching, retry, or exit flush.** Each span is one HTTP POST with a
   200 ms timeout; export disables itself on the first failure.
 - **No production guard on the debug server.** `DebugServer` alone decides

@@ -317,6 +317,12 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 
 	ExtHostNotebookDocuments: { nid: 39, sid: "ExtHostNotebookDocuments" },
 
+	ExtHostNotebookDocumentSaveParticipant: {
+		nid: 44,
+
+		sid: "ExtHostNotebookDocumentSaveParticipant",
+	},
+
 	ExtHostOutputService: { nid: 40, sid: "ExtHostOutputService" },
 
 	ExtHostProgress: { nid: 1, sid: "ExtHostProgress" },
@@ -4216,7 +4222,9 @@ describe("Cocoon reverse bridge", () => {
 		expect(Replaced[1].changes).toEqual([
 			{
 				range: {
-					endColumn: 14,
+					// The mirrored last line is "const b = 2;" (12 chars);
+					// VS Code's exclusive end position is length + 1 = column 13.
+					endColumn: 13,
 					endLineNumber: 2,
 					startColumn: 1,
 					startLineNumber: 1,
@@ -6630,6 +6638,74 @@ describe("Cocoon reverse bridge", () => {
 		expect(Call.Args[2]).toBe(true);
 
 		expect(Call.Args[3]).toEqual({ metadata: { id: "m15" } });
+	});
+
+	it("document.willSave routes notebook payloads to the notebook save participant", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		await Reverse.Notification(
+			"document.willSave",
+
+			JSON.stringify({
+				notebook: true,
+
+				reason: 1,
+
+				uri: {
+					authority: "",
+
+					external: "file:///work/a.ipynb",
+
+					fsPath: "/work/a.ipynb",
+
+					path: "/work/a.ipynb",
+
+					scheme: "file",
+				},
+			}),
+		);
+
+		expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
+			["ExtHostNotebookDocumentSaveParticipant.$participateInSave"],
+		);
+
+		expect(RPC.Calls[0]!.Args[0].path).toBe("/work/a.ipynb");
+
+		expect(RPC.Calls[0]!.Args[1]).toBe(1);
+
+		expect(RPC.Calls[0]!.Args[2]).toBe(CancellationTokenStub);
+
+		RPC.Calls.length = 0;
+
+		await Reverse.Notification(
+			"document.willSave",
+
+			JSON.stringify({
+				reason: 1,
+
+				uri: {
+					authority: "",
+
+					external: "file:///work/a.ts",
+
+					fsPath: "/work/a.ts",
+
+					path: "/work/a.ts",
+
+					scheme: "file",
+				},
+			}),
+		);
+
+		expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
+			["ExtHostDocumentSaveParticipant.$participateInSave"],
+		);
+
+		expect(RPC.Calls[0]!.Args[0].path).toBe("/work/a.ts");
+
+		expect(RPC.Calls[0]!.Args).toHaveLength(2);
 	});
 
 	it("language-feature paste, drop, hierarchy and lifecycle routes rebuild arguments", async () => {

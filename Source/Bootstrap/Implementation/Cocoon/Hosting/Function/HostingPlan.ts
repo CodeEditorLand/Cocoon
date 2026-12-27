@@ -12,7 +12,15 @@ import HostingVariants from "../../../../../Configuration/Variants/Value/Hosting
 
 import type HostingSelection from "../Interface/HostingSelection.js";
 
-/** Resolves the hosting plan for `Name` (default: the route hosting row). */
+/**
+ * Resolves the hosting plan for `Name` (default: the route hosting row).
+ *
+ * The unified core hosting table (`HostingVariants`) is the single source for
+ * the runtime `Mode`, the upstream `Entry` adapter, the accepted `Transports`
+ * and the shared `Features`; this function only selects the row and reports
+ * an unknown name as `Unsupported`. Reactor and non-Reactor plans and every
+ * build flavor resolve through this one function.
+ */
 export default (
 	Name?: string,
 
@@ -20,29 +28,39 @@ export default (
 ): HostingSelection => {
 	const Resolved = Name ?? HostingFor(RouteFromEnv(Env), Env).Name;
 
-	const Reason =
-		HostingVariants[Resolved]?.Reason ??
-		`unknown hosting variant: ${Resolved}`;
+	const Row = HostingVariants[Resolved];
 
-	if (Resolved === "CocoonInProcess") {
-		return { Mode: "InProcess", Name: Resolved, Reason, Supported: true };
+	if (!Row) {
+		return {
+			Entry: "None",
+
+			Features: [],
+
+			Mode: "Unsupported",
+
+			Name: Resolved,
+
+			Reason: `unknown hosting variant: ${Resolved}`,
+
+			Supported: false,
+
+			Transports: [],
+		};
 	}
 
-	if (Resolved === "CocoonChild") {
-		return { Mode: "Child", Name: Resolved, Reason, Supported: true };
-	}
+	return {
+		Entry: Row.Entry,
 
-	if (Resolved === "WebWorker") {
-		return { Mode: "Worker", Name: Resolved, Reason, Supported: true };
-	}
+		Features: Row.Features,
 
-	if (Resolved === "ServerChild") {
-		return { Mode: "External", Name: Resolved, Reason, Supported: true };
-	}
+		Mode: Row.Mode,
 
-	if (Resolved === "None") {
-		return { Mode: "None", Name: Resolved, Reason, Supported: true };
-	}
+		Name: Resolved,
 
-	return { Mode: "Unsupported", Name: Resolved, Reason, Supported: false };
+		Reason: Row.Reason,
+
+		Supported: Row.Supported,
+
+		Transports: Row.Transports,
+	};
 };

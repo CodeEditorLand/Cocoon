@@ -28,14 +28,14 @@ export default (Env?: NodeJS.ProcessEnv): RouteRecord => {
 
 	const Source = Env ?? process.env;
 
-	const RouteEnv = Source["LandRoute"]?.trim();
+	const RouteEnv = EnvValue("LandRoute", "", Source);
 
-	const ProfileEnv = Source["LandProfile"]?.trim();
+	const ProfileEnv = EnvValue("LandProfile", "", Source);
 
 	const Route =
-		RouteEnv && RouteEnv.length > 0
+		RouteEnv.length > 0
 			? RouteEnv
-			: ProfileEnv && ProfileEnv.length > 0
+			: ProfileEnv.length > 0
 				? (PresetOfProfile(ProfileEnv) ?? ProfileEnv)
 				: DefaultRoute;
 

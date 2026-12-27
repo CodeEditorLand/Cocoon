@@ -5,25 +5,31 @@ import EnvValue from "./EnvValue.js";
 
 import PresetOfProfile from "./PresetOfProfile.js";
 
-export default (Env = process.env) => {
+export default (Env) => {
 
-	const RouteEnv = Env["LandRoute"]?.trim();
+	if ((Env === undefined || Env === process.env) && typeof __LAND_COCOON_ROUTE__ === "object") {
+		return __LAND_COCOON_ROUTE__;
+	}
 
-	const ProfileEnv = Env["LandProfile"]?.trim();
+	const Source = Env ?? process.env;
 
-	const Route = RouteEnv && RouteEnv.length > 0 ? RouteEnv : ProfileEnv && ProfileEnv.length > 0 ? PresetOfProfile(ProfileEnv) ?? ProfileEnv : DefaultRoute;
+	const RouteEnv = EnvValue("LandRoute", "", Source);
+
+	const ProfileEnv = EnvValue("LandProfile", "", Source);
+
+	const Route = RouteEnv.length > 0 ? RouteEnv : ProfileEnv.length > 0 ? PresetOfProfile(ProfileEnv) ?? ProfileEnv : DefaultRoute;
 
 	return {
-		Compile: EnvValue("LandCompile", "Static,ExtensionHost", Env).split(",").map((Each) => Each.trim()).filter((Each) => Each.length > 0),
+		Compile: EnvValue("LandCompile", "Static,ExtensionHost", Source).split(",").map((Each) => Each.trim()).filter((Each) => Each.length > 0),
 
-		ExtensionHost: EnvValue("LandExtensionHost", "CocoonNode", Env),
+		ExtensionHost: EnvValue("LandExtensionHost", "CocoonNode", Source),
 
 		Route,
 
-		Shell: EnvValue("LandShell", "Tauri", Env),
+		Shell: EnvValue("LandShell", "Tauri", Source),
 
-		Transport: EnvValue("LandTransport", "TauriIPC", Env),
+		Transport: EnvValue("LandTransport", "TauriIPC", Source),
 
-		Workbench: EnvValue("LandWorkbench", "Static", Env)
+		Workbench: EnvValue("LandWorkbench", "Static", Source)
 	};
 };

@@ -97,13 +97,30 @@ export default async (
 
 		const RunIDRaw = Record.RunIdentifier ?? Record.runId ?? Request?.runId;
 
+		// Upstream `ExtHostTesting.$runControllerTests` looks the profile up
+		// in `Map<number, TestRunProfile>`; a stringified numeric id would
+		// miss and silently run nothing.
+		const ProfileCandidate =
+			ProfileRaw !== null && typeof ProfileRaw === "object"
+				? (ProfileRaw.id ?? ProfileRaw.profileId)
+				: ProfileRaw;
+
+		const ProfileNumber =
+			typeof ProfileCandidate === "number"
+				? ProfileCandidate
+				: Number(ProfileCandidate);
+
+		const ProfileID = Number.isFinite(ProfileNumber)
+			? ProfileNumber
+			: ProfileCandidate;
+
 		Reqs = [
 			{
 				controllerId: String(ControllerRaw),
 
 				excludeExtIds: Exclude,
 
-				profileId: String(ProfileRaw),
+				profileId: ProfileID,
 
 				...(RunIDRaw !== undefined &&
 				RunIDRaw !== null &&

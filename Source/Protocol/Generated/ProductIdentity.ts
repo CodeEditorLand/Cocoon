@@ -31,6 +31,12 @@ export const ProductEmbedderIdentifier: string = "fiddee-desktop";
 export const ProductDarwinBundleIdentifier: string = "fiddee.editor";
 /** Server data folder name (e.g. ".land-server") */
 export const ProductServerDataFolderName: string = ".fiddee-server";
+/** Extension gallery configuration */
+export const ProductExtensionsGallery = {
+	"serviceUrl": "https://open-vsx.org/api",
+	"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",
+	"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}"
+} as const;
 /** Complete product configuration object */
 export const ProductConfiguration = {
 	"nameShort": "FIDDEE",
@@ -46,5 +52,10 @@ export const ProductConfiguration = {
 	"version": "1.118.0",
 	"commit": "dev",
 	"quality": "development",
-	"builtInExtensionsEnabledWithAutoUpdates": []
+	"builtInExtensionsEnabledWithAutoUpdates": [],
+	"extensionsGallery": {
+		"serviceUrl": "https://open-vsx.org/api",
+		"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",
+		"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}"
+	}
 } as const;
