@@ -13,7 +13,7 @@
 //!   the sourced plan is identical on Windows and POSIX hosts.
 //! - Refuses a missing argument or an invalid `CocoonTierDefine` JSON blob
 //!   (mechanism: thrown `Error`, non-zero exit; error codes
-//!   `BundlePlan:CocoonTierDefine:InvalidJson` and `...:NotObject`).
+//!   `BundlePlan:CocoonTierDefine:InvalidJSON` and `...:NotObject`).
 //!
 //! ## Limits
 //!
@@ -60,7 +60,7 @@ const TierDefines = (() => {
 		Parsed = JSON.parse(Raw);
 	} catch (Failure) {
 		throw new Error(
-			`BundlePlan:CocoonTierDefine:InvalidJson:${(Failure as Error).message}`,
+			`BundlePlan:CocoonTierDefine:InvalidJSON:${(Failure as Error).message}`,
 		);
 	}
 

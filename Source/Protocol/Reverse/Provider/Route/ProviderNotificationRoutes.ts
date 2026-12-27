@@ -73,14 +73,14 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 				"$acceptNotebookAssociation",
 			);
 
-			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
+			const URIRaw = ProviderArgumentOf(Payload, 1, "uri");
 
 			const Value = ProviderArgumentOf(Payload, 2, "value") ?? false;
 
 			ProxyOf(State, "ExtHostNotebookKernels").$acceptNotebookAssociation(
 				Handle,
 
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 
 				Value,
 			);
@@ -188,12 +188,12 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptDirtyStateChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
+			const URIRaw = ProviderArgumentOf(Payload, 0, "uri");
 
 			const IsDirty = ProviderArgumentOf(Payload, 1, "isDirty") ?? false;
 
 			ProxyOf(State, "ExtHostNotebookDocuments").$acceptDirtyStateChanged(
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 
 				IsDirty,
 			);
@@ -210,7 +210,7 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptModelChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
+			const URIRaw = ProviderArgumentOf(Payload, 0, "uri");
 
 			const EventRaw = ProviderArgumentOf(Payload, 1, "event") ?? {};
 
@@ -224,7 +224,7 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 			const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
 
 			ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 
 				Event,
 
@@ -245,10 +245,10 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$acceptModelSaved",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
+			const URIRaw = ProviderArgumentOf(Payload, 0, "uri");
 
 			ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelSaved(
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 			);
 
 			return undefined;
@@ -345,14 +345,14 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 				"ExtHostNotebookKernels$acceptNotebookAssociation",
 			);
 
-			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
+			const URIRaw = ProviderArgumentOf(Payload, 1, "uri");
 
 			const Value = ProviderArgumentOf(Payload, 2, "value") ?? false;
 
 			ProxyOf(State, "ExtHostNotebookKernels").$acceptNotebookAssociation(
 				Handle,
 
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 
 				Value,
 			);

@@ -67,7 +67,7 @@ export default async (
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingTabGroupId:${Method}`,
+			`Cocoon:Reverse:MissingTabGroupID:${Method}`,
 		);
 	}
 

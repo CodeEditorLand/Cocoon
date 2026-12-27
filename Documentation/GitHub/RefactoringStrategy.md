@@ -206,8 +206,8 @@ at process start or module load, so a spelling change is a behavior change.
   `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>`, and
   `Cocoon:Hosting:WASM:Unsupported`.
 - `Relay:<Kind>:<detail>` for Relay transport failures, for example
-  `Relay:Policy:Disabled:<route>` and `Relay:Policy:TlsRequired:<route>`.
-- `GrpcError(GrpcStatus.<Status>, "<message>")` for gRPC status mapping.
+  `Relay:Policy:Disabled:<route>` and `Relay:Policy:TLSRequired:<route>`.
+- `gRPCError(gRPCStatus.<Status>, "<message>")` for gRPC status mapping.
 - `Debug:Server:*` for debug-server readiness and listen failures.
 
 ### Protocol names
@@ -364,7 +364,7 @@ header, and `Source/Export.ts` uses a `//` header.
 
 - A handler answers a result or throws a typed error; it does not return a
   silent success for a failure it can see.
-- gRPC boundaries use `GrpcError(GrpcStatus.<Status>, "Cocoon:...")`. Unmapped
+- gRPC boundaries use `gRPCError(gRPCStatus.<Status>, "Cocoon:...")`. Unmapped
   reverse methods answer `Cocoon:Reverse:UnmappedRequest:<method>` or
   `Cocoon:Reverse:UnmappedNotification:<method>`.
 - A MainContext `Relay` call that [Mountain][Mountain] ⛰️ reports as `-32601`,

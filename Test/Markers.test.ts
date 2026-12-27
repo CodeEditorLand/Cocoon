@@ -82,7 +82,7 @@ function FakeRPC(): { Calls: Call[]; getProxy(Identifier: any): any } {
 	};
 }
 
-const Uri = {
+const URI = {
 	authority: "",
 
 	fragment: "",
@@ -131,7 +131,7 @@ describe("diagnostics marker reverse routes", () => {
 		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptMarkersChange",
 
-			JSON.stringify([[Uri, [Marker]]]),
+			JSON.stringify([[URI, [Marker]]]),
 		);
 
 		expect(RPC.Calls).toHaveLength(1);
@@ -140,18 +140,18 @@ describe("diagnostics marker reverse routes", () => {
 
 		expect(RPC.Calls[0]!.Method).toBe("$acceptMarkersChange");
 
-		expect(RPC.Calls[0]!.Args).toEqual([[[Uri, [Marker]]]]);
+		expect(RPC.Calls[0]!.Args).toEqual([[[URI, [Marker]]]]);
 	});
 
 	it("accepts a single pair, data/entries wrappers and object entries", async () => {
 		const Payloads = [
-			[Uri, [Marker]],
+			[URI, [Marker]],
 
-			{ data: [[Uri, [Marker]]] },
+			{ data: [[URI, [Marker]]] },
 
-			{ entries: [[Uri, [Marker]]] },
+			{ entries: [[URI, [Marker]]] },
 
-			{ entries: [{ markers: [Marker], uri: Uri }] },
+			{ entries: [{ markers: [Marker], uri: URI }] },
 		];
 
 		for (const Payload of Payloads) {
@@ -165,7 +165,7 @@ describe("diagnostics marker reverse routes", () => {
 
 			expect(RPC.Calls).toHaveLength(1);
 
-			expect(RPC.Calls[0]!.Args).toEqual([[[Uri, [Marker]]]]);
+			expect(RPC.Calls[0]!.Args).toEqual([[[URI, [Marker]]]]);
 		}
 	});
 
@@ -175,24 +175,24 @@ describe("diagnostics marker reverse routes", () => {
 		await CreateReverse(RPC, ExtHostContext).Notification(
 			"$acceptMarkersChange",
 
-			JSON.stringify([[Uri, []]]),
+			JSON.stringify([[URI, []]]),
 		);
 
-		expect(RPC.Calls[0]!.Args).toEqual([[[Uri, []]]]);
+		expect(RPC.Calls[0]!.Args).toEqual([[[URI, []]]]);
 
 		const Legacy = FakeRPC();
 
 		await CreateReverse(Legacy, ExtHostContext).Notification(
 			"$acceptDiagnosticsChanged",
 
-			JSON.stringify({ owner: "ts", uris: [Uri] }),
+			JSON.stringify({ owner: "ts", uris: [URI] }),
 		);
 
 		expect(Legacy.Calls).toHaveLength(1);
 
 		expect(Legacy.Calls[0]!.Method).toBe("$acceptMarkersChange");
 
-		expect(Legacy.Calls[0]!.Args).toEqual([[[Uri, []]]]);
+		expect(Legacy.Calls[0]!.Args).toEqual([[[URI, []]]]);
 	});
 
 	it("forwards each changed URI once with the last marker set winning", async () => {
@@ -202,9 +202,9 @@ describe("diagnostics marker reverse routes", () => {
 			"$acceptMarkersChange",
 
 			JSON.stringify([
-				[Uri, [Marker]],
+				[URI, [Marker]],
 
-				[Uri, [{ ...Marker, message: "second" }]],
+				[URI, [{ ...Marker, message: "second" }]],
 			]),
 		);
 
@@ -212,7 +212,7 @@ describe("diagnostics marker reverse routes", () => {
 
 		expect(Pairs).toHaveLength(1);
 
-		expect(Pairs[0][0]).toEqual(Uri);
+		expect(Pairs[0][0]).toEqual(URI);
 
 		expect(Pairs[0][1]).toHaveLength(1);
 
@@ -226,7 +226,7 @@ describe("diagnostics marker reverse routes", () => {
 			"$acceptMarkersChange",
 
 			JSON.stringify([
-				[Uri, [{ message: "" }, null, { message: "minimal" }]],
+				[URI, [{ message: "" }, null, { message: "minimal" }]],
 			]),
 		);
 
@@ -256,10 +256,10 @@ describe("diagnostics marker reverse routes", () => {
 			JSON.stringify([
 				[null, [Marker]],
 
-				[Uri, [Marker]],
+				[URI, [Marker]],
 			]),
 		);
 
-		expect(RPC.Calls[0]!.Args[0]).toEqual([[Uri, [Marker]]]);
+		expect(RPC.Calls[0]!.Args[0]).toEqual([[URI, [Marker]]]);
 	});
 });

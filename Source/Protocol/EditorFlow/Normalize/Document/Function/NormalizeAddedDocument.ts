@@ -19,7 +19,7 @@ export default (Raw: any, Method: string): any => {
 		);
 	}
 
-	const Uri = NormalizeRequiredURI(
+	const URI = NormalizeRequiredURI(
 		Raw.uri ?? Raw.resource ?? Raw.uriComponents ?? Raw.URI,
 
 		Method,
@@ -88,7 +88,7 @@ export default (Raw: any, Method: string): any => {
 
 		lines: Lines,
 
-		uri: Uri,
+		uri: URI,
 
 		versionId: Version,
 	};

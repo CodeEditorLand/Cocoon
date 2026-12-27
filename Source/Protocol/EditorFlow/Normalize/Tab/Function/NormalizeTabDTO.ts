@@ -36,21 +36,21 @@ export default (
 	const Raw =
 		Tab && typeof Tab === "object" && !Array.isArray(Tab) ? Tab : {};
 
-	const Uri = NormalizeURI(Raw.uri ?? Raw.resource);
+	const URI = NormalizeURI(Raw.uri ?? Raw.resource);
 
-	const HasUri =
-		Uri &&
-		typeof Uri === "object" &&
-		typeof Uri.scheme === "string" &&
-		typeof Uri.path === "string";
+	const HasURI =
+		URI &&
+		typeof URI === "object" &&
+		typeof URI.scheme === "string" &&
+		typeof URI.path === "string";
 
 	const RawInput = Raw.input !== undefined ? Raw.input : Raw.Input;
 
 	const Input =
 		RawInput !== undefined
-			? NormalizeTabInput(RawInput, HasUri ? Uri : undefined, Method)
-			: HasUri
-				? { kind: TabInputKind.TextInput, uri: Uri }
+			? NormalizeTabInput(RawInput, HasURI ? URI : undefined, Method)
+			: HasURI
+				? { kind: TabInputKind.TextInput, uri: URI }
 				: { kind: TabInputKind.Unknown };
 
 	const Label =
@@ -60,7 +60,7 @@ export default (
 				? Raw.Label
 				: "";
 
-	const RawID = Raw.id !== undefined ? Raw.id : Raw.Id;
+	const RawID = Raw.id !== undefined ? Raw.id : Raw.ID;
 
 	let ID =
 		typeof RawID === "string" && RawID.length > 0
@@ -70,7 +70,7 @@ export default (
 				: "";
 
 	if (!ID) {
-		ID = `${Group.GroupID}~${HasUri ? KeyOf(Uri) : Label || String(Index)}`;
+		ID = `${Group.GroupID}~${HasURI ? KeyOf(URI) : Label || String(Index)}`;
 	}
 
 	if (UsedIDs.has(ID)) ID = `${ID}~${Index}`;
@@ -86,13 +86,13 @@ export default (
 
 	let IsActive = RawIsActive === true;
 
-	if (RawIsActive === undefined && Group.IsActive && HasUri) {
+	if (RawIsActive === undefined && Group.IsActive && HasURI) {
 		const ActiveID = Flow.ActiveEditor;
 
 		if (ActiveID) {
 			const Active = Flow.Editors.get(ActiveID);
 
-			if (Active && Active.Key === KeyOf(Uri)) IsActive = true;
+			if (Active && Active.Key === KeyOf(URI)) IsActive = true;
 		}
 	}
 

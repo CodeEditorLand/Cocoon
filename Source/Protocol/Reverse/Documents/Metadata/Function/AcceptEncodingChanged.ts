@@ -23,7 +23,7 @@ export default async (
 
 	Method: string,
 ) => {
-	const Uri = DocumentURIOf(Payload, Method);
+	const URI = DocumentURIOf(Payload, Method);
 
 	const Encoding = DocumentStringMetadataOf(
 		Payload,
@@ -35,10 +35,10 @@ export default async (
 		"encoding",
 	);
 
-	DocumentMirrorOf(State, Uri, Method);
+	DocumentMirrorOf(State, URI, Method);
 
 	await ProxyOf(State, "ExtHostDocuments").$acceptEncodingChanged(
-		Uri,
+		URI,
 
 		Encoding,
 	);

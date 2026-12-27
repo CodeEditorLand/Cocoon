@@ -21,7 +21,7 @@ interface FlowPlan {
 	Retryable: boolean;
 }
 
-const IdOf = (Value: any): string => {
+const IDOf = (Value: any): string => {
 	if (typeof Value === "number" || typeof Value === "string") {
 		return String(Value);
 	}
@@ -58,7 +58,7 @@ export default (
 		case "onDidChange":
 			if (Shape.includes("MainThreadDecorations")) {
 				return {
-					Key: `decorations:${IdOf(Args[0])}`,
+					Key: `decorations:${IDOf(Args[0])}`,
 
 					Retryable: true,
 				};
@@ -82,7 +82,7 @@ export default (
 		case "change":
 			if (Shape.includes("MainThreadDiagnostics")) {
 				return {
-					Key: `diagnostics:change:${String(Args[0] ?? "")}:${IdOf(Args[1])}`,
+					Key: `diagnostics:change:${String(Args[0] ?? "")}:${IDOf(Args[1])}`,
 
 					Retryable: true,
 				};
@@ -93,18 +93,18 @@ export default (
 		// SCM splices are positional and order-sensitive: coalesce consecutive
 		// splices for one provider but never replay them after a reset.
 		case "$scm:spliceResourceStates":
-			return { Key: `scm:splice:${IdOf(Args[0])}`, Retryable: false };
+			return { Key: `scm:splice:${IDOf(Args[0])}`, Retryable: false };
 
 		case "$scm:updateGroup":
 			return {
-				Key: `scm:updateGroup:${IdOf(Args[0])}:${IdOf(Args[1])}`,
+				Key: `scm:updateGroup:${IDOf(Args[0])}:${IDOf(Args[1])}`,
 
 				Retryable: true,
 			};
 
 		case "$scm:updateGroupLabel":
 			return {
-				Key: `scm:updateGroupLabel:${IdOf(Args[0])}:${IdOf(Args[1])}`,
+				Key: `scm:updateGroupLabel:${IDOf(Args[0])}:${IDOf(Args[1])}`,
 
 				Retryable: true,
 			};
@@ -114,14 +114,14 @@ export default (
 		case "$scm:setInputBoxEnablement":
 		case "$scm:setInputBoxVisibility":
 			return {
-				Key: `scm:${WireMethod}:${IdOf(Args[0])}`,
+				Key: `scm:${WireMethod}:${IDOf(Args[0])}`,
 
 				Retryable: true,
 			};
 
 		case "$scm:updateSourceControl":
 			return {
-				Key: `scm:updateSourceControl:${IdOf(Args[0])}`,
+				Key: `scm:updateSourceControl:${IDOf(Args[0])}`,
 
 				Retryable: true,
 			};

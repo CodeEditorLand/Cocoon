@@ -26,7 +26,7 @@ const NotebookModelChangeRoute: ReverseRoute = {
 	Proxy: "$acceptModelChanged",
 
 	Run: async (Payload: any, State: ReverseState) => {
-		const UriRaw = ProviderArgumentOf(Payload, 0, "uri");
+		const URIRaw = ProviderArgumentOf(Payload, 0, "uri");
 
 		const EventRaw = ProviderArgumentOf(Payload, 1, "event") ?? {};
 
@@ -51,7 +51,7 @@ const NotebookModelChangeRoute: ReverseRoute = {
 		const NewMetadata = ProviderArgumentOf(Payload, 3, "newMetadata");
 
 		ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(
-			NormalizeURI(UriRaw),
+			NormalizeURI(URIRaw),
 
 			Wrapped,
 

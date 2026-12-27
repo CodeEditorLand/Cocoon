@@ -41,7 +41,7 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const Uri = CommentsLfAuthURIOf(
+			const URI = CommentsLfAuthURIOf(
 				CommentsLfAuthFirstOf(Payload, 1, ["uri", "resource"]),
 
 				Method,
@@ -50,7 +50,7 @@ export default (): ReverseRoute => {
 			return ProxyOf(State, "ExtHostComments").$provideCommentingRanges(
 				Handle,
 
-				Uri,
+				URI,
 
 				CancellationTokenStub,
 			);

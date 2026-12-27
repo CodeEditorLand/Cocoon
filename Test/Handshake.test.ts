@@ -52,7 +52,7 @@ function Recorder(): {
 
 			SendInitData: () => Calls.push("SendInitData"),
 
-			StartRPC: () => Calls.push("StartRpc"),
+			StartRPC: () => Calls.push("StartRPC"),
 		},
 	};
 }
@@ -75,7 +75,7 @@ describe("Handshake boundary", () => {
 
 		expect(Handshake.Phase()).toBe("rpc");
 
-		expect(Calls).toEqual(["SendInitData", "StartRpc"]);
+		expect(Calls).toEqual(["SendInitData", "StartRPC"]);
 	});
 
 	it("out-of-order and duplicate messages are ignored", () => {
@@ -113,7 +113,7 @@ describe("Handshake boundary", () => {
 
 		expect(Handshake.Phase()).toBe("rpc");
 
-		expect(Calls).toEqual(["SendInitData", "StartRpc"]);
+		expect(Calls).toEqual(["SendInitData", "StartRPC"]);
 	});
 
 	it("optional timeout fires once for a stalled handshake and stops after rpc", () => {

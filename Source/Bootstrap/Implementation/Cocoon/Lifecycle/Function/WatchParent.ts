@@ -6,13 +6,13 @@
 
 /** Polls parent liveness and calls `OnGone` once when the parent disappears. */
 export default (
-	ParentPid: number,
+	ParentPID: number,
 
 	IntervalMs: number = 1000,
 
-	IsAlive: (Pid: number) => boolean = (Pid) => {
+	IsAlive: (PID: number) => boolean = (PID) => {
 		try {
-			process.kill(Pid, 0);
+			process.kill(PID, 0);
 
 			return true;
 		} catch {
@@ -22,14 +22,14 @@ export default (
 
 	OnGone: () => void = () => process.exit(0),
 ): (() => void) => {
-	if (!Number.isInteger(ParentPid) || ParentPid <= 0) return () => {};
+	if (!Number.isInteger(ParentPID) || ParentPID <= 0) return () => {};
 
 	let Stopped = false;
 
 	const Timer = setInterval(() => {
 		if (Stopped) return;
 
-		if (!IsAlive(ParentPid)) {
+		if (!IsAlive(ParentPID)) {
 			Stopped = true;
 
 			clearInterval(Timer);

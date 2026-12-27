@@ -49,7 +49,7 @@ export default (Payload: any): string => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			"Cocoon:Reverse:MissingExtensionId:$activate",
+			"Cocoon:Reverse:MissingExtensionID:$activate",
 		);
 	}
 

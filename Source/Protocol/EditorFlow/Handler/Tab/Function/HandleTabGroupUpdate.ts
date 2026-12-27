@@ -43,7 +43,7 @@ export default async (
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingTabGroupId:${Method}`,
+			`Cocoon:Reverse:MissingTabGroupID:${Method}`,
 		);
 	}
 
@@ -57,7 +57,7 @@ export default async (
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingTabGroupId:${Method}`,
+			`Cocoon:Reverse:MissingTabGroupID:${Method}`,
 		);
 	}
 
@@ -84,7 +84,7 @@ export default async (
 	Normalized.GroupID = GroupID;
 
 	// Vanilla `$acceptTabGroupUpdate` only replaces the group-level DTO
-	// (`acceptGroupDtoUpdate`); tab membership is owned by tab operations and
+	// (`acceptGroupDTOUpdate`); tab membership is owned by tab operations and
 	// full-model resyncs, so keep the mirrored tabs unchanged here.
 	if (Existing) Normalized.Tabs = Existing.Tabs;
 
@@ -97,7 +97,7 @@ export default async (
 			(Group) => Group.GroupID !== GroupID && Group.IsActive,
 		)
 	) {
-		// Vanilla `$acceptTabGroupUpdate` only changes `_activeGroupId` when
+		// Vanilla `$acceptTabGroupUpdate` only changes `_activeGroupID` when
 		// the update carries `isActive: true`; a `false` update for the active
 		// group therefore leaves it as the active group.
 		Normalized.IsActive = true;

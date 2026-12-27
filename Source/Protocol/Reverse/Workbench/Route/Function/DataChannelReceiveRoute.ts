@@ -37,7 +37,7 @@ export default (): ReverseRoute => {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					`Cocoon:Reverse:MissingChannelId:$onDidReceiveData`,
+					`Cocoon:Reverse:MissingChannelID:$onDidReceiveData`,
 				);
 			}
 

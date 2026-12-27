@@ -18,7 +18,7 @@ export default (Payload: any, Method: string): string => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingViewId:${Method}`,
+			`Cocoon:Reverse:MissingViewID:${Method}`,
 		);
 	}
 

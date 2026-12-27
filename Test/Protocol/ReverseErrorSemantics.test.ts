@@ -15,7 +15,7 @@
  *   `ReactorRpc::Request::Finish` degradation accounting: an unknown or gap
  *   method is never reported as delivered.
  * - Mapped methods with malformed JSON reject with `InvalidArgument`
- *   `Cocoon:Reverse:InvalidJson:<Method>` before the handler runs.
+ *   `Cocoon:Reverse:InvalidJSON:<Method>` before the handler runs.
  * - Handler failures are never swallowed: a notification handler that throws
  *   a plain `Error` rejects (so the unary `SendMountainNotification` reply
  *   carries the failure and `DispatchEnvelope` logs it) with `Internal`
@@ -206,7 +206,7 @@ describe("Cocoon reverse dispatch error semantics", () => {
 		).rejects.toMatchObject({
 			Status: gRPCStatus.InvalidArgument,
 
-			message: "Cocoon:Reverse:InvalidJson:$mappedNotification",
+			message: "Cocoon:Reverse:InvalidJSON:$mappedNotification",
 		});
 
 		await expect(
@@ -224,7 +224,7 @@ describe("Cocoon reverse dispatch error semantics", () => {
 		).rejects.toMatchObject({
 			Status: gRPCStatus.InvalidArgument,
 
-			message: "Cocoon:Reverse:InvalidJson:$mappedRequest",
+			message: "Cocoon:Reverse:InvalidJSON:$mappedRequest",
 		});
 
 		expect(Notified, "notification handler calls").toBe(0);

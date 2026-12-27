@@ -29,13 +29,13 @@ export default async (
 
 	Flow: EditorFlowState,
 
-	Uri: any,
+	URI: any,
 
 	Position: number,
 ): Promise<EditorFlowEditor | undefined> => {
-	if (!Flow.Documents.has(KeyOf(Uri))) return undefined;
+	if (!Flow.Documents.has(KeyOf(URI))) return undefined;
 
-	const { Added, Editor } = AttachEditor(Flow, Uri, Position);
+	const { Added, Editor } = AttachEditor(Flow, URI, Position);
 
 	if (Added) {
 		await SendDocumentsDelta(State, {

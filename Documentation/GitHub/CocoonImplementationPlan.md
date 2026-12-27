@@ -258,7 +258,7 @@ normalizers. `BuildInitData(Out)` is the entry point.
 | Storage               | `LAND_STORAGE_HOME` defaults to `os.tmpdir()/land-exthost-storage`; creates `globalStorage` and `workspaceStorage`                                                                                                           |
 | Logs                  | `LAND_LOGS_DIR` defaults to `os.tmpdir()/land-exthost-logs`; creates the directory                                                                                                                                           |
 | Language              | `ResolveLanguage` checks configured locale, `VSCODE_NLS_CONFIG`, `VSLANG`, `LC_ALL`, `LANG`, then defaults to `en`                                                                                                           |
-| URI scheme            | `ResolveUriScheme` checks `ProductUrlProtocol`, product `urlProtocol`, then defaults to `fiddee`                                                                                                                             |
+| URI scheme            | `ResolveURIScheme` checks `ProductUrlProtocol`, product `urlProtocol`, then defaults to `fiddee`                                                                                                                             |
 | Workspace             | `InitData.workspace` defaults to `null`; `Drive` initializes the ext host from it                                                                                                                                            |
 | Configuration         | `InitData.landConfiguration` is normalized; scopes are empty when [Mountain][Mountain] ⛰️ does not supply it                                                                                                                 |
 | Activation            | `LAND_ACTIVATE_EVENT` defaults to `*`; `autoStart` is false so `Drive` owns the single start call                                                                                                                            |
@@ -274,7 +274,7 @@ normalizers. `BuildInitData(Out)` is the entry point.
 | `quality`                  | product / `ProductQuality` / `stable`        | [Rest][Rest] ⛱️ product identity                            |
 | `appName`                  | `nameLong` / `nameShort` / [`Land`][Land] 🏞️ | Product display name                                        |
 | `environment.appLanguage`  | `ResolveLanguage()`                          | Matches [Mountain][Mountain] ⛰️'s language resolution       |
-| `environment.appUriScheme` | `ResolveUriScheme(Product)`                  | Matches [Mountain][Mountain] ⛰️'s scheme resolution         |
+| `environment.appUriScheme` | `ResolveURIScheme(Product)`                  | Matches [Mountain][Mountain] ⛰️'s scheme resolution         |
 
 ```ts
 const File = process.env["LAND_INIT_DATA_FILE"];
@@ -391,7 +391,7 @@ Before any socket, `CreateRelay` applies the route policy:
   `Relay:Address:non_loopback:<host>`.
 - A missing token rejects `Relay:Policy:Token:missing:<route>`.
 - A route with `TLS: "Required"` while `MOUNTAIN_ENABLE_TLS` is disabled rejects
-  `Relay:Policy:TlsRequired:<route>`.
+  `Relay:Policy:TLSRequired:<route>`.
 - A `Remote` route without a readable `MOUNTAIN_TLS_CA` rejects
   `Relay:Policy:CaMissing:<route>` or `Relay:Policy:CaUnreadable:<path>`.
 
@@ -575,15 +575,15 @@ passes to `cocoon:notify` or `cocoon:request`: 347 notifications, 341 requests,
 | File system          | `fs.*`, `$onFileEvent`, file-operation notifications                                                                                                                                                                             | `ExtHostFileSystemEventService`                                                         |
 
 `DispatchRequest` looks up `ReverseRequests[Method]`; a missing route throws
-`GrpcError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")`. A missing
+`gRPCError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")`. A missing
 notification route answers the analogous `UnmappedNotification` error.
 
 ```ts
 const Route = ReverseRequests[Method];
 
 if (!Route) {
-	throw new GrpcError(
-		GrpcStatus.NotFound,
+	throw new gRPCError(
+		gRPCStatus.NotFound,
 		`Cocoon:Reverse:UnmappedRequest:${Method}`,
 	);
 }

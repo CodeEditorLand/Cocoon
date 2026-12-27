@@ -158,7 +158,7 @@
 // - Profile content: `ExtHostProfileContentHandlers$readProfile` /
 //   `$readProfile` / `profileContent.readProfile` (request) ->
 //   `$readProfile(id, idOrUri, token)`; `$saveProfile` (request) ->
-//   `$saveProfile(id, name, content, token)`. `idOrUri` stays a string when
+//   `$saveProfile(id, name, content, token)`. `idOrURI` stays a string when
 //   supplied as one and is normalized to URI components otherwise.
 // - Custom editors (`ExtHostCustomEditorsShape`): the seven navigation
 //   callbacks missing from the base callback table are appended here:

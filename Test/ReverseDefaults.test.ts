@@ -14,7 +14,7 @@
  *   the single-URI reply shape, and returns an ordered array with `null` for
  *   missing multi-URI entries.
  * - `decorations.provide` with no URI rejects
- *   `Cocoon:Reverse:MissingUri:decorations.provide`.
+ *   `Cocoon:Reverse:MissingURI:decorations.provide`.
  * - `EncodeWebviewPostMessage` encodes every buffer argument as base64;
  *   `DecodeDropFileData` revives buffers through a `VSBuffer` class and
  *   rejects malformed input instead of returning raw JSON; malformed quick
@@ -129,7 +129,7 @@ function FakeRPC(Reply?: any): {
 	};
 }
 
-const Uri = {
+const URI = {
 	authority: "",
 
 	fragment: "",
@@ -227,7 +227,7 @@ describe("reverse defaults and helpers", () => {
 			await CreateReverse(SingleRPC, ExtHostContext).Request(
 				"$provideFileDecoration",
 
-				JSON.stringify([7, Uri]),
+				JSON.stringify([7, URI]),
 			),
 		).toEqual({
 			badge: "!",
@@ -242,7 +242,7 @@ describe("reverse defaults and helpers", () => {
 		expect(SingleRPC.Calls[0]!.Args).toEqual([
 			7,
 
-			[{ id: "0", uri: Uri }],
+			[{ id: "0", uri: URI }],
 
 			CancellationTokenStub,
 		]);
@@ -253,7 +253,7 @@ describe("reverse defaults and helpers", () => {
 			await CreateReverse(MultiRPC, ExtHostContext).Request(
 				"$provideFileDecoration",
 
-				JSON.stringify([7, Uri, Uri]),
+				JSON.stringify([7, URI, URI]),
 			),
 		).toEqual([
 			{
@@ -273,16 +273,16 @@ describe("reverse defaults and helpers", () => {
 			7,
 
 			[
-				{ id: "0", uri: Uri },
+				{ id: "0", uri: URI },
 
-				{ id: "1", uri: Uri },
+				{ id: "1", uri: URI },
 			],
 
 			CancellationTokenStub,
 		]);
 	});
 
-	it("decorations.provide with no URI rejects MissingUri", async () => {
+	it("decorations.provide with no URI rejects MissingURI", async () => {
 		await expect(
 			CreateReverse(FakeRPC(), ExtHostContext).Request(
 				"decorations.provide",
@@ -290,7 +290,7 @@ describe("reverse defaults and helpers", () => {
 				JSON.stringify({}),
 			),
 		).rejects.toMatchObject({
-			message: "Cocoon:Reverse:MissingUri:decorations.provide",
+			message: "Cocoon:Reverse:MissingURI:decorations.provide",
 		});
 	});
 

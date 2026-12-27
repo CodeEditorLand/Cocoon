@@ -5,11 +5,11 @@
  *
  * ## Contract
  *
- * - `ChildEnvironment(Out, ParentPid?) -> Record<string, string>`: the child
+ * - `ChildEnvironment(Out, ParentPID?) -> Record<string, string>`: the child
  *   environment map - `LAND_VSCODE_OUT`, `VSCODE_EXTHOST_IPC_HOOK`,
  *   `VSCODE_PARENT_PID` and `_VSCODE_FILE_ROOT` - with `VSCODE_PARENT_PID`
  *   defaulting to the current process id.
- * - `RunChild(Out, ParentPid?) -> Promise<void>`: applies the child environment
+ * - `RunChild(Out, ParentPID?) -> Promise<void>`: applies the child environment
  *   (`_VSCODE_FILE_ROOT`, `LAND_VSCODE_OUT`, `VSCODE_PARENT_PID`) and imports
  *   the vanilla `vs/workbench/api/node/extensionHostProcess.js` from `Out`; no
  *   listener, no `RPCProtocol` and no `MainContext` handlers.

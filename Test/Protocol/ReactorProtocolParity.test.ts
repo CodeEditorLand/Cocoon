@@ -87,7 +87,7 @@ interface Row {
 
 /** One `Reverse/...` entry parsed from the Rust transport manifest. */
 interface ManifestEntry {
-	readonly Id: string;
+	readonly ID: string;
 
 	readonly Kind: "Notification" | "Request";
 
@@ -140,13 +140,13 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 	const Entries: ManifestEntry[] = [];
 
 	for (let Index = 0; Index < Lines.length; Index++) {
-		const Id = /^\s*String::from\("(Reverse\/[^"]+)"\)/.exec(
+		const ID = /^\s*String::from\("(Reverse\/[^"]+)"\)/.exec(
 			Lines[Index] ?? "",
 		);
 
-		if (!Id) continue;
+		if (!ID) continue;
 
-		const Value = Id[1]!;
+		const Value = ID[1]!;
 
 		let Shape = "";
 
@@ -175,7 +175,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 		}
 
 		Entries.push({
-			Id: Value,
+			ID: Value,
 
 			Kind: Value.endsWith("/Request") ? "Request" : "Notification",
 
@@ -268,9 +268,9 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 		expect(LegacyWires.length, "manifest legacy sender wires").toBe(109);
 
 		for (const Entry of ManifestEntries) {
-			expect(Entry.Shape.length, `${Entry.Id} shape`).toBeGreaterThan(0);
+			expect(Entry.Shape.length, `${Entry.ID} shape`).toBeGreaterThan(0);
 
-			expect(Entry.Wire.length, `${Entry.Id} wire`).toBeGreaterThan(0);
+			expect(Entry.Wire.length, `${Entry.ID} wire`).toBeGreaterThan(0);
 		}
 	});
 
@@ -285,7 +285,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 			const Matches = RowsFor(Entry);
 
 			if (Matches.length === 0) {
-				Missing.push(`${Entry.Id} (${Entry.Shape} ${Entry.Wire})`);
+				Missing.push(`${Entry.ID} (${Entry.Shape} ${Entry.Wire})`);
 
 				continue;
 			}

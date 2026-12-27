@@ -5,7 +5,7 @@
 revision: `working-tree`
 digest: `d7f444b19a4ae8cad88a462d4d4d89d9378d9dc02b70aa0c1e995c6232171e59`
 
-| Id | Subject | Predicate | Status | Gate |
+| ID | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
 | `7b60a9902d24` | `Element/Cocoon/Model/Changes.md` | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes [Rest][Rest] ⛱️ Receipts.md) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `d5bccc946035` | `Element/Cocoon/Model/Proxies.md` | SPIKE-Phase1Facts slice 5: Every_Extension_Point_Is_Modelled check (source extensionPoint lines vs ExtensionPoint rows at module:line); element projections refreshed after facts rewrites | `landed` | cargo test -p Store --test Model && cargo test -p Build |

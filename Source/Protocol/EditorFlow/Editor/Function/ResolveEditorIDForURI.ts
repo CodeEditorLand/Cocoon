@@ -17,7 +17,7 @@ import AttachEditor from "./AttachEditor.js";
 import SendDocumentsDelta from "./SendDocumentsDelta.js";
 
 /**
- * Resolves the ext-host editor id for `RawUri` after Mountain opened the
+ * Resolves the ext-host editor id for `RawURI` after Mountain opened the
  * document. Returns the id of an already-mirrored editor, or attaches one to a
  * live flow whose document is mirrored and announces it through
  * `$acceptDocumentsAndEditorsDelta` (`addedEditors`). Waits up to `TimeoutMs`
@@ -28,24 +28,24 @@ import SendDocumentsDelta from "./SendDocumentsDelta.js";
  */
 
 export default async (
-	RawUri: any,
+	RawURI: any,
 
 	Position = 0,
 
 	TimeoutMs = 4000,
 ): Promise<string | undefined> => {
-	const Uri = NormalizeURI(RawUri);
+	const URI = NormalizeURI(RawURI);
 
 	if (
-		!Uri ||
-		typeof Uri !== "object" ||
-		typeof Uri.scheme !== "string" ||
-		typeof Uri.path !== "string"
+		!URI ||
+		typeof URI !== "object" ||
+		typeof URI.scheme !== "string" ||
+		typeof URI.path !== "string"
 	) {
 		return undefined;
 	}
 
-	const Key = KeyOf(Uri);
+	const Key = KeyOf(URI);
 
 	const Deadline = Date.now() + Math.max(0, TimeoutMs);
 
@@ -61,7 +61,7 @@ export default async (
 		for (const [Flow, State] of Entries) {
 			if (!Flow.Documents.has(Key)) continue;
 
-			const { Added, Editor } = AttachEditor(Flow, Uri, Position);
+			const { Added, Editor } = AttachEditor(Flow, URI, Position);
 
 			if (Added) {
 				try {

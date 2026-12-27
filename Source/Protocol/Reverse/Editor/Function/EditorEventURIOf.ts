@@ -11,21 +11,21 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Extracts and normalizes the URI of an editor event. */
 
 export default (Record: any, Method: string): any => {
-	const Uri = NormalizeURI(
+	const URI = NormalizeURI(
 		Record?.uri ?? Record?.resource ?? Record?.uriComponents,
 	);
 
 	if (
-		!Uri ||
-		typeof Uri.scheme !== "string" ||
-		typeof Uri.path !== "string"
+		!URI ||
+		typeof URI.scheme !== "string" ||
+		typeof URI.path !== "string"
 	) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingUri:${Method}`,
+			`Cocoon:Reverse:MissingURI:${Method}`,
 		);
 	}
 
-	return Uri;
+	return URI;
 };

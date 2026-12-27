@@ -12,21 +12,21 @@ export default (
 	Payload: any,
 
 	Method: string,
-): { Uri: any; Event: any } => {
-	let UriRaw: any;
+): { URI: any; Event: any } => {
+	let URIRaw: any;
 
 	let Event: any;
 
 	if (Array.isArray(Payload)) {
-		UriRaw = Payload[0];
+		URIRaw = Payload[0];
 
 		Event = Payload[1] ?? {};
 	} else if (Payload && typeof Payload === "object") {
-		UriRaw = Payload.uri ?? Payload.resource ?? Payload.uriComponents;
+		URIRaw = Payload.uri ?? Payload.resource ?? Payload.uriComponents;
 
 		Event = Payload.event ?? Payload;
 	} else {
-		UriRaw = Payload;
+		URIRaw = Payload;
 
 		Event = {};
 	}
@@ -37,6 +37,6 @@ export default (
 				? Event
 				: {},
 
-		Uri: RequiredURIOf(UriRaw, Method),
+		URI: RequiredURIOf(URIRaw, Method),
 	};
 };

@@ -90,7 +90,7 @@ const ExtHostCallbackRequestRoutes: Record<string, ReverseRoute> = {
 				ExtHostCallbackArgumentOf(Payload, 1, "ports"),
 			);
 
-			const Pid = ExtHostCallbackArgumentOf(Payload, 2, "pid");
+			const PID = ExtHostCallbackArgumentOf(Payload, 2, "pid");
 
 			const CommandLine = ExtHostCallbackArgumentOf(
 				Payload,
@@ -109,7 +109,7 @@ const ExtHostCallbackRequestRoutes: Record<string, ReverseRoute> = {
 
 				Ports,
 
-				Pid,
+				PID,
 
 				CommandLine,
 

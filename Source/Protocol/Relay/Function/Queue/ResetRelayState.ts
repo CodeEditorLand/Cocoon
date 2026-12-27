@@ -15,7 +15,7 @@ import State from "../../Value/State.js";
 export default (): void => {
 	State.DecorationProviders.clear();
 
-	State.UriHandlers.clear();
+	State.URIHandlers.clear();
 
 	State.TaskProviders.clear();
 

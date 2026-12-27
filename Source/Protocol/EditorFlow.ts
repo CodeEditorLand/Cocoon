@@ -7,9 +7,9 @@
  *
  * - One `EditorFlowState` is kept per `ReverseState` (initialized by
  *   `CreateState` and stored on `State.EditorFlow`) and tracks:
- *   - `Documents`: document key -> `{ Uri, Version, IsDirty, IsReadonly,
+ *   - `Documents`: document key -> `{ URI, Version, IsDirty, IsReadonly,
  *     LanguageID, Lines, Phase }`.
- *   - `Editors`: editor id -> `{ ID, Uri, Key, ViewColumn, Selections,
+ *   - `Editors`: editor id -> `{ ID, URI, Key, ViewColumn, Selections,
  *     Options, VisibleRanges, DiffInfo, Phase, History }`.
  *   - `EditorByKey`: document key -> editor id.
  *   - `Visible`: editor ids currently announced through `addedEditors`.
@@ -92,7 +92,7 @@
  *   in `Protocol/Reverse.ts`; the primary keys are the vanilla
  *   `ExtHost*$<method>` names and Mountain's legacy names are aliases to the
  *   same handlers.
- * - `ResolveEditorIDForURI(Uri, Position?, TimeoutMs?) -> Promise<string |
+ * - `ResolveEditorIDForURI(URI, Position?, TimeoutMs?) -> Promise<string |
  *   undefined>`: resolves the ext-host editor id for a document URI after a
  *   `showTextDocument` request opened it. It first returns an already-mirrored
  *   editor for the URI, otherwise attaches one to a live flow whose document is
@@ -119,7 +119,7 @@
  *   tab, for update/close/move) to be present in the mirrored tab model first.
  * - `$acceptTabGroupUpdate` updates only group-level fields (`groupId`,
  *   `isActive`, `viewColumn`) and keeps the mirrored tabs, matching vanilla
- *   `acceptGroupDtoUpdate`; tab membership changes come from
+ *   `acceptGroupDTOUpdate`; tab membership changes come from
  *   `$acceptTabOperation` or a full `$acceptEditorTabModel` resync.
  * - Tab-level changes use `$acceptTabOperation` (`TAB_OPEN` / `TAB_CLOSE` /
  *   `TAB_UPDATE` / `TAB_MOVE`), group-level changes use

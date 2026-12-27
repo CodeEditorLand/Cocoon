@@ -23,7 +23,7 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-	const Uri = DocumentURIFromPayload(Payload, Method);
+	const URI = DocumentURIFromPayload(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);
 
@@ -32,7 +32,7 @@ export default async (
 
 		Flow,
 
-		{ removedDocuments: [Uri] },
+		{ removedDocuments: [URI] },
 
 		Method,
 	);

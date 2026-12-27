@@ -97,15 +97,15 @@ export default (Raw: any): any => {
 		return Out;
 	}
 
-	const Uri = NormalizeURI(
+	const URI = NormalizeURI(
 		Raw.uri ?? Raw.resource ?? Raw.location?.uri ?? Raw.source?.uri,
 	);
 
 	if (
-		!Uri ||
-		typeof Uri !== "object" ||
-		typeof Uri.scheme !== "string" ||
-		typeof Uri.path !== "string"
+		!URI ||
+		typeof URI !== "object" ||
+		typeof URI.scheme !== "string" ||
+		typeof URI.path !== "string"
 	) {
 		return undefined;
 	}
@@ -145,7 +145,7 @@ export default (Raw: any): any => {
 
 	Out.type = "source";
 
-	Out.uri = Uri;
+	Out.uri = URI;
 
 	Out.line = Line;
 

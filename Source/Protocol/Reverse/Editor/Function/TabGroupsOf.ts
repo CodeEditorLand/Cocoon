@@ -18,17 +18,17 @@ export default (Payload: any): any[] => {
 
 		const Tabs = (Array.isArray(Group?.tabs) ? Group.tabs : []).map(
 			(Tab: any, TabIndex: number) => {
-				const Uri = NormalizeURI(Tab?.uri ?? Tab?.resource);
+				const URI = NormalizeURI(Tab?.uri ?? Tab?.resource);
 
-				const HasUri =
-					Uri &&
-					typeof Uri.scheme === "string" &&
-					typeof Uri.path === "string";
+				const HasURI =
+					URI &&
+					typeof URI.scheme === "string" &&
+					typeof URI.path === "string";
 
 				return {
 					id: String(Tab?.id ?? `${GroupID}:${TabIndex}`),
 
-					input: HasUri ? { kind: 1, uri: Uri } : { kind: 0 },
+					input: HasURI ? { kind: 1, uri: URI } : { kind: 0 },
 
 					isActive: Tab?.isActive === true,
 

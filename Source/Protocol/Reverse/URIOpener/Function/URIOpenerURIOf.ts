@@ -41,7 +41,7 @@ export default (Payload: any, Method: string): any => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingUri:${Method}`,
+			`Cocoon:Reverse:MissingURI:${Method}`,
 		);
 	}
 

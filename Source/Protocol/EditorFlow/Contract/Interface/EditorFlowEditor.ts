@@ -11,7 +11,7 @@ import type EditorLifecyclePhase from "../Type/EditorLifecyclePhase.js";
 export default interface EditorFlowEditor {
 	ID: string;
 
-	Uri: any;
+	URI: any;
 
 	Key: string;
 

@@ -37,11 +37,11 @@ process.stdin.on("data", (Chunk) => {
 process.stdin.on("end", () => process.exit(0));
 process.stdin.resume();
 
-const ParentPid = Number(process.env["VSCODE_PARENT_PID"] ?? "0");
-if (ParentPid > 0) {
+const ParentPID = Number(process.env["VSCODE_PARENT_PID"] ?? "0");
+if (ParentPID > 0) {
 	setInterval(() => {
 		try {
-			process.kill(ParentPid, 0);
+			process.kill(ParentPID, 0);
 		} catch {
 			process.exit(0);
 		}

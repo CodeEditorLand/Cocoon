@@ -14,9 +14,9 @@ import ChildEnvironment from "./ChildEnvironment.js";
 export default async (
 	Out: string,
 
-	ParentPid: number = process.pid,
+	ParentPID: number = process.pid,
 ): Promise<void> => {
-	const Child = ChildEnvironment(Out, ParentPid);
+	const Child = ChildEnvironment(Out, ParentPID);
 
 	process.env["LAND_VSCODE_OUT"] = Child["LAND_VSCODE_OUT"]!;
 

@@ -13,7 +13,7 @@ export default (Payload: any): any[] => {
 
 	if (Array.isArray(Record.uris)) return Record.uris;
 
-	if (Array.isArray(Record.Uris)) return Record.Uris;
+	if (Array.isArray(Record.URIs)) return Record.URIs;
 
 	return [];
 };

@@ -11,16 +11,16 @@ import NormalizeWorkspaceURIValue from "./NormalizeWorkspaceURIValue.js";
 export default (Value: any): any => {
 	if (Value === null || Value === undefined || Value === "") return null;
 
-	const Uri = NormalizeWorkspaceURIValue(Value);
+	const URI = NormalizeWorkspaceURIValue(Value);
 
 	if (
-		!Uri ||
-		typeof Uri !== "object" ||
-		typeof Uri.scheme !== "string" ||
-		typeof Uri.path !== "string"
+		!URI ||
+		typeof URI !== "object" ||
+		typeof URI.scheme !== "string" ||
+		typeof URI.path !== "string"
 	) {
 		return null;
 	}
 
-	return Uri;
+	return URI;
 };

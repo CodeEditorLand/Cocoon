@@ -25,9 +25,9 @@ export default (
 		const Item = SessionID;
 
 		SessionID =
-			Item._sessionId ?? Item.sessionId ?? Item.SessionId ?? undefined;
+			Item._sessionId ?? Item.sessionId ?? Item.SessionID ?? undefined;
 
-		ItemID = Item._itemId ?? Item.itemId ?? Item.ItemId ?? undefined;
+		ItemID = Item._itemId ?? Item.itemId ?? Item.ItemID ?? undefined;
 	}
 
 	if (typeof SessionID !== "string" || typeof ItemID !== "string") {

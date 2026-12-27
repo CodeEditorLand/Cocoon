@@ -23,7 +23,7 @@ export default async (
 
 	Method: string,
 ) => {
-	const Uri = DocumentURIOf(Payload, Method);
+	const URI = DocumentURIOf(Payload, Method);
 
 	const LanguageID = DocumentStringMetadataOf(
 		Payload,
@@ -35,12 +35,12 @@ export default async (
 		"languageId",
 	);
 
-	const Mirror = DocumentMirrorOf(State, Uri, Method);
+	const Mirror = DocumentMirrorOf(State, URI, Method);
 
 	// The ext host fires onDidRemoveDocument and onDidAddDocument around the
 	// new language id; the mirror keeps the document and updates its language.
 	await ProxyOf(State, "ExtHostDocuments").$acceptModelLanguageChanged(
-		Uri,
+		URI,
 
 		LanguageID,
 	);

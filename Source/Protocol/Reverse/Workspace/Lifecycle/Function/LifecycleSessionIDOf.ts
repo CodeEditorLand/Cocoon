@@ -33,7 +33,7 @@
 export default (Payload: any): string | undefined => {
 	const Raw =
 		Payload?.sessionId ??
-		Payload?.SessionId ??
+		Payload?.SessionID ??
 		Payload?.session ??
 		Payload?.id;
 

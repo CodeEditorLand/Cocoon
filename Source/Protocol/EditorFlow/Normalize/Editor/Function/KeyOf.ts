@@ -6,16 +6,16 @@
 
 /** Stable map key for one URI component record (matches `Reverse.ts`). */
 
-export default (Uri: any): string => {
+export default (URI: any): string => {
 	return JSON.stringify([
-		Uri?.scheme ?? "",
+		URI?.scheme ?? "",
 
-		Uri?.authority ?? "",
+		URI?.authority ?? "",
 
-		Uri?.path ?? "",
+		URI?.path ?? "",
 
-		Uri?.query ?? "",
+		URI?.query ?? "",
 
-		Uri?.fragment ?? "",
+		URI?.fragment ?? "",
 	]);
 };

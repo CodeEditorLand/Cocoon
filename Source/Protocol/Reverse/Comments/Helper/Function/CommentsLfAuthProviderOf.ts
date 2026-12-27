@@ -27,7 +27,7 @@ export default (
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingProviderId:${Method}`,
+			`Cocoon:Reverse:MissingProviderID:${Method}`,
 		);
 	}
 

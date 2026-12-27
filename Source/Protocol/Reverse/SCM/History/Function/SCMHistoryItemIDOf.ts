@@ -24,6 +24,6 @@ export default (
 	throw new gRPCError(
 		gRPCStatus.InvalidArgument,
 
-		`Cocoon:Reverse:MissingHistoryItemId:${Method}`,
+		`Cocoon:Reverse:MissingHistoryItemID:${Method}`,
 	);
 };

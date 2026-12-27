@@ -29,7 +29,7 @@ export default (): ReverseRoute => {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					"Cocoon:Reverse:MissingRunId:ExtHostTesting$disposeRun",
+					"Cocoon:Reverse:MissingRunID:ExtHostTesting$disposeRun",
 				);
 			}
 

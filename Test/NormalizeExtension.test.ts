@@ -26,7 +26,7 @@ const PascalCase = {
 	Version: "1.0.0",
 	Publisher: "vscode",
 	Engines: { vscode: "^1.80.0" },
-	EnabledApiProposals: ["workspaceFolderLocations"],
+	EnabledAPIProposals: ["workspaceFolderLocations"],
 	Main: "./out/main.js",
 	Browser: "./out/browser.js",
 	ModuleType: "module",
@@ -44,7 +44,7 @@ const PascalCase = {
 	Homepage: "https://example.invalid/git",
 	License: "MIT",
 	Icon: "resources/icon.png",
-	AiKey: "ai-key",
+	AIKey: "ai-key",
 	ExtensionKind: ["workspace"],
 	Capabilities: { untrustedWorkspaces: { supported: "limited" } },
 	ExtensionDependencies: ["vscode.other"],
@@ -126,7 +126,7 @@ describe("NormalizeExtension", () => {
 			"moduleType",
 			"PublisherID",
 			"UUID",
-			"EnabledApiProposals",
+			"EnabledAPIProposals",
 			"ExtensionLocation",
 		]) {
 			expect(Out[Key]).toBeUndefined();

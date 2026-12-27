@@ -8,14 +8,14 @@
 export default (
 	Out: string,
 
-	ParentPid: number = process.pid,
+	ParentPID: number = process.pid,
 ): Record<string, string> => {
 	return {
 		LAND_VSCODE_OUT: Out,
 
 		VSCODE_EXTHOST_IPC_HOOK: process.env["VSCODE_EXTHOST_IPC_HOOK"] ?? "",
 
-		VSCODE_PARENT_PID: String(ParentPid),
+		VSCODE_PARENT_PID: String(ParentPID),
 
 		_VSCODE_FILE_ROOT: Out,
 	};

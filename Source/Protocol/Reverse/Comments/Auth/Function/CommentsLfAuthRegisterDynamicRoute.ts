@@ -42,7 +42,7 @@ export default (): ReverseRoute => {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					"Cocoon:Reverse:MissingUri:$registerDynamicAuthProvider",
+					"Cocoon:Reverse:MissingURI:$registerDynamicAuthProvider",
 				);
 			}
 

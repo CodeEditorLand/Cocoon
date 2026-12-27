@@ -22,7 +22,7 @@ export default (Bytes: Buffer): DecodedEnvelope => {
 		Cancel?: Buffer;
 
 		ChannelID: number;
-	} = { ChannelID: Decoded.ChannelId };
+	} = { ChannelID: Decoded.ChannelID };
 
 	if (Decoded.Notification !== undefined) {
 		Out.Notification = Buffer.from(Decoded.Notification);

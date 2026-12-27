@@ -18,7 +18,7 @@ export default (Policy: RelayPolicy, Route: string): void => {
 
 	if (!TLSEnabled()) {
 		throw new Error(
-			`Relay:Policy:TlsRequired:${Route}:set ${TLSEnv} to enable it`,
+			`Relay:Policy:TLSRequired:${Route}:set ${TLSEnv} to enable it`,
 		);
 	}
 

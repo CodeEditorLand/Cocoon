@@ -12,7 +12,7 @@ export default (
 	Payload: any,
 
 	Method: string,
-): { FolderUri: any; Configuration: any } => {
+): { FolderURI: any; Configuration: any } => {
 	let FolderRaw: any;
 
 	let Configuration: any;
@@ -27,10 +27,10 @@ export default (
 		Configuration = Payload.configuration ?? Payload.config;
 	}
 
-	const FolderUri =
+	const FolderURI =
 		FolderRaw === undefined || FolderRaw === null
 			? undefined
 			: RequiredURIOf(FolderRaw, Method);
 
-	return { Configuration: Configuration ?? {}, FolderUri };
+	return { Configuration: Configuration ?? {}, FolderURI };
 };

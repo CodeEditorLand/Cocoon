@@ -10,13 +10,13 @@
 //
 // State machine for one extension-owned pseudoterminal:
 //
-//   PtyTerminalCreated -> Input -> Resize/Selection -> CwdRequest
+//   PTYTerminalCreated -> Input -> Resize/Selection -> CWDRequest
 //     -> Shutdown -> Closed
 //
 // Invariants enforced here:
 // - `$acceptTerminalOpened` records the terminal id and `$acceptTerminalClosed`
 //   / `$acceptTerminalProcessExit` retire it; every id-targeted route below
-//   answers `Cocoon:Reverse:UnknownTerminalId:<method>` for ids that were never
+//   answers `Cocoon:Reverse:UnknownTerminalID:<method>` for ids that were never
 //   opened or were already closed.
 // - `$acceptProcessInput` forwards to `ExtHostTerminalService.$acceptProcessInput`
 //   so the ext host reaches `Pseudoterminal.handleInput` through
@@ -40,11 +40,11 @@
 /** Lifecycle phase of one extension-owned pseudoterminal. */
 
 type Type =
-	| "PtyTerminalCreated"
+	| "PTYTerminalCreated"
 	| "Input"
 	| "Resize"
 	| "Selection"
-	| "CwdRequest"
+	| "CWDRequest"
 	| "Shutdown"
 	| "Closed";
 

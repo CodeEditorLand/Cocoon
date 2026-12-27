@@ -33,7 +33,7 @@ export default (): ReverseRoute => {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					"Cocoon:Reverse:MissingCoverageId:test.getCoverageDetails",
+					"Cocoon:Reverse:MissingCoverageID:test.getCoverageDetails",
 				);
 			}
 

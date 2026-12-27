@@ -46,7 +46,7 @@ export default async (
 		const Handle = Number(DirectHandle);
 
 		if (Number.isFinite(Handle)) {
-			const Dtos = TaskFlowDTOsOf(
+			const DTOs = TaskFlowDTOsOf(
 				await ProxyOf(State, "ExtHostTask").$provideTasks(
 					Handle,
 
@@ -54,9 +54,9 @@ export default async (
 				),
 			);
 
-			NoteTaskDTOs(State, Dtos);
+			NoteTaskDTOs(State, DTOs);
 
-			return Dtos;
+			return DTOs;
 		}
 	}
 

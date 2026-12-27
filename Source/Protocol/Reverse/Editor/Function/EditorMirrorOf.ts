@@ -17,7 +17,7 @@ export default (State: ReverseState): ReverseEditorMirror => {
 
 	if (!Mirror) {
 		Mirror = {
-			EditorUris: new Map<string, string>(),
+			EditorURIs: new Map<string, string>(),
 
 			Editors: new Map<string, string>(),
 

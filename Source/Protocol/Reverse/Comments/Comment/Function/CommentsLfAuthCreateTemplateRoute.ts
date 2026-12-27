@@ -41,7 +41,7 @@ export default (): ReverseRoute => {
 				Method,
 			);
 
-			const Uri = CommentsLfAuthURIOf(
+			const URI = CommentsLfAuthURIOf(
 				CommentsLfAuthFirstOf(Payload, 1, ["uri", "resource"]),
 
 				Method,
@@ -70,7 +70,7 @@ export default (): ReverseRoute => {
 			).$createCommentThreadTemplate(
 				Handle,
 
-				Uri,
+				URI,
 
 				Range ?? null,
 

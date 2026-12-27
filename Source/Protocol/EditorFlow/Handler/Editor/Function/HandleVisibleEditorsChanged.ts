@@ -38,22 +38,22 @@ export default async (
 	const AddedEditors: any[] = [];
 
 	for (const Raw of VisibleURIsOf(Payload)) {
-		const Uri = NormalizeURI(Raw);
+		const URI = NormalizeURI(Raw);
 
 		if (
-			!Uri ||
-			typeof Uri !== "object" ||
-			typeof Uri.scheme !== "string" ||
-			typeof Uri.path !== "string"
+			!URI ||
+			typeof URI !== "object" ||
+			typeof URI.scheme !== "string" ||
+			typeof URI.path !== "string"
 		) {
 			continue;
 		}
 
 		// Non-text editors (webviews, terminals) have no mirrored document and
 		// therefore no ext-host text editor.
-		if (!Flow.Documents.has(KeyOf(Uri))) continue;
+		if (!Flow.Documents.has(KeyOf(URI))) continue;
 
-		const { Added, Editor } = AttachEditor(Flow, Uri, 0);
+		const { Added, Editor } = AttachEditor(Flow, URI, 0);
 
 		if (Added) AddedEditors.push(EditorDTOOf(Editor));
 

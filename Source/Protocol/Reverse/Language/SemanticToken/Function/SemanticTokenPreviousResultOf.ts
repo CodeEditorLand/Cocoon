@@ -13,7 +13,7 @@
 // - `$provideDocumentSemanticTokens(handle, resource, previousResultId, token)`:
 //   the compiled extHost `ExtHostLanguageFeatures.$provideDocumentSemanticTokens`
 //   forwards `previousResultId` to `DocumentSemanticTokensAdapter`, whose
-//   `_previousResults` map is keyed by the numeric DTO id (`_nextResultId`,
+//   `_previousResults` map is keyed by the numeric DTO id (`_nextResultID`,
 //   starting at 1; `0` means no previous result). Mountain threads Sky's
 //   previousResultId as a string (the extHost adapter id digits, or a
 //   handle-scoped `"<handle>:<id>"` result id); this route coerces it to that

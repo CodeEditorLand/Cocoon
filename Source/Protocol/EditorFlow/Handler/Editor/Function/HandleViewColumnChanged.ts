@@ -31,13 +31,13 @@ export default async (
 ): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
-	const Uri = LegacyURIOf(Record, Method);
+	const URI = LegacyURIOf(Record, Method);
 
 	const Position = LegacyViewColumnOf(Record) ?? 0;
 
 	const Flow = EditorFlowStateOf(State);
 
-	const Editor = await AttachLegacyEditor(State, Flow, Uri, Position);
+	const Editor = await AttachLegacyEditor(State, Flow, URI, Position);
 
 	if (!Editor) return;
 

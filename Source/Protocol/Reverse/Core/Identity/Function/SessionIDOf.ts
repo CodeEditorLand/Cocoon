@@ -29,7 +29,7 @@ export default (Payload: any, Method: string): number => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingSessionId:${Method}`,
+			`Cocoon:Reverse:MissingSessionID:${Method}`,
 		);
 	}
 

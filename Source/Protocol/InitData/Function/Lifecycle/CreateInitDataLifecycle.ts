@@ -19,9 +19,9 @@ export default (): InitDataLifecycle => {
 
 		InitDataBuilt: "LanguageResolved",
 
-		LanguageResolved: "UriSchemeResolved",
+		LanguageResolved: "URISchemeResolved",
 
-		UriSchemeResolved: "Delivered",
+		URISchemeResolved: "Delivered",
 	};
 
 	return {

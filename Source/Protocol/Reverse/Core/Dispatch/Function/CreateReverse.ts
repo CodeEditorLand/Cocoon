@@ -27,7 +27,7 @@ export default (
 		throw new gRPCError(
 			gRPCStatus.Unavailable,
 
-			"Cocoon:Reverse:Rpc:Unavailable",
+			"Cocoon:Reverse:RPC:Unavailable",
 		);
 	}
 

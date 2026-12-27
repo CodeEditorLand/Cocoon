@@ -20,7 +20,7 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 //   `ExtHostLanguages$acceptSyntaxHighlightingThemeChanged`) ->
 //   `ExtHostLanguages.$acceptSyntaxHighlightingThemeChanged()`, which fires
 //   `vscode.languages.onDidChangeSyntaxHighlighting` (the ext host's method
-//   takes no arguments). State machine: LanguageRegistryChanged -> IdsAccepted
+//   takes no arguments). State machine: LanguageRegistryChanged -> IDsAccepted
 //   and ColorThemeChanged -> SyntaxHighlightingThemeChanged.
 //
 // Workspace will-events:
@@ -62,13 +62,13 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 export default (Payload: any, Method: string): string[] => {
 	const Raw = Array.isArray(Payload)
 		? Payload
-		: (Payload?.ids ?? Payload?.languageIds ?? Payload?.value);
+		: (Payload?.ids ?? Payload?.languageIDs ?? Payload?.value);
 
 	if (!Array.isArray(Raw)) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingLanguageIds:${Method}`,
+			`Cocoon:Reverse:MissingLanguageIDs:${Method}`,
 		);
 	}
 

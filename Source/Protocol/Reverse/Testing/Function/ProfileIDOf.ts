@@ -25,6 +25,6 @@ export default (Payload: any, Method: string): string | number => {
 	throw new gRPCError(
 		gRPCStatus.InvalidArgument,
 
-		`Cocoon:Reverse:MissingProfileId:${Method}`,
+		`Cocoon:Reverse:MissingProfileID:${Method}`,
 	);
 };

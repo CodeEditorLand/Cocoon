@@ -123,7 +123,7 @@
  *     `scm.resolveHistoryItemRefsCommonAncestor` ->
  *     `$resolveHistoryItemRefsCommonAncestor(handle, historyItemRefs, token)`.
  *     Each also accepts the vanilla `ExtHostSCM$<method>` spelling; a missing
- *     `historyItemId` rejects with `Cocoon:Reverse:MissingHistoryItemId:<method>`.
+ *     `historyItemId` rejects with `Cocoon:Reverse:MissingHistoryItemID:<method>`.
  *   - `scm.provideArtifactGroups` (request) ->
  *     `ExtHostSCM.$provideArtifactGroups(handle, CancellationTokenStub)`.
  *   - `scm.provideArtifacts` (request) ->
@@ -329,7 +329,7 @@
  *     `mainThreadTerminalService` shape). A per-dispatcher terminal mirror
  *     records ids from `$acceptTerminalOpened` and retires them on
  *     `$acceptTerminalClosed`/`$acceptTerminalProcessExit`; id-targeted routes
- *     answer `Cocoon:Reverse:UnknownTerminalId:<method>` for never-opened or
+ *     answer `Cocoon:Reverse:UnknownTerminalID:<method>` for never-opened or
  *     already-closed ids.
  *   - Task notifications (`ExtHostTaskService$onWillStartTask`,
  *     `ExtHostTaskService$onDidStartTask`, `$onDidStartTaskProcess`,
@@ -491,7 +491,7 @@
  *   over an explicit state.
  * - `Parameters` is the JSON text from the gRPC handler; `ParseParameters`
  *   parses it (empty/whitespace -> `undefined`, invalid JSON ->
- *   `gRPCError(InvalidArgument, "Cocoon:Reverse:InvalidJson:<method>")`).
+ *   `gRPCError(InvalidArgument, "Cocoon:Reverse:InvalidJSON:<method>")`).
  * - Unknown methods throw `gRPCError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")`
  *   or `gRPCError(Unimplemented, "Cocoon:Reverse:UnmappedNotification:<method>")`.
  *   Known-method failures are wrapped as
@@ -577,7 +577,7 @@
  *   falls back to probing handles `0..15`, while `uri.handle` without a handle
  *   or a matching captured registration throws `Cocoon:Reverse:MissingHandle`.
  *   `decorations.provide` with no valid URI throws
- *   `Cocoon:Reverse:MissingUri:decorations.provide`, and if every probed
+ *   `Cocoon:Reverse:MissingURI:decorations.provide`, and if every probed
  *   provider fails it throws `Cocoon:Reverse:DecorationsFailed:...` instead of
  *   answering `{}`.
  * - Decoration change notifications (`MainThreadDecorationsShape.$onDidChange`)
@@ -676,7 +676,7 @@
  *   `$stopDASession`, `$sendDAMessage`, `$substituteVariables` and their
  *   legacy `ExtHostDebug$*` aliases) answer `MissingHandle` when a sender
  *   omits the numeric provider/factory/adapter handle, and
- *   `MissingSessionId` when a session DTO has no id. Mountain's
+ *   `MissingSessionID` when a session DTO has no id. Mountain's
  *   `StartDebugging` sends the handles stored in `DebugState`, the folder URI,
  *   and skips the provider call when no provider is registered.
  *   `ExtHostDebug$sendDAPRequest` requires a numeric adapter handle in its
@@ -828,7 +828,7 @@
  *   starts empty on a new `CreateReverse` and only learns ids from
  *   `$acceptTerminalOpened`. A sender that skips the opened notification and
  *   calls `$acceptProcessInput`/`$acceptTerminalSelection` directly answers
- *   `Cocoon:Reverse:UnknownTerminalId:<method>`. `$acceptTerminalProcessData`
+ *   `Cocoon:Reverse:UnknownTerminalID:<method>`. `$acceptTerminalProcessData`
  *   and the legacy `$acceptTerminal*` shell-integration routes keep their
  *   earlier permissive behavior (unknown ids are forwarded, matching the
  *   vanilla ext host's silent no-op) so existing Mountain senders are not

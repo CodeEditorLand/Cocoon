@@ -35,7 +35,7 @@ export default (Method: "$executeCells" | "$cancelCells"): ReverseRoute => {
 				RouteMethod,
 			);
 
-			const Uri = CommentsLfAuthURIOf(
+			const URI = CommentsLfAuthURIOf(
 				CommentsLfAuthFirstOf(Payload, 1, ["uri", "notebookUri"]),
 
 				RouteMethod,
@@ -52,7 +52,7 @@ export default (Method: "$executeCells" | "$cancelCells"): ReverseRoute => {
 			await ProxyOf(State, "ExtHostNotebookKernels")[Method](
 				Handle,
 
-				Uri,
+				URI,
 
 				Array.isArray(Handles) ? Handles : [],
 			);

@@ -17,13 +17,13 @@ export default (
 ): {
 	ID: string | number;
 
-	ExtHostTerminalId: string | undefined;
+	ExtHostTerminalID: string | undefined;
 
 	Name: string;
 
 	LaunchConfig: any;
 
-	Pid: any;
+	PID: any;
 } => {
 	if (
 		Array.isArray(Payload) &&
@@ -48,7 +48,7 @@ export default (
 		const ExtHostTerminalIDRaw = Payload[1];
 
 		return {
-			ExtHostTerminalId:
+			ExtHostTerminalID:
 				typeof ExtHostTerminalIDRaw === "string" &&
 				ExtHostTerminalIDRaw.length > 0
 					? ExtHostTerminalIDRaw
@@ -60,7 +60,7 @@ export default (
 
 			Name,
 
-			Pid: undefined,
+			PID: undefined,
 		};
 	}
 
@@ -103,7 +103,7 @@ export default (
 	}
 
 	return {
-		ExtHostTerminalId:
+		ExtHostTerminalID:
 			typeof ExtHostTerminalIDRaw === "string" &&
 			ExtHostTerminalIDRaw.length > 0
 				? ExtHostTerminalIDRaw
@@ -115,6 +115,6 @@ export default (
 
 		Name,
 
-		Pid: Record?.pid ?? Record?.processId,
+		PID: Record?.pid ?? Record?.processId,
 	};
 };

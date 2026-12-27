@@ -21,7 +21,7 @@ export default (Payload: any, Method: string): any => {
 		);
 	}
 
-	const Uri = RequiredURIOf(
+	const URI = RequiredURIOf(
 		Raw.uri ?? Raw.resource ?? Raw.uriComponents,
 
 		Method,
@@ -63,7 +63,7 @@ export default (Payload: any, Method: string): any => {
 
 		lines: Lines,
 
-		uri: Uri,
+		uri: URI,
 
 		versionId: Version,
 	};

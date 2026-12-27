@@ -10,7 +10,7 @@ import type EditorFlowEditor from "../../../Contract/Interface/EditorFlowEditor.
 
 export default (Editor: EditorFlowEditor): any => {
 	return {
-		documentUri: Editor.Uri,
+		documentUri: Editor.URI,
 
 		editorPosition: Editor.ViewColumn,
 

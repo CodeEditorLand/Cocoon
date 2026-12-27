@@ -138,7 +138,7 @@ export default (): Record<string, ReverseRoute> => {
 				"$acceptProcessRequestCwd",
 			);
 
-			NoteTerminalPhase(State, ID, "CwdRequest");
+			NoteTerminalPhase(State, ID, "CWDRequest");
 
 			return [ID];
 		},
@@ -158,7 +158,7 @@ export default (): Record<string, ReverseRoute> => {
 				"$acceptProcessRequestInitialCwd",
 			);
 
-			NoteTerminalPhase(State, ID, "CwdRequest");
+			NoteTerminalPhase(State, ID, "CWDRequest");
 
 			return [ID];
 		},
@@ -409,7 +409,7 @@ export default (): Record<string, ReverseRoute> => {
 
 					Method,
 
-					"LinkId",
+					"LinkID",
 				),
 			];
 		},
@@ -480,11 +480,11 @@ export default (): Record<string, ReverseRoute> => {
 
 			const Raw = TerminalArgumentOf(Payload, 1, "cwd");
 
-			const Cwd = typeof Raw === "string" ? Raw : "";
+			const CWD = typeof Raw === "string" ? Raw : "";
 
-			NoteTerminalPhase(State, ID, "CwdRequest");
+			NoteTerminalPhase(State, ID, "CWDRequest");
 
-			return [ID, Cwd];
+			return [ID, CWD];
 		},
 	);
 
@@ -502,7 +502,7 @@ export default (): Record<string, ReverseRoute> => {
 				"$shellExecutionStart",
 			);
 
-			const SupportsExecuteCommandApi =
+			const SupportsExecuteCommandAPI =
 				TerminalArgumentOf(
 					Payload,
 
@@ -543,12 +543,12 @@ export default (): Record<string, ReverseRoute> => {
 			const IsTrusted =
 				TerminalArgumentOf(Payload, 4, "isTrusted") === true;
 
-			const CwdRaw = TerminalArgumentOf(Payload, 5, "cwd");
+			const CWDRaw = TerminalArgumentOf(Payload, 5, "cwd");
 
 			return [
 				ID,
 
-				SupportsExecuteCommandApi,
+				SupportsExecuteCommandAPI,
 
 				CommandLine,
 
@@ -556,7 +556,7 @@ export default (): Record<string, ReverseRoute> => {
 
 				IsTrusted,
 
-				typeof CwdRaw === "string" ? CwdRaw : undefined,
+				typeof CWDRaw === "string" ? CWDRaw : undefined,
 			];
 		},
 	);

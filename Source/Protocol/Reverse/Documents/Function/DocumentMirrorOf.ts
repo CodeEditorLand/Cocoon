@@ -15,11 +15,11 @@ import DocumentKeyOf from "./DocumentKeyOf.js";
 export default (
 	State: ReverseState,
 
-	Uri: any,
+	URI: any,
 
 	Method: string,
 ): any => {
-	const Mirror = State.EditorFlow?.Documents.get(DocumentKeyOf(Uri));
+	const Mirror = State.EditorFlow?.Documents.get(DocumentKeyOf(URI));
 
 	if (!Mirror) {
 		throw new gRPCError(

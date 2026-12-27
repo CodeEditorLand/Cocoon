@@ -62,7 +62,7 @@ export default (
 			if (Number.isFinite(Handle)) {
 				const Extension = Args[1];
 
-				State.UriHandlers.set(Handle, {
+				State.URIHandlers.set(Handle, {
 					DisplayName: String(Args[2] ?? ""),
 
 					ExtensionID: String(
@@ -73,7 +73,7 @@ export default (
 		} else if (Name === "unregisterUriHandler") {
 			const Handle = Number(Args[0]);
 
-			if (Number.isFinite(Handle)) State.UriHandlers.delete(Handle);
+			if (Number.isFinite(Handle)) State.URIHandlers.delete(Handle);
 		}
 
 		return undefined;
@@ -100,7 +100,7 @@ export default (
 			PushEvent(State.TestEvents, State.TestEventWaiters, {
 				capabilities: typeof Args[2] === "number" ? Args[2] : 0,
 
-				controllerId: String(Args[0] ?? ""),
+				controllerID: String(Args[0] ?? ""),
 
 				kind: "controller",
 
@@ -108,13 +108,13 @@ export default (
 			});
 		} else if (Name === "unregisterTestController") {
 			PushEvent(State.TestEvents, State.TestEventWaiters, {
-				controllerId: String(Args[0] ?? ""),
+				controllerID: String(Args[0] ?? ""),
 
 				kind: "unregister-controller",
 			});
 		} else if (Name === "publishDiff") {
 			PushEvent(State.TestEvents, State.TestEventWaiters, {
-				controllerId: String(Args[0] ?? ""),
+				controllerID: String(Args[0] ?? ""),
 
 				diff: Array.isArray(Args[1]) ? Args[1] : [],
 
@@ -128,19 +128,19 @@ export default (
 			});
 		} else if (Name === "removeTestProfile") {
 			PushEvent(State.TestEvents, State.TestEventWaiters, {
-				controllerId: String(Args[0] ?? ""),
+				controllerID: String(Args[0] ?? ""),
 
 				kind: "remove-profile",
 
-				profileId: Args[1],
+				profileID: Args[1],
 			});
 		} else if (Name === "updateTestRunConfig") {
 			PushEvent(State.TestEvents, State.TestEventWaiters, {
-				controllerId: String(Args[0] ?? ""),
+				controllerID: String(Args[0] ?? ""),
 
 				kind: "update-profile",
 
-				profileId: Args[1],
+				profileID: Args[1],
 
 				update: Args[2] ?? {},
 			});
@@ -311,7 +311,7 @@ export default (
 
 					options: Args[0] ?? {},
 
-					requestId: RequestID,
+					requestID: RequestID,
 
 					validateInput: Boolean(Args[1]),
 				});
@@ -359,7 +359,7 @@ export default (
 				PushEvent(State.QuickInputEvents, State.QuickInputWaiters, {
 					kind: "dispose",
 
-					sessionId: SessionID,
+					sessionID: SessionID,
 				});
 
 				return { Handled: true, Value: Promise.resolve(undefined) };

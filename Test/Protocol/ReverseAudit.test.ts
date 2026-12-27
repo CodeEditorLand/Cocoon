@@ -188,7 +188,7 @@ const Cocoon = path.resolve(Here, "../..");
 
 const Workspace = path.resolve(Cocoon, "../..");
 
-const RestApi = path.join(
+const RestAPI = path.join(
 	Workspace,
 
 	"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/api",
@@ -201,9 +201,9 @@ const MountainSource = path.join(
 );
 
 const MainThreadDirs = [
-	path.join(RestApi, "browser"),
+	path.join(RestAPI, "browser"),
 
-	path.join(RestApi, "common"),
+	path.join(RestAPI, "common"),
 ];
 
 /** Shape of one imported reverse route (only the audited fields). */

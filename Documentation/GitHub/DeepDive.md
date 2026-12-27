@@ -216,7 +216,7 @@ tile table.
   route (`Relay:Policy:Disabled:<route>`), a non-loopback host
   (`Relay:Address:non_loopback:<host>`), a missing token
   (`Relay:Policy:Token:missing:<route>`), a required TLS route with TLS disabled
-  (`Relay:Policy:TlsRequired:<route>`), and a Remote route without a readable
+  (`Relay:Policy:TLSRequired:<route>`), and a Remote route without a readable
   `MOUNTAIN_TLS_CA` (`Relay:Policy:CaMissing:<route>` /
   `Relay:Policy:CaUnreadable:<path>`).
 - Each call opens an HTTP/2 session to `http://<RelayAddress()>` (or `https://`
@@ -285,11 +285,11 @@ tile table.
   `Request` returns the JSON text for `GenericResponse.Result`, and
   `Notification` resolves after the proxy call. `ParseParameters` treats empty
   input as `undefined` and invalid JSON as
-  `Cocoon:Reverse:InvalidJson:<method>`. Unknown methods throw
-  `GrpcError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")` or
-  `GrpcError(Unimplemented, "Cocoon:Reverse:UnmappedNotification:<method>")`;
+  `Cocoon:Reverse:InvalidJSON:<method>`. Unknown methods throw
+  `gRPCError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")` or
+  `gRPCError(Unimplemented, "Cocoon:Reverse:UnmappedNotification:<method>")`;
   known-method failures are wrapped as
-  `GrpcError(Internal, "Cocoon:Reverse:Failed:<method>:<detail>")`.
+  `gRPCError(Internal, "Cocoon:Reverse:Failed:<method>:<detail>")`.
 - Route tables are generated (`Source/Protocol/Generated/ReverseRoutes.ts`) from
   the authored policy (`Source/Protocol/Generated/ReversePolicy.ts`), the
   [Rest][Rest] ⛱️ protocol facts, and the Mountain/Vine sender scan.

@@ -11,7 +11,7 @@
  * - `TerminationBudgetMs`: vanilla extension-host termination budget (`5000`).
  * - `ReconnectionGraceMs(Env?) -> number`: reads
  *   `VSCODE_RECONNECTION_GRACE_TIME` (non-negative integer ms; default `0`).
- * - `WatchParent(ParentPid, IntervalMs?, IsAlive?, OnGone?) -> () => void`:
+ * - `WatchParent(ParentPID, IntervalMs?, IsAlive?, OnGone?) -> () => void`:
  *   polls parent liveness (default `process.kill(pid, 0)`); calls `OnGone` once
  *   when the parent is gone and stops; returns a stop function. A pid `<= 0`
  *   or non-integer is a no-op.

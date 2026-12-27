@@ -832,8 +832,8 @@ describe("Relay transport", () => {
 
 		Relay_Module = await import("../Source/Protocol/Relay.js");
 
-		Relay_Module.RegisterShowTextDocumentResolver(async (Uri: string) =>
-			Uri === "file:///a" ? "land-editor-7" : undefined,
+		Relay_Module.RegisterShowTextDocumentResolver(async (URI: string) =>
+			URI === "file:///a" ? "land-editor-7" : undefined,
 		);
 
 		expect(
@@ -1396,7 +1396,7 @@ describe("Relay transport", () => {
 
 				[],
 			),
-		).rejects.toThrow("Relay:Policy:TlsRequired:R12");
+		).rejects.toThrow("Relay:Policy:TLSRequired:R12");
 
 		expect(Connect).not.toHaveBeenCalled();
 

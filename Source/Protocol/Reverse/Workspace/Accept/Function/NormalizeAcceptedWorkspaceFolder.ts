@@ -15,13 +15,13 @@ export default (
 ): any => {
 	if (!Folder || typeof Folder !== "object") return undefined;
 
-	const Uri = NormalizeWorkspaceURIValue(Folder.uri);
+	const URI = NormalizeWorkspaceURIValue(Folder.uri);
 
 	if (
-		!Uri ||
-		typeof Uri !== "object" ||
-		typeof Uri.scheme !== "string" ||
-		typeof Uri.path !== "string"
+		!URI ||
+		typeof URI !== "object" ||
+		typeof URI.scheme !== "string" ||
+		typeof URI.path !== "string"
 	) {
 		return undefined;
 	}
@@ -34,6 +34,6 @@ export default (
 
 		name: typeof Folder.name === "string" ? Folder.name : "",
 
-		uri: Uri,
+		uri: URI,
 	};
 };

@@ -712,13 +712,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptModelChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const { Event, Uri } = ModelChangedOf(
+			const { Event, URI } = ModelChangedOf(
 				Payload,
 
 				"$acceptModelChanged",
 			);
 
-			const Key = DocumentKeyOf(Uri);
+			const Key = DocumentKeyOf(URI);
 
 			const Previous = State.Documents.get(Key) ?? [];
 
@@ -768,7 +768,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			);
 
 			await ProxyOf(State, "ExtHostDocuments").$acceptModelChanged(
-				Uri,
+				URI,
 
 				Events,
 
@@ -787,9 +787,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptModelSaved",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Uri = DocumentURIOf(Payload, "$acceptModelSaved");
+			const URI = DocumentURIOf(Payload, "$acceptModelSaved");
 
-			await ProxyOf(State, "ExtHostDocuments").$acceptModelSaved(Uri);
+			await ProxyOf(State, "ExtHostDocuments").$acceptModelSaved(URI);
 
 			return undefined;
 		},
@@ -803,16 +803,16 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptDocumentsAndEditorsDelta",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Uri = DocumentURIOf(Payload, "$acceptModelRemoved");
+			const URI = DocumentURIOf(Payload, "$acceptModelRemoved");
 
-			State.Documents.delete(DocumentKeyOf(Uri));
+			State.Documents.delete(DocumentKeyOf(URI));
 
 			await ProxyOf(
 				State,
 
 				"ExtHostDocumentsAndEditors",
 			).$acceptDocumentsAndEditorsDelta({
-				removedDocuments: [Uri],
+				removedDocuments: [URI],
 			});
 
 			return undefined;
@@ -827,7 +827,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$participateInSave",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Uri = DocumentURIOf(Payload, "document.willSave");
+			const URI = DocumentURIOf(Payload, "document.willSave");
 
 			const Reason =
 				typeof Payload?.reason === "number" &&
@@ -839,7 +839,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				State,
 
 				"ExtHostDocumentSaveParticipant",
-			).$participateInSave(Uri, Reason);
+			).$participateInSave(URI, Reason);
 
 			return undefined;
 		},
@@ -1060,7 +1060,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptTerminalOpened",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const { ID, ExtHostTerminalId, Name, LaunchConfig, Pid } =
+			const { ID, ExtHostTerminalID, Name, LaunchConfig, PID } =
 				TerminalOpenedOf(Payload, "$acceptTerminalOpened");
 
 			const Terminal = ProxyOf(State, "ExtHostTerminalService");
@@ -1068,7 +1068,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			await Terminal.$acceptTerminalOpened(
 				ID,
 
-				ExtHostTerminalId,
+				ExtHostTerminalID,
 
 				Name,
 
@@ -1078,10 +1078,10 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			NoteTerminalOpened(State, ID);
 
 			if (
-				(typeof Pid === "number" && Number.isFinite(Pid)) ||
-				(typeof Pid === "string" && Pid.length > 0)
+				(typeof PID === "number" && Number.isFinite(PID)) ||
+				(typeof PID === "string" && PID.length > 0)
 			) {
-				await Terminal.$acceptTerminalProcessId(ID, Pid);
+				await Terminal.$acceptTerminalProcessId(ID, PID);
 			}
 
 			return undefined;
@@ -1194,13 +1194,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"$acceptTerminalCwdChange",
 			);
 
-			const Cwd = typeof Record?.cwd === "string" ? Record.cwd : "";
+			const CWD = typeof Record?.cwd === "string" ? Record.cwd : "";
 
 			await ProxyOf(
 				State,
 
 				"ExtHostTerminalShellIntegration",
-			).$cwdChange(ID, Cwd);
+			).$cwdChange(ID, CWD);
 
 			return undefined;
 		},
@@ -1237,7 +1237,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 			const IsTrusted = Record?.isTrusted === true;
 
-			const Cwd =
+			const CWD =
 				typeof Record?.cwd === "string" ? Record.cwd : undefined;
 
 			await ProxyOf(
@@ -1255,7 +1255,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 				IsTrusted,
 
-				Cwd,
+				CWD,
 			);
 
 			return undefined;
@@ -1456,7 +1456,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					"Cocoon:Reverse:MissingProviderId:$onDidChangeAuthenticationSessions",
+					"Cocoon:Reverse:MissingProviderID:$onDidChangeAuthenticationSessions",
 				);
 			}
 
@@ -1873,27 +1873,27 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const ModifiedUri = NormalizeURI(
+			const ModifiedURI = NormalizeURI(
 				Record?.modifiedUri ?? Record?.modified ?? Record?.uri,
 			);
 
-			if (!ModifiedUri || typeof ModifiedUri.scheme !== "string") {
+			if (!ModifiedURI || typeof ModifiedURI.scheme !== "string") {
 				return undefined;
 			}
 
-			const EditorID = await EnsureEditorForURI(State, ModifiedUri);
+			const EditorID = await EnsureEditorForURI(State, ModifiedURI);
 
 			if (EditorID === undefined) return undefined;
 
 			const OriginalRaw = Record?.originalUri ?? Record?.original;
 
-			const OriginalUri =
+			const OriginalURI =
 				OriginalRaw === undefined || OriginalRaw === null
 					? undefined
 					: NormalizeURI(OriginalRaw);
 
 			const DiffInformation =
-				!OriginalUri || typeof OriginalUri.scheme !== "string"
+				!OriginalURI || typeof OriginalURI.scheme !== "string"
 					? undefined
 					: [
 							{
@@ -1907,9 +1907,9 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 										? Record.documentVersion
 										: 0,
 
-								modified: ModifiedUri,
+								modified: ModifiedURI,
 
-								original: OriginalUri,
+								original: OriginalURI,
 							},
 						];
 
@@ -2009,7 +2009,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Record = EditorEventRecordOf(Payload);
 
-			const Uri = NormalizeURI(Record?.uri ?? Record?.resource);
+			const URI = NormalizeURI(Record?.uri ?? Record?.resource);
 
 			const DocumentsAndEditors = ProxyOf(
 				State,
@@ -2017,7 +2017,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				"ExtHostDocumentsAndEditors",
 			);
 
-			if (!Uri || typeof Uri.scheme !== "string") {
+			if (!URI || typeof URI.scheme !== "string") {
 				await DocumentsAndEditors.$acceptDocumentsAndEditorsDelta({
 					newActiveEditor: null,
 				});
@@ -2028,7 +2028,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const EditorID = await EnsureEditorForURI(
 				State,
 
-				Uri,
+				URI,
 
 				EditorPositionOf(Record),
 			);
@@ -2461,27 +2461,27 @@ Object.assign(
 					throw new gRPCError(
 						gRPCStatus.InvalidArgument,
 
-						"Cocoon:Reverse:MissingOpenerId:url:openExternal",
+						"Cocoon:Reverse:MissingOpenerID:url:openExternal",
 					);
 				}
 
-				const UriRaw =
+				const URIRaw =
 					Payload?.uri ?? Payload?.url ?? Payload?.resolvedUri;
 
-				if (UriRaw === undefined || UriRaw === null || UriRaw === "") {
+				if (URIRaw === undefined || URIRaw === null || URIRaw === "") {
 					throw new gRPCError(
 						gRPCStatus.InvalidArgument,
 
-						"Cocoon:Reverse:MissingUri:url:openExternal",
+						"Cocoon:Reverse:MissingURI:url:openExternal",
 					);
 				}
 
-				const Uri = NormalizeURI(UriRaw);
+				const URI = NormalizeURI(URIRaw);
 
 				await ProxyOf(State, "ExtHostUriOpeners").$openUri(
 					OpenerID,
 
-					{ resolvedUri: Uri, sourceUri: Uri },
+					{ resolvedUri: URI, sourceUri: URI },
 
 					CancellationTokenStub,
 				);

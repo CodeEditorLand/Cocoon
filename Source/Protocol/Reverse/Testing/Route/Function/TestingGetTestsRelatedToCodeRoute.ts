@@ -27,13 +27,13 @@ export default (): ReverseRoute => {
 		Proxy: "$getTestsRelatedToCode",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const UriRaw = TestingArgumentOf(Payload, 0, "uri");
+			const URIRaw = TestingArgumentOf(Payload, 0, "uri");
 
-			if (UriRaw === undefined || UriRaw === null || UriRaw === "") {
+			if (URIRaw === undefined || URIRaw === null || URIRaw === "") {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					"Cocoon:Reverse:MissingUri:ExtHostTesting$getTestsRelatedToCode",
+					"Cocoon:Reverse:MissingURI:ExtHostTesting$getTestsRelatedToCode",
 				);
 			}
 
@@ -48,7 +48,7 @@ export default (): ReverseRoute => {
 			);
 
 			return ProxyOf(State, "ExtHostTesting").$getTestsRelatedToCode(
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 
 				{
 					column: Number.isFinite(Column) && Column > 0 ? Column : 1,

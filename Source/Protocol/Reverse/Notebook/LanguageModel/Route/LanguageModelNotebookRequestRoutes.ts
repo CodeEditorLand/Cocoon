@@ -170,7 +170,7 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 				"ExtHostNotebook$provideNotebookCellStatusBarItems",
 			);
 
-			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
+			const URIRaw = ProviderArgumentOf(Payload, 1, "uri");
 
 			const Index = ProviderArgumentOf(Payload, 2, "index") ?? 0;
 
@@ -181,7 +181,7 @@ const LanguageModelNotebookRequestRoutes: Record<string, ReverseRoute> = {
 			).$provideNotebookCellStatusBarItems(
 				Handle,
 
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 
 				Index,
 

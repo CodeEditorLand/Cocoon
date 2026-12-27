@@ -310,7 +310,7 @@ to bundle the self-contained Bootstrap entries.
 | `Drive` delay                         | Fixed wait, default `LAND_DRIVE_DELAY_MS` or 300 ms; no readiness handshake beyond `Initialized`                                       |
 | Activation                            | Kind fixed at `0`; `autoStart` stays `false`                                                                                           |
 | Unmapped MainContext Relay            | Records `Passthrough` and resolves `undefined`                                                                                         |
-| Unmapped reverse method               | Throws `GrpcError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")` or the notification equivalent                                 |
+| Unmapped reverse method               | Throws `gRPCError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")` or the notification equivalent                                 |
 | Handshake timeout                     | Default 30000 ms; `RunPort` logs `[cocoon] Cocoon:Handshake:Timeout:<ms>ms` and closes the port                                        |
 | Debug `/execute`                      | Runs indirect `eval` in the [Cocoon][Cocoon] 🦋 process with no timeout or isolation                                                   |
 | Debug routes without hooks            | `/extensions` and `/commands` return empty lists with `source: "unavailable"`                                                          |

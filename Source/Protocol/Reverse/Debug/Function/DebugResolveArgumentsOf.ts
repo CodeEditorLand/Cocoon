@@ -19,7 +19,7 @@ export default (
 	Payload: any,
 
 	Method: string,
-): { Handle: number; FolderUri: any; Configuration: any } => {
+): { Handle: number; FolderURI: any; Configuration: any } => {
 	let HandleRaw: any;
 
 	let FolderRaw: any;
@@ -47,10 +47,10 @@ export default (
 
 	const Handle = DebugHandleOf(HandleRaw, Method);
 
-	const FolderUri =
+	const FolderURI =
 		FolderRaw === undefined || FolderRaw === null
 			? undefined
 			: RequiredURIOf(FolderRaw, Method);
 
-	return { Configuration: Configuration ?? {}, FolderUri, Handle };
+	return { Configuration: Configuration ?? {}, FolderURI, Handle };
 };

@@ -41,7 +41,7 @@
  *   mirrors Mountain's `EnvironmentProvider::ResolveURIScheme`.
  * - `InitDataPhase` / `CreateInitDataLifecycle() -> InitDataLifecycle`:
  *   forward-only state machine `InitDataBuilt -> LanguageResolved ->
- *   UriSchemeResolved -> Delivered`; `BuildInitData` advances it as it resolves
+ *   URISchemeResolved -> Delivered`; `BuildInitData` advances it as it resolves
  *   the environment fields and returns the payload to the bootstrap transport
  *   boundary (`Bootstrap/Cocoon/Port` owns the actual send).
  * - `NormalizeInitData(Data, Product?) -> object`: makes an init-data payload from

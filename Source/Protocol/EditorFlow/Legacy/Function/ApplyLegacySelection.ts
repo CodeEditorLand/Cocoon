@@ -35,10 +35,10 @@ export default async (
 
 	const SourceRaw = Record?.source ?? Record?.kind;
 
-	const SelectionsDto: any = { selections: Selections };
+	const SelectionsDTO: any = { selections: Selections };
 
 	if (typeof SourceRaw === "string" && SourceRaw.length > 0) {
-		SelectionsDto.source = SourceRaw;
+		SelectionsDTO.source = SourceRaw;
 	}
 
 	TransitionEditor(Editor, "PropertiesChanged", Method);
@@ -47,7 +47,7 @@ export default async (
 		Editor.ID,
 
 		{
-			selections: SelectionsDto,
+			selections: SelectionsDTO,
 		},
 	);
 };

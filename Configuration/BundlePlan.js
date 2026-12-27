@@ -38,7 +38,7 @@ const TierDefines = (() => {
 	try {
 		Parsed = JSON.parse(Raw);
 	} catch (Failure) {
-		throw new Error(`BundlePlan:CocoonTierDefine:InvalidJson:${Failure.message}`);
+		throw new Error(`BundlePlan:CocoonTierDefine:InvalidJSON:${Failure.message}`);
 	}
 
 	if (typeof Parsed !== "object" || Parsed === null || Array.isArray(Parsed)) {

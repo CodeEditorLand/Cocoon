@@ -44,14 +44,14 @@ export default (
 
 	Method: string,
 ): any | undefined => {
-	const RemovedDocumentUris: any[] = [];
+	const RemovedDocumentURIs: any[] = [];
 
 	const RemovedDocumentKeys = new Set<string>();
 
 	for (const Each of Array.isArray(Raw.removedDocuments)
 		? Raw.removedDocuments
 		: []) {
-		const Uri = NormalizeRequiredURI(
+		const URI = NormalizeRequiredURI(
 			Each &&
 				typeof Each === "object" &&
 				!Array.isArray(Each) &&
@@ -62,13 +62,13 @@ export default (
 			Method,
 		);
 
-		const Key = KeyOf(Uri);
+		const Key = KeyOf(URI);
 
 		if (RemovedDocumentKeys.has(Key)) continue;
 
 		RemovedDocumentKeys.add(Key);
 
-		RemovedDocumentUris.push(Uri);
+		RemovedDocumentURIs.push(URI);
 	}
 
 	const AddedDocuments: any[] = [];
@@ -190,7 +190,7 @@ export default (
 
 			Phase: "DocumentOpened",
 
-			Uri: Document.uri,
+			URI: Document.uri,
 
 			Version: Document.versionId,
 		});
@@ -276,8 +276,8 @@ export default (
 
 	const Out: any = {};
 
-	if (RemovedDocumentUris.length > 0) {
-		Out.removedDocuments = RemovedDocumentUris;
+	if (RemovedDocumentURIs.length > 0) {
+		Out.removedDocuments = RemovedDocumentURIs;
 	}
 
 	if (AddedDocuments.length > 0) Out.addedDocuments = AddedDocuments;

@@ -379,10 +379,10 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     seeds telemetry identifiers and falls back to `ProductVersion` or `1.118.0`.
     `ResolveLanguage` mirrors [Mountain][Mountain] ⛰️'s `EnvironmentProvider`
     precedence (`VSCODE_NLS_CONFIG` → `VSLANG` → `LC_ALL` → `LANG`, default
-    `en`) and `ResolveUriScheme` prefers the runtime `ProductUrlProtocol` over
+    `en`) and `ResolveURIScheme` prefers the runtime `ProductUrlProtocol` over
     `product.json`; both fill `environment.appLanguage`/`appUriScheme` and the
     init-data lifecycle advances `InitDataBuilt` → `LanguageResolved` →
-    `UriSchemeResolved` → `Delivered`.
+    `URISchemeResolved` → `Delivered`.
 
 - **Process Lifecycle.**
 

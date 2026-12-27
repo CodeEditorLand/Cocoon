@@ -49,7 +49,7 @@
 //   vanilla `$getCoverageDetails` pull used by Rest's `ApplyTestCoverage`
 //   workbench `TestCoverage` callback and by Mountain's MainThreadTesting
 //   `getCoverageDetails` handler. A missing coverage id rejects with
-//   MissingCoverageId; `testId` defaults to `undefined`.
+//   MissingCoverageID; `testId` defaults to `undefined`.
 //
 // Notebook acceptance notifications:
 //   `ExtHostNotebook$acceptDocumentAndEditorsDelta` (alias

@@ -11,7 +11,7 @@
  * the `Server` module that imports this one).
  */
 type Type = (
-	Uri: unknown,
+	URI: unknown,
 
 	Position: number,
 

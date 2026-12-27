@@ -17,18 +17,18 @@ import RangeDTOsOf from "../../Normalize/Selection/Function/RangeDTOsOf.js";
 import SelectionDTOsOf from "../../Normalize/Selection/Function/SelectionDTOsOf.js";
 
 /**
- * Returns the editor for `Uri`, attaching one when the document is mirrored.
+ * Returns the editor for `URI`, attaching one when the document is mirrored.
  * Does not call the ext-host proxy; the caller sends `addedEditors` first.
  */
 
 export default (
 	Flow: EditorFlowState,
 
-	Uri: any,
+	URI: any,
 
 	Position: number,
 ): { Added: boolean; Editor: EditorFlowEditor } => {
-	const Key = KeyOf(Uri);
+	const Key = KeyOf(URI);
 
 	const ExistingID = Flow.EditorByKey.get(Key);
 
@@ -57,7 +57,7 @@ export default (
 
 		Selections: SelectionDTOsOf([]),
 
-		Uri,
+		URI,
 
 		ViewColumn: Position,
 

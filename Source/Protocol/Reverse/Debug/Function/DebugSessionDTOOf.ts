@@ -27,16 +27,16 @@ export default (Payload: any, Method: string): any => {
 
 		const FolderRaw = Raw.folderUri ?? Raw.folder;
 
-		const FolderUri =
+		const FolderURI =
 			FolderRaw === undefined || FolderRaw === null
 				? undefined
 				: NormalizeURI(FolderRaw);
 
 		const WithFolder =
-			FolderUri &&
-			typeof FolderUri === "object" &&
-			typeof FolderUri.scheme === "string"
-				? { ...Raw, folderUri: FolderUri }
+			FolderURI &&
+			typeof FolderURI === "object" &&
+			typeof FolderURI.scheme === "string"
+				? { ...Raw, folderUri: FolderURI }
 				: Raw;
 
 		if (typeof ID === "string" && ID.length > 0) {
@@ -51,6 +51,6 @@ export default (Payload: any, Method: string): any => {
 	throw new gRPCError(
 		gRPCStatus.InvalidArgument,
 
-		`Cocoon:Reverse:MissingSessionId:${Method}`,
+		`Cocoon:Reverse:MissingSessionID:${Method}`,
 	);
 };

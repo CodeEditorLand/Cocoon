@@ -48,7 +48,7 @@ const Bounds = {
 	RetryMaxDelayMs: 4,
 };
 
-const Scm = "ExtHostRPC/MainThreadSCMShape";
+const SCM = "ExtHostRPC/MainThreadSCMShape";
 
 const Decorations = "ExtHostRPC/MainThreadDecorationsShape";
 
@@ -159,7 +159,7 @@ describe("Relay flow controller", () => {
 		});
 
 		const Block = Scheduler.Submit(
-			Request("$scm:registerSourceControl", Scm, [
+			Request("$scm:registerSourceControl", SCM, [
 				0,
 				null,
 				"git",
@@ -176,7 +176,7 @@ describe("Relay flow controller", () => {
 			[[2, 0, { resourceUri: "file:///b" }]],
 		].map((Splices_) =>
 			Scheduler.Submit(
-				Request("$scm:spliceResourceStates", Scm, [0, Splices_]),
+				Request("$scm:spliceResourceStates", SCM, [0, Splices_]),
 			),
 		);
 
@@ -326,7 +326,7 @@ describe("Relay flow controller", () => {
 
 		await expect(
 			Scheduler.Submit(
-				Request("$scm:spliceResourceStates", Scm, [0, [[0, 1]]]),
+				Request("$scm:spliceResourceStates", SCM, [0, [[0, 1]]]),
 			),
 		).rejects.toThrow(/ENHANCE_YOUR_CALM/);
 

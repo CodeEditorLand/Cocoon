@@ -29,7 +29,7 @@ export default (
 		throw new gRPCError(
 			gRPCStatus.NotFound,
 
-			`Cocoon:Reverse:UnknownTerminalId:${Method}`,
+			`Cocoon:Reverse:UnknownTerminalID:${Method}`,
 		);
 	}
 

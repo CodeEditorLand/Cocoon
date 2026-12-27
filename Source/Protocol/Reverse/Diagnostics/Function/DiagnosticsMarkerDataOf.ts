@@ -38,7 +38,7 @@ export default (Payload: any): any[] => {
 			!Array.isArray(First) &&
 			(First.entries !== undefined ||
 				First.uris !== undefined ||
-				First.Uris !== undefined ||
+				First.URIs !== undefined ||
 				First.changedURIs !== undefined ||
 				First.data !== undefined ||
 				First.markers !== undefined ||
@@ -72,15 +72,15 @@ export default (Payload: any): any[] => {
 
 	const Order: string[] = [];
 
-	const ByUri = new Map<string, any>();
+	const ByURI = new Map<string, any>();
 
-	const Push = (UriRaw: any, MarkersRaw: any) => {
-		const Uri = NormalizeURI(UriRaw);
+	const Push = (URIRaw: any, MarkersRaw: any) => {
+		const URI = NormalizeURI(URIRaw);
 
 		if (
-			!Uri ||
-			typeof Uri.scheme !== "string" ||
-			typeof Uri.path !== "string"
+			!URI ||
+			typeof URI.scheme !== "string" ||
+			typeof URI.path !== "string"
 		) {
 			return;
 		}
@@ -89,46 +89,46 @@ export default (Payload: any): any[] => {
 			.map(MarkerDTOOf)
 			.filter(Boolean);
 
-		const Key = DocumentKeyOf(Uri);
+		const Key = DocumentKeyOf(URI);
 
-		if (!ByUri.has(Key)) Order.push(Key);
+		if (!ByURI.has(Key)) Order.push(Key);
 
 		// Last marker set for a URI wins; keep one pair per changed URI so
 		// `onDidChangeDiagnostics` fires once per URI.
-		ByUri.set(Key, [Uri, Markers]);
+		ByURI.set(Key, [URI, Markers]);
 	};
 
 	if (RawEntries) {
 		for (const Entry of RawEntries) {
-			let UriRaw: any;
+			let URIRaw: any;
 
 			let MarkersRaw: any;
 
 			if (Array.isArray(Entry)) {
-				UriRaw = Entry[0];
+				URIRaw = Entry[0];
 
 				MarkersRaw = Entry[1];
 			} else if (Entry && typeof Entry === "object") {
-				UriRaw = Entry.uri ?? Entry.resource ?? Entry.uriComponents;
+				URIRaw = Entry.uri ?? Entry.resource ?? Entry.uriComponents;
 
 				MarkersRaw = Entry.markers ?? Entry.diagnostics;
 			}
 
-			Push(UriRaw, MarkersRaw);
+			Push(URIRaw, MarkersRaw);
 		}
 	}
 
 	if (Order.length === 0 && Record) {
-		const Uris = Array.isArray(Record.uris)
+		const URIs = Array.isArray(Record.uris)
 			? Record.uris
-			: Array.isArray(Record.Uris)
-				? Record.Uris
+			: Array.isArray(Record.URIs)
+				? Record.URIs
 				: [];
 
-		for (const Raw of Uris) {
+		for (const Raw of URIs) {
 			Push(Raw, []);
 		}
 	}
 
-	return Order.map((Key) => ByUri.get(Key));
+	return Order.map((Key) => ByURI.get(Key));
 };

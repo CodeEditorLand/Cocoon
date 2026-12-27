@@ -31,9 +31,9 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 //   request. The `url:openExternal` notification route above stays unchanged
 //   for older senders.
 // - State machine: `Registered` (opener entry written to
-//   `Feature.MainThread.Services.UriOpeners` with `state: "Registered"`) ->
+//   `Feature.MainThread.Services.URIOpeners` with `state: "Registered"`) ->
 //   `CandidateListed` (Mountain lists the scheme's openers and records the
-//   attempt in `Feature.MainThread.Services.UriOpenAttempts`) ->
+//   attempt in `Feature.MainThread.Services.URIOpenAttempts`) ->
 //   `CanOpenEvaluated` (`$canOpenUri` results ranked by priority: None=0,
 //   Option=1, Default=2, Preferred=3) -> `Opened` (`$openUri` succeeded or the
 //   opener's `targetUri` was opened) or `OpenFailed`.
@@ -58,7 +58,7 @@ export default (Payload: any, Method: string): string => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingOpenerId:${Method}`,
+			`Cocoon:Reverse:MissingOpenerID:${Method}`,
 		);
 	}
 

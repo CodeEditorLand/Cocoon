@@ -301,7 +301,7 @@
  *   `$acceptProcessInput`, `$acceptProcessResize`, `$acceptProcessShutdown`,
  *   `$acceptTerminalSelection`, `$acceptTerminalShellType`, `$activateLink` and
  *   the other id-targeted routes answer
- *   `Cocoon:Reverse:UnknownTerminalId:<method>` for never-opened or
+ *   `Cocoon:Reverse:UnknownTerminalID:<method>` for never-opened or
  *   already-closed ids. Mountain's `TerminalProvider` keeps extension
  *   pseudoterminals in a separate registry (no native PTY) and forwards
  *   `localPty:input`/`localPty:resize`/`localPty:dispose` to

@@ -19,7 +19,7 @@ export default (Parameter: string): Uint8Array => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			"Cocoon:Server:ExtensionHostMessage:InvalidJson",
+			"Cocoon:Server:ExtensionHostMessage:InvalidJSON",
 		);
 	}
 

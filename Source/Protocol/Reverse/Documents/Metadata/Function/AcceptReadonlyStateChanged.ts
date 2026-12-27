@@ -23,7 +23,7 @@ export default async (
 
 	Method: string,
 ) => {
-	const Uri = DocumentURIOf(Payload, Method);
+	const URI = DocumentURIOf(Payload, Method);
 
 	const IsReadonly = DocumentBooleanMetadataOf(
 		Payload,
@@ -35,10 +35,10 @@ export default async (
 		"isReadonly",
 	);
 
-	const Mirror = DocumentMirrorOf(State, Uri, Method);
+	const Mirror = DocumentMirrorOf(State, URI, Method);
 
 	await ProxyOf(State, "ExtHostDocuments").$acceptReadonlyStateChanged(
-		Uri,
+		URI,
 
 		IsReadonly,
 	);

@@ -33,7 +33,7 @@ export default async (
 ): Promise<void> => {
 	const Record = EditorEventRecordOf(Payload);
 
-	const Uri = LegacyURIOf(Record, Method);
+	const URI = LegacyURIOf(Record, Method);
 
 	const Flow = EditorFlowStateOf(State);
 
@@ -42,7 +42,7 @@ export default async (
 
 		Flow,
 
-		Uri,
+		URI,
 
 		LegacyViewColumnOf(Record) ?? 0,
 	);

@@ -13,7 +13,7 @@ import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js"
 export default (
 	Input: any,
 
-	FallbackUri: any,
+	FallbackURI: any,
 
 	Method: string,
 ): any => {
@@ -28,7 +28,7 @@ export default (
 				return {
 					kind: TabInputKind.TextInput,
 
-					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackURI, Method),
 				};
 
 			case TabInputKind.TextDiff:
@@ -59,7 +59,7 @@ export default (
 
 					notebookType: String(Input.notebookType ?? ""),
 
-					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackURI, Method),
 				};
 
 			case TabInputKind.NotebookDiff:
@@ -77,7 +77,7 @@ export default (
 				return {
 					kind: TabInputKind.CustomEditor,
 
-					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackURI, Method),
 
 					viewType: String(Input.viewType ?? ""),
 				};
@@ -102,7 +102,7 @@ export default (
 
 					kind: TabInputKind.InteractiveEditor,
 
-					uri: NormalizeRequiredURI(Input.uri ?? FallbackUri, Method),
+					uri: NormalizeRequiredURI(Input.uri ?? FallbackURI, Method),
 				};
 
 			case TabInputKind.ChatEditor:
@@ -129,7 +129,7 @@ export default (
 		}
 	}
 
-	if (FallbackUri) return { kind: TabInputKind.TextInput, uri: FallbackUri };
+	if (FallbackURI) return { kind: TabInputKind.TextInput, uri: FallbackURI };
 
 	return { kind: TabInputKind.Unknown };
 };

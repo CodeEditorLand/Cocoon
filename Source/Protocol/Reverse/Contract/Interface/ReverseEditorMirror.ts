@@ -15,7 +15,7 @@ export default interface ReverseEditorMirror {
 	readonly Editors: Map<string, string>;
 
 	/** Synthetic ext-host editor id -> document key. */
-	readonly EditorUris: Map<string, string>;
+	readonly EditorURIs: Map<string, string>;
 
 	/** Editor ids currently announced as visible. */
 	readonly Visible: Set<string>;

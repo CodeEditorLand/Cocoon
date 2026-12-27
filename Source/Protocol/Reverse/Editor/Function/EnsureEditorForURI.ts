@@ -15,18 +15,18 @@ import EditorDTOOf from "./EditorDTOOf.js";
 import EditorMirrorOf from "./EditorMirrorOf.js";
 
 /**
- * Returns the synthetic ext-host editor id for `Uri`, adding the editor when
+ * Returns the synthetic ext-host editor id for `URI`, adding the editor when
  * the document is mirrored and no editor exists yet.
  */
 
 export default async (
 	State: ReverseState,
 
-	Uri: any,
+	URI: any,
 
 	Position?: number,
 ): Promise<string | undefined> => {
-	const Key = DocumentKeyOf(Uri);
+	const Key = DocumentKeyOf(URI);
 
 	if (!State.Documents.has(Key)) return undefined;
 
@@ -40,14 +40,14 @@ export default async (
 
 	Mirror.Editors.set(Key, ID);
 
-	Mirror.EditorUris.set(ID, Key);
+	Mirror.EditorURIs.set(ID, Key);
 
 	await ProxyOf(
 		State,
 
 		"ExtHostDocumentsAndEditors",
 	).$acceptDocumentsAndEditorsDelta({
-		addedEditors: [EditorDTOOf(ID, Uri, Position ?? 0)],
+		addedEditors: [EditorDTOOf(ID, URI, Position ?? 0)],
 	});
 
 	return ID;

@@ -12,9 +12,9 @@ import SelectionDTOsOf from "../Normalize/Function/SelectionDTOsOf.js";
 
 /** Builds the vanilla `addedEditors` DTO for one synthetic editor id. */
 
-export default (ID: string, Uri: any, Position: number): any => {
+export default (ID: string, URI: any, Position: number): any => {
 	return {
-		documentUri: Uri,
+		documentUri: URI,
 
 		editorPosition: Position,
 

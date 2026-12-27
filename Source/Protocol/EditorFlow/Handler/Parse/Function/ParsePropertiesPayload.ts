@@ -43,7 +43,7 @@ export default (
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingEditorId:${Method}`,
+			`Cocoon:Reverse:MissingEditorID:${Method}`,
 		);
 	}
 

@@ -67,7 +67,7 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 	if (Policy.TLS === "Required") {
 		if (!Enabled) {
 			throw new Error(
-				`Relay:Policy:TlsRequired:${Record.Route}:set ${TLSEnv} to enable it`,
+				`Relay:Policy:TLSRequired:${Record.Route}:set ${TLSEnv} to enable it`,
 			);
 		}
 

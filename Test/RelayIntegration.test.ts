@@ -526,7 +526,7 @@ describe("Relay live HTTP/2 handshake", () => {
 
 					[],
 				),
-			).rejects.toThrow("Relay:Policy:TlsRequired:R12");
+			).rejects.toThrow("Relay:Policy:TLSRequired:R12");
 
 			SetEnv("MOUNTAIN_ENABLE_TLS", "1");
 

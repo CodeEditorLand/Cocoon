@@ -23,7 +23,7 @@ const State: {
 
 	DecorationProviders: Map<number, string>;
 
-	UriHandlers: Map<number, { ExtensionID: string; DisplayName: string }>;
+	URIHandlers: Map<number, { ExtensionID: string; DisplayName: string }>;
 
 	TaskProviders: Map<number, string>;
 
@@ -65,7 +65,7 @@ const State: {
 
 	TestEvents: [],
 
-	UriHandlers: new Map(),
+	URIHandlers: new Map(),
 
 	VSBufferClassPromise: undefined,
 };

@@ -103,12 +103,12 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 				"ExtHostChatProvider$isFileIgnored",
 			);
 
-			const UriRaw = ProviderArgumentOf(Payload, 1, "uri");
+			const URIRaw = ProviderArgumentOf(Payload, 1, "uri");
 
 			return ProxyOf(State, "ExtHostChatProvider").$isFileIgnored(
 				Handle,
 
-				UriRaw === undefined ? undefined : NormalizeURI(UriRaw),
+				URIRaw === undefined ? undefined : NormalizeURI(URIRaw),
 
 				CancellationTokenStub,
 			);
@@ -216,12 +216,12 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$invokeTool",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Dto = Array.isArray(Payload)
+			const DTO = Array.isArray(Payload)
 				? Payload[0]
 				: (Payload?.dto ?? Payload);
 
 			return ProxyOf(State, "ExtHostLanguageModelTools").$invokeTool(
-				Dto,
+				DTO,
 
 				CancellationTokenStub,
 			);
@@ -317,12 +317,12 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Proxy: "$invokeTool",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Dto = Array.isArray(Payload)
+			const DTO = Array.isArray(Payload)
 				? Payload[0]
 				: (Payload?.dto ?? Payload);
 
 			return ProxyOf(State, "ExtHostLanguageModelTools").$invokeTool(
-				Dto,
+				DTO,
 
 				CancellationTokenStub,
 			);

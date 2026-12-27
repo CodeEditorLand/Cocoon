@@ -21,7 +21,7 @@ export default (Value: any): any[] => {
 			(Each.type === "sourceMulti" || Each.uri !== undefined)
 		) {
 			for (const Line of Each.lines) {
-				const Dto = BreakpointDTOOf({
+				const DTO = BreakpointDTOOf({
 					...Line,
 
 					type: "source",
@@ -33,15 +33,15 @@ export default (Value: any): any[] => {
 						Each.resource,
 				});
 
-				if (Dto) Out.push(Dto);
+				if (DTO) Out.push(DTO);
 			}
 
 			continue;
 		}
 
-		const Dto = BreakpointDTOOf(Each);
+		const DTO = BreakpointDTOOf(Each);
 
-		if (Dto) Out.push(Dto);
+		if (DTO) Out.push(DTO);
 	}
 
 	return Out;

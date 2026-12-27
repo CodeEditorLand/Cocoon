@@ -71,7 +71,7 @@ export default async (
 			throw new gRPCError(
 				gRPCStatus.InvalidArgument,
 
-				`Cocoon:Reverse:MissingControllerId:${Method}`,
+				`Cocoon:Reverse:MissingControllerID:${Method}`,
 			);
 		}
 
@@ -83,7 +83,7 @@ export default async (
 			throw new gRPCError(
 				gRPCStatus.InvalidArgument,
 
-				`Cocoon:Reverse:MissingProfileId:${Method}`,
+				`Cocoon:Reverse:MissingProfileID:${Method}`,
 			);
 		}
 

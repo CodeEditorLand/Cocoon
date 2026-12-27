@@ -140,7 +140,7 @@ export default (
 		);
 	}
 
-	const Uri = FileEventURIOf(PathRaw, Method);
+	const URI = FileEventURIOf(PathRaw, Method);
 
 	if (
 		Kind === "create" ||
@@ -148,16 +148,16 @@ export default (
 		Kind === "add" ||
 		Kind === "added"
 	) {
-		Events.created.push(Uri);
+		Events.created.push(URI);
 	} else if (
 		Kind === "delete" ||
 		Kind === "deleted" ||
 		Kind === "remove" ||
 		Kind === "removed"
 	) {
-		Events.deleted.push(Uri);
+		Events.deleted.push(URI);
 	} else {
-		Events.changed.push(Uri);
+		Events.changed.push(URI);
 	}
 
 	return Events;

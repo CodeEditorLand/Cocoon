@@ -62,7 +62,7 @@ export default (Extension: any): any => {
 
 		["Icon", "icon"],
 
-		["AiKey", "aiKey"],
+		["AIKey", "aiKey"],
 
 		["ExtensionKind", "extensionKind"],
 
@@ -72,7 +72,7 @@ export default (Extension: any): any => {
 
 		["ExtensionPack", "extensionPack"],
 
-		["EnabledApiProposals", "enabledApiProposals"],
+		["EnabledAPIProposals", "enabledApiProposals"],
 
 		["TargetPlatform", "targetPlatform"],
 
@@ -100,7 +100,7 @@ export default (Extension: any): any => {
 
 		["Preview", "preview"],
 
-		["Api", "api"],
+		["API", "api"],
 	];
 
 	for (const [From, To] of Aliases) {

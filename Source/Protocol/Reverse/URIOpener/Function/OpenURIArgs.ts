@@ -42,7 +42,7 @@ export default (Payload: any): unknown[] => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			"Cocoon:Reverse:MissingUri:ExtHostUriOpeners$openUri",
+			"Cocoon:Reverse:MissingURI:ExtHostUriOpeners$openUri",
 		);
 	}
 

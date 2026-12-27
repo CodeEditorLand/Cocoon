@@ -19,7 +19,7 @@ export default (Parameters: string, Method: string): any => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:InvalidJson:${Method}`,
+			`Cocoon:Reverse:InvalidJSON:${Method}`,
 		);
 	}
 };

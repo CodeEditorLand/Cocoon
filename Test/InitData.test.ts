@@ -61,7 +61,7 @@
  * - `BuildInitData resolves appLanguage/appUriScheme and advances the lifecycle`:
  *   the synthesized payload carries the resolved environment values and the
  *   lifecycle transitions `InitDataBuilt -> LanguageResolved ->
- *   UriSchemeResolved -> Delivered`; advancing past `Delivered` throws.
+ *   URISchemeResolved -> Delivered`; advancing past `Delivered` throws.
  * - `MUST` restore every environment variable it changes.
  *
  * ## Limits
@@ -1097,7 +1097,7 @@ describe("Drive boundary", () => {
 
 			"LanguageResolved",
 
-			"UriSchemeResolved",
+			"URISchemeResolved",
 
 			"Delivered",
 		]);

@@ -24,7 +24,7 @@ export default (Raw: any): string | undefined => {
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return String(Raw);
 
 	if (Raw && typeof Raw === "object") {
-		const ID = Raw.id ?? Raw.Id;
+		const ID = Raw.id ?? Raw.ID;
 
 		if (typeof ID === "string" && ID.length > 0) return ID;
 

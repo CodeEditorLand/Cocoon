@@ -15,19 +15,19 @@ export default (Value: any, Method: string): any => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingUri:${Method}`,
+			`Cocoon:Reverse:MissingURI:${Method}`,
 		);
 	}
 
-	const Uri = NormalizeURI(Value);
+	const URI = NormalizeURI(Value);
 
-	if (Uri === undefined || Uri === null) {
+	if (URI === undefined || URI === null) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingUri:${Method}`,
+			`Cocoon:Reverse:MissingURI:${Method}`,
 		);
 	}
 
-	return Uri;
+	return URI;
 };

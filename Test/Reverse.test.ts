@@ -53,7 +53,7 @@
  *   `Args[2]` previous result id (number, numeric string or DTO field, else
  *   `0`) and decode VSBuffer replies to `{ id, type: "full", data }`;
  *   non-array payloads and missing handles/URIs
- *   are explicit `InvalidArguments` / `MissingHandle` / `MissingUri` errors.
+ *   are explicit `InvalidArguments` / `MissingHandle` / `MissingURI` errors.
  * - `language-feature and SCM history routes reach their proxies`:
  *   `$prepareDocumentPaste`, `$provideColorPresentations` and
  *   `$provideDocumentRangesFormattingEdits` rebuild Mountain's argument
@@ -155,11 +155,11 @@
  * - `unknown methods, invalid JSON and missing handles are explicit errors`:
  *   unmapped request/notification names answer
  *   `Cocoon:Reverse:UnmappedRequest/Notification:<method>`, bad JSON answers
- *   `Cocoon:Reverse:InvalidJson:<method>`, missing handles answer
+ *   `Cocoon:Reverse:InvalidJSON:<method>`, missing handles answer
  *   `Cocoon:Reverse:MissingHandle:<method>`, and ext-host failures are wrapped
  *   as `Cocoon:Reverse:Failed:<method>:<detail>`. Route-specific validation
- *   errors use `MissingOperationUuid`, `MissingUri`, `MissingResource`,
- *   `MissingViewType`, `InvalidRequestId` and `InvalidFocus` with the method
+ *   errors use `MissingOperationUUID`, `MissingURI`, `MissingResource`,
+ *   `MissingViewType`, `InvalidRequestID` and `InvalidFocus` with the method
  *   suffix.
  * - `workbench callback families are present in both tables`: the notification table
  *   holds 347 keys and the request table 341 (684 distinct keys), including
@@ -2163,7 +2163,7 @@ describe("Cocoon reverse bridge", () => {
 			]),
 		);
 
-		const Uri = (Path: string) => ({
+		const URI = (Path: string) => ({
 			authority: "",
 
 			fragment: "",
@@ -2184,7 +2184,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[0]!.Args.slice(0, 3)).toEqual([
 			5,
 
-			Uri("/a.ts"),
+			URI("/a.ts"),
 
 			{ column: 3, lineNumber: 2 },
 		]);
@@ -2198,7 +2198,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[1]!.Args).toEqual([
 			7,
 
-			Uri("/b.ts"),
+			URI("/b.ts"),
 
 			CancellationTokenStub,
 		]);
@@ -2208,7 +2208,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[2]!.Args.slice(0, 4)).toEqual([
 			3,
 
-			Uri("/c.ts"),
+			URI("/c.ts"),
 
 			{
 				endColumn: 5,
@@ -2232,7 +2232,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[3]!.Args).toEqual([
 			9,
 
-			Uri("/d.ts"),
+			URI("/d.ts"),
 
 			{ column: 4, lineNumber: 2 },
 
@@ -2244,7 +2244,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[4]!.Args).toEqual([
 			4,
 
-			Uri("/f.ts"),
+			URI("/f.ts"),
 
 			{},
 
@@ -2256,7 +2256,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[5]!.Args.slice(0, 4)).toEqual([
 			6,
 
-			Uri("/g.ts"),
+			URI("/g.ts"),
 
 			{ column: 2, lineNumber: 1 },
 
@@ -2272,7 +2272,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[6]!.Args).toEqual([
 			10,
 
-			Uri("/h.ts"),
+			URI("/h.ts"),
 
 			{ column: 5, lineNumber: 3 },
 
@@ -2284,7 +2284,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(Calls[7]!.Args).toEqual([
 			11,
 
-			Uri("/i.ts"),
+			URI("/i.ts"),
 
 			{ column: 6, lineNumber: 4 },
 
@@ -2606,7 +2606,7 @@ describe("Cocoon reverse bridge", () => {
 		).rejects.toMatchObject({
 			Status: gRPCStatus.InvalidArgument,
 
-			message: "Cocoon:Reverse:MissingUri:$provideDocumentColors",
+			message: "Cocoon:Reverse:MissingURI:$provideDocumentColors",
 		});
 	});
 
@@ -3339,7 +3339,7 @@ describe("Cocoon reverse bridge", () => {
 		).rejects.toMatchObject({
 			Status: gRPCStatus.InvalidArgument,
 
-			message: "Cocoon:Reverse:MissingExtensionId:$activate",
+			message: "Cocoon:Reverse:MissingExtensionID:$activate",
 		});
 	});
 
@@ -3353,7 +3353,7 @@ describe("Cocoon reverse bridge", () => {
 				"tree.handleDrag",
 
 				JSON.stringify({
-					operationUuid: "op-1",
+					operationUUID: "op-1",
 
 					sourceTreeItemHandles: ["a", "b"],
 
@@ -3369,7 +3369,7 @@ describe("Cocoon reverse bridge", () => {
 				JSON.stringify({
 					destinationViewId: "view-2",
 
-					operationUuid: "op-1",
+					operationUUID: "op-1",
 
 					requestId: 5,
 
@@ -3387,7 +3387,7 @@ describe("Cocoon reverse bridge", () => {
 		await Reverse.Notification(
 			"tree.releaseDragOperation",
 
-			JSON.stringify({ operationUuid: "op-1" }),
+			JSON.stringify({ operationUUID: "op-1" }),
 		);
 
 		expect(RPC.Calls[0]!.Shape).toBe("ExtHostTreeViews");
@@ -3536,7 +3536,7 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		const Uri = {
+		const URI = {
 			authority: "",
 			fragment: "",
 			path: "/a.ts",
@@ -3645,7 +3645,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[0]!.Args).toEqual([
 			5,
 
-			Uri,
+			URI,
 
 			[{ range: {} }],
 
@@ -3657,7 +3657,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[1]!.Args).toEqual([
 			5,
 
-			Uri,
+			URI,
 
 			{ color: { red: 1 } },
 
@@ -3667,7 +3667,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[2]!.Args).toEqual([
 			5,
 
-			Uri,
+			URI,
 
 			[{ range: {} }],
 
@@ -3930,7 +3930,7 @@ describe("Cocoon reverse bridge", () => {
 			Status: gRPCStatus.InvalidArgument,
 
 			message:
-				"Cocoon:Reverse:MissingOperationUuid:tree.releaseDragOperation",
+				"Cocoon:Reverse:MissingOperationUUID:tree.releaseDragOperation",
 		});
 
 		await expect(
@@ -3984,7 +3984,7 @@ describe("Cocoon reverse bridge", () => {
 		).rejects.toMatchObject({
 			Status: gRPCStatus.InvalidArgument,
 
-			message: "Cocoon:Reverse:InvalidJson:webview.message",
+			message: "Cocoon:Reverse:InvalidJSON:webview.message",
 		});
 
 		await expect(
@@ -4031,7 +4031,7 @@ describe("Cocoon reverse bridge", () => {
 
 	it("CreateReverse rejects a missing RPC", () => {
 		expect(() => CreateReverse(undefined, ExtHostContext)).toThrowError(
-			"Cocoon:Reverse:Rpc:Unavailable",
+			"Cocoon:Reverse:RPC:Unavailable",
 		);
 	});
 
@@ -5165,7 +5165,7 @@ describe("Cocoon reverse bridge", () => {
 			}),
 		);
 
-		const Uri = (Path: string) => ({
+		const URI = (Path: string) => ({
 			authority: "",
 			fragment: "",
 			path: Path,
@@ -5208,7 +5208,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[5]!.Args).toEqual([
 			0,
 
-			[{ target: Uri("/new.ts") }],
+			[{ target: URI("/new.ts") }],
 
 			2500,
 
@@ -5218,7 +5218,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[6]!.Args).toEqual([
 			2,
 
-			[{ source: Uri("/a.ts"), target: Uri("/b.ts") }],
+			[{ source: URI("/a.ts"), target: URI("/b.ts") }],
 
 			5000,
 
@@ -5234,7 +5234,7 @@ describe("Cocoon reverse bridge", () => {
 		).rejects.toMatchObject({
 			Status: gRPCStatus.InvalidArgument,
 
-			message: "Cocoon:Reverse:MissingLanguageIds:$acceptLanguageIds",
+			message: "Cocoon:Reverse:MissingLanguageIDs:$acceptLanguageIds",
 		});
 
 		await expect(
@@ -5344,7 +5344,7 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		const Uri = (Path: string) => ({
+		const URI = (Path: string) => ({
 			authority: "",
 
 			fragment: "",
@@ -5401,11 +5401,11 @@ describe("Cocoon reverse bridge", () => {
 				Args: [
 					5,
 
-					Uri("/orig.ts"),
+					URI("/orig.ts"),
 
 					1,
 
-					Uri("/mod.ts"),
+					URI("/mod.ts"),
 
 					2,
 
@@ -5437,7 +5437,7 @@ describe("Cocoon reverse bridge", () => {
 				Args: [
 					5,
 
-					Uri("/r.ts"),
+					URI("/r.ts"),
 
 					{ column: 3, lineNumber: 2 },
 
@@ -5661,7 +5661,7 @@ describe("Cocoon reverse bridge", () => {
 			JSON.stringify({ id: "v1" }),
 		);
 
-		const Uri = {
+		const URI = {
 			authority: "",
 			fragment: "",
 			path: "/w",
@@ -5754,10 +5754,10 @@ describe("Cocoon reverse bridge", () => {
 
 		expect(RPC.Calls[9]!.Args).toEqual(["v1"]);
 
-		expect(RPC.Calls[10]!.Args).toEqual([Uri, CancellationTokenStub]);
+		expect(RPC.Calls[10]!.Args).toEqual([URI, CancellationTokenStub]);
 
 		expect(RPC.Calls[11]!.Args).toEqual([
-			Uri,
+			URI,
 
 			"i1",
 
@@ -5766,7 +5766,7 @@ describe("Cocoon reverse bridge", () => {
 			CancellationTokenStub,
 		]);
 
-		expect(RPC.Calls[12]!.Args).toEqual([Uri, CancellationTokenStub, 2500]);
+		expect(RPC.Calls[12]!.Args).toEqual([URI, CancellationTokenStub, 2500]);
 	});
 
 	it("storage, telemetry, tunnel and browser callbacks reach their proxies", async () => {
@@ -6234,7 +6234,7 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		const Uri = (Path: string) => ({
+		const URI = (Path: string) => ({
 			authority: "",
 
 			fragment: "",
@@ -6388,7 +6388,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[2]!.Args).toEqual([
 			5,
 
-			Uri("/n.ipynb"),
+			URI("/n.ipynb"),
 
 			2,
 
@@ -6398,7 +6398,7 @@ describe("Cocoon reverse bridge", () => {
 		expect(RPC.Calls[3]!.Args).toEqual([
 			6,
 
-			Uri("/m.ipynb"),
+			URI("/m.ipynb"),
 
 			1,
 
@@ -6637,7 +6637,7 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		const Uri = (Path: string) => ({
+		const URI = (Path: string) => ({
 			authority: "",
 
 			fragment: "",
@@ -6736,7 +6736,7 @@ describe("Cocoon reverse bridge", () => {
 
 			9,
 
-			Uri("/a.ts"),
+			URI("/a.ts"),
 
 			[{ range: {} }],
 
@@ -6752,7 +6752,7 @@ describe("Cocoon reverse bridge", () => {
 
 			4,
 
-			Uri("/b.ts"),
+			URI("/b.ts"),
 
 			{ column: 2, lineNumber: 1 },
 
@@ -7071,9 +7071,9 @@ describe("Cocoon reverse bridge", () => {
 
 		expect(RPC.Calls[0]!.Method).toBe("$acceptEditorTabModel");
 
-		const Dtos = RPC.Calls[0]!.Args[0][0].tabs;
+		const DTOs = RPC.Calls[0]!.Args[0][0].tabs;
 
-		expect(Dtos[0].input).toEqual({
+		expect(DTOs[0].input).toEqual({
 			kind: 2,
 
 			modified: {
@@ -7101,11 +7101,11 @@ describe("Cocoon reverse bridge", () => {
 			},
 		});
 
-		expect(Dtos[1].input).toEqual({ kind: 8 });
+		expect(DTOs[1].input).toEqual({ kind: 8 });
 
-		expect(Dtos[2].input).toEqual({ kind: 0 });
+		expect(DTOs[2].input).toEqual({ kind: 0 });
 
-		expect(Dtos[3].input).toEqual({
+		expect(DTOs[3].input).toEqual({
 			kind: 1,
 
 			uri: {

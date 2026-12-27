@@ -98,7 +98,7 @@
  *   environment first: `Disabled` rejects `Relay:Policy:Disabled:<route>`;
  *   a disallowed host rejects `Relay:Address:non_loopback:<host>`; a missing
  *   token rejects `Relay:Policy:Token:missing:<route>`; a required TLS route
- *   with TLS disabled rejects `Relay:Policy:TlsRequired:<route>`; a `Remote`
+ *   with TLS disabled rejects `Relay:Policy:TLSRequired:<route>`; a `Remote`
  *   route without a readable `MOUNTAIN_TLS_CA` rejects
  *   `Relay:Policy:CaMissing:<route>` / `Relay:Policy:CaUnreadable:<path>`.
  *   Then it opens an HTTP/2 session to `http://<RelayAddress()>` (or

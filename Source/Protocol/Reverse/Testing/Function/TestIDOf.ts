@@ -27,6 +27,6 @@ export default (Payload: any, Method: string): string => {
 	throw new gRPCError(
 		gRPCStatus.InvalidArgument,
 
-		`Cocoon:Reverse:MissingTestId:${Method}`,
+		`Cocoon:Reverse:MissingTestID:${Method}`,
 	);
 };

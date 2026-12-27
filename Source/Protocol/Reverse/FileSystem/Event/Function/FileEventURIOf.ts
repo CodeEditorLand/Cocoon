@@ -13,29 +13,29 @@ import { NormalizeURI } from "../../../../InitData.js";
 /** Normalizes one raw file-event URI (string or component record). */
 
 export default (Raw: any, Method: string): any => {
-	let Uri: any;
+	let URI: any;
 
 	if (typeof Raw === "string" && Raw.length > 0) {
-		Uri = NormalizeURI(
+		URI = NormalizeURI(
 			/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(Raw)
 				? Raw
 				: pathToFileURL(Raw).href,
 		);
 	} else {
-		Uri = NormalizeURI(Raw);
+		URI = NormalizeURI(Raw);
 	}
 
 	if (
-		!Uri ||
-		typeof Uri.scheme !== "string" ||
-		typeof Uri.path !== "string"
+		!URI ||
+		typeof URI.scheme !== "string" ||
+		typeof URI.path !== "string"
 	) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:MissingUri:${Method}`,
+			`Cocoon:Reverse:MissingURI:${Method}`,
 		);
 	}
 
-	return Uri;
+	return URI;
 };

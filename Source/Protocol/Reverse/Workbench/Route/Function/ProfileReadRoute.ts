@@ -29,18 +29,18 @@ export default (): ReverseRoute => {
 		Run: async (Payload: any, State: ReverseState) => {
 			const Method = "$readProfile";
 
-			const ID = CallbackFirstOf(Payload, 0, ["id", "handlerId"]);
+			const ID = CallbackFirstOf(Payload, 0, ["id", "handlerID"]);
 
 			if (typeof ID !== "string" || ID.length === 0) {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					`Cocoon:Reverse:MissingHandlerId:${Method}`,
+					`Cocoon:Reverse:MissingHandlerID:${Method}`,
 				);
 			}
 
 			const TargetRaw = CallbackFirstOf(Payload, 1, [
-				"idOrUri",
+				"idOrURI",
 
 				"uri",
 

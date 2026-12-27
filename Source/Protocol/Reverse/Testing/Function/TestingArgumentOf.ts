@@ -78,7 +78,7 @@
 //   - `ExtHostTesting$executeTestFollowup` (request, alias
 //     `test.executeTestFollowup`) -> `ExtHostTesting.$executeTestFollowup(id)`;
 //     a missing/non-numeric id rejects with
-//     `Cocoon:Reverse:MissingTestFollowupId:...`.
+//     `Cocoon:Reverse:MissingTestFollowupID:...`.
 //   - `ExtHostTesting$disposeTestFollowups` (notification, alias
 //     `test.disposeTestFollowups`) -> `ExtHostTesting.$disposeTestFollowups(ids)`.
 //   - `ExtHostTesting$getTestsRelatedToCode` (request, alias

@@ -12,11 +12,11 @@ export default (Configured?: unknown): string => {
 		return NormalizeLanguage(Configured);
 	}
 
-	const Nls = process.env["VSCODE_NLS_CONFIG"];
+	const NLS = process.env["VSCODE_NLS_CONFIG"];
 
-	if (Nls) {
+	if (NLS) {
 		try {
-			const Parsed = JSON.parse(Nls);
+			const Parsed = JSON.parse(NLS);
 
 			for (const Key of ["resolvedLanguage", "userLocale", "locale"]) {
 				const Value = Parsed?.[Key];

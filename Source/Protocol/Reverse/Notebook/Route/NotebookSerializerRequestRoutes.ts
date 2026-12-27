@@ -84,7 +84,7 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 				"ExtHostNotebook$saveNotebook",
 			);
 
-			const UriRaw =
+			const URIRaw =
 				ProviderArgumentOf(Payload, 1, "uri") ??
 				ProviderArgumentOf(Payload, 1, "uriComponents");
 
@@ -96,7 +96,7 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 				await ProxyOf(State, "ExtHostNotebook").$saveNotebook(
 					Handle,
 
-					NormalizeURI(UriRaw),
+					NormalizeURI(URIRaw),
 
 					VersionID,
 
@@ -150,7 +150,7 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 
 			const RequestID = ProviderArgumentOf(Payload, 1, "requestId") ?? "";
 
-			const UriRaw =
+			const URIRaw =
 				ProviderArgumentOf(Payload, 2, "notebookUri") ??
 				ProviderArgumentOf(Payload, 2, "uri");
 
@@ -175,7 +175,7 @@ const NotebookSerializerRequestRoutes: Record<string, ReverseRoute> = {
 
 				RequestID,
 
-				NormalizeURI(UriRaw),
+				NormalizeURI(URIRaw),
 
 				ParentID,
 

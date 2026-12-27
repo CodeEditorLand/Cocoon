@@ -39,7 +39,7 @@ export default (): ReverseRoute => {
 				throw new gRPCError(
 					gRPCStatus.InvalidArgument,
 
-					"Cocoon:Reverse:MissingUri:$registerXaaAuthProvider",
+					"Cocoon:Reverse:MissingURI:$registerXaaAuthProvider",
 				);
 			}
 

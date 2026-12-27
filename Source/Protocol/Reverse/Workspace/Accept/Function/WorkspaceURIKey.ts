@@ -11,19 +11,19 @@ import StableConfigurationJSON from "../../../Configuration/Function/StableConfi
 /** Canonical URI key for workspace comparison (all URI components). */
 
 export default (Value: any): string => {
-	const Uri = NormalizeURI(Value);
+	const URI = NormalizeURI(Value);
 
-	if (!Uri || typeof Uri !== "object") return "";
+	if (!URI || typeof URI !== "object") return "";
 
 	return StableConfigurationJSON({
-		authority: Uri.authority ?? "",
+		authority: URI.authority ?? "",
 
-		fragment: Uri.fragment ?? "",
+		fragment: URI.fragment ?? "",
 
-		path: Uri.path ?? "",
+		path: URI.path ?? "",
 
-		query: Uri.query ?? "",
+		query: URI.query ?? "",
 
-		scheme: Uri.scheme ?? "",
+		scheme: URI.scheme ?? "",
 	});
 };

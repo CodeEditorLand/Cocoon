@@ -55,19 +55,19 @@ export default (
 		);
 	}
 
-	const Uri = NormalizeRequiredURI(
+	const URI = NormalizeRequiredURI(
 		Raw.documentUri ?? Raw.uri ?? Raw.resource,
 
 		Method,
 	);
 
-	const Key = KeyOf(Uri);
+	const Key = KeyOf(URI);
 
 	if (!NextDocuments.has(Key)) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:UnknownDocument:${Method}:${URILabelOf(Uri)}`,
+			`Cocoon:Reverse:UnknownDocument:${Method}:${URILabelOf(URI)}`,
 		);
 	}
 
@@ -93,7 +93,7 @@ export default (
 
 		Selections: SelectionDTOsOf(SelectionsRaw),
 
-		Uri,
+		URI,
 
 		ViewColumn: NormalizeEditorPosition(
 			Raw.editorPosition ?? Raw.viewColumn ?? Raw.position,

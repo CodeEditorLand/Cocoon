@@ -25,5 +25,5 @@ export default (
 
 	Mirror.Live.set(Key, ID);
 
-	Mirror.Phases.set(Key, "PtyTerminalCreated");
+	Mirror.Phases.set(Key, "PTYTerminalCreated");
 };

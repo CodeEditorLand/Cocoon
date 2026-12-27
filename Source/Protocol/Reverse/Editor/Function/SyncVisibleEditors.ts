@@ -21,7 +21,7 @@ import EditorMirrorOf from "./EditorMirrorOf.js";
 export default async (
 	State: ReverseState,
 
-	Uris: any[],
+	URIs: any[],
 ): Promise<void> => {
 	const Mirror = EditorMirrorOf(State);
 
@@ -29,12 +29,12 @@ export default async (
 
 	const AddedEditors: any[] = [];
 
-	for (const Raw of Uris) {
-		const Uri = NormalizeURI(Raw);
+	for (const Raw of URIs) {
+		const URI = NormalizeURI(Raw);
 
-		if (!Uri || typeof Uri.scheme !== "string") continue;
+		if (!URI || typeof URI.scheme !== "string") continue;
 
-		const Key = DocumentKeyOf(Uri);
+		const Key = DocumentKeyOf(URI);
 
 		if (!State.Documents.has(Key)) continue;
 
@@ -45,9 +45,9 @@ export default async (
 
 			Mirror.Editors.set(Key, ID);
 
-			Mirror.EditorUris.set(ID, Key);
+			Mirror.EditorURIs.set(ID, Key);
 
-			AddedEditors.push(EditorDTOOf(ID, Uri, 0));
+			AddedEditors.push(EditorDTOOf(ID, URI, 0));
 		}
 
 		NextIDs.add(ID);
@@ -60,12 +60,12 @@ export default async (
 
 		RemovedEditors.push(ID);
 
-		const Key = Mirror.EditorUris.get(ID);
+		const Key = Mirror.EditorURIs.get(ID);
 
 		if (Key !== undefined) {
 			Mirror.Editors.delete(Key);
 
-			Mirror.EditorUris.delete(ID);
+			Mirror.EditorURIs.delete(ID);
 		}
 	}
 

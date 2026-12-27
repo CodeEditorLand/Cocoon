@@ -104,7 +104,7 @@ directory.
 | Module                       | Files | Key exports                                                                                                                                               | Responsibility                                                                                           |
 | ---------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `Drive.ts`                   | 11    | `Drive`, `DriveCalls`, `DeltaCalls`, `ConfigurationData`, `ConfigurationInspect`, `ApplyConfigurationChange`, `ExtensionDelta`, `ApplyExtensionDelta`     | Startup and runtime calls into `ExtHostWorkspace`, `ExtHostConfiguration`, and `ExtHostExtensionService` |
-| `EditorFlow.ts`              | 71    | `CreateEditorFlowState`, `EditorFlowStateOf`, `ResolveEditorIdForUri`, `BuildEditorFlowRoutes`                                                            | Per-dispatcher document, editor, selection, and tab mirror with explicit transitions                     |
+| `EditorFlow.ts`              | 71    | `CreateEditorFlowState`, `EditorFlowStateOf`, `ResolveEditorIDForURI`, `BuildEditorFlowRoutes`                                                            | Per-dispatcher document, editor, selection, and tab mirror with explicit transitions                     |
 | `Handshake.ts`               | 6     | `CreateHandshake`, `DefaultHandshakeTimeoutMs`, `Phase`, `HandshakeHooks`                                                                                 | `wait-ready` -> `wait-initialized` -> `rpc` state machine                                                |
 | `InitData.ts`                | 23    | `BuildInitData`, `NormalizeInitData`, `ScanExtensions`, `ReadInitDataFile`, `VerifyCommit`, `VerifyPackaging`, `ResolveProduct`, language and URI helpers | InitData construction, normalization, and product verification                                           |
 | `Latency.ts`                 | 2     | `LatencyBudgets`, `Measure`                                                                                                                               | Declared latency budgets and wall-clock measurement                                                      |
@@ -113,7 +113,7 @@ directory.
 | `Rest.ts`                    | 2     | `Entry`, `ResolveOut`                                                                                                                                     | [Rest][Rest] ⛱️ output resolution and required extension-host entry                                      |
 | `Reverse.ts`                 | 461   | `CreateReverse`, `DispatchRequest`, `DispatchNotification`, `ReverseRequests`, `ReverseNotifications`                                                     | Reverse dispatch from Mountain/Sky methods onto `ExtHostContext` proxies                                 |
 | `ReverseDefaults.ts`         | 27    | `LoadBridgeRuntime`, buffer helpers, `SendExtensionHostTerminate`, lifecycle helpers, `WaitForExtensionHostStorageFlush`                                  | Buffer conversion, terminate-frame send, lifecycle cell, and storage-call tracking                       |
-| `Server.ts`                  | 48    | `Start`, `Stop`, `SetMountainHandlers`, `AttachExtHost`, `DetachExtHost`, `SendToExtHost`, `GrpcError`, `GrpcStatus`                                      | [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server, authentication, cancellation, and ext-host sink         |
+| `Server.ts`                  | 48    | `Start`, `Stop`, `SetMountainHandlers`, `AttachExtHost`, `DetachExtHost`, `SendToExtHost`, `gRPCError`, `gRPCStatus`                                      | [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server, authentication, cancellation, and ext-host sink         |
 | `Socket.ts`                  | 8     | `TransportPlan`, `SocketSource`, `Listen`, `Inherited`, `PipePath`                                                                                        | Named pipe or Unix socket listener, inherited descriptor, and transport plan                             |
 | `Tiles.ts`                   | 13    | `CocoonTiles`, `InitDataDefaults`, `Known`, `Handle`, `Evidence_Of`, `Evidence_Errors`, `Path_Errors`                                                     | Tile registry, evidence checks, and InitData default projection                                          |
 | `Source/Protocol/Generated/` | 2     | `ReversePolicy.ts` (policy + `RouteFacts`), `ReverseRoutes.ts` (generated)                                                                                | Authored reverse-route policy, parity facts, and generated route rows                                    |
@@ -123,9 +123,9 @@ directory.
 > `Reverse.ts` is the largest module at 461 files. Its directory groups routes
 > by domain under `Source/Protocol/Reverse/`: Activate, Comments, Configuration,
 > Contract, Core, CustomEditor, Debug, Diagnostics, Documents, Editor,
-> FileSystem, Inset, Language, LanguageModel, LowFrequency, Mcp, Notebook,
+> FileSystem, Inset, Language, LanguageModel, LowFrequency, MCP, Notebook,
 > Power, Provider, QuickInput, Route, SCM, Search, Task, TaskFlow, Terminal,
-> Testing, Tree, UriOpener, Webview, Window, Wiring, Workbench, and Workspace.
+> Testing, Tree, URIOpener, Webview, Window, Wiring, Workbench, and Workspace.
 
 ---
 
