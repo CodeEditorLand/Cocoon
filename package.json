@@ -35,6 +35,7 @@
 		"prepublishOnly": "sh Source/prepublishOnly.sh",
 		"smoke": "node Source/Smoke.mjs",
 		"test": "vitest --run",
+		"test:protocol": "vitest --run Test/Protocol",
 		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},
 	"dependencies": {
