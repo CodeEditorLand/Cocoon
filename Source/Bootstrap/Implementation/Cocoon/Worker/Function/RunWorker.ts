@@ -42,16 +42,12 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 
 	Channel.port1.on("close", NotifyClosed);
 
-	const Environment: Record<string, string> = {};
-
-	for (const [Key, Value] of Object.entries(process.env)) {
-		if (typeof Value === "string") Environment[Key] = Value;
-	}
-
+	// `Worker` inherits a copy of `process.env` by default; do not clone the
+	// whole environment into `workerData` only for the worker to copy it back.
 	const Instance = new Worker(WorkerSource(), {
 		eval: true,
 
-		workerData: { Env: Environment, Out: Options.Out },
+		workerData: { Out: Options.Out },
 	});
 
 	Instance.on("error", (Error: Error) => {

@@ -17,6 +17,6 @@ export default (): Configuration => ({
 	Emit:
 		ReadBoolean("Emit", true) &&
 		ReadBoolean("Capture", true) &&
-		process.env["NODE_ENV"] !== "production",
+		process.env.NODE_ENV !== "production",
 	Pipe: ReadString("Pipe", "http://127.0.0.1:4318"),
 });

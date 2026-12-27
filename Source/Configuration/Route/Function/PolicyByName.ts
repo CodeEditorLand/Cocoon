@@ -4,11 +4,11 @@
  * @module Configuration/Route/Function/PolicyByName
  */
 
-import RoutePolicies from "../Value/RoutePolicies.js";
+import RoutePolicyMap from "../Value/RoutePolicyMap.js";
 
 import type RelayPolicy from "../Interface/RelayPolicy.js";
 
 /** Policy row for a named route, if the table declares one. */
 export default (Name: string): RelayPolicy | undefined => {
-	return RoutePolicies.find(([Each]) => Each === Name)?.[1];
+	return RoutePolicyMap.get(Name);
 };

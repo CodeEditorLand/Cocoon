@@ -4,10 +4,6 @@
  * @module Protocol/Relay/Function/Transport/CreateRelay
  */
 
-import * as http2 from "node:http2";
-
-import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
-
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 
 import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
@@ -18,33 +14,7 @@ import type RelayHook from "../../Type/RelayHook.js";
 
 import type RelayOptions from "../../Interface/RelayOptions.js";
 
-import DropFileDataMethod from "../../Value/DropFileDataMethod.js";
-
-import LanguageFileDataMethods from "../../Value/LanguageFileDataMethods.js";
-
-import RelayPath from "../../Value/RelayPath.js";
-
-import RelayTokenHeader from "../../Value/RelayTokenHeader.js";
-
-import State from "../../Value/State.js";
-
-import Connection from "../Address/Connection.js";
-
-import RelayAddress from "../Address/RelayAddress.js";
-
-import RequireTLS from "../Address/RequireTLS.js";
-
-import SplitAddress from "../Address/SplitAddress.js";
-
-import AcquireSession, { WatchSessionError } from "./AcquireSession.js";
-
-import DecodeResponse from "../Codec/DecodeResponse.js";
-
-import EncodeRequest from "../Codec/EncodeRequest.js";
-
-import Frame from "../Codec/Frame.js";
-
-import Unframe from "../Codec/Unframe.js";
+import Shared from "../Flow/Shared.js";
 
 import EncodeWebviewPostMessage from "../Method/EncodeWebviewPostMessage.js";
 
@@ -54,13 +24,25 @@ import RelayParameters from "../Method/RelayParameters.js";
 
 import InterceptMainThreadCall from "../Queue/InterceptMainThreadCall.js";
 
-import DecodeDropFileData from "./DecodeDropFileData.js";
+import Connection from "../Address/Connection.js";
 
-import ResolveShowTextDocumentEditor from "./ResolveShowTextDocumentEditor.js";
+import RelayAddress from "../Address/RelayAddress.js";
+
+import RequireTLS from "../Address/RequireTLS.js";
+
+import SplitAddress from "../Address/SplitAddress.js";
 
 /**
  * Creates the Relay hook that forwards `MainThread*Shape` `Relay` calls to
  * Mountain's `Vine.CocoonService/ProcessMountainRequest` over loopback gRPC.
+ *
+ * Every call is submitted to the endpoint's shared flow controller
+ * (`Protocol/Relay/Function/Flow`): at most `Limits.MaxInFlight` HTTP/2
+ * streams are open at once, the rest wait in a bounded FIFO, and consecutive
+ * decoration / diagnostics / SCM calls for the same provider fold into one
+ * pending request. A burst of git decoration or SCM resource updates therefore
+ * travels as a handful of streams instead of thousands, which is what kept
+ * nghttp2 resetting the shared session with `NGHTTP2_ENHANCE_YOUR_CALM`.
  */
 export default (Options: RelayOptions = {}): RelayHook => {
 	const Timeout = Options.Timeout ?? 5000;
@@ -74,8 +56,6 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		const Local = InterceptMainThreadCall(Surface, Method, Arguments);
 
 		if (Local) return Local.Value;
-
-		const ID = ++State.Counter;
 
 		const Address = Options.Address ?? RelayAddress();
 
@@ -91,274 +71,60 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				? EncodeWebviewPostMessage(Arguments)
 				: RelayParameters(Method, Arguments);
 
-		const Body = Frame(
-			EncodeRequest(
-				ID,
+		let ConnectionInfo: ReturnType<typeof Connection>;
 
-				WireMethod,
+		try {
+			const Record = RouteFromEnv();
 
-				Buffer.from(
-					JSON.stringify(Parameters),
+			const Policy = PolicyOf(Record);
 
-					"utf8",
-				),
-			),
-		);
-
-		return new Promise((Resolve, Reject) => {
-			let ConnectionInfo: ReturnType<typeof Connection>;
-
-			try {
-				const Record = RouteFromEnv();
-
-				const Policy = PolicyOf(Record);
-
-				if (Policy.Transport === "Disabled") {
-					throw new Error(`Relay:Policy:Disabled:${Record.Route}`);
-				}
-
-				const { Host } = SplitAddress(Address);
-
-				if (!AllowsPeer(Policy, Host)) {
-					throw new Error(`Relay:Address:non_loopback:${Host}`);
-				}
-
-				if (Policy.RequireToken && !Token) {
-					throw new Error(
-						`Relay:Policy:Token:missing:${Record.Route}`,
-					);
-				}
-
-				RequireTLS(Policy, Record.Route);
-
-				ConnectionInfo = Connection(Address, Policy);
-			} catch (Failure: any) {
-				Reject(Failure);
-
-				return;
+			if (Policy.Transport === "Disabled") {
+				throw new Error(`Relay:Policy:Disabled:${Record.Route}`);
 			}
 
-			const Client = AcquireSession(
-				ConnectionInfo.URL,
+			const { Host } = SplitAddress(Address);
 
-				ConnectionInfo.Options,
+			if (!AllowsPeer(Policy, Host)) {
+				throw new Error(`Relay:Address:non_loopback:${Host}`);
+			}
+
+			if (Policy.RequireToken && !Token) {
+				throw new Error(
+					`Relay:Policy:Token:missing:${Record.Route}`,
+				);
+			}
+
+			RequireTLS(Policy, Record.Route);
+
+			ConnectionInfo = Connection(Address, Policy);
+		} catch (Failure: any) {
+			return Promise.reject(
+				Failure instanceof Error
+					? Failure
+					: new Error(String(Failure)),
 			);
+		}
 
-			let Settled = false;
+		return Shared(ConnectionInfo.URL).Submit({
+			Arguments: Array.isArray(Arguments) ? Arguments : [],
 
-			let Timer: ReturnType<typeof setTimeout> | undefined;
+			Method,
 
-			let Request: http2.ClientHttp2Stream | undefined;
+			Options: ConnectionInfo.Options,
 
-			let Fail: (Failure: Error) => void;
+			Parameters,
 
-			let UnwatchSessionError: (() => void) | undefined;
+			ParamText: JSON.stringify(Parameters),
 
-			const OnSessionError = (Failure: Error): void => {
-				Fail(new Error(`Relay:Connect:${Failure.message}`));
-			};
+			Surface,
 
-			const Cleanup = (): void => {
-				if (Timer) clearTimeout(Timer);
+			Timeout: MethodTimeout,
 
-				UnwatchSessionError?.();
+			Token,
 
-				UnwatchSessionError = undefined;
-			};
+			URL: ConnectionInfo.URL,
 
-			Fail = (Failure: Error): void => {
-				if (Settled) return;
-
-				Settled = true;
-
-				Cleanup();
-
-				try {
-					Request?.close(http2.constants.NGHTTP2_CANCEL);
-				} catch {}
-
-				Reject(Failure);
-			};
-
-			Timer = setTimeout(() => {
-				Fail(
-					new Error(
-						`Relay:Timeout:${Surface}/${Method}:${MethodTimeout}ms`,
-					),
-				);
-			}, MethodTimeout);
-
-			// Subscribe through the session's single shared error fan-out;
-			// adding a listener per pending RPC exceeded Node's default
-			// MaxListeners budget on the shared ClientHttp2Session.
-			UnwatchSessionError = WatchSessionError(Client, OnSessionError);
-
-			const Headers: Record<string, string> = {
-				":method": "POST",
-
-				":path": RelayPath,
-
-				"content-type": "application/grpc",
-
-				te: "trailers",
-			};
-
-			if (Token) {
-				Headers[RelayTokenHeader] = Token;
-			}
-
-			try {
-				Request = Client.request(Headers);
-			} catch (Failure) {
-				Fail(
-					new Error(
-						`Relay:Stream:${Failure instanceof Error ? Failure.message : String(Failure)}`,
-					),
-				);
-
-				return;
-			}
-
-			const Stream = Request;
-
-			if (!Stream) return;
-
-			const Chunks: Buffer[] = [];
-
-			let Status = "0";
-
-			let Message = "";
-
-			const ReadStatus = (Source: Record<string, any>): void => {
-				if (Source["grpc-status"] !== undefined) {
-					Status = String(Source["grpc-status"]);
-				}
-
-				if (Source["grpc-message"] !== undefined) {
-					Message = String(Source["grpc-message"]);
-				}
-			};
-
-			Stream.on("response", (ResponseHeaders: Record<string, any>) => {
-				ReadStatus(ResponseHeaders);
-			});
-
-			Stream.on("data", (Chunk: Buffer | string) => {
-				Chunks.push(
-					typeof Chunk === "string"
-						? Buffer.from(Chunk)
-						: Buffer.from(Chunk),
-				);
-			});
-
-			Stream.on("trailers", (Trailers: Record<string, any>) => {
-				ReadStatus(Trailers);
-			});
-
-			Stream.on("error", (Failure: Error) => {
-				Fail(new Error(`Relay:Stream:${Failure.message}`));
-			});
-
-			Stream.on("end", () => {
-				if (Settled) return;
-
-				if (Status !== "0") {
-					Fail(
-						new Error(
-							`Relay:Status:${Status}:${DecodegRPCMessage(Message) || "unknown"}`,
-						),
-					);
-
-					return;
-				}
-
-				try {
-					const Message = Unframe(Buffer.concat(Chunks));
-
-					if (!Message) {
-						Fail(new Error("Relay:Response:empty_frame"));
-
-						return;
-					}
-
-					const Response = DecodeResponse(Message);
-
-					if (Response.Error) {
-						Fail(
-							new Error(
-								`Relay:Remote:${Response.Error.Code}:${Response.Error.Message}`,
-							),
-						);
-
-						return;
-					}
-
-					const Text = Response.Result.toString("utf8").trim();
-
-					let Value: unknown = undefined;
-
-					if (Text.length > 0) {
-						Value = JSON.parse(Text);
-					}
-
-					const Finish = (Final: unknown): void => {
-						if (Settled) return;
-
-						Settled = true;
-
-						Cleanup();
-
-						Resolve(Final);
-					};
-
-					if (WireMethod === "showTextDocument") {
-						// Mountain already answered; the editor-id resolver has
-						// its own bounded wait, so the RPC timer must not reject
-						// while the ext-host editor mirror catches up.
-						clearTimeout(Timer);
-
-						void ResolveShowTextDocumentEditor(
-							Arguments,
-
-							Value,
-						).then(
-							(EditorID) => Finish(EditorID),
-
-							() => Finish(undefined),
-						);
-
-						return;
-					}
-
-					if (
-						WireMethod === DropFileDataMethod ||
-						LanguageFileDataMethods.has(WireMethod)
-					) {
-						void DecodeDropFileData(Value).then(
-							(Decoded) => Finish(Decoded),
-
-							(Failure: unknown) =>
-								Fail(
-									Failure instanceof Error
-										? Failure
-										: new Error(String(Failure)),
-								),
-						);
-
-						return;
-					}
-
-					Finish(Value);
-				} catch (Failure: any) {
-					Fail(
-						Failure instanceof Error
-							? Failure
-							: new Error(String(Failure)),
-					);
-				}
-			});
-
-			Stream.end(Body);
+			WireMethod,
 		});
 	};
 };

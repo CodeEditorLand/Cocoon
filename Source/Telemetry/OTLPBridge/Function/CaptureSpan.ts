@@ -140,7 +140,7 @@ const Pump = (): void => {
 		return;
 	}
 
-	if (process.env["NODE_ENV"] === "production") return;
+	if (process.env.NODE_ENV === "production") return;
 
 	if (!State.OTLPAvailable) {
 		QueuedSpans = [];
@@ -262,11 +262,14 @@ export default (
 
 	Attributes: SpanAttributes = [],
 ): void => {
-	// Build-time gate: esbuild folds `process.env.NODE_ENV` to the
-	// literal `"production"` for prod, this comparison becomes
-	// `"production" !== "production"` → `false` → early-return. Every
-	// JSON.stringify / span payload below is then dead-coded in prod.
-	if (process.env["NODE_ENV"] === "production") return;
+	// Build-time gate: Rest's OXC define fold (fed by Cocoon's
+	// `BundlePlan` define file) replaces the static `process.env.NODE_ENV`
+	// member with the literal `"production"` for prod, this comparison
+	// becomes `"production" !== "production"` → `false` → early-return.
+	// Every JSON.stringify / span payload below is then dead-coded in
+	// prod. Keep this a dot access: a bracket read is not a static member
+	// expression and the define pass cannot fold it.
+	if (process.env.NODE_ENV === "production") return;
 
 	if (!State.OTLPAvailable) return;
 

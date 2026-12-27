@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `WorkerSource() -> string`: inline ESM worker bootstrap that
- *   - copies `workerData.Env` into `process.env`, sets `LAND_VSCODE_OUT` and
+ *   - relies on the worker's inherited `process.env`, sets `LAND_VSCODE_OUT` and
  *     `VSCODE_WILL_SEND_MESSAGE_PORT=1`, and sets `_VSCODE_FILE_ROOT`;
  *   - installs `process.parentPort` (Electron-style `{ ports }` message event)
  *     over `worker_threads.parentPort`, wrapping the received Node

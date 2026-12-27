@@ -16,13 +16,13 @@ import LoopbackPolicy from "../Value/LoopbackPolicy.js";
 
 import RemotePolicy from "../Value/RemotePolicy.js";
 
-import RoutePolicies from "../Value/RoutePolicies.js";
+import RoutePolicyMap from "../Value/RoutePolicyMap.js";
 
 /** Resolves the Relay policy for one route record (Vine `Route::Policy_Of`). */
 export default (Record: RouteRecord): RelayPolicy => {
-	const Named = RoutePolicies.find(([Name]) => Name === Record.Route);
+	const Named = RoutePolicyMap.get(Record.Route);
 
-	if (Named) return Named[1];
+	if (Named) return Named;
 
 	if (
 		Record.Workbench === "Server" ||

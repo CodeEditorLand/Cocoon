@@ -6,19 +6,16 @@
 
 import ProtocolEnvironment from "../../Port/Value/ProtocolEnvironment.js";
 
-/** Inline worker bootstrap source (ESM). */
-export default (): string => {
-	return `import { parentPort, workerData } from "node:worker_threads";
+/**
+ * Precompiled inline worker bootstrap source (ESM). The environment keys are
+ * module constants, so the template is evaluated once at module load instead
+ * of rebuilding the same source string for every worker spawn.
+ */
+const Source = `import { parentPort, workerData } from "node:worker_threads";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const { Out, Env } = workerData ?? {};
-
-if (Env) {
-	for (const [Key, Value] of Object.entries(Env)) {
-		if (typeof Value === "string") process.env[Key] = Value;
-	}
-}
+const { Out } = workerData ?? {};
 
 process.env["LAND_VSCODE_OUT"] = Out;
 process.env["${ProtocolEnvironment.WillSendMessagePort}"] = "${ProtocolEnvironment.Enabled}";
@@ -48,4 +45,6 @@ if (!process.parentPort) {
 
 await import(pathToFileURL(path.join(Out, "vs/workbench/api/node/extensionHostProcess.js")).href);
 `;
-};
+
+/** Inline worker bootstrap source (ESM). */
+export default (): string => Source;
