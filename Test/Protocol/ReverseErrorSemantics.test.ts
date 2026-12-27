@@ -11,8 +11,8 @@
  *   `Cocoon:Reverse:UnmappedNotification:<Method>` for a notification and
  *   `NotFound` `Cocoon:Reverse:UnmappedRequest:<Method>` for a request — even
  *   when the parameter text is malformed JSON. This is the Cocoon-side
- *   counterpart of Mountain's `ReactorRpc::Notification::Unknown` /
- *   `ReactorRpc::Request::Finish` degradation accounting: an unknown or gap
+ *   counterpart of Mountain's `ReactorRPC::Notification::Unknown` /
+ *   `ReactorRPC::Request::Finish` degradation accounting: an unknown or gap
  *   method is never reported as delivered.
  * - Mapped methods with malformed JSON reject with `InvalidArgument`
  *   `Cocoon:Reverse:InvalidJSON:<Method>` before the handler runs.
@@ -34,7 +34,7 @@
  *   encoding in `HandleSendNotification` / `HandleProcessRequest` (covered by
  *   the server tests).
  * - The state-changing names mirror Mountain's
- *   `ReactorRpc::Notification::STATE_CHANGING` list, but the dispatcher is
+ *   `ReactorRPC::Notification::STATE_CHANGING` list, but the dispatcher is
  *   name-agnostic: every mapped notification handler failure propagates, not
  *   only those names.
  */
