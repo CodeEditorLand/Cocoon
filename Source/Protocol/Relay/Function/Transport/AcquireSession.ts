@@ -31,6 +31,7 @@ const SessionErrorWatchers = new WeakMap<
  */
 export const WatchSessionError = (
 	Session: http2.ClientHttp2Session,
+
 	Listener: SessionErrorListener,
 ): (() => void) => {
 	let Watchers = SessionErrorWatchers.get(Session);

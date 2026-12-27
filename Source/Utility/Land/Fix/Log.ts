@@ -75,39 +75,42 @@ const SerializeContext = (
 	const Ancestors: unknown[] = [];
 
 	try {
-		return JSON.stringify(Context, function (
-			this: unknown,
+		return JSON.stringify(
+			Context,
+			function (
+				this: unknown,
 
-			_Key: string,
+				_Key: string,
 
-			Value: unknown,
-		) {
-			if (Value instanceof Error) {
-				return { message: Value.message, name: Value.name };
-			}
-
-			if (typeof Value === "bigint") return String(Value);
-
-			if (typeof Value === "function") return "[Function]";
-
-			if (typeof Value === "object" && Value !== null) {
-				// `this` is the holder of `Value`; unwind to it so only objects on
-				// the current path count as ancestors. A reference shared by two
-				// sibling properties is serialized twice, not reported as circular.
-				while (
-					Ancestors.length > 0 &&
-					Ancestors[Ancestors.length - 1] !== this
-				) {
-					Ancestors.pop();
+				Value: unknown,
+			) {
+				if (Value instanceof Error) {
+					return { message: Value.message, name: Value.name };
 				}
 
-				if (Ancestors.includes(Value)) return "[Circular]";
+				if (typeof Value === "bigint") return String(Value);
 
-				Ancestors.push(Value);
-			}
+				if (typeof Value === "function") return "[Function]";
 
-			return Value;
-		});
+				if (typeof Value === "object" && Value !== null) {
+					// `this` is the holder of `Value`; unwind to it so only objects on
+					// the current path count as ancestors. A reference shared by two
+					// sibling properties is serialized twice, not reported as circular.
+					while (
+						Ancestors.length > 0 &&
+						Ancestors[Ancestors.length - 1] !== this
+					) {
+						Ancestors.pop();
+					}
+
+					if (Ancestors.includes(Value)) return "[Circular]";
+
+					Ancestors.push(Value);
+				}
+
+				return Value;
+			},
+		);
 	} catch {
 		return '"[Unserializable]"';
 	}

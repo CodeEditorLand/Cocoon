@@ -250,9 +250,8 @@ describe("Cocoon runtime boundaries", () => {
 
 		vi.resetModules();
 
-		const UpperOff = (
-			await import("../Source/Utility/Land/Fix/Log.js")
-		).default;
+		const UpperOff = (await import("../Source/Utility/Land/Fix/Log.js"))
+			.default;
 
 		expect(UpperOff.IsEnabled()).toBe(false);
 

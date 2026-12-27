@@ -39,179 +39,178 @@ import type { ReverseRouteRow } from "../../../../Generated/ReverseRoutes.js";
 
 const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
-		Key: "$acceptActiveTerminalChanged",
-
-		Kind: "Notification",
-
-		Shape: "ExtHostTerminalService",
-
-		Proxy: "$acceptActiveTerminalChanged",
-
 		Family: "TerminalService",
 
 		HandlerId: "Reverse.ts#$acceptActiveTerminalChanged",
 
+		Key: "$acceptActiveTerminalChanged",
+
+		Kind: "Notification",
+
+		Proxy: "$acceptActiveTerminalChanged",
+
+		Shape: "ExtHostTerminalService",
+
 		Source: "HandTable:RetainedTerminalNotification",
 	},
 
 	{
-		Key: "$acceptTerminalShellType",
-
-		Kind: "Notification",
-
-		Shape: "ExtHostTerminalService",
-
-		Proxy: "$acceptTerminalShellType",
-
 		Family: "TerminalService",
 
 		HandlerId: "Reverse.ts#$acceptTerminalShellType",
 
+		Key: "$acceptTerminalShellType",
+
+		Kind: "Notification",
+
+		Proxy: "$acceptTerminalShellType",
+
+		Shape: "ExtHostTerminalService",
+
 		Source: "HandTable:RetainedTerminalNotification",
 	},
 
 	{
-		Key: "$acceptTerminalTitleChange",
-
-		Kind: "Notification",
-
-		Shape: "ExtHostTerminalService",
-
-		Proxy: "$acceptTerminalTitleChange",
-
 		Family: "TerminalService",
 
 		HandlerId: "Reverse.ts#$acceptTerminalTitleChange",
 
+		Key: "$acceptTerminalTitleChange",
+
+		Kind: "Notification",
+
+		Proxy: "$acceptTerminalTitleChange",
+
+		Shape: "ExtHostTerminalService",
+
 		Source: "HandTable:RetainedTerminalNotification",
 	},
 
 	{
+		Family: "DebugService",
+
+		HandlerId: "Reverse.ts#ExtHostDebug$sendDAPRequest",
+
 		Key: "ExtHostDebug$sendDAPRequest",
 
 		Kind: "Request",
 
-		Shape: "ExtHostDebugService",
-
 		Proxy: "$sendDAMessage",
 
-		Family: "DebugService",
-
-		HandlerId: "Reverse.ts#ExtHostDebug$sendDAPRequest",
+		Shape: "ExtHostDebugService",
 
 		Source: "HandTable:RetainedDebugRequestKind",
 	},
 
 	{
-		Key: "ExtHostDebugService$provideDebugAdapter",
-
-		Kind: "Request",
-
-		Shape: "ExtHostDebugService",
-
-		Proxy: "$provideDebugAdapter",
-
 		Family: "DebugService",
 
 		HandlerId: "Reverse.ts#ExtHostDebugService$provideDebugAdapter",
 
+		Key: "ExtHostDebugService$provideDebugAdapter",
+
+		Kind: "Request",
+
+		Proxy: "$provideDebugAdapter",
+
+		Shape: "ExtHostDebugService",
+
 		Source: "HandTable:RetainedDebugRequest",
 	},
 
 	{
+		Family: "DebugService",
+
+		HandlerId: "Reverse.ts#ExtHostDebugService$provideDebugConfigurations",
+
 		Key: "ExtHostDebugService$provideDebugConfigurations",
 
 		Kind: "Request",
 
-		Shape: "ExtHostDebugService",
-
 		Proxy: "$provideDebugConfigurations",
 
-		Family: "DebugService",
-
-		HandlerId:
-			"Reverse.ts#ExtHostDebugService$provideDebugConfigurations",
+		Shape: "ExtHostDebugService",
 
 		Source: "HandTable:RetainedDebugRequest",
 	},
 
 	{
-		Key: "ExtHostDebugService$resolveDebugConfiguration",
-
-		Kind: "Request",
-
-		Shape: "ExtHostDebugService",
-
-		Proxy: "$resolveDebugConfiguration",
-
 		Family: "DebugService",
 
 		HandlerId: "Reverse.ts#ExtHostDebugService$resolveDebugConfiguration",
 
+		Key: "ExtHostDebugService$resolveDebugConfiguration",
+
+		Kind: "Request",
+
+		Proxy: "$resolveDebugConfiguration",
+
+		Shape: "ExtHostDebugService",
+
 		Source: "HandTable:RetainedDebugRequest",
 	},
 
 	{
-		Key: "ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
-
-		Kind: "Request",
-
-		Shape: "ExtHostDebugService",
-
-		Proxy: "$resolveDebugConfigurationWithSubstitutedVariables",
-
 		Family: "DebugService",
 
 		HandlerId:
 			"Reverse.ts#ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
 
+		Key: "ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+
+		Kind: "Request",
+
+		Proxy: "$resolveDebugConfigurationWithSubstitutedVariables",
+
+		Shape: "ExtHostDebugService",
+
 		Source: "HandTable:RetainedDebugRequest",
 	},
 
 	{
-		Key: "ExtHostDebugService$startDASession",
-
-		Kind: "Request",
-
-		Shape: "ExtHostDebugService",
-
-		Proxy: "$startDASession",
-
 		Family: "DebugService",
 
 		HandlerId: "Reverse.ts#ExtHostDebugService$startDASession",
 
+		Key: "ExtHostDebugService$startDASession",
+
+		Kind: "Request",
+
+		Proxy: "$startDASession",
+
+		Shape: "ExtHostDebugService",
+
 		Source: "HandTable:RetainedDebugRequest",
 	},
 
 	{
-		Key: "ExtHostDebugService$stopDASession",
-
-		Kind: "Request",
-
-		Shape: "ExtHostDebugService",
-
-		Proxy: "$stopDASession",
-
 		Family: "DebugService",
 
 		HandlerId: "Reverse.ts#ExtHostDebugService$stopDASession",
 
+		Key: "ExtHostDebugService$stopDASession",
+
+		Kind: "Request",
+
+		Proxy: "$stopDASession",
+
+		Shape: "ExtHostDebugService",
+
 		Source: "HandTable:RetainedDebugRequest",
 	},
 
 	{
+		Family: "DebugService",
+
+		HandlerId: "Reverse.ts#ExtHostDebugService$substituteVariables",
+
 		Key: "ExtHostDebugService$substituteVariables",
 
 		Kind: "Request",
 
-		Shape: "ExtHostDebugService",
-
 		Proxy: "$substituteVariables",
 
-		Family: "DebugService",
-
-		HandlerId: "Reverse.ts#ExtHostDebugService$substituteVariables",
+		Shape: "ExtHostDebugService",
 
 		Source: "HandTable:RetainedDebugRequest",
 	},

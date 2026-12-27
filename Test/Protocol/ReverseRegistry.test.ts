@@ -182,6 +182,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 			expect(
 				Other[Row.Key],
+
 				`${Row.Key} not dispatchable under the other kind`,
 			).toBeUndefined();
 		}
