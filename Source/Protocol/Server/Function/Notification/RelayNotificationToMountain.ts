@@ -24,7 +24,9 @@ import RelayAddress from "../../../Relay/Function/Address/RelayAddress.js";
 
 import SplitAddress from "../../../Relay/Function/Address/SplitAddress.js";
 
-import AcquireSession from "../../../Relay/Function/Transport/AcquireSession.js";
+import AcquireSession, {
+	WatchSessionError,
+} from "../../../Relay/Function/Transport/AcquireSession.js";
 
 import Frame from "../../../Relay/Function/Codec/Frame.js";
 
@@ -133,6 +135,8 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 
 		let Fail: (Failure: Error) => void;
 
+		let UnwatchSessionError: (() => void) | undefined;
+
 		const OnSessionError = (Failure: Error): void => {
 			Fail(new Error(`Relay:Connect:${Failure.message}`));
 		};
@@ -140,7 +144,9 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 		const Cleanup = (): void => {
 			if (Timer) clearTimeout(Timer);
 
-			Client.off?.("error", OnSessionError);
+			UnwatchSessionError?.();
+
+			UnwatchSessionError = undefined;
 		};
 
 		Fail = (Failure: Error): void => {
@@ -163,7 +169,9 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 			);
 		}, Timeout);
 
-		Client.on?.("error", OnSessionError);
+		// Use the session's single shared error fan-out instead of adding an
+		// `error` listener per notification frame.
+		UnwatchSessionError = WatchSessionError(Client, OnSessionError);
 
 		const Headers: Record<string, string> = {
 			":method": "POST",

@@ -36,7 +36,7 @@ import RequireTLS from "../Address/RequireTLS.js";
 
 import SplitAddress from "../Address/SplitAddress.js";
 
-import AcquireSession from "./AcquireSession.js";
+import AcquireSession, { WatchSessionError } from "./AcquireSession.js";
 
 import DecodeResponse from "../Codec/DecodeResponse.js";
 
@@ -152,6 +152,8 @@ export default (Options: RelayOptions = {}): RelayHook => {
 
 			let Fail: (Failure: Error) => void;
 
+			let UnwatchSessionError: (() => void) | undefined;
+
 			const OnSessionError = (Failure: Error): void => {
 				Fail(new Error(`Relay:Connect:${Failure.message}`));
 			};
@@ -159,7 +161,9 @@ export default (Options: RelayOptions = {}): RelayHook => {
 			const Cleanup = (): void => {
 				if (Timer) clearTimeout(Timer);
 
-				Client.off?.("error", OnSessionError);
+				UnwatchSessionError?.();
+
+				UnwatchSessionError = undefined;
 			};
 
 			Fail = (Failure: Error): void => {
@@ -184,7 +188,10 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				);
 			}, MethodTimeout);
 
-			Client.on?.("error", OnSessionError);
+			// Subscribe through the session's single shared error fan-out;
+			// adding a listener per pending RPC exceeded Node's default
+			// MaxListeners budget on the shared ClientHttp2Session.
+			UnwatchSessionError = WatchSessionError(Client, OnSessionError);
 
 			const Headers: Record<string, string> = {
 				":method": "POST",
