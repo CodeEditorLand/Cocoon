@@ -15,7 +15,7 @@ export interface ReverseRouteRow {
 
 	readonly Family: string;
 
-	readonly HandlerId: string;
+	readonly HandlerID: string;
 
 	readonly Source: string;
 }
@@ -27,7 +27,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTheming",
 		"Proxy": "$onColorThemeChange",
 		"Family": "Theming",
-		"HandlerId": "Reverse.ts#$acceptActiveColorTheme",
+		"HandlerID": "Reverse.ts#$acceptActiveColorTheme",
 		"Source": "Mountain:IPC/WindServiceHandlers/Editor/UI/Themes/ThemesSet.rs"
 	},
 	{
@@ -36,7 +36,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostConfiguration",
 		"Proxy": "$acceptConfigurationChanged",
 		"Family": "Configuration",
-		"HandlerId": "Reverse.ts#$acceptConfigurationChanged",
+		"HandlerID": "Reverse.ts#$acceptConfigurationChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -45,7 +45,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionNameChanged",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#$acceptDebugSessionNameChanged",
+		"HandlerID": "Reverse.ts#$acceptDebugSessionNameChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -54,7 +54,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptDefaultProfile",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptDefaultProfile",
+		"HandlerID": "Reverse.ts#$acceptDefaultProfile",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -63,7 +63,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDiagnostics",
 		"Proxy": "$acceptMarkersChange",
 		"Family": "Diagnostics",
-		"HandlerId": "Reverse.ts#$acceptDiagnosticsChanged",
+		"HandlerID": "Reverse.ts#$acceptDiagnosticsChanged",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/Diagnostics/Mirror/NotifyDiagnosticsChanged.rs"
 	},
 	{
@@ -72,7 +72,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemEventService",
 		"Proxy": "$onDidRunFileOperation",
 		"Family": "FileSystemEventService",
-		"HandlerId": "Reverse.ts#$acceptDidCreateFiles",
+		"HandlerID": "Reverse.ts#$acceptDidCreateFiles",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileCloneNative.rs"
 	},
 	{
@@ -81,7 +81,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemEventService",
 		"Proxy": "$onDidRunFileOperation",
 		"Family": "FileSystemEventService",
-		"HandlerId": "Reverse.ts#$acceptDidDeleteFiles",
+		"HandlerID": "Reverse.ts#$acceptDidDeleteFiles",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileDeleteNative.rs"
 	},
 	{
@@ -90,7 +90,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptDidExecuteCommand",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptDidExecuteCommand",
+		"HandlerID": "Reverse.ts#$acceptDidExecuteCommand",
 		"Source": "HandTable"
 	},
 	{
@@ -99,7 +99,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemEventService",
 		"Proxy": "$onDidRunFileOperation",
 		"Family": "FileSystemEventService",
-		"HandlerId": "Reverse.ts#$acceptDidRenameFiles",
+		"HandlerID": "Reverse.ts#$acceptDidRenameFiles",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileRenameNative.rs"
 	},
 	{
@@ -108,7 +108,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptDirtyStateChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#$acceptDirtyStateChanged",
+		"HandlerID": "Reverse.ts#$acceptDirtyStateChanged",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/Notifications/NotifyDirtyStateChanged.rs"
 	},
 	{
@@ -117,7 +117,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$acceptDocumentAndEditorsDelta",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#$acceptDocumentAndEditorsDelta",
+		"HandlerID": "Reverse.ts#$acceptDocumentAndEditorsDelta",
 		"Source": "HandTable"
 	},
 	{
@@ -126,7 +126,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorTabs",
 		"Proxy": "$acceptEditorTabModel",
 		"Family": "EditorTabs",
-		"HandlerId": "Reverse.ts#$acceptEditorTabModel",
+		"HandlerID": "Reverse.ts#$acceptEditorTabModel",
 		"Source": "HandTable"
 	},
 	{
@@ -135,7 +135,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookEditors",
 		"Proxy": "$acceptEditorViewColumns",
 		"Family": "NotebookEditors",
-		"HandlerId": "Reverse.ts#$acceptEditorViewColumns",
+		"HandlerID": "Reverse.ts#$acceptEditorViewColumns",
 		"Source": "HandTable"
 	},
 	{
@@ -144,7 +144,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#$acceptEditorVisibleRangesChanged",
+		"HandlerID": "Reverse.ts#$acceptEditorVisibleRangesChanged",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -153,7 +153,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEmbeddings",
 		"Proxy": "$acceptEmbeddingModels",
 		"Family": "Embeddings",
-		"HandlerId": "Reverse.ts#$acceptEmbeddingModels",
+		"HandlerID": "Reverse.ts#$acceptEmbeddingModels",
 		"Source": "HandTable"
 	},
 	{
@@ -162,7 +162,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptEncodingChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#$acceptEncodingChanged",
+		"HandlerID": "Reverse.ts#$acceptEncodingChanged",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/Notifications/NotifyEncodingChanged.rs"
 	},
 	{
@@ -171,7 +171,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptDidExecuteCommand",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptExecutedTerminalCommand",
+		"HandlerID": "Reverse.ts#$acceptExecutedTerminalCommand",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
@@ -180,7 +180,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$acceptInlineCompletionsUnificationState",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$acceptInlineCompletionsUnificationState",
+		"HandlerID": "Reverse.ts#$acceptInlineCompletionsUnificationState",
 		"Source": "HandTable"
 	},
 	{
@@ -189,7 +189,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$acceptKernelMessageFromRenderer",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#$acceptKernelMessageFromRenderer",
+		"HandlerID": "Reverse.ts#$acceptKernelMessageFromRenderer",
 		"Source": "HandTable"
 	},
 	{
@@ -198,7 +198,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguages",
 		"Proxy": "$acceptLanguageIds",
 		"Family": "Languages",
-		"HandlerId": "Reverse.ts#$acceptLanguageIds",
+		"HandlerID": "Reverse.ts#$acceptLanguageIds",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/Methods/Requests/NotifyLanguageIDs.rs"
 	},
 	{
@@ -207,7 +207,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$acceptLinkPresentation",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#$acceptLinkPresentation",
+		"HandlerID": "Reverse.ts#$acceptLinkPresentation",
 		"Source": "HandTable"
 	},
 	{
@@ -216,7 +216,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$acceptLinkPresentationRules",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#$acceptLinkPresentationRules",
+		"HandlerID": "Reverse.ts#$acceptLinkPresentationRules",
 		"Source": "HandTable"
 	},
 	{
@@ -225,7 +225,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDiagnostics",
 		"Proxy": "$acceptMarkersChange",
 		"Family": "Diagnostics",
-		"HandlerId": "Reverse.ts#$acceptMarkersChange",
+		"HandlerID": "Reverse.ts#$acceptMarkersChange",
 		"Source": "HandTable"
 	},
 	{
@@ -234,7 +234,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentsAndEditors",
 		"Proxy": "$acceptDocumentsAndEditorsDelta",
 		"Family": "DocumentsAndEditors",
-		"HandlerId": "Reverse.ts#$acceptModelAdded",
+		"HandlerID": "Reverse.ts#$acceptModelAdded",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/Notifications/NotifyModelAdded.rs"
 	},
 	{
@@ -243,7 +243,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptModelChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#$acceptModelChanged",
+		"HandlerID": "Reverse.ts#$acceptModelChanged",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/Notifications/NotifyModelChanged.rs"
 	},
 	{
@@ -252,7 +252,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptModelLanguageChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#$acceptModelLanguageChanged",
+		"HandlerID": "Reverse.ts#$acceptModelLanguageChanged",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/Notifications/NotifyModelLanguageChanged.rs"
 	},
 	{
@@ -261,7 +261,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentsAndEditors",
 		"Proxy": "$acceptDocumentsAndEditorsDelta",
 		"Family": "DocumentsAndEditors",
-		"HandlerId": "Reverse.ts#$acceptModelRemoved",
+		"HandlerID": "Reverse.ts#$acceptModelRemoved",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/Notifications/NotifyModelRemoved.rs"
 	},
 	{
@@ -270,7 +270,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptModelSaved",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#$acceptModelSaved",
+		"HandlerID": "Reverse.ts#$acceptModelSaved",
 		"Source": "Mountain:Command/Bootstrap/Commands/CommandSaveDocument.rs"
 	},
 	{
@@ -279,7 +279,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$acceptNotebookAssociation",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#$acceptNotebookAssociation",
+		"HandlerID": "Reverse.ts#$acceptNotebookAssociation",
 		"Source": "HandTable"
 	},
 	{
@@ -288,7 +288,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessAckDataEvent",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptProcessAckDataEvent",
+		"HandlerID": "Reverse.ts#$acceptProcessAckDataEvent",
 		"Source": "HandTable"
 	},
 	{
@@ -297,7 +297,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessInput",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptProcessInput",
+		"HandlerID": "Reverse.ts#$acceptProcessInput",
 		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
 	},
 	{
@@ -306,7 +306,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessRequestCwd",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptProcessRequestCwd",
+		"HandlerID": "Reverse.ts#$acceptProcessRequestCwd",
 		"Source": "HandTable"
 	},
 	{
@@ -315,7 +315,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessRequestInitialCwd",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptProcessRequestInitialCwd",
+		"HandlerID": "Reverse.ts#$acceptProcessRequestInitialCwd",
 		"Source": "HandTable"
 	},
 	{
@@ -324,7 +324,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessRequestLatency",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptProcessRequestLatency",
+		"HandlerID": "Reverse.ts#$acceptProcessRequestLatency",
 		"Source": "HandTable"
 	},
 	{
@@ -333,7 +333,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessResize",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptProcessResize",
+		"HandlerID": "Reverse.ts#$acceptProcessResize",
 		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
 	},
 	{
@@ -342,7 +342,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessShutdown",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptProcessShutdown",
+		"HandlerID": "Reverse.ts#$acceptProcessShutdown",
 		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
 	},
 	{
@@ -351,7 +351,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptReadonlyStateChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#$acceptReadonlyStateChanged",
+		"HandlerID": "Reverse.ts#$acceptReadonlyStateChanged",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/Notifications/NotifyReadonlyStateChanged.rs"
 	},
 	{
@@ -360,7 +360,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickDiff",
 		"Proxy": "$acceptSourceControlDiffInformation",
 		"Family": "QuickDiff",
-		"HandlerId": "Reverse.ts#$acceptSourceControlDiffInformation",
+		"HandlerID": "Reverse.ts#$acceptSourceControlDiffInformation",
 		"Source": "HandTable"
 	},
 	{
@@ -369,7 +369,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostStatusBar",
 		"Proxy": "$acceptStaticEntries",
 		"Family": "StatusBar",
-		"HandlerId": "Reverse.ts#$acceptStaticEntries",
+		"HandlerID": "Reverse.ts#$acceptStaticEntries",
 		"Source": "HandTable"
 	},
 	{
@@ -378,7 +378,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguages",
 		"Proxy": "$acceptSyntaxHighlightingThemeChanged",
 		"Family": "Languages",
-		"HandlerId": "Reverse.ts#$acceptSyntaxHighlightingThemeChanged",
+		"HandlerID": "Reverse.ts#$acceptSyntaxHighlightingThemeChanged",
 		"Source": "Mountain:Environment/Workspace/ConfigurationProvider/UpdateValue/UpdateConfigurationValue.rs"
 	},
 	{
@@ -387,7 +387,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorTabs",
 		"Proxy": "$acceptTabGroupUpdate",
 		"Family": "EditorTabs",
-		"HandlerId": "Reverse.ts#$acceptTabGroupUpdate",
+		"HandlerID": "Reverse.ts#$acceptTabGroupUpdate",
 		"Source": "HandTable"
 	},
 	{
@@ -396,7 +396,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorTabs",
 		"Proxy": "$acceptTabOperation",
 		"Family": "EditorTabs",
-		"HandlerId": "Reverse.ts#$acceptTabOperation",
+		"HandlerID": "Reverse.ts#$acceptTabOperation",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors/CreateEffect.rs"
 	},
 	{
@@ -405,7 +405,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorTabs",
 		"Proxy": "$acceptEditorTabModel",
 		"Family": "EditorTabs",
-		"HandlerId": "Reverse.ts#$acceptTabsChanged",
+		"HandlerID": "Reverse.ts#$acceptTabsChanged",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -414,7 +414,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalClosed",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalClosed",
+		"HandlerID": "Reverse.ts#$acceptTerminalClosed",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -423,7 +423,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$cwdChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$acceptTerminalCwdChange",
+		"HandlerID": "Reverse.ts#$acceptTerminalCwdChange",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
@@ -432,7 +432,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalDimensions",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalDimensions",
+		"HandlerID": "Reverse.ts#$acceptTerminalDimensions",
 		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
 	},
 	{
@@ -441,7 +441,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalInteraction",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalInteraction",
+		"HandlerID": "Reverse.ts#$acceptTerminalInteraction",
 		"Source": "HandTable"
 	},
 	{
@@ -450,7 +450,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalMaximumDimensions",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalMaximumDimensions",
+		"HandlerID": "Reverse.ts#$acceptTerminalMaximumDimensions",
 		"Source": "HandTable"
 	},
 	{
@@ -459,7 +459,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalOpened",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalOpened",
+		"HandlerID": "Reverse.ts#$acceptTerminalOpened",
 		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
 	},
 	{
@@ -468,7 +468,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalProcessData",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalProcessData",
+		"HandlerID": "Reverse.ts#$acceptTerminalProcessData",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -477,7 +477,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalClosed",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalProcessExit",
+		"HandlerID": "Reverse.ts#$acceptTerminalProcessExit",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -486,7 +486,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalProcessId",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalProcessId",
+		"HandlerID": "Reverse.ts#$acceptTerminalProcessId",
 		"Source": "HandTable"
 	},
 	{
@@ -495,7 +495,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalSelection",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalSelection",
+		"HandlerID": "Reverse.ts#$acceptTerminalSelection",
 		"Source": "HandTable"
 	},
 	{
@@ -504,7 +504,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionEnd",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$acceptTerminalShellExecutionEnd",
+		"HandlerID": "Reverse.ts#$acceptTerminalShellExecutionEnd",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
@@ -513,7 +513,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionStart",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$acceptTerminalShellExecutionStart",
+		"HandlerID": "Reverse.ts#$acceptTerminalShellExecutionStart",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
@@ -522,7 +522,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellIntegrationChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$acceptTerminalShellIntegrationActivated",
+		"HandlerID": "Reverse.ts#$acceptTerminalShellIntegrationActivated",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
@@ -531,7 +531,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalInteraction",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$acceptTerminalStateChanged",
+		"HandlerID": "Reverse.ts#$acceptTerminalStateChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 	},
 	{
@@ -540,7 +540,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorDiffInformation",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#$acceptTextEditorDiffInformationChanged",
+		"HandlerID": "Reverse.ts#$acceptTextEditorDiffInformationChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -549,7 +549,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#$acceptTextEditorOptionsChanged",
+		"HandlerID": "Reverse.ts#$acceptTextEditorOptionsChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -558,7 +558,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPositionData",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#$acceptTextEditorViewColumnChanged",
+		"HandlerID": "Reverse.ts#$acceptTextEditorViewColumnChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -567,7 +567,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostStorage",
 		"Proxy": "$acceptValue",
 		"Family": "Storage",
-		"HandlerId": "Reverse.ts#$acceptValue",
+		"HandlerID": "Reverse.ts#$acceptValue",
 		"Source": "HandTable"
 	},
 	{
@@ -576,7 +576,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentsAndEditors",
 		"Proxy": "$acceptDocumentsAndEditorsDelta",
 		"Family": "DocumentsAndEditors",
-		"HandlerId": "Reverse.ts#$acceptVisibleEditorsChanged",
+		"HandlerID": "Reverse.ts#$acceptVisibleEditorsChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -585,7 +585,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#$acceptVisibleRangesChanged",
+		"HandlerID": "Reverse.ts#$acceptVisibleRangesChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -594,7 +594,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$acceptWorkspaceData",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#$acceptWorkspaceData",
+		"HandlerID": "Reverse.ts#$acceptWorkspaceData",
 		"Source": "HandTable"
 	},
 	{
@@ -603,7 +603,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$acceptWorkspaceFolderLocations",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#$acceptWorkspaceFolderLocations",
+		"HandlerID": "Reverse.ts#$acceptWorkspaceFolderLocations",
 		"Source": "HandTable"
 	},
 	{
@@ -612,7 +612,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$activate",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$activate",
+		"HandlerID": "Reverse.ts#$activate",
 		"Source": "Mountain:Environment/Core/MountainEnvironment/Contract/ImplExtensionManagement.rs"
 	},
 	{
@@ -621,7 +621,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$activateByEvent",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$activateByEvent",
+		"HandlerID": "Reverse.ts#$activateByEvent",
 		"Source": "Mountain:Environment/Workspace/CommandProvider/Contract/ImplExecutor.rs"
 	},
 	{
@@ -630,7 +630,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$activateLink",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$activateLink",
+		"HandlerID": "Reverse.ts#$activateLink",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -639,7 +639,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostUriOpeners",
 		"Proxy": "$canOpenUri",
 		"Family": "UriOpeners",
-		"HandlerId": "Reverse.ts#$canOpenUri",
+		"HandlerID": "Reverse.ts#$canOpenUri",
 		"Source": "HandTable"
 	},
 	{
@@ -648,7 +648,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$cancelCells",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#$cancelCells",
+		"HandlerID": "Reverse.ts#$cancelCells",
 		"Source": "HandTable"
 	},
 	{
@@ -657,7 +657,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$captureCustomTextEditorViewState",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#$captureCustomTextEditorViewState",
+		"HandlerID": "Reverse.ts#$captureCustomTextEditorViewState",
 		"Source": "HandTable"
 	},
 	{
@@ -666,7 +666,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$changeCheckboxState",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$changeCheckboxState",
+		"HandlerID": "Reverse.ts#$changeCheckboxState",
 		"Source": "HandTable"
 	},
 	{
@@ -675,7 +675,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$clearCache",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#$clearCache",
+		"HandlerID": "Reverse.ts#$clearCache",
 		"Source": "HandTable"
 	},
 	{
@@ -684,7 +684,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$closeTerminal",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$closeTerminal",
+		"HandlerID": "Reverse.ts#$closeTerminal",
 		"Source": "Mountain:Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"
 	},
 	{
@@ -693,7 +693,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$closeTunnel",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#$closeTunnel",
+		"HandlerID": "Reverse.ts#$closeTunnel",
 		"Source": "HandTable"
 	},
 	{
@@ -702,7 +702,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$createCommentThreadTemplate",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#$createCommentThreadTemplate",
+		"HandlerID": "Reverse.ts#$createCommentThreadTemplate",
 		"Source": "HandTable"
 	},
 	{
@@ -711,7 +711,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$createContributedProfileTerminal",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$createContributedProfileTerminal",
+		"HandlerID": "Reverse.ts#$createContributedProfileTerminal",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -720,7 +720,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$createLinkPresentationWatcher",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#$createLinkPresentationWatcher",
+		"HandlerID": "Reverse.ts#$createLinkPresentationWatcher",
 		"Source": "HandTable"
 	},
 	{
@@ -729,7 +729,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$createSession",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$createSession",
+		"HandlerID": "Reverse.ts#$createSession",
 		"Source": "HandTable"
 	},
 	{
@@ -738,7 +738,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$createSessionFromChallenges",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$createSessionFromChallenges",
+		"HandlerID": "Reverse.ts#$createSessionFromChallenges",
 		"Source": "HandTable"
 	},
 	{
@@ -747,7 +747,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$cwdChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$cwdChange",
+		"HandlerID": "Reverse.ts#$cwdChange",
 		"Source": "HandTable"
 	},
 	{
@@ -756,7 +756,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$deleteCommentThread",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#$deleteCommentThread",
+		"HandlerID": "Reverse.ts#$deleteCommentThread",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -765,7 +765,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$deltaExtensions",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$deltaExtensions",
+		"HandlerID": "Reverse.ts#$deltaExtensions",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/Extension/NotifyCocoonDeltaExtensions/Fn.rs"
 	},
 	{
@@ -774,7 +774,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$acceptWorkspaceData",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#$deltaWorkSpaceFolders",
+		"HandlerID": "Reverse.ts#$deltaWorkSpaceFolders",
 		"Source": "Mountain:ApplicationState/State/WorkspaceState/WorkSpaceDelta/DispatchDeltaWorkSpaceFolders.rs"
 	},
 	{
@@ -783,7 +783,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$disposeCustomTextEditorNavigation",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#$disposeCustomTextEditorNavigation",
+		"HandlerID": "Reverse.ts#$disposeCustomTextEditorNavigation",
 		"Source": "HandTable"
 	},
 	{
@@ -792,7 +792,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$disposeLinkPresentationWatcher",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#$disposeLinkPresentationWatcher",
+		"HandlerID": "Reverse.ts#$disposeLinkPresentationWatcher",
 		"Source": "HandTable"
 	},
 	{
@@ -801,7 +801,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$enableExtensionHostSearch",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#$enableExtensionHostSearch",
+		"HandlerID": "Reverse.ts#$enableExtensionHostSearch",
 		"Source": "HandTable"
 	},
 	{
@@ -810,7 +810,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$executeCells",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#$executeCells",
+		"HandlerID": "Reverse.ts#$executeCells",
 		"Source": "HandTable"
 	},
 	{
@@ -819,7 +819,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$executeResourceCommand",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#$executeResourceCommand",
+		"HandlerID": "Reverse.ts#$executeResourceCommand",
 		"Source": "Mountain:Environment/Transport/SourceControlManagementProvider/ExecuteResourceCommand.rs"
 	},
 	{
@@ -828,7 +828,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$expandEnvironmentVariables",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$expandEnvironmentVariables",
+		"HandlerID": "Reverse.ts#$expandEnvironmentVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -837,7 +837,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$extensionTestsExecute",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$extensionTestsExecute",
+		"HandlerID": "Reverse.ts#$extensionTestsExecute",
 		"Source": "HandTable"
 	},
 	{
@@ -846,7 +846,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemEventService",
 		"Proxy": "$onFileEvent",
 		"Family": "FileSystemEventService",
-		"HandlerId": "Reverse.ts#$fileWatcher:event",
+		"HandlerID": "Reverse.ts#$fileWatcher:event",
 		"Source": "Mountain:Environment/Workspace/FileWatcherProvider/State/Watchers/WatcherState/Get.rs"
 	},
 	{
@@ -855,7 +855,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$findExecutable",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#$findExecutable",
+		"HandlerID": "Reverse.ts#$findExecutable",
 		"Source": "HandTable"
 	},
 	{
@@ -864,7 +864,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$freeInlineCompletionsList",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$freeInlineCompletionsList",
+		"HandlerID": "Reverse.ts#$freeInlineCompletionsList",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -873,7 +873,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$getAIName",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#$getAIName",
+		"HandlerID": "Reverse.ts#$getAIName",
 		"Source": "HandTable"
 	},
 	{
@@ -882,7 +882,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$getChildren",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$getChildren",
+		"HandlerID": "Reverse.ts#$getChildren",
 		"Source": "Mountain:IPC/WindServiceHandlers/Editor/TreeView/Query/Fn.rs"
 	},
 	{
@@ -891,7 +891,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$getSessions",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$getSessions",
+		"HandlerID": "Reverse.ts#$getSessions",
 		"Source": "HandTable"
 	},
 	{
@@ -900,7 +900,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$getSessionsFromChallenges",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$getSessionsFromChallenges",
+		"HandlerID": "Reverse.ts#$getSessionsFromChallenges",
 		"Source": "HandTable"
 	},
 	{
@@ -909,7 +909,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$handleInlineCompletionDidShow",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$handleInlineCompletionDidShow",
+		"HandlerID": "Reverse.ts#$handleInlineCompletionDidShow",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -918,7 +918,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$handleInlineCompletionEndOfLifetime",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$handleInlineCompletionEndOfLifetime",
+		"HandlerID": "Reverse.ts#$handleInlineCompletionEndOfLifetime",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -927,7 +927,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$handleInlineCompletionPartialAccept",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$handleInlineCompletionPartialAccept",
+		"HandlerID": "Reverse.ts#$handleInlineCompletionPartialAccept",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -936,7 +936,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$handleInlineCompletionRejection",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$handleInlineCompletionRejection",
+		"HandlerID": "Reverse.ts#$handleInlineCompletionRejection",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -945,7 +945,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$handleInlineCompletionSetCurrentModelId",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$handleInlineCompletionSetCurrentModelId",
+		"HandlerID": "Reverse.ts#$handleInlineCompletionSetCurrentModelId",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -954,7 +954,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$handleInlineCompletionSetProviderOption",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$handleInlineCompletionSetProviderOption",
+		"HandlerID": "Reverse.ts#$handleInlineCompletionSetProviderOption",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -963,7 +963,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$handleTextSearchResult",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#$handleTextSearchResult",
+		"HandlerID": "Reverse.ts#$handleTextSearchResult",
 		"Source": "HandTable"
 	},
 	{
@@ -972,7 +972,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$hasResolve",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$hasResolve",
+		"HandlerID": "Reverse.ts#$hasResolve",
 		"Source": "HandTable"
 	},
 	{
@@ -981,7 +981,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$initEnvironmentVariableCollections",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$initEnvironmentVariableCollections",
+		"HandlerID": "Reverse.ts#$initEnvironmentVariableCollections",
 		"Source": "Mountain:Environment/Runtime/TerminalProvider/Profiles/Launch/SendEnvironmentVariableCollections.rs"
 	},
 	{
@@ -990,7 +990,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostConfiguration",
 		"Proxy": "$initializeConfiguration",
 		"Family": "Configuration",
-		"HandlerId": "Reverse.ts#$initializeConfiguration",
+		"HandlerID": "Reverse.ts#$initializeConfiguration",
 		"Source": "HandTable"
 	},
 	{
@@ -999,7 +999,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTelemetry",
 		"Proxy": "$initializeTelemetryLevel",
 		"Family": "Telemetry",
-		"HandlerId": "Reverse.ts#$initializeTelemetryLevel",
+		"HandlerID": "Reverse.ts#$initializeTelemetryLevel",
 		"Source": "HandTable"
 	},
 	{
@@ -1008,7 +1008,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$jsonTasksSupported",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#$jsonTasksSupported",
+		"HandlerID": "Reverse.ts#$jsonTasksSupported",
 		"Source": "HandTable"
 	},
 	{
@@ -1017,7 +1017,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWindow",
 		"Proxy": "$onDidChangeActiveNativeWindowHandle",
 		"Family": "Window",
-		"HandlerId": "Reverse.ts#$onDidChangeActiveNativeWindowHandle",
+		"HandlerID": "Reverse.ts#$onDidChangeActiveNativeWindowHandle",
 		"Source": "HandTable"
 	},
 	{
@@ -1026,7 +1026,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$onDidChangeAuthenticationSessions",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$onDidChangeAuthenticationSessions",
+		"HandlerID": "Reverse.ts#$onDidChangeAuthenticationSessions",
 		"Source": "Mountain:Environment/Language/AuthenticationProvider/NotifySessionsChanged.rs"
 	},
 	{
@@ -1035,7 +1035,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptBreakpointsDelta",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#$onDidChangeBreakpoints",
+		"HandlerID": "Reverse.ts#$onDidChangeBreakpoints",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -1044,7 +1044,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$onDidChangeDynamicAuthProviderTokens",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$onDidChangeDynamicAuthProviderTokens",
+		"HandlerID": "Reverse.ts#$onDidChangeDynamicAuthProviderTokens",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/Authentication/CreateEffect.rs"
 	},
 	{
@@ -1053,7 +1053,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$onDidChangeMcpServerDefinitions",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$onDidChangeMcpServerDefinitions",
+		"HandlerID": "Reverse.ts#$onDidChangeMcpServerDefinitions",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs"
 	},
 	{
@@ -1062,7 +1062,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidChangeOnBatteryPower",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onDidChangeOnBatteryPower",
+		"HandlerID": "Reverse.ts#$onDidChangeOnBatteryPower",
 		"Source": "HandTable"
 	},
 	{
@@ -1071,7 +1071,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSecretState",
 		"Proxy": "$onDidChangePassword",
 		"Family": "SecretState",
-		"HandlerId": "Reverse.ts#$onDidChangePassword",
+		"HandlerID": "Reverse.ts#$onDidChangePassword",
 		"Source": "Mountain:Environment/Language/SecretProvider/NotifySecretChanged.rs"
 	},
 	{
@@ -1080,7 +1080,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidChangeSpeedLimit",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onDidChangeSpeedLimit",
+		"HandlerID": "Reverse.ts#$onDidChangeSpeedLimit",
 		"Source": "HandTable"
 	},
 	{
@@ -1089,7 +1089,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTelemetry",
 		"Proxy": "$onDidChangeTelemetryLevel",
 		"Family": "Telemetry",
-		"HandlerId": "Reverse.ts#$onDidChangeTelemetryLevel",
+		"HandlerID": "Reverse.ts#$onDidChangeTelemetryLevel",
 		"Source": "HandTable"
 	},
 	{
@@ -1098,7 +1098,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidChangeThermalState",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onDidChangeThermalState",
+		"HandlerID": "Reverse.ts#$onDidChangeThermalState",
 		"Source": "HandTable"
 	},
 	{
@@ -1107,7 +1107,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWindow",
 		"Proxy": "$onDidChangeWindowActive",
 		"Family": "Window",
-		"HandlerId": "Reverse.ts#$onDidChangeWindowActive",
+		"HandlerID": "Reverse.ts#$onDidChangeWindowActive",
 		"Source": "HandTable"
 	},
 	{
@@ -1116,7 +1116,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWindow",
 		"Proxy": "$onDidChangeWindowFocus",
 		"Family": "Window",
-		"HandlerId": "Reverse.ts#$onDidChangeWindowFocus",
+		"HandlerID": "Reverse.ts#$onDidChangeWindowFocus",
 		"Source": "HandTable"
 	},
 	{
@@ -1125,7 +1125,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$onDidChangeWorkspaceTrustedFolders",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#$onDidChangeWorkspaceTrustedFolders",
+		"HandlerID": "Reverse.ts#$onDidChangeWorkspaceTrustedFolders",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider.rs"
 	},
 	{
@@ -1134,7 +1134,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorInsets",
 		"Proxy": "$onDidDispose",
 		"Family": "EditorInsets",
-		"HandlerId": "Reverse.ts#$onDidDispose",
+		"HandlerID": "Reverse.ts#$onDidDispose",
 		"Source": "HandTable"
 	},
 	{
@@ -1143,7 +1143,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidEndTaskProblemMatchers",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#$onDidEndTaskProblemMatchers",
+		"HandlerID": "Reverse.ts#$onDidEndTaskProblemMatchers",
 		"Source": "HandTable"
 	},
 	{
@@ -1152,7 +1152,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$onDidGrantWorkspaceTrust",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#$onDidGrantWorkspaceTrust",
+		"HandlerID": "Reverse.ts#$onDidGrantWorkspaceTrust",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider.rs"
 	},
 	{
@@ -1161,7 +1161,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidLockScreen",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onDidLockScreen",
+		"HandlerID": "Reverse.ts#$onDidLockScreen",
 		"Source": "HandTable"
 	},
 	{
@@ -1170,7 +1170,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$onDidReceiveData",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#$onDidReceiveData",
+		"HandlerID": "Reverse.ts#$onDidReceiveData",
 		"Source": "HandTable"
 	},
 	{
@@ -1179,7 +1179,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviews",
 		"Proxy": "$onMessage",
 		"Family": "Webviews",
-		"HandlerId": "Reverse.ts#$onDidReceiveMessage",
+		"HandlerID": "Reverse.ts#$onDidReceiveMessage",
 		"Source": "Mountain:Track/Webview/MountainWebviewPostMessageFromGuest.rs"
 	},
 	{
@@ -1188,7 +1188,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidResume",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onDidResume",
+		"HandlerID": "Reverse.ts#$onDidResume",
 		"Source": "HandTable"
 	},
 	{
@@ -1197,7 +1197,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTaskProblemMatchers",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#$onDidStartTaskProblemMatchers",
+		"HandlerID": "Reverse.ts#$onDidStartTaskProblemMatchers",
 		"Source": "HandTable"
 	},
 	{
@@ -1206,7 +1206,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidSuspend",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onDidSuspend",
+		"HandlerID": "Reverse.ts#$onDidSuspend",
 		"Source": "HandTable"
 	},
 	{
@@ -1215,7 +1215,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$onDidTunnelsChange",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#$onDidTunnelsChange",
+		"HandlerID": "Reverse.ts#$onDidTunnelsChange",
 		"Source": "HandTable"
 	},
 	{
@@ -1224,7 +1224,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidUnlockScreen",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onDidUnlockScreen",
+		"HandlerID": "Reverse.ts#$onDidUnlockScreen",
 		"Source": "HandTable"
 	},
 	{
@@ -1233,7 +1233,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$onDidUnregisterAuthenticationProvider",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$onDidUnregisterAuthenticationProvider",
+		"HandlerID": "Reverse.ts#$onDidUnregisterAuthenticationProvider",
 		"Source": "HandTable"
 	},
 	{
@@ -1242,7 +1242,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemEventService",
 		"Proxy": "$onFileEvent",
 		"Family": "FileSystemEventService",
-		"HandlerId": "Reverse.ts#$onFileEvent",
+		"HandlerID": "Reverse.ts#$onFileEvent",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/FileWatcher/EmitProviderFileEvents.rs"
 	},
 	{
@@ -1251,7 +1251,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$onInputBoxValueChange",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#$onInputBoxValueChange",
+		"HandlerID": "Reverse.ts#$onInputBoxValueChange",
 		"Source": "Mountain:Environment/Transport/SourceControlManagementProvider/OnInputBoxValueChange.rs"
 	},
 	{
@@ -1260,7 +1260,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviews",
 		"Proxy": "$onMessage",
 		"Family": "Webviews",
-		"HandlerId": "Reverse.ts#$onMessage",
+		"HandlerID": "Reverse.ts#$onMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -1269,7 +1269,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviews",
 		"Proxy": "$onMissingCsp",
 		"Family": "Webviews",
-		"HandlerId": "Reverse.ts#$onMissingCsp",
+		"HandlerID": "Reverse.ts#$onMissingCsp",
 		"Source": "HandTable"
 	},
 	{
@@ -1278,7 +1278,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemEventService",
 		"Proxy": "$onWillRunFileOperation",
 		"Family": "FileSystemEventService",
-		"HandlerId": "Reverse.ts#$onWillRunFileOperation",
+		"HandlerID": "Reverse.ts#$onWillRunFileOperation",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Methods/RunWillFileOperation.rs"
 	},
 	{
@@ -1287,7 +1287,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onWillShutdown",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#$onWillShutdown",
+		"HandlerID": "Reverse.ts#$onWillShutdown",
 		"Source": "HandTable"
 	},
 	{
@@ -1296,7 +1296,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostUriOpeners",
 		"Proxy": "$openUri",
 		"Family": "UriOpeners",
-		"HandlerId": "Reverse.ts#$openUri",
+		"HandlerID": "Reverse.ts#$openUri",
 		"Source": "HandTable"
 	},
 	{
@@ -1305,7 +1305,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookRenderers",
 		"Proxy": "$postRendererMessage",
 		"Family": "NotebookRenderers",
-		"HandlerId": "Reverse.ts#$postRendererMessage",
+		"HandlerID": "Reverse.ts#$postRendererMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -1314,7 +1314,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$prepareCallHierarchy",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$prepareCallHierarchy",
+		"HandlerID": "Reverse.ts#$prepareCallHierarchy",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Prepare/PrepareCallHierarchy.rs"
 	},
 	{
@@ -1323,7 +1323,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$prepareCallHierarchy",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$prepareCallHierarchyItems",
+		"HandlerID": "Reverse.ts#$prepareCallHierarchyItems",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -1332,7 +1332,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$prepareDocumentPaste",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$prepareDocumentPaste",
+		"HandlerID": "Reverse.ts#$prepareDocumentPaste",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Prepare/PrepareDocumentPaste.rs"
 	},
 	{
@@ -1341,7 +1341,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$prepareTypeHierarchy",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$prepareTypeHierarchy",
+		"HandlerID": "Reverse.ts#$prepareTypeHierarchy",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Prepare/PrepareTypeHierarchy.rs"
 	},
 	{
@@ -1350,7 +1350,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$prepareTypeHierarchy",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$prepareTypeHierarchyItems",
+		"HandlerID": "Reverse.ts#$prepareTypeHierarchyItems",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -1359,7 +1359,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$provideAITextSearchResults",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#$provideAITextSearchResults",
+		"HandlerID": "Reverse.ts#$provideAITextSearchResults",
 		"Source": "HandTable"
 	},
 	{
@@ -1368,7 +1368,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideCallHierarchyIncomingCalls",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideCallHierarchyIncomingCalls",
+		"HandlerID": "Reverse.ts#$provideCallHierarchyIncomingCalls",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Navigation/ProvideCallHierarchyIncomingCalls.rs"
 	},
 	{
@@ -1377,7 +1377,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideCallHierarchyOutgoingCalls",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideCallHierarchyOutgoingCalls",
+		"HandlerID": "Reverse.ts#$provideCallHierarchyOutgoingCalls",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Navigation/ProvideCallHierarchyOutgoingCalls.rs"
 	},
 	{
@@ -1386,7 +1386,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$provideCanonicalUri",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#$provideCanonicalUri",
+		"HandlerID": "Reverse.ts#$provideCanonicalUri",
 		"Source": "HandTable"
 	},
 	{
@@ -1395,7 +1395,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideCodeActions",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideCodeActions",
+		"HandlerID": "Reverse.ts#$provideCodeActions",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1404,7 +1404,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideCodeLenses",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideCodeLenses",
+		"HandlerID": "Reverse.ts#$provideCodeLenses",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1413,7 +1413,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideColorPresentations",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideColorPresentations",
+		"HandlerID": "Reverse.ts#$provideColorPresentations",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Document/ProvideColorPresentations.rs"
 	},
 	{
@@ -1422,7 +1422,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$provideCommentingRanges",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#$provideCommentingRanges",
+		"HandlerID": "Reverse.ts#$provideCommentingRanges",
 		"Source": "HandTable"
 	},
 	{
@@ -1431,7 +1431,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideCompletionItems",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideCompletionItems",
+		"HandlerID": "Reverse.ts#$provideCompletionItems",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1440,7 +1440,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDeclaration",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDeclaration",
+		"HandlerID": "Reverse.ts#$provideDeclaration",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1449,7 +1449,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDefinition",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDefinition",
+		"HandlerID": "Reverse.ts#$provideDefinition",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1458,7 +1458,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentColors",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentColors",
+		"HandlerID": "Reverse.ts#$provideDocumentColors",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1467,7 +1467,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentFormattingEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentFormattingEdits",
+		"HandlerID": "Reverse.ts#$provideDocumentFormattingEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1476,7 +1476,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentHighlights",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentHighlights",
+		"HandlerID": "Reverse.ts#$provideDocumentHighlights",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1485,7 +1485,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentLinks",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentLinks",
+		"HandlerID": "Reverse.ts#$provideDocumentLinks",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1494,7 +1494,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentOnDropEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentOnDropEdits",
+		"HandlerID": "Reverse.ts#$provideDocumentOnDropEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1503,7 +1503,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentRangeFormattingEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentRangeFormattingEdits",
+		"HandlerID": "Reverse.ts#$provideDocumentRangeFormattingEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1512,7 +1512,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentRangeSemanticTokens",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentRangeSemanticTokens",
+		"HandlerID": "Reverse.ts#$provideDocumentRangeSemanticTokens",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1521,7 +1521,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentRangesFormattingEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentRangesFormattingEdits",
+		"HandlerID": "Reverse.ts#$provideDocumentRangesFormattingEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Document/ProvideDocumentRangesFormattingEdits.rs"
 	},
 	{
@@ -1530,7 +1530,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentSemanticTokens",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentSemanticTokens",
+		"HandlerID": "Reverse.ts#$provideDocumentSemanticTokens",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1539,7 +1539,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideDocumentSymbols",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideDocumentSymbols",
+		"HandlerID": "Reverse.ts#$provideDocumentSymbols",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1548,7 +1548,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideEvaluatableExpression",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideEvaluatableExpression",
+		"HandlerID": "Reverse.ts#$provideEvaluatableExpression",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1557,7 +1557,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDecorations",
 		"Proxy": "$provideDecorations",
 		"Family": "Decorations",
-		"HandlerId": "Reverse.ts#$provideFileDecoration",
+		"HandlerID": "Reverse.ts#$provideFileDecoration",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Code/ProvideFileDecoration.rs"
 	},
 	{
@@ -1566,7 +1566,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$provideFileSearchResults",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#$provideFileSearchResults",
+		"HandlerID": "Reverse.ts#$provideFileSearchResults",
 		"Source": "HandTable"
 	},
 	{
@@ -1575,7 +1575,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideFoldingRanges",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideFoldingRanges",
+		"HandlerID": "Reverse.ts#$provideFoldingRanges",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1584,7 +1584,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideHover",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideHover",
+		"HandlerID": "Reverse.ts#$provideHover",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1593,7 +1593,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideImplementation",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideImplementation",
+		"HandlerID": "Reverse.ts#$provideImplementation",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1602,7 +1602,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideInlayHints",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideInlayHints",
+		"HandlerID": "Reverse.ts#$provideInlayHints",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1611,7 +1611,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideInlineCompletions",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideInlineCompletions",
+		"HandlerID": "Reverse.ts#$provideInlineCompletions",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1620,7 +1620,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideInlineValues",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideInlineValues",
+		"HandlerID": "Reverse.ts#$provideInlineValues",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1629,7 +1629,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideKernelSourceActions",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#$provideKernelSourceActions",
+		"HandlerID": "Reverse.ts#$provideKernelSourceActions",
 		"Source": "HandTable"
 	},
 	{
@@ -1638,7 +1638,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideLinkedEditingRanges",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideLinkedEditingRanges",
+		"HandlerID": "Reverse.ts#$provideLinkedEditingRanges",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1647,7 +1647,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$provideLinks",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$provideLinks",
+		"HandlerID": "Reverse.ts#$provideLinks",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -1656,7 +1656,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideMultiDocumentHighlights",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideMultiDocumentHighlights",
+		"HandlerID": "Reverse.ts#$provideMultiDocumentHighlights",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1665,7 +1665,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideNewSymbolNames",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideNewSymbolNames",
+		"HandlerID": "Reverse.ts#$provideNewSymbolNames",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1674,7 +1674,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideOnTypeFormattingEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideOnTypeFormattingEdits",
+		"HandlerID": "Reverse.ts#$provideOnTypeFormattingEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1683,7 +1683,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$providePasteEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$providePasteEdits",
+		"HandlerID": "Reverse.ts#$providePasteEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1692,7 +1692,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideReferences",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideReferences",
+		"HandlerID": "Reverse.ts#$provideReferences",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1701,7 +1701,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideRenameEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideRenameEdits",
+		"HandlerID": "Reverse.ts#$provideRenameEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1710,7 +1710,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideSelectionRanges",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideSelectionRanges",
+		"HandlerID": "Reverse.ts#$provideSelectionRanges",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1719,7 +1719,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostShare",
 		"Proxy": "$provideShare",
 		"Family": "Share",
-		"HandlerId": "Reverse.ts#$provideShare",
+		"HandlerID": "Reverse.ts#$provideShare",
 		"Source": "HandTable"
 	},
 	{
@@ -1728,7 +1728,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideSignatureHelp",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideSignatureHelp",
+		"HandlerID": "Reverse.ts#$provideSignatureHelp",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1737,7 +1737,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideStructuralDiff",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideStructuralDiff",
+		"HandlerID": "Reverse.ts#$provideStructuralDiff",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1746,7 +1746,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$provideTerminalCompletions",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$provideTerminalCompletions",
+		"HandlerID": "Reverse.ts#$provideTerminalCompletions",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -1755,7 +1755,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$provideTerminalQuickFixes",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$provideTerminalQuickFixes",
+		"HandlerID": "Reverse.ts#$provideTerminalQuickFixes",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -1764,7 +1764,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentContentProviders",
 		"Proxy": "$provideTextDocumentContent",
 		"Family": "DocumentContentProviders",
-		"HandlerId": "Reverse.ts#$provideTextDocumentContent",
+		"HandlerID": "Reverse.ts#$provideTextDocumentContent",
 		"Source": "Mountain:Environment/Workspace/DocumentProvider/OpenDocument/OpenDocument.rs"
 	},
 	{
@@ -1773,7 +1773,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$provideTextSearchResults",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#$provideTextSearchResults",
+		"HandlerID": "Reverse.ts#$provideTextSearchResults",
 		"Source": "HandTable"
 	},
 	{
@@ -1782,7 +1782,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$getChildren",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$provideTreeChildren",
+		"HandlerID": "Reverse.ts#$provideTreeChildren",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -1791,7 +1791,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideTypeDefinition",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideTypeDefinition",
+		"HandlerID": "Reverse.ts#$provideTypeDefinition",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1800,7 +1800,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideTypeHierarchySubtypes",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideTypeHierarchySubtypes",
+		"HandlerID": "Reverse.ts#$provideTypeHierarchySubtypes",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Navigation/ProvideTypeHierarchySubtypes.rs"
 	},
 	{
@@ -1809,7 +1809,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideTypeHierarchySupertypes",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideTypeHierarchySupertypes",
+		"HandlerID": "Reverse.ts#$provideTypeHierarchySupertypes",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Navigation/ProvideTypeHierarchySupertypes.rs"
 	},
 	{
@@ -1818,7 +1818,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideVariables",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#$provideVariables",
+		"HandlerID": "Reverse.ts#$provideVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -1827,7 +1827,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$provideWorkspaceSymbols",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$provideWorkspaceSymbols",
+		"HandlerID": "Reverse.ts#$provideWorkspaceSymbols",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/InvokeProvider/Dispatch/FallbackMethod.rs"
 	},
 	{
@@ -1836,7 +1836,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostProfileContentHandlers",
 		"Proxy": "$readProfile",
 		"Family": "ProfileContentHandlers",
-		"HandlerId": "Reverse.ts#$readProfile",
+		"HandlerID": "Reverse.ts#$readProfile",
 		"Source": "HandTable"
 	},
 	{
@@ -1845,7 +1845,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$registerCandidateFinder",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#$registerCandidateFinder",
+		"HandlerID": "Reverse.ts#$registerCandidateFinder",
 		"Source": "HandTable"
 	},
 	{
@@ -1854,7 +1854,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$registerDynamicAuthProvider",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$registerDynamicAuthProvider",
+		"HandlerID": "Reverse.ts#$registerDynamicAuthProvider",
 		"Source": "HandTable"
 	},
 	{
@@ -1863,7 +1863,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$registerXaaAuthProvider",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$registerXaaAuthProvider",
+		"HandlerID": "Reverse.ts#$registerXaaAuthProvider",
 		"Source": "HandTable"
 	},
 	{
@@ -1872,7 +1872,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseCallHierarchy",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseCallHierarchy",
+		"HandlerID": "Reverse.ts#$releaseCallHierarchy",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1881,7 +1881,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseCodeActions",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseCodeActions",
+		"HandlerID": "Reverse.ts#$releaseCodeActions",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1890,7 +1890,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseCodeLenses",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseCodeLenses",
+		"HandlerID": "Reverse.ts#$releaseCodeLenses",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1899,7 +1899,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseCompletionItems",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseCompletionItems",
+		"HandlerID": "Reverse.ts#$releaseCompletionItems",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1908,7 +1908,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$releaseCustomTextEditorViewState",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#$releaseCustomTextEditorViewState",
+		"HandlerID": "Reverse.ts#$releaseCustomTextEditorViewState",
 		"Source": "HandTable"
 	},
 	{
@@ -1917,7 +1917,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseDocumentLinks",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseDocumentLinks",
+		"HandlerID": "Reverse.ts#$releaseDocumentLinks",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1926,7 +1926,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseDocumentOnDropEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseDocumentOnDropEdits",
+		"HandlerID": "Reverse.ts#$releaseDocumentOnDropEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1935,7 +1935,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseDocumentSemanticTokens",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseDocumentSemanticTokens",
+		"HandlerID": "Reverse.ts#$releaseDocumentSemanticTokens",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1944,7 +1944,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseHover",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseHover",
+		"HandlerID": "Reverse.ts#$releaseHover",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1953,7 +1953,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseInlayHints",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseInlayHints",
+		"HandlerID": "Reverse.ts#$releaseInlayHints",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1962,7 +1962,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releasePasteEdits",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releasePasteEdits",
+		"HandlerID": "Reverse.ts#$releasePasteEdits",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1971,7 +1971,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseSignatureHelp",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseSignatureHelp",
+		"HandlerID": "Reverse.ts#$releaseSignatureHelp",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1980,7 +1980,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseTypeHierarchy",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseTypeHierarchy",
+		"HandlerID": "Reverse.ts#$releaseTypeHierarchy",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1989,7 +1989,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$releaseWorkspaceSymbols",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$releaseWorkspaceSymbols",
+		"HandlerID": "Reverse.ts#$releaseWorkspaceSymbols",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Dispatch/Resolve/SendLifecycleNotification.rs"
 	},
 	{
@@ -1998,7 +1998,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$removeSession",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#$removeSession",
+		"HandlerID": "Reverse.ts#$removeSession",
 		"Source": "HandTable"
 	},
 	{
@@ -2007,7 +2007,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveCodeAction",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveCodeAction",
+		"HandlerID": "Reverse.ts#$resolveCodeAction",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2016,7 +2016,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveCodeLens",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveCodeLens",
+		"HandlerID": "Reverse.ts#$resolveCodeLens",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2025,7 +2025,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveCompletionItem",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveCompletionItem",
+		"HandlerID": "Reverse.ts#$resolveCompletionItem",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2034,7 +2034,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$resolveCustomTextEditorNavigation",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#$resolveCustomTextEditorNavigation",
+		"HandlerID": "Reverse.ts#$resolveCustomTextEditorNavigation",
 		"Source": "HandTable"
 	},
 	{
@@ -2043,7 +2043,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveDocumentLink",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveDocumentLink",
+		"HandlerID": "Reverse.ts#$resolveDocumentLink",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2052,7 +2052,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveDropEdit",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveDropEdit",
+		"HandlerID": "Reverse.ts#$resolveDropEdit",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2061,7 +2061,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveInlayHint",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveInlayHint",
+		"HandlerID": "Reverse.ts#$resolveInlayHint",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2070,7 +2070,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$resolveMcpLaunch",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$resolveMcpLaunch",
+		"HandlerID": "Reverse.ts#$resolveMcpLaunch",
 		"Source": "HandTable"
 	},
 	{
@@ -2079,7 +2079,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$resolveMcpPolicyVariables",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$resolveMcpPolicyVariables",
+		"HandlerID": "Reverse.ts#$resolveMcpPolicyVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -2088,7 +2088,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolvePasteEdit",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolvePasteEdit",
+		"HandlerID": "Reverse.ts#$resolvePasteEdit",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2097,7 +2097,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveRenameLocation",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveRenameLocation",
+		"HandlerID": "Reverse.ts#$resolveRenameLocation",
 		"Source": "Mountain:Environment/Language/LanguageFeatureProvider/FeatureMethods/Prepare/PrepareRename.rs"
 	},
 	{
@@ -2106,7 +2106,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$resolveTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#$resolveTask",
+		"HandlerID": "Reverse.ts#$resolveTask",
 		"Source": "HandTable"
 	},
 	{
@@ -2115,7 +2115,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$resolveVariables",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#$resolveVariables",
+		"HandlerID": "Reverse.ts#$resolveVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -2124,7 +2124,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$resolveWorkspaceSymbol",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$resolveWorkspaceSymbol",
+		"HandlerID": "Reverse.ts#$resolveWorkspaceSymbol",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 	},
 	{
@@ -2133,7 +2133,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$restoreCustomTextEditorViewState",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#$restoreCustomTextEditorViewState",
+		"HandlerID": "Reverse.ts#$restoreCustomTextEditorViewState",
 		"Source": "HandTable"
 	},
 	{
@@ -2142,7 +2142,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$revealCustomEditorOutlineSymbol",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#$revealCustomEditorOutlineSymbol",
+		"HandlerID": "Reverse.ts#$revealCustomEditorOutlineSymbol",
 		"Source": "HandTable"
 	},
 	{
@@ -2151,7 +2151,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$revealCustomTextEditorRange",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#$revealCustomTextEditorRange",
+		"HandlerID": "Reverse.ts#$revealCustomTextEditorRange",
 		"Source": "HandTable"
 	},
 	{
@@ -2160,7 +2160,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$saveNotebook",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#$saveNotebook",
+		"HandlerID": "Reverse.ts#$saveNotebook",
 		"Source": "HandTable"
 	},
 	{
@@ -2169,7 +2169,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostProfileContentHandlers",
 		"Proxy": "$saveProfile",
 		"Family": "ProfileContentHandlers",
-		"HandlerId": "Reverse.ts#$saveProfile",
+		"HandlerID": "Reverse.ts#$saveProfile",
 		"Source": "HandTable"
 	},
 	{
@@ -2178,7 +2178,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$searchInNotebooks",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#$searchInNotebooks",
+		"HandlerID": "Reverse.ts#$searchInNotebooks",
 		"Source": "HandTable"
 	},
 	{
@@ -2187,7 +2187,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$sendMessage",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$sendMessage",
+		"HandlerID": "Reverse.ts#$sendMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -2196,7 +2196,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$setActiveComment",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#$setActiveComment",
+		"HandlerID": "Reverse.ts#$setActiveComment",
 		"Source": "HandTable"
 	},
 	{
@@ -2205,7 +2205,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLogLevelServiceShape",
 		"Proxy": "$setLogLevel",
 		"Family": "LogLevelServiceShape",
-		"HandlerId": "Reverse.ts#$setLogLevel",
+		"HandlerID": "Reverse.ts#$setLogLevel",
 		"Source": "HandTable"
 	},
 	{
@@ -2214,7 +2214,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$setSelectedSourceControl",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#$setSelectedSourceControl",
+		"HandlerID": "Reverse.ts#$setSelectedSourceControl",
 		"Source": "Mountain:Environment/Transport/SourceControlManagementProvider/SetSelectedSourceControl.rs"
 	},
 	{
@@ -2223,7 +2223,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostOutputService",
 		"Proxy": "$setVisibleChannel",
 		"Family": "OutputService",
-		"HandlerId": "Reverse.ts#$setVisibleChannel",
+		"HandlerID": "Reverse.ts#$setVisibleChannel",
 		"Source": "HandTable"
 	},
 	{
@@ -2232,7 +2232,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$setWordDefinitions",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$setWordDefinitions",
+		"HandlerID": "Reverse.ts#$setWordDefinitions",
 		"Source": "HandTable"
 	},
 	{
@@ -2241,7 +2241,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellEnvChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$shellEnvChange",
+		"HandlerID": "Reverse.ts#$shellEnvChange",
 		"Source": "HandTable"
 	},
 	{
@@ -2250,7 +2250,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionData",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$shellExecutionData",
+		"HandlerID": "Reverse.ts#$shellExecutionData",
 		"Source": "HandTable"
 	},
 	{
@@ -2259,7 +2259,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionEnd",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$shellExecutionEnd",
+		"HandlerID": "Reverse.ts#$shellExecutionEnd",
 		"Source": "HandTable"
 	},
 	{
@@ -2268,7 +2268,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionStart",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$shellExecutionStart",
+		"HandlerID": "Reverse.ts#$shellExecutionStart",
 		"Source": "HandTable"
 	},
 	{
@@ -2277,7 +2277,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellIntegrationChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#$shellIntegrationChange",
+		"HandlerID": "Reverse.ts#$shellIntegrationChange",
 		"Source": "HandTable"
 	},
 	{
@@ -2286,7 +2286,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$drainExtensionLocks",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$shutdown",
+		"HandlerID": "Reverse.ts#$shutdown",
 		"Source": "Mountain:RunTime/Shutdown/ShutdownCocoonWithRetry.rs"
 	},
 	{
@@ -2295,7 +2295,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$startExtensionTerminal",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#$startExtensionTerminal",
+		"HandlerID": "Reverse.ts#$startExtensionTerminal",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2304,7 +2304,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$startMcp",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$startMcp",
+		"HandlerID": "Reverse.ts#$startMcp",
 		"Source": "HandTable"
 	},
 	{
@@ -2313,7 +2313,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAiSettingsSearch",
 		"Proxy": "$startSearch",
 		"Family": "AiSettingsSearch",
-		"HandlerId": "Reverse.ts#$startSearch",
+		"HandlerID": "Reverse.ts#$startSearch",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2322,7 +2322,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$stopMcp",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$stopMcp",
+		"HandlerID": "Reverse.ts#$stopMcp",
 		"Source": "HandTable"
 	},
 	{
@@ -2331,7 +2331,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$substituteVariables",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$substituteVariables",
+		"HandlerID": "Reverse.ts#$substituteVariables",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2340,7 +2340,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$supportsAutomaticNewSymbolNamesTriggerKind",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#$supportsAutomaticNewSymbolNamesTriggerKind",
+		"HandlerID": "Reverse.ts#$supportsAutomaticNewSymbolNamesTriggerKind",
 		"Source": "HandTable"
 	},
 	{
@@ -2349,7 +2349,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$test_down",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$test_down",
+		"HandlerID": "Reverse.ts#$test_down",
 		"Source": "HandTable"
 	},
 	{
@@ -2358,7 +2358,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$test_latency",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$test_latency",
+		"HandlerID": "Reverse.ts#$test_latency",
 		"Source": "HandTable"
 	},
 	{
@@ -2367,7 +2367,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$test_up",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#$test_up",
+		"HandlerID": "Reverse.ts#$test_up",
 		"Source": "HandTable"
 	},
 	{
@@ -2376,7 +2376,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$toggleReaction",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#$toggleReaction",
+		"HandlerID": "Reverse.ts#$toggleReaction",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2385,7 +2385,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$changeCheckboxState",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$treeView:checkboxChanged",
+		"HandlerID": "Reverse.ts#$treeView:checkboxChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/Editor/TreeView/Change/CheckboxChanged.rs"
 	},
 	{
@@ -2394,7 +2394,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$setExpanded",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$treeView:collapseElement",
+		"HandlerID": "Reverse.ts#$treeView:collapseElement",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -2403,7 +2403,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$setExpanded",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$treeView:expandElement",
+		"HandlerID": "Reverse.ts#$treeView:expandElement",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -2412,7 +2412,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$setSelectionAndFocus",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$treeView:selectionChanged",
+		"HandlerID": "Reverse.ts#$treeView:selectionChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -2421,7 +2421,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$setVisible",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#$treeView:visibilityChanged",
+		"HandlerID": "Reverse.ts#$treeView:visibilityChanged",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -2430,7 +2430,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$updateCommentThread",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#$updateCommentThread",
+		"HandlerID": "Reverse.ts#$updateCommentThread",
 		"Source": "HandTable"
 	},
 	{
@@ -2439,7 +2439,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$updateCommentThreadTemplate",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#$updateCommentThreadTemplate",
+		"HandlerID": "Reverse.ts#$updateCommentThreadTemplate",
 		"Source": "HandTable"
 	},
 	{
@@ -2448,7 +2448,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$waitForInitialCollectionProviders",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#$waitForInitialCollectionProviders",
+		"HandlerID": "Reverse.ts#$waitForInitialCollectionProviders",
 		"Source": "HandTable"
 	},
 	{
@@ -2457,7 +2457,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAiEmbeddingVector",
 		"Proxy": "$provideAiEmbeddingVector",
 		"Family": "AiEmbeddingVector",
-		"HandlerId": "Reverse.ts#ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
+		"HandlerID": "Reverse.ts#ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2466,7 +2466,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAiRelatedInformation",
 		"Proxy": "$provideAiRelatedInformation",
 		"Family": "AiRelatedInformation",
-		"HandlerId": "Reverse.ts#ExtHostAiRelatedInformation$provideAiRelatedInformation",
+		"HandlerID": "Reverse.ts#ExtHostAiRelatedInformation$provideAiRelatedInformation",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2475,7 +2475,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAiSettingsSearch",
 		"Proxy": "$startSearch",
 		"Family": "AiSettingsSearch",
-		"HandlerId": "Reverse.ts#ExtHostAiSettingsSearch$startSearch",
+		"HandlerID": "Reverse.ts#ExtHostAiSettingsSearch$startSearch",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2484,7 +2484,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$createSession",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$createSession",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$createSession",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2493,7 +2493,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$createSessionFromChallenges",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$createSessionFromChallenges",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$createSessionFromChallenges",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2502,7 +2502,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$getSessions",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$getAccounts",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$getAccounts",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2511,7 +2511,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$getSessions",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$getSession",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$getSession",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2520,7 +2520,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$getSessions",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$getSessions",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$getSessions",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2529,7 +2529,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$getSessionsFromChallenges",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$getSessionsFromChallenges",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$getSessionsFromChallenges",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2538,7 +2538,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$onDidChangeDynamicAuthProviderTokens",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
 		"Source": "Mountain:Environment/Language/AuthenticationProvider.rs"
 	},
 	{
@@ -2547,7 +2547,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$onDidUnregisterAuthenticationProvider",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2556,7 +2556,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$registerDynamicAuthProvider",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$registerDynamicAuthProvider",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$registerDynamicAuthProvider",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2565,7 +2565,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$registerXaaAuthProvider",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$registerXaaAuthProvider",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$registerXaaAuthProvider",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2574,7 +2574,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostAuthentication",
 		"Proxy": "$removeSession",
 		"Family": "Authentication",
-		"HandlerId": "Reverse.ts#ExtHostAuthentication$removeSession",
+		"HandlerID": "Reverse.ts#ExtHostAuthentication$removeSession",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2583,7 +2583,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostBrowsers",
 		"Proxy": "$onCDPSessionClosed",
 		"Family": "Browsers",
-		"HandlerId": "Reverse.ts#ExtHostBrowsers$onCDPSessionClosed",
+		"HandlerID": "Reverse.ts#ExtHostBrowsers$onCDPSessionClosed",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs"
 	},
 	{
@@ -2592,7 +2592,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostBrowsers",
 		"Proxy": "$onCDPSessionMessage",
 		"Family": "Browsers",
-		"HandlerId": "Reverse.ts#ExtHostBrowsers$onCDPSessionMessage",
+		"HandlerID": "Reverse.ts#ExtHostBrowsers$onCDPSessionMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -2601,7 +2601,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostBrowsers",
 		"Proxy": "$onDidChangeActiveBrowserTab",
 		"Family": "Browsers",
-		"HandlerId": "Reverse.ts#ExtHostBrowsers$onDidChangeActiveBrowserTab",
+		"HandlerID": "Reverse.ts#ExtHostBrowsers$onDidChangeActiveBrowserTab",
 		"Source": "Mountain:Environment/Interface/WindowProvider.rs"
 	},
 	{
@@ -2610,7 +2610,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostBrowsers",
 		"Proxy": "$onDidChangeBrowserTabState",
 		"Family": "Browsers",
-		"HandlerId": "Reverse.ts#ExtHostBrowsers$onDidChangeBrowserTabState",
+		"HandlerID": "Reverse.ts#ExtHostBrowsers$onDidChangeBrowserTabState",
 		"Source": "HandTable"
 	},
 	{
@@ -2619,7 +2619,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostBrowsers",
 		"Proxy": "$onDidCloseBrowserTab",
 		"Family": "Browsers",
-		"HandlerId": "Reverse.ts#ExtHostBrowsers$onDidCloseBrowserTab",
+		"HandlerID": "Reverse.ts#ExtHostBrowsers$onDidCloseBrowserTab",
 		"Source": "Mountain:Environment/Interface/WindowProvider.rs"
 	},
 	{
@@ -2628,7 +2628,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostBrowsers",
 		"Proxy": "$onDidOpenBrowserTab",
 		"Family": "Browsers",
-		"HandlerId": "Reverse.ts#ExtHostBrowsers$onDidOpenBrowserTab",
+		"HandlerID": "Reverse.ts#ExtHostBrowsers$onDidOpenBrowserTab",
 		"Source": "Mountain:Environment/Interface/WindowProvider.rs"
 	},
 	{
@@ -2637,7 +2637,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$onDidChangeCustomAgents",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatAgents2$onDidChangeCustomAgents",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$onDidChangeCustomAgents",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/PromptFiles/NotifyPromptFileChange.rs"
 	},
 	{
@@ -2646,7 +2646,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$onDidChangeHooks",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatAgents2$onDidChangeHooks",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$onDidChangeHooks",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/PromptFiles/NotifyPromptFileChange.rs"
 	},
 	{
@@ -2655,7 +2655,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$onDidChangeInstructions",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatAgents2$onDidChangeInstructions",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$onDidChangeInstructions",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/PromptFiles/NotifyPromptFileChange.rs"
 	},
 	{
@@ -2664,7 +2664,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$onDidChangePlugins",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatAgents2$onDidChangePlugins",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$onDidChangePlugins",
 		"Source": "HandTable"
 	},
 	{
@@ -2673,7 +2673,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$onDidChangeSkills",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatAgents2$onDidChangeSkills",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$onDidChangeSkills",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/PromptFiles/NotifyPromptFileChange.rs"
 	},
 	{
@@ -2682,7 +2682,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$onDidChangeSlashCommands",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatAgents2$onDidChangeSlashCommands",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$onDidChangeSlashCommands",
 		"Source": "HandTable"
 	},
 	{
@@ -2691,7 +2691,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$providePromptFiles",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatAgents2$providePromptFiles",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$providePromptFiles",
 		"Source": "HandTable"
 	},
 	{
@@ -2700,7 +2700,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$acceptResponseDone",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$acceptResponseDone",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$acceptResponseDone",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2709,7 +2709,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$acceptResponsePart",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$acceptResponsePart",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$acceptResponsePart",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2718,7 +2718,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$cancelLanguageModelChatRequest",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$cancelLanguageModelChatRequest",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$cancelLanguageModelChatRequest",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2727,7 +2727,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$isFileIgnored",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$isFileIgnored",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$isFileIgnored",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2736,7 +2736,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$onChatModelsChange",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$onChatModelsChange",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$onChatModelsChange",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2745,7 +2745,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$provideLanguageModelChatInfo",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$provideLanguageModelChatInfo",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$provideLanguageModelChatInfo",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2754,7 +2754,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$providePromptFiles",
 		"Family": "ChatAgents2",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$providePromptFiles",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$providePromptFiles",
 		"Source": "HandTable"
 	},
 	{
@@ -2763,7 +2763,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$provideTokenLength",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$provideTokenLength",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$provideTokenLength",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2772,7 +2772,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$startChatRequest",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$startChatRequest",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$startChatRequest",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2781,7 +2781,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostChatProvider",
 		"Proxy": "$updateModelAccesslist",
 		"Family": "ChatProvider",
-		"HandlerId": "Reverse.ts#ExtHostChatProvider$updateModelAccesslist",
+		"HandlerID": "Reverse.ts#ExtHostChatProvider$updateModelAccesslist",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -2790,7 +2790,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageModelTools",
 		"Proxy": "$invokeTool",
 		"Family": "LanguageModelTools",
-		"HandlerId": "Reverse.ts#ExtHostChatSkills$invokeTool",
+		"HandlerID": "Reverse.ts#ExtHostChatSkills$invokeTool",
 		"Source": "HandTable"
 	},
 	{
@@ -2799,7 +2799,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCommands",
 		"Proxy": "$executeContributedCommand",
 		"Family": "Commands",
-		"HandlerId": "Reverse.ts#ExtHostCommands$ExecuteContributedCommand",
+		"HandlerID": "Reverse.ts#ExtHostCommands$ExecuteContributedCommand",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -2808,7 +2808,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$createCommentThreadTemplate",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#ExtHostComments$createCommentThreadTemplate",
+		"HandlerID": "Reverse.ts#ExtHostComments$createCommentThreadTemplate",
 		"Source": "Mountain:Environment/Language/CommentsProvider/Emit/SendCreateCommentThreadTemplate.rs"
 	},
 	{
@@ -2817,7 +2817,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$deleteCommentThread",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#ExtHostComments$deleteCommentThread",
+		"HandlerID": "Reverse.ts#ExtHostComments$deleteCommentThread",
 		"Source": "Mountain:Environment/Language/CommentsProvider/Emit/SendDeleteCommentThread.rs"
 	},
 	{
@@ -2826,7 +2826,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$provideCommentingRanges",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#ExtHostComments$provideCommentingRanges",
+		"HandlerID": "Reverse.ts#ExtHostComments$provideCommentingRanges",
 		"Source": "Mountain:Environment/Language/CommentsProvider/Emit/SendProvideCommentingRanges.rs"
 	},
 	{
@@ -2835,7 +2835,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$setActiveComment",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#ExtHostComments$setActiveComment",
+		"HandlerID": "Reverse.ts#ExtHostComments$setActiveComment",
 		"Source": "Mountain:Environment/Language/CommentsProvider/Emit/SendSetActiveComment.rs"
 	},
 	{
@@ -2844,7 +2844,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$toggleReaction",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#ExtHostComments$toggleReaction",
+		"HandlerID": "Reverse.ts#ExtHostComments$toggleReaction",
 		"Source": "Mountain:Environment/Language/CommentsProvider/Emit/SendToggleReaction.rs"
 	},
 	{
@@ -2853,7 +2853,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$updateCommentThread",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#ExtHostComments$updateCommentThread",
+		"HandlerID": "Reverse.ts#ExtHostComments$updateCommentThread",
 		"Source": "Mountain:Environment/Language/CommentsProvider/Emit/SendUpdateCommentThread.rs"
 	},
 	{
@@ -2862,7 +2862,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$updateCommentThreadTemplate",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#ExtHostComments$updateCommentThreadTemplate",
+		"HandlerID": "Reverse.ts#ExtHostComments$updateCommentThreadTemplate",
 		"Source": "Mountain:Environment/Language/CommentsProvider/Emit/SendUpdateCommentThreadTemplate.rs"
 	},
 	{
@@ -2871,7 +2871,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$backup",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$backup",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$backup",
 		"Source": "HandTable"
 	},
 	{
@@ -2880,7 +2880,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$captureCustomTextEditorViewState",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$captureCustomTextEditorViewState",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$captureCustomTextEditorViewState",
 		"Source": "HandTable"
 	},
 	{
@@ -2889,7 +2889,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$createCustomDocument",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$createCustomDocument",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$createCustomDocument",
 		"Source": "HandTable"
 	},
 	{
@@ -2898,7 +2898,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$disposeCustomDocument",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$disposeCustomDocument",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$disposeCustomDocument",
 		"Source": "HandTable"
 	},
 	{
@@ -2907,7 +2907,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$disposeCustomTextEditorNavigation",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$disposeCustomTextEditorNavigation",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$disposeCustomTextEditorNavigation",
 		"Source": "HandTable"
 	},
 	{
@@ -2916,7 +2916,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$disposeEdits",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$disposeEdits",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$disposeEdits",
 		"Source": "HandTable"
 	},
 	{
@@ -2925,7 +2925,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$onMoveCustomEditor",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$onMoveCustomEditor",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$onMoveCustomEditor",
 		"Source": "HandTable"
 	},
 	{
@@ -2934,7 +2934,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$onSave",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$onSave",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$onSave",
 		"Source": "HandTable"
 	},
 	{
@@ -2943,7 +2943,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$onSaveAs",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$onSaveAs",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$onSaveAs",
 		"Source": "HandTable"
 	},
 	{
@@ -2952,7 +2952,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$onSave",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$onSaveCustomDocument",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$onSaveCustomDocument",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -2961,7 +2961,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$redo",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$redo",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$redo",
 		"Source": "HandTable"
 	},
 	{
@@ -2970,7 +2970,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$releaseCustomTextEditorViewState",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$releaseCustomTextEditorViewState",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$releaseCustomTextEditorViewState",
 		"Source": "HandTable"
 	},
 	{
@@ -2979,7 +2979,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$resolveCustomEditor",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditor",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditor",
 		"Source": "HandTable"
 	},
 	{
@@ -2988,7 +2988,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$resolveCustomEditorInlineDiff",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditorInlineDiff",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditorInlineDiff",
 		"Source": "HandTable"
 	},
 	{
@@ -2997,7 +2997,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$resolveCustomEditorOutline",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditorOutline",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditorOutline",
 		"Source": "HandTable"
 	},
 	{
@@ -3006,7 +3006,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$resolveCustomEditorSideBySideDiff",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditorSideBySideDiff",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$resolveCustomEditorSideBySideDiff",
 		"Source": "HandTable"
 	},
 	{
@@ -3015,7 +3015,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$resolveCustomTextEditorNavigation",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$resolveCustomTextEditorNavigation",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$resolveCustomTextEditorNavigation",
 		"Source": "HandTable"
 	},
 	{
@@ -3024,7 +3024,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$restoreCustomTextEditorViewState",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$restoreCustomTextEditorViewState",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$restoreCustomTextEditorViewState",
 		"Source": "HandTable"
 	},
 	{
@@ -3033,7 +3033,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$revealCustomEditorOutlineSymbol",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
 		"Source": "HandTable"
 	},
 	{
@@ -3042,7 +3042,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$revealCustomTextEditorRange",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$revealCustomTextEditorRange",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$revealCustomTextEditorRange",
 		"Source": "HandTable"
 	},
 	{
@@ -3051,7 +3051,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$revert",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$revert",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$revert",
 		"Source": "HandTable"
 	},
 	{
@@ -3060,7 +3060,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostCustomEditors",
 		"Proxy": "$undo",
 		"Family": "CustomEditors",
-		"HandlerId": "Reverse.ts#ExtHostCustomEditors$undo",
+		"HandlerID": "Reverse.ts#ExtHostCustomEditors$undo",
 		"Source": "HandTable"
 	},
 	{
@@ -3069,7 +3069,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$acceptLinkPresentation",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#ExtHostDataChannels$acceptLinkPresentation",
+		"HandlerID": "Reverse.ts#ExtHostDataChannels$acceptLinkPresentation",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/LinkPresentation/SendLinkPresentationAccept.rs"
 	},
 	{
@@ -3078,7 +3078,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$acceptLinkPresentationRules",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#ExtHostDataChannels$acceptLinkPresentationRules",
+		"HandlerID": "Reverse.ts#ExtHostDataChannels$acceptLinkPresentationRules",
 		"Source": "HandTable"
 	},
 	{
@@ -3087,7 +3087,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$createLinkPresentationWatcher",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#ExtHostDataChannels$createLinkPresentationWatcher",
+		"HandlerID": "Reverse.ts#ExtHostDataChannels$createLinkPresentationWatcher",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/LinkPresentation/SendLinkPresentationCreateWatcher.rs"
 	},
 	{
@@ -3096,7 +3096,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$disposeLinkPresentationWatcher",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#ExtHostDataChannels$disposeLinkPresentationWatcher",
+		"HandlerID": "Reverse.ts#ExtHostDataChannels$disposeLinkPresentationWatcher",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/LinkPresentation/SendLinkPresentationDispose.rs"
 	},
 	{
@@ -3105,7 +3105,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$onDidReceiveData",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#ExtHostDataChannels$onDidReceiveData",
+		"HandlerID": "Reverse.ts#ExtHostDataChannels$onDidReceiveData",
 		"Source": "HandTable"
 	},
 	{
@@ -3114,7 +3114,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$provideDebugAdapter",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$createDebugAdapterDescriptor",
+		"HandlerID": "Reverse.ts#ExtHostDebug$createDebugAdapterDescriptor",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3123,7 +3123,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionActiveChanged",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$onDidChangeActiveDebugSession",
+		"HandlerID": "Reverse.ts#ExtHostDebug$onDidChangeActiveDebugSession",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3132,7 +3132,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionCustomEvent",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$onDidReceiveDebugSessionCustomEvent",
+		"HandlerID": "Reverse.ts#ExtHostDebug$onDidReceiveDebugSessionCustomEvent",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3141,7 +3141,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionStarted",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$onDidStartDebugSession",
+		"HandlerID": "Reverse.ts#ExtHostDebug$onDidStartDebugSession",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3150,7 +3150,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionTerminated",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$onDidTerminateDebugSession",
+		"HandlerID": "Reverse.ts#ExtHostDebug$onDidTerminateDebugSession",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3159,7 +3159,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$provideDebugConfigurations",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$provideDebugConfigurations",
+		"HandlerID": "Reverse.ts#ExtHostDebug$provideDebugConfigurations",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3168,7 +3168,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$resolveDebugConfiguration",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$resolveDebugConfiguration",
+		"HandlerID": "Reverse.ts#ExtHostDebug$resolveDebugConfiguration",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3177,7 +3177,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$resolveDebugConfigurationWithSubstitutedVariables",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables",
+		"HandlerID": "Reverse.ts#ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3186,7 +3186,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$sendDAMessage",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$sendDAMessage",
+		"HandlerID": "Reverse.ts#ExtHostDebug$sendDAMessage",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3195,7 +3195,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$sendDAMessage",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$sendDAPRequest",
+		"HandlerID": "Reverse.ts#ExtHostDebug$sendDAPRequest",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3204,7 +3204,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$startDASession",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$startDASession",
+		"HandlerID": "Reverse.ts#ExtHostDebug$startDASession",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3213,7 +3213,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$stopDASession",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$stopDASession",
+		"HandlerID": "Reverse.ts#ExtHostDebug$stopDASession",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3222,7 +3222,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$substituteVariables",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebug$substituteVariables",
+		"HandlerID": "Reverse.ts#ExtHostDebug$substituteVariables",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3231,7 +3231,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptBreakpointsDelta",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptBreakpointsDelta",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptBreakpointsDelta",
 		"Source": "HandTable"
 	},
 	{
@@ -3240,7 +3240,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionActiveChanged",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionActiveChanged",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptDebugSessionActiveChanged",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3249,7 +3249,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionCustomEvent",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionCustomEvent",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptDebugSessionCustomEvent",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3258,7 +3258,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionNameChanged",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionNameChanged",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptDebugSessionNameChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3267,7 +3267,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionStarted",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionStarted",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptDebugSessionStarted",
 		"Source": "HandTable"
 	},
 	{
@@ -3276,7 +3276,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionStarted",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionStarted",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptDebugSessionStarted",
 		"Source": "HandTable"
 	},
 	{
@@ -3285,7 +3285,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionTerminated",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3294,7 +3294,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptDebugSessionTerminated",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptDebugSessionTerminated",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3303,7 +3303,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptStackFrameFocus",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptStackFrameFocus",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptStackFrameFocus",
 		"Source": "HandTable"
 	},
 	{
@@ -3312,7 +3312,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptStackFrameFocus",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$acceptStackFrameFocus",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$acceptStackFrameFocus",
 		"Source": "HandTable"
 	},
 	{
@@ -3321,7 +3321,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$disposeDebugVisualizers",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$disposeDebugVisualizers",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$disposeDebugVisualizers",
 		"Source": "HandTable"
 	},
 	{
@@ -3330,7 +3330,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$disposeVisualizedTree",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$disposeVisualizedTree",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$disposeVisualizedTree",
 		"Source": "HandTable"
 	},
 	{
@@ -3339,7 +3339,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$editVisualizerTreeItem",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$editVisualizerTreeItem",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$editVisualizerTreeItem",
 		"Source": "HandTable"
 	},
 	{
@@ -3348,7 +3348,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$executeDebugVisualizerCommand",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$executeDebugVisualizerCommand",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$executeDebugVisualizerCommand",
 		"Source": "HandTable"
 	},
 	{
@@ -3357,7 +3357,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$getVisualizerTreeItem",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$getVisualizerTreeItem",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$getVisualizerTreeItem",
 		"Source": "HandTable"
 	},
 	{
@@ -3366,7 +3366,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$getVisualizerTreeItemChildren",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$getVisualizerTreeItemChildren",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$getVisualizerTreeItemChildren",
 		"Source": "HandTable"
 	},
 	{
@@ -3375,7 +3375,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$provideDebugVisualizers",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$provideDebugVisualizers",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$provideDebugVisualizers",
 		"Source": "HandTable"
 	},
 	{
@@ -3384,7 +3384,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$resolveDebugVisualizer",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$resolveDebugVisualizer",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$resolveDebugVisualizer",
 		"Source": "HandTable"
 	},
 	{
@@ -3393,7 +3393,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$sendDAMessage",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$sendDAMessage",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$sendDAMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -3402,7 +3402,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$sendDAMessage",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#ExtHostDebugService$sendDAMessage",
+		"HandlerID": "Reverse.ts#ExtHostDebugService$sendDAMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -3411,7 +3411,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentContentProviders",
 		"Proxy": "$provideTextDocumentContent",
 		"Family": "DocumentContentProviders",
-		"HandlerId": "Reverse.ts#ExtHostDocumentContentProviders$provideTextDocumentContent",
+		"HandlerID": "Reverse.ts#ExtHostDocumentContentProviders$provideTextDocumentContent",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -3420,7 +3420,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptDirtyStateChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#ExtHostDocuments$acceptDirtyStateChanged",
+		"HandlerID": "Reverse.ts#ExtHostDocuments$acceptDirtyStateChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3429,7 +3429,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptEncodingChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#ExtHostDocuments$acceptEncodingChanged",
+		"HandlerID": "Reverse.ts#ExtHostDocuments$acceptEncodingChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3438,7 +3438,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptModelLanguageChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#ExtHostDocuments$acceptModelLanguageChanged",
+		"HandlerID": "Reverse.ts#ExtHostDocuments$acceptModelLanguageChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3447,7 +3447,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocuments",
 		"Proxy": "$acceptReadonlyStateChanged",
 		"Family": "Documents",
-		"HandlerId": "Reverse.ts#ExtHostDocuments$acceptReadonlyStateChanged",
+		"HandlerID": "Reverse.ts#ExtHostDocuments$acceptReadonlyStateChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3456,7 +3456,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentsAndEditors",
 		"Proxy": "$acceptDocumentsAndEditorsDelta",
 		"Family": "DocumentsAndEditors",
-		"HandlerId": "Reverse.ts#ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta",
+		"HandlerID": "Reverse.ts#ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta",
 		"Source": "HandTable"
 	},
 	{
@@ -3465,7 +3465,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorInsets",
 		"Proxy": "$onDidDispose",
 		"Family": "EditorInsets",
-		"HandlerId": "Reverse.ts#ExtHostEditorInsets$onDidDispose",
+		"HandlerID": "Reverse.ts#ExtHostEditorInsets$onDidDispose",
 		"Source": "HandTable"
 	},
 	{
@@ -3474,7 +3474,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorInsets",
 		"Proxy": "$onDidReceiveMessage",
 		"Family": "EditorInsets",
-		"HandlerId": "Reverse.ts#ExtHostEditorInsets$onDidReceiveMessage",
+		"HandlerID": "Reverse.ts#ExtHostEditorInsets$onDidReceiveMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -3483,7 +3483,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorTabs",
 		"Proxy": "$acceptEditorTabModel",
 		"Family": "EditorTabs",
-		"HandlerId": "Reverse.ts#ExtHostEditorTabs$acceptEditorTabModel",
+		"HandlerID": "Reverse.ts#ExtHostEditorTabs$acceptEditorTabModel",
 		"Source": "HandTable"
 	},
 	{
@@ -3492,7 +3492,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorTabs",
 		"Proxy": "$acceptTabGroupUpdate",
 		"Family": "EditorTabs",
-		"HandlerId": "Reverse.ts#ExtHostEditorTabs$acceptTabGroupUpdate",
+		"HandlerID": "Reverse.ts#ExtHostEditorTabs$acceptTabGroupUpdate",
 		"Source": "HandTable"
 	},
 	{
@@ -3501,7 +3501,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorTabs",
 		"Proxy": "$acceptTabOperation",
 		"Family": "EditorTabs",
-		"HandlerId": "Reverse.ts#ExtHostEditorTabs$acceptTabOperation",
+		"HandlerID": "Reverse.ts#ExtHostEditorTabs$acceptTabOperation",
 		"Source": "HandTable"
 	},
 	{
@@ -3510,7 +3510,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorDiffInformation",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#ExtHostEditors$acceptEditorDiffInformation",
+		"HandlerID": "Reverse.ts#ExtHostEditors$acceptEditorDiffInformation",
 		"Source": "HandTable"
 	},
 	{
@@ -3519,7 +3519,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPositionData",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#ExtHostEditors$acceptEditorPositionData",
+		"HandlerID": "Reverse.ts#ExtHostEditors$acceptEditorPositionData",
 		"Source": "HandTable"
 	},
 	{
@@ -3528,7 +3528,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#ExtHostEditors$acceptEditorPropertiesChanged",
+		"HandlerID": "Reverse.ts#ExtHostEditors$acceptEditorPropertiesChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3537,7 +3537,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#ExtHostEditors$acceptEditorVisibleRangesChanged",
+		"HandlerID": "Reverse.ts#ExtHostEditors$acceptEditorVisibleRangesChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3546,7 +3546,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEmbeddings",
 		"Proxy": "$acceptEmbeddingModels",
 		"Family": "Embeddings",
-		"HandlerId": "Reverse.ts#ExtHostEmbeddings$acceptEmbeddingModels",
+		"HandlerID": "Reverse.ts#ExtHostEmbeddings$acceptEmbeddingModels",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3555,7 +3555,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEmbeddings",
 		"Proxy": "$provideEmbeddings",
 		"Family": "Embeddings",
-		"HandlerId": "Reverse.ts#ExtHostEmbeddings$provideEmbeddings",
+		"HandlerID": "Reverse.ts#ExtHostEmbeddings$provideEmbeddings",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3564,7 +3564,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemEventService",
 		"Proxy": "$onWillRunFileOperation",
 		"Family": "FileSystemEventService",
-		"HandlerId": "Reverse.ts#ExtHostFileSystemEventService$onWillRunFileOperation",
+		"HandlerID": "Reverse.ts#ExtHostFileSystemEventService$onWillRunFileOperation",
 		"Source": "HandTable"
 	},
 	{
@@ -3573,7 +3573,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$acceptInlineCompletionsUnificationState",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
+		"HandlerID": "Reverse.ts#ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/SendInlineCompletionsUnificationState.rs"
 	},
 	{
@@ -3582,7 +3582,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$setWordDefinitions",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#ExtHostLanguageFeatures$setWordDefinitions",
+		"HandlerID": "Reverse.ts#ExtHostLanguageFeatures$setWordDefinitions",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/SendSetWordDefinitions.rs"
 	},
 	{
@@ -3591,7 +3591,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageFeatures",
 		"Proxy": "$supportsAutomaticNewSymbolNamesTriggerKind",
 		"Family": "LanguageFeatures",
-		"HandlerId": "Reverse.ts#ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind",
+		"HandlerID": "Reverse.ts#ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/SendSupportsAutomaticNewSymbolNamesTriggerKind.rs"
 	},
 	{
@@ -3600,7 +3600,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageModelTools",
 		"Proxy": "$countTokensForInvocation",
 		"Family": "LanguageModelTools",
-		"HandlerId": "Reverse.ts#ExtHostLanguageModelTools$countTokensForInvocation",
+		"HandlerID": "Reverse.ts#ExtHostLanguageModelTools$countTokensForInvocation",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3609,7 +3609,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageModelTools",
 		"Proxy": "$handleToolStream",
 		"Family": "LanguageModelTools",
-		"HandlerId": "Reverse.ts#ExtHostLanguageModelTools$handleToolStream",
+		"HandlerID": "Reverse.ts#ExtHostLanguageModelTools$handleToolStream",
 		"Source": "HandTable"
 	},
 	{
@@ -3618,7 +3618,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageModelTools",
 		"Proxy": "$invokeTool",
 		"Family": "LanguageModelTools",
-		"HandlerId": "Reverse.ts#ExtHostLanguageModelTools$invokeTool",
+		"HandlerID": "Reverse.ts#ExtHostLanguageModelTools$invokeTool",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3627,7 +3627,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageModelTools",
 		"Proxy": "$onDidChangeTools",
 		"Family": "LanguageModelTools",
-		"HandlerId": "Reverse.ts#ExtHostLanguageModelTools$onDidChangeTools",
+		"HandlerID": "Reverse.ts#ExtHostLanguageModelTools$onDidChangeTools",
 		"Source": "Mountain:Environment/Language/ReactorProviders/Protocols.rs"
 	},
 	{
@@ -3636,7 +3636,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguageModelTools",
 		"Proxy": "$prepareToolInvocation",
 		"Family": "LanguageModelTools",
-		"HandlerId": "Reverse.ts#ExtHostLanguageModelTools$prepareToolInvocation",
+		"HandlerID": "Reverse.ts#ExtHostLanguageModelTools$prepareToolInvocation",
 		"Source": "HandTable"
 	},
 	{
@@ -3645,7 +3645,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguages",
 		"Proxy": "$acceptLanguageIds",
 		"Family": "Languages",
-		"HandlerId": "Reverse.ts#ExtHostLanguages$acceptLanguageIds",
+		"HandlerID": "Reverse.ts#ExtHostLanguages$acceptLanguageIds",
 		"Source": "HandTable"
 	},
 	{
@@ -3654,7 +3654,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLanguages",
 		"Proxy": "$acceptSyntaxHighlightingThemeChanged",
 		"Family": "Languages",
-		"HandlerId": "Reverse.ts#ExtHostLanguages$acceptSyntaxHighlightingThemeChanged",
+		"HandlerID": "Reverse.ts#ExtHostLanguages$acceptSyntaxHighlightingThemeChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3663,7 +3663,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLogLevelServiceShape",
 		"Proxy": "$setLogLevel",
 		"Family": "LogLevelServiceShape",
-		"HandlerId": "Reverse.ts#ExtHostLogLevelServiceShape$setLogLevel",
+		"HandlerID": "Reverse.ts#ExtHostLogLevelServiceShape$setLogLevel",
 		"Source": "HandTable"
 	},
 	{
@@ -3672,7 +3672,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostLogLevelServiceShape",
 		"Proxy": "$setLogLevel",
 		"Family": "LogLevelServiceShape",
-		"HandlerId": "Reverse.ts#ExtHostLoggerService$setLogLevel",
+		"HandlerID": "Reverse.ts#ExtHostLoggerService$setLogLevel",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -3681,7 +3681,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$expandEnvironmentVariables",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$expandEnvironmentVariables",
+		"HandlerID": "Reverse.ts#ExtHostMcp$expandEnvironmentVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -3690,7 +3690,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$onDidChangeMcpServerDefinitions",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$onDidChangeMcpServerDefinitions",
+		"HandlerID": "Reverse.ts#ExtHostMcp$onDidChangeMcpServerDefinitions",
 		"Source": "HandTable"
 	},
 	{
@@ -3699,7 +3699,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$resolveMcpLaunch",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$resolveMcpLaunch",
+		"HandlerID": "Reverse.ts#ExtHostMcp$resolveMcpLaunch",
 		"Source": "HandTable"
 	},
 	{
@@ -3708,7 +3708,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$resolveMcpPolicyVariables",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$resolveMcpPolicyVariables",
+		"HandlerID": "Reverse.ts#ExtHostMcp$resolveMcpPolicyVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -3717,7 +3717,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$sendMessage",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$sendMessage",
+		"HandlerID": "Reverse.ts#ExtHostMcp$sendMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -3726,7 +3726,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$startMcp",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$startMcp",
+		"HandlerID": "Reverse.ts#ExtHostMcp$startMcp",
 		"Source": "HandTable"
 	},
 	{
@@ -3735,7 +3735,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$stopMcp",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$stopMcp",
+		"HandlerID": "Reverse.ts#ExtHostMcp$stopMcp",
 		"Source": "HandTable"
 	},
 	{
@@ -3744,7 +3744,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$substituteVariables",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$substituteVariables",
+		"HandlerID": "Reverse.ts#ExtHostMcp$substituteVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -3753,7 +3753,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostMcp",
 		"Proxy": "$waitForInitialCollectionProviders",
 		"Family": "Mcp",
-		"HandlerId": "Reverse.ts#ExtHostMcp$waitForInitialCollectionProviders",
+		"HandlerID": "Reverse.ts#ExtHostMcp$waitForInitialCollectionProviders",
 		"Source": "HandTable"
 	},
 	{
@@ -3762,7 +3762,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$acceptDocumentAndEditorsDelta",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#ExtHostNotebook$acceptDocumentAndEditorsDelta",
+		"HandlerID": "Reverse.ts#ExtHostNotebook$acceptDocumentAndEditorsDelta",
 		"Source": "HandTable"
 	},
 	{
@@ -3771,7 +3771,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$dataToNotebook",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#ExtHostNotebook$dataToNotebook",
+		"HandlerID": "Reverse.ts#ExtHostNotebook$dataToNotebook",
 		"Source": "HandTable"
 	},
 	{
@@ -3780,7 +3780,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$notebookToData",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#ExtHostNotebook$notebookToData",
+		"HandlerID": "Reverse.ts#ExtHostNotebook$notebookToData",
 		"Source": "HandTable"
 	},
 	{
@@ -3789,7 +3789,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$provideNotebookCellStatusBarItems",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#ExtHostNotebook$provideNotebookCellStatusBarItems",
+		"HandlerID": "Reverse.ts#ExtHostNotebook$provideNotebookCellStatusBarItems",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/ProvideCellStatusBar.rs"
 	},
 	{
@@ -3798,7 +3798,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$releaseNotebookCellStatusBarItems",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#ExtHostNotebook$releaseNotebookCellStatusBarItems",
+		"HandlerID": "Reverse.ts#ExtHostNotebook$releaseNotebookCellStatusBarItems",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Document/ProvideCellStatusBar.rs"
 	},
 	{
@@ -3807,7 +3807,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$saveNotebook",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#ExtHostNotebook$saveNotebook",
+		"HandlerID": "Reverse.ts#ExtHostNotebook$saveNotebook",
 		"Source": "HandTable"
 	},
 	{
@@ -3816,7 +3816,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$searchInNotebooks",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#ExtHostNotebook$searchInNotebooks",
+		"HandlerID": "Reverse.ts#ExtHostNotebook$searchInNotebooks",
 		"Source": "Mountain:Environment/Core/NotebookProvider.rs"
 	},
 	{
@@ -3825,7 +3825,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookDocuments",
 		"Proxy": "$acceptDirtyStateChanged",
 		"Family": "NotebookDocuments",
-		"HandlerId": "Reverse.ts#ExtHostNotebookDocuments$acceptDirtyStateChanged",
+		"HandlerID": "Reverse.ts#ExtHostNotebookDocuments$acceptDirtyStateChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3834,7 +3834,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookDocuments",
 		"Proxy": "$acceptModelChanged",
 		"Family": "NotebookDocuments",
-		"HandlerId": "Reverse.ts#ExtHostNotebookDocuments$acceptModelChanged",
+		"HandlerID": "Reverse.ts#ExtHostNotebookDocuments$acceptModelChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3843,7 +3843,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookDocuments",
 		"Proxy": "$acceptModelSaved",
 		"Family": "NotebookDocuments",
-		"HandlerId": "Reverse.ts#ExtHostNotebookDocuments$acceptModelSaved",
+		"HandlerID": "Reverse.ts#ExtHostNotebookDocuments$acceptModelSaved",
 		"Source": "HandTable"
 	},
 	{
@@ -3852,7 +3852,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookEditors",
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "NotebookEditors",
-		"HandlerId": "Reverse.ts#ExtHostNotebookEditors$acceptEditorPropertiesChanged",
+		"HandlerID": "Reverse.ts#ExtHostNotebookEditors$acceptEditorPropertiesChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -3861,7 +3861,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookEditors",
 		"Proxy": "$acceptEditorViewColumns",
 		"Family": "NotebookEditors",
-		"HandlerId": "Reverse.ts#ExtHostNotebookEditors$acceptEditorViewColumns",
+		"HandlerID": "Reverse.ts#ExtHostNotebookEditors$acceptEditorViewColumns",
 		"Source": "HandTable"
 	},
 	{
@@ -3870,7 +3870,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$acceptKernelMessageFromRenderer",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#ExtHostNotebookKernels$acceptKernelMessageFromRenderer",
+		"HandlerID": "Reverse.ts#ExtHostNotebookKernels$acceptKernelMessageFromRenderer",
 		"Source": "HandTable"
 	},
 	{
@@ -3879,7 +3879,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$acceptNotebookAssociation",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#ExtHostNotebookKernels$acceptNotebookAssociation",
+		"HandlerID": "Reverse.ts#ExtHostNotebookKernels$acceptNotebookAssociation",
 		"Source": "HandTable"
 	},
 	{
@@ -3888,7 +3888,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$cancelCells",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#ExtHostNotebookKernels$cancelCells",
+		"HandlerID": "Reverse.ts#ExtHostNotebookKernels$cancelCells",
 		"Source": "Mountain:Environment/Core/NotebookProvider.rs"
 	},
 	{
@@ -3897,7 +3897,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$executeCells",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#ExtHostNotebookKernels$executeCells",
+		"HandlerID": "Reverse.ts#ExtHostNotebookKernels$executeCells",
 		"Source": "Mountain:Environment/Core/NotebookProvider.rs"
 	},
 	{
@@ -3906,7 +3906,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideKernelSourceActions",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#ExtHostNotebookKernels$provideKernelSourceActions",
+		"HandlerID": "Reverse.ts#ExtHostNotebookKernels$provideKernelSourceActions",
 		"Source": "HandTable"
 	},
 	{
@@ -3915,7 +3915,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideVariables",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#ExtHostNotebookKernels$provideVariables",
+		"HandlerID": "Reverse.ts#ExtHostNotebookKernels$provideVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -3924,7 +3924,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookRenderers",
 		"Proxy": "$postRendererMessage",
 		"Family": "NotebookRenderers",
-		"HandlerId": "Reverse.ts#ExtHostNotebookRenderers$postRendererMessage",
+		"HandlerID": "Reverse.ts#ExtHostNotebookRenderers$postRendererMessage",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Kernel/PostRendererMessage.rs"
 	},
 	{
@@ -3933,7 +3933,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostOutputService",
 		"Proxy": "$setVisibleChannel",
 		"Family": "OutputService",
-		"HandlerId": "Reverse.ts#ExtHostOutputService$setVisibleChannel",
+		"HandlerID": "Reverse.ts#ExtHostOutputService$setVisibleChannel",
 		"Source": "HandTable"
 	},
 	{
@@ -3942,7 +3942,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidChangeOnBatteryPower",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onDidChangeOnBatteryPower",
+		"HandlerID": "Reverse.ts#ExtHostPower$onDidChangeOnBatteryPower",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/PublishPowerSnapshot.rs"
 	},
 	{
@@ -3951,7 +3951,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidChangeSpeedLimit",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onDidChangeSpeedLimit",
+		"HandlerID": "Reverse.ts#ExtHostPower$onDidChangeSpeedLimit",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/NotifySpeedLimit.rs"
 	},
 	{
@@ -3960,7 +3960,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidChangeThermalState",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onDidChangeThermalState",
+		"HandlerID": "Reverse.ts#ExtHostPower$onDidChangeThermalState",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/PublishPowerSnapshot.rs"
 	},
 	{
@@ -3969,7 +3969,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidLockScreen",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onDidLockScreen",
+		"HandlerID": "Reverse.ts#ExtHostPower$onDidLockScreen",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/PublishPowerSnapshot.rs"
 	},
 	{
@@ -3978,7 +3978,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidResume",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onDidResume",
+		"HandlerID": "Reverse.ts#ExtHostPower$onDidResume",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/MonitorPowerEvents.rs"
 	},
 	{
@@ -3987,7 +3987,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidSuspend",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onDidSuspend",
+		"HandlerID": "Reverse.ts#ExtHostPower$onDidSuspend",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/MonitorPowerEvents.rs"
 	},
 	{
@@ -3996,7 +3996,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onDidUnlockScreen",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onDidUnlockScreen",
+		"HandlerID": "Reverse.ts#ExtHostPower$onDidUnlockScreen",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/PublishPowerSnapshot.rs"
 	},
 	{
@@ -4005,7 +4005,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostPower",
 		"Proxy": "$onWillShutdown",
 		"Family": "Power",
-		"HandlerId": "Reverse.ts#ExtHostPower$onWillShutdown",
+		"HandlerID": "Reverse.ts#ExtHostPower$onWillShutdown",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/NotifyWillShutdown.rs"
 	},
 	{
@@ -4014,7 +4014,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostProfileContentHandlers",
 		"Proxy": "$readProfile",
 		"Family": "ProfileContentHandlers",
-		"HandlerId": "Reverse.ts#ExtHostProfileContentHandlers$readProfile",
+		"HandlerID": "Reverse.ts#ExtHostProfileContentHandlers$readProfile",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/ProfileContent/SendReadProfile.rs"
 	},
 	{
@@ -4023,7 +4023,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostProfileContentHandlers",
 		"Proxy": "$saveProfile",
 		"Family": "ProfileContentHandlers",
-		"HandlerId": "Reverse.ts#ExtHostProfileContentHandlers$saveProfile",
+		"HandlerID": "Reverse.ts#ExtHostProfileContentHandlers$saveProfile",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/ProfileContent/SendSaveProfile.rs"
 	},
 	{
@@ -4032,7 +4032,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickDiff",
 		"Proxy": "$acceptSourceControlDiffInformation",
 		"Family": "QuickDiff",
-		"HandlerId": "Reverse.ts#ExtHostQuickDiff$acceptSourceControlDiffInformation",
+		"HandlerID": "Reverse.ts#ExtHostQuickDiff$acceptSourceControlDiffInformation",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -4041,7 +4041,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickDiff",
 		"Proxy": "$provideOriginalResource",
 		"Family": "QuickDiff",
-		"HandlerId": "Reverse.ts#ExtHostQuickDiff$provideOriginalResource",
+		"HandlerID": "Reverse.ts#ExtHostQuickDiff$provideOriginalResource",
 		"Source": "HandTable"
 	},
 	{
@@ -4050,7 +4050,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$executeResourceCommand",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$executeResourceCommand",
+		"HandlerID": "Reverse.ts#ExtHostSCM$executeResourceCommand",
 		"Source": "HandTable"
 	},
 	{
@@ -4059,7 +4059,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$onInputBoxValueChange",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$onInputBoxValueChange",
+		"HandlerID": "Reverse.ts#ExtHostSCM$onInputBoxValueChange",
 		"Source": "HandTable"
 	},
 	{
@@ -4068,7 +4068,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideHistoryItemChanges",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$provideHistoryItemChanges",
+		"HandlerID": "Reverse.ts#ExtHostSCM$provideHistoryItemChanges",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4077,7 +4077,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideHistoryItemRefs",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$provideHistoryItemRefs",
+		"HandlerID": "Reverse.ts#ExtHostSCM$provideHistoryItemRefs",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4086,7 +4086,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideOriginalResource",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$provideOriginalResource",
+		"HandlerID": "Reverse.ts#ExtHostSCM$provideOriginalResource",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4095,7 +4095,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideSecondaryOriginalResource",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$provideSecondaryOriginalResource",
+		"HandlerID": "Reverse.ts#ExtHostSCM$provideSecondaryOriginalResource",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4104,7 +4104,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItem",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$resolveHistoryItem",
+		"HandlerID": "Reverse.ts#ExtHostSCM$resolveHistoryItem",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4113,7 +4113,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItemChangeRangeChatContext",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
+		"HandlerID": "Reverse.ts#ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4122,7 +4122,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItemChatContext",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$resolveHistoryItemChatContext",
+		"HandlerID": "Reverse.ts#ExtHostSCM$resolveHistoryItemChatContext",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4131,7 +4131,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItemRefsCommonAncestor",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
+		"HandlerID": "Reverse.ts#ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4140,7 +4140,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$setSelectedSourceControl",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#ExtHostSCM$setSelectedSourceControl",
+		"HandlerID": "Reverse.ts#ExtHostSCM$setSelectedSourceControl",
 		"Source": "HandTable"
 	},
 	{
@@ -4149,7 +4149,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSecretState",
 		"Proxy": "$onDidChangePassword",
 		"Family": "SecretState",
-		"HandlerId": "Reverse.ts#ExtHostSecretState$onDidChangePassword",
+		"HandlerID": "Reverse.ts#ExtHostSecretState$onDidChangePassword",
 		"Source": "HandTable"
 	},
 	{
@@ -4158,7 +4158,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostShare",
 		"Proxy": "$provideShare",
 		"Family": "Share",
-		"HandlerId": "Reverse.ts#ExtHostShare$provideShare",
+		"HandlerID": "Reverse.ts#ExtHostShare$provideShare",
 		"Source": "HandTable"
 	},
 	{
@@ -4167,7 +4167,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostStatusBar",
 		"Proxy": "$provideTooltip",
 		"Family": "StatusBar",
-		"HandlerId": "Reverse.ts#ExtHostStatusBar$ProvideStatusbarTooltip",
+		"HandlerID": "Reverse.ts#ExtHostStatusBar$ProvideStatusbarTooltip",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4176,7 +4176,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostStatusBar",
 		"Proxy": "$acceptStaticEntries",
 		"Family": "StatusBar",
-		"HandlerId": "Reverse.ts#ExtHostStatusBar$acceptStaticEntries",
+		"HandlerID": "Reverse.ts#ExtHostStatusBar$acceptStaticEntries",
 		"Source": "HandTable"
 	},
 	{
@@ -4185,7 +4185,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostStorage",
 		"Proxy": "$acceptValue",
 		"Family": "Storage",
-		"HandlerId": "Reverse.ts#ExtHostStorage$acceptValue",
+		"HandlerID": "Reverse.ts#ExtHostStorage$acceptValue",
 		"Source": "Mountain:Environment/Transport/StorageProvider/Events/NotifyExtHostStorageValue.rs"
 	},
 	{
@@ -4194,7 +4194,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$OnDidEndTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$OnDidEndTask",
+		"HandlerID": "Reverse.ts#ExtHostTask$OnDidEndTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4203,7 +4203,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$executeTask",
+		"HandlerID": "Reverse.ts#ExtHostTask$executeTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4212,7 +4212,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$provideTasks",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$fetchTasks",
+		"HandlerID": "Reverse.ts#ExtHostTask$fetchTasks",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4221,7 +4221,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$findExecutable",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$findExecutable",
+		"HandlerID": "Reverse.ts#ExtHostTask$findExecutable",
 		"Source": "HandTable"
 	},
 	{
@@ -4230,7 +4230,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$provideTasks",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$getTaskExecution",
+		"HandlerID": "Reverse.ts#ExtHostTask$getTaskExecution",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4239,7 +4239,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$jsonTasksSupported",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$jsonTasksSupported",
+		"HandlerID": "Reverse.ts#ExtHostTask$jsonTasksSupported",
 		"Source": "HandTable"
 	},
 	{
@@ -4248,7 +4248,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$OnDidEndTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$onDidEndTask",
+		"HandlerID": "Reverse.ts#ExtHostTask$onDidEndTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4257,7 +4257,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidEndTaskProblemMatchers",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$onDidEndTaskProblemMatchers",
+		"HandlerID": "Reverse.ts#ExtHostTask$onDidEndTaskProblemMatchers",
 		"Source": "HandTable"
 	},
 	{
@@ -4266,7 +4266,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidEndTaskProcess",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$onDidEndTaskProcess",
+		"HandlerID": "Reverse.ts#ExtHostTask$onDidEndTaskProcess",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4275,7 +4275,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$onDidStartTask",
+		"HandlerID": "Reverse.ts#ExtHostTask$onDidStartTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4284,7 +4284,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTaskProblemMatchers",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$onDidStartTaskProblemMatchers",
+		"HandlerID": "Reverse.ts#ExtHostTask$onDidStartTaskProblemMatchers",
 		"Source": "HandTable"
 	},
 	{
@@ -4293,7 +4293,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTaskProcess",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$onDidStartTaskProcess",
+		"HandlerID": "Reverse.ts#ExtHostTask$onDidStartTaskProcess",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4302,7 +4302,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onWillStartTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$onWillStartTask",
+		"HandlerID": "Reverse.ts#ExtHostTask$onWillStartTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4311,7 +4311,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$provideTasks",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$provideTasks",
+		"HandlerID": "Reverse.ts#ExtHostTask$provideTasks",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4320,7 +4320,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$resolveTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$resolveTask",
+		"HandlerID": "Reverse.ts#ExtHostTask$resolveTask",
 		"Source": "HandTable"
 	},
 	{
@@ -4329,7 +4329,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$resolveVariables",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$resolveVariables",
+		"HandlerID": "Reverse.ts#ExtHostTask$resolveVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -4338,7 +4338,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$OnDidEndTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTask$terminateTask",
+		"HandlerID": "Reverse.ts#ExtHostTask$terminateTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4347,7 +4347,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$OnDidEndTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$OnDidEndTask",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$OnDidEndTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4356,7 +4356,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$executeTask",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$executeTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4365,7 +4365,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$provideTasks",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$fetchTasks",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$fetchTasks",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4374,7 +4374,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$findExecutable",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$findExecutable",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$findExecutable",
 		"Source": "HandTable"
 	},
 	{
@@ -4383,7 +4383,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$provideTasks",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$getTaskExecution",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$getTaskExecution",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4392,7 +4392,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$jsonTasksSupported",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$jsonTasksSupported",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$jsonTasksSupported",
 		"Source": "HandTable"
 	},
 	{
@@ -4401,7 +4401,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$OnDidEndTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$onDidEndTask",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$onDidEndTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4410,7 +4410,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidEndTaskProblemMatchers",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$onDidEndTaskProblemMatchers",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$onDidEndTaskProblemMatchers",
 		"Source": "HandTable"
 	},
 	{
@@ -4419,7 +4419,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidEndTaskProcess",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$onDidEndTaskProcess",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$onDidEndTaskProcess",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4428,7 +4428,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$onDidStartTask",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$onDidStartTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4437,7 +4437,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTaskProblemMatchers",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$onDidStartTaskProblemMatchers",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$onDidStartTaskProblemMatchers",
 		"Source": "HandTable"
 	},
 	{
@@ -4446,7 +4446,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onDidStartTaskProcess",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$onDidStartTaskProcess",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$onDidStartTaskProcess",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4455,7 +4455,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$onWillStartTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$onWillStartTask",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$onWillStartTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4464,7 +4464,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$resolveTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$resolveTask",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$resolveTask",
 		"Source": "HandTable"
 	},
 	{
@@ -4473,7 +4473,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$resolveVariables",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$resolveVariables",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$resolveVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -4482,7 +4482,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTask",
 		"Proxy": "$OnDidEndTask",
 		"Family": "Task",
-		"HandlerId": "Reverse.ts#ExtHostTaskService$terminateTask",
+		"HandlerID": "Reverse.ts#ExtHostTaskService$terminateTask",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4491,7 +4491,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTelemetry",
 		"Proxy": "$initializeTelemetryLevel",
 		"Family": "Telemetry",
-		"HandlerId": "Reverse.ts#ExtHostTelemetry$initializeTelemetryLevel",
+		"HandlerID": "Reverse.ts#ExtHostTelemetry$initializeTelemetryLevel",
 		"Source": "Mountain:ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs"
 	},
 	{
@@ -4500,7 +4500,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTelemetry",
 		"Proxy": "$onDidChangeTelemetryLevel",
 		"Family": "Telemetry",
-		"HandlerId": "Reverse.ts#ExtHostTelemetry$onDidChangeTelemetryLevel",
+		"HandlerID": "Reverse.ts#ExtHostTelemetry$onDidChangeTelemetryLevel",
 		"Source": "Mountain:Environment/Core/EnvironmentProvider/Configuration/SendTelemetryLevelChanged.rs"
 	},
 	{
@@ -4509,7 +4509,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptActiveTerminalChanged",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptActiveTerminalChanged",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptActiveTerminalChanged",
 		"Source": "HandTable"
 	},
 	{
@@ -4518,7 +4518,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptDefaultProfile",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptDefaultProfile",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptDefaultProfile",
 		"Source": "HandTable"
 	},
 	{
@@ -4527,7 +4527,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptDidExecuteCommand",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptDidExecuteCommand",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptDidExecuteCommand",
 		"Source": "HandTable"
 	},
 	{
@@ -4536,7 +4536,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessAckDataEvent",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptProcessAckDataEvent",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptProcessAckDataEvent",
 		"Source": "HandTable"
 	},
 	{
@@ -4545,7 +4545,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessInput",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptProcessInput",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptProcessInput",
 		"Source": "HandTable"
 	},
 	{
@@ -4554,7 +4554,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessRequestCwd",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptProcessRequestCwd",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptProcessRequestCwd",
 		"Source": "HandTable"
 	},
 	{
@@ -4563,7 +4563,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessRequestInitialCwd",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptProcessRequestInitialCwd",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptProcessRequestInitialCwd",
 		"Source": "HandTable"
 	},
 	{
@@ -4572,7 +4572,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessRequestLatency",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptProcessRequestLatency",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptProcessRequestLatency",
 		"Source": "HandTable"
 	},
 	{
@@ -4581,7 +4581,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessResize",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptProcessResize",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptProcessResize",
 		"Source": "HandTable"
 	},
 	{
@@ -4590,7 +4590,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptProcessShutdown",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptProcessShutdown",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptProcessShutdown",
 		"Source": "HandTable"
 	},
 	{
@@ -4599,7 +4599,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalClosed",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalClosed",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalClosed",
 		"Source": "HandTable"
 	},
 	{
@@ -4608,7 +4608,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalDimensions",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalDimensions",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalDimensions",
 		"Source": "HandTable"
 	},
 	{
@@ -4617,7 +4617,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalInteraction",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalInteraction",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalInteraction",
 		"Source": "HandTable"
 	},
 	{
@@ -4626,7 +4626,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalMaximumDimensions",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalMaximumDimensions",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalMaximumDimensions",
 		"Source": "HandTable"
 	},
 	{
@@ -4635,7 +4635,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalOpened",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalOpened",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalOpened",
 		"Source": "HandTable"
 	},
 	{
@@ -4644,7 +4644,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalProcessData",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalProcessData",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalProcessData",
 		"Source": "HandTable"
 	},
 	{
@@ -4653,7 +4653,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalProcessId",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalProcessId",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalProcessId",
 		"Source": "HandTable"
 	},
 	{
@@ -4662,7 +4662,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalSelection",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalSelection",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalSelection",
 		"Source": "HandTable"
 	},
 	{
@@ -4671,7 +4671,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalShellType",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalShellType",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalShellType",
 		"Source": "HandTable"
 	},
 	{
@@ -4680,7 +4680,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$acceptTerminalTitleChange",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$acceptTerminalTitleChange",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$acceptTerminalTitleChange",
 		"Source": "HandTable"
 	},
 	{
@@ -4689,7 +4689,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$activateLink",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$activateLink",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$activateLink",
 		"Source": "HandTable"
 	},
 	{
@@ -4698,7 +4698,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$createContributedProfileTerminal",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$createContributedProfileTerminal",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$createContributedProfileTerminal",
 		"Source": "HandTable"
 	},
 	{
@@ -4707,7 +4707,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$initEnvironmentVariableCollections",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$initEnvironmentVariableCollections",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$initEnvironmentVariableCollections",
 		"Source": "HandTable"
 	},
 	{
@@ -4716,7 +4716,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$provideLinks",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$provideLinks",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$provideLinks",
 		"Source": "HandTable"
 	},
 	{
@@ -4725,7 +4725,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$provideTerminalCompletions",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$provideTerminalCompletions",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$provideTerminalCompletions",
 		"Source": "HandTable"
 	},
 	{
@@ -4734,7 +4734,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$provideTerminalQuickFixes",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$provideTerminalQuickFixes",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$provideTerminalQuickFixes",
 		"Source": "HandTable"
 	},
 	{
@@ -4743,7 +4743,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalService",
 		"Proxy": "$startExtensionTerminal",
 		"Family": "TerminalService",
-		"HandlerId": "Reverse.ts#ExtHostTerminalService$startExtensionTerminal",
+		"HandlerID": "Reverse.ts#ExtHostTerminalService$startExtensionTerminal",
 		"Source": "HandTable"
 	},
 	{
@@ -4752,7 +4752,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$closeTerminal",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#ExtHostTerminalShellIntegration$closeTerminal",
+		"HandlerID": "Reverse.ts#ExtHostTerminalShellIntegration$closeTerminal",
 		"Source": "HandTable"
 	},
 	{
@@ -4761,7 +4761,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$cwdChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#ExtHostTerminalShellIntegration$cwdChange",
+		"HandlerID": "Reverse.ts#ExtHostTerminalShellIntegration$cwdChange",
 		"Source": "HandTable"
 	},
 	{
@@ -4770,7 +4770,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellEnvChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#ExtHostTerminalShellIntegration$shellEnvChange",
+		"HandlerID": "Reverse.ts#ExtHostTerminalShellIntegration$shellEnvChange",
 		"Source": "HandTable"
 	},
 	{
@@ -4779,7 +4779,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionData",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#ExtHostTerminalShellIntegration$shellExecutionData",
+		"HandlerID": "Reverse.ts#ExtHostTerminalShellIntegration$shellExecutionData",
 		"Source": "HandTable"
 	},
 	{
@@ -4788,7 +4788,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionEnd",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#ExtHostTerminalShellIntegration$shellExecutionEnd",
+		"HandlerID": "Reverse.ts#ExtHostTerminalShellIntegration$shellExecutionEnd",
 		"Source": "HandTable"
 	},
 	{
@@ -4797,7 +4797,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellExecutionStart",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#ExtHostTerminalShellIntegration$shellExecutionStart",
+		"HandlerID": "Reverse.ts#ExtHostTerminalShellIntegration$shellExecutionStart",
 		"Source": "HandTable"
 	},
 	{
@@ -4806,7 +4806,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTerminalShellIntegration",
 		"Proxy": "$shellIntegrationChange",
 		"Family": "TerminalShellIntegration",
-		"HandlerId": "Reverse.ts#ExtHostTerminalShellIntegration$shellIntegrationChange",
+		"HandlerID": "Reverse.ts#ExtHostTerminalShellIntegration$shellIntegrationChange",
 		"Source": "HandTable"
 	},
 	{
@@ -4815,7 +4815,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$acceptDiff",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$acceptDiff",
+		"HandlerID": "Reverse.ts#ExtHostTesting$acceptDiff",
 		"Source": "Mountain:Environment/Runtime/TestProvider/Methods/Test/SendTestingNotification.rs"
 	},
 	{
@@ -4824,7 +4824,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$cancelExtensionTestRun",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$cancelExtensionTestRun",
+		"HandlerID": "Reverse.ts#ExtHostTesting$cancelExtensionTestRun",
 		"Source": "Mountain:Environment/Runtime/TestProvider/Methods/Test/SendTestingNotification.rs"
 	},
 	{
@@ -4833,7 +4833,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$disposeRun",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$disposeRun",
+		"HandlerID": "Reverse.ts#ExtHostTesting$disposeRun",
 		"Source": "Mountain:Environment/Runtime/TestProvider/Methods/Test/SendTestingNotification.rs"
 	},
 	{
@@ -4842,7 +4842,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$disposeTestFollowups",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$disposeTestFollowups",
+		"HandlerID": "Reverse.ts#ExtHostTesting$disposeTestFollowups",
 		"Source": "HandTable"
 	},
 	{
@@ -4851,7 +4851,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$executeTestFollowup",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$executeTestFollowup",
+		"HandlerID": "Reverse.ts#ExtHostTesting$executeTestFollowup",
 		"Source": "HandTable"
 	},
 	{
@@ -4860,7 +4860,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$getCoverageDetails",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$getCoverageDetails",
+		"HandlerID": "Reverse.ts#ExtHostTesting$getCoverageDetails",
 		"Source": "HandTable"
 	},
 	{
@@ -4869,7 +4869,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$getTestsRelatedToCode",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$getTestsRelatedToCode",
+		"HandlerID": "Reverse.ts#ExtHostTesting$getTestsRelatedToCode",
 		"Source": "HandTable"
 	},
 	{
@@ -4878,7 +4878,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$provideTestFollowups",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$provideTestFollowups",
+		"HandlerID": "Reverse.ts#ExtHostTesting$provideTestFollowups",
 		"Source": "HandTable"
 	},
 	{
@@ -4887,7 +4887,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$publishTestResults",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$publishTestResults",
+		"HandlerID": "Reverse.ts#ExtHostTesting$publishTestResults",
 		"Source": "Mountain:Environment/Runtime/TestProvider/Methods/Test/SendTestingNotification.rs"
 	},
 	{
@@ -4896,7 +4896,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$runControllerTests",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$runControllerTests",
+		"HandlerID": "Reverse.ts#ExtHostTesting$runControllerTests",
 		"Source": "HandTable"
 	},
 	{
@@ -4905,7 +4905,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$runControllerTests",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$runTests",
+		"HandlerID": "Reverse.ts#ExtHostTesting$runTests",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4914,7 +4914,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$setDefaultRunProfiles",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#ExtHostTesting$setDefaultRunProfiles",
+		"HandlerID": "Reverse.ts#ExtHostTesting$setDefaultRunProfiles",
 		"Source": "Mountain:Environment/Runtime/TestProvider/Methods/Test/SendTestingNotification.rs"
 	},
 	{
@@ -4923,7 +4923,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$getChildren",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#ExtHostTreeView$getChildren",
+		"HandlerID": "Reverse.ts#ExtHostTreeView$getChildren",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4932,7 +4932,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$resolve",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#ExtHostTreeView$getTreeItem",
+		"HandlerID": "Reverse.ts#ExtHostTreeView$getTreeItem",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -4941,7 +4941,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$changeCheckboxState",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#ExtHostTreeViews$changeCheckboxState",
+		"HandlerID": "Reverse.ts#ExtHostTreeViews$changeCheckboxState",
 		"Source": "HandTable"
 	},
 	{
@@ -4950,7 +4950,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$hasResolve",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#ExtHostTreeViews$hasResolve",
+		"HandlerID": "Reverse.ts#ExtHostTreeViews$hasResolve",
 		"Source": "Mountain:IPC/WindServiceHandlers/Editor/TreeView/Resolve/HasResolve.rs"
 	},
 	{
@@ -4959,7 +4959,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$applyCandidateFilter",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#ExtHostTunnelService$applyCandidateFilter",
+		"HandlerID": "Reverse.ts#ExtHostTunnelService$applyCandidateFilter",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs"
 	},
 	{
@@ -4968,7 +4968,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$closeTunnel",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#ExtHostTunnelService$closeTunnel",
+		"HandlerID": "Reverse.ts#ExtHostTunnelService$closeTunnel",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs"
 	},
 	{
@@ -4977,7 +4977,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$forwardPort",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#ExtHostTunnelService$forwardPort",
+		"HandlerID": "Reverse.ts#ExtHostTunnelService$forwardPort",
 		"Source": "HandTable"
 	},
 	{
@@ -4986,7 +4986,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$onDidTunnelsChange",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#ExtHostTunnelService$onDidTunnelsChange",
+		"HandlerID": "Reverse.ts#ExtHostTunnelService$onDidTunnelsChange",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs"
 	},
 	{
@@ -4995,7 +4995,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$providePortAttributes",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#ExtHostTunnelService$providePortAttributes",
+		"HandlerID": "Reverse.ts#ExtHostTunnelService$providePortAttributes",
 		"Source": "HandTable"
 	},
 	{
@@ -5004,7 +5004,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$registerCandidateFinder",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#ExtHostTunnelService$registerCandidateFinder",
+		"HandlerID": "Reverse.ts#ExtHostTunnelService$registerCandidateFinder",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs"
 	},
 	{
@@ -5013,7 +5013,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostUriOpeners",
 		"Proxy": "$canOpenUri",
 		"Family": "UriOpeners",
-		"HandlerId": "Reverse.ts#ExtHostUriOpeners$canOpenUri",
+		"HandlerID": "Reverse.ts#ExtHostUriOpeners$canOpenUri",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/NativeHost/Shell/Open/OpenExternal/Opener/EvaluateOpener.rs"
 	},
 	{
@@ -5022,7 +5022,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostUriOpeners",
 		"Proxy": "$openUri",
 		"Family": "UriOpeners",
-		"HandlerId": "Reverse.ts#ExtHostUriOpeners$openUri",
+		"HandlerID": "Reverse.ts#ExtHostUriOpeners$openUri",
 		"Source": "Mountain:IPC/WindServiceHandlers/Native/NativeHost/Shell/Open/OpenExternal/Dispatch/Fn.rs"
 	},
 	{
@@ -5031,7 +5031,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviewPanels",
 		"Proxy": "$deserializeWebviewPanel",
 		"Family": "WebviewPanels",
-		"HandlerId": "Reverse.ts#ExtHostWebviewPanels$deserializeWebviewPanel",
+		"HandlerID": "Reverse.ts#ExtHostWebviewPanels$deserializeWebviewPanel",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -5040,7 +5040,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviews",
 		"Proxy": "$onMissingCsp",
 		"Family": "Webviews",
-		"HandlerId": "Reverse.ts#ExtHostWebviews$onMissingCsp",
+		"HandlerID": "Reverse.ts#ExtHostWebviews$onMissingCsp",
 		"Source": "Mountain:Environment/Interface/WebviewProvider/Configuration/SetWebviewHTMLInner.rs"
 	},
 	{
@@ -5049,7 +5049,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWindow",
 		"Proxy": "$onDidChangeActiveNativeWindowHandle",
 		"Family": "Window",
-		"HandlerId": "Reverse.ts#ExtHostWindow$onDidChangeActiveNativeWindowHandle",
+		"HandlerID": "Reverse.ts#ExtHostWindow$onDidChangeActiveNativeWindowHandle",
 		"Source": "Mountain:Binary/Main/AppLifecycle/Close/Intercept.rs"
 	},
 	{
@@ -5058,7 +5058,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWindow",
 		"Proxy": "$onDidChangeWindowActive",
 		"Family": "Window",
-		"HandlerId": "Reverse.ts#ExtHostWindow$onDidChangeWindowActive",
+		"HandlerID": "Reverse.ts#ExtHostWindow$onDidChangeWindowActive",
 		"Source": "Mountain:Binary/Main/AppLifecycle/Close/Intercept.rs"
 	},
 	{
@@ -5067,7 +5067,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWindow",
 		"Proxy": "$onDidChangeWindowFocus",
 		"Family": "Window",
-		"HandlerId": "Reverse.ts#ExtHostWindow$onDidChangeWindowFocus",
+		"HandlerID": "Reverse.ts#ExtHostWindow$onDidChangeWindowFocus",
 		"Source": "Mountain:Binary/Main/AppLifecycle/Close/Intercept.rs"
 	},
 	{
@@ -5076,7 +5076,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$acceptWorkspaceFolderLocations",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$acceptWorkspaceFolderLocations",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$acceptWorkspaceFolderLocations",
 		"Source": "Mountain:Track/Effect/CreateEffectForRequest/Workspace/FolderLocations/SendWorkspaceFolderLocations.rs"
 	},
 	{
@@ -5085,7 +5085,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$getEditSessionIdentifier",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$getEditSessionIdentifier",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$getEditSessionIdentifier",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Methods/GetEditSessionIdentifier.rs"
 	},
 	{
@@ -5094,7 +5094,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$handleTextSearchResult",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$handleTextSearchResult",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$handleTextSearchResult",
 		"Source": "HandTable"
 	},
 	{
@@ -5103,7 +5103,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$onDidChangeWorkspaceTrustedFolders",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
 		"Source": "HandTable"
 	},
 	{
@@ -5112,7 +5112,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$onDidGrantWorkspaceTrust",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$onDidGrantWorkspaceTrust",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$onDidGrantWorkspaceTrust",
 		"Source": "HandTable"
 	},
 	{
@@ -5121,7 +5121,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$onWillCreateEditSessionIdentity",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$onWillCreateEditSessionIdentity",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$onWillCreateEditSessionIdentity",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Methods/WillCreateEditSessionIdentity.rs"
 	},
 	{
@@ -5130,7 +5130,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$provideCanonicalUri",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$provideCanonicalUri",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$provideCanonicalUri",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Methods/ProvideCanonicalURI.rs"
 	},
 	{
@@ -5139,7 +5139,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWorkspace",
 		"Proxy": "$provideEditSessionIdentityMatch",
 		"Family": "Workspace",
-		"HandlerId": "Reverse.ts#ExtHostWorkspace$provideEditSessionIdentityMatch",
+		"HandlerID": "Reverse.ts#ExtHostWorkspace$provideEditSessionIdentityMatch",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Methods/MatchEditSessionIdentity.rs"
 	},
 	{
@@ -5148,7 +5148,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$createCommentThreadTemplate",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#comments.createCommentThreadTemplate",
+		"HandlerID": "Reverse.ts#comments.createCommentThreadTemplate",
 		"Source": "HandTable"
 	},
 	{
@@ -5157,7 +5157,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$deleteCommentThread",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#comments.deleteCommentThread",
+		"HandlerID": "Reverse.ts#comments.deleteCommentThread",
 		"Source": "HandTable"
 	},
 	{
@@ -5166,7 +5166,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$provideCommentingRanges",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#comments.provideCommentingRanges",
+		"HandlerID": "Reverse.ts#comments.provideCommentingRanges",
 		"Source": "HandTable"
 	},
 	{
@@ -5175,7 +5175,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$setActiveComment",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#comments.setActiveComment",
+		"HandlerID": "Reverse.ts#comments.setActiveComment",
 		"Source": "HandTable"
 	},
 	{
@@ -5184,7 +5184,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$toggleReaction",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#comments.toggleReaction",
+		"HandlerID": "Reverse.ts#comments.toggleReaction",
 		"Source": "HandTable"
 	},
 	{
@@ -5193,7 +5193,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$updateCommentThread",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#comments.updateCommentThread",
+		"HandlerID": "Reverse.ts#comments.updateCommentThread",
 		"Source": "HandTable"
 	},
 	{
@@ -5202,7 +5202,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostComments",
 		"Proxy": "$updateCommentThreadTemplate",
 		"Family": "Comments",
-		"HandlerId": "Reverse.ts#comments.updateCommentThreadTemplate",
+		"HandlerID": "Reverse.ts#comments.updateCommentThreadTemplate",
 		"Source": "HandTable"
 	},
 	{
@@ -5211,7 +5211,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostConfiguration",
 		"Proxy": "$acceptConfigurationChanged",
 		"Family": "Configuration",
-		"HandlerId": "Reverse.ts#configuration.change",
+		"HandlerID": "Reverse.ts#configuration.change",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -5220,7 +5220,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostConfiguration",
 		"Proxy": "$acceptConfigurationChanged",
 		"Family": "Configuration",
-		"HandlerId": "Reverse.ts#configuration.changed",
+		"HandlerID": "Reverse.ts#configuration.changed",
 		"Source": "Mountain:ProcessManagement/InitializationData/Configuration/SendCocoonConfigurationChanged.rs"
 	},
 	{
@@ -5229,7 +5229,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDataChannels",
 		"Proxy": "$onDidReceiveData",
 		"Family": "DataChannels",
-		"HandlerId": "Reverse.ts#dataChannels.onDidReceiveData",
+		"HandlerID": "Reverse.ts#dataChannels.onDidReceiveData",
 		"Source": "HandTable"
 	},
 	{
@@ -5238,7 +5238,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDebugService",
 		"Proxy": "$acceptStackFrameFocus",
 		"Family": "DebugService",
-		"HandlerId": "Reverse.ts#debug.focusStackFrame",
+		"HandlerID": "Reverse.ts#debug.focusStackFrame",
 		"Source": "HandTable"
 	},
 	{
@@ -5247,7 +5247,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDecorations",
 		"Proxy": "$provideDecorations",
 		"Family": "Decorations",
-		"HandlerId": "Reverse.ts#decorations.provide",
+		"HandlerID": "Reverse.ts#decorations.provide",
 		"Source": "HandTable"
 	},
 	{
@@ -5256,7 +5256,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentSaveParticipant",
 		"Proxy": "$participateInSave",
 		"Family": "DocumentSaveParticipant",
-		"HandlerId": "Reverse.ts#document.willSave",
+		"HandlerID": "Reverse.ts#document.willSave",
 		"Source": "Mountain:Command/Bootstrap/Commands/CommandSaveDocument.rs"
 	},
 	{
@@ -5265,7 +5265,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorInsets",
 		"Proxy": "$onDidDispose",
 		"Family": "EditorInsets",
-		"HandlerId": "Reverse.ts#editorInsets.onDidDispose",
+		"HandlerID": "Reverse.ts#editorInsets.onDidDispose",
 		"Source": "HandTable"
 	},
 	{
@@ -5274,7 +5274,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditorInsets",
 		"Proxy": "$onDidReceiveMessage",
 		"Family": "EditorInsets",
-		"HandlerId": "Reverse.ts#editorInsets.onDidReceiveMessage",
+		"HandlerID": "Reverse.ts#editorInsets.onDidReceiveMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -5283,7 +5283,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$drainExtensionLocks",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#extensionHost.close",
+		"HandlerID": "Reverse.ts#extensionHost.close",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceClose/Dispatch/Fn.rs"
 	},
 	{
@@ -5292,7 +5292,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostExtensionService",
 		"Proxy": "$drainExtensionLocks",
 		"Family": "ExtensionService",
-		"HandlerId": "Reverse.ts#extensionHost.reload",
+		"HandlerID": "Reverse.ts#extensionHost.reload",
 		"Source": "Mountain:IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Dispatch/Fn.rs"
 	},
 	{
@@ -5301,7 +5301,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystemInfo",
 		"Proxy": "$acceptProviderInfos",
 		"Family": "FileSystemInfo",
-		"HandlerId": "Reverse.ts#fs.acceptProviderInfos",
+		"HandlerID": "Reverse.ts#fs.acceptProviderInfos",
 		"Source": "HandTable"
 	},
 	{
@@ -5310,7 +5310,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$close",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.close",
+		"HandlerID": "Reverse.ts#fs.close",
 		"Source": "HandTable"
 	},
 	{
@@ -5319,7 +5319,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$copy",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.copy",
+		"HandlerID": "Reverse.ts#fs.copy",
 		"Source": "HandTable"
 	},
 	{
@@ -5328,7 +5328,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$delete",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.delete",
+		"HandlerID": "Reverse.ts#fs.delete",
 		"Source": "HandTable"
 	},
 	{
@@ -5337,7 +5337,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$mkdir",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.mkdir",
+		"HandlerID": "Reverse.ts#fs.mkdir",
 		"Source": "HandTable"
 	},
 	{
@@ -5346,7 +5346,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$open",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.open",
+		"HandlerID": "Reverse.ts#fs.open",
 		"Source": "HandTable"
 	},
 	{
@@ -5355,7 +5355,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$read",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.read",
+		"HandlerID": "Reverse.ts#fs.read",
 		"Source": "HandTable"
 	},
 	{
@@ -5364,7 +5364,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$readFile",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.readFile",
+		"HandlerID": "Reverse.ts#fs.readFile",
 		"Source": "HandTable"
 	},
 	{
@@ -5373,7 +5373,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$readdir",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.readdir",
+		"HandlerID": "Reverse.ts#fs.readdir",
 		"Source": "HandTable"
 	},
 	{
@@ -5382,7 +5382,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$rename",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.rename",
+		"HandlerID": "Reverse.ts#fs.rename",
 		"Source": "HandTable"
 	},
 	{
@@ -5391,7 +5391,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$stat",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.stat",
+		"HandlerID": "Reverse.ts#fs.stat",
 		"Source": "HandTable"
 	},
 	{
@@ -5400,7 +5400,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$unwatch",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.unwatch",
+		"HandlerID": "Reverse.ts#fs.unwatch",
 		"Source": "HandTable"
 	},
 	{
@@ -5409,7 +5409,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$watch",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.watch",
+		"HandlerID": "Reverse.ts#fs.watch",
 		"Source": "HandTable"
 	},
 	{
@@ -5418,7 +5418,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$write",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.write",
+		"HandlerID": "Reverse.ts#fs.write",
 		"Source": "HandTable"
 	},
 	{
@@ -5427,7 +5427,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostFileSystem",
 		"Proxy": "$writeFile",
 		"Family": "FileSystem",
-		"HandlerId": "Reverse.ts#fs.writeFile",
+		"HandlerID": "Reverse.ts#fs.writeFile",
 		"Source": "HandTable"
 	},
 	{
@@ -5436,7 +5436,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$cancelCells",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#notebook.cancelCells",
+		"HandlerID": "Reverse.ts#notebook.cancelCells",
 		"Source": "HandTable"
 	},
 	{
@@ -5445,7 +5445,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$dataToNotebook",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#notebook.dataToNotebook",
+		"HandlerID": "Reverse.ts#notebook.dataToNotebook",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -5454,7 +5454,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$executeCells",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#notebook.executeCells",
+		"HandlerID": "Reverse.ts#notebook.executeCells",
 		"Source": "HandTable"
 	},
 	{
@@ -5463,7 +5463,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$notebookToData",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#notebook.notebookToData",
+		"HandlerID": "Reverse.ts#notebook.notebookToData",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -5472,7 +5472,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookRenderers",
 		"Proxy": "$postRendererMessage",
 		"Family": "NotebookRenderers",
-		"HandlerId": "Reverse.ts#notebook.postRendererMessage",
+		"HandlerID": "Reverse.ts#notebook.postRendererMessage",
 		"Source": "HandTable"
 	},
 	{
@@ -5481,7 +5481,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideKernelSourceActions",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#notebook.provideKernelSourceActions",
+		"HandlerID": "Reverse.ts#notebook.provideKernelSourceActions",
 		"Source": "HandTable"
 	},
 	{
@@ -5490,7 +5490,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$provideNotebookCellStatusBarItems",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#notebook.provideNotebookCellStatusBarItems",
+		"HandlerID": "Reverse.ts#notebook.provideNotebookCellStatusBarItems",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -5499,7 +5499,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebookKernels",
 		"Proxy": "$provideVariables",
 		"Family": "NotebookKernels",
-		"HandlerId": "Reverse.ts#notebook.provideVariables",
+		"HandlerID": "Reverse.ts#notebook.provideVariables",
 		"Source": "HandTable"
 	},
 	{
@@ -5508,7 +5508,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$releaseNotebookCellStatusBarItems",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#notebook.releaseNotebookCellStatusBarItems",
+		"HandlerID": "Reverse.ts#notebook.releaseNotebookCellStatusBarItems",
 		"Source": "Policy:LegacyAlias"
 	},
 	{
@@ -5517,7 +5517,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$saveNotebook",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#notebook.saveNotebook",
+		"HandlerID": "Reverse.ts#notebook.saveNotebook",
 		"Source": "HandTable"
 	},
 	{
@@ -5526,7 +5526,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostNotebook",
 		"Proxy": "$searchInNotebooks",
 		"Family": "Notebook",
-		"HandlerId": "Reverse.ts#notebook.searchInNotebooks",
+		"HandlerID": "Reverse.ts#notebook.searchInNotebooks",
 		"Source": "HandTable"
 	},
 	{
@@ -5535,7 +5535,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostProfileContentHandlers",
 		"Proxy": "$readProfile",
 		"Family": "ProfileContentHandlers",
-		"HandlerId": "Reverse.ts#profileContent.readProfile",
+		"HandlerID": "Reverse.ts#profileContent.readProfile",
 		"Source": "HandTable"
 	},
 	{
@@ -5544,7 +5544,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostProfileContentHandlers",
 		"Proxy": "$saveProfile",
 		"Family": "ProfileContentHandlers",
-		"HandlerId": "Reverse.ts#profileContent.saveProfile",
+		"HandlerID": "Reverse.ts#profileContent.saveProfile",
 		"Source": "HandTable"
 	},
 	{
@@ -5553,7 +5553,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostProgress",
 		"Proxy": "$acceptProgressCanceled",
 		"Family": "Progress",
-		"HandlerId": "Reverse.ts#progress.cancel",
+		"HandlerID": "Reverse.ts#progress.cancel",
 		"Source": "HandTable"
 	},
 	{
@@ -5562,7 +5562,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickDiff",
 		"Proxy": "$acceptSourceControlDiffInformation",
 		"Family": "QuickDiff",
-		"HandlerId": "Reverse.ts#quickDiff.acceptSourceControlDiffInformation",
+		"HandlerID": "Reverse.ts#quickDiff.acceptSourceControlDiffInformation",
 		"Source": "HandTable"
 	},
 	{
@@ -5571,7 +5571,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickDiff",
 		"Proxy": "$provideOriginalResource",
 		"Family": "QuickDiff",
-		"HandlerId": "Reverse.ts#quickDiff.provideOriginalResource",
+		"HandlerID": "Reverse.ts#quickDiff.provideOriginalResource",
 		"Source": "HandTable"
 	},
 	{
@@ -5580,7 +5580,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onDidAccept",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onDidAccept",
+		"HandlerID": "Reverse.ts#quickInput.onDidAccept",
 		"Source": "HandTable"
 	},
 	{
@@ -5589,7 +5589,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onDidChangeActive",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onDidChangeActive",
+		"HandlerID": "Reverse.ts#quickInput.onDidChangeActive",
 		"Source": "HandTable"
 	},
 	{
@@ -5598,7 +5598,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onDidChangeSelection",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onDidChangeSelection",
+		"HandlerID": "Reverse.ts#quickInput.onDidChangeSelection",
 		"Source": "HandTable"
 	},
 	{
@@ -5607,7 +5607,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onDidChangeValue",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onDidChangeValue",
+		"HandlerID": "Reverse.ts#quickInput.onDidChangeValue",
 		"Source": "HandTable"
 	},
 	{
@@ -5616,7 +5616,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onDidHide",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onDidHide",
+		"HandlerID": "Reverse.ts#quickInput.onDidHide",
 		"Source": "HandTable"
 	},
 	{
@@ -5625,7 +5625,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onDidTriggerButton",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onDidTriggerButton",
+		"HandlerID": "Reverse.ts#quickInput.onDidTriggerButton",
 		"Source": "HandTable"
 	},
 	{
@@ -5634,7 +5634,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onDidTriggerItemButton",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onDidTriggerItemButton",
+		"HandlerID": "Reverse.ts#quickInput.onDidTriggerItemButton",
 		"Source": "HandTable"
 	},
 	{
@@ -5643,7 +5643,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$onItemSelected",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.onItemSelected",
+		"HandlerID": "Reverse.ts#quickInput.onItemSelected",
 		"Source": "HandTable"
 	},
 	{
@@ -5652,7 +5652,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$pollQuickInput",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.poll",
+		"HandlerID": "Reverse.ts#quickInput.poll",
 		"Source": "HandTable"
 	},
 	{
@@ -5661,7 +5661,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$resolveInput",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.resolveInput",
+		"HandlerID": "Reverse.ts#quickInput.resolveInput",
 		"Source": "HandTable"
 	},
 	{
@@ -5670,7 +5670,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$resolveShow",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.resolveShow",
+		"HandlerID": "Reverse.ts#quickInput.resolveShow",
 		"Source": "HandTable"
 	},
 	{
@@ -5679,7 +5679,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostQuickOpen",
 		"Proxy": "$validateInput",
 		"Family": "QuickOpen",
-		"HandlerId": "Reverse.ts#quickInput.validate",
+		"HandlerID": "Reverse.ts#quickInput.validate",
 		"Source": "HandTable"
 	},
 	{
@@ -5688,7 +5688,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideArtifactGroups",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.provideArtifactGroups",
+		"HandlerID": "Reverse.ts#scm.provideArtifactGroups",
 		"Source": "HandTable"
 	},
 	{
@@ -5697,7 +5697,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideArtifacts",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.provideArtifacts",
+		"HandlerID": "Reverse.ts#scm.provideArtifacts",
 		"Source": "HandTable"
 	},
 	{
@@ -5706,7 +5706,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideHistoryItemChanges",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.provideHistoryItemChanges",
+		"HandlerID": "Reverse.ts#scm.provideHistoryItemChanges",
 		"Source": "HandTable"
 	},
 	{
@@ -5715,7 +5715,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideHistoryItemRefs",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.provideHistoryItemRefs",
+		"HandlerID": "Reverse.ts#scm.provideHistoryItemRefs",
 		"Source": "HandTable"
 	},
 	{
@@ -5724,7 +5724,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideHistoryItems",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.provideHistoryItems",
+		"HandlerID": "Reverse.ts#scm.provideHistoryItems",
 		"Source": "HandTable"
 	},
 	{
@@ -5733,7 +5733,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideOriginalResource",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.provideOriginalResource",
+		"HandlerID": "Reverse.ts#scm.provideOriginalResource",
 		"Source": "HandTable"
 	},
 	{
@@ -5742,7 +5742,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$provideSecondaryOriginalResource",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.provideSecondaryOriginalResource",
+		"HandlerID": "Reverse.ts#scm.provideSecondaryOriginalResource",
 		"Source": "HandTable"
 	},
 	{
@@ -5751,7 +5751,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItem",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.resolveHistoryItem",
+		"HandlerID": "Reverse.ts#scm.resolveHistoryItem",
 		"Source": "HandTable"
 	},
 	{
@@ -5760,7 +5760,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItemChangeRangeChatContext",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.resolveHistoryItemChangeRangeChatContext",
+		"HandlerID": "Reverse.ts#scm.resolveHistoryItemChangeRangeChatContext",
 		"Source": "HandTable"
 	},
 	{
@@ -5769,7 +5769,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItemChatContext",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.resolveHistoryItemChatContext",
+		"HandlerID": "Reverse.ts#scm.resolveHistoryItemChatContext",
 		"Source": "HandTable"
 	},
 	{
@@ -5778,7 +5778,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$resolveHistoryItemRefsCommonAncestor",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.resolveHistoryItemRefsCommonAncestor",
+		"HandlerID": "Reverse.ts#scm.resolveHistoryItemRefsCommonAncestor",
 		"Source": "HandTable"
 	},
 	{
@@ -5787,7 +5787,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSCM",
 		"Proxy": "$validateInput",
 		"Family": "SCM",
-		"HandlerId": "Reverse.ts#scm.validateInput",
+		"HandlerID": "Reverse.ts#scm.validateInput",
 		"Source": "HandTable"
 	},
 	{
@@ -5796,7 +5796,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$clearCache",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#search.clearCache",
+		"HandlerID": "Reverse.ts#search.clearCache",
 		"Source": "Mountain:IPC/ReactorDomainCommands/Descriptor/All.rs"
 	},
 	{
@@ -5805,7 +5805,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$enableExtensionHostSearch",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#search.enableExtensionHostSearch",
+		"HandlerID": "Reverse.ts#search.enableExtensionHostSearch",
 		"Source": "HandTable"
 	},
 	{
@@ -5814,7 +5814,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$getAIName",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#search.getAIName",
+		"HandlerID": "Reverse.ts#search.getAIName",
 		"Source": "HandTable"
 	},
 	{
@@ -5823,7 +5823,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$provideAITextSearchResults",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#search.provideAITextSearchResults",
+		"HandlerID": "Reverse.ts#search.provideAITextSearchResults",
 		"Source": "HandTable"
 	},
 	{
@@ -5832,7 +5832,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$provideFileSearchResults",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#search.provideFileSearchResults",
+		"HandlerID": "Reverse.ts#search.provideFileSearchResults",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider.rs"
 	},
 	{
@@ -5841,7 +5841,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostSearch",
 		"Proxy": "$provideTextSearchResults",
 		"Family": "Search",
-		"HandlerId": "Reverse.ts#search.provideTextSearchResults",
+		"HandlerID": "Reverse.ts#search.provideTextSearchResults",
 		"Source": "Mountain:Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider.rs"
 	},
 	{
@@ -5850,7 +5850,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$acceptDiff",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.acceptDiff",
+		"HandlerID": "Reverse.ts#test.acceptDiff",
 		"Source": "HandTable"
 	},
 	{
@@ -5859,7 +5859,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$cancelExtensionTestRun",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.cancelExtensionTestRun",
+		"HandlerID": "Reverse.ts#test.cancelExtensionTestRun",
 		"Source": "HandTable"
 	},
 	{
@@ -5868,7 +5868,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$configureRunProfile",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.configureRunProfile",
+		"HandlerID": "Reverse.ts#test.configureRunProfile",
 		"Source": "HandTable"
 	},
 	{
@@ -5877,7 +5877,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$disposeRun",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.disposeRun",
+		"HandlerID": "Reverse.ts#test.disposeRun",
 		"Source": "HandTable"
 	},
 	{
@@ -5886,7 +5886,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$disposeTestFollowups",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.disposeTestFollowups",
+		"HandlerID": "Reverse.ts#test.disposeTestFollowups",
 		"Source": "HandTable"
 	},
 	{
@@ -5895,7 +5895,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$executeTestFollowup",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.executeTestFollowup",
+		"HandlerID": "Reverse.ts#test.executeTestFollowup",
 		"Source": "HandTable"
 	},
 	{
@@ -5904,7 +5904,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$expandTest",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.expandTest",
+		"HandlerID": "Reverse.ts#test.expandTest",
 		"Source": "HandTable"
 	},
 	{
@@ -5913,7 +5913,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$getCoverageDetails",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.getCoverageDetails",
+		"HandlerID": "Reverse.ts#test.getCoverageDetails",
 		"Source": "HandTable"
 	},
 	{
@@ -5922,7 +5922,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$getCodeRelatedToTest",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.getRelatedCode",
+		"HandlerID": "Reverse.ts#test.getRelatedCode",
 		"Source": "HandTable"
 	},
 	{
@@ -5931,7 +5931,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$getTestsRelatedToCode",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.getTestsRelatedToCode",
+		"HandlerID": "Reverse.ts#test.getTestsRelatedToCode",
 		"Source": "HandTable"
 	},
 	{
@@ -5940,7 +5940,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$pollTests",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.poll",
+		"HandlerID": "Reverse.ts#test.poll",
 		"Source": "HandTable"
 	},
 	{
@@ -5949,7 +5949,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$provideTestFollowups",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.provideTestFollowups",
+		"HandlerID": "Reverse.ts#test.provideTestFollowups",
 		"Source": "HandTable"
 	},
 	{
@@ -5958,7 +5958,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$publishTestResults",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.publishTestResults",
+		"HandlerID": "Reverse.ts#test.publishTestResults",
 		"Source": "HandTable"
 	},
 	{
@@ -5967,7 +5967,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$refreshTests",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.refreshTests",
+		"HandlerID": "Reverse.ts#test.refreshTests",
 		"Source": "Mountain:Environment/Runtime/TestProvider/Contract/ImplTesting.rs"
 	},
 	{
@@ -5976,7 +5976,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$runControllerTests",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.runTests",
+		"HandlerID": "Reverse.ts#test.runTests",
 		"Source": "HandTable"
 	},
 	{
@@ -5985,7 +5985,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$setDefaultRunProfiles",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.setDefaultRunProfiles",
+		"HandlerID": "Reverse.ts#test.setDefaultRunProfiles",
 		"Source": "HandTable"
 	},
 	{
@@ -5994,7 +5994,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$startContinuousRun",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.startContinuousRun",
+		"HandlerID": "Reverse.ts#test.startContinuousRun",
 		"Source": "HandTable"
 	},
 	{
@@ -6003,7 +6003,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTesting",
 		"Proxy": "$syncTests",
 		"Family": "Testing",
-		"HandlerId": "Reverse.ts#test.syncTests",
+		"HandlerID": "Reverse.ts#test.syncTests",
 		"Source": "HandTable"
 	},
 	{
@@ -6012,7 +6012,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$handleDrag",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#tree.handleDrag",
+		"HandlerID": "Reverse.ts#tree.handleDrag",
 		"Source": "HandTable"
 	},
 	{
@@ -6021,7 +6021,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$handleDrop",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#tree.handleDrop",
+		"HandlerID": "Reverse.ts#tree.handleDrop",
 		"Source": "HandTable"
 	},
 	{
@@ -6030,7 +6030,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTreeViews",
 		"Proxy": "$releaseDragOperation",
 		"Family": "TreeViews",
-		"HandlerId": "Reverse.ts#tree.releaseDragOperation",
+		"HandlerID": "Reverse.ts#tree.releaseDragOperation",
 		"Source": "HandTable"
 	},
 	{
@@ -6039,7 +6039,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostTunnelService",
 		"Proxy": "$forwardPort",
 		"Family": "TunnelService",
-		"HandlerId": "Reverse.ts#tunnel.forwardPort",
+		"HandlerID": "Reverse.ts#tunnel.forwardPort",
 		"Source": "Mountain:RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalURI/Resolution/ResolveWithTunnel.rs"
 	},
 	{
@@ -6048,7 +6048,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostUrls",
 		"Proxy": "$handleExternalUri",
 		"Family": "Urls",
-		"HandlerId": "Reverse.ts#uri.handle",
+		"HandlerID": "Reverse.ts#uri.handle",
 		"Source": "HandTable"
 	},
 	{
@@ -6057,7 +6057,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostUriOpeners",
 		"Proxy": "$openUri",
 		"Family": "UriOpeners",
-		"HandlerId": "Reverse.ts#url:openExternal",
+		"HandlerID": "Reverse.ts#url:openExternal",
 		"Source": "HandTable"
 	},
 	{
@@ -6066,7 +6066,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviewPanels",
 		"Proxy": "$deserializeWebviewPanel",
 		"Family": "WebviewPanels",
-		"HandlerId": "Reverse.ts#webview.deserialize",
+		"HandlerID": "Reverse.ts#webview.deserialize",
 		"Source": "Mountain:ProcessManagement/CocoonManagement/Workspace/RestoreWebviewPanels.rs"
 	},
 	{
@@ -6075,7 +6075,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviewViews|ExtHostWebviewPanels",
 		"Proxy": "$disposeWebviewView|$onDidDisposeWebviewPanel",
 		"Family": "WebviewViews",
-		"HandlerId": "Reverse.ts#webview.dispose",
+		"HandlerID": "Reverse.ts#webview.dispose",
 		"Source": "Mountain:Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
 	},
 	{
@@ -6084,7 +6084,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviews",
 		"Proxy": "$onMessage",
 		"Family": "Webviews",
-		"HandlerId": "Reverse.ts#webview.message",
+		"HandlerID": "Reverse.ts#webview.message",
 		"Source": "Mountain:Environment/Interface/WebviewProvider/Messaging/Listener/SetupWebviewMessageListenerImpl.rs"
 	},
 	{
@@ -6093,7 +6093,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviewViews",
 		"Proxy": "$resolveWebviewView",
 		"Family": "WebviewViews",
-		"HandlerId": "Reverse.ts#webview.resolveView",
+		"HandlerID": "Reverse.ts#webview.resolveView",
 		"Source": "HandTable"
 	},
 	{
@@ -6102,7 +6102,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostWebviewViews|ExtHostWebviewPanels",
 		"Proxy": "$onDidChangeWebviewViewVisibility|$onDidChangeWebviewPanelViewStates",
 		"Family": "WebviewViews",
-		"HandlerId": "Reverse.ts#webview.viewState",
+		"HandlerID": "Reverse.ts#webview.viewState",
 		"Source": "HandTable"
 	},
 	{
@@ -6111,7 +6111,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostDocumentsAndEditors",
 		"Proxy": "$acceptDocumentsAndEditorsDelta",
 		"Family": "DocumentsAndEditors",
-		"HandlerId": "Reverse.ts#window.didChangeActiveTextEditor",
+		"HandlerID": "Reverse.ts#window.didChangeActiveTextEditor",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	},
 	{
@@ -6120,7 +6120,7 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Shape": "ExtHostEditors",
 		"Proxy": "$acceptEditorPropertiesChanged",
 		"Family": "Editors",
-		"HandlerId": "Reverse.ts#window.didChangeTextEditorSelection",
+		"HandlerID": "Reverse.ts#window.didChangeTextEditorSelection",
 		"Source": "Mountain:IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"
 	}
 ] as const;

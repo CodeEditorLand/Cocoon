@@ -41,7 +41,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "TerminalService",
 
-		HandlerId: "Reverse.ts#$acceptActiveTerminalChanged",
+		HandlerID: "Reverse.ts#$acceptActiveTerminalChanged",
 
 		Key: "$acceptActiveTerminalChanged",
 
@@ -57,7 +57,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "TerminalService",
 
-		HandlerId: "Reverse.ts#$acceptTerminalShellType",
+		HandlerID: "Reverse.ts#$acceptTerminalShellType",
 
 		Key: "$acceptTerminalShellType",
 
@@ -73,7 +73,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "TerminalService",
 
-		HandlerId: "Reverse.ts#$acceptTerminalTitleChange",
+		HandlerID: "Reverse.ts#$acceptTerminalTitleChange",
 
 		Key: "$acceptTerminalTitleChange",
 
@@ -89,7 +89,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId: "Reverse.ts#ExtHostDebug$sendDAPRequest",
+		HandlerID: "Reverse.ts#ExtHostDebug$sendDAPRequest",
 
 		Key: "ExtHostDebug$sendDAPRequest",
 
@@ -105,7 +105,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId: "Reverse.ts#ExtHostDebugService$provideDebugAdapter",
+		HandlerID: "Reverse.ts#ExtHostDebugService$provideDebugAdapter",
 
 		Key: "ExtHostDebugService$provideDebugAdapter",
 
@@ -121,7 +121,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId: "Reverse.ts#ExtHostDebugService$provideDebugConfigurations",
+		HandlerID: "Reverse.ts#ExtHostDebugService$provideDebugConfigurations",
 
 		Key: "ExtHostDebugService$provideDebugConfigurations",
 
@@ -137,7 +137,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId: "Reverse.ts#ExtHostDebugService$resolveDebugConfiguration",
+		HandlerID: "Reverse.ts#ExtHostDebugService$resolveDebugConfiguration",
 
 		Key: "ExtHostDebugService$resolveDebugConfiguration",
 
@@ -153,7 +153,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId:
+		HandlerID:
 			"Reverse.ts#ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
 
 		Key: "ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
@@ -170,7 +170,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId: "Reverse.ts#ExtHostDebugService$startDASession",
+		HandlerID: "Reverse.ts#ExtHostDebugService$startDASession",
 
 		Key: "ExtHostDebugService$startDASession",
 
@@ -186,7 +186,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId: "Reverse.ts#ExtHostDebugService$stopDASession",
+		HandlerID: "Reverse.ts#ExtHostDebugService$stopDASession",
 
 		Key: "ExtHostDebugService$stopDASession",
 
@@ -202,7 +202,7 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
 		Family: "DebugService",
 
-		HandlerId: "Reverse.ts#ExtHostDebugService$substituteVariables",
+		HandlerID: "Reverse.ts#ExtHostDebugService$substituteVariables",
 
 		Key: "ExtHostDebugService$substituteVariables",
 

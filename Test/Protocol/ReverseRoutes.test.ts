@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `ReverseRoutes`: the generated manifest (`Source/Protocol/Generated/ReverseRoutes.ts`)
- *   carries `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerId` and
+ *   carries `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID` and
  *   `Source` for every row it derives from the authored policy, protocol facts
  *   and Mountain sender scan.
  * - `effective rows`: `RetainedRoutes` overlays live Mountain wires the
@@ -67,7 +67,7 @@ import {
 interface Row {
 	readonly Family: string;
 
-	readonly HandlerId: string;
+	readonly HandlerID: string;
 
 	readonly Key: string;
 
@@ -226,7 +226,7 @@ describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 
 			expect(Row.Family.length, `${Row.Key} family`).toBeGreaterThan(0);
 
-			expect(Row.HandlerId, `${Row.Key} handler id`).toBe(
+			expect(Row.HandlerID, `${Row.Key} handler id`).toBe(
 				`Reverse.ts#${Row.Key}`,
 			);
 

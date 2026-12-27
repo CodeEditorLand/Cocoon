@@ -72,7 +72,7 @@ import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js"
 interface Row {
 	readonly Family: string;
 
-	readonly HandlerId: string;
+	readonly HandlerID: string;
 
 	readonly Key: string;
 
