@@ -128,15 +128,15 @@ const RoutePolicies = [
 
 	["WorkerBrowser", DisabledPolicy],
 
-	["VineGRPC", LoopbackPolicy],
+	["VinegRPC", LoopbackPolicy],
 
-	["VineGRPCWeb", LoopbackPolicy],
+	["VinegRPCWeb", LoopbackPolicy],
 
-	["SkyVineGRPCWeb", LoopbackPolicy],
+	["SkyVinegRPCWeb", LoopbackPolicy],
 
-	["BundledVineGRPCWeb", LoopbackPolicy],
+	["BundledVinegRPCWeb", LoopbackPolicy],
 
-	["WorkerVineGRPCWeb", DisabledPolicy],
+	["WorkerVinegRPCWeb", DisabledPolicy],
 
 	["Remote", RemotePolicy],
 

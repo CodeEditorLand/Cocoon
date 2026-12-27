@@ -541,7 +541,7 @@ describe("Route policy parity", () => {
 
 			const Transport = Field(Block, "Transport");
 
-			if (Transport === "VineGRPCWeb") Web += 1;
+			if (Transport === "VinegRPCWeb") Web += 1;
 
 			const Expected =
 				Workbench === "Server" ||

@@ -47,7 +47,7 @@ extensions need.
 
 ### Added
 
-- **`GRPCServerService` split into 7 handlers** under `Services/Handler/`:
+- **`gRPCServerService` split into 7 handlers** under `Services/Handler/`:
   `HandlerContext.ts`, `ExtensionHostHandler.ts`, `LanguageProviderHandler.ts`,
   `DocumentContentHandler.ts`, `NotificationHandler.ts`,
   `RequestRoutingHandler.ts`. Each owns one axis of the inbound gRPC stream so
@@ -59,7 +59,7 @@ extensions need.
   `SCMNamespace.ts`, `AuthenticationNamespace.ts`, `ExtensionsNamespace.ts`,
   `EnvNamespace.ts`. We also wrapped each namespace in an Effect-TS heuristic
   Proxy so any future API the workbench reaches for that we haven't shimmed
-  surfaces as an audit log line under `[VSCODE-API-GAP]` instead of a
+  surfaces as an audit log line under `[VSCode-API-GAP]` instead of a
   `TypeError` that crashes the host. Classifier infers the right shape from the
   property name: `requestResourceTrust` → `true`, `onDid...` → noop disposable,
   `register...` → disposable, `is...`/`has...`/`should...` → `false`,
@@ -69,7 +69,7 @@ extensions need.
 - **`DocumentContentHandler`**: `BuildTextDocument()` with 35+ language
   identifier mappings, document version tracking, `HandleDocumentSave()`.
 - **Extension storage, secrets, and window messaging** wired to
-  [Mountain][Mountain] ⛰️ (~221 lines added to `GRPCServerService`).
+  [Mountain][Mountain] ⛰️ (~221 lines added to `gRPCServerService`).
 - **Bidirectional language-provider sync** with [Mountain][Mountain] ⛰️ (~116
   lines): registration round-trips so the workbench sees the same provider list
   [Cocoon][Cocoon] 🦋 does.
@@ -105,9 +105,9 @@ structured.
     - `Telemetry.ts` (375 lines) - unified logging, metrics, span
       instrumentation.
     - `index.ts` (96 lines) - `Layer.compose` exports.
-- **`Services/MountainGRPCClient.ts`** (1,206 lines) - typed wrappers for all
+- **`Services/MountaingRPCClient.ts`** (1,206 lines) - typed wrappers for all
   70+ RPCs, every method using `(request, callback) → Promise.wrap → Effect`.
-- **`Services/Adapters/CocoonGrpcAdapter.ts`** (119 lines) - bidirectional gRPC
+- **`Services/Adapters/CocoongRPCAdapter.ts`** (119 lines) - bidirectional gRPC
   bridge in the Spine-Adapter pattern.
 - **`Services/Window/`** (5 files): `Dialog.ts` (84), `Errors.ts` (174),
   `State.ts` (82), `Types.ts` (216), `index.ts` (27).
@@ -121,7 +121,7 @@ structured.
 - **`Scripts/compile-grpc-protocol.js`** (263 lines) - proto-compile helper.
 - **13 service interfaces** in `Interfaces/`: `IAPIFactory`,
   `IAPIFactoryService`, `IConfigurationService`, `IErrorHandlingService`,
-  `IExtensionHostService`, `IFileSystemService`, `IGRPCServerService`,
+  `IExtensionHostService`, `IFileSystemService`, `IgRPCServerService`,
   `IIPCService`, `IModuleInterceptor`, `IMountainClientService`,
   `IPerformanceMonitoringService`, `ISecurityService`, `ITerminalService`.
 

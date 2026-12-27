@@ -54,9 +54,9 @@ const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 
 	["debug-static", "Static"],
 
-	["debug-vine-grpc", "VineGRPC"],
+	["debug-vine-grpc", "VinegRPC"],
 
-	["debug-vine-grpc-web", "VineGRPCWeb"],
+	["debug-vine-grpc-web", "VinegRPCWeb"],
 
 	["debug-worker", "Worker"],
 

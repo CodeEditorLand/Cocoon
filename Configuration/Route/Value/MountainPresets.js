@@ -21,11 +21,11 @@ const MountainPresets = [
 
 		ExtensionHost: "CocoonNode",
 
-		Name: "BundledVineGRPCWeb",
+		Name: "BundledVinegRPCWeb",
 
 		Shell: "Tauri",
 
-		Transport: "VineGRPCWeb",
+		Transport: "VinegRPCWeb",
 
 		Workbench: "Bundled"
 	},
@@ -246,11 +246,11 @@ const MountainPresets = [
 
 		ExtensionHost: "CocoonNode",
 
-		Name: "SkyVineGRPCWeb",
+		Name: "SkyVinegRPCWeb",
 
 		Shell: "Tauri",
 
-		Transport: "VineGRPCWeb",
+		Transport: "VinegRPCWeb",
 
 		Workbench: "Sky"
 	},
@@ -276,11 +276,11 @@ const MountainPresets = [
 
 		ExtensionHost: "CocoonNode",
 
-		Name: "VineGRPC",
+		Name: "VinegRPC",
 
 		Shell: "Tauri",
 
-		Transport: "VineGRPC",
+		Transport: "VinegRPC",
 
 		Workbench: "Static"
 	},
@@ -291,11 +291,11 @@ const MountainPresets = [
 
 		ExtensionHost: "CocoonNode",
 
-		Name: "VineGRPCWeb",
+		Name: "VinegRPCWeb",
 
 		Shell: "Tauri",
 
-		Transport: "VineGRPCWeb",
+		Transport: "VinegRPCWeb",
 
 		Workbench: "Static"
 	},
@@ -336,11 +336,11 @@ const MountainPresets = [
 
 		ExtensionHost: "WebWorker",
 
-		Name: "WorkerVineGRPCWeb",
+		Name: "WorkerVinegRPCWeb",
 
 		Shell: "Tauri",
 
-		Transport: "VineGRPCWeb",
+		Transport: "VinegRPCWeb",
 
 		Workbench: "Static"
 	}
