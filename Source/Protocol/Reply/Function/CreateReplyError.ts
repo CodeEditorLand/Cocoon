@@ -4,7 +4,7 @@
  * @module Protocol/Reply/Function/CreateReplyError
  */
 
-import type { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
 
 /** Error shape understood by `SerializeError` and by the ext-host RPC serialization. */
 export interface ReplyRoutingError extends Error {
@@ -14,9 +14,9 @@ export interface ReplyRoutingError extends Error {
 }
 
 const NameOf = (Code: ErrorCode): string => {
-	if (Code === "common.transport.cancelled") return "Canceled";
+	if (Code === ErrorCode.Cancelled) return "Canceled";
 
-	if (Code === "common.transport.timeout") return "Timeout";
+	if (Code === ErrorCode.Timeout) return "Timeout";
 
 	return "ReplyRoutingError";
 };

@@ -10,6 +10,10 @@ import * as NodeHTTPS from "node:https";
 
 import { ResolveTelemetryEvent } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
+import {
+	BuildInfoTelemetryAttributes,
+} from "@codeeditorland/common/Generated/BuildInfo.js";
+
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
 import Configuration from "../Value/Configuration.js";
@@ -69,10 +73,10 @@ const BuildPayload = (Spans: PendingSpan[]): string => {
 							key: "service.name",
 							value: { stringValue: "land-editor-cocoon" },
 						},
-						{
-							key: "service.version",
-							value: { stringValue: "0.0.1" },
-						},
+						...BuildInfoTelemetryAttributes.map(({ key, value }) => ({
+							key,
+							value: { stringValue: value },
+						})),
 						{
 							key: "land.tier",
 							value: { stringValue: "cocoon" },

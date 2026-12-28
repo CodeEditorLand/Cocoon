@@ -4,7 +4,7 @@
  * @module Protocol/Relay/Function/Transport/CreateRelayFailure
  */
 
-import type { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
 
 /** Error shape serialized by the ext-host RPC protocol with a typed `code`. */
 export interface RelayFailure extends Error {
@@ -15,9 +15,9 @@ export interface RelayFailure extends Error {
 export default (Code: ErrorCode, Message: string): RelayFailure => {
 	const Failure = new Error(Message) as RelayFailure;
 
-	if (Code === "common.transport.cancelled") Failure.name = "Canceled";
+	if (Code === ErrorCode.Cancelled) Failure.name = "Canceled";
 
-	if (Code === "common.transport.timeout") Failure.name = "Timeout";
+	if (Code === ErrorCode.Timeout) Failure.name = "Timeout";
 
 	Failure.code = Code;
 

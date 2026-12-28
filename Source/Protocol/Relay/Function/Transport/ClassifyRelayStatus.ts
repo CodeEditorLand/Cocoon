@@ -4,17 +4,17 @@
  * @module Protocol/Relay/Function/Transport/ClassifyRelayStatus
  */
 
-import type { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
 
 /** Maps one gRPC status code string to the shared error taxonomy. */
 export default (Status: string): ErrorCode => {
-	if (Status === "1") return "common.transport.cancelled";
+	if (Status === "1") return ErrorCode.Cancelled;
 
-	if (Status === "4") return "common.transport.timeout";
+	if (Status === "4") return ErrorCode.Timeout;
 
-	if (Status === "12") return "common.feature.not-implemented";
+	if (Status === "12") return ErrorCode.NotImplemented;
 
-	if (Status === "14") return "common.transport.unavailable";
+	if (Status === "14") return ErrorCode.Unavailable;
 
-	return "common.rpc.handler-failed";
+	return ErrorCode.HandlerFailed;
 };

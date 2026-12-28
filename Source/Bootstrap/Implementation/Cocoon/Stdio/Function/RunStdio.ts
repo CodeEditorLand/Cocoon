@@ -8,6 +8,10 @@ import { spawn } from "node:child_process";
 
 import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
 
+import EncodeFrame from "./EncodeFrame.js";
+
+import ReadFrame from "./ReadFrame.js";
+
 import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
 
 import TerminateChild from "../../Lifecycle/Function/TerminateChild.js";
@@ -70,16 +74,14 @@ export default async (Options: StdioRunOptions): Promise<() => void> => {
 	Child.stdout.on("data", (Chunk: Buffer) => {
 		BufferBytes = Buffer.concat([BufferBytes, Chunk]);
 
-		while (BufferBytes.length >= 4) {
-			const Length = BufferBytes.readUInt32BE(0);
+		while (true) {
+			const Frame = ReadFrame(BufferBytes);
 
-			if (BufferBytes.length < 4 + Length) break;
+			if (Frame === undefined) break;
 
-			const Payload = BufferBytes.subarray(4, 4 + Length);
+			BufferBytes = Frame.Rest;
 
-			BufferBytes = BufferBytes.subarray(4 + Length);
-
-			for (const Fn of Pending) Fn(new Uint8Array(Payload));
+			for (const Fn of Pending) Fn(Frame.Payload);
 		}
 	});
 
@@ -119,12 +121,8 @@ export default async (Options: StdioRunOptions): Promise<() => void> => {
 		},
 
 		Send: (Bytes) => {
-			const Header = Buffer.alloc(4);
-
-			Header.writeUInt32BE(Bytes.length, 0);
-
 			try {
-				Child.stdin.write(Buffer.concat([Header, Buffer.from(Bytes)]));
+				Child.stdin.write(EncodeFrame(Bytes));
 			} catch (Error) {
 				console.error("[cocoon] stdio write failed:", Error);
 			}

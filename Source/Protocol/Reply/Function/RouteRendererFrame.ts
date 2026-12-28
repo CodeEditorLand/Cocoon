@@ -19,6 +19,7 @@
  */
 
 import {
+	ErrorCode,
 	SerializeError,
 	type ErrorWire,
 } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
@@ -102,7 +103,7 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 		if (Pending.Generation !== ReplyState.Generation) {
 			Pending.Cancel(
 				CreateReplyError(
-					"common.transport.unavailable",
+					ErrorCode.Unavailable,
 
 					`Cocoon:ReplyRouting:StaleGeneration:${Pending.Surface}/${Pending.Method}`,
 
@@ -130,7 +131,7 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 		if (!Validated.Accept) {
 			const Error = SerializeError(
 				CreateReplyError(
-					"common.transport.invalid-frame",
+					ErrorCode.InvalidFrame,
 
 					`Cocoon:ReplyRouting:InvalidRendererReply:${Pending.Surface}/${Pending.Method}`,
 
@@ -143,7 +144,7 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 					},
 				),
 
-				"common.transport.invalid-frame",
+				ErrorCode.InvalidFrame,
 			);
 
 			ReplyState.Forwarded.delete(Header.RequestID);
@@ -166,7 +167,7 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 
 				Pending.Cancel(
 					CreateReplyError(
-						"common.transport.unavailable",
+						ErrorCode.Unavailable,
 
 						`Cocoon:ReplyRouting:RendererReplyUndeliverable:${Pending.Surface}/${Pending.Method}`,
 

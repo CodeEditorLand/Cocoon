@@ -17,6 +17,8 @@ import {
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+
 import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import type FlowRequest from "../Flow/Interface/FlowRequest.js";
@@ -105,7 +107,7 @@ export default (Request: FlowRequest): Promise<any> => {
 		const OnSessionError = (Failure: Error): void => {
 			Fail(
 				CreateRelayFailure(
-					"common.transport.unavailable",
+					ErrorCode.Unavailable,
 
 					`Relay:Connect:${Failure.message}`,
 				),
@@ -140,7 +142,7 @@ export default (Request: FlowRequest): Promise<any> => {
 			() => {
 				Fail(
 					CreateRelayFailure(
-						"common.transport.timeout",
+						ErrorCode.Timeout,
 
 						`Relay:Timeout:${Surface}/${Method}:${Timeout}ms`,
 					),
@@ -174,7 +176,7 @@ export default (Request: FlowRequest): Promise<any> => {
 		} catch (Failure) {
 			Fail(
 				CreateRelayFailure(
-					"common.transport.unavailable",
+					ErrorCode.Unavailable,
 
 					`Relay:Stream:${Failure instanceof Error ? Failure.message : String(Failure)}`,
 				),
@@ -222,7 +224,7 @@ export default (Request: FlowRequest): Promise<any> => {
 		Stream.on("error", (Failure: Error) => {
 			Fail(
 				CreateRelayFailure(
-					"common.transport.unavailable",
+					ErrorCode.Unavailable,
 
 					`Relay:Stream:${Failure.message}`,
 				),
@@ -250,7 +252,7 @@ export default (Request: FlowRequest): Promise<any> => {
 				if (!Message_) {
 					Fail(
 						CreateRelayFailure(
-							"common.transport.invalid-frame",
+							ErrorCode.InvalidFrame,
 
 							"Relay:Response:empty_frame",
 						),

@@ -4,6 +4,8 @@
  * @module Protocol/Reply/Function/CancelExtHostRequest
  */
 
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+
 import CreateReplyError from "./CreateReplyError.js";
 
 import ReplyState from "../Value/ReplyState.js";
@@ -16,7 +18,7 @@ export default (RequestID: number): boolean => {
 
 	Pending.Cancel(
 		CreateReplyError(
-			"common.transport.cancelled",
+			ErrorCode.Cancelled,
 
 			`Cocoon:ReplyRouting:Cancelled:${Pending.Surface}/${Pending.Method}`,
 

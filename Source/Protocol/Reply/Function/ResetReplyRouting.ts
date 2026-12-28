@@ -6,6 +6,8 @@
 
 import type { Clock } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+
 import CreateReplyError from "./CreateReplyError.js";
 
 import ReplyState from "../Value/ReplyState.js";
@@ -26,7 +28,7 @@ export default (Options: ReplyRoutingOptions = {}): void => {
 	for (const Pending of [...ReplyState.Pending.values()]) {
 		Pending.Cancel(
 			CreateReplyError(
-				"common.transport.unavailable",
+				ErrorCode.Unavailable,
 
 				`Cocoon:ReplyRouting:SessionChanged:${Pending.Surface}/${Pending.Method}`,
 

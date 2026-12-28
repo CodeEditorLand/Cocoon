@@ -4,6 +4,8 @@
  * @module Protocol/Relay/Function/Transport/CreateRelay
  */
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 
 import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
@@ -47,14 +49,22 @@ import SplitAddress from "../Address/SplitAddress.js";
  * pending request. A burst of git decoration or SCM resource updates therefore
  * travels as a handful of streams instead of thousands, which is what kept
  * nghttp2 resetting the shared session with `NGHTTP2_ENHANCE_YOUR_CALM`.
+ *
+ * Timeout defaults resolve from the authored `Relay.Request`,
+ * `Relay.ShowMessage` and `Relay.Activation` operation-class rows; a caller
+ * `Options.Timeout` still overrides all three.
  */
 export default (Options: RelayOptions = {}): RelayHook => {
-	const Timeout = Options.Timeout ?? 5000;
+	const Timeout =
+		Options.Timeout ??
+		ResolveOperationClass("Relay.Request").TimeoutMilliseconds;
 
 	// `$showMessage` with actions waits for the user to click or dismiss a
 	// notification; Mountain waits up to 300 s for that UI reply, so the
 	// default 5 s RPC timeout would reject before the user can choose.
-	const ShowMessageTimeout = Options.Timeout ?? 300_000;
+	const ShowMessageTimeout =
+		Options.Timeout ??
+		ResolveOperationClass("Relay.ShowMessage").TimeoutMilliseconds;
 
 	// Extension activation-critical calls (memento hydration and the
 	// fire-and-forget command activation trigger) run while the extension host
@@ -63,7 +73,9 @@ export default (Options: RelayOptions = {}): RelayHook => {
 	// response that already arrived, failing `vscode.typescript-language-features`
 	// activation. Upstream has no 5 s main-thread timeout; give these calls a
 	// generous budget so a busy extension host does not abort activation.
-	const ActivationTimeout = Options.Timeout ?? 30_000;
+	const ActivationTimeout =
+		Options.Timeout ??
+		ResolveOperationClass("Relay.Activation").TimeoutMilliseconds;
 
 	const ActivationMethods = new Set([
 		"initializeExtensionStorage",

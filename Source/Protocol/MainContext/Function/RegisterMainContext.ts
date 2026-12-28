@@ -4,6 +4,8 @@
  * @module Protocol/MainContext/Function/RegisterMainContext
  */
 
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+
 import type Classifier from "../Type/Classifier.js";
 
 import type Ledger from "../Interface/Ledger.js";
@@ -178,7 +180,7 @@ export default (
 							if (AwaitRenderer && !Context) {
 								return Promise.reject(
 									CreateReplyError(
-										"common.transport.unavailable",
+										ErrorCode.Unavailable,
 
 										`Cocoon:ReplyRouting:MissingRequestContext:${Row.Surface}/${Property}`,
 

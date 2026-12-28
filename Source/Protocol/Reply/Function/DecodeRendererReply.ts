@@ -5,6 +5,7 @@
  */
 
 import {
+	ErrorCode,
 	SerializeError,
 	type ErrorWire,
 } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
@@ -85,7 +86,7 @@ export default (
 		return ExceptionEnvelope(
 			Pending,
 
-			SerializeError(Frame.Value, "common.rpc.handler-failed"),
+			SerializeError(Frame.Value, ErrorCode.HandlerFailed),
 		);
 	}
 
@@ -96,7 +97,7 @@ export default (
 			SerializeError(
 				"Remote renderer error",
 
-				"common.rpc.handler-failed",
+				ErrorCode.HandlerFailed,
 			),
 		);
 	}
@@ -106,7 +107,7 @@ export default (
 
 		SerializeError(
 			CreateReplyError(
-				"common.transport.invalid-frame",
+				ErrorCode.InvalidFrame,
 
 				`Cocoon:ReplyRouting:UnexpectedRendererFrame:${Frame.Kind}`,
 
@@ -119,7 +120,7 @@ export default (
 				},
 			),
 
-			"common.transport.invalid-frame",
+			ErrorCode.InvalidFrame,
 		),
 	);
 };

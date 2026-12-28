@@ -17,8 +17,14 @@
  *   reset by transport-level backpressure (`ENHANCE_YOUR_CALM`, GOAWAY,
  *   REFUSED_STREAM, session error).
  * - `RetryBaseDelayMs` / `RetryMaxDelayMs`: exponential backoff bounds for
- *   those retries.
+ *   those retries, resolved from the authored `Relay.RetryBase` /
+ *   `Relay.RetryCap` operation-class rows.
+ * - The authored operation-class table has no attempts column, so
+ *   `MaxAttempts` remains an explicit baseline exception in
+ *   `Validate/Check/Readiness_Literals.rs`.
  */
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 const Limits = {
 	MaxAttempts: 3,
 
@@ -28,9 +34,10 @@ const Limits = {
 
 	MaxQueuedBytes: 32 * 1024 * 1024,
 
-	RetryBaseDelayMs: 20,
+	RetryBaseDelayMs:
+		ResolveOperationClass("Relay.RetryBase").RetryMilliseconds,
 
-	RetryMaxDelayMs: 200,
+	RetryMaxDelayMs: ResolveOperationClass("Relay.RetryCap").RetryMilliseconds,
 };
 
 export default Limits;

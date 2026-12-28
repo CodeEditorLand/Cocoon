@@ -4,6 +4,8 @@
  * @module Protocol/Reply/Function/BeginExtHostRequest
  */
 
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+
 import CreateReplyError from "./CreateReplyError.js";
 
 import PruneReplyState from "./PruneReplyState.js";
@@ -31,7 +33,7 @@ export default (
 	if (Existing && Existing.Generation !== ReplyState.Generation) {
 		Existing.Cancel(
 			CreateReplyError(
-				"common.transport.unavailable",
+				ErrorCode.Unavailable,
 
 				`Cocoon:ReplyRouting:StaleGeneration:${Existing.Surface}/${Existing.Method}`,
 

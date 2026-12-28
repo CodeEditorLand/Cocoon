@@ -26,6 +26,10 @@ import path from "node:path";
 
 import { pathToFileURL } from "node:url";
 
+import EncodeFrame from "../Function/EncodeFrame.js";
+
+import ReadFrame from "../Function/ReadFrame.js";
+
 const Out = process.env["LAND_VSCODE_OUT"];
 
 process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
@@ -51,16 +55,14 @@ let BufferBytes = Buffer.alloc(0);
 process.stdin.on("data", (Chunk: Buffer) => {
 	BufferBytes = Buffer.concat([BufferBytes, Chunk]);
 
-	while (BufferBytes.length >= 4) {
-		const Length = BufferBytes.readUInt32BE(0);
+	while (true) {
+		const Frame = ReadFrame(BufferBytes);
 
-		if (BufferBytes.length < 4 + Length) break;
+		if (Frame === undefined) break;
 
-		const Payload = BufferBytes.subarray(4, 4 + Length);
+		BufferBytes = Frame.Rest;
 
-		BufferBytes = BufferBytes.subarray(4 + Length);
-
-		for (const Fn of Pending) Fn({ data: new Uint8Array(Payload) });
+		for (const Fn of Pending) Fn({ data: Frame.Payload });
 	}
 });
 
@@ -86,13 +88,7 @@ const Port = {
 	},
 
 	postMessage(Value: Uint8Array) {
-		const Bytes = Buffer.from(Value);
-
-		const Header = Buffer.alloc(4);
-
-		Header.writeUInt32BE(Bytes.length, 0);
-
-		WriteFrame(Buffer.concat([Header, Bytes]));
+		WriteFrame(EncodeFrame(Value));
 	},
 
 	start() {},

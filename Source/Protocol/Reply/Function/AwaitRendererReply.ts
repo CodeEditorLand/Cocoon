@@ -20,7 +20,7 @@ import {
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import type { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
 
 import CreateReplyError from "./CreateReplyError.js";
 
@@ -126,7 +126,7 @@ export default (
 				SettleFailure(
 					CreateReplyError(
 						(Error?.code as ErrorCode | undefined) ??
-							"common.rpc.handler-failed",
+							ErrorCode.HandlerFailed,
 
 						Error?.message ??
 							`Cocoon:ReplyRouting:RendererError:${Surface}/${Method}`,
@@ -154,7 +154,7 @@ export default (
 		if (Existing) {
 			Existing.Cancel(
 				CreateReplyError(
-					"common.transport.unavailable",
+					ErrorCode.Unavailable,
 
 					`Cocoon:ReplyRouting:ReplacedRequest:${Surface}/${Method}`,
 
@@ -181,7 +181,7 @@ export default (
 			() => {
 				SettleFailure(
 					CreateReplyError(
-						"common.transport.timeout",
+						ErrorCode.Timeout,
 
 						`Cocoon:ReplyRouting:Timeout:${Surface}/${Method}:${TimeoutMs}ms`,
 
@@ -206,7 +206,7 @@ export default (
 		if (!Timer.IsActive()) {
 			SettleFailure(
 				CreateReplyError(
-					"common.transport.unavailable",
+					ErrorCode.Unavailable,
 
 					`Cocoon:ReplyRouting:ClockCannotScheduleTimeout:${Surface}/${Method}`,
 
@@ -232,7 +232,7 @@ export default (
 			const Cancel = (): void => {
 				SettleFailure(
 					CreateReplyError(
-						"common.transport.cancelled",
+						ErrorCode.Cancelled,
 
 						`Cocoon:ReplyRouting:Cancelled:${Surface}/${Method}`,
 
