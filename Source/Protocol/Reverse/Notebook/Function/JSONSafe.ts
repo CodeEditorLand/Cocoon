@@ -4,6 +4,8 @@
  * @module Protocol/Reverse/Notebook/Function/JSONSafe
  */
 
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
 import EncodeBufferReply from "../../FileSystem/Buffer/Function/EncodeBufferReply.js";
 
 /** Converts a reply containing `VSBuffer` instances into JSON-safe records. */
@@ -14,7 +16,7 @@ const Fn = (Value: any, Depth = 0): any => {
 	if (typeof Value !== "object") return Value;
 
 	if (Value instanceof Uint8Array) {
-		return { buffer: Buffer.from(Value).toString("base64") };
+		return { buffer: EncodeBytesBase64(Value) };
 	}
 
 	if (

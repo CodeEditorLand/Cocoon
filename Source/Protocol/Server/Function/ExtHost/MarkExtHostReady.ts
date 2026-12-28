@@ -13,6 +13,8 @@
 
 import State from "../../Value/State.js";
 
+import { ConfirmDeliveredRelayedFrame } from "./DocumentRelayReadiness.js";
+
 /** Marks the ext-host RPC protocol ready and flushes queued frames in order. */
 export default (): void => {
 	if (!State.ExtHost) return;
@@ -30,6 +32,8 @@ export default (): void => {
 	for (const Frame of Pending) {
 		try {
 			Sink.Send(Frame);
+
+			ConfirmDeliveredRelayedFrame(Frame);
 		} catch (Error) {
 			console.error(
 				"[cocoon] failed to flush queued ext-host frame:",

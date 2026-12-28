@@ -162,7 +162,7 @@
  *   `MissingViewType`, `InvalidRequestID` and `InvalidFocus` with the method
  *   suffix.
  * - `workbench callback families are present in both tables`: the notification table
- *   holds 347 keys and the request table 341 (684 distinct keys), including
+ *   holds 349 keys and the request table 345 (690 distinct keys), including
  *   the embedding-model (`$acceptEmbeddingModels`), AI settings-search
  *   (`$startSearch`), URI-opener (`$canOpenUri`/`$openUri`), `$activate`,
  *   notebook serializer/kernel/renderer (`$saveNotebook`,
@@ -185,8 +185,12 @@
  *   `$provideCanonicalUri`/`$getEditSessionIdentifier`/
  *   `$provideEditSessionIdentityMatch`/`$onWillCreateEditSessionIdentity`
  *   routes, and `ReverseAudit` narrows the remaining workbench-only families
- *   per method (`WorkbenchOnlyReasons` empty; 15 files / 77 methods). The
- *   tables stay at 347 notifications and 341 requests (684 distinct keys).
+ *   per method (`WorkbenchOnlyReasons` empty; 15 files / 71 methods). Sky's
+ *   `InstallChatAgents` bridge adds the six `ExtHostChatAgents2` agent routes
+ *   (requests `$invokeAgent`, `$provideChatSummary`, `$provideChatTitle`,
+ *   `$provideFollowups`; notifications `$setRequestTools`,
+ *   `$setYieldRequested`). The tables stay at 349 notifications and 345
+ *   requests (690 distinct keys).
  * - `tree icon and notebook document changes preserve their wire
  *   data`: `TreeItemOf` keeps a vanilla `{ light, dark }` icon pair as
  *   `icon` + `iconDark`; the
@@ -195,7 +199,7 @@
  *   `valueBytes`/`value` becomes a real `VSBuffer`, wraps
  *   `{ rawEvents, versionId }` in `SerializableObjectWithBuffers` (plain
  *   `{ value }` fallback) and forwards dirty/metadata. No route keys are
- *   added; the tables stay at 347 notifications and 341 requests (684
+ *   added; the tables stay at 349 notifications and 345 requests (690
  *   distinct keys).
  * - `routing and reply fixes add no route keys`: `url:openExternal`
  *   remains the URI-opener route (Mountain's `WindowUI` sends external
@@ -204,15 +208,15 @@
  *   replies are mapped to the ext-host editor id by `Protocol/Relay`, message
  *   actions return the numeric handle/index, and `$onDidChangeBreakpoints`
  *   carries `{ added, changed: [], removed }`; the tables stay at 347
- *   notifications and 341 requests (684 distinct keys), and `ReverseAudit`
- *   keeps 15 files / 77 methods in `WorkbenchOnlyFileMethods`.
+ *   notifications and 345 requests (690 distinct keys), and `ReverseAudit`
+ *   keeps 15 files / 71 methods in `WorkbenchOnlyFileMethods`.
  * - `notebook ModelChange outputs revive valueBytes`: the
  *   `ExtHostNotebookDocuments$acceptModelChanged` override also revives
  *   kind-1 `ModelChange` `changes[][2][].outputs[].items[]` `valueBytes` into
  *   real `VSBuffer`s (kinds 8/9 still revive; other kinds pass through), wraps
  *   `{ rawEvents, versionId }` in `SerializableObjectWithBuffers` and forwards
- *   `isDirty`/`newMetadata`. No route keys are added: the tables stay at 347
- *   notifications and 341 requests (684 distinct keys).
+ *   `isDirty`/`newMetadata`. No route keys are added: the tables stay at 349
+ *   notifications and 345 requests (690 distinct keys).
  * - `extensionHostMessage is not mapped here`: `Main.ts` keeps forwarding it
  *   raw to the ext-host sink.
  * - `RelayMethod maps tree drop-file data to $tree:resolveDropFileData`: the
@@ -241,6 +245,8 @@ import {
 import { RelayMethod } from "../Source/Protocol/Relay.js";
 
 import { gRPCStatus } from "../Source/Protocol/Server.js";
+
+import { MarkRelayedDocumentAdded } from "../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
 
 interface Call {
 	Shape: string;
@@ -751,6 +757,10 @@ describe("Cocoon reverse bridge", () => {
 			"ExtHostChatAgents2$onDidChangeSkills",
 
 			"ExtHostChatAgents2$onDidChangeSlashCommands",
+
+			"ExtHostChatAgents2$setRequestTools",
+
+			"ExtHostChatAgents2$setYieldRequested",
 
 			"ExtHostChatProvider$acceptResponseDone",
 
@@ -1382,6 +1392,14 @@ describe("Cocoon reverse bridge", () => {
 
 			"ExtHostAuthentication$removeSession",
 
+			"ExtHostChatAgents2$invokeAgent",
+
+			"ExtHostChatAgents2$provideChatSummary",
+
+			"ExtHostChatAgents2$provideChatTitle",
+
+			"ExtHostChatAgents2$provideFollowups",
+
 			"ExtHostChatAgents2$providePromptFiles",
 
 			"ExtHostChatProvider$isFileIgnored",
@@ -1803,9 +1821,9 @@ describe("Cocoon reverse bridge", () => {
 			Object.keys(ReverseNotifications).length,
 
 			"notification keys",
-		).toBe(347);
+		).toBe(349);
 
-		expect(Object.keys(ReverseRequests).length, "request keys").toBe(341);
+		expect(Object.keys(ReverseRequests).length, "request keys").toBe(345);
 
 		expect(
 			new Set([
@@ -1815,7 +1833,7 @@ describe("Cocoon reverse bridge", () => {
 			]).size,
 
 			"distinct reverse keys",
-		).toBe(684);
+		).toBe(690);
 
 		expect(
 			ShapeOf(ReverseNotifications["webview.message"], {}),
@@ -2071,6 +2089,26 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
+		for (const Path of [
+			"/a.ts",
+
+			"/b.ts",
+
+			"/c.ts",
+
+			"/d.ts",
+
+			"/f.ts",
+
+			"/g.ts",
+
+			"/h.ts",
+
+			"/i.ts",
+		]) {
+			MarkRelayedDocumentAdded({ scheme: "file", path: Path });
+		}
+
 		expect(
 			await Reverse.Request(
 				"$provideHover",
@@ -2298,6 +2336,90 @@ describe("Cocoon reverse bridge", () => {
 		]);
 	});
 
+	it("language-feature completion routes forward trigger context, position and cancellation", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/a.ts" });
+
+		const Reply = await Reverse.Request(
+			"$provideCompletionItems",
+
+			JSON.stringify([
+				8,
+
+				{ $mid: 1, external: "file:///a.ts" },
+
+				{ column: 10, lineNumber: 14 },
+
+				{ triggerCharacter: ".", triggerKind: 1 },
+
+				null,
+			]),
+		);
+
+		expect(Reply).toBe("null");
+
+		await Reverse.Request(
+			"$resolveCompletionItem",
+
+			JSON.stringify([8, [12, 0]]),
+		);
+
+		await Reverse.Request(
+			"$provideWorkspaceSymbols",
+
+			JSON.stringify([9, "fibonacci"]),
+		);
+
+		const Calls = RPC.Calls;
+
+		expect(Calls).toHaveLength(3);
+
+		expect(Calls[0]!.Shape).toBe("ExtHostLanguageFeatures");
+
+		expect(Calls[0]!.Method).toBe("$provideCompletionItems");
+
+		expect(Calls[0]!.Args.slice(0, 4)).toEqual([
+			8,
+
+			{
+				authority: "",
+
+				fragment: "",
+
+				path: "/a.ts",
+
+				query: "",
+
+				scheme: "file",
+			},
+
+			{ column: 10, lineNumber: 14 },
+
+			{ triggerCharacter: ".", triggerKind: 1 },
+		]);
+
+		expect(Calls[0]!.Args[4]).toBe(CancellationTokenStub);
+
+		expect(Calls[0]!.Args).toHaveLength(5);
+
+		expect(Calls[1]!.Method).toBe("$resolveCompletionItem");
+
+		expect(Calls[1]!.Args).toEqual([8, [12, 0], CancellationTokenStub]);
+
+		expect(Calls[2]!.Method).toBe("$provideWorkspaceSymbols");
+
+		expect(Calls[2]!.Args).toEqual([
+			9,
+
+			"fibonacci",
+
+			CancellationTokenStub,
+		]);
+	});
+
 	it("language-feature semantic-token routes decode VSBuffer replies", async () => {
 		const Calls: Call[] = [];
 
@@ -2402,6 +2524,10 @@ describe("Cocoon reverse bridge", () => {
 		const RPC = FakeRPC();
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/a.ts" });
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/s.ts" });
 
 		const Context = {
 			verbosityRequest: {
@@ -2524,6 +2650,8 @@ describe("Cocoon reverse bridge", () => {
 
 	it("language-feature file decoration batches and unwraps the reply", async () => {
 		const Calls: Call[] = [];
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/e.ts" });
 
 		const Result = await CreateReverse(
 			{
@@ -3541,6 +3669,8 @@ describe("Cocoon reverse bridge", () => {
 		const RPC = FakeRPC();
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/a.ts" });
 
 		const URI = {
 			authority: "",
@@ -5351,6 +5481,12 @@ describe("Cocoon reverse bridge", () => {
 		const RPC = FakeRPC();
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/orig.ts" });
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/mod.ts" });
+
+		MarkRelayedDocumentAdded({ scheme: "file", path: "/r.ts" });
 
 		const URI = (Path: string) => ({
 			authority: "",

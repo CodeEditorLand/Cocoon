@@ -1730,7 +1730,7 @@ PortPromise.then((Port) => {
 		}
 	});
 
-	it("RunWorker hosts a dummy browser extension-host worker over MessagePort", async () => {
+	it("RunWorker hosts a dummy browser extension-host worker over MessagePort with ArrayBuffer messages", async () => {
 		ClearEnv();
 
 		const Dir = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-browser-worker-"));
@@ -1753,7 +1753,15 @@ PortPromise.then((Port) => {
 			const Channel = new MessageChannel();
 			postMessage(Channel.port2, [Channel.port2]);
 			Channel.port1.on("message", (Data) => {
-				const Bytes = Data instanceof Uint8Array ? Data : new Uint8Array(Data);
+				// The real upstream extensionHostWorker.js ignores any message
+				// whose data is not instanceof ArrayBuffer; reject Uint8Array /
+				// Buffer transfers here so the host transport is pinned to the
+				// exact wire shape the upstream worker accepts.
+				if (!(Data instanceof ArrayBuffer)) {
+					Channel.port1.postMessage(Buffer.from("not-array-buffer"));
+					return;
+				}
+				const Bytes = new Uint8Array(Data);
 				const Text = Buffer.from(Bytes).toString("utf8");
 				if (Text.startsWith("{")) {
 					Channel.port1.postMessage(new Uint8Array([1]));

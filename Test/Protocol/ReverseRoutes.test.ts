@@ -17,10 +17,12 @@
  *   pairs (`ExtHostDebugService$sendDAMessage`,
  *   `$acceptDebugSessionStarted`, `$acceptDebugSessionTerminated`,
  *   `$acceptStackFrameFocus`) stay one row per table entry.
- * - `counts stay pinned`: the generated manifest has 345 notification rows,
- *   333 request rows, 674 distinct keys and 678 rows; after the retained
- *   overlay the effective rows have 347 notification rows, 341 request rows,
- *   684 distinct keys and 688 rows, matching the live hand tables.
+ * - `counts stay pinned`: the generated manifest has 347 notification rows,
+ *   337 request rows, 680 distinct keys and 684 rows (including the six
+ *   chat-agent rows Sky's `InstallChatAgents` bridge sends, now derived by
+ *   `Maintain Codegen Reverse`); after the retained overlay the effective rows
+ *   have 349 notification rows, 345 request rows, 690 distinct keys and 694
+ *   rows, matching the live hand tables.
  * - Dynamic selectors (`webview.dispose`, `webview.viewState`) compare against
  *   the shared `DynamicShapeTargets` / `DynamicProxyTargets` policy table in
  *   `Generated/ReversePolicy.ts`.
@@ -147,55 +149,55 @@ function Compare(
 
 describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 	it("keeps the pinned counts and distinct keys", () => {
-		expect(Rows.length, "generated rows").toBe(678);
+		expect(Rows.length, "generated rows").toBe(684);
 
-		expect(ReverseRowCount, "generated row count").toBe(678);
+		expect(ReverseRowCount, "generated row count").toBe(684);
 
 		expect(ReverseNotificationCount, "generated notification count").toBe(
-			345,
+			347,
 		);
 
-		expect(ReverseRequestCount, "generated request count").toBe(333);
+		expect(ReverseRequestCount, "generated request count").toBe(337);
 
-		expect(ReverseRouteCount, "generated distinct key count").toBe(674);
+		expect(ReverseRouteCount, "generated distinct key count").toBe(680);
 
 		expect(
 			Rows.filter((Each) => Each.Kind === "Notification").length,
 
 			"generated notification rows",
-		).toBe(345);
+		).toBe(347);
 
 		expect(
 			Rows.filter((Each) => Each.Kind === "Request").length,
 
 			"generated request rows",
-		).toBe(333);
+		).toBe(337);
 
 		expect(
 			new Set(Rows.map((Each) => Each.Key)).size,
 
 			"generated distinct keys",
-		).toBe(674);
+		).toBe(680);
 
-		expect(EffectiveRows.length, "effective rows").toBe(688);
+		expect(EffectiveRows.length, "effective rows").toBe(694);
 
 		expect(
 			EffectiveRows.filter((Each) => Each.Kind === "Notification").length,
 
 			"effective notification rows",
-		).toBe(347);
+		).toBe(349);
 
 		expect(
 			EffectiveRows.filter((Each) => Each.Kind === "Request").length,
 
 			"effective request rows",
-		).toBe(341);
+		).toBe(345);
 
 		expect(
 			new Set(EffectiveRows.map((Each) => Each.Key)).size,
 
 			"effective distinct keys",
-		).toBe(684);
+		).toBe(690);
 	});
 
 	it("matches every live notification and request metadata field", () => {

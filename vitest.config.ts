@@ -14,9 +14,21 @@
  * - Does not configure coverage thresholds; `pnpm test` runs `vitest --run`.
  */
 
+import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+	// Resolve the canonical Common functions from their authored TypeScript
+	// source so tests do not depend on a built `Common/Target` tree.
+	resolve: {
+		alias: {
+			"@codeeditorland/common/Target/Function": fileURLToPath(
+				new URL("../Common/TypeScript/Function", import.meta.url),
+			),
+		},
+	},
+
 	test: {
 		fileParallelism: false,
 

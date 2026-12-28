@@ -20,6 +20,11 @@
 
 import State from "../../Value/State.js";
 
+import {
+	ConfirmDeliveredRelayedFrame,
+	NoteQueuedRelayedFrame,
+} from "./DocumentRelayReadiness.js";
+
 /** Maximum number of renderer frames held until the ext host is ready. */
 const MaxPendingFrames = 8192;
 
@@ -28,8 +33,12 @@ const MaxPendingBytes = 64 * 1024 * 1024;
 
 /** Writes or queues one renderer frame; `false` only when the queue is full. */
 export default (Bytes: Uint8Array): boolean => {
+	NoteQueuedRelayedFrame(Bytes);
+
 	if (State.ExtHost && State.ExtHostReady) {
 		State.ExtHost.Send(Bytes);
+
+		ConfirmDeliveredRelayedFrame(Bytes);
 
 		return true;
 	}

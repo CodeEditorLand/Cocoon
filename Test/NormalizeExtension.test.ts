@@ -183,4 +183,24 @@ describe("NormalizeExtension", () => {
 		expect(NormalizeExtension(null)).toBeNull();
 		expect(NormalizeExtension(undefined)).toBeUndefined();
 	});
+
+	it("derives onTerminalProfile activation events from contributes.terminal.profiles", () => {
+		const Out = NormalizeExtension({
+			identifier: "ms-vscode.js-debug",
+			activationEvents: ["onDebugResolve:node"],
+			contributes: {
+				terminal: {
+					profiles: [
+						{ id: "extension.js-debug.debugTerminal" },
+						{ title: "missing id" },
+					],
+				},
+			},
+		});
+
+		expect(Out.activationEvents).toEqual([
+			"onDebugResolve:node",
+			"onTerminalProfile:extension.js-debug.debugTerminal",
+		]);
+	});
 });

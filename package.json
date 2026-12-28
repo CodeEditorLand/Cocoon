@@ -39,6 +39,7 @@
 		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},
 	"dependencies": {
+		"@codeeditorland/common": "0.0.1",
 		"@codeeditorland/rest": "0.0.1",
 		"@codeeditorland/wind": "0.0.1"
 	},

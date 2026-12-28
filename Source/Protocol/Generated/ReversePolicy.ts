@@ -6,8 +6,8 @@
  * ## Contract
  *
  * - `RouteFacts`: the derived route facts rendered by `Maintain Codegen Reverse`
- *   from `Maintain Derive::Reverse` (688 rows: 347 notifications and 341
- *   requests over 684 distinct keys; `Key`, `Kind`, `Shape`, `Proxy`). It is an
+ *   from `Maintain Derive::Reverse` (684 rows: 347 notifications and 337
+ *   requests over 680 distinct keys; `Key`, `Kind`, `Shape`, `Proxy`). It is an
  *   output, not an input: `Derive::Reverse` derives the facts from the Rest
  *   protocol facts (`proxies.json`/`schemas.json` `ExtHost*Shape`/
  *   `MainThread*Shape` methods), the Mountain/Vine sender scan and the
@@ -1787,6 +1787,12 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$onDidOpenBrowserTab"
 	},
 	{
+		"Key": "ExtHostChatAgents2$invokeAgent",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$invokeAgent"
+	},
+	{
 		"Key": "ExtHostChatAgents2$onDidChangeCustomAgents",
 		"Kind": "Notification",
 		"Shape": "ExtHostChatAgents2",
@@ -1823,10 +1829,40 @@ export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "N
 		"Proxy": "$onDidChangeSlashCommands"
 	},
 	{
+		"Key": "ExtHostChatAgents2$provideChatSummary",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$provideChatSummary"
+	},
+	{
+		"Key": "ExtHostChatAgents2$provideChatTitle",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$provideChatTitle"
+	},
+	{
+		"Key": "ExtHostChatAgents2$provideFollowups",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$provideFollowups"
+	},
+	{
 		"Key": "ExtHostChatAgents2$providePromptFiles",
 		"Kind": "Request",
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$providePromptFiles"
+	},
+	{
+		"Key": "ExtHostChatAgents2$setRequestTools",
+		"Kind": "Notification",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$setRequestTools"
+	},
+	{
+		"Key": "ExtHostChatAgents2$setYieldRequested",
+		"Kind": "Notification",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$setYieldRequested"
 	},
 	{
 		"Key": "ExtHostChatProvider$acceptResponseDone",
@@ -4790,6 +4826,17 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 		"Keys": [
 			"ExtHostDebug$sendDAPRequest"
 		]
+	},
+	{
+		"Reason": "Chat agent routes sent by Sky's InstallChatAgents bridge through cocoon:request/cocoon:notify; the static sender scan covers Mountain/Vine senders only, so the keys are authored here",
+		"Keys": [
+			"ExtHostChatAgents2$invokeAgent",
+			"ExtHostChatAgents2$provideChatSummary",
+			"ExtHostChatAgents2$provideChatTitle",
+			"ExtHostChatAgents2$provideFollowups",
+			"ExtHostChatAgents2$setRequestTools",
+			"ExtHostChatAgents2$setYieldRequested"
+		]
 	}
 ];
 
@@ -5020,6 +5067,17 @@ export const RouteBindings: ReadonlyArray<{ readonly Reason: string; readonly Ro
 			{ "Key": "$substituteVariables", "Shape": "ExtHostMcp", "Proxy": "$substituteVariables" },
 			{ "Key": "$treeView:checkboxChanged", "Shape": "ExtHostTreeViews", "Proxy": "$changeCheckboxState" }
 		]
+	},
+	{
+		"Reason": "Chat agent routes sent by Sky's InstallChatAgents bridge; the bridge calls the runtime ExtHostChatAgents2 proxy shape directly, so the shape/proxy targets are authored",
+		"Routes": [
+			{ "Key": "ExtHostChatAgents2$invokeAgent", "Shape": "ExtHostChatAgents2", "Proxy": "$invokeAgent" },
+			{ "Key": "ExtHostChatAgents2$provideChatSummary", "Shape": "ExtHostChatAgents2", "Proxy": "$provideChatSummary" },
+			{ "Key": "ExtHostChatAgents2$provideChatTitle", "Shape": "ExtHostChatAgents2", "Proxy": "$provideChatTitle" },
+			{ "Key": "ExtHostChatAgents2$provideFollowups", "Shape": "ExtHostChatAgents2", "Proxy": "$provideFollowups" },
+			{ "Key": "ExtHostChatAgents2$setRequestTools", "Shape": "ExtHostChatAgents2", "Proxy": "$setRequestTools" },
+			{ "Key": "ExtHostChatAgents2$setYieldRequested", "Shape": "ExtHostChatAgents2", "Proxy": "$setYieldRequested" }
+		]
 	}
 ];
 
@@ -5106,6 +5164,17 @@ export const RouteKindOverrides: ReadonlyArray<{ readonly Reason: string; readon
 			{ "Key": "$acceptModelLanguageChanged", "Kinds": ["Notification"] },
 			{ "Key": "$acceptReadonlyStateChanged", "Kinds": ["Notification"] }
 		]
+	},
+	{
+		"Reason": "Sky's InstallChatAgents bridge sends invoke/follow-up/title/summary as cocoon:request requests and tool/yield updates as cocoon:notify notifications",
+		"Routes": [
+			{ "Key": "ExtHostChatAgents2$invokeAgent", "Kinds": ["Request"] },
+			{ "Key": "ExtHostChatAgents2$provideChatSummary", "Kinds": ["Request"] },
+			{ "Key": "ExtHostChatAgents2$provideChatTitle", "Kinds": ["Request"] },
+			{ "Key": "ExtHostChatAgents2$provideFollowups", "Kinds": ["Request"] },
+			{ "Key": "ExtHostChatAgents2$setRequestTools", "Kinds": ["Notification"] },
+			{ "Key": "ExtHostChatAgents2$setYieldRequested", "Kinds": ["Notification"] }
+		]
 	}
 ];
 
@@ -5181,18 +5250,12 @@ export const WorkbenchOnlyFileMethods: Readonly<Record<string, { readonly Method
 			"$acceptFeedback",
 			"$detectChatParticipant",
 			"$handleQuestionCarouselAnswer",
-			"$invokeAgent",
 			"$invokeCompletionProvider",
 			"$provideChatSessionCustomizations",
-			"$provideChatSummary",
-			"$provideChatTitle",
-			"$provideFollowups",
 			"$provideSourceFolders",
-			"$releaseSession",
-			"$setRequestTools",
-			"$setYieldRequested"
+			"$releaseSession"
 		],
-		"Reason": "Chat/agent workbench-only callback; no Mountain reverse sender"
+		"Reason": "Chat/agent workbench-only callback; no Mountain reverse sender. Agent invoke/follow-up/title/summary and tool/yield updates are mapped through ExtHostChatAgents2 reverse routes"
 	},
 	"mainThreadChatArtifactIntegrations.js": {
 		"Methods": [

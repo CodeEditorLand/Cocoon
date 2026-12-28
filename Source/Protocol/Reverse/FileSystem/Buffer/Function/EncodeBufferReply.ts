@@ -4,6 +4,8 @@
  * @module Protocol/Reverse/FileSystem/Buffer/Function/EncodeBufferReply
  */
 
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
 /** Encodes an ext-host `VSBuffer` / byte reply as `{ buffer: "<base64>" }`. */
 
 export default (Result: any): { buffer: string } => {
@@ -26,6 +28,6 @@ export default (Result: any): { buffer: string } => {
 	}
 
 	return {
-		buffer: Bytes ? Buffer.from(Bytes).toString("base64") : "",
+		buffer: Bytes ? EncodeBytesBase64(Bytes) : "",
 	};
 };

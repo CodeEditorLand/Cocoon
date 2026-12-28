@@ -16,6 +16,13 @@
  *     `MessagePortLike` (bytes in `onMessage`, `postMessage` out), and runs
  *     `RunPort` over it — the same Ready -> InitData -> Initialized ->
  *     `RPCProtocol` handshake as the Node worker and stdio paths;
+ *   - posts every outgoing message as a copied plain `ArrayBuffer`
+ *     (`Send`): the upstream browser worker's `channel.port1.onmessage`
+ *     ignores anything that is not `data instanceof ArrayBuffer`, and a
+ *     `worker_threads` `postMessage` of a `Uint8Array`/`Buffer` arrives as a
+ *     `Uint8Array`, which the upstream worker rejects with `UNKNOWN data
+ *     received`. `RunPort` passes `VSBuffer.buffer` (a `Uint8Array` view), so
+ *     the copy must happen at this transport boundary;
  *   - returns cleanup closing the port and terminating the worker. Worker
  *     `error`/`exit` and port `close`/`messageerror` close the transport and
  *     notify `RunPort` through `onClose`; a worker that exits before posting
@@ -150,7 +157,17 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 
 		Send: (Bytes) => {
 			try {
-				Channel.postMessage(Bytes);
+				// Copy the exact byte range into a plain `ArrayBuffer`; posting a
+				// `Uint8Array`/`Buffer` arrives as a `Uint8Array` in the worker and
+				// the upstream browser worker only accepts `data instanceof
+				// ArrayBuffer` (see `extensionHostWorker.js` `channel.port1`).
+				const Copy = new Uint8Array(Bytes.byteLength);
+
+				Copy.set(Bytes);
+
+				const Data = Copy.buffer;
+
+				Channel.postMessage(Data, [Data]);
 			} catch (Error) {
 				console.error("[cocoon] browser worker send failed:", Error);
 			}

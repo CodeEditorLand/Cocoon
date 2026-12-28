@@ -52,6 +52,25 @@ export default (Options: RelayOptions = {}): RelayHook => {
 	// default 5 s RPC timeout would reject before the user can choose.
 	const ShowMessageTimeout = Options.Timeout ?? 300_000;
 
+	// Extension activation-critical calls (memento hydration and the
+	// fire-and-forget command activation trigger) run while the extension host
+	// is synchronously loading an extension (for example TypeScript). A 5 s
+	// timer fires while that work is still on the event loop and rejects a
+	// response that already arrived, failing `vscode.typescript-language-features`
+	// activation. Upstream has no 5 s main-thread timeout; give these calls a
+	// generous budget so a busy extension host does not abort activation.
+	const ActivationTimeout = Options.Timeout ?? 30_000;
+
+	const ActivationMethods = new Set([
+		"initializeExtensionStorage",
+
+		"setValue",
+
+		"registerExtensionStorageKeysToSync",
+
+		"fireCommandActivationEvent",
+	]);
+
 	return (Surface: string, Method: string, Arguments: any[]) => {
 		const Local = InterceptMainThreadCall(Surface, Method, Arguments);
 
@@ -64,7 +83,11 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		const WireMethod = RelayMethod(Surface, Method);
 
 		const MethodTimeout =
-			WireMethod === "showMessage" ? ShowMessageTimeout : Timeout;
+			WireMethod === "showMessage"
+				? ShowMessageTimeout
+				: ActivationMethods.has(WireMethod)
+					? ActivationTimeout
+					: Timeout;
 
 		const Parameters =
 			WireMethod === "webview.postMessage"

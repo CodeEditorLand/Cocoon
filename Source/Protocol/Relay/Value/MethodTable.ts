@@ -84,6 +84,12 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadTerminalServiceShape/$resize": "Terminal.Resize",
 
+	"MainThreadTerminalServiceShape/$registerProfileProvider":
+		"Terminal.RegisterProfileProvider",
+
+	"MainThreadTerminalServiceShape/$unregisterProfileProvider":
+		"Terminal.UnregisterProfileProvider",
+
 	"MainThreadTerminalServiceShape/$sendText": "$terminal:sendText",
 
 	"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection":

@@ -256,7 +256,10 @@ describe("Cocoon product-plane boundary", () => {
 
 				if (
 					Target.startsWith("node:") ||
-					Target === "@codeeditorland/wind/Target/Transport/Codec.js"
+					Target === "@codeeditorland/wind/Target/Transport/Codec.js" ||
+					Target.startsWith(
+						"@codeeditorland/common/Target/Function/",
+					)
 				) {
 					continue;
 				}
@@ -429,6 +432,9 @@ describe("Cocoon product-plane boundary", () => {
 			"Source/Protocol/Rest.ts",
 			"Source/Protocol/Reverse.ts",
 			"Source/Protocol/ReverseDefaults.ts",
+			"Source/Protocol/ReverseDefaults/Function/BufferBytes.ts",
+			"Source/Protocol/ReverseDefaults/Function/DecodeBase64.ts",
+			"Source/Protocol/ReverseDefaults/Function/EncodeBytesBase64.ts",
 			"Source/Protocol/Server.ts",
 			"Source/Protocol/Socket.ts",
 			"Source/Protocol/Tiles.ts",

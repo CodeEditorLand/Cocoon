@@ -4,6 +4,8 @@
  * @module Protocol/Relay/Function/Transport/DecodeDropFileData
  */
 
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
 import LoadVSBufferClass from "./LoadVSBufferClass.js";
 
 /**
@@ -54,27 +56,21 @@ export default async (
 	}
 
 	if (Base64 !== undefined && Bytes === undefined) {
-		const NodeBuffer = (globalThis as any).Buffer;
+		const Decoded = DecodeBase64(Base64);
 
-		if (NodeBuffer?.from) {
-			Bytes = new Uint8Array(NodeBuffer.from(Base64, "base64"));
-		} else if (typeof atob === "function") {
-			try {
-				const Binary = atob(Base64);
+		if (Decoded === undefined) {
+			const HasCodec =
+				typeof (globalThis as any).Buffer?.from === "function" ||
+				typeof (globalThis as any).atob === "function";
 
-				const Decoded = new Uint8Array(Binary.length);
-
-				for (let Index = 0; Index < Binary.length; Index += 1) {
-					Decoded[Index] = Binary.charCodeAt(Index);
-				}
-
-				Bytes = Decoded;
-			} catch {
-				throw new Error("Relay:DropFileData:DecodeFailed");
-			}
-		} else {
-			throw new Error("Relay:DropFileData:Base64Unavailable");
+			throw new Error(
+				HasCodec
+					? "Relay:DropFileData:DecodeFailed"
+					: "Relay:DropFileData:Base64Unavailable",
+			);
 		}
+
+		Bytes = Decoded;
 	}
 
 	if (!Bytes) {

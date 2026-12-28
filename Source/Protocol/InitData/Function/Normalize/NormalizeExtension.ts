@@ -153,5 +153,28 @@ export default (Extension: any): any => {
 		Out.activationEvents = [];
 	}
 
+	// VS Code derives implicit activation events from contribution points;
+	// terminal profile providers (for example js-debug's
+	// `extension.js-debug.debugTerminal`) are activated by
+	// `onTerminalProfile:<id>` when the workbench creates the profile.
+	const Contributes = Out.contributes ?? Out.Contributes;
+
+	const TerminalProfiles = Contributes?.terminal?.profiles;
+
+	if (Array.isArray(TerminalProfiles)) {
+		for (const Profile of TerminalProfiles) {
+			const ID =
+				typeof Profile === "string" ? Profile : Profile?.id;
+
+			if (typeof ID === "string" && ID.length > 0) {
+				const Event = `onTerminalProfile:${ID}`;
+
+				if (!Out.activationEvents.includes(Event)) {
+					Out.activationEvents.push(Event);
+				}
+			}
+		}
+	}
+
 	return Out;
 };

@@ -32,7 +32,10 @@
  *   `ExtHostExtensionService` constructor already seeds its global and local
  *   registries from `InitData.extensions.allExtensions` and `myExtensions`;
  *   upstream sends only changes relative to that snapshot, so re-sending the
- *   full list would register every extension twice.
+ *   full list would register every extension twice. Cocoon's bootstrap makes
+ *   `_startExtensionHost` idempotent for the session so the workbench's own
+ *   upstream `$startExtensionHost` call (which also arrives in a mounted
+ *   workbench) awaits the same start promise instead of rejecting.
  *   Before the delay it seeds `Protocol/MainContext` with
  *   `SetExtensionSnapshot(InitData.extensions)` so `$getExtension` answers
  *   from the real normalized extension descriptions during activation.

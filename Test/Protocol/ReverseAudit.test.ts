@@ -53,8 +53,11 @@
  *   `$acceptEditorTabModel` aliases are mapped notification routes;
  *   `$resolveAuthority`, `$getCanonicalURI`, `$startExtensionHost`,
  *   `$setRemoteEnvironment` and `$updateRemoteConnectionData` stay
- *   workbench-only callbacks with explicit reasons. The live tables hold 684
- *   distinct reverse keys.
+ *   workbench-only callbacks with explicit reasons. Sky's `InstallChatAgents`
+ *   bridge adds six `ExtHostChatAgents2` chat-agent routes (requests
+ *   `$invokeAgent`, `$provideChatSummary`, `$provideChatTitle`,
+ *   `$provideFollowups`; notifications `$setRequestTools`,
+ *   `$setYieldRequested`), so the live tables hold 690 distinct reverse keys.
  * - `workbench callbacks stay classified`: the per-method
  *   `WorkbenchOnlyCallbacks` entries are live (the method is still called and
  *   still unmapped), and every `WorkbenchOnlyReasons` file still has an
@@ -73,9 +76,10 @@
  *   listed method is live (called by that file and still unmapped), and a new
  *   unmapped method in one of those files fails until it is mapped or listed.
  *   `WorkbenchOnlyReasons` holds no entries; the allowlist is pinned at 15
- *   files and 77 methods.
+ *   files and 71 methods (the six mapped `mainThreadChatAgents2.js` methods
+ *   leave that file's list at nine).
  * - `routing and reply fixes add no route keys`: the live tables still
- *   hold 684 distinct reverse keys and the allowlist stays at 15 files / 77
+ *   hold 690 distinct reverse keys and the allowlist stays at 15 files / 71
  *   methods; the `WindowUI`/Sky `env.openExternal` routing, `showTextDocument`
  *   round-trip, numeric message-action handles and debug breakpoint removal
  *   reuse existing routes.
@@ -87,8 +91,8 @@
  *   runtime `ExtHostContext` key), a `WorkbenchOnlyFileMethods` /
  *   `WorkbenchOnlyCallbacks` entry, or an explicit `UnmappedProtocolMethods`
  *   entry. `UnmappedProtocolMethods` stays at 3 justified entries and
- *   `ProtocolShapeAliases` at 1 alias; the live tables stay at 684 distinct
- *   keys and the workbench allowlist at 15 files / 77 methods.
+ *   `ProtocolShapeAliases` at 1 alias; the live tables stay at 690 distinct
+ *   keys and the workbench allowlist at 15 files / 71 methods.
  * - `workbench proxy calls stay shape-aligned`: every `_proxy.$method` call
  *   in a compiled `mainThread*.js` that names an `ExtHostContext` proxy shape
  *   resolves through a reverse route whose `Shape`/`Proxy` pair matches that
@@ -96,8 +100,8 @@
  *   `UnmappedProtocolMethods`; a route with the same proxy method on a
  *   different ExtHost shape does not hide the call.
  * - `notebook ModelChange revival adds no route keys`: the live tables
- *   still hold 684 distinct reverse keys and the allowlist stays at 15 files /
- *   77 methods; the `ExtHostNotebookDocuments$acceptModelChanged` override
+ *   still hold 690 distinct reverse keys and the allowlist stays at 15 files /
+ *   71 methods; the `ExtHostNotebookDocuments$acceptModelChanged` override
  *   reuses the existing route key and `MainThreadNotebooks.rs` stays a
  *   dynamic sender.
  * - `MUST` stay deterministic and static: reads the checked-in compiled Rest
@@ -1088,7 +1092,7 @@ describe("Cocoon reverse audit", () => {
 
 		expect(Keys.size).toBeGreaterThan(300);
 
-		expect(Keys.size).toBe(684);
+		expect(Keys.size).toBe(690);
 
 		expect(Targets.size).toBeGreaterThan(150);
 
@@ -1177,7 +1181,7 @@ describe("Cocoon reverse audit", () => {
 			),
 
 			"WorkbenchOnlyFileMethods methods",
-		).toBe(77);
+		).toBe(71);
 
 		expect(
 			Object.keys(WorkbenchOnlyCallbacks).length,

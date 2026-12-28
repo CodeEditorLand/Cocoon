@@ -50,7 +50,9 @@
  *   versionId }`, extension identifiers gain `_lower`, extension locations
  *   and environment/workspace/log URI strings become component records,
  *   workspace folder URIs and the configuration URI are normalized, and
- *   `autoStart` is forced off so `Drive` owns the single start call.
+ *   `autoStart` is forced off so the explicit start call (Drive for standalone
+ *   hosts, the workbench's own upstream call when mounted) owns startup;
+ *   Cocoon's bootstrap makes the start idempotent for the session.
  *   `environment.appLanguage` is normalized through `ResolveLanguage` and
  *   `environment.appUriScheme` through `NormalizeURIScheme` (missing/invalid
  *   values fall back to the resolved product scheme); a payload without an

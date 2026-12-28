@@ -58,7 +58,12 @@ export default async (
 	// empty delta produced by `ExtensionHostExtensions.set` against the same
 	// snapshot), so re-sending the full list would concatenate every
 	// description with itself and log "already registered" for each one.
-	// Keep the call: it is what opens the extension-host startup barriers.
+	// Keep the call: standalone hosts with no workbench rely on it to open
+	// the extension-host startup barriers. A mounted workbench also calls
+	// `$startExtensionHost` (upstream's `ExtensionHostManager.start`); Cocoon's
+	// bootstrap patches `_startExtensionHost` to be idempotent for the
+	// session, so whichever call arrives second awaits the same start promise
+	// instead of rejecting with "Extension host is already started!".
 	await ExtensionService.$startExtensionHost({
 		addActivationEvents: {},
 		myToAdd: [],

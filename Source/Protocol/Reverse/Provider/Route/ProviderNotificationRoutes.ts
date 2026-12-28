@@ -111,6 +111,54 @@ const ProviderNotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidChangeSlashCommands",
 	),
 
+	// Renderer-side tool selection changed for an in-flight chat request
+	// (`ExtHostChatAgents2.$setRequestTools(requestId, tools)`).
+	ExtHostChatAgents2$setRequestTools: {
+		Kind: "Notification",
+
+		Proxy: "$setRequestTools",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const RequestID = ProviderArgumentOf(Payload, 0, "requestId") ?? "";
+
+			const Tools = ProviderArgumentOf(Payload, 1, "tools") ?? {};
+
+			await ProxyOf(State, "ExtHostChatAgents2").$setRequestTools(
+				RequestID,
+
+				Tools,
+			);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostChatAgents2",
+	},
+
+	// Renderer-side yield request for an in-flight chat request
+	// (`ExtHostChatAgents2.$setYieldRequested(requestId, value)`).
+	ExtHostChatAgents2$setYieldRequested: {
+		Kind: "Notification",
+
+		Proxy: "$setYieldRequested",
+
+		Run: async (Payload: any, State: ReverseState) => {
+			const RequestID = ProviderArgumentOf(Payload, 0, "requestId") ?? "";
+
+			const Value = ProviderArgumentOf(Payload, 1, "value") ?? false;
+
+			ProxyOf(State, "ExtHostChatAgents2").$setYieldRequested(
+				RequestID,
+
+				Value,
+			);
+
+			return undefined;
+		},
+
+		Shape: "ExtHostChatAgents2",
+	},
+
 	ExtHostChatProvider$acceptResponseDone: {
 		Kind: "Notification",
 

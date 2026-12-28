@@ -71,6 +71,17 @@ export default (Method: string, Arguments: any[]): any => {
 		case "$unregisterCommand":
 			return { commandId: Args[0], id: Args[0] };
 
+		// Terminal profile providers are registered by extensions (for
+		// example js-debug's JavaScript Debug Terminal) through
+		// MainThreadTerminalService.$registerProfileProvider(id,
+		// extensionIdentifier). Mountain's Terminal.CreateEffect consumer
+		// reads named providerId/extensionId fields (or positional 0/1).
+		case "$registerProfileProvider":
+			return { extensionId: Args[1], providerId: Args[0] };
+
+		case "$unregisterProfileProvider":
+			return { providerId: Args[0] };
+
 		case "$getCommands":
 			return {};
 

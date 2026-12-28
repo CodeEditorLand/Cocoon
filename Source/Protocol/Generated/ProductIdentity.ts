@@ -35,7 +35,8 @@ export const ProductServerDataFolderName: string = ".fiddee-server";
 export const ProductExtensionsGallery = {
 	"serviceUrl": "https://open-vsx.org/api",
 	"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",
-	"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}"
+	"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+	"trustedSignerSHA256": []
 } as const;
 /** Complete product configuration object */
 export const ProductConfiguration = {
@@ -56,7 +57,8 @@ export const ProductConfiguration = {
 	"extensionsGallery": {
 		"serviceUrl": "https://open-vsx.org/api",
 		"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",
-		"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}"
+		"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+		"trustedSignerSHA256": []
 	},
 	"extensionEnabledApiProposals": {
 		"vscode.configuration-editing": ["profileContentHandlers"],
@@ -97,6 +99,15 @@ export const ProductConfiguration = {
 			"workspaceFolderLocations",
 			"workspaceTrust"
 		],
+		"vscode.github": [
+			"canonicalUriProvider",
+			"chatSessionsProvider",
+			"contribEditSessions",
+			"contribShareMenu",
+			"contribSourceControlHistoryItemMenu",
+			"scmHistoryProvider",
+			"shareProvider"
+		],
 		"vscode.github-authentication": [
 			"authIssuers",
 			"authProviderSpecific",
@@ -121,6 +132,12 @@ export const ProductConfiguration = {
 			"workspaceEditUndoStops"
 		],
 		"vscode.mermaid-markdown-features": ["chatOutputRenderer", "chatParticipantPrivate"],
+		"ms-vscode.js-debug": [
+			"browser",
+			"portsAttributes",
+			"tunnels",
+			"workspaceTrust"
+		],
 		"vscode.npm": ["terminalQuickFixProvider"],
 		"vscode.pdf-preview": ["contribAccessibilityHelpContent", "customEditorOutline"],
 		"vscode.search-result": ["documentFiltersExclusive"],

@@ -2632,6 +2632,15 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "Mountain:Environment/Interface/WindowProvider.rs"
 	},
 	{
+		"Key": "ExtHostChatAgents2$invokeAgent",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$invokeAgent",
+		"Family": "ChatAgents2",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$invokeAgent",
+		"Source": "HandTable"
+	},
+	{
 		"Key": "ExtHostChatAgents2$onDidChangeCustomAgents",
 		"Kind": "Notification",
 		"Shape": "ExtHostChatAgents2",
@@ -2686,12 +2695,57 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 		"Source": "HandTable"
 	},
 	{
+		"Key": "ExtHostChatAgents2$provideChatSummary",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$provideChatSummary",
+		"Family": "ChatAgents2",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$provideChatSummary",
+		"Source": "HandTable"
+	},
+	{
+		"Key": "ExtHostChatAgents2$provideChatTitle",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$provideChatTitle",
+		"Family": "ChatAgents2",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$provideChatTitle",
+		"Source": "HandTable"
+	},
+	{
+		"Key": "ExtHostChatAgents2$provideFollowups",
+		"Kind": "Request",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$provideFollowups",
+		"Family": "ChatAgents2",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$provideFollowups",
+		"Source": "HandTable"
+	},
+	{
 		"Key": "ExtHostChatAgents2$providePromptFiles",
 		"Kind": "Request",
 		"Shape": "ExtHostChatAgents2",
 		"Proxy": "$providePromptFiles",
 		"Family": "ChatAgents2",
 		"HandlerID": "Reverse.ts#ExtHostChatAgents2$providePromptFiles",
+		"Source": "HandTable"
+	},
+	{
+		"Key": "ExtHostChatAgents2$setRequestTools",
+		"Kind": "Notification",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$setRequestTools",
+		"Family": "ChatAgents2",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$setRequestTools",
+		"Source": "HandTable"
+	},
+	{
+		"Key": "ExtHostChatAgents2$setYieldRequested",
+		"Kind": "Notification",
+		"Shape": "ExtHostChatAgents2",
+		"Proxy": "$setYieldRequested",
+		"Family": "ChatAgents2",
+		"HandlerID": "Reverse.ts#ExtHostChatAgents2$setYieldRequested",
 		"Source": "HandTable"
 	},
 	{
@@ -6125,10 +6179,10 @@ export const ReverseRoutes: readonly ReverseRouteRow[] = [
 	}
 ] as const;
 
-export const ReverseRowCount = 678;
+export const ReverseRowCount = 684;
 
-export const ReverseRouteCount = 674;
+export const ReverseRouteCount = 680;
 
-export const ReverseNotificationCount = 345;
+export const ReverseNotificationCount = 347;
 
-export const ReverseRequestCount = 333;
+export const ReverseRequestCount = 337;

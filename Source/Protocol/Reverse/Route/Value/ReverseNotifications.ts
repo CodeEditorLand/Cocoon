@@ -8,6 +8,11 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 import { NormalizeURI } from "../../../InitData.js";
 
+import {
+	MarkRelayedDocumentAdded,
+	MarkRelayedDocumentRemoved,
+} from "../../../Server/Function/ExtHost/DocumentRelayReadiness.js";
+
 import BuildEditorFlowRoutes from "../../../EditorFlow/Editor/Route/BuildEditorFlowRoutes.js";
 
 import CommentsLfAuthCommentNotificationRoutes from "../../Comments/Comment/Route/CommentsLfAuthCommentNotificationRoutes.js";
@@ -700,6 +705,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				addedDocuments: [Document],
 			});
 
+			MarkRelayedDocumentAdded(Document.uri);
+
 			return undefined;
 		},
 
@@ -814,6 +821,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			).$acceptDocumentsAndEditorsDelta({
 				removedDocuments: [URI],
 			});
+
+			MarkRelayedDocumentRemoved(URI);
 
 			return undefined;
 		},

@@ -9,22 +9,18 @@
  * Strings that are not valid padded base64 are treated as UTF-8 text.
  */
 
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
+import LooksBase64 from "@codeeditorland/common/Target/Function/LooksBase64.js";
+
 const Fn = (Value: any): Uint8Array | undefined => {
 	if (Value === null || Value === undefined) return undefined;
 
 	if (typeof Value === "string") {
-		const Compact = Value.replace(/\s+/g, "");
+		if (LooksBase64(Value)) {
+			const Decoded = DecodeBase64(Value);
 
-		if (
-			Compact.length > 0 &&
-			Compact.length % 4 === 0 &&
-			/^[A-Za-z0-9+/]+={0,2}$/.test(Compact)
-		) {
-			try {
-				return new Uint8Array(Buffer.from(Compact, "base64"));
-			} catch {
-				/* fall through to text */
-			}
+			if (Decoded) return Decoded;
 		}
 
 		return new TextEncoder().encode(Value);

@@ -527,6 +527,47 @@ function InstallExitGate(): void {
 	}) as typeof process.exit;
 }
 
+/**
+ * Makes the ext-host start idempotent for the single ext-host session.
+ *
+ * Upstream's `AbstractExtHostExtensionService._startExtensionHost` throws
+ * `Extension host is already started!` on a second call. Land has two
+ * legitimate starters: the workbench (upstream's `ExtensionHostManager.start`
+ * over the relayed message port) and Cocoon's `Drive` (standalone hosts with
+ * no workbench). Whichever call arrives first opens the startup barriers; the
+ * second receives the same promise instead of rejecting the renderer with an
+ * unhandled rejection.
+ */
+async function InstallIdempotentExtensionHostStart(Out: string): Promise<void> {
+	const Module = await Load(
+		Out,
+
+		"vs/workbench/api/common/extHostExtensionService.js",
+	);
+
+	const Prototype = Module?.AbstractExtHostExtensionService?.prototype;
+
+	if (
+		!Prototype ||
+		typeof Prototype._startExtensionHost !== "function" ||
+		Prototype.__landIdempotentStart
+	) {
+		return;
+	}
+
+	const Original = Prototype._startExtensionHost;
+
+	Prototype._startExtensionHost = function (this: any): Promise<void> {
+		if (this.__landStartPromise === undefined) {
+			this.__landStartPromise = Original.call(this);
+		}
+
+		return this.__landStartPromise;
+	};
+
+	Prototype.__landIdempotentStart = true;
+}
+
 async function Load(Out: string, Relative: string): Promise<any> {
 	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
@@ -905,6 +946,21 @@ await (async (): Promise<void> => {
 	// binds to `process.exit` at module load, so the terminate path must route
 	// through this gate to flush storage before exiting.
 	InstallExitGate();
+
+	// Both the workbench (upstream) and `Drive` (standalone hosts) call
+	// `$startExtensionHost`. Patch the shared ext-host class before the
+	// vanilla process module instantiates it so the second call awaits the
+	// first start instead of rejecting with "Extension host is already
+	// started!".
+	try {
+		await InstallIdempotentExtensionHostStart(Out);
+	} catch (Error) {
+		console.error(
+			"[cocoon] failed to install idempotent extension host start:",
+
+			Error,
+		);
+	}
 
 	await import(
 		pathToFileURL(

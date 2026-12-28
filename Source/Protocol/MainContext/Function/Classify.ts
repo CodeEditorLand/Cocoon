@@ -8,6 +8,8 @@ import { Find_Method } from "../../../../Configuration/Generated/MainContext.js"
 
 import type Classification from "../Interface/Classification.js";
 
+import InheritedMethods from "../Value/InheritedMethods.js";
+
 import NativeHandlers from "../Value/NativeHandlers.js";
 
 import ReasonRules from "../Value/ReasonRules.js";
@@ -47,6 +49,20 @@ export default (Name: string, Method: string): Classification => {
 			Method,
 
 			Reason: `${ReasonRules[Kind]}${Key}`,
+
+			Surface,
+		};
+	}
+
+	if (InheritedMethods[Surface]?.includes(Method)) {
+		return {
+			Evidence: `InheritedMethods:${Key}`,
+
+			Kind: "Relay",
+
+			Method,
+
+			Reason: `${ReasonRules.Relay}${Key}`,
 
 			Surface,
 		};

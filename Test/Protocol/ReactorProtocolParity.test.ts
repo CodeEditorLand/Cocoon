@@ -14,7 +14,7 @@
  *   `HandlerRef::New("<handler>", ...)` fields; the reader accepts both the
  *   current `ID:` field layout and the older bare `String::from(...)` line and
  *   derives the wire from the ID so the format cannot hide a row.
- * - Every manifest reverse entry (678: 569 `$` method wires and 109 legacy
+ * - Every manifest reverse entry (684: 575 `$` method wires and 109 legacy
  *   sender spellings such as `comments.*`/`configuration.*`) is present in the
  *   effective rows (generated `ReverseRoutes` overlaid by `RetainedRoutes`)
  *   with the same `Key` and `Shape`, and is dispatchable through the derived
@@ -176,11 +176,8 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 				const Match = /ShapeRef::New\("([^"]+)"/.exec(Line);
 
 				if (Match) Shape = Match[1]!.split("#").pop()!;
-
 				else if (/ShapeRef::New\(\s*$/.test(Line)) {
-					const Arg = /^\s*"([^"]+)"/.exec(
-						Lines[Next + 1] ?? "",
-					);
+					const Arg = /^\s*"([^"]+)"/.exec(Lines[Next + 1] ?? "");
 
 					if (Arg) Shape = Arg[1]!.split("#").pop()!;
 				}
@@ -190,11 +187,8 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 				const Match = /HandlerRef::New\("([^"]+)"/.exec(Line);
 
 				if (Match) Wire = Match[1]!;
-
 				else if (/HandlerRef::New\(\s*$/.test(Line)) {
-					const Arg = /^\s*"([^"]+)"/.exec(
-						Lines[Next + 1] ?? "",
-					);
+					const Arg = /^\s*"([^"]+)"/.exec(Lines[Next + 1] ?? "");
 
 					if (Arg) Wire = Arg[1]!;
 				}
@@ -290,9 +284,9 @@ const CommentsNotifications = ["ExtHostComments$deleteCommentThread"];
 
 describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 	it("reads the generated Mountain manifest reverse entries", () => {
-		expect(ManifestEntries.length, "manifest reverse entries").toBe(678);
+		expect(ManifestEntries.length, "manifest reverse entries").toBe(684);
 
-		expect(MethodWires.length, "manifest method wires").toBe(569);
+		expect(MethodWires.length, "manifest method wires").toBe(575);
 
 		expect(LegacyWires.length, "manifest legacy sender wires").toBe(109);
 

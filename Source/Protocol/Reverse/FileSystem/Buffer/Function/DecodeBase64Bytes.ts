@@ -4,13 +4,17 @@
  * @module Protocol/Reverse/FileSystem/Buffer/Function/DecodeBase64Bytes
  */
 
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Decodes a base64 (or byte-array) content field into bytes. */
 
 export default (Value: any, Method: string): Uint8Array => {
 	if (typeof Value === "string") {
-		return new Uint8Array(Buffer.from(Value, "base64"));
+		const Decoded = DecodeBase64(Value);
+
+		if (Decoded) return Decoded;
 	}
 
 	if (Array.isArray(Value)) {
@@ -21,7 +25,9 @@ export default (Value: any, Method: string): Uint8Array => {
 		const Raw = Value.buffer ?? Value.data ?? Value.bytes;
 
 		if (typeof Raw === "string") {
-			return new Uint8Array(Buffer.from(Raw, "base64"));
+			const Decoded = DecodeBase64(Raw);
+
+			if (Decoded) return Decoded;
 		}
 
 		if (Array.isArray(Raw)) {

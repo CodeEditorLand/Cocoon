@@ -8,6 +8,10 @@ import type ExtHostSink from "../../Interface/ExtHostSink.js";
 
 import State from "../../Value/State.js";
 
+import { ResetSkippedDocumentSymbolHandles } from "../Notification/IsDuplicateDocumentSymbolRegistration.js";
+
+import { ResetDocumentRelayReadiness } from "./DocumentRelayReadiness.js";
+
 /**
  * Clears the registered ext-host sink (optionally only when it is `Sink`) and
  * drops frames still queued for that session; frames that arrive afterwards
@@ -22,5 +26,9 @@ export default (Sink?: ExtHostSink): void => {
 		State.PendingExtHostFrames = [];
 
 		State.PendingExtHostBytes = 0;
+
+		ResetDocumentRelayReadiness();
+
+		ResetSkippedDocumentSymbolHandles();
 	}
 };
