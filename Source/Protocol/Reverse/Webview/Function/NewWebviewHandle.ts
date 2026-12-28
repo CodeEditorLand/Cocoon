@@ -6,12 +6,6 @@
 
 /** Generates a fresh webview panel handle for legacy restore payloads. */
 
-export default (): string => {
-	const Crypto = (globalThis as any).crypto;
+import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
 
-	if (Crypto && typeof Crypto.randomUUID === "function") {
-		return Crypto.randomUUID();
-	}
-
-	return `land-webview-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-};
+export default (): string => MintUUID();

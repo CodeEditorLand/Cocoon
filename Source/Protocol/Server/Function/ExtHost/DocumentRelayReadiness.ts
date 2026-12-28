@@ -20,7 +20,7 @@
  *   same transitions for documents added/removed through Cocoon's own reverse
  *   routes (`$acceptModelAdded` / `$acceptModelRemoved`) rather than the
  *   renderer frame relay.
- * - `WaitForRelayedDocument(Key, BudgetMilliseconds?) -> Promise<DocumentReadiness>`:
+ * - `WaitForRelayedDocument(Key, BudgetMilliseconds?, Clock?) -> Promise<DocumentReadiness>`:
  *   resolves `"Delivered"` when the document is in the ext host, `"Removed"`
  *   when the renderer removed it and did not re-add it within a short grace,
  *   or `"Unknown"` after the bounded wait when no add was ever observed.
@@ -56,9 +56,18 @@
  *   update editors (no document state).
  * - Frames with mixed arguments (RPC types 3/4) are not parsed; document
  *   deltas are always JSON-argument frames (types 1/2).
+ * - The bounded wait timer comes from the injected `Clock` (default
+ *   `SystemClock`) through `ScheduleTimeout`; a test injects `CreateManualClock`.
  */
 
 import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
+
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
 
@@ -229,6 +238,8 @@ export const WaitForRelayedDocument = (
 	Key: string,
 
 	BudgetMilliseconds: number = DefaultBudgetMilliseconds,
+
+	Clock: Clock = SystemClock,
 ): Promise<DocumentReadiness> => {
 	if (Delivered.has(Key)) return Promise.resolve("Delivered");
 
@@ -241,14 +252,14 @@ export const WaitForRelayedDocument = (
 	return new Promise<DocumentReadiness>((Resolve) => {
 		let Settled = false;
 
-		let Timer: ReturnType<typeof setTimeout> | undefined;
+		let Timer: Timer | undefined;
 
 		const Finish = (Status: DocumentReadiness): void => {
 			if (Settled) return;
 
 			Settled = true;
 
-			if (Timer !== undefined) clearTimeout(Timer);
+			Timer?.Cancel();
 
 			const Bucket = Waiters.get(Key);
 
@@ -275,7 +286,7 @@ export const WaitForRelayedDocument = (
 
 		Bucket.add(Wake);
 
-		Timer = setTimeout(() => {
+		const Evaluate = (): void => {
 			if (Delivered.has(Key)) {
 				Finish("Delivered");
 			} else if (Removed.has(Key)) {
@@ -283,6 +294,10 @@ export const WaitForRelayedDocument = (
 			} else {
 				Finish("Unknown");
 			}
-		}, WaitMilliseconds);
+		};
+
+		Timer = ScheduleTimeout(Clock, Evaluate, WaitMilliseconds);
+
+		if (!Timer.IsActive()) Evaluate();
 	});
 };

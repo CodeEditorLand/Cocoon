@@ -5,22 +5,32 @@
  */
 
 /** Create one pending one-shot promise with a cancellation timeout. */
+
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 export default (
 	Pending: Map<number, (Value: any) => void>,
 
 	Key: number,
+
+	Clock: Clock = SystemClock,
 ): Promise<any> => {
 	return new Promise((Resolve) => {
 		let Done = false;
 
-		let Timer: ReturnType<typeof setTimeout> | undefined;
+		let Timer: Timer | undefined;
 
 		const Finish = (Value: any) => {
 			if (Done) return;
 
 			Done = true;
 
-			if (Timer !== undefined) clearTimeout(Timer);
+			Timer?.Cancel();
 
 			if (Pending.get(Key) === Finish) {
 				Pending.delete(Key);
@@ -31,6 +41,8 @@ export default (
 
 		Pending.set(Key, Finish);
 
-		Timer = setTimeout(() => Finish(undefined), 120_000);
+		Timer = ScheduleTimeout(Clock, () => Finish(undefined), 120_000);
+
+		if (!Timer.IsActive()) Finish(undefined);
 	});
 };

@@ -41,6 +41,8 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
+import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
 import FocusDTOOf from "../../Core/Identity/Function/FocusDTOOf.js";
@@ -182,6 +184,8 @@ import "../../Workbench/State/WorkbenchCallbackAliases.js";
 /** Reverse request table keyed by Mountain method name. */
 
 const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
+	...CreateGeneratedRoutes("Request", ["test.syncTests"]),
+
 	$activateByEvent: {
 		Kind: "Request",
 
@@ -966,18 +970,6 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				CancellationTokenStub,
 			);
-		},
-
-		Shape: "ExtHostTesting",
-	},
-
-	"test.syncTests": {
-		Kind: "Request",
-
-		Proxy: "$syncTests",
-
-		Run: async (_Payload: any, State: ReverseState) => {
-			return ProxyOf(State, "ExtHostTesting").$syncTests();
 		},
 
 		Shape: "ExtHostTesting",

@@ -6,6 +6,12 @@
 
 import { readFileSync } from "node:fs";
 
+import {
+	Sleep,
+	SystemClock,
+	type Clock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import SetExtensionSnapshot from "../../MainContext/Function/SetExtensionSnapshot.js";
 
 import ApplyExtensionDelta from "./ApplyExtensionDelta.js";
@@ -23,13 +29,15 @@ export default async (
 	InitData: any,
 
 	Delay: number = Number(process.env["LAND_DRIVE_DELAY_MS"] ?? 300),
+
+	Clock: Clock = SystemClock,
 ): Promise<void> => {
 	// Seed the `$getExtension` snapshot before the ext host starts activating
 	// extensions, so `ExtHostExtensionService.getExtension` resolves real
 	// descriptions even if Mountain sends `$getExtension` during startup.
 	SetExtensionSnapshot(InitData?.extensions);
 
-	await new Promise((Resolve) => setTimeout(Resolve, Delay));
+	await Sleep(Clock, Delay);
 
 	const Workspace = RPC.getProxy(ExtHostContext.ExtHostWorkspace);
 

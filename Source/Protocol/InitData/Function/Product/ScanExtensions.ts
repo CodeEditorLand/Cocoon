@@ -6,7 +6,10 @@
  * Consumes the typed normalized rows emitted by the shared
  * `Hosted::ExtensionManifest` owner (through Rest's `extensions.manifest.json`
  * cache rows or `LAND_NORMALIZED_EXTENSIONS_FILE`); it never parses raw
- * `package.json` or re-derives activation events from `contributes`.
+ * `package.json` or re-derives activation events from `contributes`. Only rows
+ * whose `normalized.schema` is `Land.ExtensionManifest/1` are admitted; a
+ * legacy cache file without normalized rows is skipped so the next boundary
+ * candidate can be tried.
  */
 
 import fs from "node:fs";
@@ -35,13 +38,28 @@ const BoundaryCandidates = (Out: string): string[] => {
 	];
 };
 
+const NormalizedSchema = "Land.ExtensionManifest/1";
+
+const HasNormalizedRows = (Extensions: any[]): boolean =>
+	Extensions.length === 0 ||
+	Extensions.some(
+		(Entry: any) =>
+			Entry?.normalized &&
+			typeof Entry.normalized === "object" &&
+			Entry.normalized.schema === NormalizedSchema,
+	);
+
 const ReadBoundary = (Out: string): any[] => {
 	for (const Candidate of BoundaryCandidates(Out)) {
 		if (!fs.existsSync(Candidate)) continue;
 
 		const Parsed = ReadJSON(Candidate);
 
-		if (Parsed && Array.isArray(Parsed.extensions)) {
+		if (
+			Parsed &&
+			Array.isArray(Parsed.extensions) &&
+			HasNormalizedRows(Parsed.extensions)
+		) {
 			return Parsed.extensions;
 		}
 	}
@@ -79,7 +97,13 @@ export default (
 		// parsed here.
 		const Row = Entry?.normalized;
 
-		if (!Row || typeof Row !== "object") continue;
+		if (
+			!Row ||
+			typeof Row !== "object" ||
+			Row.schema !== NormalizedSchema
+		) {
+			continue;
+		}
 
 		if (
 			!Row.name ||
@@ -132,7 +156,17 @@ export default (
 		All.push({
 			activationEvents: Events,
 
+			aiKey: Row.aiKey,
+
+			api: Row.api,
+
 			browser: Row.browser,
+
+			bugs: Row.bugs,
+
+			capabilities: Row.capabilities,
+
+			categories: Row.categories,
 
 			contributes: Row.contributes ?? {},
 
@@ -148,9 +182,15 @@ export default (
 
 			extensionDependencies: Row.extensionDependencies,
 
+			extensionKind: Row.extensionKind,
+
 			extensionLocation: URI(ResolvedPath),
 
 			extensionPack: Row.extensionPack,
+
+			homepage: Row.homepage,
+
+			icon: Row.icon,
 
 			identifier: { _lower: ID.toLowerCase(), value: ID },
 
@@ -158,13 +198,21 @@ export default (
 
 			isUserBuiltin: false,
 
+			keywords: Row.keywords,
+
+			license: Row.license,
+
 			main: Row.main,
 
 			name: Row.name,
 
-			preview: false,
+			preview: Row.preview ?? false,
 
 			publisher: Row.publisher,
+
+			repository: Row.repository,
+
+			type: Row.type,
 
 			version: Row.version,
 		});

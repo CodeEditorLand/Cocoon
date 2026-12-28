@@ -6,6 +6,12 @@
 
 import { NormalizeURI } from "../../../InitData.js";
 
+import {
+	Sleep,
+	SystemClock,
+	type Clock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
 import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
@@ -33,6 +39,8 @@ export default async (
 	Position = 0,
 
 	TimeoutMs = 4000,
+
+	Clock: Clock = SystemClock,
 ): Promise<string | undefined> => {
 	const URI = NormalizeURI(RawURI);
 
@@ -47,7 +55,7 @@ export default async (
 
 	const Key = KeyOf(URI);
 
-	const Deadline = Date.now() + Math.max(0, TimeoutMs);
+	const Deadline = Clock.Uptime() + Math.max(0, TimeoutMs);
 
 	for (;;) {
 		const Entries = [...LiveEditorFlows.entries()].reverse();
@@ -76,10 +84,10 @@ export default async (
 			return Editor.ID;
 		}
 
-		if (Date.now() >= Deadline) return undefined;
+		if (Clock.Uptime() >= Deadline) return undefined;
 
-		await new Promise<void>((Resolve) => {
-			setTimeout(() => Resolve(), 25);
-		});
+		const Slept = await Sleep(Clock, 25);
+
+		if (Slept !== "Elapsed") return undefined;
 	}
 };

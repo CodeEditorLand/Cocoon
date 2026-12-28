@@ -6,6 +6,12 @@
 
 import Classify from "./Classify.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import Fold from "./Fold.js";
 
 import IsTransient from "./IsTransient.js";
@@ -73,6 +79,8 @@ export default (
 	Send: (Entry: FlowRequest) => Promise<any>,
 
 	Bounds = Limits,
+
+	Clock: Clock = SystemClock,
 ) => {
 	let InFlight = 0;
 
@@ -171,7 +179,7 @@ export default (
 									Math.random() * Bounds.RetryBaseDelayMs,
 								);
 
-							setTimeout(Attempt, Delay);
+							ScheduleTimeout(Clock, Attempt, Delay);
 
 							return;
 						}
@@ -255,6 +263,8 @@ export default (
 
 		const Entry: Entry = {
 			...Request,
+
+			Clock: Request.Clock ?? Clock,
 
 			Attempt: 0,
 

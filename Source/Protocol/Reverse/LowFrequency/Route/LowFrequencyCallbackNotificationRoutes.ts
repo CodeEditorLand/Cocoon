@@ -8,6 +8,8 @@ import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
+import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
 import ActiveWindowHandleOf from "../Function/ActiveWindowHandleOf.js";
 
 import FolderLocationsOf from "../Function/FolderLocationsOf.js";
@@ -23,6 +25,20 @@ import VisibleChannelOf from "../Function/VisibleChannelOf.js";
 /** Low-frequency ext-host notification routes. */
 
 const LowFrequencyCallbackNotificationRoutes: Record<string, ReverseRoute> = {
+	...CreateGeneratedRoutes("Notification", [
+		"$onDidEndTaskProblemMatchers",
+
+		"$onDidStartTaskProblemMatchers",
+
+		"ExtHostTask$onDidEndTaskProblemMatchers",
+
+		"ExtHostTask$onDidStartTaskProblemMatchers",
+
+		"ExtHostTaskService$onDidEndTaskProblemMatchers",
+
+		"ExtHostTaskService$onDidStartTaskProblemMatchers",
+	]),
+
 	$acceptStaticEntries: CallRoute(
 		"Notification",
 
@@ -61,32 +77,6 @@ const LowFrequencyCallbackNotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidChangeActiveNativeWindowHandle",
 
 		(Payload: any) => [ActiveWindowHandleOf(Payload)],
-	),
-
-	$onDidEndTaskProblemMatchers: CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidEndTaskProblemMatchers",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
-	),
-
-	$onDidStartTaskProblemMatchers: CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidStartTaskProblemMatchers",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
 	),
 
 	$onMissingCsp: CallRoute(
@@ -133,58 +123,6 @@ const LowFrequencyCallbackNotificationRoutes: Record<string, ReverseRoute> = {
 		"$acceptStaticEntries",
 
 		(Payload: any) => [StaticEntriesOf(Payload)],
-	),
-
-	ExtHostTask$onDidEndTaskProblemMatchers: CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidEndTaskProblemMatchers",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
-	),
-
-	ExtHostTask$onDidStartTaskProblemMatchers: CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidStartTaskProblemMatchers",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
-	),
-
-	ExtHostTaskService$onDidEndTaskProblemMatchers: CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidEndTaskProblemMatchers",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
-	),
-
-	ExtHostTaskService$onDidStartTaskProblemMatchers: CallRoute(
-		"Notification",
-
-		"ExtHostTask",
-
-		"$onDidStartTaskProblemMatchers",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "status") ??
-				(Array.isArray(Payload) ? Payload[0] : Payload),
-		],
 	),
 
 	ExtHostWebviews$onMissingCsp: CallRoute(

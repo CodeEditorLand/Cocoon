@@ -5,17 +5,21 @@
  */
 
 import {
+	DecodeBoundaryJSON,
+	ExpectArray,
+	ExpectRecord,
+} from "@codeeditorland/common/Target/Function/Boundary.js";
+
+import {
 	gRPCError,
 	gRPCStatus,
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
-/** Decodes the JSON payload of an `extensionHostMessage` notification. */
+/** Decodes the JSON payload of an `extensionHostMessage` notification through the boundary runtime. */
 export default (Parameter: string): Uint8Array => {
-	let Payload: any;
+	const Decoded = DecodeBoundaryJSON(Parameter);
 
-	try {
-		Payload = JSON.parse(Parameter);
-	} catch {
+	if (!Decoded.Accept) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
@@ -23,9 +27,18 @@ export default (Parameter: string): Uint8Array => {
 		);
 	}
 
-	const Data = Payload?.data;
+	let Data: unknown[];
 
-	if (!Array.isArray(Data)) {
+	try {
+		const Fields = ExpectRecord(
+			Decoded.Value,
+			"ExtensionHostMessage",
+			undefined,
+			{ UnknownFields: "Keep" },
+		);
+
+		Data = ExpectArray(Fields["data"], "ExtensionHostMessage.data");
+	} catch {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 

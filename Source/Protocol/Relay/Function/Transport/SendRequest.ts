@@ -6,6 +6,17 @@
 
 import * as http2 from "node:http2";
 
+import {
+	DecodeBoundaryJSON,
+	FailBoundary,
+} from "@codeeditorland/common/Target/Function/Boundary.js";
+
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import type FlowRequest from "../Flow/Interface/FlowRequest.js";
@@ -64,6 +75,8 @@ export default (Request: FlowRequest): Promise<any> => {
 		Options,
 	} = Request;
 
+	const Clock = Request.Clock ?? SystemClock;
+
 	const ID = ++State.Counter;
 
 	const Body = Frame(
@@ -75,7 +88,7 @@ export default (Request: FlowRequest): Promise<any> => {
 
 		let Settled = false;
 
-		let Timer: ReturnType<typeof setTimeout> | undefined;
+		let Timer: Timer | undefined;
 
 		let Request_: http2.ClientHttp2Stream | undefined;
 
@@ -88,7 +101,7 @@ export default (Request: FlowRequest): Promise<any> => {
 		};
 
 		const Cleanup = (): void => {
-			if (Timer) clearTimeout(Timer);
+			Timer?.Cancel();
 
 			UnwatchSessionError?.();
 
@@ -109,9 +122,17 @@ export default (Request: FlowRequest): Promise<any> => {
 			Reject(Failure);
 		};
 
-		Timer = setTimeout(() => {
-			Fail(new Error(`Relay:Timeout:${Surface}/${Method}:${Timeout}ms`));
-		}, Timeout);
+		Timer = ScheduleTimeout(
+			Clock,
+			() => {
+				Fail(
+					new Error(
+						`Relay:Timeout:${Surface}/${Method}:${Timeout}ms`,
+					),
+				);
+			},
+			Timeout,
+		);
 
 		// Subscribe through the session's single shared error fan-out;
 		// adding a listener per pending RPC exceeded Node's default
@@ -223,7 +244,17 @@ export default (Request: FlowRequest): Promise<any> => {
 				let Value: unknown = undefined;
 
 				if (Text.length > 0) {
-					Value = JSON.parse(Text);
+					const Decoded = DecodeBoundaryJSON(Text);
+
+					if (!Decoded.Accept) {
+						FailBoundary(
+							Decoded.Diagnostic.Path,
+							Decoded.Diagnostic.Message,
+							Decoded.Diagnostic.Code,
+						);
+					}
+
+					Value = Decoded.Value;
 				}
 
 				const Finish = (Final: unknown): void => {
@@ -240,7 +271,7 @@ export default (Request: FlowRequest): Promise<any> => {
 					// Mountain already answered; the editor-id resolver has
 					// its own bounded wait, so the RPC timer must not reject
 					// while the ext-host editor mirror catches up.
-					clearTimeout(Timer);
+					Timer?.Cancel();
 
 					void ResolveShowTextDocumentEditor(
 						Arguments,

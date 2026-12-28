@@ -6,7 +6,9 @@
 
 import type * as HTTP from "node:http";
 
-/** Reads and parses a JSON body; an empty or malformed body becomes `{}`. */
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
+/** Reads and parses a JSON body through the boundary runtime; an empty, malformed or rejected body becomes `{}`. */
 export default async (
 	IncomingRequest: HTTP.IncomingMessage,
 ): Promise<unknown> => {
@@ -16,9 +18,9 @@ export default async (
 
 	if (Chunks.length === 0) return {};
 
-	try {
-		return JSON.parse(Buffer.concat(Chunks).toString("utf8"));
-	} catch {
-		return {};
-	}
+	const Decoded = DecodeBoundaryJSON(
+		Buffer.concat(Chunks).toString("utf8"),
+	);
+
+	return Decoded.Accept ? Decoded.Value : {};
 };

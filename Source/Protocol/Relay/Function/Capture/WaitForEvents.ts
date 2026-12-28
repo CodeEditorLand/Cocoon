@@ -5,12 +5,22 @@
  */
 
 /** Wait up to `TimeoutMs` for queued events and return (and drain) them. */
+
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 export default (
 	Events: any[],
 
 	Waiters: Array<() => void>,
 
 	TimeoutMs: number,
+
+	Clock: Clock = SystemClock,
 ): Promise<any[]> => {
 	if (Events.length > 0) {
 		return Promise.resolve(Events.splice(0));
@@ -23,19 +33,21 @@ export default (
 	return new Promise((Resolve) => {
 		let Settled = false;
 
-		let Timer: ReturnType<typeof setTimeout> | undefined;
+		let Timer: Timer | undefined;
 
 		const Finish = () => {
 			if (Settled) return;
 
 			Settled = true;
 
-			if (Timer !== undefined) clearTimeout(Timer);
+			Timer?.Cancel();
 
 			Resolve(Events.splice(0));
 		};
 
-		Timer = setTimeout(Finish, Wait);
+		Timer = ScheduleTimeout(Clock, Finish, Wait);
+
+		if (!Timer.IsActive()) Finish();
 
 		Waiters.push(Finish);
 	});

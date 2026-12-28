@@ -4,17 +4,17 @@
  * @module Protocol/Socket/Function/PipePath
  */
 
-import crypto from "node:crypto";
-
 import os from "node:os";
 
 import path from "node:path";
+
+import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 /** Named pipe (win32) or unix socket path for one extension-host run. */
 export default (
 	Platform: NodeJS.Platform = process.platform,
 
-	ID: string = crypto.randomUUID(),
+	ID: string = MintUUID(),
 ): string => {
 	return Platform === "win32"
 		? `\\\\.\\pipe\\land-exthost-${ID}`

@@ -343,14 +343,6 @@ describe("InitData boundary", () => {
 
 						id: "acme.alpha",
 
-						manifest: {
-							name: "alpha",
-
-							publisher: "acme",
-
-							version: "1.0.0",
-						},
-
 						normalized: {
 							activationEvents: [
 								"onStartup",
@@ -383,6 +375,8 @@ describe("InitData boundary", () => {
 							name: "alpha",
 
 							publisher: "acme",
+
+							schema: "Land.ExtensionManifest/1",
 
 							version: "1.0.0",
 						},
@@ -652,6 +646,8 @@ describe("InitData boundary", () => {
 
 							publisher: "acme",
 
+							schema: "Land.ExtensionManifest/1",
+
 							version: "2.0.0",
 						},
 					},
@@ -695,6 +691,186 @@ describe("InitData boundary", () => {
 		expect(Scanned.my).toHaveLength(1);
 
 		SetEnv("LAND_NORMALIZED_EXTENSIONS_FILE", undefined);
+	});
+
+	it("skips a legacy raw-manifest boundary and falls through to the normalized candidate", () => {
+		const Root = TempDir();
+
+		const Out = path.join(Root, "out");
+
+		const Resources = path.join(Root, "Resources");
+
+		fs.mkdirSync(Out, { recursive: true });
+
+		fs.mkdirSync(Resources, { recursive: true });
+
+		// Legacy cache candidate: raw manifest only, no normalized row.
+		Write(
+			path.join(Out, "extensions.manifest.json"),
+
+			JSON.stringify({
+				count: 1,
+
+				extensions: [
+					{
+						builtin: true,
+
+						id: "acme.legacy",
+
+						manifest: {
+							name: "legacy",
+
+							publisher: "acme",
+
+							version: "1.0.0",
+						},
+
+						path: "extensions/legacy",
+					},
+				],
+
+				version: 1,
+			}),
+		);
+
+		// Next candidate carries the normalized boundary.
+		Write(
+			path.join(Resources, "extensions.manifest.json"),
+
+			JSON.stringify({
+				count: 1,
+
+				extensions: [
+					{
+						builtin: true,
+
+						id: "acme.current",
+
+						normalized: {
+							activationEvents: ["onStartup"],
+
+							aiKey: "ai-key",
+
+							api: "1",
+
+							bugs: { url: "https://example.invalid/issues" },
+
+							capabilities: {
+								untrustedWorkspaces: { supported: "limited" },
+							},
+
+							categories: ["SCM Providers"],
+
+							contributes: {},
+
+							contributionRows: {
+								activationEvents: ["onStartup"],
+							},
+
+							description: "Current",
+
+							displayName: "Current Extension",
+
+							enabledApiProposals: ["workspaceFolderLocations"],
+
+							engines: { vscode: "^1.90.0" },
+
+							extensionDependencies: ["vscode.other"],
+
+							extensionKind: ["workspace"],
+
+							extensionPack: [],
+
+							homepage: "https://example.invalid",
+
+							icon: "resources/icon.png",
+
+							identifier: {
+								_lower: "acme.current",
+
+								value: "acme.current",
+							},
+
+							keywords: ["current"],
+
+							license: "MIT",
+
+							main: "./out/main.js",
+
+							name: "current",
+
+							preview: true,
+
+							publisher: "acme",
+
+							repository: {
+								url: "https://example.invalid/repository",
+							},
+
+							schema: "Land.ExtensionManifest/1",
+
+							type: "commonjs",
+
+							version: "2.0.0",
+						},
+
+						path: "extensions/current",
+					},
+				],
+
+				version: 1,
+			}),
+		);
+
+		SetEnv("LAND_EXTENSION_DIRS", undefined);
+
+		SetEnv("LAND_NORMALIZED_EXTENSIONS_FILE", undefined);
+
+		const Scanned = ScanExtensions(Out);
+
+		expect(Scanned.all).toHaveLength(1);
+
+		expect(Scanned.all[0].identifier.value).toBe("acme.current");
+
+		expect(Scanned.all[0].version).toBe("2.0.0");
+
+		expect(Scanned.all[0].activationEvents).toEqual(["onStartup"]);
+
+		expect(Scanned.all[0].categories).toEqual(["SCM Providers"]);
+
+		expect(Scanned.all[0].keywords).toEqual(["current"]);
+
+		expect(Scanned.all[0].aiKey).toBe("ai-key");
+
+		expect(Scanned.all[0].api).toBe("1");
+
+		expect(Scanned.all[0].type).toBe("commonjs");
+
+		expect(Scanned.all[0].extensionKind).toEqual(["workspace"]);
+
+		expect(Scanned.all[0].capabilities).toEqual({
+			untrustedWorkspaces: { supported: "limited" },
+		});
+
+		expect(Scanned.all[0].extensionDependencies).toEqual(["vscode.other"]);
+
+		expect(Scanned.all[0].extensionPack).toEqual([]);
+
+		expect(Scanned.all[0].preview).toBe(true);
+
+		expect(Scanned.all[0].license).toBe("MIT");
+
+		expect(Scanned.all[0].icon).toBe("resources/icon.png");
+
+		expect(Scanned.all[0].homepage).toBe("https://example.invalid");
+
+		expect(Scanned.all[0].repository).toEqual({
+			url: "https://example.invalid/repository",
+		});
+
+		expect(Scanned.all[0].bugs).toEqual({
+			url: "https://example.invalid/issues",
+		});
 	});
 
 	it("ResolveOut prefers LAND_VSCODE_OUT with the extension-host entry", () => {

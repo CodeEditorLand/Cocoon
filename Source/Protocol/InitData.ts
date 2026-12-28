@@ -15,10 +15,12 @@
  * - `ScanExtensions(Out) -> {all, activationEvents, my}`: consumes the typed
  *   normalized extension rows from `LAND_NORMALIZED_EXTENSIONS_FILE` or the
  *   nearest `extensions.manifest.json` cache (Rest writes one normalized row
- *   per extension from `Hosted::ExtensionManifest`), projects them into the
- *   init-data extension shape and never parses raw `package.json` or
- *   re-derives activation events. `LAND_EXTENSION_DIRS` only filters which
- *   recorded paths are admitted when no explicit boundary file is set.
+ *   tagged `Land.ExtensionManifest/1` per extension from
+ *   `Hosted::ExtensionManifest`), projects them into the init-data extension
+ *   shape and never parses raw `package.json` or re-derives activation
+ *   events. A candidate whose rows carry no normalized schema is skipped so
+ *   the next candidate can be tried. `LAND_EXTENSION_DIRS` only filters
+ *   which recorded paths are admitted when no explicit boundary file is set.
  * - `NormalizeURI(Value) -> object`: converts a URI string or component record
  *   into a VS Code URI component record (`scheme`, `authority`, `path`,
  *   `query`, `fragment`) that `URI.revive` accepts.

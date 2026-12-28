@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `RetryMissingDocument(Invoke, BudgetMilliseconds?, DelayMilliseconds?) ->
+ * - `RetryMissingDocument(Invoke, BudgetMilliseconds?, DelayMilliseconds?, Clock?) ->
  *   Promise<T>`: awaits `Invoke()`. When it rejects with the ext host's
  *   `Unable to retrieve document from URI` error, waits `DelayMilliseconds`
  *   and retries until `BudgetMilliseconds` have elapsed, then rethrows the
@@ -34,7 +34,18 @@
  *   lines.
  * - Retries every missing-document failure, including a provider that itself
  *   throws that message for a reason unrelated to a pending delta.
+ * - Budget and retry delays come from the injected `Clock` (default
+ *   `SystemClock`): the deadline uses monotonic `Uptime` so a wall-clock jump
+ *   cannot extend or shorten the retry budget, and waits go through the shared
+ *   `Sleep` timer. A clock that cannot schedule timers stops retrying and
+ *   rethrows the last failure.
  */
+
+import {
+	Sleep,
+	SystemClock,
+	type Clock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 const MissingDocumentFragment = "Unable to retrieve document from URI";
 
@@ -62,8 +73,10 @@ export default async function RetryMissingDocument<T>(
 	BudgetMilliseconds: number = DefaultBudgetMilliseconds,
 
 	InitialDelayMilliseconds: number = DefaultDelayMilliseconds,
+
+	Clock: Clock = SystemClock,
 ): Promise<T> {
-	const Deadline = Date.now() + BudgetMilliseconds;
+	const Deadline = Clock.Uptime() + BudgetMilliseconds;
 
 	let DelayMilliseconds = InitialDelayMilliseconds;
 
@@ -73,14 +86,14 @@ export default async function RetryMissingDocument<T>(
 		} catch (Failure: unknown) {
 			if (
 				!FailureMessageOf(Failure).includes(MissingDocumentFragment) ||
-				Date.now() >= Deadline
+				Clock.Uptime() >= Deadline
 			) {
 				throw Failure;
 			}
 
-			await new Promise<void>((Resolve) => {
-				setTimeout(Resolve, DelayMilliseconds);
-			});
+			const Slept = await Sleep(Clock, DelayMilliseconds);
+
+			if (Slept !== "Elapsed") throw Failure;
 
 			DelayMilliseconds *= 2;
 		}

@@ -8,11 +8,19 @@ import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
 import CallRoute from "../../../Core/Dispatch/Function/CallRoute.js";
 
+import CreateGeneratedRoutes from "../../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
 import AuthMCPArgumentOf from "../Function/AuthMCPArgumentOf.js";
 
 /** MCP transport request routes. */
 
 const AuthMCPRequestRoutes: Record<string, ReverseRoute> = {
+	...CreateGeneratedRoutes("Request", [
+		"$waitForInitialCollectionProviders",
+
+		"ExtHostMcp$waitForInitialCollectionProviders",
+	]),
+
 	$expandEnvironmentVariables: CallRoute(
 		"Request",
 
@@ -60,16 +68,6 @@ const AuthMCPRequestRoutes: Record<string, ReverseRoute> = {
 			AuthMCPArgumentOf(Payload, 1, "value") ??
 				AuthMCPArgumentOf(Payload, 1, "launch"),
 		],
-	),
-
-	$waitForInitialCollectionProviders: CallRoute(
-		"Request",
-
-		"ExtHostMcp",
-
-		"$waitForInitialCollectionProviders",
-
-		() => [],
 	),
 
 	ExtHostMcp$expandEnvironmentVariables: CallRoute(
@@ -121,15 +119,6 @@ const AuthMCPRequestRoutes: Record<string, ReverseRoute> = {
 		],
 	),
 
-	ExtHostMcp$waitForInitialCollectionProviders: CallRoute(
-		"Request",
-
-		"ExtHostMcp",
-
-		"$waitForInitialCollectionProviders",
-
-		() => [],
-	),
 };
 
 export default AuthMCPRequestRoutes;

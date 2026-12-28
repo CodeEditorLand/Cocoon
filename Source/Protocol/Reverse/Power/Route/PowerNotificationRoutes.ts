@@ -8,6 +8,8 @@ import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
+import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
 import PowerBooleanOf from "../Function/PowerBooleanOf.js";
 
 import PowerNumberArgOf from "../Function/PowerNumberArgOf.js";
@@ -19,6 +21,28 @@ import SetLogLevelArgsOf from "../Function/SetLogLevelArgsOf.js";
 /** Power-event and logger-level notification routes. */
 
 const PowerNotificationRoutes: Record<string, ReverseRoute> = {
+	...CreateGeneratedRoutes("Notification", [
+		"$onDidLockScreen",
+
+		"$onDidResume",
+
+		"$onDidSuspend",
+
+		"$onDidUnlockScreen",
+
+		"$onWillShutdown",
+
+		"ExtHostPower$onDidLockScreen",
+
+		"ExtHostPower$onDidResume",
+
+		"ExtHostPower$onDidSuspend",
+
+		"ExtHostPower$onDidUnlockScreen",
+
+		"ExtHostPower$onWillShutdown",
+	]),
+
 	$onDidChangeOnBatteryPower: CallRoute(
 		"Notification",
 
@@ -47,56 +71,6 @@ const PowerNotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidChangeThermalState",
 
 		(Payload: any) => [PowerStateOf(Payload)],
-	),
-
-	$onDidLockScreen: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidLockScreen",
-
-		() => [],
-	),
-
-	$onDidResume: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidResume",
-
-		() => [],
-	),
-
-	$onDidSuspend: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidSuspend",
-
-		() => [],
-	),
-
-	$onDidUnlockScreen: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidUnlockScreen",
-
-		() => [],
-	),
-
-	$onWillShutdown: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onWillShutdown",
-
-		() => [],
 	),
 
 	$setLogLevel: CallRoute(
@@ -157,56 +131,6 @@ const PowerNotificationRoutes: Record<string, ReverseRoute> = {
 		"$onDidChangeThermalState",
 
 		(Payload: any) => [PowerStateOf(Payload)],
-	),
-
-	ExtHostPower$onDidLockScreen: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidLockScreen",
-
-		() => [],
-	),
-
-	ExtHostPower$onDidResume: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidResume",
-
-		() => [],
-	),
-
-	ExtHostPower$onDidSuspend: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidSuspend",
-
-		() => [],
-	),
-
-	ExtHostPower$onDidUnlockScreen: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onDidUnlockScreen",
-
-		() => [],
-	),
-
-	ExtHostPower$onWillShutdown: CallRoute(
-		"Notification",
-
-		"ExtHostPower",
-
-		"$onWillShutdown",
-
-		() => [],
 	),
 };
 

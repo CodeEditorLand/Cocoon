@@ -12,6 +12,8 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
+import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
 
 import CoverageDetailsRoute from "../Function/CoverageDetailsRoute.js";
@@ -27,6 +29,12 @@ import ProviderHandleOf from "../Function/ProviderHandleOf.js";
 /** Reverse requests for chat, language-model, testing and notebook pulls. */
 
 const ProviderRequestRoutes: Record<string, ReverseRoute> = {
+	...CreateGeneratedRoutes("Request", [
+		"ExtHostChatSkills$invokeTool",
+
+		"ExtHostLanguageModelTools$invokeTool",
+	]),
+
 	ExtHostAiEmbeddingVector$provideAiEmbeddingVector: {
 		Kind: "Request",
 
@@ -342,26 +350,6 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Shape: "ExtHostChatProvider",
 	},
 
-	ExtHostChatSkills$invokeTool: {
-		Kind: "Request",
-
-		Proxy: "$invokeTool",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const DTO = Array.isArray(Payload)
-				? Payload[0]
-				: (Payload?.dto ?? Payload);
-
-			return ProxyOf(State, "ExtHostLanguageModelTools").$invokeTool(
-				DTO,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostLanguageModelTools",
-	},
-
 	ExtHostEmbeddings$provideEmbeddings: {
 		Kind: "Request",
 
@@ -435,26 +423,6 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 				ToolID,
 
 				Context,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostLanguageModelTools",
-	},
-
-	ExtHostLanguageModelTools$invokeTool: {
-		Kind: "Request",
-
-		Proxy: "$invokeTool",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const DTO = Array.isArray(Payload)
-				? Payload[0]
-				: (Payload?.dto ?? Payload);
-
-			return ProxyOf(State, "ExtHostLanguageModelTools").$invokeTool(
-				DTO,
 
 				CancellationTokenStub,
 			);

@@ -10,6 +10,8 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
+import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
 import DecodeBase64Bytes from "../../FileSystem/Buffer/Function/DecodeBase64Bytes.js";
 
 import EncodeBufferReply from "../../FileSystem/Buffer/Function/EncodeBufferReply.js";
@@ -21,16 +23,7 @@ import TestRunnerBufferOf from "../TestRunner/Function/TestRunnerBufferOf.js";
 import TestRunnerScalarOf from "../TestRunner/Function/TestRunnerScalarOf.js";
 
 const TestRunnerRequestRoutes: Record<string, ReverseRoute> = {
-	$extensionTestsExecute: {
-		Kind: "Request",
-
-		Proxy: "$extensionTestsExecute",
-
-		Run: async (_Payload: any, State: ReverseState) =>
-			ProxyOf(State, "ExtHostExtensionService").$extensionTestsExecute(),
-
-		Shape: "ExtHostExtensionService",
-	},
+	...CreateGeneratedRoutes("Request", ["$extensionTestsExecute"]),
 
 	$test_down: {
 		Kind: "Request",

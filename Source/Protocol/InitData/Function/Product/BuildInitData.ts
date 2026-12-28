@@ -9,8 +9,6 @@
  * - Otherwise synthesizes the payload and derives `StorageRoot` (`<userDataDir>/User`, so `globalStorage`/`workspaceStorage` land under the host profile root) and `LogsRoot` (`logsPath`) from the host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR` when present; explicit `LAND_STORAGE_HOME`/`LAND_LOGS_DIR` overrides win, and with no descriptor the previous `os.tmpdir()` defaults are kept.
  */
 
-import crypto from "node:crypto";
-
 import fs from "node:fs";
 
 import os from "node:os";
@@ -40,6 +38,8 @@ import {
 	ProjectEnvironmentDescriptor,
 	type LandEnvironmentDescriptor,
 } from "@codeeditorland/common/Generated/EnvironmentDescriptor.js";
+
+import { MintSessionID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 /** Reads the typed host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR`, if any. */
 const ReadHostEnvironmentDescriptor = ():
@@ -188,7 +188,7 @@ export default (
 
 				msftInternal: false,
 
-				sessionId: crypto.randomUUID(),
+				sessionId: MintSessionID(),
 
 				sqmId: "land-sqm",
 			},

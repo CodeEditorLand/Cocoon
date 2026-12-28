@@ -10,6 +10,13 @@ import * as http2 from "node:http2";
 
 import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 
 import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
@@ -41,7 +48,11 @@ import EncodeNotification from "./EncodeNotification.js";
  * `Vine.MountainService/SendCocoonNotification` using the Relay HTTP/2 client
  * pattern and route policy.
  */
-export default async (Method: string, Parameter: Buffer): Promise<void> => {
+export default async (
+	Method: string,
+	Parameter: Buffer,
+	Clock: Clock = SystemClock,
+): Promise<void> => {
 	const Record = RouteFromEnv();
 
 	const Policy = PolicyOf(Record);
@@ -129,7 +140,7 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 
 		let Settled = false;
 
-		let Timer: ReturnType<typeof setTimeout> | undefined;
+		let Timer: Timer | undefined;
 
 		let Request: http2.ClientHttp2Stream | undefined;
 
@@ -142,7 +153,7 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 		};
 
 		const Cleanup = (): void => {
-			if (Timer) clearTimeout(Timer);
+			Timer?.Cancel();
 
 			UnwatchSessionError?.();
 
@@ -163,11 +174,17 @@ export default async (Method: string, Parameter: Buffer): Promise<void> => {
 			Reject(Failure);
 		};
 
-		Timer = setTimeout(() => {
-			Fail(
-				new Error(`Relay:Timeout:Notification/${Method}:${Timeout}ms`),
-			);
-		}, Timeout);
+		Timer = ScheduleTimeout(
+			Clock,
+			() => {
+				Fail(
+					new Error(
+						`Relay:Timeout:Notification/${Method}:${Timeout}ms`,
+					),
+				);
+			},
+			Timeout,
+		);
 
 		// Use the session's single shared error fan-out instead of adding an
 		// `error` listener per notification frame.

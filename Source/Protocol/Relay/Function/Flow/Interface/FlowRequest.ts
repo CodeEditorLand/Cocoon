@@ -6,6 +6,8 @@
 
 import type * as http2 from "node:http2";
 
+import type { Clock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 /** One Relay request as seen by the flow controller and the HTTP/2 sender. */
 interface FlowRequest {
 	Surface: string;
@@ -29,6 +31,9 @@ interface FlowRequest {
 	URL: string;
 
 	Options: http2.SecureClientSessionOptions | undefined;
+
+	/** Clock that schedules this request's timeout; defaults to `SystemClock`. */
+	Clock?: Clock;
 }
 
 export default FlowRequest;
