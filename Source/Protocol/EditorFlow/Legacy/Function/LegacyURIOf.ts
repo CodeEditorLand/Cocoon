@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Legacy/Function/LegacyURIOf
  */
 
-import NormalizeRequiredURI from "../../Normalize/Editor/Function/NormalizeRequiredURI.js";
+import NormalizeRequiredURI from "../../../Reverse/Documents/Function/RequiredURIOf.js";
 
 /** Extracts a legacy URI from an event record (`uri`, `resource`, `uriComponents`). */
 

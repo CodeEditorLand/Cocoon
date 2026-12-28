@@ -26,6 +26,9 @@ export default defineConfig({
 			"@codeeditorland/common/Target/Function": fileURLToPath(
 				new URL("../Common/TypeScript/Function", import.meta.url),
 			),
+			"@codeeditorland/common/Generated": fileURLToPath(
+				new URL("../Common/TypeScript/Generated", import.meta.url),
+			),
 		},
 	},
 

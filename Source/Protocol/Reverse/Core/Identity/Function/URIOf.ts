@@ -4,29 +4,13 @@
  * @module Protocol/Reverse/Core/Identity/Function/URIOf
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
-import { NormalizeURI } from "../../../../InitData.js";
+import RequiredURIOf from "../../../Documents/Function/RequiredURIOf.js";
 
 /** Extracts and normalizes a URI payload (`uri`, `uriComponents` or `resource`). */
 
-export default (Payload: any, Method: string): any => {
-	const URI = NormalizeURI(
+export default (Payload: any, Method: string): any =>
+	RequiredURIOf(
 		Payload?.uri ?? Payload?.uriComponents ?? Payload?.resource,
+
+		Method,
 	);
-
-	if (
-		!URI ||
-		typeof URI !== "object" ||
-		typeof URI.scheme !== "string" ||
-		typeof URI.path !== "string"
-	) {
-		throw new gRPCError(
-			gRPCStatus.InvalidArgument,
-
-			`Cocoon:Reverse:MissingURI:${Method}`,
-		);
-	}
-
-	return URI;
-};

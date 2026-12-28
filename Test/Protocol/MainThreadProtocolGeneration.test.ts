@@ -14,10 +14,11 @@
  *   requires one generated row per upstream `MainThread*Shape` method with a
  *   valid owner, non-empty reason, matching wire name and matching parameter
  *   shape.
- * - `payload mappings cover RelayParameters cases and upstream rows`: every
- *   `case "$method"` in `RelayParameters.ts` resolves through
- *   `MainThreadPayloadByMethod`, and every upstream row's payload mapping is
- *   valid for its declared parameters unless explicitly drift-flagged.
+ * - `payload mappings cover RelayParameters lookups and upstream rows`:
+ *   `RelayParameters.ts` reads `MainThreadPayloadByMethod` with no hand
+ *   `case "$method"` table, the legacy payload aliases resolve through it, and
+ *   every upstream row's payload mapping is valid for its declared parameters
+ *   unless explicitly drift-flagged.
  * - `generator rejects an unreviewed MainThread shape`: adding a new upstream
  *   shape without an `Ownership.ReviewedShapes` row fails derivation.
  * - `generator emits a new method in a reviewed shape`: adding a new method to
@@ -244,21 +245,23 @@ describe("MainThread protocol generation", () => {
 		});
 	});
 
-	it("payload mappings cover RelayParameters cases and upstream rows", () => {
+	it("payload mappings cover RelayParameters lookups and upstream rows", () => {
 		const RelayParameters = fs.readFileSync(RelayParametersPath, "utf8");
 
-		const Cases = [
-			...RelayParameters.matchAll(/case "([^"]+)":/g),
-		].map((Match) => Match[1]);
+		expect(RelayParameters).toContain("MainThreadPayloadByMethod");
 
-		expect(Cases.length).toBeGreaterThan(0);
+		expect(RelayParameters).not.toMatch(/case "\$/);
 
-		for (const Method of Cases) {
+		for (const Method of [
+			"$showTextDocument",
+			"$findFiles",
+			"$findTextInFiles",
+		]) {
 			const Mapping = MainThreadPayloadByMethod[Method];
 
 			expect(
 				Mapping,
-				`RelayParameters case ${Method} has no generated payload mapping`,
+				`legacy payload alias ${Method} has no generated payload mapping`,
 			).toBeDefined();
 		}
 

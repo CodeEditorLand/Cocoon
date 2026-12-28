@@ -2,6 +2,11 @@
  * # Cocoon/Source/Protocol/InitData/Function/Product/BuildInitData.ts: builds the ExtHostInitData payload for the hosted extension host.
  *
  * @module Protocol/InitData/Function/Product/BuildInitData
+ *
+ * ## Contract
+ *
+ * - With `LAND_INIT_DATA_FILE` present, returns the normalized Mountain payload; Mountain derives its `logsLocation`, `environment.globalStorageHome` and `environment.workspaceStorageHome` from the typed `LandEnvironmentDescriptor` (and carries it as `landEnvironment`).
+ * - Otherwise synthesizes the payload and derives `StorageRoot` (`<userDataDir>/User`, so `globalStorage`/`workspaceStorage` land under the host profile root) and `LogsRoot` (`logsPath`) from the host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR` when present; explicit `LAND_STORAGE_HOME`/`LAND_LOGS_DIR` overrides win, and with no descriptor the previous `os.tmpdir()` defaults are kept.
  */
 
 import crypto from "node:crypto";
@@ -30,6 +35,45 @@ import ResolveProduct from "./ResolveProduct.js";
 
 import ScanExtensions from "./ScanExtensions.js";
 
+import {
+	EnvironmentDescriptorSchema,
+	ProjectEnvironmentDescriptor,
+	type LandEnvironmentDescriptor,
+} from "@codeeditorland/common/Generated/EnvironmentDescriptor.js";
+
+/** Reads the typed host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR`, if any. */
+const ReadHostEnvironmentDescriptor = ():
+	| LandEnvironmentDescriptor
+	| undefined => {
+	const Raw = process.env["LAND_ENVIRONMENT_DESCRIPTOR"];
+
+	if (!Raw) return undefined;
+
+	try {
+		const Projected = ProjectEnvironmentDescriptor(JSON.parse(Raw));
+
+		if (
+			Projected.schema !== EnvironmentDescriptorSchema ||
+			typeof Projected.userDataDir !== "string" ||
+			typeof Projected.logsPath !== "string" ||
+			typeof Projected.homeDir !== "string" ||
+			typeof Projected.tmpDir !== "string" ||
+			typeof Projected.builtinExtensionsPath !== "string" ||
+			typeof Projected.extensionsPath !== "string" ||
+			!(
+				typeof Projected.devLog === "string" ||
+				Projected.devLog === null
+			)
+		) {
+			return undefined;
+		}
+
+		return Projected as LandEnvironmentDescriptor;
+	} catch {
+		return undefined;
+	}
+};
+
 /** Builds the `ExtHostInitData` payload for the hosted extension host. */
 export default (
 	Out: string,
@@ -54,13 +98,19 @@ export default (
 
 	const Extensions = ScanExtensions(Out);
 
+	const HostDescriptor = ReadHostEnvironmentDescriptor();
+
 	const StorageRoot =
 		process.env["LAND_STORAGE_HOME"] ??
-		path.join(os.tmpdir(), "land-exthost-storage");
+		(HostDescriptor
+			? path.join(HostDescriptor.userDataDir, "User")
+			: path.join(os.tmpdir(), "land-exthost-storage"));
 
 	const LogsRoot =
 		process.env["LAND_LOGS_DIR"] ??
-		path.join(os.tmpdir(), "land-exthost-logs");
+		(HostDescriptor
+			? HostDescriptor.logsPath
+			: path.join(os.tmpdir(), "land-exthost-logs"));
 
 	fs.mkdirSync(path.join(StorageRoot, "globalStorage"), { recursive: true });
 

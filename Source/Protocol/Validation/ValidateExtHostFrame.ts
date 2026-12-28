@@ -45,6 +45,8 @@ import { ResolveFrameLimit, type FrameLimit } from "./FrameLimit.js";
 
 import type { ValidatedExtHostFrame } from "./ValidatedExtHostFrame.js";
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 export type ValidateExtHostFrameResult =
 	| {
 			readonly Accept: true;
@@ -85,68 +87,6 @@ const DecodeUTF8 = (Bytes: Uint8Array): string | undefined => {
 	}
 };
 
-interface JSONInspection {
-	readonly Diagnostic?: FrameDiagnostic;
-}
-
-/** Iteratively checks depth and forbidden keys without recursing. */
-const InspectJSON = (
-	Value: unknown,
-	Limit: FrameLimit,
-	Offset: number,
-): JSONInspection => {
-	const Forbidden = new Set(Limit.ForbiddenJSONKeys);
-
-	const Pending: Array<{ Value: unknown; Depth: number }> = [
-		{ Value, Depth: 0 },
-	];
-
-	while (Pending.length > 0) {
-		const Entry = Pending.pop()!;
-
-		if (Entry.Depth > Limit.MaxJSONDepth) {
-			return {
-				Diagnostic: ErrorAt(
-					"JSONDepthExceeded",
-					Offset,
-					`JSON depth exceeds limit ${Limit.MaxJSONDepth}`,
-				),
-			};
-		}
-
-		const Current = Entry.Value;
-
-		if (Current === null || typeof Current !== "object") continue;
-
-		if (Array.isArray(Current)) {
-			for (const Item of Current) {
-				Pending.push({ Value: Item, Depth: Entry.Depth + 1 });
-			}
-
-			continue;
-		}
-
-		for (const Key of Object.keys(Current)) {
-			if (Forbidden.has(Key)) {
-				return {
-					Diagnostic: ErrorAt(
-						"ForbiddenJSONKey",
-						Offset,
-						`JSON payload contains forbidden key "${Key}"`,
-					),
-				};
-			}
-
-			Pending.push({
-				Value: (Current as Record<string, unknown>)[Key],
-				Depth: Entry.Depth + 1,
-			});
-		}
-	}
-
-	return {};
-};
-
 interface ParsedJSON {
 	readonly Value?: unknown;
 	readonly Diagnostic?: FrameDiagnostic;
@@ -158,11 +98,21 @@ const ParseJSONText = (
 	Offset: number,
 	MalformedCode: "MalformedJSON" | "MalformedReplyJSON",
 ): ParsedJSON => {
-	let Value: unknown;
+	const Decoded = DecodeBoundaryJSON(Text, {
+		MaxBytes: Limit.MaxArgumentBytes,
+		MaxDepth: Limit.MaxJSONDepth,
+		MaxNodes: Number.MAX_SAFE_INTEGER,
+		MaxStringLength: Number.MAX_SAFE_INTEGER,
+		MaxArrayLength: Number.MAX_SAFE_INTEGER,
+		MaxObjectKeys: Number.MAX_SAFE_INTEGER,
+		ForbiddenKeys: Limit.ForbiddenJSONKeys,
+	});
 
-	try {
-		Value = JSON.parse(Text);
-	} catch {
+	if (Decoded.Accept) return { Value: Decoded.Value };
+
+	const Diagnostic = Decoded.Diagnostic;
+
+	if (Diagnostic.Code === "MalformedJSON") {
 		return {
 			Diagnostic: ErrorAt(
 				MalformedCode,
@@ -172,11 +122,41 @@ const ParseJSONText = (
 		};
 	}
 
-	const Inspection = InspectJSON(Value, Limit, Offset);
+	if (Diagnostic.Code === "DepthExceeded") {
+		return {
+			Diagnostic: ErrorAt(
+				"JSONDepthExceeded",
+				Offset,
+				`JSON depth exceeds limit ${Limit.MaxJSONDepth}`,
+			),
+		};
+	}
 
-	if (Inspection.Diagnostic) return { Diagnostic: Inspection.Diagnostic };
+	if (Diagnostic.Code === "ForbiddenKey") {
+		const Key = Diagnostic.Path.slice(Diagnostic.Path.lastIndexOf(".") + 1);
 
-	return { Value };
+		return {
+			Diagnostic: ErrorAt(
+				"ForbiddenJSONKey",
+				Offset,
+				`JSON payload contains forbidden key "${Key}"`,
+			),
+		};
+	}
+
+	if (Diagnostic.Code === "SizeExceeded") {
+		return {
+			Diagnostic: ErrorAt(
+				"ArgumentTooLong",
+				Offset,
+				`JSON payload exceeds limit ${Limit.MaxArgumentBytes}`,
+			),
+		};
+	}
+
+	return {
+		Diagnostic: ErrorAt(MalformedCode, Offset, "payload is not valid JSON"),
+	};
 };
 
 interface MethodResult {

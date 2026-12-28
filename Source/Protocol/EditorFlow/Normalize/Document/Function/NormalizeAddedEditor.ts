@@ -12,11 +12,11 @@ import type EditorFlowEditor from "../../../Contract/Interface/EditorFlowEditor.
 
 import EditorIDOf from "../../Editor/Function/EditorIDOf.js";
 
-import KeyOf from "../../Editor/Function/KeyOf.js";
+import KeyOf from "../../../../Reverse/Documents/Function/DocumentKeyOf.js";
 
 import NormalizeEditorPosition from "../../Editor/Function/NormalizeEditorPosition.js";
 
-import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js";
+import NormalizeRequiredURI from "../../../../Reverse/Documents/Function/RequiredURIOf.js";
 
 import URILabelOf from "../../Editor/Function/URILabelOf.js";
 

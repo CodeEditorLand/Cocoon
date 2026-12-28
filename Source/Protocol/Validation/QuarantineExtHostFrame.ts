@@ -8,13 +8,16 @@
  * - `QuarantineExtHostFrame(Bytes, Diagnostics, Option?)` returns a
  *   `FrameQuarantineRecord` with a bounded hex preview (`PreviewBytes`,
  *   default 32), a deterministic FNV-1a 32-bit fingerprint over at most the
- *   first `FingerprintBytes` bytes (default 4096), the original byte length,
- *   and a copy of the diagnostics. It never throws.
+ *   first `FingerprintBytes` bytes (default 4096) through the shared Common
+ *   `Digest` owner (`DigestFNV1a32`), the original byte length, and a copy of
+ *   the diagnostics. It never throws.
  * - `FingerprintFrameBytes(Bytes, Limit?)` exposes the same non-cryptographic
  *   fingerprint for tests and diagnostics.
  */
 
 import type { FrameDiagnostic } from "./FrameDiagnostic.js";
+
+import { DigestFNV1a32 } from "@codeeditorland/common/Target/Function/Digest.js";
 
 import type {
 	FrameQuarantineOption,
@@ -33,22 +36,8 @@ const NormalizeByteCount = (
 export const FingerprintFrameBytes = (
 	Bytes: Uint8Array,
 	Limit: number = 4096,
-): string => {
-	const End = Math.min(
-		Bytes.length,
-		NormalizeByteCount(Limit, 4096),
-	);
-
-	let Hash = 0x811c9dc5;
-
-	for (let Index = 0; Index < End; Index += 1) {
-		Hash ^= Bytes[Index]!;
-
-		Hash = Math.imul(Hash, 0x01000193) >>> 0;
-	}
-
-	return Hash.toString(16).padStart(8, "0");
-};
+): string =>
+	DigestFNV1a32(Bytes, NormalizeByteCount(Limit, 4096));
 
 /** Builds a bounded quarantine record for one rejected frame. */
 export const QuarantineExtHostFrame = (

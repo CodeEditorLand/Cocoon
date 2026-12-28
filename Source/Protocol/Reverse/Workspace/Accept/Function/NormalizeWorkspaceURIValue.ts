@@ -6,6 +6,8 @@
 
 import { NormalizeURI } from "../../../../InitData.js";
 
+import { NormalizeURIComponents } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
+
 /**
  * Normalizes a workspace URI value: URI components, URI strings, and raw
  * filesystem path strings (POSIX absolute or Windows drive paths, which
@@ -25,33 +27,11 @@ export default (Value: any): any => {
 		const HasScheme = /^[A-Za-z][A-Za-z0-9+.-]*:/.test(Trimmed);
 
 		if (IsWindowsPath) {
-			const Slashed = Trimmed.replace(/\\/g, "/");
-
-			return {
-				authority: "",
-
-				fragment: "",
-
-				path: Slashed.startsWith("/") ? Slashed : `/${Slashed}`,
-
-				query: "",
-
-				scheme: "file",
-			};
+			return NormalizeURIComponents({ fsPath: Trimmed });
 		}
 
 		if (IsPosixPath && !HasScheme) {
-			return {
-				authority: "",
-
-				fragment: "",
-
-				path: Trimmed,
-
-				query: "",
-
-				scheme: "file",
-			};
+			return NormalizeURIComponents({ path: Trimmed, scheme: "file" });
 		}
 	}
 

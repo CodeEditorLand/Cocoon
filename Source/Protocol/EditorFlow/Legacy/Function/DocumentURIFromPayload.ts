@@ -4,7 +4,7 @@
  * @module Protocol/EditorFlow/Legacy/Function/DocumentURIFromPayload
  */
 
-import NormalizeRequiredURI from "../../Normalize/Editor/Function/NormalizeRequiredURI.js";
+import NormalizeRequiredURI from "../../../Reverse/Documents/Function/RequiredURIOf.js";
 
 /** Extracts a document URI from Mountain's array, object or bare-URI payloads. */
 

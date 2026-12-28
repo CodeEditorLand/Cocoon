@@ -6,7 +6,7 @@
 
 import ResolveLanguage from "../Language/ResolveLanguage.js";
 
-import NormalizeURI from "../URI/NormalizeURI.js";
+import { NormalizeURIComponents as NormalizeURI } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
 import ResolveURISchemeValue from "../URI/ResolveURISchemeValue.js";
 

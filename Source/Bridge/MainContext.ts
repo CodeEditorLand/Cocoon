@@ -7,8 +7,9 @@
  *
  * - `RegisterBridge(RPC, MainContext, Ledger?, Relay?, Telemetry?, Classifier?) -> Ledger`: registers one
  *   `MainContext` handler per identifier through `RegisterMainContext` with the
- *   generated `Configuration/Generated/MainContext.ts` classification and the
- *   `Relay` hook forwarding `Relay` methods to Mountain (`CreateRelay()` from
+ *   derived `Protocol/MainContext/Inventory.ts` classification (projected from
+ *   the sole `MainThreadProtocol.ts` method inventory) and the `Relay` hook
+ *   forwarding `Relay` methods to Mountain (`CreateRelay()` from
  *   `Protocol/Relay.ts` when no hook is supplied). Unmapped Mountain methods
  *   (`-32601`/Unimplemented) record
  *   `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and

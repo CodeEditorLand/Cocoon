@@ -10,15 +10,16 @@
  *   table and asserts
  *   every `(name, policy)` row exists in Cocoon `RoutePolicies` in the same
  *   order with the same `Transport`/`RequireToken`/`TLS`/`LoopbackOnly` fields.
- * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads Vine
- *   `PROFILES`/`OVERLAYS` and Mountain `PROFILES`/`OVERLAYS` and asserts every
- *   row is preserved (39 Vine rows, including `oxc-bundle`/`swc-bundle`);
- *   `RouteFromEnv` maps
+ * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads the
+ *   Common-owned `Domain::Route` `Profiles.rs`/`Overlays.rs` that Vine and
+ *   Mountain re-export and asserts every row is preserved (39 rows, including
+ *   `oxc-bundle`/`swc-bundle`); `RouteFromEnv` maps
  *   `LandProfile` through the table (unknown profile kept raw) and `LandRoute`
  *   wins over `LandProfile`.
  * - `MountainPresets and route branches mirror Mountain Route.rs`: reads the
- *   sibling `Land/Element/Mountain/Configuration/Source/Route/Table/Presets.rs` `Const`
- *   table and asserts exact equality with Cocoon `MountainPresets`; asserts
+ *   Common-owned `Domain::Route/Presets.rs` `Const` table (re-exported by
+ *   Mountain's `Route::Table`) and asserts exact equality with Cocoon
+ *   `MountainPresets`; asserts
  *   R1/R2/R3/R4/R5/R33 branch outcomes (`ServerBranch`, `SpawnsCocoon`,
  *   `UsesShims`, `UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) and
  *   policies (`Disabled` for R1/R2/R4, `Loopback` for R3/R5/R33, `Bridge` for
@@ -55,11 +56,11 @@ const VineTable = (Name: string): string =>
 		`../Vine/Configuration/Source/Route/Table/${Name}.rs`,
 	);
 
-const MountainTable = (Name: string): string =>
+const CommonRouteTable = (Name: string): string =>
 	path.resolve(
 		Root,
 
-		`../Mountain/Configuration/Source/Route/Table/${Name}.rs`,
+		`../Common/Configuration/Source/Domain/Route/${Name}.rs`,
 	);
 
 const GeneratedRoute = path.resolve(
@@ -202,11 +203,17 @@ describe("Route policy parity", () => {
 		const Route = await import("../Source/Configuration/Route.js");
 
 		const VineProfiles = StringPairs(
-			Block(fs.readFileSync(VineTable("Profiles"), "utf8"), "Const"),
+			Block(
+				fs.readFileSync(CommonRouteTable("Profiles"), "utf8"),
+				"Const",
+			),
 		);
 
 		const MountainProfiles = StringPairs(
-			Block(fs.readFileSync(MountainTable("Profiles"), "utf8"), "Const"),
+			Block(
+				fs.readFileSync(CommonRouteTable("Profiles"), "utf8"),
+				"Const",
+			),
 		);
 
 		const VineNames = new Set(VineProfiles.map(([Name]) => Name));
@@ -230,11 +237,17 @@ describe("Route policy parity", () => {
 		expect(Route.ProfilePresets).toHaveLength(39);
 
 		const VineOverlays = OverlayRows(
-			Block(fs.readFileSync(VineTable("Overlays"), "utf8"), "Const"),
+			Block(
+				fs.readFileSync(CommonRouteTable("Overlays"), "utf8"),
+				"Const",
+			),
 		);
 
 		const MountainOverlays = OverlayRows(
-			Block(fs.readFileSync(MountainTable("Overlays"), "utf8"), "Const"),
+			Block(
+				fs.readFileSync(CommonRouteTable("Overlays"), "utf8"),
+				"Const",
+			),
 		);
 
 		expect(Route.Overlays).toEqual(VineOverlays);
@@ -278,7 +291,10 @@ describe("Route policy parity", () => {
 		const Route = await import("../Source/Configuration/Route.js");
 
 		const Rows = PresetRows(
-			Block(fs.readFileSync(MountainTable("Presets"), "utf8"), "Const"),
+			Block(
+				fs.readFileSync(CommonRouteTable("Presets"), "utf8"),
+				"Const",
+			),
 		);
 
 		expect(Rows).toHaveLength(23);

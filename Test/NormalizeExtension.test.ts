@@ -10,7 +10,12 @@
  *   and the PascalCase alias is removed.
  * - `ModuleType`/`moduleType` become `type`; `PublisherID` becomes
  *   `publisherId`; `UUID` becomes `uuid`; `Identifier` becomes the
- *   `{ value, _lower }` object.
+ *   `{ value, _lower }` object; `ContributionRows` becomes
+ *   `contributionRows`.
+ * - `activationEvents` is consumed from the normalized
+ *   `contributionRows.activationEvents` row produced by the shared
+ *   `Hosted::ExtensionManifest` normalizer; Cocoon has no local
+ *   terminal-profile derivation.
  * - A camelCase DTO payload passes through unchanged and normalisation is
  *   idempotent.
  */
@@ -280,9 +285,16 @@ describe("NormalizeExtension", () => {
 		expect(NormalizeExtension(undefined)).toBeUndefined();
 	});
 
-	it("derives onTerminalProfile activation events from contributes.terminal.profiles", () => {
+	it("consumes normalized activation events from contributionRows", () => {
 		const Out = NormalizeExtension({
 			activationEvents: ["onDebugResolve:node"],
+			ContributionRows: {
+				activationEvents: [
+					"onCommand:acme.cmd",
+					"onDebugResolve:node",
+					"onTerminalProfile:extension.js-debug.debugTerminal",
+				],
+			},
 			contributes: {
 				terminal: {
 					profiles: [
@@ -294,10 +306,30 @@ describe("NormalizeExtension", () => {
 			identifier: "ms-vscode.js-debug",
 		});
 
-		expect(Out.activationEvents).toEqual([
+		expect(Out.contributionRows.activationEvents).toEqual([
+			"onCommand:acme.cmd",
 			"onDebugResolve:node",
-
 			"onTerminalProfile:extension.js-debug.debugTerminal",
 		]);
+
+		expect(Out.activationEvents).toEqual([
+			"onCommand:acme.cmd",
+			"onDebugResolve:node",
+			"onTerminalProfile:extension.js-debug.debugTerminal",
+		]);
+	});
+
+	it("does not derive terminal-profile events from raw contributes", () => {
+		const Out = NormalizeExtension({
+			activationEvents: ["onDebugResolve:node"],
+			contributes: {
+				terminal: {
+					profiles: [{ id: "extension.js-debug.debugTerminal" }],
+				},
+			},
+			identifier: "ms-vscode.js-debug",
+		});
+
+		expect(Out.activationEvents).toEqual(["onDebugResolve:node"]);
 	});
 });

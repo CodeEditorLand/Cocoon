@@ -75,7 +75,7 @@ import {
 	METHOD_COUNT,
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
-} from "../Configuration/Generated/MainContext.js";
+} from "../Source/Protocol/MainContext/Inventory.js";
 
 import { DriveCalls } from "../Source/Protocol/Drive.js";
 

@@ -8,7 +8,7 @@ import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js"
 
 import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
 
-import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
+import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
 
 import EditorOptionsDTOOf from "../../Normalize/Selection/Function/EditorOptionsDTOOf.js";
 

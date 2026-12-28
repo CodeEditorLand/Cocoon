@@ -16,8 +16,10 @@
  *   while `MOUNTAIN_ENABLE_TLS` is disabled and a `Remote` policy without a
  *   readable `MOUNTAIN_TLS_CA`).
  * - `RelayMethod(Surface, Method) -> string`: shape-aware wire method name for
- *   one `MainThread*Shape/$method` call. `MethodTable` maps `<Shape>/$<method>`
- *   to Mountain's canonical names: dialogs -> `UserInterface.Show*`; file
+ *   one `MainThread*Shape/$method` call. The generated
+ *   `Generated/MainThreadProtocol.ts` `MainThreadMethodTable` maps
+ *   `<Shape>/$<method>` to Mountain's canonical names: dialogs ->
+ *   `UserInterface.Show*`; file
  *   system -> `fs.*` (and `MainThreadFileSystemShape/$unregisterProvider` ->
  *   `unregisterFileSystemProvider`); commands -> `executeCommand`/`registerCommand`/
  *   `unregisterCommand`/`getCommands`; terminal -> `$terminal:*`/`Terminal.*`;
@@ -159,7 +161,7 @@
  *   (`applyEdit`, `getSecret`, ...) receive the positional array and are left
  *   to Mountain's explicit atoms/Track fallback until their payload shape is
  *   unambiguous.
- * - The five hand-authored `MethodTable` keys
+ * - The five generated `MainThreadLegacyWireRows` keys
  *   `MainThreadOutputServiceShape/$show`,
  *   `MainThreadQuickOpenShape/$showInputBox`,
  *   `MainThreadTerminalServiceShape/$resize`,
@@ -167,8 +169,9 @@
  *   `MainThreadWorkspaceShape/$saveAs` are legacy/upstream-only spellings:
  *   the Rest protocol facts (`proxies.json`/`schemas.json`) do not declare
  *   them and the compiled ext-host protocol has no such methods, so they stay
- *   unresolved against `MainContext` (reported by `Maintain/Test/RelayTable.rs`)
- *   while their wire values keep mapping to existing Mountain routes
+ *   as explicit legacy rows unresolved against `MainContext` (reported by
+ *   `Maintain/Test/RelayTable.rs`) while their wire values keep mapping to
+ *   existing Mountain routes
  *   (`output.show`, `UserInterface.ShowInputBox`, `Terminal.Resize`,
  *   `showTextDocument`, `Workspace.SaveAs`).
  * - Quick-open calls answered locally never reach Mountain; a Sky client that

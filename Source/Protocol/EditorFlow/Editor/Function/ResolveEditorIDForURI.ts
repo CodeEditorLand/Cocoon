@@ -8,7 +8,7 @@ import { NormalizeURI } from "../../../InitData.js";
 
 import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
-import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
+import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
 
 import LiveEditorFlows from "../../State/Value/LiveEditorFlows.js";
 

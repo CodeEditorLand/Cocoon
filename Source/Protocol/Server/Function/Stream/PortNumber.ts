@@ -4,12 +4,14 @@
  * @module Protocol/Server/Function/Stream/PortNumber
  */
 
+import { CocoonGRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
+
 /** Parses the configured listen port or throws on an invalid value. */
 export default (): number => {
 	const Raw = process.env["COCOON_GRPC_PORT"]?.trim();
 
 	if (!Raw) {
-		return 50052;
+		return CocoonGRPC_DefaultPort;
 	}
 
 	const Port = Number(Raw);

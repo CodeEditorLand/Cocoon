@@ -7,12 +7,15 @@
  *
  * - `SurfaceOf(Name) -> string`: exact Water surface ID `ExtHostRPC/<Shape>` for
  *   a `MainContext` identifier.
- * - `Generated`: summary of the Water Emit generated table
- *   (`Configuration/Generated/MainContext.ts`): `Shapes` 89, `Methods` 565,
- *   `Relay` 565, `Upstream` 0 and `Digest`; the generated rows are the
- *   authority for the identifier/method set and the Water-owned classification
- *   (every declared method is `Relay` by default; `Upstream` is reserved and
- *   no longer emitted).
+ * - `Generated`: summary of the derived `MainContext` inventory
+ *   (`Protocol/MainContext/Inventory.ts`): `Shapes` 89, `Methods` 565,
+ *   `Relay` 565, `Upstream` 0 and `Digest`. The generated
+ *   `Source/Protocol/Generated/MainThreadProtocol.ts` `MainThreadMethodRows`
+ *   is the sole method/ownership/wire inventory; Water's generated
+ *   `Configuration/Generated/MainContext.ts` now carries only shape metadata,
+ *   observed keys and the canonical digest, and `Inventory.ts` derives method
+ *   rows, per-shape methods, counts and lookups from those rows. Every
+ *   declared method is `Relay`; `Upstream` is reserved and no longer emitted.
  * - `NativeHandlers`: the six Cocoon-owned bootstrap replies, keyed by exact
  *   `<Surface>/$method`; an explicit authored override on top of the generated
  *   table (`Native` kind), not a classification table.
@@ -43,8 +46,8 @@
  *   answers from that snapshot (`ExtensionDescriptionOf`), returning the
  *   description or `null` when the id is not installed.
  * - `Classify(Name, Method) -> Classification`: `Kind: "Native"` for a
- *   `NativeHandlers` key; else the generated method row kind (`"Relay"` or
- *   `"Upstream"`) with the generated `Evidence` and a non-empty reason
+ *   `NativeHandlers` key; else the derived method row kind (`"Relay"` or
+ *   `"Upstream"`) with the derived `Evidence` and a non-empty reason
  *   (`Cocoon:MainContext:Relay:<surface>/$<method>` /
  *   `Cocoon:MainContext:Upstream:<surface>/$<method>`); an unknown method is an
  *   explicit `"Discard"` with `Cocoon:MainContext:Unknown:<surface>/$<method>`.
@@ -72,7 +75,8 @@
  *   for the debug server and gates.
  * - `MUST` keep method names identical to the Rest output `MainContext`; the
  *   `Test/MainContext.test.ts` gate proves 89 identifiers / 565 `$` methods
- *   against Water `Target/Protocol.json` and the generated table digest.
+ *   against Water `Target/Protocol.json`, the derived inventory and the
+ *   generated digest.
  *
  * ## Limits
  *

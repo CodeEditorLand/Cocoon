@@ -13,13 +13,21 @@
  *   component records and `configurationScopes: []`, while unrelated fields
  *   stay untouched.
  * - `BuildInitData synthesizes defaults and scans extensions`: product.json
- *   fields, one valid extension (invalid manifest skipped), storage/log
- *   directories created, explicit defaults (`autoStart: false`, `uiKind: 1`,
- *   `workspace: null`, `remote.isRemote: false`, dev telemetry seeds).
+ *   fields, one normalized extension row from `extensions.manifest.json`
+ *   (entries without a normalized row are skipped, raw manifests are never
+ *   parsed), storage/log directories created, explicit defaults
+ *   (`autoStart: false`, `uiKind: 1`, `workspace: null`, `remote.isRemote:
+ *   false`, dev telemetry seeds).
  * - `BuildInitData falls back to defaults when product.json is absent`:
  *   `version: 1.118.0`, `commit: dev`, `quality: stable`, `appName: Land`.
- * - `ScanExtensions accepts a configured root that is itself an extension`:
- *   `LAND_EXTENSION_DIRS` self-manifest branch.
+ * - `BuildInitData derives storage and logs from the host descriptor`:
+ *   `LAND_ENVIRONMENT_DESCRIPTOR` (`Land.EnvironmentDescriptor/1`) supplies
+ *   `logsLocation` from `logsPath` and `globalStorageHome`/`workspaceStorageHome`
+ *   under `<userDataDir>/User`; an invalid schema is ignored and explicit
+ *   `LAND_STORAGE_HOME`/`LAND_LOGS_DIR` still win.
+ * - `ScanExtensions consumes normalized rows from an explicit boundary`:
+ *   `LAND_NORMALIZED_EXTENSIONS_FILE` rows become the extension payload and
+ *   raw `package.json` files are ignored.
  * - `ResolveOut prefers LAND_VSCODE_OUT with the extension-host entry`: explicit
  *   environment candidate wins over derived paths.
  * - `Drive calls the declared ExtHostContext methods in order`: fake RPC
@@ -324,34 +332,89 @@ describe("InitData boundary", () => {
 		);
 
 		Write(
-			path.join(Out, "extensions", "alpha", "package.json"),
+			path.join(Out, "extensions.manifest.json"),
 
 			JSON.stringify({
-				activationEvents: ["onStartup"],
+				count: 2,
 
-				description: "A",
+				extensions: [
+					{
+						builtin: true,
 
-				displayName: "Alpha",
+						id: "acme.alpha",
 
-				main: "./out.js",
+						manifest: {
+							name: "alpha",
 
-				name: "alpha",
+							publisher: "acme",
 
-				publisher: "acme",
+							version: "1.0.0",
+						},
 
-				version: "1.0.0",
+						normalized: {
+							activationEvents: [
+								"onStartup",
+								"onCommand:acme.cmd",
+							],
+
+							contributes: {},
+
+							contributionRows: {
+								activationEvents: [
+									"onStartup",
+									"onCommand:acme.cmd",
+								],
+
+								commands: ["acme.cmd"],
+							},
+
+							description: "A",
+
+							displayName: "Alpha",
+
+							identifier: {
+								_lower: "acme.alpha",
+
+								value: "acme.alpha",
+							},
+
+							main: "./out.js",
+
+							name: "alpha",
+
+							publisher: "acme",
+
+							version: "1.0.0",
+						},
+
+						path: "extensions/alpha",
+					},
+					{
+						builtin: true,
+
+						id: "acme.invalid",
+
+						manifest: {
+							name: "invalid",
+
+							publisher: "acme",
+
+							version: "1.0.0",
+						},
+
+						path: "extensions/invalid",
+					},
+				],
+
+				version: 1,
 			}),
-		);
-
-		Write(
-			path.join(Out, "extensions", "invalid", "package.json"),
-
-			JSON.stringify({ name: "invalid", version: "1.0.0" }),
 		);
 
 		SetEnv("LAND_INIT_DATA_FILE", undefined);
 
 		SetEnv("LAND_EXTENSION_DIRS", undefined);
+
+		SetEnv("LAND_NORMALIZED_EXTENSIONS_FILE", undefined);
 
 		SetEnv("LAND_STORAGE_HOME", Storage);
 
@@ -393,9 +456,16 @@ describe("InitData boundary", () => {
 
 		expect(Data.extensions.activationEvents["acme.alpha"]).toEqual([
 			"onStartup",
+			"onCommand:acme.cmd",
 		]);
 
 		expect(Data.extensions.myExtensions).toHaveLength(1);
+
+		expect(
+			Data.extensions.allExtensions[0].contributionRows.commands,
+		).toEqual(["acme.cmd"]);
+
+		expect(Data.extensions.allExtensions[0].isBuiltin).toBe(true);
 
 		expect(Data.extensions.versionId).toBe(1);
 
@@ -452,24 +522,163 @@ describe("InitData boundary", () => {
 		expect(ResolveProduct(Out)).toEqual({});
 	});
 
-	it("ScanExtensions accepts a configured root that is itself an extension", () => {
+	it("BuildInitData derives storage and logs from the host descriptor", () => {
 		const Root = TempDir();
 
-		const Extension = path.join(Root, "self");
+		const Out = path.join(Root, "out");
 
-		Write(
-			path.join(Extension, "package.json"),
+		fs.mkdirSync(Out, { recursive: true });
+
+		const UserDataDir = path.join(Root, "profile");
+
+		const LogsPath = path.join(UserDataDir, "logs", "20261228T180000");
+
+		SetEnv("LAND_INIT_DATA_FILE", undefined);
+
+		SetEnv("LAND_EXTENSION_DIRS", path.join(Root, "no-extensions"));
+
+		SetEnv("LAND_STORAGE_HOME", undefined);
+
+		SetEnv("LAND_LOGS_DIR", undefined);
+
+		SetEnv(
+			"LAND_ENVIRONMENT_DESCRIPTOR",
 
 			JSON.stringify({
+				builtinExtensionsPath: "",
+
+				devLog: null,
+
+				extensionsPath: path.join(Root, "Lodge", "extensions-dir"),
+
+				homeDir: Root,
+
+				logsPath: LogsPath,
+
+				schema: "Land.EnvironmentDescriptor/1",
+
+				tmpDir: Root,
+
+				userDataDir: UserDataDir,
+			}),
+		);
+
+		const Data = BuildInitData(Out);
+
+		expect(Data.logsLocation).toEqual(URI(LogsPath));
+
+		expect(Data.environment.globalStorageHome).toEqual(
+			URI(path.join(UserDataDir, "User", "globalStorage")),
+		);
+
+		expect(Data.environment.workspaceStorageHome).toEqual(
+			URI(path.join(UserDataDir, "User", "workspaceStorage")),
+		);
+
+		expect(
+			fs.existsSync(path.join(UserDataDir, "User", "globalStorage")),
+		).toBe(true);
+
+		expect(
+			fs.existsSync(path.join(UserDataDir, "User", "workspaceStorage")),
+		).toBe(true);
+
+		expect(fs.existsSync(LogsPath)).toBe(true);
+
+		// Explicit overrides still win over the host descriptor.
+		const OverrideStorage = path.join(Root, "storage");
+
+		const OverrideLogs = path.join(Root, "logs");
+
+		SetEnv("LAND_STORAGE_HOME", OverrideStorage);
+
+		SetEnv("LAND_LOGS_DIR", OverrideLogs);
+
+		const Overridden = BuildInitData(Out);
+
+		expect(Overridden.logsLocation).toEqual(URI(OverrideLogs));
+
+		expect(Overridden.environment.globalStorageHome).toEqual(
+			URI(path.join(OverrideStorage, "globalStorage")),
+		);
+
+		// A foreign schema is ignored and the previous temp defaults apply.
+		SetEnv("LAND_STORAGE_HOME", undefined);
+
+		SetEnv("LAND_LOGS_DIR", undefined);
+
+		SetEnv(
+			"LAND_ENVIRONMENT_DESCRIPTOR",
+
+			JSON.stringify({ logsPath: LogsPath, schema: "Other/1" }),
+		);
+
+		const Ignored = BuildInitData(Out);
+
+		expect(Ignored.logsLocation).toEqual(
+			URI(path.join(os.tmpdir(), "land-exthost-logs")),
+		);
+	});
+
+	it("ScanExtensions consumes normalized rows from an explicit boundary", () => {
+		const Root = TempDir();
+
+		const Boundary = path.join(Root, "normalized.json");
+
+		Write(
+			Boundary,
+
+			JSON.stringify({
+				count: 1,
+
+				extensions: [
+					{
+						builtin: false,
+
+						id: "acme.self",
+
+						path: path.join(Root, "self"),
+
+						normalized: {
+							activationEvents: ["onStartup"],
+
+							contributes: {},
+
+							contributionRows: {
+								activationEvents: ["onStartup"],
+							},
+
+							name: "self",
+
+							publisher: "acme",
+
+							version: "2.0.0",
+						},
+					},
+				],
+
+				version: 1,
+			}),
+		);
+
+		// A raw package.json in the root is never read.
+		Write(
+			path.join(Root, "self", "package.json"),
+
+			JSON.stringify({
+				activationEvents: ["onDebug"],
+
 				name: "self",
 
 				publisher: "acme",
 
-				version: "2.0.0",
+				version: "9.9.9",
 			}),
 		);
 
-		SetEnv("LAND_EXTENSION_DIRS", Extension);
+		SetEnv("LAND_EXTENSION_DIRS", undefined);
+
+		SetEnv("LAND_NORMALIZED_EXTENSIONS_FILE", Boundary);
 
 		const Scanned = ScanExtensions(path.join(Root, "out"));
 
@@ -477,7 +686,15 @@ describe("InitData boundary", () => {
 
 		expect(Scanned.all[0].identifier.value).toBe("acme.self");
 
+		expect(Scanned.all[0].version).toBe("2.0.0");
+
+		expect(Scanned.all[0].activationEvents).toEqual(["onStartup"]);
+
+		expect(Scanned.all[0].isBuiltin).toBe(false);
+
 		expect(Scanned.my).toHaveLength(1);
+
+		SetEnv("LAND_NORMALIZED_EXTENSIONS_FILE", undefined);
 	});
 
 	it("ResolveOut prefers LAND_VSCODE_OUT with the extension-host entry", () => {

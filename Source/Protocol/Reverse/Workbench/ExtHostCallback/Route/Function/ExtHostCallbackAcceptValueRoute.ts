@@ -4,6 +4,8 @@
  * @module Protocol/Reverse/Workbench/ExtHostCallback/Route/Function/ExtHostCallbackAcceptValueRoute
  */
 
+import EncodeStorageValue from "@codeeditorland/common/Target/Function/EncodeStorageValue.js";
+
 import { gRPCError, gRPCStatus } from "../../../../../Server.js";
 
 import type ReverseRoute from "../../../../Contract/Interface/ReverseRoute.js";
@@ -15,8 +17,6 @@ import ProxyOf from "../../../../Core/Dispatch/Function/ProxyOf.js";
 import ExtHostCallbackArgumentOf from "../../Helper/Function/ExtHostCallbackArgumentOf.js";
 
 import ExtHostCallbackBoolOf from "../../Helper/Function/ExtHostCallbackBoolOf.js";
-
-import ExtHostCallbackRawStateOf from "../../Helper/Function/ExtHostCallbackRawStateOf.js";
 
 import ExtHostCallbackTextOf from "../../Helper/Function/ExtHostCallbackTextOf.js";
 
@@ -54,7 +54,9 @@ export default (): ReverseRoute => {
 
 				Key,
 
-				ExtHostCallbackRawStateOf(Raw),
+				// Shared encoder emits JSON text for every JSON value (including
+				// strings); a non-storable value is persisted as JSON null.
+				EncodeStorageValue(Raw) ?? "null",
 			);
 
 			return undefined;

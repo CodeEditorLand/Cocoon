@@ -6,9 +6,9 @@
 
 import EditorOptionsDTOOf from "../Normalize/Function/EditorOptionsDTOOf.js";
 
-import RangeDTOsOf from "../Normalize/Function/RangeDTOsOf.js";
+import RangeDTOsOf from "../../../EditorFlow/Normalize/Selection/Function/RangeDTOsOf.js";
 
-import SelectionDTOsOf from "../Normalize/Function/SelectionDTOsOf.js";
+import SelectionDTOsOf from "../../../EditorFlow/Normalize/Selection/Function/SelectionDTOsOf.js";
 
 /** Builds the vanilla `addedEditors` DTO for one synthetic editor id. */
 

@@ -25,6 +25,10 @@
 				"../Common/Target/Function/*"
 			],
 
+			"@codeeditorland/common/Generated/*.js": [
+				"../Common/TypeScript/Generated/*.ts"
+			],
+
 			"@codeeditorland/rest/*": ["../Rest/*"],
 
 			"vscode": [

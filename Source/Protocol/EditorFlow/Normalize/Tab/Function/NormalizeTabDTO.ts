@@ -14,7 +14,7 @@ import type EditorFlowTabGroup from "../../../Contract/Interface/EditorFlowTabGr
 
 import TabInputKind from "../../../State/Value/TabInputKind.js";
 
-import KeyOf from "../../Editor/Function/KeyOf.js";
+import KeyOf from "../../../../Reverse/Documents/Function/DocumentKeyOf.js";
 
 import NormalizeTabInput from "./NormalizeTabInput.js";
 

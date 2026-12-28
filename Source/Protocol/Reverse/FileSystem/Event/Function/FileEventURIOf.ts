@@ -6,36 +6,17 @@
 
 import { pathToFileURL } from "node:url";
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
-import { NormalizeURI } from "../../../../InitData.js";
+import RequiredURIOf from "../../../Documents/Function/RequiredURIOf.js";
 
 /** Normalizes one raw file-event URI (string or component record). */
 
 export default (Raw: any, Method: string): any => {
-	let URI: any;
-
-	if (typeof Raw === "string" && Raw.length > 0) {
-		URI = NormalizeURI(
-			/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(Raw)
+	const Value =
+		typeof Raw === "string" && Raw.length > 0
+			? /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(Raw)
 				? Raw
-				: pathToFileURL(Raw).href,
-		);
-	} else {
-		URI = NormalizeURI(Raw);
-	}
+				: pathToFileURL(Raw).href
+			: Raw;
 
-	if (
-		!URI ||
-		typeof URI.scheme !== "string" ||
-		typeof URI.path !== "string"
-	) {
-		throw new gRPCError(
-			gRPCStatus.InvalidArgument,
-
-			`Cocoon:Reverse:MissingURI:${Method}`,
-		);
-	}
-
-	return URI;
+	return RequiredURIOf(Value, Method);
 };

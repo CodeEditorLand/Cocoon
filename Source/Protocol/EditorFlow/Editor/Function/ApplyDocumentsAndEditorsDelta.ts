@@ -20,9 +20,9 @@ import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
 import EditorIDOf from "../../Normalize/Editor/Function/EditorIDOf.js";
 
-import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
+import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
 
-import NormalizeRequiredURI from "../../Normalize/Editor/Function/NormalizeRequiredURI.js";
+import NormalizeRequiredURI from "../../../Reverse/Documents/Function/RequiredURIOf.js";
 
 import URILabelOf from "../../Normalize/Editor/Function/URILabelOf.js";
 

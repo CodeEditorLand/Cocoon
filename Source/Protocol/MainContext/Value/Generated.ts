@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Source/Protocol/MainContext/Value/Generated.ts: Water Emit table summary.
+ * # Cocoon/Source/Protocol/MainContext/Value/Generated.ts: MainContext inventory summary.
  *
  * @module Protocol/MainContext/Value/Generated
  */
@@ -10,9 +10,9 @@ import {
 	METHOD_COUNT,
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
-} from "../../../../Configuration/Generated/MainContext.js";
+} from "../Inventory.js";
 
-/** Summary of the Water Emit generated `MainContext.ts` table. */
+/** Summary of the derived `MainContext` inventory and Water digest. */
 export default {
 	Digest: DIGEST,
 

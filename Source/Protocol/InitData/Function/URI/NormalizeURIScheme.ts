@@ -4,7 +4,7 @@
  * @module Protocol/InitData/Function/URI/NormalizeURIScheme
  */
 
-import { ProductURLProtocol } from "../../../Generated/ProductIdentity.js";
+import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
 /** Normalizes one URI scheme, falling back to `Fallback` when invalid. */
 export default (

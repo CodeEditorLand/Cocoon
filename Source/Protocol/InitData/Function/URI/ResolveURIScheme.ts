@@ -6,7 +6,7 @@
 
 import NormalizeURIScheme from "./NormalizeURIScheme.js";
 
-import { ProductURLProtocol } from "../../../Generated/ProductIdentity.js";
+import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
 /** Resolves the product URI scheme; mirrors Mountain's `ResolveURIScheme`. */
 export default (Product?: any): string => {

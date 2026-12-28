@@ -16,7 +16,7 @@ import SendDocumentsDelta from "../../Editor/Function/SendDocumentsDelta.js";
 
 import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
-import KeyOf from "../../Normalize/Editor/Function/KeyOf.js";
+import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
 
 /**
  * Attaches (if needed) the editor for a legacy URI-keyed event, sending

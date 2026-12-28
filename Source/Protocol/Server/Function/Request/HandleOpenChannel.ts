@@ -8,6 +8,10 @@ import * as http2 from "node:http2";
 
 import { DrainFrames } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import MessageOf from "../Stream/MessageOf.js";
 
 import DispatchEnvelope from "./DispatchEnvelope.js";
@@ -24,9 +28,20 @@ export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 		Stream.on("wantTrailers", () => {
 			try {
 				Stream.sendTrailers({ "grpc-status": "0" });
-			} catch {}
+			} catch {
+				/* swallow-policy: justified idempotent stream teardown */
+			}
 		});
-	} catch {
+	} catch (Failure) {
+		RecordDiagnostic(
+			DiagnosticEvent.CocoonBridgeRequestFailed,
+			Failure instanceof Error ? Failure.message : String(Failure),
+			{
+				FailureName: Failure instanceof Error ? Failure.name : typeof Failure,
+				Source: "HandleOpenChannel.ts:Stream.respond",
+			},
+		);
+
 		return;
 	}
 
@@ -48,7 +63,9 @@ export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 		} catch {
 			try {
 				Stream.close(http2.constants.NGHTTP2_PROTOCOL_ERROR);
-			} catch {}
+			} catch {
+				/* swallow-policy: justified idempotent stream teardown */
+			}
 
 			return;
 		}
@@ -76,7 +93,9 @@ export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 		Chain.finally(() => {
 			try {
 				Stream.end();
-			} catch {}
+			} catch {
+				/* swallow-policy: justified idempotent stream teardown */
+			}
 		});
 	});
 

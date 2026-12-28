@@ -45,10 +45,11 @@
  *   empty, or every `ExtHostRPC/<Shape>` surface mentioned in it is listed in
  *   Water `RouteState.json` `states.ProductTile` with a non-empty `ProductTile`
  *   list (borrowed from the Mountain boundary gate); when
- *   `Configuration/Generated/MainContext.ts` exists it must export
- *   `MAIN_CONTEXT_ROWS`, `MAIN_CONTEXT_METHODS`, `MAIN_CONTEXT_COUNT`,
- *   `METHOD_COUNT`, `RELAY_COUNT`, `UPSTREAM_COUNT`, `DIGEST`, `Find_Shape` and
- *   `Find_Method` and mention all 89 `MainThread*Shape` identifiers (the
+ *   `Configuration/Generated/MainContext.ts` exists it must export only the
+ *   Water-owned metadata (`MainContextShapeMetadataRow`,
+ *   `MAIN_CONTEXT_SHAPE_ROWS`, `MAIN_CONTEXT_OBSERVED`, `DIGEST`), carry no
+ *   method rows (the sole inventory is `MainThreadProtocol.ts`), and mention
+ *   all 89 `MainThread*Shape` identifiers (the
  *   generated-table contract in `COCOON-TILE-CONVENTION.md`).
  * - `no facade re-exports outside documented barrels`: no non-comment
  *   `Source/**` file uses `export * from` or
@@ -375,26 +376,20 @@ describe("Cocoon product-plane boundary", () => {
 			const Text = fs.readFileSync(MainContext, "utf8");
 
 			for (const Marker of [
-				"export const MAIN_CONTEXT_ROWS",
+				"export interface MainContextShapeMetadataRow",
 
-				"export const MAIN_CONTEXT_METHODS",
+				"export const MAIN_CONTEXT_SHAPE_ROWS",
 
-				"export const MAIN_CONTEXT_COUNT",
-
-				"export const METHOD_COUNT",
-
-				"export const RELAY_COUNT",
-
-				"export const UPSTREAM_COUNT",
+				"export const MAIN_CONTEXT_OBSERVED",
 
 				"export const DIGEST",
-
-				"export function Find_Shape",
-
-				"export function Find_Method",
 			]) {
 				expect(Text, Marker).toContain(Marker);
 			}
+
+			expect(Text).not.toContain("MAIN_CONTEXT_METHODS");
+
+			expect(Text).not.toContain("MAIN_CONTEXT_ROWS");
 
 			expect(new Set(
 				Array.from(
@@ -528,6 +523,10 @@ describe("Cocoon product-plane boundary", () => {
 
 			LAND_MOUNTAIN_GRPC: [
 				"Protocol/Relay/Function/Address/RelayAddress.ts",
+			],
+
+			LAND_NORMALIZED_EXTENSIONS_FILE: [
+				"Protocol/InitData/Function/Product/ScanExtensions.ts",
 			],
 
 			LAND_SHIM_EXIT_AFTER_MS: [

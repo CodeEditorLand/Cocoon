@@ -1,7 +1,12 @@
 /**
- * # Cocoon/Source/Protocol/InitData/Function/Product/ScanExtensions.ts: scans configured extension roots into the init-data extension payload.
+ * # Cocoon/Source/Protocol/InitData/Function/Product/ScanExtensions.ts: projects normalized extension rows into the init-data extension payload.
  *
  * @module Protocol/InitData/Function/Product/ScanExtensions
+ *
+ * Consumes the typed normalized rows emitted by the shared
+ * `Hosted::ExtensionManifest` owner (through Rest's `extensions.manifest.json`
+ * cache rows or `LAND_NORMALIZED_EXTENSIONS_FILE`); it never parses raw
+ * `package.json` or re-derives activation events from `contributes`.
  */
 
 import fs from "node:fs";
@@ -14,7 +19,37 @@ import ReadJSON from "./ReadJSON.js";
 
 import ResolveExtensionsRoot from "./ResolveExtensionsRoot.js";
 
-/** Scans configured extension roots into the init-data extension payload. */
+const BoundaryCandidates = (Out: string): string[] => {
+	const Explicit = process.env["LAND_NORMALIZED_EXTENSIONS_FILE"];
+
+	if (Explicit) return [Explicit];
+
+	return [
+		path.join(Out, "extensions.manifest.json"),
+
+		path.resolve(Out, "../extensions.manifest.json"),
+
+		path.resolve(Out, "../../extensions.manifest.json"),
+
+		path.resolve(Out, "../Resources/extensions.manifest.json"),
+	];
+};
+
+const ReadBoundary = (Out: string): any[] => {
+	for (const Candidate of BoundaryCandidates(Out)) {
+		if (!fs.existsSync(Candidate)) continue;
+
+		const Parsed = ReadJSON(Candidate);
+
+		if (Parsed && Array.isArray(Parsed.extensions)) {
+			return Parsed.extensions;
+		}
+	}
+
+	return [];
+};
+
+/** Projects normalized extension rows into the init-data extension payload. */
 export default (
 	Out: string,
 ): {
@@ -24,84 +59,117 @@ export default (
 
 	my: any[];
 } => {
-	const Roots = (
-		process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out)
-	)
-		.split(",")
-		.map((Each) => Each.trim())
-		.filter((Each) => Each.length > 0);
+	const Explicit = process.env["LAND_NORMALIZED_EXTENSIONS_FILE"];
+
+	const Roots = Explicit
+		? []
+		: (
+				process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out)
+			)
+				.split(",")
+				.map((Each) => Each.trim())
+				.filter((Each) => Each.length > 0);
 
 	const All: any[] = [];
 
 	const ActivationEvents: Record<string, string[]> = {};
 
-	for (const ExtensionRoot of Roots) {
-		if (!fs.existsSync(ExtensionRoot)) continue;
+	for (const Entry of ReadBoundary(Out)) {
+		// Only the normalized row is consumed; a raw `manifest` field is never
+		// parsed here.
+		const Row = Entry?.normalized;
 
-		let Entries: fs.Dirent[];
+		if (!Row || typeof Row !== "object") continue;
 
-		try {
-			Entries = fs.readdirSync(ExtensionRoot, { withFileTypes: true });
-		} catch {
+		if (
+			!Row.name ||
+			!Row.publisher ||
+			!Row.version ||
+			typeof Row.name !== "string" ||
+			typeof Row.publisher !== "string" ||
+			typeof Row.version !== "string"
+		) {
 			continue;
 		}
 
-		// A configured root may itself be an extension directory.
-		const SelfManifest = ReadJSON(path.join(ExtensionRoot, "package.json"));
+		const ID =
+			typeof Row.identifier?.value === "string"
+				? Row.identifier.value
+				: `${Row.publisher}.${Row.name}`;
 
-		const Directories = SelfManifest
-			? [path.basename(ExtensionRoot)]
-			: Entries.filter((Entry) => Entry.isDirectory()).map(
-					(Entry) => Entry.name,
+		if (!Explicit && Roots.length > 0) {
+			const Recorded = typeof Entry.path === "string" ? Entry.path : "";
+
+			const Matches = Roots.some((Root) => {
+				const Base = path.basename(Root);
+
+				const Parts = Recorded.split(/[\\/]+/).filter(Boolean);
+
+				return (
+					Recorded === Root ||
+					Recorded.startsWith(`${Root}/`) ||
+					Recorded.startsWith(`${Root}\\`) ||
+					Parts.includes(Base)
 				);
-
-		const Base = SelfManifest ? path.dirname(ExtensionRoot) : ExtensionRoot;
-
-		for (const DirectoryName of Directories) {
-			const Directory = path.join(Base, DirectoryName);
-
-			const Manifest = ReadJSON(path.join(Directory, "package.json"));
-
-			if (
-				!Manifest ||
-				!Manifest.name ||
-				!Manifest.publisher ||
-				!Manifest.version
-			) {
-				continue;
-			}
-
-			const ID = `${Manifest.publisher}.${Manifest.name}`;
-
-			const Identifier = { _lower: ID.toLowerCase(), value: ID };
-
-			const Events: string[] = Array.isArray(Manifest.activationEvents)
-				? Manifest.activationEvents
-				: [];
-
-			All.push({
-				activationEvents: Events,
-				browser: Manifest.browser,
-				contributes: Manifest.contributes ?? {},
-				description: Manifest.description ?? "",
-				displayName: Manifest.displayName ?? Manifest.name,
-				enabledApiProposals: Manifest.enabledApiProposals,
-				engines: Manifest.engines ?? { vscode: "*" },
-				extensionDependencies: Manifest.extensionDependencies,
-				extensionLocation: URI(Directory),
-				extensionPack: Manifest.extensionPack,
-				identifier: Identifier,
-				isBuiltin: true,
-				isUserBuiltin: false,
-				main: Manifest.main,
-				name: Manifest.name,
-				preview: Manifest.preview ?? false,
-				publisher: Manifest.publisher,
-				version: Manifest.version,
 			});
 
-			ActivationEvents[ID.toLowerCase()] = Events;
+			if (!Matches) continue;
 		}
+
+		const Events: string[] = Array.isArray(Row.activationEvents)
+			? Row.activationEvents.filter(
+					(Each: any) => typeof Each === "string",
+				)
+			: [];
+
+		const Recorded =
+			typeof Entry.path === "string" ? Entry.path : "";
+
+		const ResolvedPath = path.isAbsolute(Recorded)
+			? Recorded
+			: path.resolve(Out, "..", Recorded || `extensions/${Row.name}`);
+
+		All.push({
+			activationEvents: Events,
+
+			browser: Row.browser,
+
+			contributes: Row.contributes ?? {},
+
+			contributionRows: Row.contributionRows,
+
+			description: Row.description ?? "",
+
+			displayName: Row.displayName ?? Row.name,
+
+			enabledApiProposals: Row.enabledApiProposals,
+
+			engines: Row.engines ?? { vscode: "*" },
+
+			extensionDependencies: Row.extensionDependencies,
+
+			extensionLocation: URI(ResolvedPath),
+
+			extensionPack: Row.extensionPack,
+
+			identifier: { _lower: ID.toLowerCase(), value: ID },
+
+			isBuiltin: Entry.builtin === true,
+
+			isUserBuiltin: false,
+
+			main: Row.main,
+
+			name: Row.name,
+
+			preview: false,
+
+			publisher: Row.publisher,
+
+			version: Row.version,
+		});
+
+		ActivationEvents[ID.toLowerCase()] = Events;
 	}
 
 	return {

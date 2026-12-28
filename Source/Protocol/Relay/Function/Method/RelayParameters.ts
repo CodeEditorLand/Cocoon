@@ -8,6 +8,11 @@ import EncodeChatBuffers from "./EncodeChatBuffers.js";
 
 import ViewColumnFromPosition from "./ViewColumnFromPosition.js";
 
+import {
+	MainThreadPayloadByMethod,
+	type MainThreadPayloadMapping,
+} from "../../../Generated/MainThreadProtocol.js";
+
 /**
  * Normalizes one `MainThread*Shape` positional argument list into the object
  * payload Mountain's `GenericRequest` atoms expect. Methods without a verified
@@ -16,88 +21,33 @@ import ViewColumnFromPosition from "./ViewColumnFromPosition.js";
 export default (Method: string, Arguments: any[]): any => {
 	const Args = Array.isArray(Arguments) ? Arguments : [];
 
-	switch (Method) {
+	const Mapping: MainThreadPayloadMapping = MainThreadPayloadByMethod[
+		Method
+	] ?? { Kind: "Positional" };
+
+	switch (Mapping.Kind) {
+		case "Positional":
+			return Args;
+
 		// Chat streaming binary data parts (`LanguageModelDataPart`) carry
 		// `VSBuffer` values inside the ext-host `SerializableObjectWithBuffers`.
 		// `JSON.stringify` would flatten a `Uint8Array` into a numeric-key
 		// object; encode every buffer as `{ buffer: "<base64>" }` so Mountain
 		// can store/forward the part and Cocoon's `Reverse` routes revive it
 		// into a real `VSBuffer` for the requesting extension.
-		case "$tryStartChatRequest": {
+		case "ChatBuffers": {
 			const Encoded = [...Args];
 
-			if (Encoded.length > 3) {
-				Encoded[3] = EncodeChatBuffers(Encoded[3]);
+			if (Encoded.length > Mapping.ArgumentIndex) {
+				Encoded[Mapping.ArgumentIndex] = EncodeChatBuffers(
+					Encoded[Mapping.ArgumentIndex],
+				);
 			}
 
 			return Encoded;
 		}
 
-		case "$reportResponsePart": {
-			const Encoded = [...Args];
-
-			if (Encoded.length > 1) {
-				Encoded[1] = EncodeChatBuffers(Encoded[1]);
-			}
-
-			return Encoded;
-		}
-
-		case "$readFile":
-		case "$stat":
-		case "$readdir":
-		case "$mkdir":
-		case "$delete":
-			return { options: Args[1], path: Args[0], uri: Args[0] };
-
-		case "$writeFile":
-			return {
-				content: Args[1],
-
-				options: Args[2],
-
-				path: Args[0],
-
-				uri: Args[0],
-			};
-
-		case "$rename":
-		case "$copy":
-			return { from: Args[0], options: Args[2], to: Args[1] };
-
-		case "$registerCommand":
-			return { id: Args[0] };
-
-		case "$unregisterCommand":
-			return { commandId: Args[0], id: Args[0] };
-
-		// Terminal profile providers are registered by extensions (for
-		// example js-debug's JavaScript Debug Terminal) through
-		// MainThreadTerminalService.$registerProfileProvider(id,
-		// extensionIdentifier). Mountain's Terminal.CreateEffect consumer
-		// reads named providerId/extensionId fields (or positional 0/1).
-		case "$registerProfileProvider":
-			return { extensionId: Args[1], providerId: Args[0] };
-
-		case "$unregisterProfileProvider":
-			return { providerId: Args[0] };
-
-		case "$getCommands":
-			return {};
-
-		case "$showMessage":
-			return {
-				commands: Args[3],
-
-				message: Args[1],
-
-				options: Args[2],
-
-				severity: Args[0],
-			};
-
-		case "$showTextDocument":
-		case "$tryShowTextDocument": {
+		case "ShowTextDocument": {
 			const Options =
 				Args[1] && typeof Args[1] === "object" ? Args[1] : {};
 
@@ -137,32 +87,14 @@ export default (Method: string, Arguments: any[]): any => {
 			return Payload;
 		}
 
-		case "$startFileSearch":
-		case "$findFiles":
-			return {
-				exclude: Args[2],
+		case "Object": {
+			const Payload: Record<string, unknown> = {};
 
-				folder: Args[1],
+			for (const [Key, Index] of Object.entries(Mapping.Fields)) {
+				Payload[Key] = Args[Index];
+			}
 
-				include: Args[0],
-
-				maxResults: Args[3],
-			};
-
-		case "$startTextSearch":
-		case "$findTextInFiles":
-			return {
-				folder: Args[1],
-
-				options: Args[2],
-
-				pattern: Args[0],
-			};
-
-		case "$saveAll":
-			return { includeUntitled: Args[0] };
-
-		default:
-			return Args;
+			return Payload;
+		}
 	}
 };

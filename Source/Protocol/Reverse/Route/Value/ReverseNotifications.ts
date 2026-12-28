@@ -101,13 +101,13 @@ import TabGroupsOf from "../../Editor/Function/TabGroupsOf.js";
 
 import VisibleEditorURIsOf from "../../Editor/Function/VisibleEditorURIsOf.js";
 
-import DiffLineChangeOf from "../../Editor/Normalize/Function/DiffLineChangeOf.js";
+import DiffLineChangeOf from "../../../EditorFlow/Normalize/Selection/Function/DiffLineChangeOf.js";
 
 import EditorOptionsDTOOf from "../../Editor/Normalize/Function/EditorOptionsDTOOf.js";
 
-import RangeDTOsOf from "../../Editor/Normalize/Function/RangeDTOsOf.js";
+import RangeDTOsOf from "../../../EditorFlow/Normalize/Selection/Function/RangeDTOsOf.js";
 
-import SelectionDTOsOf from "../../Editor/Normalize/Function/SelectionDTOsOf.js";
+import SelectionDTOsOf from "../../../EditorFlow/Normalize/Selection/Function/SelectionDTOsOf.js";
 
 import FileWatcherEventsOf from "../../FileSystem/Event/Function/FileWatcherEventsOf.js";
 
@@ -1929,7 +1929,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 								changes: (Array.isArray(Record?.changes)
 									? Record.changes
 									: []
-								).map(DiffLineChangeOf),
+								).map((Each: any) => DiffLineChangeOf(Each)),
 
 								documentVersion:
 									typeof Record?.documentVersion === "number"

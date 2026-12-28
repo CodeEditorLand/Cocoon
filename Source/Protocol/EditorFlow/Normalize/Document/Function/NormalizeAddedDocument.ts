@@ -6,7 +6,7 @@
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
-import NormalizeRequiredURI from "../../Editor/Function/NormalizeRequiredURI.js";
+import NormalizeRequiredURI from "../../../../Reverse/Documents/Function/RequiredURIOf.js";
 
 /** Normalizes one `$acceptModelAdded` payload into a vanilla `addedDocuments` entry. */
 

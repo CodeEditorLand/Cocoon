@@ -4,7 +4,7 @@
  * @module Protocol/InitData/Function/Normalize/NormalizeExtension
  */
 
-import NormalizeURI from "../URI/NormalizeURI.js";
+import { NormalizeURIComponents as NormalizeURI } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
 /** Normalizes one extension description for the vanilla extension host. */
 export default (Extension: any): any => {
@@ -43,6 +43,8 @@ export default (Extension: any): any => {
 		["ActivationEvents", "activationEvents"],
 
 		["Contributes", "contributes"],
+
+		["ContributionRows", "contributionRows"],
 
 		["DisplayName", "displayName"],
 
@@ -149,30 +151,18 @@ export default (Extension: any): any => {
 		Out.extensionLocation = NormalizeURI(Out.extensionLocation);
 	}
 
-	if (!Array.isArray(Out.activationEvents)) {
+	// Activation events are owned by the shared `Hosted::ExtensionManifest`
+	// normalizer (declared + implicit union, including `onTerminalProfile:*`).
+	// Consume its normalized `contributionRows.activationEvents` row when the
+	// producer emitted one; never re-derive events from raw `contributes` here.
+	const NormalizedEvents = Out.contributionRows?.activationEvents;
+
+	if (Array.isArray(NormalizedEvents)) {
+		Out.activationEvents = NormalizedEvents.filter(
+			(Each: any) => typeof Each === "string",
+		);
+	} else if (!Array.isArray(Out.activationEvents)) {
 		Out.activationEvents = [];
-	}
-
-	// VS Code derives implicit activation events from contribution points;
-	// terminal profile providers (for example js-debug's
-	// `extension.js-debug.debugTerminal`) are activated by
-	// `onTerminalProfile:<id>` when the workbench creates the profile.
-	const Contributes = Out.contributes ?? Out.Contributes;
-
-	const TerminalProfiles = Contributes?.terminal?.profiles;
-
-	if (Array.isArray(TerminalProfiles)) {
-		for (const Profile of TerminalProfiles) {
-			const ID = typeof Profile === "string" ? Profile : Profile?.id;
-
-			if (typeof ID === "string" && ID.length > 0) {
-				const Event = `onTerminalProfile:${ID}`;
-
-				if (!Out.activationEvents.includes(Event)) {
-					Out.activationEvents.push(Event);
-				}
-			}
-		}
 	}
 
 	return Out;

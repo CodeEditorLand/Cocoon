@@ -12,18 +12,22 @@
  *   `Out/..` or `Out/../..`, else `{}`.
  * - `ResolveExtensionsRoot(Out) -> string`: `Out/extensions` when present, else
  *   `Out/../extensions`.
- * - `ScanExtensions(Out) -> {all, activationEvents, my}`: reads roots from
- *   `LAND_EXTENSION_DIRS` (comma-separated) or `ResolveExtensionsRoot(Out)`,
- *   accepts a configured root that is itself an extension directory, and keeps
- *   only manifests with `name`, `publisher` and `version`; identifiers are
- *   `<publisher>.<name>` with `_lower` lower-cased.
+ * - `ScanExtensions(Out) -> {all, activationEvents, my}`: consumes the typed
+ *   normalized extension rows from `LAND_NORMALIZED_EXTENSIONS_FILE` or the
+ *   nearest `extensions.manifest.json` cache (Rest writes one normalized row
+ *   per extension from `Hosted::ExtensionManifest`), projects them into the
+ *   init-data extension shape and never parses raw `package.json` or
+ *   re-derives activation events. `LAND_EXTENSION_DIRS` only filters which
+ *   recorded paths are admitted when no explicit boundary file is set.
  * - `NormalizeURI(Value) -> object`: converts a URI string or component record
  *   into a VS Code URI component record (`scheme`, `authority`, `path`,
  *   `query`, `fragment`) that `URI.revive` accepts.
  * - `NormalizeExtension(Extension) -> object`: normalizes one extension
  *   description: PascalCase aliases become camelCase, `identifier` becomes
  *   `{ _lower, value }`, `extensionLocation` becomes a URI component record,
- *   and `activationEvents` defaults to `[]`.
+ *   and `activationEvents` comes from the normalized
+ *   `contributionRows.activationEvents` row (defaulting to `[]`), with no local
+ *   terminal-profile special case.
  * - `NormalizeLanguage(Value) -> string`: normalizes a locale identifier to the
  *   VS Code language-pack spelling used by `environment.appLanguage`
  *   (`de_DE.UTF-8` -> `de`, `zh_CN.UTF-8` -> `zh-cn`, English variants ->
@@ -104,8 +108,8 @@
  *   know about.
  * - Telemetry identifiers are fixed dev seeds (`land-dev-device`,
  *   `land-machine`, `land-sqm`) plus a random session UUID.
- * - `ScanExtensions` does not read extension `main` files; it only records
- *   manifest fields.
+ * - `ScanExtensions` does not read extension `main` files or raw manifests; it
+ *   only projects normalized rows.
  * - `ResolveLanguage` reads the host environment and does not inspect installed
  *   language packs; `ResolveURIScheme` prefers the runtime
  *   `ProductURLProtocol` override over `product.json`.
@@ -132,7 +136,7 @@ export { default as URI } from "./InitData/Function/URI/URI.js";
 
 export { default as ReadJSON } from "./InitData/Function/Product/ReadJSON.js";
 
-export { default as NormalizeURI } from "./InitData/Function/URI/NormalizeURI.js";
+export { NormalizeURIComponents as NormalizeURI } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
 export { default as NormalizeExtension } from "./InitData/Function/Normalize/NormalizeExtension.js";
 

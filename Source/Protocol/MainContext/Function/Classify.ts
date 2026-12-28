@@ -4,7 +4,7 @@
  * @module Protocol/MainContext/Function/Classify
  */
 
-import { Find_Method } from "../../../../Configuration/Generated/MainContext.js";
+import { Find_Method } from "../Inventory.js";
 
 import type Classification from "../Interface/Classification.js";
 
@@ -16,7 +16,7 @@ import ReasonRules from "../Value/ReasonRules.js";
 
 import SurfaceOf from "./SurfaceOf.js";
 
-/** Classifies one `MainContext` method from the generated table. */
+/** Classifies one `MainContext` method from the derived MainContext inventory. */
 export default (Name: string, Method: string): Classification => {
 	const Surface = SurfaceOf(Name);
 

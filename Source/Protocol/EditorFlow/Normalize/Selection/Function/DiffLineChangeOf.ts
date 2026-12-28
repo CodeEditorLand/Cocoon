@@ -8,7 +8,7 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 
 /** Converts one Monaco `ILineChange` or vanilla tuple into an exclusive range tuple. */
 
-export default (Change: any, Method: string): number[] => {
+export default (Change: any, Method?: string): number[] => {
 	if (Array.isArray(Change)) {
 		const [OriginalStart, OriginalEnd, ModifiedStart, ModifiedEnd] = Change;
 
@@ -28,7 +28,7 @@ export default (Change: any, Method: string): number[] => {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
 
-			`Cocoon:Reverse:InvalidDiffChange:${Method}`,
+			`Cocoon:Reverse:InvalidDiffChange:${Method ?? "Unknown"}`,
 		);
 	}
 

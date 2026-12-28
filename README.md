@@ -212,15 +212,18 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
 
 - **Method Classification and Ledger.**
 
-    Every other method uses the [Water][Water] 💧 Emit generated
-    `Configuration/Generated/MainContext.ts` row kind. Every declared method is
-    `Relay` by default; `Upstream` is reserved (0 generated rows). Evidence is
-    `observed:Harness/Events.json:<key>` when [Water][Water] 💧
-    `Harness/Events.json` records the method pair, else
-    `Rest:extHost.protocol:<key>`; the generated table's 565 rows currently
-    carry `Rest:extHost.protocol:<key>` evidence. The table has `RELAY_COUNT`
-    565, `UPSTREAM_COUNT` 0, and the six native overrides leave 6 `Native`, 559
-    `Relay`, 0 `Upstream`. An undeclared method gets an explicit `Discard` with
+    Every other method uses the derived `Source/Protocol/MainContext/Inventory.ts`
+    inventory projected from the sole generated
+    `Source/Protocol/Generated/MainThreadProtocol.ts` `MainThreadMethodRows`
+    (565 methods over 86 shapes with methods). Every declared method is `Relay`
+    by default; `Upstream` is reserved (0 derived rows). Evidence is
+    `observed:Harness/Events.json:<key>` when [Water][Water] 💧 emits the key in
+    the generated `Configuration/Generated/MainContext.ts` `MAIN_CONTEXT_OBSERVED`,
+    else `Rest:extHost.protocol:<key>`. The inventory has `RELAY_COUNT` 565,
+    `UPSTREAM_COUNT` 0, and the six native overrides leave 6 `Native`, 559
+    `Relay`, 0 `Upstream`. The generated `MainContext.ts` keeps only the 89
+    Water-owned shape metadata rows (`MAIN_CONTEXT_SHAPE_ROWS`), observed keys
+    and `DIGEST`. An undeclared method gets an explicit `Discard` with
     a `Cocoon:MainContext:Unknown:<surface>/$<method>` reason. Calls and
     per-kind counts are recorded in the `Ledger`.
 
@@ -251,13 +254,16 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     resolves `undefined`. The default timeout is 5 s; `$showMessage` waits up to
     300 s. `RelayMethod` maps dialogs to `UserInterface.Show*`, document/search
     methods to their [Mountain][Mountain] ⛰️ route names and SCM/QuickDiff
-    methods to `$scm:<method>`. Its 67-entry `MethodTable` maps shape-aware
-    `<Shape>/$<method>` names, including
-    `MainThreadTreeViewsShape/$resolveDropFileData` ->
-    `$tree:resolveDropFileData`; `Source/Protocol/Relay/Value/MethodTable.ts`
-    keeps the `MethodTable`, `ScmSurfaces` and `AmbiguousNames` declarations in
-    one leaf so [Maintain][Maintain] 💪🏻's `Derive::Relay::Record::Table` reader
-    can extract them. `RelayParameters` normalizes positional ext-host arguments
+     methods to `$scm:<method>`. The generated
+     `Source/Protocol/Generated/MainThreadProtocol.ts` table maps shape-aware
+     `<Shape>/$<method>` names, including
+     `MainThreadTreeViewsShape/$resolveDropFileData` ->
+     `$tree:resolveDropFileData`; its `MainThreadMethodTable`,
+     `MainThreadLegacyWireRows`, `MainThreadSCMSurfaces` and
+     `MainThreadAmbiguousNames` declarations are the single wire/fallback
+     authority read by [Maintain][Maintain] 💪🏻's
+     `Derive::Relay::Record::Table` reader. `RelayParameters` reads the
+     generated `MainThreadPayloadByMethod` mappings to normalize positional ext-host arguments
     into [Mountain][Mountain] ⛰️'s object payloads (for example `$readFile` into
     `{ path, uri, options }`, `$writeFile` into
     `{ content, options, path, uri }`, and `$showMessage` into
@@ -529,8 +535,8 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
     `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
     `Test/Tiles.test.ts`, `Test/Markers.test.ts`, `Test/DropFileData.test.ts`
-    and `Test/Runtime.test.ts` are the gates. They check the generated
-    `MainContext` table (89 identifiers / 565 `$` methods; `MAIN_CONTEXT_ROWS`
+    and `Test/Runtime.test.ts` are the gates. They check the derived
+    `MainContext` inventory (89 identifiers / 565 `$` methods; `MAIN_CONTEXT_ROWS`
     89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0;
     classification 6 `Native`, 559 `Relay`, 0 `Upstream`, 0 `Discard`), the
     [Water][Water] 💧 route-ledger partition and Policy rows, the observed

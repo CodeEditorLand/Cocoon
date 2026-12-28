@@ -6,8 +6,10 @@
  * ## Contract
  *
  * - `generated table matches Water Protocol and is internally consistent`:
- *   reads the Water Emit generated `Configuration/Generated/MainContext.ts`
- *   table (`MAIN_CONTEXT_ROWS` 89 shapes sorted by `Shape`, `MAIN_CONTEXT_METHODS`
+ *   reads the derived `Source/Protocol/MainContext/Inventory.ts` projection of
+ *   the sole `MainThreadProtocol.ts` method inventory and Water's generated
+ *   `Configuration/Generated/MainContext.ts` metadata
+ *   (`MAIN_CONTEXT_ROWS` 89 shapes sorted by `Shape`, `MAIN_CONTEXT_METHODS`
  *   565 methods sorted by `Surface` then `Method`); every shape row has
  *   `Surface = ExtHostRPC/<Shape>`, `Methods` equal to Water
  *   `Target/Protocol.json` `shapeMethods[Shape]`, `State: "ProductTile"`,
@@ -84,7 +86,7 @@ import {
 	METHOD_COUNT,
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
-} from "../Configuration/Generated/MainContext.js";
+} from "../Source/Protocol/MainContext/Inventory.js";
 
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
 

@@ -8,6 +8,8 @@ import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
+import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
 
 import LowFrequencyArgumentOf from "../Function/LowFrequencyArgumentOf.js";
@@ -21,31 +23,19 @@ import ResolveVariablesArgsOf from "../Function/ResolveVariablesArgsOf.js";
 /** Low-frequency ext-host request routes. */
 
 const LowFrequencyCallbackRequestRoutes: Record<string, ReverseRoute> = {
-	$findExecutable: CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
+	...CreateGeneratedRoutes("Request", [
 		"$findExecutable",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "command"),
-
-			LowFrequencyArgumentOf(Payload, 1, "cwd"),
-
-			LowFrequencyArgumentOf(Payload, 2, "paths"),
-		],
-	),
-
-	$jsonTasksSupported: CallRoute(
-		"Request",
-
-		"ExtHostTask",
 
 		"$jsonTasksSupported",
 
-		() => [],
-	),
+		"ExtHostTask$findExecutable",
+
+		"ExtHostTask$jsonTasksSupported",
+
+		"ExtHostTaskService$findExecutable",
+
+		"ExtHostTaskService$jsonTasksSupported",
+	]),
 
 	$provideCanonicalUri: CallRoute(
 		"Request",
@@ -118,32 +108,6 @@ const LowFrequencyCallbackRequestRoutes: Record<string, ReverseRoute> = {
 		],
 	),
 
-	ExtHostTask$findExecutable: CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$findExecutable",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "command"),
-
-			LowFrequencyArgumentOf(Payload, 1, "cwd"),
-
-			LowFrequencyArgumentOf(Payload, 2, "paths"),
-		],
-	),
-
-	ExtHostTask$jsonTasksSupported: CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$jsonTasksSupported",
-
-		() => [],
-	),
-
 	ExtHostTask$resolveTask: CallRoute(
 		"Request",
 
@@ -162,32 +126,6 @@ const LowFrequencyCallbackRequestRoutes: Record<string, ReverseRoute> = {
 		"$resolveVariables",
 
 		(Payload: any) => ResolveVariablesArgsOf(Payload),
-	),
-
-	ExtHostTaskService$findExecutable: CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$findExecutable",
-
-		(Payload: any) => [
-			LowFrequencyArgumentOf(Payload, 0, "command"),
-
-			LowFrequencyArgumentOf(Payload, 1, "cwd"),
-
-			LowFrequencyArgumentOf(Payload, 2, "paths"),
-		],
-	),
-
-	ExtHostTaskService$jsonTasksSupported: CallRoute(
-		"Request",
-
-		"ExtHostTask",
-
-		"$jsonTasksSupported",
-
-		() => [],
 	),
 
 	ExtHostTaskService$resolveTask: CallRoute(

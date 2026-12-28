@@ -6,10 +6,11 @@
  * ## Contract
  *
  * - `Kind`: `"Native" | "Relay" | "Discard" | "Upstream"` (product intent; the
- *   generated `Configuration/Generated/MainContext.ts` table is the Water-owned
- *   authority for the classification, every declared method is `Relay` by
- *   default and `Upstream` is reserved, and `NativeHandlers` is Cocoon's
- *   authored `Native` override).
+ *   derived `Protocol/MainContext/Inventory.ts` projection of the sole
+ *   generated `MainThreadProtocol.ts` method inventory is the authority for
+ *   the classification, every declared method is `Relay` by default and
+ *   `Upstream` is reserved, and `NativeHandlers` is Cocoon's authored `Native`
+ *   override).
  * - `Tile`: `{ ID, Surface, Method, Kind, Evidence }`; `ID` is
  *   `Cocoon/<Surface>/$<Method>`, `Surface` is a Water `ExtHostRPC/<Shape>`
  *   surface, `Method` is a `$` method, and `Evidence` is a non-empty witness.
@@ -34,8 +35,8 @@
  * ## Limits
  *
  * - Does not enumerate the generated `Relay` method rows (`Upstream` is
- *   reserved); they live in `Configuration/Generated/MainContext.ts` and are
- *   gated by `Test/MainContext.test.ts`.
+ *   reserved); they are derived from `MainThreadProtocol.ts` by
+ *   `Protocol/MainContext/Inventory.ts` and gated by `Test/MainContext.test.ts`.
  * - `InitDataDefaults` is a documented projection, not a runtime transform;
  *   `Protocol/InitData.ts` applies the defaults.
  *

@@ -4,7 +4,7 @@
  * @module Protocol/InitData/Function/Normalize/NormalizeConfigurationData
  */
 
-import NormalizeURI from "../URI/NormalizeURI.js";
+import { NormalizeURIComponents as NormalizeURI } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
 import NormalizeConfigurationModel from "./NormalizeConfigurationModel.js";
 
