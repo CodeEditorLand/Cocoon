@@ -21,6 +21,12 @@ import type MountainRequestHandler from "../Type/MountainRequestHandler.js";
 const State: {
 	ExtHost: ExtHostSink | undefined;
 
+	ExtHostReady: boolean;
+
+	PendingExtHostFrames: Uint8Array[];
+
+	PendingExtHostBytes: number;
+
 	ReplyQueue: Promise<void>;
 
 	LastReplyError: string;
@@ -38,6 +44,12 @@ const State: {
 	Active: undefined,
 
 	ExtHost: undefined,
+
+	ExtHostReady: false,
+
+	PendingExtHostBytes: 0,
+
+	PendingExtHostFrames: [],
 
 	HandleMountainNotification: async (Method: string) => {
 		throw new gRPCError(

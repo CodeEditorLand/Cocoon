@@ -27,10 +27,13 @@
  *   stop it (`Stop()`) from `Cleanup()`.
  * - `HandleConnection` bridges the accepted ext-host protocol connection to the
  *   Vine gRPC server: it registers the connection as a `Protocol/Server`
- *   `ExtHostSink` (`AttachExtHost`, cleared by `DetachExtHost` on close) and
- *   installs `SetMountainHandlers` once. `SendMountainNotification` method
+ *   `ExtHostSink` (`AttachExtHost`, cleared by `DetachExtHost` on close).
+ *   `SetMountainHandlers` is installed once before any transport starts.
+ *   `SendMountainNotification` method
  *   `extensionHostMessage` always forwards the `{ data: number[] }` bytes to
- *   the ext-host connection (`SendToExtHost`, `VSBuffer.wrap`). `StartHost`
+ *   the ext-host connection (`SendToExtHost`, `VSBuffer.wrap`); frames that
+ *   arrive before the ext-host RPC handshake completes are queued and flushed
+ *   in order by `MarkExtHostReady` from `StartHost`. `StartHost`
  *   clears the process-wide ext-host capture in `Protocol/Relay`
  *   (`ResetRelayState`) before registering handlers, so a restarted or
  *   reconnected extension-host session starts with no decoration / URI / task
@@ -394,6 +397,7 @@ import {
 	ExtensionHostMessageMethod,
 	gRPCError,
 	gRPCStatus,
+	MarkExtHostReady,
 	SendToExtHost,
 	SetMountainHandlers,
 	Start as StartServer,
@@ -577,6 +581,10 @@ await (async (): Promise<void> => {
 			console.error("[cocoon] failed to install reverse bridge:", Error);
 		}
 
+		// The vanilla ext host sent Initialized and installed its RPCProtocol;
+		// flush the renderer frames queued during attach/handshake in order.
+		MarkExtHostReady();
+
 		Drive(RPC, ExtHostContext, InitData).catch((Error) => {
 			console.error(
 				"[cocoon] failed to drive extension host:",
@@ -609,6 +617,64 @@ await (async (): Promise<void> => {
 			}, Number(ExitAfter));
 		}
 	};
+
+	// Install the gRPC handlers before any transport starts so an early
+	// `extensionHostMessage` from the renderer is queued by `SendToExtHost`
+	// instead of hitting the default `UnmappedNotification` handler and being
+	// dropped before the vanilla ext host attaches.
+	SetMountainHandlers({
+		Notification: async (Method: string, Parameters: string) => {
+			if (Method === ExtensionHostMessageMethod) {
+				if (!SendToExtHost(DecodeExtensionHostMessage(Parameters))) {
+					throw new gRPCError(
+						gRPCStatus.Unavailable,
+
+						"Cocoon:Server:ExtHost:Unavailable",
+					);
+				}
+
+				return;
+			}
+
+			const Dispatcher = Reverse;
+
+			if (!Dispatcher) {
+				throw new gRPCError(
+					gRPCStatus.Unimplemented,
+
+					`Cocoon:Server:UnmappedNotification:${Method}`,
+				);
+			}
+
+			await Dispatcher.Notification(Method, Parameters);
+		},
+
+		Request: async (
+			Method: string,
+
+			Parameters: string,
+
+			Token?: {
+				readonly isCancellationRequested: boolean;
+
+				onCancellationRequested(Listener: () => void): {
+					dispose(): void;
+				};
+			},
+		) => {
+			const Dispatcher = Reverse;
+
+			if (!Dispatcher) {
+				throw new gRPCError(
+					gRPCStatus.Unimplemented,
+
+					`Cocoon:Server:UnmappedRequest:${Method}`,
+				);
+			}
+
+			return Dispatcher.Request(Method, Parameters, Token);
+		},
+	});
 
 	if (Hosting.Mode === "Child" && Transport.Mode !== "Stdio") {
 		await RunChild(Out);
@@ -710,62 +776,6 @@ await (async (): Promise<void> => {
 		};
 
 		AttachExtHost(Sink);
-
-		SetMountainHandlers({
-			Notification: async (Method: string, Parameters: string) => {
-				if (Method === ExtensionHostMessageMethod) {
-					if (
-						!SendToExtHost(DecodeExtensionHostMessage(Parameters))
-					) {
-						throw new gRPCError(
-							gRPCStatus.Unavailable,
-
-							"Cocoon:Server:ExtHost:Unavailable",
-						);
-					}
-
-					return;
-				}
-
-				const Dispatcher = Reverse;
-
-				if (!Dispatcher) {
-					throw new gRPCError(
-						gRPCStatus.Unimplemented,
-
-						`Cocoon:Server:UnmappedNotification:${Method}`,
-					);
-				}
-
-				await Dispatcher.Notification(Method, Parameters);
-			},
-
-			Request: async (
-				Method: string,
-
-				Parameters: string,
-
-				Token?: {
-					readonly isCancellationRequested: boolean;
-
-					onCancellationRequested(Listener: () => void): {
-						dispose(): void;
-					};
-				},
-			) => {
-				const Dispatcher = Reverse;
-
-				if (!Dispatcher) {
-					throw new gRPCError(
-						gRPCStatus.Unimplemented,
-
-						`Cocoon:Server:UnmappedRequest:${Method}`,
-					);
-				}
-
-				return Dispatcher.Request(Method, Parameters, Token);
-			},
-		});
 
 		await RunPort({
 			InitData,

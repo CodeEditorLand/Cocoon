@@ -25,8 +25,16 @@
  * - `Drive calls the declared ExtHostContext methods in order`: fake RPC
  *   records the five `DriveCalls` in order with exact arguments (including the
  *   initial `$acceptConfigurationChanged` with `ConfigurationData(InitData)`
- *   and an empty change); empty `LAND_ACTIVATE_EVENT` skips
- *   `$activateByEvent`; `LAND_DRIVE_DELAY_MS` overrides the default delay.
+ *   and an empty change, and an empty `$startExtensionHost` delta); empty
+ *   `LAND_ACTIVATE_EVENT` skips `$activateByEvent`; `LAND_DRIVE_DELAY_MS`
+ *   overrides the default delay.
+ * - `Drive sends an empty extension delta so the seeded registry keeps 95
+ *   unique extensions`: with 95 init-data extensions, the `$startExtensionHost`
+ *   delta has empty `toAdd`/`myToAdd`/`toRemove`/`myToRemove`/
+ *   `addActivationEvents` and carries `versionId`; applying it to a model of
+ *   the vanilla `ExtHostExtensionService` (constructor seeds both registries
+ *   from init data, `deltaExtensions` concatenates old + `toAdd` and logs
+ *   duplicates) logs nothing and leaves the global and local registries at 95.
  * - `Drive initializes configuration from InitData.landConfiguration`: the
  *   normalized payload with real nested contents is sent to both
  *   `$initializeConfiguration` and the initial `$acceptConfigurationChanged`
@@ -588,13 +596,13 @@ describe("Drive boundary", () => {
 		]);
 
 		expect(Calls[3]![2][0]).toEqual({
-			addActivationEvents: { "acme.alpha": ["onStartup"] },
+			addActivationEvents: {},
 
-			myToAdd: [{ value: "acme.alpha" }],
+			myToAdd: [],
 
 			myToRemove: [],
 
-			toAdd: [{ name: "alpha" }],
+			toAdd: [],
 
 			toRemove: [],
 
@@ -602,6 +610,122 @@ describe("Drive boundary", () => {
 		});
 
 		expect(Calls[4]![2]).toEqual(["*", 0]);
+	});
+
+	it("Drive sends an empty extension delta so the seeded registry keeps 95 unique extensions", async () => {
+		const All = Array.from({ length: 95 }, (_Unused, Index) => ({
+			identifier: {
+				_lower: `vscode.ext${Index}`.toLowerCase(),
+
+				value: `vscode.ext${Index}`,
+			},
+
+			name: `ext${Index}`,
+
+			extensionLocation: { scheme: "file", path: `/extensions/ext${Index}` },
+		}));
+
+		const Extensions = {
+			activationEvents: Object.fromEntries(
+				All.map((Extension) => [Extension.identifier.value, ["onStartup"]]),
+			),
+
+			allExtensions: All,
+
+			myExtensions: All.map((Extension) => Extension.identifier),
+
+			versionId: 7,
+		};
+
+		const { Calls, RPC } = FakeRPC();
+
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
+
+		await Drive(RPC, ExtHostContext, { extensions: Extensions }, 0);
+
+		const StartCall = Calls.find(([, Method]) => Method === "$startExtensionHost");
+
+		expect(StartCall).toBeDefined();
+
+		const Delta = StartCall![2][0];
+
+		expect(Delta.toAdd).toEqual([]);
+
+		expect(Delta.toRemove).toEqual([]);
+
+		expect(Delta.myToAdd).toEqual([]);
+
+		expect(Delta.myToRemove).toEqual([]);
+
+		expect(Delta.addActivationEvents).toEqual({});
+
+		expect(Delta.versionId).toBe(7);
+
+		// Model the vanilla `ExtHostExtensionService`: the constructor seeds
+		// the global registry from `initData.extensions.allExtensions` and the
+		// local registry from `myExtensions`; `applyExtensionsDelta` then
+		// concatenates the old descriptions with `toAdd` inside
+		// `ExtensionDescriptionRegistry.deltaExtensions`, where a repeated
+		// identifier logs "is already registered" and is skipped.
+		const Errors: string[] = [];
+
+		const BuildRegistry = (Descriptions: any[]): Map<string, any> => {
+			const Registry = new Map<string, any>();
+
+			for (const Description of Descriptions) {
+				if (Registry.has(Description.identifier.value)) {
+					Errors.push(
+						`Extension \`${Description.identifier.value}\` is already registered`,
+					);
+
+					continue;
+				}
+
+				Registry.set(Description.identifier.value, Description);
+			}
+
+			return Registry;
+		};
+
+		const Global = BuildRegistry(Extensions.allExtensions);
+
+		const MyIDs = new Set(
+			Extensions.myExtensions.map((Identifier) => Identifier.value),
+		);
+
+		const Local = BuildRegistry(
+			Extensions.allExtensions.filter((Extension) =>
+				MyIDs.has(Extension.identifier.value),
+			),
+		);
+
+		expect(Errors).toEqual([]);
+
+		expect(Global.size).toBe(95);
+
+		expect(Local.size).toBe(95);
+
+		const NextGlobal = BuildRegistry([...Global.values()].concat(Delta.toAdd));
+
+		const NextMyIDs = new Set<string>([...Local.keys()]);
+
+		for (const Identifier of Delta.myToRemove) {
+			NextMyIDs.delete(Identifier.value);
+		}
+
+		for (const Identifier of Delta.myToAdd) {
+			NextMyIDs.add(Identifier.value);
+		}
+
+		const NextLocal = new Map(
+			[...NextGlobal].filter(([Key]) => NextMyIDs.has(Key)),
+		);
+
+		expect(Errors).toEqual([]);
+
+		expect(NextGlobal.size).toBe(95);
+
+		expect(NextLocal.size).toBe(95);
 	});
 
 	it("empty LAND_ACTIVATE_EVENT skips $activateByEvent", async () => {

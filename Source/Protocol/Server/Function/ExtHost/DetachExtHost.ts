@@ -8,9 +8,19 @@ import type ExtHostSink from "../../Interface/ExtHostSink.js";
 
 import State from "../../Value/State.js";
 
-/** Clears the registered ext-host sink (optionally only when it is `Sink`). */
+/**
+ * Clears the registered ext-host sink (optionally only when it is `Sink`) and
+ * drops frames still queued for that session; frames that arrive afterwards
+ * are queued for the next ext-host session.
+ */
 export default (Sink?: ExtHostSink): void => {
 	if (!Sink || State.ExtHost === Sink) {
 		State.ExtHost = undefined;
+
+		State.ExtHostReady = false;
+
+		State.PendingExtHostFrames = [];
+
+		State.PendingExtHostBytes = 0;
 	}
 };

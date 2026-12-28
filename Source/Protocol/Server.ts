@@ -46,7 +46,11 @@
  *   `Cocoon:Server:UnmappedNotification/Request:<method>`.
  * - `AttachExtHost(Sink)` registers the accepted ext-host connection's
  *   protocol as `{ Send(Bytes), OnData(Next) }`; `DetachExtHost` clears it and
- *   `SendToExtHost` writes one frame to it (returns `false` when detached).
+ *   `SendToExtHost` writes one frame to it once `MarkExtHostReady` marked the
+ *   RPC handshake complete. Frames sent before attach or before the ext host
+ *   reaches RPC phase are queued in arrival order and flushed by
+ *   `MarkExtHostReady`; `SendToExtHost` returns `false` only when the bounded
+ *   pending queue is full.
  *   `DecodeExtensionHostMessage(Parameter)` parses the
  *   `extensionHostMessage` notification JSON (`{ data: number[] }`) into bytes.
  * - With a sink attached, every ext-host frame delivered to `OnData` is relayed
@@ -127,6 +131,8 @@ export { default as AttachExtHost } from "./Server/Function/ExtHost/AttachExtHos
 export { default as DetachExtHost } from "./Server/Function/ExtHost/DetachExtHost.js";
 
 export { default as SendToExtHost } from "./Server/Function/ExtHost/SendToExtHost.js";
+
+export { default as MarkExtHostReady } from "./Server/Function/ExtHost/MarkExtHostReady.js";
 
 export { default as DecodeExtensionHostMessage } from "./Server/Function/ExtHost/DecodeExtensionHostMessage.js";
 

@@ -51,13 +51,21 @@ export default async (
 		EmptyConfigurationChange,
 	);
 
+	// The vanilla `ExtHostExtensionService` constructor already seeds its
+	// global registry from `initData.extensions.allExtensions` and its local
+	// registry from `initData.extensions.myExtensions`. `$startExtensionHost`
+	// expects only the delta relative to that snapshot (upstream sends the
+	// empty delta produced by `ExtensionHostExtensions.set` against the same
+	// snapshot), so re-sending the full list would concatenate every
+	// description with itself and log "already registered" for each one.
+	// Keep the call: it is what opens the extension-host startup barriers.
 	await ExtensionService.$startExtensionHost({
-		addActivationEvents: InitData.extensions.activationEvents ?? {},
-		myToAdd: InitData.extensions.myExtensions ?? [],
+		addActivationEvents: {},
+		myToAdd: [],
 		myToRemove: [],
-		toAdd: InitData.extensions.allExtensions ?? [],
+		toAdd: [],
 		toRemove: [],
-		versionId: InitData.extensions.versionId ?? 1,
+		versionId: InitData.extensions?.versionId ?? 1,
 	});
 
 	const Event = process.env["LAND_ACTIVATE_EVENT"] ?? "*";
