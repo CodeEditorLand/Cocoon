@@ -4,7 +4,7 @@
  * @module Protocol/ReverseDefaults/Function/NormalizeBufferList
  */
 
-import BufferBytes from "./BufferBytes.js";
+import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
 
 /** Normalizes one explicit buffer list (never synthesizes a buffer). */
 export default function NormalizeBufferList(Value: unknown): Uint8Array[] {

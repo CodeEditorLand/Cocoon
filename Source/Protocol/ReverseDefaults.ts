@@ -91,11 +91,11 @@ export type { default as ExtensionHostLifecycleSnapshotShape } from "./ReverseDe
 
 export { default as LoadBridgeRuntime } from "./ReverseDefaults/Function/LoadBridgeRuntime.js";
 
-export { default as DecodeBase64 } from "./ReverseDefaults/Function/DecodeBase64.js";
+export { default as DecodeBase64 } from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
-export { default as EncodeBytesBase64 } from "./ReverseDefaults/Function/EncodeBytesBase64.js";
+export { default as EncodeBytesBase64 } from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
-export { default as BufferBytes } from "./ReverseDefaults/Function/BufferBytes.js";
+export { default as BufferBytes } from "@codeeditorland/common/Target/Function/BufferBytes.js";
 
 export { default as NormalizeBufferList } from "./ReverseDefaults/Function/NormalizeBufferList.js";
 
