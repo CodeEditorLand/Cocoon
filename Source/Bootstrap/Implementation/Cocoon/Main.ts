@@ -343,6 +343,12 @@
  *   the stdio-framed child (`RunStdio`).
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
  * - Does not sandbox the extension host: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
+ * - In-process hosting segments the extension-host log per run:
+ *   `PrepareRunLog(InitData)` creates `<logsLocation>/runs/<runID>/exthost.log`
+ *   with a `[land-run]` header plus `<logsLocation>/exthost-run.json`, and
+ *   `InstallRunScopedExtensionHostLog` redirects the upstream `exthost` logger
+ *   there with rotation disabled before `extensionHostProcess.js` is imported;
+ *   earlier run directories are preserved.
  */
 
 import path from "node:path";
@@ -379,6 +385,11 @@ import {
 	CreateReverse,
 	type ReverseDispatcher,
 } from "../../../Protocol/Reverse.js";
+
+import {
+	InstallRunScopedExtensionHostLog,
+	PrepareRunLog,
+} from "../../../Protocol/RunLog.js";
 
 import {
 	ExtensionHostLifecycleSnapshot,
@@ -957,6 +968,24 @@ await (async (): Promise<void> => {
 	} catch (Error) {
 		console.error(
 			"[cocoon] failed to install idempotent extension host start:",
+
+			Error,
+		);
+	}
+
+	// Segment the extension host's own log per run. Upstream creates
+	// `<logsLocation>/exthost.log` with a 5 MB x 6 rotating spdlog sink; the
+	// shared logs root would otherwise rotate or truncate this run's header
+	// and activation lines mid-run. Redirect only the exthost logger to
+	// `<logsLocation>/runs/<runID>/exthost.log` with rotation disabled and
+	// leave extension/output loggers on their existing shared paths.
+	try {
+		const RunLog = PrepareRunLog(InitData);
+
+		await InstallRunScopedExtensionHostLog(Out, RunLog, Load);
+	} catch (Error) {
+		console.error(
+			"[cocoon] run-scoped extension-host log unavailable; using shared log:",
 
 			Error,
 		);

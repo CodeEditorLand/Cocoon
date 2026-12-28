@@ -4,10 +4,16 @@
  * @module Protocol/Reverse/Documents/Function/DocumentKeyOf
  */
 
-/** Stable map key for one URI component record. */
+import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
-export default (URI: any): string => {
-	return JSON.stringify([
+/**
+ * Stable map key for one URI component record: the shared canonical URI key,
+ * with the legacy JSON-tuple fallback for records without a URI shape.
+ */
+
+export default (URI: any): string =>
+	NormalizeURIKey(URI) ??
+	JSON.stringify([
 		URI?.scheme ?? "",
 
 		URI?.authority ?? "",
@@ -18,4 +24,3 @@ export default (URI: any): string => {
 
 		URI?.fragment ?? "",
 	]);
-};

@@ -177,8 +177,12 @@
  *   cancelled. Pending quick-input promises and event queues are process-wide
  *   in `Protocol/Relay`; `Protocol/Reverse` keeps a per-dispatcher
  *   `ReverseState.QuickInput` mirror of sessions and resolved requests.
- *   Provider registrations are still forwarded so Mountain keeps its own
- *   acknowledgements.
+ *   Provider registrations and other MainThread calls follow the shared
+ *   ownership policy (`Protocol/Ownership/MainThreadOwnership.ts`):
+ *   `StockRenderer` methods (language-feature registrations/unregister,
+ *   diagnostics change/clear, decoration register/unregister/onDidChange)
+ *   return resolved `undefined` without forwarding to Mountain; `Mountain`
+ *   and `Split` methods keep forwarding.
  * - `ResetRelayState()` cancels pending `$show`/`$input` promises with
  *   `undefined` and wakes long-poll waiters with empty arrays; it does not
  *   notify the ext host or Mountain. It is called when a new protocol session

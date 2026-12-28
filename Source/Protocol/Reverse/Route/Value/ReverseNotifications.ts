@@ -253,8 +253,10 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptConfigurationChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Data =
-				ConfigurationDataPayloadOf(Payload) ?? State.Configuration;
+			// Never fall back to `State.Configuration`: a notification without
+			// its own full snapshot must fail loudly instead of silently
+			// re-accepting the previous value (which left extensions stale).
+			const Data = ConfigurationDataPayloadOf(Payload);
 
 			if (!Data) {
 				throw new gRPCError(
@@ -292,8 +294,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$acceptConfigurationChanged",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Data =
-				ConfigurationDataPayloadOf(Payload) ?? State.Configuration;
+			const Data = ConfigurationDataPayloadOf(Payload);
 
 			if (!Data) {
 				throw new gRPCError(

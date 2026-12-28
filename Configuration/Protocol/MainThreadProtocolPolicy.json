@@ -1,0 +1,680 @@
+{
+	"Schema": "Land.MainThreadProtocolPolicy/1",
+	"Source": {
+		"Facts": "Element/Rest/Generated/Fact/vscode-protocol.json",
+		"Upstream": "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+		"Generator": "node Element/Cocoon/Configuration/Protocol/GenerateMainThreadProtocol.mjs"
+	},
+	"WireDerivation": {
+		"SCMSurfaces": [
+			"MainThreadSCMShape",
+			"MainThreadQuickDiffShape"
+		],
+		"AmbiguousNames": [
+			"show",
+			"dispose",
+			"reveal",
+			"register",
+			"close",
+			"update",
+			"clear",
+			"refresh",
+			"postMessage",
+			"setHtml",
+			"setOptions",
+			"setTitle",
+			"setMessage",
+			"setBadge"
+		],
+		"WireOverrides": {
+			"MainThreadConfigurationShape/$removeConfigurationOption": {
+				"Wire": "Configuration.Update",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadConfigurationShape/$updateConfigurationOption": {
+				"Wire": "Configuration.Update",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadDiaglogsShape/$showOpenDialog": {
+				"Wire": "UserInterface.ShowOpenDialog",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadDiaglogsShape/$showSaveDialog": {
+				"Wire": "UserInterface.ShowSaveDialog",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$copy": {
+				"Wire": "fs.copy",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$delete": {
+				"Wire": "fs.delete",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$mkdir": {
+				"Wire": "fs.createDir",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$readFile": {
+				"Wire": "fs.readFile",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$readdir": {
+				"Wire": "fs.readdir",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$rename": {
+				"Wire": "fs.rename",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$stat": {
+				"Wire": "fs.stat",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$unregisterProvider": {
+				"Wire": "unregisterFileSystemProvider",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadFileSystemShape/$writeFile": {
+				"Wire": "fs.writeFile",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadOutputServiceShape/$close": {
+				"Wire": "output.dispose",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadOutputServiceShape/$dispose": {
+				"Wire": "output.dispose",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadOutputServiceShape/$register": {
+				"Wire": "output.create",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadOutputServiceShape/$reveal": {
+				"Wire": "output.show",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadOutputServiceShape/$update": {
+				"Wire": "output.replace",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadStatusBarShape/$disposeEntry": {
+				"Wire": "$statusBar:dispose",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadStatusBarShape/$setEntry": {
+				"Wire": "$statusBar:set",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$createTerminal": {
+				"Wire": "$terminal:create",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$dispose": {
+				"Wire": "$terminal:dispose",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$hide": {
+				"Wire": "Terminal.Hide",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$registerProfileProvider": {
+				"Wire": "Terminal.RegisterProfileProvider",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$sendText": {
+				"Wire": "$terminal:sendText",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection": {
+				"Wire": "$terminal:setEnvironmentVariableCollection",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$show": {
+				"Wire": "Terminal.Show",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTerminalServiceShape/$unregisterProfileProvider": {
+				"Wire": "Terminal.UnregisterProfileProvider",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTextEditorsShape/$tryShowTextDocument": {
+				"Wire": "showTextDocument",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$disposeTree": {
+				"Wire": "tree.dispose",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$refresh": {
+				"Wire": "$tree:refresh",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$registerTreeViewDataProvider": {
+				"Wire": "$tree:register",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$resolveDropFileData": {
+				"Wire": "$tree:resolveDropFileData",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$reveal": {
+				"Wire": "tree.reveal",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$setBadge": {
+				"Wire": "$tree:setBadge",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$setMessage": {
+				"Wire": "$tree:setMessage",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadTreeViewsShape/$setTitle": {
+				"Wire": "$tree:setTitle",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewPanelsShape/$createWebviewPanel": {
+				"Wire": "$webview:create",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewPanelsShape/$disposeWebview": {
+				"Wire": "webview.dispose",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewPanelsShape/$reveal": {
+				"Wire": "webview.reveal",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewPanelsShape/$setIconPath": {
+				"Wire": "webview.setIconPath",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewPanelsShape/$setTitle": {
+				"Wire": "webview.setTitle",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewViewsShape/$registerWebviewViewProvider": {
+				"Wire": "webview.registerView",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewViewsShape/$setWebviewViewBadge": {
+				"Wire": "webview.setViewBadge",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewViewsShape/$setWebviewViewDescription": {
+				"Wire": "webview.setViewDescription",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewViewsShape/$setWebviewViewTitle": {
+				"Wire": "webview.setViewTitle",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewViewsShape/$show": {
+				"Wire": "webview.show",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider": {
+				"Wire": "webview.unregisterView",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewsShape/$postMessage": {
+				"Wire": "webview.postMessage",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewsShape/$setHtml": {
+				"Wire": "webview.setHtml",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWebviewsShape/$setOptions": {
+				"Wire": "webview.setOptions",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWorkspaceShape/$isResourceTrusted": {
+				"Wire": "Workspace.IsResourceTrusted",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWorkspaceShape/$requestResourceTrust": {
+				"Wire": "Workspace.RequestResourceTrust",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWorkspaceShape/$save": {
+				"Wire": "Workspace.Save",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWorkspaceShape/$startFileSearch": {
+				"Wire": "findFiles",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWorkspaceShape/$startTextSearch": {
+				"Wire": "findTextInFiles",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			},
+			"MainThreadWorkspaceShape/$updateWorkspaceFolders": {
+				"Wire": "$updateWorkspaceFolders",
+				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+			}
+		},
+		"LegacyWireRows": {
+			"MainThreadOutputServiceShape/$show": {
+				"Wire": "output.show",
+				"Reason": "Legacy wire alias kept for compatibility; the method is no longer declared in extHost.protocol.ts."
+			},
+			"MainThreadQuickOpenShape/$showInputBox": {
+				"Wire": "UserInterface.ShowInputBox",
+				"Reason": "Legacy wire alias kept for compatibility; the method is no longer declared in extHost.protocol.ts."
+			},
+			"MainThreadTerminalServiceShape/$resize": {
+				"Wire": "Terminal.Resize",
+				"Reason": "Legacy wire alias kept for compatibility; the method is no longer declared in extHost.protocol.ts."
+			},
+			"MainThreadTextEditorsShape/$showTextDocument": {
+				"Wire": "showTextDocument",
+				"Reason": "Legacy wire alias kept for compatibility; the method is no longer declared in extHost.protocol.ts."
+			},
+			"MainThreadWorkspaceShape/$saveAs": {
+				"Wire": "Workspace.SaveAs",
+				"Reason": "Legacy wire alias kept for compatibility; the method is no longer declared in extHost.protocol.ts."
+			}
+		},
+		"DefaultRule": "Shape-qualified explicit override wins; else $scm:<bare> for SCM surfaces; else <Shape>.<bare> for ambiguous bare names; else <bare>."
+	},
+	"Ownership": {
+		"ReviewedShapes": [
+			"MainThreadAiEmbeddingVectorShape",
+			"MainThreadAiRelatedInformationShape",
+			"MainThreadAiSettingsSearchShape",
+			"MainThreadAuthenticationShape",
+			"MainThreadBrowserTunnelProxyShape",
+			"MainThreadBrowsersShape",
+			"MainThreadBulkEditsShape",
+			"MainThreadChatAgentsShape2",
+			"MainThreadChatArtifactIntegrationsShape",
+			"MainThreadChatContextShape",
+			"MainThreadChatDebugShape",
+			"MainThreadChatInputNotificationShape",
+			"MainThreadChatOutputRendererShape",
+			"MainThreadChatQuotaShape",
+			"MainThreadChatSessionsShape",
+			"MainThreadChatStatusShape",
+			"MainThreadClipboardShape",
+			"MainThreadCodeMapperShape",
+			"MainThreadCommandsShape",
+			"MainThreadCommentThreadsViewShape",
+			"MainThreadCommentsShape",
+			"MainThreadConfigurationShape",
+			"MainThreadConsoleShape",
+			"MainThreadCustomEditorsShape",
+			"MainThreadDataChannelsShape",
+			"MainThreadDebugServiceShape",
+			"MainThreadDecorationsShape",
+			"MainThreadDiaglogsShape",
+			"MainThreadDiagnosticsShape",
+			"MainThreadDocumentContentProvidersShape",
+			"MainThreadDocumentDiffShape",
+			"MainThreadDocumentsShape",
+			"MainThreadDownloadServiceShape",
+			"MainThreadEditorInsetsShape",
+			"MainThreadEditorTabsShape",
+			"MainThreadEmbeddingsShape",
+			"MainThreadErrorsShape",
+			"MainThreadExtensionServiceShape",
+			"MainThreadFileSystemEventServiceShape",
+			"MainThreadFileSystemShape",
+			"MainThreadGitHubShape",
+			"MainThreadInteractiveShape",
+			"MainThreadLabelServiceShape",
+			"MainThreadLanguageFeaturesShape",
+			"MainThreadLanguageModelToolsShape",
+			"MainThreadLanguageModelsShape",
+			"MainThreadLanguagesShape",
+			"MainThreadLocalizationShape",
+			"MainThreadLoggerShape",
+			"MainThreadManagedSocketsShape",
+			"MainThreadMcpShape",
+			"MainThreadMessageServiceShape",
+			"MainThreadMeteredConnectionShape",
+			"MainThreadNotebookDocumentsShape",
+			"MainThreadNotebookEditorsShape",
+			"MainThreadNotebookKernelsShape",
+			"MainThreadNotebookRenderersShape",
+			"MainThreadNotebookShape",
+			"MainThreadOutputServiceShape",
+			"MainThreadPowerShape",
+			"MainThreadProfileContentHandlersShape",
+			"MainThreadProgressShape",
+			"MainThreadQuickDiffShape",
+			"MainThreadQuickOpenShape",
+			"MainThreadRemoteAgentHostsShape",
+			"MainThreadSCMShape",
+			"MainThreadSearchShape",
+			"MainThreadSecretStateShape",
+			"MainThreadShareShape",
+			"MainThreadSpeechShape",
+			"MainThreadStatusBarShape",
+			"MainThreadStorageShape",
+			"MainThreadTaskShape",
+			"MainThreadTelemetryShape",
+			"MainThreadTerminalServiceShape",
+			"MainThreadTerminalShellIntegrationShape",
+			"MainThreadTestingShape",
+			"MainThreadTextEditorsShape",
+			"MainThreadThemingShape",
+			"MainThreadTimelineShape",
+			"MainThreadTreeViewsShape",
+			"MainThreadTunnelServiceShape",
+			"MainThreadUriOpenersShape",
+			"MainThreadUrlsShape",
+			"MainThreadWebviewPanelsShape",
+			"MainThreadWebviewViewsShape",
+			"MainThreadWebviewsShape",
+			"MainThreadWindowShape",
+			"MainThreadWorkspaceShape"
+		],
+		"DefaultOwner": "Split",
+		"DefaultReason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"ShapeRules": {
+			"MainThreadLanguageFeaturesShape": [
+				{
+					"Owner": "StockRenderer",
+					"Methods": [
+						"registerDocumentSymbolProvider",
+						"registerStructuralDiffProvider",
+						"registerCodeLensSupport",
+						"registerDefinitionSupport",
+						"registerDeclarationSupport",
+						"registerImplementationSupport",
+						"registerTypeDefinitionSupport",
+						"registerHoverProvider",
+						"registerEvaluatableExpressionProvider",
+						"registerInlineValuesProvider",
+						"registerDocumentHighlightProvider",
+						"registerMultiDocumentHighlightProvider",
+						"registerLinkedEditingRangeProvider",
+						"registerReferenceSupport",
+						"registerCodeActionSupport",
+						"registerPasteEditProvider",
+						"registerDocumentFormattingSupport",
+						"registerRangeFormattingSupport",
+						"registerOnTypeFormattingSupport",
+						"registerNavigateTypeSupport",
+						"registerRenameSupport",
+						"registerNewSymbolNamesProvider",
+						"registerDocumentSemanticTokensProvider",
+						"registerDocumentRangeSemanticTokensProvider",
+						"registerCompletionsProvider",
+						"registerInlineCompletionsSupport",
+						"registerSignatureHelpProvider",
+						"registerInlayHintsProvider",
+						"registerDocumentLinkProvider",
+						"registerDocumentColorProvider",
+						"registerFoldingRangeProvider",
+						"registerSelectionRangeProvider",
+						"registerCallHierarchyProvider",
+						"registerTypeHierarchyProvider",
+						"registerDocumentOnDropEditProvider",
+						"unregister"
+					],
+					"Reason": "stock MainThreadLanguageFeatures owns provider registration."
+				},
+				{
+					"Owner": "Mountain",
+					"Prefixes": [
+						"provide",
+						"prepare"
+					],
+					"Reason": "provider invocation is Mountain-owned, not an ext-host registration."
+				},
+				{
+					"Owner": "Split",
+					"Methods": [
+						"emitCodeLensEvent",
+						"emitInlineValuesEvent",
+						"emitDocumentSemanticTokensEvent",
+						"emitDocumentRangeSemanticTokensEvent",
+						"emitInlayHintsEvent",
+						"emitFoldingRangeEvent",
+						"emitInlineCompletionsChange",
+						"emitInlineCompletionModelInfoChange",
+						"emitInlineCompletionProviderOptionsChange",
+						"resolvePasteFileData",
+						"resolveDocumentOnDropFileData",
+						"setLanguageConfiguration"
+					],
+					"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding)."
+				}
+			],
+			"MainThreadDiagnosticsShape": [
+				{
+					"Owner": "StockRenderer",
+					"Methods": [
+						"changeMany",
+						"clear"
+					],
+					"Reason": "stock MainThreadDiagnostics owns marker updates."
+				}
+			],
+			"MainThreadDecorationsShape": [
+				{
+					"Owner": "StockRenderer",
+					"Methods": [
+						"registerDecorationProvider",
+						"unregisterDecorationProvider",
+						"onDidChange"
+					],
+					"Reason": "stock MainThreadDecorations owns decoration providers."
+				}
+			],
+			"MainThreadOutputServiceShape": [
+				{
+					"Owner": "Split",
+					"Methods": [
+						"register",
+						"update",
+						"reveal",
+						"close",
+						"dispose"
+					],
+					"Reason": "output registration returns an awaited channel id; keep Mountain forwarding until a renderer-reply-only wait exists."
+				}
+			]
+		}
+	},
+	"PayloadShapes": {
+		"$tryStartChatRequest": {
+			"Kind": "ChatBuffers",
+			"ArgumentIndex": 3,
+			"Reason": "Chat streaming data parts carry VSBuffer values that JSON.stringify would flatten."
+		},
+		"$reportResponsePart": {
+			"Kind": "ChatBuffers",
+			"ArgumentIndex": 1,
+			"Reason": "Chat response parts carry VSBuffer values that JSON.stringify would flatten."
+		},
+		"$readFile": {
+			"Kind": "Object",
+			"Fields": {
+				"options": 1,
+				"path": 0,
+				"uri": 0
+			},
+			"Reason": "Preserves current RelayParameters payload layout: upstream declares only (resource); Args[1] is undefined options in the current runtime.",
+			"AllowOutOfRangeArguments": true
+		},
+		"$stat": {
+			"Kind": "Object",
+			"Fields": {
+				"options": 1,
+				"path": 0,
+				"uri": 0
+			},
+			"Reason": "Preserves current RelayParameters payload layout: upstream declares only (resource); Args[1] is undefined options in the current runtime.",
+			"AllowOutOfRangeArguments": true
+		},
+		"$readdir": {
+			"Kind": "Object",
+			"Fields": {
+				"options": 1,
+				"path": 0,
+				"uri": 0
+			},
+			"Reason": "Preserves current RelayParameters payload layout: upstream declares only (resource); Args[1] is undefined options in the current runtime.",
+			"AllowOutOfRangeArguments": true
+		},
+		"$mkdir": {
+			"Kind": "Object",
+			"Fields": {
+				"options": 1,
+				"path": 0,
+				"uri": 0
+			},
+			"Reason": "Preserves current RelayParameters payload layout: upstream declares only (resource); Args[1] is undefined options in the current runtime.",
+			"AllowOutOfRangeArguments": true
+		},
+		"$delete": {
+			"Kind": "Object",
+			"Fields": {
+				"options": 1,
+				"path": 0,
+				"uri": 0
+			},
+			"Reason": "FileSystem methods take (uri, options); Mountain expects named fields."
+		},
+		"$writeFile": {
+			"Kind": "Object",
+			"Fields": {
+				"content": 1,
+				"options": 2,
+				"path": 0,
+				"uri": 0
+			},
+			"Reason": "Preserves current RelayParameters payload layout: upstream declares (resource, content); Args[2] is undefined options in the current runtime.",
+			"AllowOutOfRangeArguments": true
+		},
+		"$rename": {
+			"Kind": "Object",
+			"Fields": {
+				"from": 0,
+				"options": 2,
+				"to": 1
+			},
+			"Reason": "FileSystem rename/copy take (source, target, options)."
+		},
+		"$copy": {
+			"Kind": "Object",
+			"Fields": {
+				"from": 0,
+				"options": 2,
+				"to": 1
+			},
+			"Reason": "FileSystem rename/copy take (source, target, options)."
+		},
+		"$registerCommand": {
+			"Kind": "Object",
+			"Fields": {
+				"id": 0
+			},
+			"Reason": "Mountain reads the command id as a named field."
+		},
+		"$unregisterCommand": {
+			"Kind": "Object",
+			"Fields": {
+				"commandId": 0,
+				"id": 0
+			},
+			"Reason": "Mountain reads the command id as a named field."
+		},
+		"$registerProfileProvider": {
+			"Kind": "Object",
+			"Fields": {
+				"extensionId": 1,
+				"providerId": 0
+			},
+			"Reason": "Terminal profile provider registration takes (id, extensionIdentifier); Mountain reads named fields."
+		},
+		"$unregisterProfileProvider": {
+			"Kind": "Object",
+			"Fields": {
+				"providerId": 0
+			},
+			"Reason": "Terminal profile provider unregistration takes (id); Mountain reads a named field."
+		},
+		"$getCommands": {
+			"Kind": "Object",
+			"Fields": {},
+			"Reason": "Mountain expects an empty object payload."
+		},
+		"$showMessage": {
+			"Kind": "Object",
+			"Fields": {
+				"commands": 3,
+				"message": 1,
+				"options": 2,
+				"severity": 0
+			},
+			"Reason": "Message service takes (severity, message, options, commands); Mountain expects named fields."
+		},
+		"$showTextDocument": {
+			"Kind": "ShowTextDocument",
+			"Legacy": true,
+			"AliasOf": "MainThreadTextEditorsShape/$tryShowTextDocument",
+			"Reason": "Legacy showTextDocument wire alias; codec derives viewColumn/position/preserveFocus from options."
+		},
+		"$tryShowTextDocument": {
+			"Kind": "ShowTextDocument",
+			"Reason": "Text editor show derives viewColumn/position/preserveFocus from options."
+		},
+		"$startFileSearch": {
+			"Kind": "Object",
+			"Fields": {
+				"exclude": 2,
+				"folder": 1,
+				"include": 0,
+				"maxResults": 3
+			},
+			"Reason": "Preserves current RelayParameters payload layout: upstream declares (includeFolder, options, token); Args[3] maxResults is out of range and field names disagree with the current upstream signature. Drift tracked for the runtime owner.",
+			"AllowOutOfRangeArguments": true
+		},
+		"$findFiles": {
+			"Kind": "Object",
+			"Fields": {
+				"exclude": 2,
+				"folder": 1,
+				"include": 0,
+				"maxResults": 3
+			},
+			"Legacy": true,
+			"AliasOf": "MainThreadWorkspaceShape/$startFileSearch",
+			"Reason": "Preserves current RelayParameters payload layout: upstream declares (includeFolder, options, token); Args[3] maxResults is out of range and field names disagree with the current upstream signature. Drift tracked for the runtime owner.",
+			"AllowOutOfRangeArguments": true
+		},
+		"$startTextSearch": {
+			"Kind": "Object",
+			"Fields": {
+				"folder": 1,
+				"options": 2,
+				"pattern": 0
+			},
+			"Reason": "Workspace text search takes (pattern, folder, options)."
+		},
+		"$findTextInFiles": {
+			"Kind": "Object",
+			"Fields": {
+				"folder": 1,
+				"options": 2,
+				"pattern": 0
+			},
+			"Legacy": true,
+			"AliasOf": "MainThreadWorkspaceShape/$startTextSearch",
+			"Reason": "Legacy findTextInFiles alias of startTextSearch."
+		},
+		"$saveAll": {
+			"Kind": "Object",
+			"Fields": {
+				"includeUntitled": 0
+			},
+			"Reason": "Workspace saveAll takes (includeUntitled)."
+		}
+	}
+}

@@ -58,6 +58,8 @@
  *   deltas are always JSON-argument frames (types 1/2).
  */
 
+import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
+
 const MethodDecoder = new TextDecoder();
 
 const DocumentDeltaMethod = "$acceptDocumentsAndEditorsDelta";
@@ -75,70 +77,9 @@ const Removed = new Set<string>();
 
 const Waiters = new Map<string, Set<(Status: DocumentReadiness) => void>>();
 
-const NormalizePath = (Path: string): string => {
-	let Decoded = Path;
-
-	try {
-		Decoded = decodeURIComponent(Path);
-	} catch {
-		/* keep raw path */
-	}
-
-	let Normalized = Decoded.replace(/\\/g, "/");
-
-	if (/^\/[A-Za-z]:/.test(Normalized)) {
-		Normalized = "/" + Normalized[1]!.toLowerCase() + Normalized.slice(2);
-	}
-
-	return Normalized;
-};
-
-/** Canonical key for a URI string, URI components or tagged URI. */
-export const KeyOfRelayedDocument = (Value: any): string | undefined => {
-	if (typeof Value === "string") {
-		if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Value)) return undefined;
-
-		try {
-			const Parsed = new URL(Value);
-
-			return `${Parsed.protocol.replace(/:$/, "").toLowerCase()}://${Parsed.host}${NormalizePath(Parsed.pathname)}${Parsed.search}${Parsed.hash}`;
-		} catch {
-			return undefined;
-		}
-	}
-
-	if (Value && typeof Value === "object") {
-		if (
-			typeof Value.scheme === "string" &&
-			typeof Value.path === "string"
-		) {
-			const Authority =
-				typeof Value.authority === "string" ? Value.authority : "";
-
-			const Query =
-				typeof Value.query === "string" && Value.query.length > 0
-					? `?${Value.query}`
-					: "";
-
-			const Fragment =
-				typeof Value.fragment === "string" && Value.fragment.length > 0
-					? `#${Value.fragment}`
-					: "";
-
-			return `${Value.scheme.toLowerCase()}://${Authority}${NormalizePath(Value.path)}${Query}${Fragment}`;
-		}
-
-		if (typeof Value.external === "string") {
-			return KeyOfRelayedDocument(Value.external);
-		}
-
-		if (typeof Value.href === "string") {
-			return KeyOfRelayedDocument(Value.href);
-		}
-	}
-
-	return undefined;
-};
+/** Canonical key for a URI string, URI components or tagged URI (shared codec). */
+export const KeyOfRelayedDocument = (Value: any): string | undefined =>
+	NormalizeURIKey(Value);
 
 const ReadUInt32 = (Bytes: Uint8Array, Offset: number): number =>
 	((Bytes[Offset]! << 24) |

@@ -47,7 +47,16 @@ import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/Q
 
 import State from "../Source/Protocol/Server/Value/State.js";
 
+import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
+
+import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
+
 import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
+
+import {
+	DecorationProviderEntries,
+	ResetRelayState,
+} from "../Source/Protocol/Relay.js";
 
 /** Builds one simple-JSON RPCProtocol request frame. */
 function RequestFrame(
@@ -492,6 +501,18 @@ describe("raw ext-host frame ownership filter", () => {
 			ShouldRelayExtHostFrame(RequestFrame("$unregister", [99], 1, 30)),
 		).toBe(true);
 	});
+
+	it("resets ownership state when the ext-host sink attaches and detaches", () => {
+		const Sink = { OnData: () => {} } as any;
+
+		AttachExtHost(Sink);
+
+		expect(State.ExtHost).toBe(Sink);
+
+		DetachExtHost(Sink);
+
+		expect(State.ExtHost).toBeUndefined();
+	});
 });
 
 describe("CreateRelay ownership forwarding", () => {
@@ -543,6 +564,24 @@ describe("CreateRelay ownership forwarding", () => {
 
 			expect(Result, `${Surface} ${Method}`).toBeUndefined();
 		}
+
+		expect(Submit).not.toHaveBeenCalled();
+	});
+
+	it("does not record stock-owned decoration handles for the Sky aggregate provider", async () => {
+		ResetRelayState();
+
+		const Hook = CreateRelay({ Timeout: 1000 });
+
+		await expect(
+			Hook(
+				"ExtHostRPC/MainThreadDecorationsShape",
+				"$registerDecorationProvider",
+				[77, "acme.decorations"],
+			),
+		).resolves.toBeUndefined();
+
+		expect(DecorationProviderEntries()).toEqual([]);
 
 		expect(Submit).not.toHaveBeenCalled();
 	});

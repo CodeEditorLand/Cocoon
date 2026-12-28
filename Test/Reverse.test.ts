@@ -3139,6 +3139,102 @@ describe("Cocoon reverse bridge", () => {
 		});
 	});
 
+	it("configuration.changed never falls back to a cached snapshot when payload data is missing", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Configuration = {
+			defaults: {
+				contents: { css: { lint: { emptyRules: "warning" } } },
+
+				keys: ["css.lint.emptyRules"],
+
+				overrides: [],
+			},
+		};
+
+		await Reverse.Notification(
+			"configuration.changed",
+
+			JSON.stringify({
+				change: { keys: ["css.lint.emptyRules"], overrides: [] },
+
+				configuration: Configuration,
+			}),
+		);
+
+		expect(RPC.Calls).toHaveLength(1);
+
+		await expect(
+			Reverse.Notification(
+				"configuration.changed",
+
+				JSON.stringify({
+					change: { keys: ["css.lint.emptyRules"], overrides: [] },
+				}),
+			),
+		).rejects.toMatchObject({
+			Status: gRPCStatus.InvalidArgument,
+
+			message:
+				"Cocoon:Reverse:MissingConfiguration:configuration.changed",
+		});
+
+		expect(RPC.Calls).toHaveLength(1);
+	});
+
+	it("configuration.changed forwards a changed CSS lint value and suppresses exact repeats", async () => {
+		const RPC = FakeRPC();
+
+		const Reverse = CreateReverse(RPC, ExtHostContext);
+
+		const Payload = (EmptyRules: string) =>
+			JSON.stringify({
+				change: { keys: ["css.lint.emptyRules"], overrides: [] },
+
+				configuration: {
+					defaults: {
+						contents: { css: { lint: { emptyRules: EmptyRules } } },
+
+						keys: ["css.lint.emptyRules"],
+
+						overrides: [],
+					},
+
+					userLocal: {
+						contents: { css: { lint: { emptyRules: EmptyRules } } },
+
+						keys: ["css.lint.emptyRules"],
+
+						overrides: [],
+					},
+				},
+			});
+
+		await Reverse.Notification("configuration.changed", Payload("warning"));
+
+		await Reverse.Notification("configuration.changed", Payload("error"));
+
+		await Reverse.Notification("configuration.changed", Payload("error"));
+
+		expect(RPC.Calls).toHaveLength(2);
+
+		expect(
+			RPC.Calls[1]!.Args[0].defaults.contents.css.lint.emptyRules,
+		).toBe("error");
+
+		expect(
+			RPC.Calls[1]!.Args[0].userLocal.contents.css.lint.emptyRules,
+		).toBe("error");
+
+		expect(RPC.Calls[1]!.Args[1]).toEqual({
+			keys: ["css.lint.emptyRules"],
+
+			overrides: [],
+		});
+	});
+
 	it("$deltaWorkSpaceFolders calls ExtHostWorkspace.$acceptWorkspaceData", async () => {
 		const RPC = FakeRPC();
 

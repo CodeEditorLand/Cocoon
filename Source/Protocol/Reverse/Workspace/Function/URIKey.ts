@@ -4,14 +4,8 @@
  * @module Protocol/Reverse/Workspace/Function/URIKey
  */
 
-import { NormalizeURI } from "../../../InitData.js";
+import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
-/** Stable comparison key for a URI component record or string. */
+/** Stable comparison key for a URI component record or string (shared codec). */
 
-export default (Value: any): string => {
-	const URI = NormalizeURI(Value);
-
-	if (!URI || typeof URI !== "object") return String(URI);
-
-	return `${URI.scheme ?? ""}://${URI.authority ?? ""}${URI.path ?? ""}`;
-};
+export default (Value: any): string => NormalizeURIKey(Value) ?? String(Value);
