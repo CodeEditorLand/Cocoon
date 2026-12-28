@@ -357,8 +357,6 @@ import { pathToFileURL } from "node:url";
 
 import RegisterBridge from "../../../Bridge/MainContext/Function/RegisterBridge.js";
 
-import RendererOwnedShapes from "../../../Protocol/MainContext/Value/RendererOwnedShapes.js";
-
 import RegisterDebug from "../../../Hooks/Debug/Function/Register.js";
 
 import StartDebug from "../../../Hooks/Debug/Function/Start.js";
@@ -381,6 +379,8 @@ import type Ledger from "../../../Protocol/MainContext/Interface/Ledger.js";
 
 import { CreateRelay, ResetRelayState } from "../../../Protocol/Relay.js";
 
+import { ReplyRoutingSnapshot } from "../../../Protocol/Reply.js";
+
 import {
 	CreateReverse,
 	type ReverseDispatcher,
@@ -400,6 +400,8 @@ import {
 	TrackExtensionHostStorageCall,
 	WaitForExtensionHostStorageFlush,
 } from "../../../Protocol/ReverseDefaults.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
 import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
 
@@ -480,12 +482,24 @@ function RegisterMainHandlers(
 
 		undefined,
 
-		RendererOwnedShapes,
+		(Surface: string, Method: string, Pending: Promise<unknown>) => {
+			if (
+				Surface === "ExtHostRPC/MainThreadStorageShape" &&
+				(Method === "$setValue" ||
+					Method === "$initializeExtensionStorage" ||
+					Method === "$registerExtensionStorageKeysToSync")
+			) {
+				return TrackExtensionHostStorageCall(Pending);
+			}
+
+			return Pending;
+		},
 	);
 }
 
 /** Budget for the exit gate's storage flush before the process exits. */
-const StorageFlushTimeoutMs = 1500;
+const StorageFlushTimeoutMs =
+	ResolveOperationClass("Storage.Flush").TimeoutMilliseconds;
 
 /**
  * Installs the graceful exit gate around `process.exit`.
@@ -611,6 +625,8 @@ await (async (): Promise<void> => {
 			Lifecycle: ExtensionHostLifecycleSnapshot(),
 
 			MainContext: Snapshot(Ledger),
+
+			ReplyRouting: ReplyRoutingSnapshot(),
 		}),
 	});
 

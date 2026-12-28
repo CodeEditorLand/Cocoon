@@ -25,7 +25,12 @@
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 
-const Mode = (process.env["Mend"] ?? "short").trim();
+import {
+	Mend,
+	ReadEnvironmentText,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+const Mode = (ReadEnvironmentText(Mend) ?? "short").trim();
 
 const ModeWord = Mode.toLowerCase();
 
@@ -36,7 +41,7 @@ const Long = ModeWord === "long";
 const DebugEnabled = Long;
 
 const AllowList: ReadonlySet<string> | undefined = (() => {
-	const Raw = process.env["Mend"];
+	const Raw = ReadEnvironmentText(Mend);
 
 	if (!Raw || Raw.trim().length === 0) return undefined;
 

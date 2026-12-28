@@ -10,6 +10,8 @@ import * as NodeHTTPS from "node:https";
 
 import { ResolveTelemetryEvent } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import Configuration from "../Value/Configuration.js";
 
 import State from "../Value/State.js";
@@ -38,10 +40,12 @@ const MAX_QUEUED_SPANS = 256;
 const MAX_ATTEMPTS = 4;
 
 /** First retry delay; doubled per consecutive failure. */
-const RETRY_BASE_MS = 100;
+const RETRY_BASE_MS =
+	ResolveOperationClass("Telemetry.RetryBase").RetryMilliseconds;
 
 /** Ceiling for the exponential retry delay. */
-const RETRY_CAP_MS = 2_000;
+const RETRY_CAP_MS =
+	ResolveOperationClass("Telemetry.RetryCap").RetryMilliseconds;
 
 let QueuedSpans: PendingSpan[] = [];
 

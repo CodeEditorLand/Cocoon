@@ -8,9 +8,11 @@ import NormalizeURIScheme from "./NormalizeURIScheme.js";
 
 import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
+import { ReadProductURLProtocol } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Resolves the product URI scheme; mirrors Mountain's `ResolveURIScheme`. */
 export default (Product?: any): string => {
-	const FromEnv = process.env["ProductURLProtocol"];
+	const FromEnv = ReadProductURLProtocol();
 
 	return NormalizeURIScheme(
 		typeof FromEnv === "string" && FromEnv.trim().length > 0

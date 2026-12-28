@@ -16,6 +16,11 @@
  *   pending queue is full (more than 8192 frames or 64 MiB), so the caller can
  *   report `Cocoon:Server:ExtHost:Unavailable` instead of growing without
  *   bound.
+ * - Every renderer frame passes through `RouteRendererFrame`: a reply for a
+ *   pending `AwaitRenderer` request is forwarded raw and settles the pending
+ *   wait (suppressing Cocoon's duplicate reply); a duplicate reply for a
+ *   request whose reply Cocoon owns is dropped; all other frames forward
+ *   unchanged.
  */
 
 import State from "../../Value/State.js";
@@ -25,6 +30,8 @@ import {
 	NoteQueuedRelayedFrame,
 } from "./DocumentRelayReadiness.js";
 
+import RouteRendererFrame from "../../../Reply/Function/RouteRendererFrame.js";
+
 /** Maximum number of renderer frames held until the ext host is ready. */
 const MaxPendingFrames = 8192;
 
@@ -33,12 +40,28 @@ const MaxPendingBytes = 64 * 1024 * 1024;
 
 /** Writes or queues one renderer frame; `false` only when the queue is full. */
 export default (Bytes: Uint8Array): boolean => {
+	const Decision = RouteRendererFrame(Bytes);
+
+	if (!Decision.Forward) {
+		Decision.Complete?.();
+
+		return true;
+	}
+
 	NoteQueuedRelayedFrame(Bytes);
 
 	if (State.ExtHost && State.ExtHostReady) {
-		State.ExtHost.Send(Bytes);
+		try {
+			State.ExtHost.Send(Bytes);
+		} catch (Failure: unknown) {
+			Decision.Abort?.();
+
+			throw Failure;
+		}
 
 		ConfirmDeliveredRelayedFrame(Bytes);
+
+		Decision.Complete?.();
 
 		return true;
 	}
@@ -47,12 +70,16 @@ export default (Bytes: Uint8Array): boolean => {
 		State.PendingExtHostFrames.length >= MaxPendingFrames ||
 		State.PendingExtHostBytes + Bytes.byteLength > MaxPendingBytes
 	) {
+		Decision.Abort?.();
+
 		return false;
 	}
 
 	State.PendingExtHostFrames.push(Uint8Array.from(Bytes));
 
 	State.PendingExtHostBytes += Bytes.byteLength;
+
+	Decision.Complete?.();
 
 	return true;
 };

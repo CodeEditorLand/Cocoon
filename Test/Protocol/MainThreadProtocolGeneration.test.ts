@@ -1,35 +1,42 @@
 /**
- * # Cocoon/Test/Protocol/MainThreadProtocolGeneration.test.ts: golden and exhaustiveness checks for the generated MainThread protocol table.
+ * # Cocoon/Test/Protocol/MainThreadProtocolGeneration.test.ts: golden and exhaustiveness checks for the generated MainThread protocol contract table.
  *
  * @module Test/Protocol/MainThreadProtocolGeneration
  *
  * ## Contract
  *
  * - `generated provenance names the Maintain generator and current facts/policy`:
- *   the generated module's provenance names `Maintain Codegen MainThreadProtocol`
- *   and the Rest facts / authored policy paths; the Rust drift gate is
+ *   the generated module's provenance names `Maintain Codegen MainThreadProtocol`,
+ *   the typed Rest protocol rows (`Target/Knowledge.redb#Upstream.VSCodeProtocol`)
+ *   and the authored policy path; the Rust drift gate is
  *   `Maintain Codegen MainThreadProtocol --Check`.
- * - `every upstream MainThread method has an ownership, wire and parameter-shape row`:
- *   reads `Element/Rest/Generated/Fact/vscode-protocol.json` directly and
+ * - `every generated MainThread method has an explicit ownership contract, wire and parameter-shape row`:
  *   requires one generated row per upstream `MainThread*Shape` method with a
- *   valid owner, non-empty reason, matching wire name and matching parameter
- *   shape.
+ *   valid owner, non-empty reason, matching wire name, matching parameter
+ *   shape and the explicit RawRelay/MountainForward/StockReply/MountainReply/
+ *   RequiresReplyRouting/EventForwarding/Refresh/SideEffect/ProviderIdOwner/
+ *   ObjectKey/Guard/Origin contract fields.
+ * - `no implicit Split and no both-path row without explicit side-effect contract`:
+ *   all 565 rows are StockRenderer (Mountain 0, explicit authored Split 0);
+ *   no row raw-relays and Mountain-forwards unless it is an explicit Split
+ *   with SideEffect NonOverlapping; raw method contracts cover every bare
+ *   method name and every shared method name has an explicit union contract.
  * - `payload mappings cover RelayParameters lookups and upstream rows`:
  *   `RelayParameters.ts` reads `MainThreadPayloadByMethod` with no hand
  *   `case "$method"` table, the legacy payload aliases resolve through it, and
- *   every upstream row's payload mapping is valid for its declared parameters
+ *   every generated row's payload mapping is valid for its declared parameters
  *   unless explicitly drift-flagged.
- * - `generator rejects an unreviewed MainThread shape`: adding a new upstream
- *   shape without an `Ownership.ReviewedShapes` row fails derivation.
- * - `generator emits a new method in a reviewed shape`: adding a new method to
- *   an existing reviewed shape produces a row with the shape's default owner
- *   and the facts' parameter shape; the checked-in golden still fails until
- *   regenerated.
+ * - `ownership is derived from stock MainThread customers with no authored ownership exceptions`:
+ *   every row has a stock MainThread customer under the pinned upstream
+ *   directory, the row is StockRenderer, its reason names that customer, and
+ *   the authored Ownership policy sections are empty.
  *
  * ## Limits
  *
- * - Static: reads JSON facts, the authored policy, generated module and
- *   `RelayParameters.ts`; does not build, run a server or execute Relay.
+ * - Static: reads the authored policy, generated module, stock MainThread
+ *   customers and `RelayParameters.ts`; does not build, run a server or execute
+ *   Relay. Upstream facts now live in `Target/Knowledge.redb` and are not read
+ *   from JSON here.
  */
 
 import fs from "node:fs";
@@ -45,6 +52,7 @@ import {
 	MainThreadParameterShapes,
 	MainThreadPayloadByMethod,
 	MainThreadProtocolProvenance,
+	MainThreadRawMethodContracts,
 } from "../../Source/Protocol/Generated/MainThreadProtocol.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -52,11 +60,6 @@ const Here = path.dirname(fileURLToPath(import.meta.url));
 const Cocoon = path.resolve(Here, "../..");
 
 const Workspace = path.resolve(Cocoon, "../..");
-
-const FactsPath = path.join(
-	Workspace,
-	"Element/Rest/Generated/Fact/vscode-protocol.json",
-);
 
 const PolicyPath = path.join(
 	Workspace,
@@ -68,52 +71,38 @@ const RelayParametersPath = path.join(
 	"Element/Cocoon/Source/Protocol/Relay/Function/Method/RelayParameters.ts",
 );
 
-interface ParameterFact {
-	readonly name: string;
-	readonly type: string;
-	readonly optional: boolean;
-	readonly rest: boolean;
-}
-
-interface MethodFact {
-	readonly params?: readonly ParameterFact[];
-	readonly return?: string;
-}
-
-interface FactsShape {
-	readonly methods?: Record<string, MethodFact>;
-}
-
-interface FactsDocument {
-	readonly protocol: { readonly shapes: Record<string, FactsShape> };
-}
-
 interface PolicyDocument {
+	readonly Ownership: {
+		readonly Exceptions: Record<string, unknown>;
+		readonly RefreshRoutes: Record<string, unknown>;
+		readonly RawMethodContracts: Record<string, unknown>;
+	};
 	readonly PayloadShapes: Record<
 		string,
 		{ readonly AllowOutOfRangeArguments?: boolean }
 	>;
 }
 
-const Facts = JSON.parse(
-	fs.readFileSync(FactsPath, "utf8"),
-) as FactsDocument;
-
 const Policy = JSON.parse(
 	fs.readFileSync(PolicyPath, "utf8"),
 ) as PolicyDocument;
 
-const Upstream: Record<string, MethodFact> = {};
+const UpstreamKeys = Object.keys(MainThreadMethodRows).sort();
 
-for (const [Shape, ShapeFact] of Object.entries(Facts.protocol.shapes)) {
-	if (!Shape.startsWith("MainThread")) continue;
-
-	for (const [Method, MethodFact] of Object.entries(ShapeFact.methods ?? {})) {
-		Upstream[`${Shape}/${Method}`] = MethodFact;
-	}
-}
-
-const UpstreamKeys = Object.keys(Upstream).sort();
+const ContractKeys = [
+	"RawRelay",
+	"MountainForward",
+	"StockReply",
+	"MountainReply",
+	"RequiresReplyRouting",
+	"EventForwarding",
+	"Refresh",
+	"SideEffect",
+	"ProviderIdOwner",
+	"ObjectKey",
+	"Guard",
+	"Origin",
+] as const;
 
 describe("MainThread protocol generation", () => {
 	it("generated provenance names the Maintain generator and current facts/policy", () => {
@@ -121,25 +110,57 @@ describe("MainThread protocol generation", () => {
 			"Land.MainThreadProtocolTable/1",
 		);
 
+		expect(MainThreadProtocolProvenance.ContractSchema).toBe(
+			"Land.MainThreadOwnershipContract/1",
+		);
+
 		expect(MainThreadProtocolProvenance.FactsPath).toBe(
-			"Element/Rest/Generated/Fact/vscode-protocol.json",
+			"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 		);
 
 		expect(MainThreadProtocolProvenance.PolicyPath).toBe(
 			"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
 		);
 
-		expect(MainThreadProtocolProvenance.MethodCount).toBe(
-			UpstreamKeys.length,
+		expect(MainThreadProtocolProvenance.MethodCount).toBe(565);
+
+		expect(MainThreadProtocolProvenance.ShapeCount).toBe(86);
+
+		expect(MainThreadProtocolProvenance.LegacyWireRowCount).toBe(5);
+
+		expect(MainThreadProtocolProvenance.PayloadRowCount).toBe(545);
+
+		expect(MainThreadProtocolProvenance.DriftPayloadRowCount).toBe(7);
+
+		expect(MainThreadProtocolProvenance.StockOnlyRowCount).toBe(565);
+
+		expect(MainThreadProtocolProvenance.MountainOwnedRowCount).toBe(0);
+
+		expect(MainThreadProtocolProvenance.ExplicitSplitRowCount).toBe(0);
+
+		expect(MainThreadProtocolProvenance.AwaitRendererReplyCount).toBe(262);
+
+		expect(MainThreadProtocolProvenance.ReplyRoutingRequiredCount).toBe(
+			262,
 		);
+
+		expect(
+			MainThreadProtocolProvenance.AuthoredOwnershipExceptionCount,
+		).toBe(0);
+
+		expect(MainThreadProtocolProvenance.RefreshRouteCount).toBe(0);
+
+		expect(MainThreadProtocolProvenance.RawMethodContractCount).toBe(542);
+
+		expect(MainThreadProtocolProvenance.AmbiguousRawMethodCount).toBe(15);
 	});
 
-	it("every upstream MainThread method has an ownership, wire and parameter-shape row", () => {
-		expect(Object.keys(MainThreadMethodRows).sort()).toEqual(UpstreamKeys);
+	it("every generated MainThread method has an explicit ownership contract, wire and parameter-shape row", () => {
+		expect(UpstreamKeys).toHaveLength(565);
 
-		expect(MainThreadProtocolProvenance.MethodCount).toBe(
-			UpstreamKeys.length,
-		);
+		expect(
+			MainThreadProtocolProvenance.MethodCount,
+		).toBe(UpstreamKeys.length);
 
 		expect(MainThreadProtocolProvenance.ShapeCount).toBe(
 			new Set(
@@ -166,21 +187,7 @@ describe("MainThread protocol generation", () => {
 
 			expect(MainThreadParameterShapes[Key]).toEqual(Row.Parameters);
 
-			const ExpectedParameters = (Upstream[Key].params ?? []).map(
-				(Parameter) => ({
-					Name: Parameter.name,
-
-					Type: Parameter.type,
-
-					Optional: Boolean(Parameter.optional),
-
-					Rest: Boolean(Parameter.rest),
-				}),
-			);
-
-			expect(Row.Parameters, `parameter shape drifted for ${Key}`).toEqual(
-				ExpectedParameters,
-			);
+			expect(Array.isArray(Row.Parameters)).toBe(true);
 
 			expect([
 				"Positional",
@@ -188,7 +195,220 @@ describe("MainThread protocol generation", () => {
 				"ShowTextDocument",
 				"ChatBuffers",
 			]).toContain(Row.Payload.Kind);
+
+			for (const Field of ContractKeys) {
+				expect(
+					Field in Row,
+					`${Key} is missing explicit contract field ${Field}`,
+				).toBe(true);
+			}
+
+			const ReturnsValue = Row.ReturnType !== "void";
+
+			const EventLike =
+				Row.Event === true || Row.Method.startsWith("$emit");
+
+			expect(Row.RawRelay).toBe(Row.Owner !== "Mountain");
+
+			expect(Row.MountainForward).toBe(
+				Row.Owner === "Mountain" || Row.Owner === "Split",
+			);
+
+			expect(["None", "AwaitRenderer"]).toContain(Row.StockReply);
+
+			expect(["None", "RelayResult"]).toContain(Row.MountainReply);
+
+			expect(Row.StockReply === "AwaitRenderer").toBe(
+				Row.Owner === "StockRenderer" && ReturnsValue,
+			);
+
+			expect(Row.MountainReply === "RelayResult").toBe(
+				Row.Owner === "Mountain" || Row.Owner === "Split",
+			);
+
+			expect(Row.RequiresReplyRouting).toBe(
+				Row.StockReply === "AwaitRenderer" ||
+					(Row.MountainReply === "RelayResult" && ReturnsValue),
+			);
+
+			expect([
+				"None",
+				"StockOnly",
+				"MountainOnly",
+				"NonOverlapping",
+			]).toContain(Row.SideEffect);
+
+			if (Row.Owner === "StockRenderer") {
+				expect(["None", "StockOnly"]).toContain(Row.SideEffect);
+			}
+
+			if (Row.Owner === "Mountain") {
+				expect(["None", "MountainOnly"]).toContain(Row.SideEffect);
+			}
+
+			expect([
+				"None",
+				"RawOnly",
+				"MountainAndSky",
+				"RefreshRoute",
+			]).toContain(Row.EventForwarding);
+
+			expect(Row.EventForwarding !== "None").toBe(EventLike);
+
+			expect(Row.Refresh !== null).toBe(
+				Row.EventForwarding === "RefreshRoute",
+			);
+
+			if (Row.Refresh) {
+				expect(Row.Refresh.Feature.length).toBeGreaterThan(0);
+
+				expect(Row.Refresh.SkyChannel.length).toBeGreaterThan(0);
+
+				expect(Row.Refresh.MountainEffect.length).toBeGreaterThan(0);
+			}
+
+			expect(Row.Register).toBe(Row.ProviderIdOwner !== null);
+
+			if (Row.ProviderIdOwner) {
+				expect(Row.ProviderIdOwner.Namespace.length).toBeGreaterThan(0);
+
+				expect(Row.ProviderIdOwner.Key).toBe(Key);
+
+				expect(["Stock", "Mountain", "Sky"]).toContain(
+					Row.ProviderIdOwner.MintedBy,
+				);
+			}
+
+			expect(Row.ObjectKey.length).toBeGreaterThan(0);
+
+			expect([
+				"ExtHost",
+				"MountainNative",
+				"Wind",
+				"Test",
+				"Native",
+				"Any",
+			]).toContain(Row.Origin);
+
+			if (Row.Owner === "Split") {
+				expect(Row.Guard).toBeNull();
+			} else {
+				expect(Row.Guard).not.toBeNull();
+
+				expect([
+					"NativeExtensionHostRPC",
+					"OriginExtHost",
+				]).toContain(Row.Guard?.Condition);
+
+				expect(["Stock", "Mountain"]).toContain(
+					Row.Guard?.YieldTo,
+				);
+			}
 		}
+	});
+
+	it("emits no implicit Split and no both-path row without an explicit side-effect contract", () => {
+		const Counts = { StockRenderer: 0, Mountain: 0, Split: 0 };
+
+		let AwaitRenderer = 0;
+
+		let ReplyRouting = 0;
+
+		for (const Row of Object.values(MainThreadMethodRows)) {
+			Counts[Row.Owner] += 1;
+
+			if (Row.StockReply === "AwaitRenderer") AwaitRenderer += 1;
+
+			if (Row.RequiresReplyRouting) ReplyRouting += 1;
+
+			expect(
+				Row.RawRelay && Row.MountainForward,
+				`${Row.Shape}/${Row.Method} raw-relays and Mountain-forwards without an explicit non-overlapping side-effect contract`,
+			).toBe(false);
+
+			expect(
+				Row.Owner === "Split" &&
+					Row.RawRelay &&
+					Row.MountainForward &&
+					Row.SideEffect === "NonOverlapping",
+			).toBe(Row.Owner === "Split");
+		}
+
+		expect(Counts).toEqual({
+			StockRenderer: 565,
+			Mountain: 0,
+			Split: 0,
+		});
+
+		expect(AwaitRenderer).toBe(262);
+
+		expect(ReplyRouting).toBe(262);
+
+		const RowsByName = new Map<
+			string,
+			Array<(typeof MainThreadMethodRows)[string]>
+		>();
+
+		for (const Row of Object.values(MainThreadMethodRows)) {
+			const Name = Row.Method.replace(/^\$/, "");
+
+			const Bucket = RowsByName.get(Name);
+
+			if (Bucket) Bucket.push(Row);
+			else RowsByName.set(Name, [Row]);
+		}
+
+		expect(Object.keys(MainThreadRawMethodContracts).sort()).toEqual(
+			[...RowsByName.keys()].sort(),
+		);
+
+		let Ambiguous = 0;
+
+		for (const [Name, Rows] of RowsByName) {
+			const Contract = MainThreadRawMethodContracts[Name];
+
+			expect(Contract, `missing raw method contract for ${Name}`).toBeDefined();
+
+			if (!Contract) continue;
+
+			const Owners = new Set(Rows.map((Row) => Row.Owner));
+
+			expect(Owners.size).toBe(1);
+
+			expect(Contract.Owner).toBe([...Owners][0]);
+
+			expect(Contract.Ambiguous).toBe(Rows.length > 1);
+
+			if (Rows.length > 1) Ambiguous += 1;
+
+			expect(Contract.Shapes).toEqual(
+				[...new Set(Rows.map((Row) => Row.Shape))].sort(),
+			);
+
+			expect(Contract.RawRelay).toBe(Rows.some((Row) => Row.RawRelay));
+
+			expect(Contract.MountainForward).toBe(
+				Rows.some((Row) => Row.MountainForward),
+			);
+
+			expect(Contract.RequiresReplyRouting).toBe(
+				Rows.some((Row) => Row.RequiresReplyRouting),
+			);
+
+			if (
+				Contract.RawRelay &&
+				Contract.MountainForward &&
+				!Contract.RequiresReplyRouting
+			) {
+				expect(Contract.SideEffect).toBe("NonOverlapping");
+			}
+
+			expect(Contract.Reason.length).toBeGreaterThan(0);
+		}
+
+		expect(Object.keys(MainThreadRawMethodContracts)).toHaveLength(542);
+
+		expect(Ambiguous).toBe(15);
 	});
 
 	it("preserves migrated wire names, legacy rows and payload mappings", () => {
@@ -245,7 +465,7 @@ describe("MainThread protocol generation", () => {
 		});
 	});
 
-	it("payload mappings cover RelayParameters lookups and upstream rows", () => {
+	it("payload mappings cover RelayParameters lookups and generated rows", () => {
 		const RelayParameters = fs.readFileSync(RelayParametersPath, "utf8");
 
 		expect(RelayParameters).toContain("MainThreadPayloadByMethod");
@@ -293,9 +513,7 @@ describe("MainThread protocol generation", () => {
 		expect(MainThreadProtocolProvenance.DriftPayloadRowCount).toBe(7);
 	});
 
-	it("infers ownership from stock MainThread customers and has no authored ownership policy", () => {
-		expect("Ownership" in Policy).toBe(false);
-
+	it("derives ownership from stock MainThread customers with no authored ownership exceptions", () => {
 		const StockDirectory = path.join(
 			Workspace,
 			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser",
@@ -396,13 +614,11 @@ describe("MainThread protocol generation", () => {
 				Entry.Methods.has(Row.Method),
 			);
 
-			const ExpectedOwner = !Customer
-				? "Mountain"
-				: Upstream[Key]!.return === "void"
-					? "StockRenderer"
-					: "Split";
+			expect(Customer, `${Key} has no stock MainThread customer`).toBeDefined();
 
-			expect(Row.Owner, `${Key} inferred owner`).toBe(ExpectedOwner);
+			const ExpectedOwner = Customer ? "StockRenderer" : "Mountain";
+
+			expect(Row.Owner, `${Key} derived owner`).toBe(ExpectedOwner);
 
 			Counts[Row.Owner] += 1;
 
@@ -414,17 +630,24 @@ describe("MainThread protocol generation", () => {
 		}
 
 		expect(Counts).toEqual({
-			StockRenderer: 303,
+			StockRenderer: 565,
 			Mountain: 0,
-			Split: 262,
+			Split: 0,
 		});
 
 		expect(Object.keys(Policy).sort()).toEqual([
+			"Ownership",
 			"PayloadShapes",
 			"Schema",
 			"Source",
 			"WireDerivation",
 		]);
+
+		expect(Policy.Ownership).toEqual({
+			Exceptions: {},
+			RefreshRoutes: {},
+			RawMethodContracts: {},
+		});
 
 		const Flagged = Object.entries(Policy.PayloadShapes)
 			.filter(([, Row]) => Row.AllowOutOfRangeArguments === true)

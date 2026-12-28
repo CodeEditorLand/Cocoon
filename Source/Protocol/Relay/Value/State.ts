@@ -15,6 +15,10 @@ import type ShowTextDocumentResolver from "../Type/ShowTextDocumentResolver.js";
  * forward to Sky (provider registrations, quick-input sessions and test
  * controller/diff events). Recording them here lets the reverse routes in
  * `Protocol/Reverse` hand them to the Sky bridge without touching Mountain.
+ *
+ * Session-scoped: `ResetRelayState` clears every capture and resets `Counter`
+ * and `ShowTextDocumentResolver` when a new extension-host protocol session
+ * starts or the host closes, so nothing from a dead session is reused.
  */
 const State: {
 	ShowTextDocumentResolver: ShowTextDocumentResolver | undefined;

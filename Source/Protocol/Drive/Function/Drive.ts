@@ -12,6 +12,11 @@ import {
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import {
+	DecodeBoundaryJSON,
+	FailBoundary,
+} from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import SetExtensionSnapshot from "../../MainContext/Function/SetExtensionSnapshot.js";
 
 import ApplyExtensionDelta from "./ApplyExtensionDelta.js";
@@ -90,6 +95,18 @@ export default async (
 	const DeltaFile = process.env["LAND_EXTENSION_DELTA_FILE"]?.trim();
 
 	if (DeltaFile) {
+		const DecodedDelta = DecodeBoundaryJSON(
+			readFileSync(DeltaFile, "utf8"),
+		);
+
+		if (!DecodedDelta.Accept) {
+			return FailBoundary(
+				"$",
+				DecodedDelta.Diagnostic.Message,
+				DecodedDelta.Diagnostic.Code,
+			);
+		}
+
 		await ApplyExtensionDelta(
 			RPC,
 
@@ -97,7 +114,7 @@ export default async (
 
 			InitData.extensions,
 
-			JSON.parse(readFileSync(DeltaFile, "utf8")),
+			DecodedDelta.Value,
 		);
 	}
 

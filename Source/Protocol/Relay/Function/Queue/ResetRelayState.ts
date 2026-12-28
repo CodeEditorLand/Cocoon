@@ -4,15 +4,21 @@
  * @module Protocol/Relay/Function/Queue/ResetRelayState
  */
 
+import LiveEditorFlows from "../../../EditorFlow/State/Value/LiveEditorFlows.js";
+
 import State from "../../Value/State.js";
 
 /**
  * Clears every process-wide ext-host capture recorded by this module. Called
  * when Cocoon starts a new extension-host protocol session so a restart or
  * reconnect never inherits provider handles, queued events or pending
- * quick-input promises from the previous session.
+ * quick-input promises from the previous session. Also resets the request
+ * counter, the show-text-document resolver and the live editor-flow map, so a
+ * stale request id or dead editor id cannot leak into the next session.
  */
 export default (): void => {
+	State.Counter = 0;
+
 	State.DecorationProviders.clear();
 
 	State.URIHandlers.clear();
@@ -44,6 +50,10 @@ export default (): void => {
 	State.QuickInputInputPending.clear();
 
 	State.QuickInputInputID = 0;
+
+	State.ShowTextDocumentResolver = undefined;
+
+	LiveEditorFlows.Clear();
 
 	State.TestEvents.length = 0;
 

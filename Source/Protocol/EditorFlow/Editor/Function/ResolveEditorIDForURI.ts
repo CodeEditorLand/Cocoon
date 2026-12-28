@@ -12,6 +12,8 @@ import {
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
 import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
@@ -38,7 +40,9 @@ export default async (
 
 	Position = 0,
 
-	TimeoutMs = 4000,
+	TimeoutMs = ResolveOperationClass(
+		"Rpc.EditorFlow.ResolveEditorIDForURI",
+	).TimeoutMilliseconds,
 
 	Clock: Clock = SystemClock,
 ): Promise<string | undefined> => {
@@ -58,7 +62,7 @@ export default async (
 	const Deadline = Clock.Uptime() + Math.max(0, TimeoutMs);
 
 	for (;;) {
-		const Entries = [...LiveEditorFlows.entries()].reverse();
+		const Entries = LiveEditorFlows.Entries().reverse();
 
 		for (const [Flow] of Entries) {
 			const ID = Flow.EditorByKey.get(Key);

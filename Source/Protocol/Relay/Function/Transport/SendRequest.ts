@@ -33,6 +33,12 @@ import State from "../../Value/State.js";
 
 import AcquireSession, { WatchSessionError } from "./AcquireSession.js";
 
+import ClassifyRelayErrorCode from "./ClassifyRelayErrorCode.js";
+
+import ClassifyRelayStatus from "./ClassifyRelayStatus.js";
+
+import CreateRelayFailure from "./CreateRelayFailure.js";
+
 import DecodeResponse from "../Codec/DecodeResponse.js";
 
 import EncodeRequest from "../Codec/EncodeRequest.js";
@@ -97,7 +103,13 @@ export default (Request: FlowRequest): Promise<any> => {
 		let UnwatchSessionError: (() => void) | undefined;
 
 		const OnSessionError = (Failure: Error): void => {
-			Fail(new Error(`Relay:Connect:${Failure.message}`));
+			Fail(
+				CreateRelayFailure(
+					"common.transport.unavailable",
+
+					`Relay:Connect:${Failure.message}`,
+				),
+			);
 		};
 
 		const Cleanup = (): void => {
@@ -126,7 +138,9 @@ export default (Request: FlowRequest): Promise<any> => {
 			Clock,
 			() => {
 				Fail(
-					new Error(
+					CreateRelayFailure(
+						"common.transport.timeout",
+
 						`Relay:Timeout:${Surface}/${Method}:${Timeout}ms`,
 					),
 				);
@@ -157,7 +171,9 @@ export default (Request: FlowRequest): Promise<any> => {
 			Request_ = Client.request(Headers);
 		} catch (Failure) {
 			Fail(
-				new Error(
+				CreateRelayFailure(
+					"common.transport.unavailable",
+
 					`Relay:Stream:${Failure instanceof Error ? Failure.message : String(Failure)}`,
 				),
 			);
@@ -202,7 +218,13 @@ export default (Request: FlowRequest): Promise<any> => {
 		});
 
 		Stream.on("error", (Failure: Error) => {
-			Fail(new Error(`Relay:Stream:${Failure.message}`));
+			Fail(
+				CreateRelayFailure(
+					"common.transport.unavailable",
+
+					`Relay:Stream:${Failure.message}`,
+				),
+			);
 		});
 
 		Stream.on("end", () => {
@@ -210,7 +232,9 @@ export default (Request: FlowRequest): Promise<any> => {
 
 			if (Status !== "0") {
 				Fail(
-					new Error(
+					CreateRelayFailure(
+						ClassifyRelayStatus(Status),
+
 						`Relay:Status:${Status}:${DecodegRPCMessage(Message) || "unknown"}`,
 					),
 				);
@@ -222,7 +246,13 @@ export default (Request: FlowRequest): Promise<any> => {
 				const Message_ = Unframe(Buffer.concat(Chunks));
 
 				if (!Message_) {
-					Fail(new Error("Relay:Response:empty_frame"));
+					Fail(
+						CreateRelayFailure(
+							"common.transport.invalid-frame",
+
+							"Relay:Response:empty_frame",
+						),
+					);
 
 					return;
 				}
@@ -231,7 +261,9 @@ export default (Request: FlowRequest): Promise<any> => {
 
 				if (Response.Error) {
 					Fail(
-						new Error(
+						CreateRelayFailure(
+							ClassifyRelayErrorCode(Response.Error.Code),
+
 							`Relay:Remote:${Response.Error.Code}:${Response.Error.Message}`,
 						),
 					);

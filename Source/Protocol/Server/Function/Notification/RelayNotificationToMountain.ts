@@ -17,6 +17,8 @@ import {
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 
 import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
@@ -133,7 +135,7 @@ export default async (
 
 	const Body = Frame(EncodeNotification(Method, Parameter));
 
-	const Timeout = 5000;
+	const Timeout = ResolveOperationClass("Rpc.Notification").TimeoutMilliseconds;
 
 	await new Promise<void>((Resolve, Reject) => {
 		const Client = AcquireSession(URL, Options);

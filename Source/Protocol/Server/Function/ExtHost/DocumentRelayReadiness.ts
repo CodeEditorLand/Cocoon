@@ -151,7 +151,7 @@ const WakeWaiters = (Key: string, Status: DocumentReadiness): void => {
 		try {
 			Wake(Status);
 		} catch {
-			/* waiter cleanup is best-effort */
+			/* swallow-policy: justified best-effort waiter notification during cleanup */
 		}
 	}
 };

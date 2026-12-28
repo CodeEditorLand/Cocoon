@@ -12,6 +12,14 @@ import type Handshake from "../../../../../Protocol/Handshake/Interface/Handshak
 
 import { ResetRelayState } from "../../../../../Protocol/Relay.js";
 
+import ResetReplyRouting from "../../../../../Protocol/Reply/Function/ResetReplyRouting.js";
+
+import RouteExtHostFrame from "../../../../../Protocol/Reply/Function/RouteExtHostFrame.js";
+
+import ShouldSuppressCocoonReply from "../../../../../Protocol/Reply/Function/ShouldSuppressCocoonReply.js";
+
+import SetRendererRelayAvailable from "../../../../../Protocol/Reply/Function/SetRendererRelayAvailable.js";
+
 import type PortRunOptions from "../Interface/PortRunOptions.js";
 
 /** Runs the Ready/Initialized/RPC handshake over `Port`. */
@@ -78,6 +86,18 @@ export default async (Options: PortRunOptions): Promise<() => void> => {
 		} catch (Error) {
 			console.error("[cocoon] relay reset failed:", Error);
 		}
+
+		try {
+			ResetReplyRouting();
+		} catch (Error) {
+			console.error("[cocoon] reply routing reset failed:", Error);
+		}
+
+		try {
+			SetRendererRelayAvailable(false);
+		} catch (Error) {
+			console.error("[cocoon] reply routing availability reset failed:", Error);
+		}
 	};
 
 	const TimeoutMs = Options.TimeoutMs ?? DefaultHandshakeTimeoutMs;
@@ -112,10 +132,15 @@ export default async (Options: PortRunOptions): Promise<() => void> => {
 						{
 							drain: () => undefined,
 
-							onMessage: OnMessage,
+							onMessage: (Listener: (Message: any) => void) =>
+								OnMessage((Message: any) =>
+									RouteExtHostFrame(Message, Listener),
+								),
 
 							send: (Value: any) => {
 								if (Closed) return;
+
+								if (ShouldSuppressCocoonReply(Value)) return;
 
 								try {
 									Options.Port.Send(Value.buffer);

@@ -25,6 +25,8 @@ import { posix, relative } from "node:path";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import BuildMode from "./Variants/Function/BuildMode.js";
 
 import BundleTarget from "./Variants/Function/BundleTarget.js";
@@ -56,13 +58,15 @@ const TierDefines = (() => {
 
 	let Parsed: unknown;
 
-	try {
-		Parsed = JSON.parse(Raw);
-	} catch (Failure) {
+	const Decoded = DecodeBoundaryJSON(Raw);
+
+	if (!Decoded.Accept) {
 		throw new Error(
-			`BundlePlan:CocoonTierDefine:InvalidJSON:${(Failure as Error).message}`,
+			`BundlePlan:CocoonTierDefine:InvalidJSON:${Decoded.Diagnostic.Message}`,
 		);
 	}
+
+	Parsed = Decoded.Value;
 
 	if (
 		typeof Parsed !== "object" ||

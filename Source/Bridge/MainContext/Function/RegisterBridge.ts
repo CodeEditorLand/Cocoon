@@ -32,7 +32,13 @@ export default (
 
 	Classifier?: Classifier,
 
-	DeferToRenderer: ReadonlySet<string> = new Set(),
+	ObserveAwait?: (
+		Surface: string,
+
+		Method: string,
+
+		Pending: Promise<unknown>,
+	) => Promise<unknown>,
 ): Ledger => {
 	return RegisterMainContext(
 		RPC,
@@ -47,6 +53,6 @@ export default (
 
 		Classifier,
 
-		DeferToRenderer,
+		ObserveAwait,
 	);
 };

@@ -8,8 +8,8 @@
  * - `RetryMissingDocument(Invoke, BudgetMilliseconds?, DelayMilliseconds?, Clock?) ->
  *   Promise<T>`: awaits `Invoke()`. When it rejects with the ext host's
  *   `Unable to retrieve document from URI` error, waits `DelayMilliseconds`
- *   and retries until `BudgetMilliseconds` have elapsed, then rethrows the
- *   last failure.
+ *   and retries with doubling backoff until `BudgetMilliseconds` have elapsed
+ *   or the derived attempt ceiling is spent, then rethrows the last failure.
  * - Any other failure is rethrown immediately (no retry).
  *
  * ## Why
@@ -28,10 +28,10 @@
  *
  * ## Limits
  *
- * - Bounded by `BudgetMilliseconds` (default 400 ms) and an exponential delay
- *   (default 80 ms, doubling) so at most a handful of attempts are made; a
- *   missing document is never amplified into a storm of provider FAILED log
- *   lines.
+ * - Bounded by the authored `Document.MissingRetry` operation class (400 ms
+ *   total budget, 80 ms initial delay) and an explicit attempt ceiling derived
+ *   from that budget and delay, so a frozen or non-advancing clock cannot
+ *   amplify a missing document into a storm of provider FAILED log lines.
  * - Retries every missing-document failure, including a provider that itself
  *   throws that message for a reason unrelated to a pending delta.
  * - Budget and retry delays come from the injected `Clock` (default
@@ -47,11 +47,11 @@ import {
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
+const MissingDocumentPolicy = ResolveOperationClass("Document.MissingRetry");
+
 const MissingDocumentFragment = "Unable to retrieve document from URI";
-
-const DefaultBudgetMilliseconds = 400;
-
-const DefaultDelayMilliseconds = 80;
 
 const FailureMessageOf = (Failure: unknown): string => {
 	if (Failure instanceof Error) return Failure.message;
@@ -70,22 +70,30 @@ const FailureMessageOf = (Failure: unknown): string => {
 export default async function RetryMissingDocument<T>(
 	Invoke: () => Promise<T>,
 
-	BudgetMilliseconds: number = DefaultBudgetMilliseconds,
+	BudgetMilliseconds: number = MissingDocumentPolicy.TimeoutMilliseconds,
 
-	InitialDelayMilliseconds: number = DefaultDelayMilliseconds,
+	InitialDelayMilliseconds: number = MissingDocumentPolicy.RetryMilliseconds,
 
 	Clock: Clock = SystemClock,
 ): Promise<T> {
 	const Deadline = Clock.Uptime() + BudgetMilliseconds;
 
+	const MaxAttempts = Math.max(
+		1,
+		Math.floor(
+			BudgetMilliseconds / Math.max(1, InitialDelayMilliseconds),
+		) + 1,
+	);
+
 	let DelayMilliseconds = InitialDelayMilliseconds;
 
-	for (;;) {
+	for (let Attempt = 1; ; Attempt += 1) {
 		try {
 			return await Invoke();
 		} catch (Failure: unknown) {
 			if (
 				!FailureMessageOf(Failure).includes(MissingDocumentFragment) ||
+				Attempt >= MaxAttempts ||
 				Clock.Uptime() >= Deadline
 			) {
 				throw Failure;

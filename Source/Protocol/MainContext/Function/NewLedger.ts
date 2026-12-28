@@ -11,6 +11,8 @@ export default (): Ledger => {
 	return {
 		Discard: 0,
 
+		Deferred: 0,
+
 		Native: 0,
 
 		Reasons: {},

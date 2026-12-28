@@ -24,10 +24,9 @@ import RelayParameters from "../Method/RelayParameters.js";
 
 import InterceptMainThreadCall from "../Queue/InterceptMainThreadCall.js";
 
-import {
-	LookupMainThreadOwnership,
-	ShouldForwardToMountain,
-} from "../../../Ownership/MainThreadOwnership.js";
+import ResolveReplyRoute from "../../../Reply/Function/ResolveReplyRoute.js";
+
+import IsRendererRelayAvailable from "../../../Reply/Function/IsRendererRelayAvailable.js";
 
 import Connection from "../Address/Connection.js";
 
@@ -77,15 +76,27 @@ export default (Options: RelayOptions = {}): RelayHook => {
 	]);
 
 	return (Surface: string, Method: string, Arguments: any[]) => {
-		// Ownership policy: StockRenderer methods are answered by the stock
-		// renderer through the raw relay. Return a resolved undefined here so
-		// Cocoon's RPCProtocol still replies to the ext host for these void
-		// registration/unregistration/change calls, and do not forward them to
-		// Mountain (nor record Sky-side capture state). Split/Mountain methods
-		// keep the existing Intercept + Mountain forwarding path.
-		const Ownership = LookupMainThreadOwnership(Surface, Method);
+		// Reply-routing policy: the explicit generated contract decides. Rows
+		// with MountainForward=false are answered by the stock renderer through
+		// the raw relay; return a resolved undefined here so Cocoon's RPCProtocol
+		// still replies to the ext host for void registration/unregistration/
+		// change calls, and do not forward them to Mountain. Only rows whose
+		// generated MountainForward=true (Mountain-owned or explicit
+		// non-overlapping Split) keep the Intercept + Mountain forwarding path.
+		const Route = ResolveReplyRoute(Surface, Method);
 
-		if (!ShouldForwardToMountain(Ownership)) return Promise.resolve(undefined);
+		// A generated AwaitRenderer row is answered by the stock renderer
+		// through the raw relay. When no ext-host sink is attached (Worker /
+		// Stdio hosting) no raw frame can reach the renderer, so keep the
+		// legacy Mountain forwarding fallback instead of waiting for a reply
+		// that cannot arrive.
+		const RendererCanReply =
+			Route.StockReply !== "AwaitRenderer" ||
+			IsRendererRelayAvailable();
+
+		if (!Route.MountainForward && RendererCanReply) {
+			return Promise.resolve(undefined);
+		}
 
 		const Local = InterceptMainThreadCall(Surface, Method, Arguments);
 

@@ -10,6 +10,10 @@ import State from "../../Value/State.js";
 
 import { ResetSuppressedExtHostHandles } from "../../../Ownership/ExtHostFrameOwnership.js";
 
+import ResetReplyRouting from "../../../Reply/Function/ResetReplyRouting.js";
+
+import SetRendererRelayAvailable from "../../../Reply/Function/SetRendererRelayAvailable.js";
+
 import QueueExtHostReply from "../Notification/QueueExtHostReply.js";
 
 /**
@@ -23,6 +27,10 @@ export default (Sink: ExtHostSink): void => {
 	State.ExtHostReady = false;
 
 	ResetSuppressedExtHostHandles();
+
+	ResetReplyRouting();
+
+	SetRendererRelayAvailable(true);
 
 	Sink.OnData((Bytes: Uint8Array) => {
 		if (State.ExtHost !== Sink) return;

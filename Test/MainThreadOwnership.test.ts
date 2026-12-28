@@ -5,16 +5,25 @@
  *
  * ## Contract
  *
- * - `LookupMainThreadOwnership` classifies the audited first batch as
- *   `StockRenderer`, provider invocations as `Mountain`, and deferred/request
- *   methods as `Split`.
+ * - `LookupMainThreadOwnership` returns the explicit generated contract: all
+ *   565 upstream rows are `StockRenderer`, Promise-returning rows carry
+ *   `StockReply = AwaitRenderer` and `RequiresReplyRouting = true`, and unknown
+ *   methods are explicit `Unclassified` decisions (never an implicit `Split`).
  * - `ShouldRelayExtHostFrame` / `QueueExtHostReply` relay stock-owned raw frames
  *   (including CSS document symbols) and withhold Mountain-owned frames.
- * - `CreateRelay` returns resolved `undefined` without contacting Mountain for
- *   StockRenderer calls, while Mountain and Split calls still forward.
+ * - `CreateRelay` uses the shared reply route: non-AwaitRenderer StockRenderer
+ *   rows return resolved `undefined` without contacting Mountain; AwaitRenderer
+ *   rows use the renderer reply path with an attached ext-host sink and keep
+ *   the Mountain forwarding fallback when no renderer relay sink is attached.
  */
 
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import fs from "node:fs";
+
+import path from "node:path";
+
+import { fileURLToPath } from "node:url";
 
 const { Relay, Submit } = vi.hoisted(() => ({
 	Relay: vi.fn(async () => {}),
@@ -42,6 +51,11 @@ import {
 	ShouldForwardToMountain,
 	ShouldRelayToRenderer,
 } from "../Source/Protocol/Ownership/MainThreadOwnership.js";
+
+import {
+	MainThreadMethodRows,
+	MainThreadRawMethodContracts,
+} from "../Source/Protocol/Generated/MainThreadProtocol.js";
 
 import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
 
@@ -171,7 +185,7 @@ afterAll(() => {
 });
 
 describe("MainThread ownership policy", () => {
-	it("counts the audited first batch and classifies all 35 language registrations as StockRenderer", () => {
+	it("counts the explicit contract and classifies all 35 language registrations as StockRenderer", () => {
 		expect(MainThreadOwnershipCounts.MethodCount).toBe(565);
 
 		// 89 upstream MainThread shapes exist in facts; 86 declare methods and
@@ -179,16 +193,30 @@ describe("MainThread ownership policy", () => {
 		expect(MainThreadOwnershipCounts.ShapeCount).toBe(86);
 
 		expect(MainThreadOwnershipCounts.Rows).toEqual({
-			StockRenderer: 303,
+			StockRenderer: 565,
 			Mountain: 0,
-			Split: 262,
+			Split: 0,
 		});
 
 		expect(MainThreadOwnershipCounts.RawMethods).toEqual({
-			StockRenderer: 287,
+			StockRenderer: 542,
 			Mountain: 0,
-			Split: 255,
+			Split: 0,
 		});
+
+		expect(MainThreadOwnershipCounts.AwaitRendererRows).toBe(262);
+
+		expect(MainThreadOwnershipCounts.ReplyRoutingRows).toBe(262);
+
+		expect(MainThreadOwnershipCounts.RawMethodCount).toBe(542);
+
+		expect(MainThreadOwnershipCounts.AmbiguousRawMethods).toBe(15);
+
+		expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(0);
+
+		expect(
+			MainThreadOwnershipCounts.RawRelayAndMountainForwardRawMethods,
+		).toBe(0);
 
 		expect(
 			MainThreadOwnershipCounts.Rows.StockRenderer +
@@ -265,7 +293,7 @@ describe("MainThread ownership policy", () => {
 		}
 	});
 
-	it("defaults non-upstream provider invocations to Split and non-MainThread surfaces to Mountain", () => {
+	it("marks non-upstream methods Unclassified and non-MainThread surfaces Mountain", () => {
 		for (const Name of [
 			"$provideHover",
 			"$provideCompletionItems",
@@ -276,15 +304,30 @@ describe("MainThread ownership policy", () => {
 				Name,
 			);
 
-			// Not declared in upstream MainThread facts: conservative Split.
-			expect(Decision.Owner).toBe("Split");
+			// Not declared in upstream MainThread rows: explicit Unclassified,
+			// stock-only raw relay with no Mountain forwarding (mutual exclusion).
+			expect(Decision.Owner).toBe("Unclassified");
+
+			expect(Decision.Classification).toBe("Unclassified");
+
+			expect(Decision.RawRelay).toBe(true);
+
+			expect(Decision.MountainForward).toBe(false);
+
+			expect(Decision.SideEffect).toBe("StockOnly");
+
+			expect(Decision.StockReply).toBe("None");
+
+			expect(Decision.MountainReply).toBe("None");
+
+			expect(Decision.RequiresReplyRouting).toBe(false);
 
 			expect(ShouldRelayToRenderer(Decision)).toBe(true);
 
-			expect(ShouldForwardToMountain(Decision)).toBe(true);
+			expect(ShouldForwardToMountain(Decision)).toBe(false);
 
 			expect(LookupMainThreadOwnership(undefined, Name).Owner).toBe(
-				"Split",
+				"Unclassified",
 			);
 
 			expect(
@@ -302,12 +345,16 @@ describe("MainThread ownership policy", () => {
 
 		expect(NonMainThread.Owner).toBe("Mountain");
 
+		expect(NonMainThread.Classification).toBe("NonMainThreadSurface");
+
+		expect(NonMainThread.SideEffect).toBe("MountainOnly");
+
 		expect(ShouldRelayToRenderer(NonMainThread)).toBe(false);
 
 		expect(ShouldForwardToMountain(NonMainThread)).toBe(true);
 	});
 
-	it("keeps request/result wires explicitly Split", () => {
+	it("emits an explicit stock contract for request/result wires without Mountain forwarding", () => {
 		const Cases: Array<[string, string]> = [
 			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand"],
 
@@ -326,11 +373,23 @@ describe("MainThread ownership policy", () => {
 		for (const [Surface, Method] of Cases) {
 			const Decision = LookupMainThreadOwnership(Surface, Method);
 
-			expect(Decision.Owner, `${Surface} ${Method}`).toBe("Split");
+			expect(Decision.Owner, `${Surface} ${Method}`).toBe("StockRenderer");
+
+			expect(Decision.Classification).toBe("Row");
+
+			expect(Decision.RawRelay).toBe(true);
+
+			expect(Decision.MountainForward).toBe(false);
+
+			expect(Decision.StockReply).toBe("AwaitRenderer");
+
+			expect(Decision.MountainReply).toBe("None");
+
+			expect(Decision.RequiresReplyRouting).toBe(true);
 
 			expect(ShouldRelayToRenderer(Decision)).toBe(true);
 
-			expect(ShouldForwardToMountain(Decision)).toBe(true);
+			expect(ShouldForwardToMountain(Decision)).toBe(false);
 		}
 
 		// Inferred stock-owned synchronous void method.
@@ -341,22 +400,51 @@ describe("MainThread ownership policy", () => {
 			).Owner,
 		).toBe("StockRenderer");
 
-		// Unclassified MainThread methods default to Split, preserving both paths.
+		expect(
+			LookupMainThreadOwnership(
+				"ExtHostRPC/MainThreadStatusBarShape",
+				"$setEntry",
+			).RequiresReplyRouting,
+		).toBe(false);
+
+		expect(
+			ShouldForwardToMountain(
+				LookupMainThreadOwnership(
+					"ExtHostRPC/MainThreadStatusBarShape",
+					"$setEntry",
+				),
+			),
+		).toBe(false);
+
+		// Unclassified MainThread methods are explicit, never an implicit Split.
 		expect(
 			LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadStatusBarShape",
 				"$notARealMethod",
 			).Owner,
-		).toBe("Split");
+		).toBe("Unclassified");
 
-		expect(LookupMainThreadOwnership(undefined, "$executeCommand").Owner).toBe(
-			"Split",
+		const RawCommand = LookupMainThreadOwnership(
+			undefined,
+			"$executeCommand",
 		);
+
+		expect(RawCommand.Owner).toBe("StockRenderer");
+
+		expect(RawCommand.Classification).toBe("RawMethodContract");
+
+		expect(RawCommand.StockReply).toBe("AwaitRenderer");
+
+		expect(RawCommand.RequiresReplyRouting).toBe(true);
+
+		expect(ShouldRelayToRenderer(RawCommand)).toBe(true);
+
+		expect(ShouldForwardToMountain(RawCommand)).toBe(false);
 	});
 });
 
 describe("raw ext-host frame ownership filter", () => {
-	it("relays every StockRenderer and Split frame byte-identically", async () => {
+	it("relays every stock-contract frame byte-identically", async () => {
 		const CssSymbols = RequestFrame(
 			"$registerDocumentSymbolProvider",
 
@@ -640,7 +728,7 @@ describe("CreateRelay ownership forwarding", () => {
 		expect(Submit).not.toHaveBeenCalled();
 	});
 
-	it("still forwards Mountain-owned, Split, and non-MainThread calls to Mountain", async () => {
+	it("forwards pending and non-MainThread calls to Mountain without a renderer sink and uses the renderer reply path with a sink", async () => {
 		SetEnvironment("VINE_AUTH_TOKEN", "session-secret");
 
 		SetEnvironment("MOUNTAIN_ENABLE_TLS", undefined);
@@ -659,12 +747,6 @@ describe("CreateRelay ownership forwarding", () => {
 
 		const Cases: Array<[string, string, any[]]> = [
 			[
-				"ExtHostRPC/MainThreadLanguageFeaturesShape",
-				"$provideHover",
-				[1, { character: 1, line: 1 }],
-			],
-
-			[
 				"ExtHostRPC/MainThreadCommandsShape",
 				"$executeCommand",
 				["cmd"],
@@ -679,6 +761,9 @@ describe("CreateRelay ownership forwarding", () => {
 			],
 		];
 
+		// No ext-host sink is attached, so AwaitRenderer rows keep the safe
+		// Mountain forwarding fallback instead of waiting for a renderer reply
+		// that cannot arrive.
 		for (const [Surface, Method, Arguments] of Cases) {
 			await expect(
 				Hook(Surface, Method, Arguments),
@@ -687,6 +772,46 @@ describe("CreateRelay ownership forwarding", () => {
 		}
 
 		expect(Submit).toHaveBeenCalledTimes(Cases.length);
+
+		// Unknown MainThread methods are explicit stock-only raw relay rows:
+		// they never fall back to Mountain forwarding.
+		await expect(
+			Hook(
+				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+				"$provideHover",
+				[1, { character: 1, line: 1 }],
+			),
+		).resolves.toBeUndefined();
+
+		expect(Submit).toHaveBeenCalledTimes(Cases.length);
+
+		// With a renderer sink attached, explicit StockRenderer rows with
+		// StockReply AwaitRenderer are settled by the renderer reply; Cocoon
+		// does not forward them to Mountain.
+		Submit.mockClear();
+
+		const Sink = { OnData: () => {} } as any;
+
+		AttachExtHost(Sink);
+
+		for (const [Surface, Method, Arguments] of [
+			[
+				"ExtHostRPC/MainThreadCommandsShape",
+				"$executeCommand",
+				["cmd"],
+			],
+
+			["ExtHostRPC/MainThreadOutputServiceShape", "$register", ["Output"]],
+		] as Array<[string, string, any[]]>) {
+			await expect(
+				Hook(Surface, Method, Arguments),
+				`${Surface} ${Method}`,
+			).resolves.toBeUndefined();
+		}
+
+		expect(Submit).not.toHaveBeenCalled();
+
+		DetachExtHost(Sink);
 
 		// StockRenderer must never reach Submit even when Mountain is unreachable.
 		Submit.mockClear();
@@ -700,5 +825,144 @@ describe("CreateRelay ownership forwarding", () => {
 		).resolves.toBeUndefined();
 
 		expect(Submit).not.toHaveBeenCalled();
+	});
+});
+
+const Here = path.dirname(fileURLToPath(import.meta.url));
+
+const ReadSource = (...Parts: string[]): string =>
+	fs.readFileSync(path.join(Here, "..", "Source", ...Parts), "utf8");
+
+describe("generated ownership contract invariants", () => {
+	it("keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract", () => {
+		const Rows = Object.values(MainThreadMethodRows);
+
+		const Contracts = Object.values(MainThreadRawMethodContracts);
+
+		expect(Rows).toHaveLength(565);
+
+		expect(Contracts).toHaveLength(542);
+
+		const OverlapAllowed = (Owner: string, SideEffect: string): boolean =>
+			Owner === "Split" && SideEffect === "NonOverlapping";
+
+		for (const Row of Rows) {
+			const Key = `${Row.Shape}/${Row.Method}`;
+
+			expect(Row.RawRelay || Row.MountainForward, Key).toBe(true);
+
+			if (Row.RawRelay && Row.MountainForward) {
+				expect(OverlapAllowed(Row.Owner, Row.SideEffect), Key).toBe(
+					true,
+				);
+			}
+
+			expect(Row.RequiresReplyRouting, Key).toBe(
+				Row.StockReply === "AwaitRenderer" ||
+					Row.MountainReply === "RelayResult",
+			);
+
+			if (Row.StockReply === "AwaitRenderer") {
+				expect(Row.RawRelay, Key).toBe(true);
+
+				expect(Row.MountainForward, Key).toBe(false);
+
+				expect(Row.MountainReply, Key).toBe("None");
+			}
+
+			if (Row.Owner === "Mountain") {
+				expect(Row.RawRelay, Key).toBe(false);
+
+				expect(Row.MountainForward, Key).toBe(true);
+
+				expect(Row.StockReply, Key).toBe("None");
+
+				expect(Row.MountainReply, Key).toBe("RelayResult");
+			}
+
+			expect(Row.Guard, Key).not.toBeNull();
+
+			expect(Row.Origin, Key).toBe("ExtHost");
+
+			expect(Row.ObjectKey.length, Key).toBeGreaterThan(0);
+
+			expect(Row.ProviderIdOwner !== null, Key).toBe(
+				Row.Register === true,
+			);
+		}
+
+		for (const [Name, Contract] of Object.entries(
+			MainThreadRawMethodContracts,
+		)) {
+			expect(Contract.RawRelay || Contract.MountainForward, Name).toBe(
+				true,
+			);
+
+			if (Contract.RawRelay && Contract.MountainForward) {
+				expect(
+					OverlapAllowed(Contract.Owner, Contract.SideEffect),
+					Name,
+				).toBe(true);
+			}
+
+			expect(Contract.RequiresReplyRouting, Name).toBe(
+				Contract.StockReply === "AwaitRenderer" ||
+					Contract.MountainReply === "RelayResult",
+			);
+
+			expect(Contract.Guard, Name).not.toBeNull();
+
+			expect(Contract.Shapes.length, Name).toBeGreaterThan(0);
+		}
+	});
+
+	it("resolves reply routes only from the explicit generated contract", () => {
+		const Resolve = ReadSource(
+			"Protocol",
+			"Reply",
+			"Function",
+			"ResolveReplyRoute.ts",
+		);
+
+		expect(Resolve).not.toContain("Derive(");
+
+		expect(Resolve).not.toContain("ReturnVoid");
+
+		expect(Resolve).not.toContain("DeferredShapes");
+
+		expect(Resolve).not.toContain("MainThreadMethodRows");
+
+		const RegisterMain = ReadSource(
+			"Protocol",
+			"MainContext",
+			"Function",
+			"RegisterMainContext.ts",
+		);
+
+		expect(RegisterMain).not.toContain("DeferToRenderer");
+
+		expect(RegisterMain).not.toContain("DeferredShapes");
+
+		const Ownership = ReadSource(
+			"Protocol",
+			"Ownership",
+			"MainThreadOwnership.ts",
+		);
+
+		expect(Ownership).toContain("RequireExplicitRowContract");
+
+		const Frame = ReadSource(
+			"Protocol",
+			"Ownership",
+			"ExtHostFrameOwnership.ts",
+		);
+
+		expect(Frame).not.toContain('Name.startsWith("register")');
+
+		expect(Frame).toContain("IsUnregisterMethod");
+
+		expect(Frame).toContain("Route.Register");
+
+		expect(Frame).toContain("TakeSuppressed");
 	});
 });

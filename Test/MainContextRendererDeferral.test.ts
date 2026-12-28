@@ -8,10 +8,20 @@
 
 import { describe, expect, it } from "vitest";
 
+import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import {
 	NewLedger,
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
+
+import {
+	BeginExtHostRequest,
+	ResetReplyRouting,
+	RouteRendererFrame,
+	SetRendererRelayAvailable,
+	WithExtHostRequest,
+} from "../Source/Protocol/Reply.js";
 
 const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";
 
@@ -19,24 +29,33 @@ const MainContext = {
 	MainThreadDebugServiceShape: { nid: 7, sid: "MainThreadDebugServiceShape" },
 
 	MainThreadWindowShape: { nid: 8, sid: "MainThreadWindowShape" },
+
+	MainThreadStatusBarShape: {
+		nid: 9,
+		sid: "MainThreadStatusBarShape",
+	},
 };
 
-const PendingWithin = async (
-	PromiseValue: Promise<unknown>,
+const ReplyOKJSONFrame = (RequestID: number, Value: unknown): Uint8Array => {
+	const Text = Buffer.from(JSON.stringify(Value), "utf8");
 
-	Milliseconds = 25,
-): Promise<boolean> => {
-	return Promise.race([
-		PromiseValue.then(() => false),
+	const Header = Buffer.alloc(9);
 
-		new Promise<boolean>((Resolve) =>
-			setTimeout(() => Resolve(true), Milliseconds),
-		),
-	]);
+	Header[0] = 9;
+
+	Header.writeUInt32BE(RequestID, 1);
+
+	Header.writeUInt32BE(Text.length, 5);
+
+	return Uint8Array.from(Buffer.concat([Header, Text]));
 };
 
 describe("MainContext renderer deferral", () => {
-	it("defers the debug service shape to the renderer without calling the relay", async () => {
+	it("defers the debug service shape through the shared pending wait and resolves from the renderer reply", async () => {
+		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 500 });
+
+		SetRendererRelayAvailable(true);
+
 		const Locals: Record<number, any> = {};
 
 		const RPC = {
@@ -65,37 +84,113 @@ describe("MainContext renderer deferral", () => {
 			undefined,
 
 			undefined,
-
-			new Set([DebugSurface]),
 		);
 
 		const Debug = Locals[7];
 
-		expect(
-			await PendingWithin(Debug.$registerDebugTypes(["pwa-node"])),
-		).toBe(true);
-
-		expect(await PendingWithin(Debug.$acceptDAMessage(1, {}))).toBe(true);
-
-		expect(await PendingWithin(Debug.$provideDebugAdapter(1, {}))).toBe(
-			true,
+		const Context = BeginExtHostRequest(
+			42,
+			1,
+			"$registerDebugTypes",
+			7,
+			"MainThreadDebugServiceShape",
 		);
+
+		const Pending = WithExtHostRequest(Context, () =>
+			Debug.$registerDebugTypes(["pwa-node"]),
+		);
+
+		expect(Relayed).toBe(0);
+
+		expect(Ledger.Deferred).toBe(1);
+
+		expect(Ledger.Relay).toBe(0);
+
+		const Decision = RouteRendererFrame(ReplyOKJSONFrame(42, true));
+
+		expect(Decision.Forward).toBe(true);
+
+		expect(Decision.Consumed).toBe("Pending");
+
+		Decision.Complete?.();
+
+		await expect(Pending).resolves.toBe(true);
+
+		const Second = WithExtHostRequest(
+			BeginExtHostRequest(
+				43,
+				1,
+				"$acceptDAMessage",
+				7,
+				"MainThreadDebugServiceShape",
+			),
+			() => Debug.$acceptDAMessage(1, {}),
+		);
+
+		const SecondDecision = RouteRendererFrame(ReplyOKJSONFrame(43, null));
+
+		SecondDecision.Complete?.();
+
+		await expect(Second).resolves.toBeNull();
 
 		expect(Relayed).toBe(0);
 
 		expect(Ledger.Relay).toBe(0);
 
-		// Non-deferred shapes keep relaying through the hook.
-		const Window = Locals[8];
+		// Generated void rows (StockReply None) keep relaying through the hook.
+		const StatusBar = Locals[9];
 
-		await Window.$openUri();
+		await StatusBar.$setEntry({ id: "test" }, "test", 0);
 
 		expect(Relayed).toBe(1);
 
 		expect(Ledger.Relay).toBe(1);
+
+		SetRendererRelayAvailable(false);
+	});
+
+	it("rejects an explicitly deferred call without an RPC request context instead of hanging", async () => {
+		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 500 });
+
+		SetRendererRelayAvailable(true);
+
+		const Locals: Record<number, any> = {};
+
+		const RPC = {
+			set(Identifier: { nid: number }, Value: any) {
+				Locals[Identifier.nid] = Value;
+
+				return Value;
+			},
+		};
+
+		RegisterMainContext(
+			RPC,
+
+			{
+				MainThreadDebugServiceShape:
+					MainContext.MainThreadDebugServiceShape,
+			},
+
+			NewLedger(),
+
+			undefined,
+
+			undefined,
+		);
+
+		await expect(
+			Locals[7].$startDebugging(undefined, { type: "node" }, {}),
+		).rejects.toMatchObject({
+			code: "common.transport.unavailable",
+		});
+
+		SetRendererRelayAvailable(false);
 	});
 
 	it("relays the debug service shape by default", async () => {
+		SetRendererRelayAvailable(false);
+
 		const Locals: Record<number, any> = {};
 
 		const RPC = {

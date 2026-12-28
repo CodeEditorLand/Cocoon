@@ -70,6 +70,7 @@ const ReadHostEnvironmentDescriptor = ():
 
 		return Projected as LandEnvironmentDescriptor;
 	} catch {
+		/* swallow-policy: justified expected missing or malformed environment descriptor fallback */
 		return undefined;
 	}
 };

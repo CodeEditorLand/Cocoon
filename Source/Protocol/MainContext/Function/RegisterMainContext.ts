@@ -26,16 +26,31 @@ import IsUnmapped from "./IsUnmapped.js";
 
 import NewLedger from "./NewLedger.js";
 
-import SurfaceOf from "./SurfaceOf.js";
+import AwaitRendererReply from "../../Reply/Function/AwaitRendererReply.js";
+
+import CreateReplyError from "../../Reply/Function/CreateReplyError.js";
+
+import CurrentExtHostRequest from "../../Reply/Function/CurrentExtHostRequest.js";
+
+import RegisterExtHostShape from "../../Reply/Function/RegisterExtHostShape.js";
+
+import ResolveReplyRoute from "../../Reply/Function/ResolveReplyRoute.js";
+
+import IsRendererRelayAvailable from "../../Reply/Function/IsRendererRelayAvailable.js";
 
 /**
  * Registers one RPC handler per `MainContext` identifier.
  *
  * Every method resolves through `Classify`; non-native kinds record their
- * reason in the ledger. Surfaces named in `DeferToRenderer` are registered as
- * pending actors instead: Cocoon acknowledges the ext-host call and leaves the
- * reply to the renderer's own main-thread service. Returns the ledger for
- * inspection.
+ * reason in the ledger. Methods whose generated reply route is
+ * `StockReply: "AwaitRenderer"` register one pending renderer-reply wait
+ * through the shared reply-routing owner when a renderer relay sink is
+ * attached: Cocoon acknowledges the ext-host call, leaves the reply to the
+ * renderer's own main-thread service, and settles once from the renderer
+ * reply, timeout, cancellation or session change. An awaited row without an
+ * ext-host request context rejects with a typed `MissingRequestContext` error
+ * instead of hanging. No per-surface deferral override exists; the generated
+ * `StockReply` field is the only decision. Returns the ledger for inspection.
  */
 export default (
 	RPC: any,
@@ -50,36 +65,19 @@ export default (
 
 	Classifier: Classifier = Classify,
 
-	DeferToRenderer: ReadonlySet<string> = new Set(),
+	ObserveAwait?: (
+		Surface: string,
+
+		Method: string,
+
+		Pending: Promise<unknown>,
+	) => Promise<unknown>,
 ): Ledger => {
 	State.ActiveRelay = Relay;
 
+	RegisterExtHostShape(MainContext);
+
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
-		if (DeferToRenderer.has(SurfaceOf(Name))) {
-			RPC.set(
-				Identifier,
-
-				new Proxy(
-					{},
-
-					{
-						get(_Target, Property) {
-							if (
-								Property === "then" ||
-								typeof Property !== "string"
-							) {
-								return undefined;
-							}
-
-							return () => new Promise(() => {});
-						},
-					},
-				),
-			);
-
-			continue;
-		}
-
 		RPC.set(
 			Identifier,
 
@@ -100,6 +98,8 @@ export default (
 
 							const Count = (Ledger.Surfaces[Row.Surface] ??= {
 								Discard: 0,
+
+								Deferred: 0,
 
 								Native: 0,
 
@@ -124,12 +124,79 @@ export default (
 								}
 							}
 
+							const Route = ResolveReplyRoute(
+								Row.Surface,
+
+								Property,
+							);
+
+							const Context = CurrentExtHostRequest();
+
+							const AwaitRenderer =
+								Route.StockReply === "AwaitRenderer" &&
+								IsRendererRelayAvailable();
+
+							if (
+								AwaitRenderer &&
+								Context
+							) {
+								Count.Deferred += 1;
+
+								Ledger.Deferred += 1;
+
+								Ledger.Reasons[Key] =
+									Row.Reason || Route.Reason;
+
+								const Pending = AwaitRendererReply(
+									Context,
+
+									Row.Surface,
+
+									Property,
+
+									Route,
+
+									Arguments,
+								);
+
+								return ObserveAwait
+									? ObserveAwait(
+											Row.Surface,
+
+											Property,
+
+											Pending,
+										)
+									: Pending;
+							}
+
 							if (Row.Kind === "Native") {
 								Count.Native += 1;
 
 								Ledger.Native += 1;
 
 								return NativeHandlers[Key]!(...Arguments);
+							}
+
+							if (
+								AwaitRenderer &&
+								!Context
+							) {
+								return Promise.reject(
+									CreateReplyError(
+										"common.transport.unavailable",
+
+										`Cocoon:ReplyRouting:MissingRequestContext:${Row.Surface}/${Property}`,
+
+										{
+											Method: Property,
+
+											Surface: Row.Surface,
+										},
+
+										"Unavailable",
+									),
+								);
 							}
 
 							if (Row.Kind === "Relay" && Relay) {

@@ -6,15 +6,22 @@
 
 import { ResolveLanguage } from "@codeeditorland/common/Target/Function/ResolveLanguage.js";
 
+import {
+	ReadLanguage,
+	ReadLCAll,
+	ReadVSCodeNLSConfiguration,
+	ReadVSLanguage,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Resolves the UI language through the shared Common resolver; this host supplies the environment candidates. */
 export default (Configured?: unknown): string => {
-	const NLS = process.env["VSCODE_NLS_CONFIG"];
+	const NLS = ReadVSCodeNLSConfiguration();
 
-	const Vslang = process.env["VSLANG"];
+	const Vslang = ReadVSLanguage();
 
-	const LcAll = process.env["LC_ALL"];
+	const LcAll = ReadLCAll();
 
-	const Lang = process.env["LANG"];
+	const Lang = ReadLanguage();
 
 	return ResolveLanguage(
 		Configured,

@@ -1,9 +1,14 @@
 {
 	"Schema": "Land.MainThreadProtocolPolicy/1",
 	"Source": {
-		"Facts": "Element/Rest/Generated/Fact/vscode-protocol.json",
+		"Facts": "Target/Knowledge.redb#Upstream.VSCodeProtocol",
 		"Upstream": "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 		"Generator": "Maintain Codegen MainThreadProtocol"
+	},
+	"Ownership": {
+		"Exceptions": {},
+		"RefreshRoutes": {},
+		"RawMethodContracts": {}
 	},
 	"WireDerivation": {
 		"SCMSurfaces": [
@@ -29,231 +34,231 @@
 		"WireOverrides": {
 			"MainThreadConfigurationShape/$removeConfigurationOption": {
 				"Wire": "Configuration.Update",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadConfigurationShape/$updateConfigurationOption": {
 				"Wire": "Configuration.Update",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadDiaglogsShape/$showOpenDialog": {
 				"Wire": "UserInterface.ShowOpenDialog",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadDiaglogsShape/$showSaveDialog": {
 				"Wire": "UserInterface.ShowSaveDialog",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$copy": {
 				"Wire": "fs.copy",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$delete": {
 				"Wire": "fs.delete",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$mkdir": {
 				"Wire": "fs.createDir",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$readFile": {
 				"Wire": "fs.readFile",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$readdir": {
 				"Wire": "fs.readdir",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$rename": {
 				"Wire": "fs.rename",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$stat": {
 				"Wire": "fs.stat",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$unregisterProvider": {
 				"Wire": "unregisterFileSystemProvider",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadFileSystemShape/$writeFile": {
 				"Wire": "fs.writeFile",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadOutputServiceShape/$close": {
 				"Wire": "output.dispose",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadOutputServiceShape/$dispose": {
 				"Wire": "output.dispose",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadOutputServiceShape/$register": {
 				"Wire": "output.create",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadOutputServiceShape/$reveal": {
 				"Wire": "output.show",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadOutputServiceShape/$update": {
 				"Wire": "output.replace",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadStatusBarShape/$disposeEntry": {
 				"Wire": "$statusBar:dispose",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadStatusBarShape/$setEntry": {
 				"Wire": "$statusBar:set",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$createTerminal": {
 				"Wire": "$terminal:create",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$dispose": {
 				"Wire": "$terminal:dispose",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$hide": {
 				"Wire": "Terminal.Hide",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$registerProfileProvider": {
 				"Wire": "Terminal.RegisterProfileProvider",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$sendText": {
 				"Wire": "$terminal:sendText",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection": {
 				"Wire": "$terminal:setEnvironmentVariableCollection",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$show": {
 				"Wire": "Terminal.Show",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTerminalServiceShape/$unregisterProfileProvider": {
 				"Wire": "Terminal.UnregisterProfileProvider",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTextEditorsShape/$tryShowTextDocument": {
 				"Wire": "showTextDocument",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$disposeTree": {
 				"Wire": "tree.dispose",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$refresh": {
 				"Wire": "$tree:refresh",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$registerTreeViewDataProvider": {
 				"Wire": "$tree:register",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$resolveDropFileData": {
 				"Wire": "$tree:resolveDropFileData",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$reveal": {
 				"Wire": "tree.reveal",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$setBadge": {
 				"Wire": "$tree:setBadge",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$setMessage": {
 				"Wire": "$tree:setMessage",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadTreeViewsShape/$setTitle": {
 				"Wire": "$tree:setTitle",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewPanelsShape/$createWebviewPanel": {
 				"Wire": "$webview:create",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewPanelsShape/$disposeWebview": {
 				"Wire": "webview.dispose",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewPanelsShape/$reveal": {
 				"Wire": "webview.reveal",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewPanelsShape/$setIconPath": {
 				"Wire": "webview.setIconPath",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewPanelsShape/$setTitle": {
 				"Wire": "webview.setTitle",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewViewsShape/$registerWebviewViewProvider": {
 				"Wire": "webview.registerView",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewViewsShape/$setWebviewViewBadge": {
 				"Wire": "webview.setViewBadge",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewViewsShape/$setWebviewViewDescription": {
 				"Wire": "webview.setViewDescription",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewViewsShape/$setWebviewViewTitle": {
 				"Wire": "webview.setViewTitle",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewViewsShape/$show": {
 				"Wire": "webview.show",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider": {
 				"Wire": "webview.unregisterView",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewsShape/$postMessage": {
 				"Wire": "webview.postMessage",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewsShape/$setHtml": {
 				"Wire": "webview.setHtml",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWebviewsShape/$setOptions": {
 				"Wire": "webview.setOptions",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWorkspaceShape/$isResourceTrusted": {
 				"Wire": "Workspace.IsResourceTrusted",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWorkspaceShape/$requestResourceTrust": {
 				"Wire": "Workspace.RequestResourceTrust",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWorkspaceShape/$save": {
 				"Wire": "Workspace.Save",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWorkspaceShape/$startFileSearch": {
 				"Wire": "findFiles",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWorkspaceShape/$startTextSearch": {
 				"Wire": "findTextInFiles",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			},
 			"MainThreadWorkspaceShape/$updateWorkspaceFolders": {
 				"Wire": "$updateWorkspaceFolders",
-				"Reason": "Mountain wire name differs from the protocol method name; migrated from the hand-authored MethodTable.ts."
+				"Reason": "Mountain wire name differs from the protocol method name; reviewed authored wire override in this policy."
 			}
 		},
 		"LegacyWireRows": {

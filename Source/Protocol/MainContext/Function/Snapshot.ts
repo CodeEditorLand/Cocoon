@@ -13,6 +13,8 @@ export default (Ledger: Ledger): Record<string, unknown> => {
 	return {
 		Discard: Ledger.Discard,
 
+		Deferred: Ledger.Deferred,
+
 		Generated: { ...Generated },
 
 		Native: Ledger.Native,

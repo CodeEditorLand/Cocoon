@@ -10,6 +10,12 @@ import State from "../../Value/State.js";
 
 import { ResetSuppressedExtHostHandles } from "../../../Ownership/ExtHostFrameOwnership.js";
 
+import ResetRelayState from "../../../Relay/Function/Queue/ResetRelayState.js";
+
+import ResetReplyRouting from "../../../Reply/Function/ResetReplyRouting.js";
+
+import SetRendererRelayAvailable from "../../../Reply/Function/SetRendererRelayAvailable.js";
+
 import { ResetDocumentRelayReadiness } from "./DocumentRelayReadiness.js";
 
 /**
@@ -30,5 +36,11 @@ export default (Sink?: ExtHostSink): void => {
 		ResetDocumentRelayReadiness();
 
 		ResetSuppressedExtHostHandles();
+
+		ResetReplyRouting();
+
+		SetRendererRelayAvailable(false);
+
+		ResetRelayState();
 	}
 };

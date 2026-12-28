@@ -7,7 +7,7 @@
  *
  * - `QueueExtHostReply(Bytes)`: appends one serialized ext-host frame to the ordered `State.ReplyQueue` relay to Mountain as `extensionHostMessage`.
  * - Drops the one-byte Ready/Initialized/Terminate handshake control frames: they belong to Cocoon's own handshake with the vanilla extension host and must not reach the renderer, whose `AcquireExtensionHostPort` drives a separate Ready/Initialized handshake and whose RPCProtocol would otherwise parse them as truncated RPC messages.
- * - Applies the shared ownership policy (`LookupMainThreadOwnership`): raw frames for `StockRenderer` methods (all 35 language-feature registrations plus `$unregister`, diagnostics `$changeMany`/`$clear`, decoration `$registerDecorationProvider`/`$unregisterDecorationProvider`/`$onDidChange`) still relay to the stock renderer, and Cocoon Relay skips Mountain forwarding for them. `Mountain`-owned frames are withheld; `Split` and unclassified frames keep relaying alongside Mountain forwarding.
+ * - Applies the explicit generated reply route (`ResolveReplyRoute` via `ShouldRelayExtHostFrame`): raw frames whose generated `RawRelay=true` relay to the stock renderer; frames with `RawRelay=false` are withheld. `RawRelay` and `MountainForward` are mutually exclusive in the generated contract (an explicit `Owner=Split` + `SideEffect=NonOverlapping` row is the only allowed overlap); unclassified methods are explicit stock-only raw relay, never both paths.
  * - Relay failures are logged once per distinct message and never break the local ext-host path.
  */
 
@@ -57,8 +57,8 @@ export default (Bytes: Uint8Array): void => {
 		return;
 	}
 
-	// Ownership policy: StockRenderer frames relay raw; Mountain-owned frames
-	// are withheld; Split/unclassified frames keep relaying alongside Mountain.
+	// Reply-route policy: the explicit generated RawRelay field decides; no
+	// local ownership table or fallback is consulted here.
 	if (!ShouldRelayExtHostFrame(Bytes)) return;
 
 	const Parameter = Buffer.from(

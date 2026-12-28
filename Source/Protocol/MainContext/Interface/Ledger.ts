@@ -14,9 +14,18 @@ export default interface Ledger {
 
 	Discard: number;
 
+	/** Ext-host requests awaiting a stock renderer reply through the shared reply-routing owner. */
+	Deferred: number;
+
 	Surfaces: Record<
 		string,
-		{ Native: number; Relay: number; Upstream: number; Discard: number }
+		{
+			Native: number;
+			Relay: number;
+			Upstream: number;
+			Discard: number;
+			Deferred: number;
+		}
 	>;
 
 	Reasons: Record<string, string>;

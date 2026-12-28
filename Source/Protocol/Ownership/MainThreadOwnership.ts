@@ -1,59 +1,112 @@
 /**
- * # Cocoon/Source/Protocol/Ownership/MainThreadOwnership.ts: thin lookup over the Maintain-generated MainThread ownership rows.
+ * # Cocoon/Source/Protocol/Ownership/MainThreadOwnership.ts: thin lookup over the Maintain-generated MainThread ownership contract.
  *
  * @module Protocol/Ownership/MainThreadOwnership
  *
  * ## Contract
  *
- * - `LookupMainThreadOwnership(Surface, Method) -> { Owner, Reason }`: looks up
- *   the generated `MainThreadMethodRows` from
- *   `Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
+ * - `LookupMainThreadOwnership(Surface, Method) -> MainThreadOwnershipDecision`:
+ *   returns the explicit generated contract for one ext-host MainThread call
+ *   from `Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
  *   MainThreadProtocol). No ownership table is maintained here.
- * - `ShouldRelayToRenderer(Decision)`: true for `StockRenderer` and `Split`;
- *   false for `Mountain`.
- * - `ShouldForwardToMountain(Decision)`: true for `Mountain` and `Split`; false
- *   for `StockRenderer`.
- * - `MainThreadOwnershipCounts`: counts derived from the generated rows at
- *   module load (never hand-authored).
+ * - A known shape/method returns its generated `MainThreadMethodRows` row with
+ *   `RawRelay`, `MountainForward`, `StockReply`, `MountainReply`,
+ *   `RequiresReplyRouting`, `EventForwarding`, `Refresh`, `SideEffect`,
+ *   `ProviderIdOwner`, `ObjectKey`, `Guard`, `Origin` and `Register`.
+ * - A generated row that lacks any explicit contract field is refused with an
+ *   explicit error; no runtime default reconstructs ownership from `Owner` or
+ *   `ReturnVoid`.
+ * - A raw ext-host frame (`Surface = undefined`) returns the generated
+ *   `MainThreadRawMethodContracts` entry for the bare method name, which is the
+ *   explicit validated union contract for shared method names.
+ * - Non-MainThread surfaces always forward to Mountain and never participate in
+ *   the raw MainThread relay policy.
+ * - An unknown method is an explicit `Unclassified` decision (never an implicit
+ *   `Split`): it is stock-only raw relay (`RawRelay=true`,
+ *   `MountainForward=false`, `SideEffect="StockOnly"`), so `RawRelay` and
+ *   `MountainForward` stay mutually exclusive and the stock renderer remains
+ *   the only candidate owner. Non-MainThread surfaces are the explicit
+ *   Mountain-only counterpart.
+ * - `ShouldRelayToRenderer(Decision)` returns the explicit `RawRelay` field and
+ *   `ShouldForwardToMountain(Decision)` returns the explicit `MountainForward`
+ *   field. Reply waits and renderer/Mountain replies are resolved by the shared
+ *   `Protocol/Reply` runtime (`ResolveReplyRoute`) from the same generated
+ *   fields; there is no transitional two-path fallback here.
+ * - `MainThreadOwnershipCounts`: counts derived from the generated rows and raw
+ *   method contracts at module load (never hand-authored).
  *
  * ## Why
  *
  * Ext-host MainThread calls reach both the stock renderer (raw relay) and
- * Cocoon Relay/Mountain/Sky. This adapter gives `QueueExtHostReply` and
- * `CreateRelay` one generated ownership decision per method so each method has
- * one owner, while the single generated artifact remains
- * `Generated/MainThreadProtocol.ts`.
+ * Cocoon Relay/Mountain/Sky. The generated contract gives every method one
+ * explicit owner decision so each method has one owner, while the single
+ * generated artifact remains `Generated/MainThreadProtocol.ts`.
  *
  * ## Limits
  *
- * - `Surface = undefined` is used by the raw frame filter, which has only the
- *   method name. A method name declared by multiple upstream shapes with mixed
- *   owners resolves to `Split` (raw relay plus Mountain forwarding) because the
- *   raw frame carries no shape name.
- * - Methods not present in the generated upstream rows (including reverse
- *   provider invocations such as `$provideHover` that are not MainThread
- *   registrations) default to `Split`, preserving raw relay and Mountain
- *   forwarding.
- * - Non-MainThread surfaces always forward to Mountain and never participate in
- *   the raw MainThread relay policy.
+ * - Methods not present in the generated upstream rows are `Unclassified` with
+ *   conservative raw relay plus Mountain forwarding; they are never emitted as
+ *   `Split` rows.
  */
 
 import {
 	MainThreadMethodRows,
+	MainThreadRawMethodContracts,
+	type MainThreadEventForwarding,
+	type MainThreadGuard,
 	type MainThreadMethodRow,
+	type MainThreadMountainReply,
+	type MainThreadOrigin,
 	type MainThreadOwner,
+	type MainThreadRawMethodContract,
+	type MainThreadSideEffect,
+	type MainThreadStockReply,
 } from "../Generated/MainThreadProtocol.js";
 
 export type { MainThreadOwner };
 
+/** Runtime owner including the explicit unknown-method classification. */
+export type MainThreadOwnershipOwner = MainThreadOwner | "Unclassified";
+
+/** How the runtime decision was produced. */
+export type MainThreadClassification =
+	| "Row"
+	| "RawMethodContract"
+	| "NonMainThreadSurface"
+	| "Unclassified";
+
 export interface MainThreadOwnershipDecision {
-	readonly Owner: MainThreadOwner;
+	readonly Owner: MainThreadOwnershipOwner;
 
 	readonly Reason: string;
 
 	readonly Shape?: string;
 
 	readonly Method?: string;
+
+	readonly Classification: MainThreadClassification;
+
+	readonly RawRelay: boolean;
+
+	readonly MountainForward: boolean;
+
+	readonly StockReply: MainThreadStockReply;
+
+	readonly MountainReply: MainThreadMountainReply;
+
+	readonly RequiresReplyRouting: boolean;
+
+	readonly EventForwarding: MainThreadEventForwarding;
+
+	readonly SideEffect: MainThreadSideEffect;
+
+	readonly ObjectKey?: string;
+
+	readonly Guard: MainThreadGuard | null;
+
+	readonly Origin: MainThreadOrigin;
+
+	readonly Register: boolean;
 }
 
 /** Strips the `ExtHostRPC/` prefix from a Relay surface name, keeping the generated `*Shape` key. */
@@ -69,62 +122,245 @@ const NormalizeSurface = (Surface: string | undefined): string | undefined => {
 const NormalizeMethod = (Method: string): string =>
 	Method.startsWith("$") ? Method.slice(1) : Method;
 
-const Decision = (
+const RowDecision = (
+	Row: MainThreadMethodRow,
+
+	Shape: string,
+
+	Method: string,
+): MainThreadOwnershipDecision => {
+	RequireExplicitRowContract(Row, `${Shape}/${Method}`);
+
+	return {
+		Owner: Row.Owner,
+
+		Reason: Row.Reason,
+
+		Shape,
+
+		Method,
+
+		Classification: "Row",
+
+		RawRelay: Row.RawRelay,
+
+		MountainForward: Row.MountainForward,
+
+		StockReply: Row.StockReply,
+
+		MountainReply: Row.MountainReply,
+
+		RequiresReplyRouting: Row.RequiresReplyRouting,
+
+		EventForwarding: Row.EventForwarding,
+
+		SideEffect: Row.SideEffect,
+
+		ObjectKey: Row.ObjectKey,
+
+		Guard: Row.Guard,
+
+		Origin: Row.Origin,
+
+		Register: Row.Register === true,
+	};
+};
+
+/** Refuses a generated row that does not carry the full explicit contract. */
+const RequireExplicitRowContract = (
+	Row: MainThreadMethodRow,
+
+	Key: string,
+): void => {
+	const StockReplyOk =
+		Row.StockReply === "None" || Row.StockReply === "AwaitRenderer";
+
+	const MountainReplyOk =
+		Row.MountainReply === "None" || Row.MountainReply === "RelayResult";
+
+	if (
+		typeof Row.RawRelay !== "boolean" ||
+		typeof Row.MountainForward !== "boolean" ||
+		typeof Row.RequiresReplyRouting !== "boolean" ||
+		!StockReplyOk ||
+		!MountainReplyOk ||
+		typeof Row.Register !== "boolean" ||
+		typeof Row.SideEffect !== "string" ||
+		typeof Row.EventForwarding !== "string" ||
+		typeof Row.ObjectKey !== "string" ||
+		typeof Row.Origin !== "string"
+	) {
+		throw new Error(
+			`Ownership: generated row ${Key} lacks explicit contract fields; regenerate MainThreadProtocol.ts instead of defaulting ownership`,
+		);
+	}
+
+	RequireExclusiveContract(
+		Row.Owner,
+		Row.RawRelay,
+		Row.MountainForward,
+		Row.SideEffect,
+		Key,
+	);
+};
+
+/** Refuses a contract whose raw relay and Mountain forwarding overlap without an explicit non-overlapping Split. */
+const RequireExclusiveContract = (
 	Owner: MainThreadOwner,
 
-	Reason: string,
+	RawRelay: boolean,
 
-	Shape?: string,
+	MountainForward: boolean,
 
-	Method?: string,
-): MainThreadOwnershipDecision => ({ Owner, Reason, Shape, Method });
+	SideEffect: MainThreadSideEffect,
 
-interface MethodDecision {
-	readonly Owner: MainThreadOwner;
-
-	readonly Reason: string;
-
-	readonly Shapes: readonly string[];
-}
-
-const RowsByMethod = new Map<string, MainThreadMethodRow[]>();
-
-for (const Row of Object.values(MainThreadMethodRows)) {
-	const Name = NormalizeMethod(Row.Method);
-
-	const Bucket = RowsByMethod.get(Name);
-
-	if (Bucket) Bucket.push(Row);
-	else RowsByMethod.set(Name, [Row]);
-}
-
-const MethodDecisions = new Map<string, MethodDecision>();
-
-for (const [Name, Rows] of RowsByMethod) {
-	const Owners = new Set(Rows.map((Row) => Row.Owner));
-
-	const Shapes = Rows.map((Row) => Row.Shape).sort();
-
-	if (Owners.size === 1) {
-		const Owner = Rows[0]!.Owner;
-
-		MethodDecisions.set(Name, {
-			Owner,
-
-			Reason: `all ${Rows.length} generated upstream MainThread row(s) for ${Name} declare ${Owner}`,
-
-			Shapes,
-		});
-	} else {
-		MethodDecisions.set(Name, {
-			Owner: "Split",
-
-			Reason: `method name ${Name} is shared across upstream shapes with mixed owners (${Rows.map((Row) => `${Row.Shape}:${Row.Owner}`).join(", ")}); raw frame has no shape, so Split preserves raw relay and Mountain forwarding`,
-
-			Shapes,
-		});
+	Key: string,
+): void => {
+	if (!RawRelay && !MountainForward) {
+		throw new Error(
+			`Ownership: ${Key} has neither RawRelay nor MountainForward; every generated row must declare one owner path`,
+		);
 	}
-}
+
+	if (
+		RawRelay &&
+		MountainForward &&
+		!(Owner === "Split" && SideEffect === "NonOverlapping")
+	) {
+		throw new Error(
+			`Ownership: ${Key} sets RawRelay and MountainForward without an explicit Owner=Split + SideEffect=NonOverlapping contract`,
+		);
+	}
+};
+
+/** Registration flag for a shape-less raw method, read from the generated rows. */
+const RegisterOfRawContract = (
+	Contract: MainThreadRawMethodContract,
+
+	Wire: string,
+): boolean => {
+	for (const Shape of Contract.Shapes) {
+		const Row = MainThreadMethodRows[`${Shape}/${Wire}`];
+
+		if (Row?.Register === true) return true;
+	}
+
+	return false;
+};
+
+const RawDecision = (
+	Contract: MainThreadRawMethodContract,
+
+	Wire: string,
+): MainThreadOwnershipDecision => {
+	RequireExclusiveContract(
+		Contract.Owner,
+		Contract.RawRelay,
+		Contract.MountainForward,
+		Contract.SideEffect,
+		`RawMethodContract.${Wire}`,
+	);
+
+	return {
+		Owner: Contract.Owner,
+
+		Reason: Contract.Reason,
+
+		Method: Wire,
+
+		Classification: "RawMethodContract",
+
+		RawRelay: Contract.RawRelay,
+
+		MountainForward: Contract.MountainForward,
+
+		StockReply: Contract.StockReply,
+
+		MountainReply: Contract.MountainReply,
+
+		RequiresReplyRouting: Contract.RequiresReplyRouting,
+
+		EventForwarding: Contract.EventForwarding,
+
+		SideEffect: Contract.SideEffect,
+
+		Guard: Contract.Guard,
+
+		Origin: Contract.Origin,
+
+		Register: RegisterOfRawContract(Contract, Wire),
+	};
+};
+
+const NonMainThreadDecision = (
+	Shape: string,
+): MainThreadOwnershipDecision => ({
+	Owner: "Mountain",
+
+	Reason: `non-MainThread surface ${Shape}: only Mountain forwarding applies`,
+
+	Shape,
+
+	Classification: "NonMainThreadSurface",
+
+	RawRelay: false,
+
+	MountainForward: true,
+
+	StockReply: "None",
+
+	MountainReply: "RelayResult",
+
+	RequiresReplyRouting: false,
+
+	EventForwarding: "None",
+
+	SideEffect: "MountainOnly",
+
+	Guard: { Condition: "OriginExtHost", YieldTo: "Mountain" },
+
+	Origin: "Any",
+
+	Register: false,
+});
+
+const UnclassifiedDecision = (
+	Shape: string | undefined,
+
+	Wire: string,
+
+	Reason: string,
+): MainThreadOwnershipDecision => ({
+	Owner: "Unclassified",
+
+	Reason,
+
+	Shape,
+
+	Method: Wire,
+
+	Classification: "Unclassified",
+
+	RawRelay: true,
+
+	MountainForward: false,
+
+	StockReply: "None",
+
+	MountainReply: "None",
+
+	RequiresReplyRouting: false,
+
+	EventForwarding: "None",
+
+	SideEffect: "StockOnly",
+
+	Guard: null,
+
+	Origin: "Any",
+
+	Register: false,
+});
 
 const CountRows = (): Record<MainThreadOwner, number> => {
 	const Counts: Record<MainThreadOwner, number> = {
@@ -140,17 +376,45 @@ const CountRows = (): Record<MainThreadOwner, number> => {
 	return Counts;
 };
 
-const RowCounts = CountRows();
+const CountRawMethods = (): Record<MainThreadOwner, number> => {
+	const Counts: Record<MainThreadOwner, number> = {
+		StockRenderer: 0,
 
-const RawCounts: Record<MainThreadOwner, number> = {
-	StockRenderer: 0,
+		Mountain: 0,
 
-	Mountain: 0,
+		Split: 0,
+	};
 
-	Split: 0,
+	for (const Contract of Object.values(MainThreadRawMethodContracts)) {
+		Counts[Contract.Owner] += 1;
+	}
+
+	return Counts;
 };
 
-for (const Method of MethodDecisions.values()) RawCounts[Method.Owner] += 1;
+const RowCounts = CountRows();
+
+const RawCounts = CountRawMethods();
+
+const AwaitRendererRows = Object.values(MainThreadMethodRows).filter(
+	(Row) => Row.StockReply === "AwaitRenderer",
+).length;
+
+const ReplyRoutingRows = Object.values(MainThreadMethodRows).filter(
+	(Row) => Row.RequiresReplyRouting,
+).length;
+
+const AmbiguousRawMethods = Object.values(MainThreadRawMethodContracts).filter(
+	(Contract) => Contract.Ambiguous,
+).length;
+
+const RawRelayAndMountainForwardRows = Object.values(
+	MainThreadMethodRows,
+).filter((Row) => Row.RawRelay && Row.MountainForward).length;
+
+const RawRelayAndMountainForwardRawMethods = Object.values(
+	MainThreadRawMethodContracts,
+).filter((Contract) => Contract.RawRelay && Contract.MountainForward).length;
 
 /** Counts derived from the generated rows at module load. */
 export const MainThreadOwnershipCounts = {
@@ -164,11 +428,21 @@ export const MainThreadOwnershipCounts = {
 
 	MethodCount: Object.keys(MainThreadMethodRows).length,
 
-	RawMethodCount: MethodDecisions.size,
+	RawMethodCount: Object.keys(MainThreadRawMethodContracts).length,
+
+	AwaitRendererRows,
+
+	ReplyRoutingRows,
+
+	AmbiguousRawMethods,
+
+	RawRelayAndMountainForwardRows,
+
+	RawRelayAndMountainForwardRawMethods,
 } as const;
 
 /**
- * Looks up the generated ownership policy for one ext-host MainThread call.
+ * Looks up the generated ownership contract for one ext-host MainThread call.
  * Pass `Surface = undefined` for a raw ext-host frame, which has no shape name.
  */
 export const LookupMainThreadOwnership = (
@@ -184,59 +458,45 @@ export const LookupMainThreadOwnership = (
 
 	if (Shape !== undefined) {
 		if (!Shape.startsWith("MainThread")) {
-			return Decision(
-				"Mountain",
-
-				`non-MainThread surface ${Shape}: only Mountain forwarding applies`,
-			);
+			return NonMainThreadDecision(Shape);
 		}
 
 		const Row = MainThreadMethodRows[`${Shape}/${Wire}`];
 
 		if (Row) {
-			return Decision(Row.Owner, Row.Reason, Shape, Wire);
+			return RowDecision(Row, Shape, Wire);
 		}
 
-		return Decision(
-			"Split",
-
-			`unclassified ${Shape} method ${Wire} is not declared in the generated upstream MainThread rows; preserve raw relay and Mountain forwarding`,
+		return UnclassifiedDecision(
 			Shape,
 
 			Wire,
+
+			`unclassified ${Shape} method ${Wire} is not declared in the generated upstream MainThread rows; no implicit Split, conservative raw relay and Mountain forwarding with explicit Unclassified classification`,
 		);
 	}
 
-	const MethodDecision = MethodDecisions.get(Name);
+	const Contract = MainThreadRawMethodContracts[Name];
 
-	if (MethodDecision) {
-		return Decision(
-			MethodDecision.Owner,
-
-			MethodDecision.Reason,
-
-			undefined,
-
-			Wire,
-		);
+	if (Contract) {
+		return RawDecision(Contract, Wire);
 	}
 
-	return Decision(
-		"Split",
-
-		`unclassified ext-host method ${Wire} is not declared in the generated upstream MainThread rows; preserve raw relay and Mountain forwarding`,
+	return UnclassifiedDecision(
 		undefined,
 
 		Wire,
+
+		`unclassified ext-host method ${Wire} is not declared in the generated upstream MainThread rows or raw method contracts; no implicit Split, conservative raw relay and Mountain forwarding with explicit Unclassified classification`,
 	);
 };
 
 /** Whether the raw ext-host frame must be relayed to the stock renderer. */
 export const ShouldRelayToRenderer = (
 	DecisionValue: MainThreadOwnershipDecision,
-): boolean => DecisionValue.Owner !== "Mountain";
+): boolean => DecisionValue.RawRelay;
 
 /** Whether Cocoon Relay must forward the call to Mountain. */
 export const ShouldForwardToMountain = (
 	DecisionValue: MainThreadOwnershipDecision,
-): boolean => DecisionValue.Owner !== "StockRenderer";
+): boolean => DecisionValue.MountainForward;

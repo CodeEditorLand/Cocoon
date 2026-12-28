@@ -6,9 +6,14 @@
 
 import { CocoonGRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
 
+import {
+	COCOON_GRPC_PORT,
+	ReadEnvironmentText,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Parses the configured listen port or throws on an invalid value. */
 export default (): number => {
-	const Raw = process.env["COCOON_GRPC_PORT"]?.trim();
+	const Raw = ReadEnvironmentText(COCOON_GRPC_PORT)?.trim();
 
 	if (!Raw) {
 		return CocoonGRPC_DefaultPort;

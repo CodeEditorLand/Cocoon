@@ -41,6 +41,8 @@ import { pathToFileURL } from "node:url";
 
 import { parentPort, workerData } from "node:worker_threads";
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 const { Out } = (workerData ?? {}) as { Out?: string };
 
 const Output = Out ?? "";
@@ -173,11 +175,9 @@ class XMLHttpRequest {
 				if (this.responseType === "arraybuffer") {
 					this.response = new TextEncoder().encode(Text).buffer;
 				} else if (this.responseType === "json") {
-					try {
-						this.response = JSON.parse(Text);
-					} catch {
-						this.response = null;
-					}
+					const Decoded = DecodeBoundaryJSON(Text);
+
+					this.response = Decoded.Accept ? Decoded.Value : null;
 				} else {
 					this.response = Text;
 				}

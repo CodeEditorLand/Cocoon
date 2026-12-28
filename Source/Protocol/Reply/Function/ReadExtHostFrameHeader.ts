@@ -1,0 +1,78 @@
+/**
+ * # Cocoon/Source/Protocol/Reply/Function/ReadExtHostFrameHeader.ts: reads the RPCProtocol frame header without decoding the payload.
+ *
+ * @module Protocol/Reply/Function/ReadExtHostFrameHeader
+ */
+
+/** Header fields of one serialized RPCProtocol frame. */
+export interface ExtHostFrameHeader {
+	readonly Type: number;
+
+	readonly RequestID: number;
+
+	readonly RPCID?: number;
+
+	readonly Method?: string;
+}
+
+const Decoder = new TextDecoder();
+
+const AsBytes = (Input: unknown): Uint8Array | undefined => {
+	if (Input instanceof Uint8Array) return Input;
+
+	if (Input instanceof ArrayBuffer) return new Uint8Array(Input);
+
+	if (Input && typeof Input === "object") {
+		const Buffer = (Input as { buffer?: unknown }).buffer;
+
+		if (Buffer instanceof Uint8Array) return Buffer;
+
+		if (Buffer instanceof ArrayBuffer) return new Uint8Array(Buffer);
+	}
+
+	return undefined;
+};
+
+/** Reads type, request ID, and for requests the rpcId and method name. */
+export default (Input: unknown): ExtHostFrameHeader | undefined => {
+	const Bytes = AsBytes(Input);
+
+	if (!Bytes || Bytes.length < 5) return undefined;
+
+	const Type = Bytes[0]!;
+
+	const RequestID =
+		Bytes[1]! * 0x1000000 +
+		((Bytes[2]! << 16) | (Bytes[3]! << 8) | Bytes[4]!);
+
+	if (Type >= 1 && Type <= 4) {
+		const RPCID = Bytes.length > 5 ? Bytes[5] : undefined;
+
+		let Method: string | undefined;
+
+		if (Bytes.length > 6) {
+			const Length = Bytes[6]!;
+
+			if (Length > 0 && Bytes.length >= 7 + Length) {
+				try {
+					Method = Decoder.decode(Bytes.subarray(7, 7 + Length));
+				} catch {
+					/* swallow-policy: justified malformed header falls back to the RPCProtocol validator */
+					Method = undefined;
+				}
+			}
+		}
+
+		return {
+			...(Method === undefined ? {} : { Method }),
+
+			...(RPCID === undefined ? {} : { RPCID }),
+
+			RequestID,
+
+			Type,
+		};
+	}
+
+	return { RequestID, Type };
+};
