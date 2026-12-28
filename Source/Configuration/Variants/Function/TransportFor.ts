@@ -14,11 +14,13 @@ import type TransportRow from "../Interface/TransportRow.js";
 
 import HostingOrTransport from "./HostingOrTransport.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Transport variant row for the route record. */
 export default (
 	Record: RouteRecord = RouteFromEnv(),
 
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): TransportRow => {
 	const Explicit = Env["LAND_EXTHOST_TRANSPORT"]?.trim();
 

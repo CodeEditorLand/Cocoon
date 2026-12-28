@@ -14,8 +14,10 @@
  * - Does not write to stderr, buffer, add timestamps, or re-read `Trace` after module load.
  */
 
+import { ReadTrace } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 const TagSet = new Set(
-	(process.env["Trace"] ?? "")
+	(ReadTrace() ?? "")
 		.split(",")
 		.map((Segment) => Segment.trim().toLowerCase())
 		.filter((Segment) => Segment.length > 0),

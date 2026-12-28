@@ -17,6 +17,12 @@ import {
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
 
+import {
+	ReadEnvironmentText,
+	ReadLandActivateEvent,
+	ReadLandExtensionDeltaFile,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import SetExtensionSnapshot from "../../MainContext/Function/SetExtensionSnapshot.js";
 
 import ApplyExtensionDelta from "./ApplyExtensionDelta.js";
@@ -33,7 +39,7 @@ export default async (
 
 	InitData: any,
 
-	Delay: number = Number(process.env["LAND_DRIVE_DELAY_MS"] ?? 300),
+	Delay: number = Number(ReadEnvironmentText("LAND_DRIVE_DELAY_MS") ?? 300),
 
 	Clock: Clock = SystemClock,
 ): Promise<void> => {
@@ -86,13 +92,13 @@ export default async (
 		versionId: InitData.extensions?.versionId ?? 1,
 	});
 
-	const Event = process.env["LAND_ACTIVATE_EVENT"] ?? "*";
+	const Event = ReadLandActivateEvent() ?? "*";
 
 	if (Event.length > 0) {
 		await ExtensionService.$activateByEvent(Event, 0);
 	}
 
-	const DeltaFile = process.env["LAND_EXTENSION_DELTA_FILE"]?.trim();
+	const DeltaFile = ReadLandExtensionDeltaFile()?.trim();
 
 	if (DeltaFile) {
 		const DecodedDelta = DecodeBoundaryJSON(

@@ -4,9 +4,11 @@
  * @module Cocoon/Debug/Server/Function/CocoonPort
  */
 
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Reads `DebugServerPortCocoon`, defaulting to 9934. */
 export default (): number => {
-	const V = process.env.DebugServerPortCocoon;
+	const V = ReadEnvironmentText("DebugServerPortCocoon");
 
 	const N = V ? Number.parseInt(V, 10) : Number.NaN;
 

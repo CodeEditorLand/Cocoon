@@ -6,11 +6,13 @@
 
 import type HookName from "../Type/HookName.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Whether an optional hook is enabled for the current process. */
 export default (
 	Name: HookName,
 
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): boolean => {
 	const Raw = Env["LAND_COCOON_HOOKS"]?.trim();
 

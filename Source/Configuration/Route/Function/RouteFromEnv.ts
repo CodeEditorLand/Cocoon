@@ -12,6 +12,8 @@ import EnvValue from "./EnvValue.js";
 
 import PresetOfProfile from "./PresetOfProfile.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 declare const __LAND_COCOON_ROUTE__: RouteRecord | undefined;
 
 /** Reads the route record from the environment with the Sidecar defaults. */
@@ -20,13 +22,13 @@ export default (Env?: NodeJS.ProcessEnv): RouteRecord => {
 	// whenever the caller did not pass a different environment, so bundled
 	// callers neither read six env keys nor allocate a record per call.
 	if (
-		(Env === undefined || Env === process.env) &&
+		(Env === undefined || Env === ReadEnvironment()) &&
 		typeof __LAND_COCOON_ROUTE__ === "object"
 	) {
 		return __LAND_COCOON_ROUTE__;
 	}
 
-	const Source = Env ?? process.env;
+	const Source = Env ?? ReadEnvironment();
 
 	const RouteEnv = EnvValue("LandRoute", "", Source);
 

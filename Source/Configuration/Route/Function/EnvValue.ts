@@ -4,13 +4,15 @@
  * @module Configuration/Route/Function/EnvValue
  */
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Reads one environment value, trimmed, or `Fallback` when absent/empty. */
 export default (
 	Name: string,
 
 	Fallback: string,
 
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): string => {
 	const Value = Env[Name]?.trim();
 

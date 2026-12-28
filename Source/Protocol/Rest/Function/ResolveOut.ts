@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
 
 import Entry from "../Value/Entry.js";
 
+import { ReadLandVSCodeOut } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 // Preserve the original module-relative base (`Source/Protocol`) so the
 // candidate paths below stay byte-identical after the move into `Rest/Function`.
 const Here = path.resolve(
@@ -26,8 +28,10 @@ const Here = path.resolve(
 export default (): string => {
 	const Candidates: string[] = [];
 
-	if (process.env["LAND_VSCODE_OUT"]) {
-		Candidates.push(process.env["LAND_VSCODE_OUT"]);
+	const Explicit = ReadLandVSCodeOut();
+
+	if (Explicit) {
+		Candidates.push(Explicit);
 	}
 
 	// The workspace package is the normal resolution: `@codeeditorland/rest`

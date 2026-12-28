@@ -29,6 +29,16 @@ import URI from "../URI/URI.js";
 
 import ReadInitDataFile from "./ReadInitDataFile.js";
 
+import {
+	ReadLandEnvironmentDescriptor,
+	ReadLandInitDataFile,
+	ReadLandLogsDirectory,
+	ReadLandStorageHome,
+	ReadProductCommit,
+	ReadProductQuality,
+	ReadProductVersion,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import ResolveProduct from "./ResolveProduct.js";
 
 import ScanExtensions from "./ScanExtensions.js";
@@ -46,7 +56,7 @@ import { MintSessionID } from "@codeeditorland/common/Target/Function/Identity.j
 /** Reads the typed host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR`, if any. */
 const ReadHostEnvironmentDescriptor = ():
 	LandEnvironmentDescriptor | undefined => {
-	const Raw = process.env["LAND_ENVIRONMENT_DESCRIPTOR"];
+	const Raw = ReadLandEnvironmentDescriptor();
 
 	if (!Raw) return undefined;
 
@@ -83,7 +93,7 @@ export default (
 
 	Lifecycle: InitDataLifecycle = CreateInitDataLifecycle(),
 ): any => {
-	const File = process.env["LAND_INIT_DATA_FILE"];
+	const File = ReadLandInitDataFile();
 
 	if (File && fs.existsSync(File)) {
 		const FileProduct = ResolveProduct(Out);
@@ -104,13 +114,13 @@ export default (
 	const HostDescriptor = ReadHostEnvironmentDescriptor();
 
 	const StorageRoot =
-		process.env["LAND_STORAGE_HOME"] ??
+		ReadLandStorageHome() ??
 		(HostDescriptor
 			? path.join(HostDescriptor.userDataDir, "User")
 			: path.join(os.tmpdir(), "land-exthost-storage"));
 
 	const LogsRoot =
-		process.env["LAND_LOGS_DIR"] ??
+		ReadLandLogsDirectory() ??
 		(HostDescriptor
 			? HostDescriptor.logsPath
 			: path.join(os.tmpdir(), "land-exthost-logs"));
@@ -127,7 +137,7 @@ export default (
 		{
 			autoStart: false,
 
-			commit: Product.commit ?? process.env["ProductCommit"] ?? "dev",
+			commit: Product.commit ?? ReadProductCommit() ?? "dev",
 
 			consoleForward: { includeStack: false, logNative: false },
 
@@ -174,7 +184,7 @@ export default (
 			parentPid: process.pid,
 
 			quality:
-				Product.quality ?? process.env["ProductQuality"] ?? "stable",
+				Product.quality ?? ReadProductQuality() ?? "stable",
 
 			remote: {
 				authority: undefined,
@@ -199,7 +209,7 @@ export default (
 			uiKind: 1,
 
 			version:
-				Product.version ?? process.env["ProductVersion"] ?? "1.118.0",
+				Product.version ?? ReadProductVersion() ?? "1.118.0",
 
 			workspace: null,
 		},

@@ -6,9 +6,11 @@
 
 import type LayerMode from "../Type/LayerMode.js";
 
+import { ReadDebugServer } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Parses `DebugServer` into a layer mode; unknown values disable the server. */
 export default (): LayerMode => {
-	const Raw = (process.env.DebugServer ?? "").trim().toLowerCase();
+	const Raw = (ReadDebugServer() ?? "").trim().toLowerCase();
 
 	if (
 		Raw === "" ||

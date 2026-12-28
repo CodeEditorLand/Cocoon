@@ -6,7 +6,7 @@
 //!   <On>`: computes `BundleTarget(env)` for the selected content variant and
 //!   the define table (tier defines from `CocoonTierDefine`, Wind's
 //!   `ResolveDefines`, the Cocoon build/hosting/transport/variant defines and
-//!   `process.env.NODE_ENV`).
+//!   `NODE_ENV`).
 //! - Writes `<DefineFile>` as `KEY=VALUE` lines (one per define) and
 //!   `<TargetFile>` as shell assignments `ENTRY='...'` and `OUTFILE='...'`.
 //!   Both paths are serialized with POSIX `/` separators on every platform, so

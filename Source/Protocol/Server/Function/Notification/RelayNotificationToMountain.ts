@@ -19,6 +19,11 @@ import {
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
+import {
+	ReadMountainTLSCertificateAuthority,
+	ReadVineAuthToken,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 
 import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
@@ -71,7 +76,7 @@ export default async (
 		throw new Error(`Relay:Address:non_loopback:${Host}`);
 	}
 
-	const Token = process.env["VINE_AUTH_TOKEN"]?.trim();
+	const Token = ReadVineAuthToken()?.trim();
 
 	if (Policy.RequireToken && !Token) {
 		throw new Error(`Relay:Policy:Token:missing:${Record.Route}`);
@@ -87,7 +92,7 @@ export default async (
 		}
 
 		if (Policy.Transport === "Remote") {
-			const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
+			const CaPath = ReadMountainTLSCertificateAuthority()?.trim();
 
 			if (!CaPath) {
 				throw new Error(
@@ -110,7 +115,7 @@ export default async (
 	let Options: http2.SecureClientSessionOptions | undefined;
 
 	if (Enabled) {
-		const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
+		const CaPath = ReadMountainTLSCertificateAuthority()?.trim();
 
 		let Ca: Buffer | undefined;
 

@@ -15,7 +15,7 @@
  *
  * ## Limits
  *
- * - Does not cache: each call re-reads `process.env`.
+ * - Does not cache: each call re-reads the process environment.
  * - Does not validate `Pipe` URLs.
  * - Does not treat `no` as false; it reads as true.
  *

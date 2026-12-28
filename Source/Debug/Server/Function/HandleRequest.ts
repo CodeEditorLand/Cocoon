@@ -22,6 +22,8 @@ import SafeSerialize from "./SafeSerialize.js";
 
 import SendJSON from "./SendJSON.js";
 
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Handles one request: discovery, EH eval, introspection and 404 fallback. */
 export default async (
 	IncomingRequest: HTTP.IncomingMessage,
@@ -65,8 +67,8 @@ export default async (
 				enabled: ParseMode() !== "cocoon" && ParseMode() !== "off",
 				port: ((): number => {
 					const V =
-						process.env.DebugServerPortMountain ??
-						process.env.DebugServerPort;
+						ReadEnvironmentText("DebugServerPortMountain") ??
+						ReadEnvironmentText("DebugServerPort");
 
 					const N = V ? Number.parseInt(V, 10) : Number.NaN;
 

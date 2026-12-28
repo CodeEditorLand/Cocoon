@@ -16,6 +16,8 @@ import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPol
 
 import SplitAddress from "./SplitAddress.js";
 
+import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Builds the HTTP/2 session URL and TLS options for the route policy. */
 export default (
 	Address: string,
@@ -40,7 +42,7 @@ export default (
 		return { Options: undefined, URL: `http://${Formatted}:${Port}` };
 	}
 
-	const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
+	const CaPath = ReadMountainTLSCertificateAuthority()?.trim();
 
 	let Ca: Buffer | undefined;
 

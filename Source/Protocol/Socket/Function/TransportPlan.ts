@@ -12,11 +12,13 @@ import TransportVariants from "../../../Configuration/Variants/Value/TransportVa
 
 import type TransportSelection from "../Interface/TransportSelection.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Resolves the transport plan for `Name` (default: the route transport). */
 export default (
 	Name?: string,
 
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): TransportSelection => {
 	const Resolved = Name ?? TransportFor(RouteFromEnv(Env), Env).Name;
 

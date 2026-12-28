@@ -22,8 +22,13 @@ import ReadJSON from "./ReadJSON.js";
 
 import ResolveExtensionsRoot from "./ResolveExtensionsRoot.js";
 
+import {
+	ReadLandExtensionDirectories,
+	ReadLandNormalizedExtensionsFile,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 const BoundaryCandidates = (Out: string): string[] => {
-	const Explicit = process.env["LAND_NORMALIZED_EXTENSIONS_FILE"];
+	const Explicit = ReadLandNormalizedExtensionsFile();
 
 	if (Explicit) return [Explicit];
 
@@ -77,11 +82,11 @@ export default (
 
 	my: any[];
 } => {
-	const Explicit = process.env["LAND_NORMALIZED_EXTENSIONS_FILE"];
+	const Explicit = ReadLandNormalizedExtensionsFile();
 
 	const Roots = Explicit
 		? []
-		: (process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out))
+		: (ReadLandExtensionDirectories() ?? ResolveExtensionsRoot(Out))
 				.split(",")
 				.map((Each) => Each.trim())
 				.filter((Each) => Each.length > 0);

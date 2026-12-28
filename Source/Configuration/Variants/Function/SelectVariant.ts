@@ -12,9 +12,11 @@ import BuildMode from "./BuildMode.js";
 
 import ContentVariant from "./ContentVariant.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Resolved content and build rows for the environment. */
 export default (
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): {
 	readonly Content: VariantRow;
 

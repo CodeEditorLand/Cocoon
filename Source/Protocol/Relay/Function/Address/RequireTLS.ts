@@ -12,6 +12,8 @@ import TLSEnv from "../../../../Configuration/Route/Value/TLSEnv.js";
 
 import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPolicy.js";
 
+import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
 export default (Policy: RelayPolicy, Route: string): void => {
 	if (Policy.TLS !== "Required") return;
@@ -23,7 +25,7 @@ export default (Policy: RelayPolicy, Route: string): void => {
 	}
 
 	if (Policy.Transport === "Remote") {
-		const CaPath = process.env["MOUNTAIN_TLS_CA"]?.trim();
+		const CaPath = ReadMountainTLSCertificateAuthority()?.trim();
 
 		if (!CaPath) {
 			throw new Error(`Relay:Policy:CaMissing:${Route}:MOUNTAIN_TLS_CA`);

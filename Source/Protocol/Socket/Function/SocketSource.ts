@@ -10,8 +10,10 @@ import PipePath from "./PipePath.js";
 
 import TransportPlan from "./TransportPlan.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Resolves the socket source for the selected transport. */
-export default (Env: NodeJS.ProcessEnv = process.env): SocketSelection => {
+export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): SocketSelection => {
 	const Plan = TransportPlan(undefined, Env);
 
 	if (

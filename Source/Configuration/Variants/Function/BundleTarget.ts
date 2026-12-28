@@ -6,9 +6,11 @@
 
 import ContentVariant from "./ContentVariant.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Bootstrap entry and output paths for the selected content variant. */
 export default (
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): {
 	readonly Entry: string;
 

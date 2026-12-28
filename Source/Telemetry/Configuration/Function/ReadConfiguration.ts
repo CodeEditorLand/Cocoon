@@ -10,7 +10,7 @@ import ReadString from "./ReadString.js";
 
 import type Configuration from "../Type/Configuration.js";
 
-/** Reads the OTLP configuration from the current `process.env`. */
+/** Reads the OTLP configuration from the current process environment. */
 export default (): Configuration => ({
 	// `Capture=false` is the master telemetry kill switch shared with
 	// Mountain / Sky / Build.sh; read per call so env changes are observed.

@@ -12,11 +12,13 @@ import HostingVariants from "../Value/HostingVariants.js";
 
 import type HostingRow from "../Interface/HostingRow.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Hosting variant row for the route record. */
 export default (
 	Record: RouteRecord = RouteFromEnv(),
 
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): HostingRow => {
 	if (Env["LAND_EXTHOST_CHILD"] === "1")
 		return HostingVariants["CocoonChild"]!;

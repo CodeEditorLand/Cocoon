@@ -10,11 +10,13 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Returns the absolute logs directory named by InitData.logsLocation. */
 export default (
 	InitData: any,
 
-	Environment: NodeJS.ProcessEnv = process.env,
+	Environment: NodeJS.ProcessEnv = ReadEnvironment(),
 ): string => {
 	const LogsLocation = InitData?.logsLocation;
 
