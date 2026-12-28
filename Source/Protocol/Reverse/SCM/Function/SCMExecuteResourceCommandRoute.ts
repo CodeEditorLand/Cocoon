@@ -10,6 +10,8 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
 import SCMArgumentOf from "./SCMArgumentOf.js";
 
 import SCMCallbackHandleOf from "./SCMCallbackHandleOf.js";
@@ -54,7 +56,7 @@ export default (): ReverseRoute => {
 			const PreserveFocus =
 				RawFocus === true || RawFocus === "true" || RawFocus === 1;
 
-			return ProxyOf(State, "ExtHostSCM").$executeResourceCommand(
+			const Result = ProxyOf(State, "ExtHostSCM").$executeResourceCommand(
 				SourceControlHandle,
 
 				GroupHandle,
@@ -63,6 +65,19 @@ export default (): ReverseRoute => {
 
 				PreserveFocus,
 			);
+
+			// Runtime effect ledger: one CommandExecuted effect per SCM
+			// resource command dispatched to the ext host, correlated by the
+			// source-control and resource handles.
+			const Correlation = `scm:${SourceControlHandle}:${ResourceHandle}`;
+
+			RecordEffect("CommandExecuted", {
+				requestId: Correlation,
+
+				id: Correlation,
+			});
+
+			return Result;
 		},
 
 		Shape: "ExtHostSCM",
