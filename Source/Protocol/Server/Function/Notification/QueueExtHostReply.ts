@@ -25,7 +25,6 @@ import RelayNotificationToMountain from "./RelayNotificationToMountain.js";
 
 /** Queues one ext-host frame for relay to Mountain as `extensionHostMessage`. */
 export default (Bytes: Uint8Array): void => {
-
 	// The vanilla ext host's handshake frames (Ready [2], Initialized [1],
 	// Terminate [3]) are addressed to Cocoon's RunPort, not to the renderer.
 	// The renderer's handshake is driven by Wind's AcquireExtensionHostPort;

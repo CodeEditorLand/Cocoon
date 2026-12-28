@@ -7,7 +7,6 @@
 /** Normalizes a testing request payload into the ext-host request array. */
 
 export default (Payload: any): any[] => {
-
 	if (Array.isArray(Payload)) return Payload;
 
 	if (Array.isArray(Payload?.requests)) return Payload.requests;

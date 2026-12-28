@@ -43,7 +43,6 @@ export default async (
 
 	Clock: Clock = SystemClock,
 ): Promise<void> => {
-
 	// Seed the `$getExtension` snapshot before the ext host starts activating
 	// extensions, so `ExtHostExtensionService.getExtension` resolves real
 	// descriptions even if Mountain sends `$getExtension` during startup.

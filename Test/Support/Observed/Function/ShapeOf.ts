@@ -8,7 +8,6 @@ import Aliases from "../Value/Aliases.js";
 
 /** Resolves a port name to a known shape, or `null` when unresolved. */
 export default (Name: string, Known: Set<string>): string | null => {
-
 	const Alias = Aliases[Name];
 
 	if (Alias !== undefined && Known.has(Alias)) return Alias;

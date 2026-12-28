@@ -6,10 +6,7 @@
 
 /** Strip the `ExtHostRPC/` surface prefix when present. */
 export default (Surface: string): string => {
-
 	return Surface.startsWith("ExtHostRPC/")
-
 		? Surface.slice("ExtHostRPC/".length)
-
 		: Surface;
 };

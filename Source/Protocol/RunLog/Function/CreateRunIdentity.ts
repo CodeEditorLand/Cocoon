@@ -8,7 +8,6 @@ import type RunIdentity from "../Interface/RunIdentity.js";
 
 /** Options accepted by CreateRunIdentity; tests pin every time/process input. */
 export interface CreateRunIdentityOptions {
-
 	readonly Now?: Date;
 
 	readonly ProcessID?: number;
@@ -37,7 +36,6 @@ export const FormatUTCStamp = (Value: Date): string =>
 
 /** Creates one run identity from a clock and process IDs. */
 export default (Options: CreateRunIdentityOptions = {}): RunIdentity => {
-
 	const Now = Options.Now ?? new Date();
 
 	const ProcessID = Options.ProcessID ?? process.pid;

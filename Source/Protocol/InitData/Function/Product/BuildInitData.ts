@@ -56,7 +56,6 @@ import { MintSessionID } from "@codeeditorland/common/Target/Function/Identity.j
 /** Reads the typed host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR`, if any. */
 const ReadHostEnvironmentDescriptor = ():
 	LandEnvironmentDescriptor | undefined => {
-
 	const Raw = ReadLandEnvironmentDescriptor();
 
 	if (!Raw) return undefined;
@@ -94,7 +93,6 @@ export default (
 
 	Lifecycle: InitDataLifecycle = CreateInitDataLifecycle(),
 ): any => {
-
 	const File = ReadLandInitDataFile();
 
 	if (File && fs.existsSync(File)) {
@@ -185,8 +183,7 @@ export default (
 
 			parentPid: process.pid,
 
-			quality:
-				Product.quality ?? ReadProductQuality() ?? "stable",
+			quality: Product.quality ?? ReadProductQuality() ?? "stable",
 
 			remote: {
 				authority: undefined,
@@ -210,8 +207,7 @@ export default (
 
 			uiKind: 1,
 
-			version:
-				Product.version ?? ReadProductVersion() ?? "1.118.0",
+			version: Product.version ?? ReadProductVersion() ?? "1.118.0",
 
 			workspace: null,
 		},

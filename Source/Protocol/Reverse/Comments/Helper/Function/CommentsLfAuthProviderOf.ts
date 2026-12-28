@@ -15,7 +15,6 @@ export default (
 
 	Method: string,
 ): string => {
-
 	const Raw = CommentsLfAuthFirstOf(Payload, 0, [
 		"providerId",
 

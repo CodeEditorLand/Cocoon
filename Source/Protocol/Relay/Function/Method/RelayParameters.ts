@@ -19,7 +19,6 @@ import {
  * object mapping keep the positional array.
  */
 export default (Method: string, Arguments: any[]): any => {
-
 	const Args = Array.isArray(Arguments) ? Arguments : [];
 
 	const Mapping: MainThreadPayloadMapping = MainThreadPayloadByMethod[
@@ -60,7 +59,6 @@ export default (Method: string, Arguments: any[]): any => {
 			const ViewColumn =
 				Position !== undefined
 					? ViewColumnFromPosition(Position)
-
 					: typeof Options.viewColumn === "number"
 						? Options.viewColumn
 						: undefined;

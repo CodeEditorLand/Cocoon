@@ -13,7 +13,6 @@ export default (
 
 	Method: string,
 ): number | undefined => {
-
 	if (typeof Handle !== "string" || Handle.length === 0) {
 		return undefined;
 	}

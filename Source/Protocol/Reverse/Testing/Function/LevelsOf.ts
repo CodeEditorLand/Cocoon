@@ -7,7 +7,6 @@
 /** Extracts an optional test-expansion depth (`-1` means infinite). */
 
 export default (Payload: any): number => {
-
 	const Raw =
 		Payload?.levels ??
 		Payload?.level ??

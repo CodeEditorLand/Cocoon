@@ -8,7 +8,6 @@ import ResolveProduct from "../Product/ResolveProduct.js";
 
 /** Refuses a commit mismatch between init data and the Rest product tree. */
 export default (InitData: any, Out: string): void => {
-
 	const Product = ResolveProduct(Out);
 
 	const RendererCommit = String(InitData?.commit ?? "").trim();

@@ -13,7 +13,6 @@ export default (
 
 	Type: string,
 ): TaskFlowProviderRef | undefined => {
-
 	if (Type) {
 		const Match = Providers.find((Provider) => Provider.Type === Type);
 

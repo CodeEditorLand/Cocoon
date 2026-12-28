@@ -32,7 +32,6 @@ import RunBrowserWorker from "./RunBrowserWorker.js";
  * one function through `RunWorker`.
  */
 export default async (Options: WorkerRunOptions): Promise<() => void> => {
-
 	if (ResolveWorkerEntry(Options.Out).Kind === "Browser") {
 		return RunBrowserWorker(Options);
 	}

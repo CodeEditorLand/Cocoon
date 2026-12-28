@@ -27,7 +27,6 @@ import IsInsetMessagePayload from "./IsInsetMessagePayload.js";
  */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

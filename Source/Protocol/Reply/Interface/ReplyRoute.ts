@@ -16,7 +16,6 @@ export type MountainReplyMode = "None" | "RelayResult";
 
 /** One resolved reply-routing decision for a MainThread method. */
 export interface ReplyRoute {
-
 	readonly Owner: ReplyOwner;
 
 	readonly RawRelay: boolean;

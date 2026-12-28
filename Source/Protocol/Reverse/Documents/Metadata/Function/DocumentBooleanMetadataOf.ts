@@ -19,7 +19,6 @@ export default (
 
 	Label: string,
 ): boolean => {
-
 	const Raw = DocumentMetadataValueOf(Payload, Keys);
 
 	if (typeof Raw === "boolean") return Raw;

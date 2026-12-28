@@ -10,7 +10,6 @@ import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeByte
 
 /** Base64-encodes one buffer-shaped value for JSON forwarding. */
 export default (Value: unknown): string | undefined => {
-
 	const Bytes = BufferBytes(Value);
 
 	return Bytes ? EncodeBytesBase64(Bytes) : undefined;

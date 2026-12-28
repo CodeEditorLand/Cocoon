@@ -26,7 +26,6 @@ import { RouteFacts } from "../../../../Generated/ReversePolicy.js";
 
 /** One SCM history reverse route derived from generated facts. */
 export interface SCMHistoryMethodRow {
-
 	readonly Wire: string;
 
 	readonly Proxy: string;

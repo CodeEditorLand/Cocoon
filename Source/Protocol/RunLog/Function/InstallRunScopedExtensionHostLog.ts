@@ -23,7 +23,6 @@ export default async (
 
 	Load: LoadModule,
 ): Promise<boolean> => {
-
 	let Module: any;
 
 	try {

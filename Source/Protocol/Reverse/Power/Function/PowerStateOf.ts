@@ -9,7 +9,6 @@ import PowerArgumentOf from "./PowerArgumentOf.js";
 /** Normalizes the thermal-state string from a payload. */
 
 export default (Payload: any): string => {
-
 	const Raw = PowerArgumentOf(Payload, 0, "state");
 
 	return typeof Raw === "string" ? Raw : String(Raw ?? "");

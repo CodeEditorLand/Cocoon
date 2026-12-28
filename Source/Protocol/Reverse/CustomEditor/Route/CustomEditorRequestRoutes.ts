@@ -33,7 +33,6 @@ import CustomEditorViewTypeOf from "../Function/CustomEditorViewTypeOf.js";
 /** Builds the custom-editor request routes. */
 
 export default (): Record<string, ReverseRoute> => {
-
 	return {
 		ExtHostCustomEditors$backup: {
 			Kind: "Request",
@@ -326,7 +325,6 @@ export default (): Record<string, ReverseRoute> => {
 					WebviewHandlesRaw &&
 					typeof WebviewHandlesRaw === "object" &&
 					!Array.isArray(WebviewHandlesRaw)
-
 						? WebviewHandlesRaw
 						: {};
 

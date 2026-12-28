@@ -17,7 +17,6 @@ import ExtHostCallbackLevelOf from "../../Helper/Function/ExtHostCallbackLevelOf
 /** Builds the `ExtHostTelemetry.$onDidChangeTelemetryLevel` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

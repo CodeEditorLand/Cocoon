@@ -225,7 +225,6 @@ const WorkbenchCallbackAliases: Array<
 ];
 
 for (const [Table, Alias, Canonical] of WorkbenchCallbackAliases) {
-
 	const Route = Table[Canonical];
 
 	if (Route) Table[Alias] = Route;

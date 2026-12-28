@@ -17,7 +17,6 @@ import SCMSelectedHandleOf from "./SCMSelectedHandleOf.js";
 /** Builds the `$setSelectedSourceControl` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

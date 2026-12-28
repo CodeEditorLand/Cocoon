@@ -10,7 +10,6 @@
  * with `127.` (for example `127.example.test`) is not loopback.
  */
 export default (Host: string): boolean => {
-
 	const Bare = Host.replace(/^\[|\]$/g, "").toLowerCase();
 
 	return (

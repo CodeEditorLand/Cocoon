@@ -52,12 +52,10 @@ const AnyShape = "*";
 
 /** Clears handles of withheld registrations suppressed on the previous connection. */
 export const ResetSuppressedExtHostHandles = (): void => {
-
 	SuppressedHandles.clear();
 };
 
 const HandleOf = (Arguments: readonly unknown[]): number | undefined => {
-
 	const Handle = Arguments[0];
 
 	return typeof Handle === "number" && Number.isFinite(Handle) && Handle > 0
@@ -71,7 +69,6 @@ const Bare = (Method: string): string =>
 const ShapeKey = (Shape: string | undefined): string => Shape ?? AnyShape;
 
 const Suppress = (Shape: string | undefined, Handle: number): void => {
-
 	const Key = ShapeKey(Shape);
 
 	let Handles = SuppressedHandles.get(Key);
@@ -90,7 +87,6 @@ const TakeSuppressed = (
 
 	Handle: number,
 ): boolean => {
-
 	const Keys =
 		Shape === undefined
 			? [...SuppressedHandles.keys()]
@@ -115,7 +111,6 @@ const IsUnregisterMethod = (Name: string): boolean =>
 
 /** Whether one raw ext-host frame must be relayed to the stock renderer. */
 export default (Bytes: Uint8Array): boolean => {
-
 	const Result = ValidateExtHostFrame(Bytes);
 
 	if (!Result.Accept || Result.Frame.Kind !== "Request") return true;
@@ -135,7 +130,6 @@ export default (Bytes: Uint8Array): boolean => {
 
 		if (Handle !== undefined) {
 			if (Route.Register) Suppress(Shape, Handle);
-
 			else if (IsUnregisterMethod(Name)) TakeSuppressed(Shape, Handle);
 		}
 

@@ -13,7 +13,6 @@ import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 /** Builds the `$disposeTestFollowups` notification route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

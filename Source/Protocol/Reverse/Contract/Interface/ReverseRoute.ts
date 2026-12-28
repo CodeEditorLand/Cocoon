@@ -9,7 +9,6 @@ import type ReverseState from "./ReverseState.js";
 /** One reverse route from a Mountain method to an ext-host proxy call. */
 
 export default interface ReverseRoute {
-
 	readonly Kind: "Notification" | "Request";
 
 	/** `ExtHostContext` key or a selector for panel/view payloads. */

@@ -40,7 +40,6 @@ export default (
 
 	Exists: (Candidate: string) => boolean = fs.existsSync,
 ): WorkerEntrySelection => {
-
 	if (Exists(path.join(Out, BrowserWorkerEntry))) {
 		return { Kind: "Browser", Present: true, Relative: BrowserWorkerEntry };
 	}

@@ -19,7 +19,6 @@ import type MountainRequestHandler from "../Type/MountainRequestHandler.js";
 
 /** Mutable module state shared by the Server leaves. */
 const State: {
-
 	ExtHost: ExtHostSink | undefined;
 
 	ExtHostReady: boolean;
@@ -42,7 +41,6 @@ const State: {
 
 	HandleMountainNotification: MountainNotificationHandler;
 } = {
-
 	Active: undefined,
 
 	ExtHost: undefined,

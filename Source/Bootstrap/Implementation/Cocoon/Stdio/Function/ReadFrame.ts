@@ -3,14 +3,12 @@
 import { LENGTH_PREFIX_HEADER_BYTES } from "@codeeditorland/common/Generated/TransportPolicy.js";
 
 export interface Frame {
-
 	readonly Payload: Uint8Array;
 
 	readonly Rest: Buffer;
 }
 
 export default (Source: Buffer): Frame | undefined => {
-
 	if (Source.length < LENGTH_PREFIX_HEADER_BYTES) return undefined;
 
 	const Length = Source.readUInt32BE(0);

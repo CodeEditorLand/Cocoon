@@ -6,7 +6,6 @@
 
 /** Identity of one extension-host run, derived from its start time and PID. */
 export default interface RunIdentity {
-
 	readonly RunID: string;
 
 	readonly StartedAt: string;

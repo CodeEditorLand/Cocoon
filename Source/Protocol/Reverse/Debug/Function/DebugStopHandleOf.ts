@@ -9,7 +9,6 @@ import DebugHandleOf from "./DebugHandleOf.js";
 /** Extracts the numeric adapter handle for `$stopDASession`. */
 
 export default (Payload: any, Method: string): number => {
-
 	return DebugHandleOf(
 		Array.isArray(Payload)
 			? Payload[0]

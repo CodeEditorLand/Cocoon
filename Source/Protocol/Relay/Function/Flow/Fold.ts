@@ -14,7 +14,6 @@
  * partial payload).
  */
 export default (WireMethod: string, Base: any, Later: any[]): any => {
-
 	const All = [Base, ...Later];
 
 	const Last = All[All.length - 1];
@@ -62,7 +61,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Entries = Array.isArray(Parameters)
-
 					? Parameters[1]
 					: undefined;
 
@@ -96,7 +94,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Splices = Array.isArray(Parameters)
-
 					? Parameters[1]
 					: undefined;
 
@@ -119,7 +116,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Next = Array.isArray(Parameters)
-
 					? Parameters[2]
 					: undefined;
 
@@ -141,7 +137,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Next = Array.isArray(Parameters)
-
 					? Parameters[1]
 					: undefined;
 

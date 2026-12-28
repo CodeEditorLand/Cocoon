@@ -10,7 +10,6 @@ import type { ReplyRoute } from "./ReplyRoute.js";
 
 /** One pending renderer-reply wait correlated by ext-host request ID. */
 export interface PendingRendererReply {
-
 	readonly RequestID: number;
 
 	readonly Generation: number;

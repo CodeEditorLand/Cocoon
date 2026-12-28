@@ -24,7 +24,6 @@ import StatusOf from "../Stream/StatusOf.js";
 
 /** Handles `CancelOperation` (unary CancelOperationRequest -> Empty). */
 export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
-
 	try {
 		const Message = Unframe(await ReadBody(Stream));
 

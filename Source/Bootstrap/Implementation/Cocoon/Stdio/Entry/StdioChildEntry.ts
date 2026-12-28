@@ -37,12 +37,10 @@ process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
 (globalThis as Record<string, unknown>)["_VSCODE_FILE_ROOT"] = Out;
 
 const Stdout = process.stdout as unknown as {
-
 	write(Chunk: unknown, ...Rest: unknown[]): boolean;
 };
 
 const Stderr = process.stderr as unknown as {
-
 	write(Chunk: unknown, ...Rest: unknown[]): boolean;
 };
 
@@ -75,7 +73,6 @@ process.stdin.resume();
 const ParentPID = Number(process.env["VSCODE_PARENT_PID"] ?? "0");
 
 if (ParentPID > 0) {
-
 	setInterval(() => {
 		try {
 			process.kill(ParentPID, 0);
@@ -86,7 +83,6 @@ if (ParentPID > 0) {
 }
 
 const Port = {
-
 	on(Event: string, Callback: (Event: { data: Uint8Array }) => void) {
 		if (Event === "message") Pending.push(Callback);
 	},
@@ -99,7 +95,6 @@ const Port = {
 };
 
 (process as unknown as { parentPort?: unknown }).parentPort = {
-
 	on(Event: string, Fn: (Value: { ports: unknown[] }) => void) {
 		if (Event === "message") Fn({ ports: [Port] });
 	},

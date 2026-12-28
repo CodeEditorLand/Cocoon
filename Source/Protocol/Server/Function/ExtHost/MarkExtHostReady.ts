@@ -17,7 +17,6 @@ import { ConfirmDeliveredRelayedFrame } from "./DocumentRelayReadiness.js";
 
 /** Marks the ext-host RPC protocol ready and flushes queued frames in order. */
 export default (): void => {
-
 	if (!State.ExtHost) return;
 
 	const Sink = State.ExtHost;

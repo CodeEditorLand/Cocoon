@@ -27,7 +27,6 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-
 	const Entries = ParsePositionEntries(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);

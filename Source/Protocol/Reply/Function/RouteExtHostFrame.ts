@@ -23,7 +23,6 @@ export default (
 
 	Listener: (Message: unknown) => void,
 ): void => {
-
 	const Header = ReadExtHostFrameHeader(Message);
 
 	if (!Header) {
@@ -36,7 +35,6 @@ export default (
 		const Shape =
 			Header.RPCID !== undefined
 				? ShapeOfExtHostRPCID(Header.RPCID)
-
 				: undefined;
 
 		const Context = BeginExtHostRequest(

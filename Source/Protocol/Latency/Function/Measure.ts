@@ -8,7 +8,6 @@
 export default async <T>(
 	Fn: () => T | Promise<T>,
 ): Promise<{ Result: T; Ms: number }> => {
-
 	const Start = performance.now();
 
 	const Result = await Fn();

@@ -6,7 +6,6 @@
 
 /** Options for the stdio hosting path. */
 export default interface StdioRunOptions {
-
 	readonly Out: string;
 
 	readonly InitData: any;

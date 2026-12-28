@@ -35,7 +35,6 @@ import Fold from "../Source/Protocol/Relay/Function/Flow/Fold.js";
 import IsTransient from "../Source/Protocol/Relay/Function/Flow/IsTransient.js";
 
 const Bounds = {
-
 	MaxAttempts: 3,
 
 	MaxInFlight: 2,

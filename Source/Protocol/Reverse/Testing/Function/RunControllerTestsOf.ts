@@ -26,10 +26,8 @@ export default async (
 
 	Method: string,
 ): Promise<any[]> => {
-
 	const Record =
 		Payload && typeof Payload === "object" && !Array.isArray(Payload)
-
 			? Payload
 			: {};
 
@@ -90,15 +88,11 @@ export default async (
 		}
 
 		const Include = Array.isArray(Request?.include)
-
 			? Request.include.map(TestIDValueOf)
-
 			: [];
 
 		const Exclude = Array.isArray(Request?.exclude)
-
 			? Request.exclude.map(TestIDValueOf)
-
 			: [];
 
 		const RunIDRaw = Record.RunIdentifier ?? Record.runId ?? Request?.runId;
@@ -109,7 +103,6 @@ export default async (
 		const ProfileCandidate =
 			ProfileRaw !== null && typeof ProfileRaw === "object"
 				? (ProfileRaw.id ?? ProfileRaw.profileId)
-
 				: ProfileRaw;
 
 		const ProfileNumber =
@@ -118,7 +111,6 @@ export default async (
 				: Number(ProfileCandidate);
 
 		const ProfileID = Number.isFinite(ProfileNumber)
-
 			? ProfileNumber
 			: ProfileCandidate;
 

@@ -15,7 +15,6 @@ import {
 
 /** Loopback `host:port` of Mountain's Vine gRPC server. */
 export default (): string => {
-
 	const Full = ReadLandMountainGRPC()?.trim();
 
 	if (Full && Full.length > 0) {

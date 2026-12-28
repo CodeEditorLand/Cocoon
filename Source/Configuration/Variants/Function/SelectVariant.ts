@@ -18,12 +18,10 @@ import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentReg
 export default (
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): {
-
 	readonly Content: VariantRow;
 
 	readonly Build: VariantRow;
 } => {
-
 	return {
 		Build: Variants[BuildMode(Env)],
 

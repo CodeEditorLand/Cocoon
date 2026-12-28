@@ -6,7 +6,6 @@
 
 /** Decoded `Vine.GenericRequest`. */
 export default interface DecodedRequest {
-
 	readonly RequestIdentifier: number;
 
 	readonly Method: string;

@@ -54,7 +54,6 @@ const MissingDocumentPolicy = ResolveOperationClass("Document.MissingRetry");
 const MissingDocumentFragment = "Unable to retrieve document from URI";
 
 const FailureMessageOf = (Failure: unknown): string => {
-
 	if (Failure instanceof Error) return Failure.message;
 
 	if (
@@ -77,7 +76,6 @@ export default async function RetryMissingDocument<T>(
 
 	Clock: Clock = SystemClock,
 ): Promise<T> {
-
 	const Deadline = Clock.Uptime() + BudgetMilliseconds;
 
 	const MaxAttempts = Math.max(

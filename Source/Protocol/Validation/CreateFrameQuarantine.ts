@@ -30,7 +30,6 @@ import QuarantineExtHostFrame from "./QuarantineExtHostFrame.js";
 import ValidateExtHostFrame from "./ValidateExtHostFrame.js";
 
 export interface FrameQuarantineCollectorOption extends FrameQuarantineOption {
-
 	readonly MaxRecordCount?: number;
 
 	readonly MaxRetainedBytes?: number;
@@ -44,7 +43,6 @@ const NormalizeCount = (
 	Fallback: number,
 ): number =>
 	Value === undefined || !Number.isFinite(Value)
-
 		? Fallback
 		: Math.max(0, Math.floor(Value));
 
@@ -55,7 +53,6 @@ const RetainedBytesOf = (Record: FrameQuarantineRecord): number =>
 export const CreateFrameQuarantine = (
 	Option?: FrameQuarantineCollectorOption,
 ): FrameQuarantine => {
-
 	const MaxRecordCount = NormalizeCount(Option?.MaxRecordCount, 32);
 
 	const MaxRetainedBytes = NormalizeCount(

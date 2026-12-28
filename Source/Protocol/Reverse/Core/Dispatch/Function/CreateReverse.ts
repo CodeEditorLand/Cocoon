@@ -23,7 +23,6 @@ export default (
 
 	ExtHostContext: any,
 ): ReverseDispatcher => {
-
 	if (!RPC || typeof RPC.getProxy !== "function") {
 		throw new gRPCError(
 			gRPCStatus.Unavailable,

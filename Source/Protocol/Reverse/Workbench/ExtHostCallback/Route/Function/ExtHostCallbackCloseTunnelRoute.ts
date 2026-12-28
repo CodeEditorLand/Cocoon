@@ -17,7 +17,6 @@ import ExtHostCallbackBoolOf from "../../Helper/Function/ExtHostCallbackBoolOf.j
 /** Builds the `ExtHostTunnelService.$closeTunnel(remote, silent)` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 
@@ -32,7 +31,6 @@ export default (): ReverseRoute => {
 					: Payload &&
 						  typeof Payload === "object" &&
 						  ("host" in Payload || "port" in Payload)
-
 						? Payload
 						: {};
 

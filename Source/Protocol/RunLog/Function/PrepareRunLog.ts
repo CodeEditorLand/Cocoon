@@ -24,7 +24,6 @@ export default (
 
 	Options: CreateRunIdentityOptions = {},
 ): RunLogRecord => {
-
 	const BaseLogsDirectory = ResolveLogsDirectory(InitData);
 
 	const Identity = CreateRunIdentity(Options);

@@ -12,7 +12,6 @@ import RelayTokenHeader from "../../../Relay/Value/RelayTokenHeader.js";
 
 /** Constant-time comparison of the Vine auth token header. */
 export default (Headers: http2.IncomingHttpHeaders): boolean => {
-
 	const Expected = ReadVineAuthToken()?.trim();
 
 	if (!Expected) {

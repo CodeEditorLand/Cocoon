@@ -10,7 +10,6 @@ import type { Clock } from "@codeeditorland/common/Target/Function/Clock.js";
 
 /** One Relay request as seen by the flow controller and the HTTP/2 sender. */
 interface FlowRequest {
-
 	Surface: string;
 
 	Method: string;

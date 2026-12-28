@@ -7,7 +7,6 @@
 /** Reads a boolean-ish value (`true`, `1`, `"true"`) with a default. */
 
 export default (Value: any, Fallback: boolean): boolean => {
-
 	if (typeof Value === "boolean") return Value;
 
 	if (typeof Value === "number") return Value !== 0;

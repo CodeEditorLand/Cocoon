@@ -13,7 +13,6 @@ import type ReverseWorkspacePhase from "../Type/ReverseWorkspacePhase.js";
  */
 
 export default interface ReverseWorkspaceMirror {
-
 	/** Last accepted (or acknowledged duplicate) state-machine phase. */
 	Phase: ReverseWorkspacePhase;
 

@@ -10,7 +10,6 @@ import { ReadDebugServer } from "@codeeditorland/common/Generated/EnvironmentReg
 
 /** Parses `DebugServer` into a layer mode; unknown values disable the server. */
 export default (): LayerMode => {
-
 	const Raw = (ReadDebugServer() ?? "").trim().toLowerCase();
 
 	if (
@@ -20,11 +19,9 @@ export default (): LayerMode => {
 		Raw === "off" ||
 		Raw === "no"
 	)
-
 		return "off";
 
 	if (Raw === "mountain" || Raw === "m" || Raw === "native" || Raw === "rust")
-
 		return "mountain";
 
 	if (
@@ -34,13 +31,11 @@ export default (): LayerMode => {
 		Raw === "extension-host" ||
 		Raw === "node"
 	)
-
 		return "cocoon";
 
 	if (Raw === "both" || Raw === "all" || Raw === "dual") return "both";
 
 	if (Raw === "1" || Raw === "true" || Raw === "on" || Raw === "yes")
-
 		return "mountain"; // alias: 1 = mountain-only
 
 	return "off";

@@ -14,7 +14,6 @@ export default (
 
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): string => {
-
 	const Value = Env[Name]?.trim();
 
 	return Value && Value.length > 0 ? Value : Fallback;

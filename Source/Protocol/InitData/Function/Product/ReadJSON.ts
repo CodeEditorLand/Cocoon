@@ -10,7 +10,6 @@ import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Bound
 
 /** Parses a JSON file or returns `undefined`. */
 export default (File: string): any => {
-
 	try {
 		const Decoded = DecodeBoundaryJSON(fs.readFileSync(File, "utf8"));
 

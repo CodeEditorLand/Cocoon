@@ -12,7 +12,6 @@ import State from "../Value/State.js";
 
 /** Moves the lifecycle cell to `Next` when the transition is legal. */
 export default (Next: ExtensionHostLifecycleState): boolean => {
-
 	const Current = State.LifecycleCell.State;
 
 	if (Current === Next) return true;

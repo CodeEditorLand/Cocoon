@@ -21,7 +21,6 @@ import CallbackBooleanOr from "../../Helper/Function/CallbackBooleanOr.js";
 /** Custom-editor range reveal route (request). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

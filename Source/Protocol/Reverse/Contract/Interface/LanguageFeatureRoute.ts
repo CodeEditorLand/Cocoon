@@ -7,7 +7,6 @@
 /** One language-feature reverse route: proxy method, shape and argument builder. */
 
 export default interface LanguageFeatureRoute {
-
 	readonly Shape?: string;
 
 	readonly Proxy: string;

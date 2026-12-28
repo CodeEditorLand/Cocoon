@@ -17,7 +17,6 @@ import URIKey from "./URIKey.js";
 /** Computes the full `IWorkspaceData` for a `$deltaWorkSpaceFolders` payload. */
 
 export default (Payload: any, State: ReverseState): any => {
-
 	if (Payload && Object.prototype.hasOwnProperty.call(Payload, "workspace")) {
 		return NormalizeWorkspaceData(Payload.workspace);
 	}

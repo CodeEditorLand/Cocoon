@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Extracts the activation event from a `$activateByEvent` payload. */
 
 export default (Payload: any): string => {
-
 	const Event =
 		typeof Payload === "string"
 			? Payload

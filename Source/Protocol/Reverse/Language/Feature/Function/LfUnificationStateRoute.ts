@@ -13,7 +13,6 @@ import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 /** LF inline-completions unification-state route (notification). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 
@@ -21,7 +20,6 @@ export default (): ReverseRoute => {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const StateValue = Array.isArray(Payload)
-
 				? Payload[0]
 				: !Payload || typeof Payload !== "object"
 					? Payload

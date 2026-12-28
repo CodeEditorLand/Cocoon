@@ -17,7 +17,6 @@ import TaskFlowIDOf from "../Function/TaskFlowIDOf.js";
 /** Builds the vanilla task notifications (start/process/end). */
 
 export default (): Readonly<Record<string, ReverseRoute>> => {
-
 	const OnWillStartTask: ReverseRoute = {
 		Kind: "Notification",
 
@@ -41,7 +40,6 @@ export default (): Readonly<Record<string, ReverseRoute>> => {
 
 							Args[1],
 						)
-
 					: TaskID;
 
 			await ProxyOf(State, "ExtHostTask").$onWillStartTask(

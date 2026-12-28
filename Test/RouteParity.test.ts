@@ -72,18 +72,15 @@ const GeneratedRoute = path.resolve(
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -92,7 +89,6 @@ afterEach(() => {
 
 /** Extracts one Rust `pub const NAME ... = &[ ... ];` block body. */
 function Block(Source: string, Name: string): string {
-
 	const Start = Source.indexOf(`pub const ${Name}`);
 
 	if (Start < 0) throw new Error(`missing block: ${Name}`);
@@ -106,7 +102,6 @@ function Block(Source: string, Name: string): string {
 
 /** Parses `("name", Policy)` rows, including qualified `Policy::<Name>::Const` paths. */
 function Pairs(Text: string): Array<[string, string]> {
-
 	const Rows: Array<[string, string]> = [];
 
 	for (const Match of Text.matchAll(
@@ -120,7 +115,6 @@ function Pairs(Text: string): Array<[string, string]> {
 
 /** Parses `("name", "value")` string rows. */
 function StringPairs(Text: string): Array<[string, string]> {
-
 	const Rows: Array<[string, string]> = [];
 
 	for (const Match of Text.matchAll(
@@ -134,7 +128,6 @@ function StringPairs(Text: string): Array<[string, string]> {
 
 /** Parses `("name", Some("preset")|None)` overlay rows. */
 function OverlayRows(Text: string): Array<[string, string | null]> {
-
 	const Rows: Array<[string, string | null]> = [];
 
 	for (const Match of Text.matchAll(
@@ -148,7 +141,6 @@ function OverlayRows(Text: string): Array<[string, string | null]> {
 
 /** Parses Mountain `PRESETS` 6-tuple rows. */
 function PresetRows(Text: string): Array<string[]> {
-
 	const Rows: string[][] = [];
 
 	for (const Match of Text.matchAll(
@@ -580,7 +572,6 @@ describe("Route policy parity", () => {
 					"ExtensionHostWorker",
 					"GroveWASM",
 				].includes(ExtensionHost)
-
 					? Route.DisabledPolicy
 					: Workbench === "RemoteWeb"
 						? Route.RemotePolicy

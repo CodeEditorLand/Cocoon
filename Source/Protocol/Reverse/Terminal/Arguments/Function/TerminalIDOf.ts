@@ -11,13 +11,11 @@ import TerminalRecordOf from "./TerminalRecordOf.js";
 /** Extracts a required terminal id from a terminal payload. */
 
 export default (Payload: any, Method: string): string | number => {
-
 	const Record = TerminalRecordOf(Payload);
 
 	const Raw =
 		typeof Record === "object" && Record !== null
 			? (Record.id ?? Record.terminalId ?? Record.handle)
-
 			: Record;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;

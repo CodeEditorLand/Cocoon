@@ -39,7 +39,6 @@ import type { ReverseRouteRow } from "../../../../Generated/ReverseRoutes.js";
 
 const RetainedRoutes: readonly ReverseRouteRow[] = [
 	{
-
 		Family: "TerminalService",
 
 		HandlerID: "Reverse.ts#$acceptActiveTerminalChanged",
@@ -56,7 +55,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "TerminalService",
 
 		HandlerID: "Reverse.ts#$acceptTerminalShellType",
@@ -73,7 +71,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "TerminalService",
 
 		HandlerID: "Reverse.ts#$acceptTerminalTitleChange",
@@ -90,7 +87,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID: "Reverse.ts#ExtHostDebug$sendDAPRequest",
@@ -107,7 +103,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID: "Reverse.ts#ExtHostDebugService$provideDebugAdapter",
@@ -124,7 +119,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID: "Reverse.ts#ExtHostDebugService$provideDebugConfigurations",
@@ -141,7 +135,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID: "Reverse.ts#ExtHostDebugService$resolveDebugConfiguration",
@@ -158,7 +151,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID:
@@ -176,7 +168,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID: "Reverse.ts#ExtHostDebugService$startDASession",
@@ -193,7 +184,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID: "Reverse.ts#ExtHostDebugService$stopDASession",
@@ -210,7 +200,6 @@ const RetainedRoutes: readonly ReverseRouteRow[] = [
 	},
 
 	{
-
 		Family: "DebugService",
 
 		HandlerID: "Reverse.ts#ExtHostDebugService$substituteVariables",

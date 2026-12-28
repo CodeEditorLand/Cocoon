@@ -17,7 +17,6 @@ import State from "../../Value/State.js";
  * stale request id or dead editor id cannot leak into the next session.
  */
 export default (): void => {
-
 	State.Counter = 0;
 
 	State.DecorationProviders.clear();

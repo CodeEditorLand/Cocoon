@@ -17,7 +17,6 @@ import CallbackHandleOf from "../../Workbench/Helper/Function/CallbackHandleOf.j
 /** Builds the `ExtHostEditorInsets.$onDidDispose(handle)` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

@@ -9,7 +9,6 @@ import BreakpointDTOOf from "./BreakpointDTOOf.js";
 /** Normalizes a breakpoint list, expanding `sourceMulti` entries. */
 
 export default (Value: any): any[] => {
-
 	const List = Array.isArray(Value) ? Value : Value ? [Value] : [];
 
 	const Out: any[] = [];

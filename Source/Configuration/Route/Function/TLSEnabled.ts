@@ -10,6 +10,5 @@ import { ReadEnvironmentText } from "@codeeditorland/common/Generated/Environmen
 
 /** Whether `MOUNTAIN_ENABLE_TLS` enables TLS on Vine servers/clients. */
 export default (): boolean => {
-
 	return /^(1|true|yes|on)$/i.test(ReadEnvironmentText(TLSEnv)?.trim() ?? "");
 };

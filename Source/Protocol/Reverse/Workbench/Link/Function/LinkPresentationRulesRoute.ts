@@ -15,7 +15,6 @@ import CallbackFirstOf from "../../Helper/Function/CallbackFirstOf.js";
 /** Link-presentation rules route (notification). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 
@@ -23,7 +22,6 @@ export default (): ReverseRoute => {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Raw = Array.isArray(Payload)
-
 				? Payload[0]
 				: CallbackFirstOf(Payload, 0, [
 						"rules",

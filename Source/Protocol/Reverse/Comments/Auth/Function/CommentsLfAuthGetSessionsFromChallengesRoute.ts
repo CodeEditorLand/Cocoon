@@ -19,7 +19,6 @@ import CommentsLfAuthProviderOf from "../../Helper/Function/CommentsLfAuthProvid
 /** Auth `$getSessionsFromChallenges` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

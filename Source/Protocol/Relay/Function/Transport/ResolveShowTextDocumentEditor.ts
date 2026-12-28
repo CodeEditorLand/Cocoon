@@ -21,7 +21,6 @@ export default async (
 
 	Value: unknown,
 ): Promise<string | undefined> => {
-
 	if (Value === null || Value === undefined) return undefined;
 
 	if (Value === false) return undefined;

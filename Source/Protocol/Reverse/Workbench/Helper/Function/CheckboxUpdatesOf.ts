@@ -9,7 +9,6 @@ import CallbackFirstOf from "./CallbackFirstOf.js";
 /** Reads the checkbox update list (`[{ treeItemHandle, newState }]`). */
 
 export default (Payload: any): any[] => {
-
 	const Raw = CallbackFirstOf(Payload, 1, [
 		"checkboxUpdates",
 

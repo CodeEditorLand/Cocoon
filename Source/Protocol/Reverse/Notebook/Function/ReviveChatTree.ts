@@ -12,7 +12,6 @@ import VSBufferOf from "../../FileSystem/Buffer/Function/VSBufferOf.js";
  */
 
 const Fn = async (Value: any): Promise<any> => {
-
 	if (Value === null || Value === undefined) return Value;
 
 	if (Array.isArray(Value)) {

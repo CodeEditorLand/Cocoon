@@ -6,6 +6,5 @@
 
 /** Decoded `Vine.CancelOperationRequest`. */
 export default interface DecodedCancelOperation {
-
 	readonly RequestIdentifierToCancel: number;
 }

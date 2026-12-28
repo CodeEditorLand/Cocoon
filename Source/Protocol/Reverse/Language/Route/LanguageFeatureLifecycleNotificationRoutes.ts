@@ -14,7 +14,6 @@ import LanguageFeatureReleaseRoute from "../Feature/Function/LanguageFeatureRele
 
 const LanguageFeatureLifecycleNotificationRoutes: Record<string, ReverseRoute> =
 	{
-
 		$freeInlineCompletionsList: LanguageFeatureInlineRoute(
 			"$freeInlineCompletionsList",
 		),

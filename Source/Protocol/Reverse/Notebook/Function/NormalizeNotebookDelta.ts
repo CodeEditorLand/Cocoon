@@ -9,7 +9,6 @@ import NormalizeNotebookData from "./NormalizeNotebookData.js";
 /** Normalizes the `addedDocuments` cells of a document/editors delta. */
 
 export default async (Delta: any): Promise<any> => {
-
 	if (!Delta || typeof Delta !== "object") return Delta;
 
 	if (Array.isArray(Delta.addedDocuments)) {

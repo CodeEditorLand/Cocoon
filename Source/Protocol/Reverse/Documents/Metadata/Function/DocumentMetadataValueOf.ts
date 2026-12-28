@@ -42,7 +42,6 @@
 /** Extracts the value argument of a document metadata notification. */
 
 export default (Payload: any, Keys: string[]): any => {
-
 	let Raw: any;
 
 	if (Array.isArray(Payload)) {

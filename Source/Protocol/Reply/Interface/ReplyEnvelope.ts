@@ -15,7 +15,6 @@ export type ReplySource = "StockRenderer" | "Mountain" | "Cocoon";
 
 /** Typed result/exception envelope correlated to one ext-host request. */
 export interface ReplyEnvelope {
-
 	readonly Kind: "Result" | "Exception";
 
 	readonly Value?: unknown;

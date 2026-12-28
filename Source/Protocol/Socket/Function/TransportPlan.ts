@@ -20,7 +20,6 @@ export default (
 
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): TransportSelection => {
-
 	const Resolved = Name ?? TransportFor(RouteFromEnv(Env), Env).Name;
 
 	const Reason =

@@ -7,6 +7,5 @@
 /** Stable webview mirror key (`<kind>:<handle>`). */
 
 export default (Kind: "panel" | "view", Handle: string | number): string => {
-
 	return `${Kind}:${String(Handle)}`;
 };

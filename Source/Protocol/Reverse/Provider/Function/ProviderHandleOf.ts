@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Reads a required ext-host handle (number or numeric/string key). */
 
 export default (Value: any, Method: string): any => {
-
 	if (typeof Value === "number" && Number.isFinite(Value)) {
 		return Value;
 	}

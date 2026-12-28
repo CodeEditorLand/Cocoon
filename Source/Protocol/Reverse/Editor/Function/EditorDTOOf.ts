@@ -13,7 +13,6 @@ import SelectionDTOsOf from "../../../EditorFlow/Normalize/Selection/Function/Se
 /** Builds the vanilla `addedEditors` DTO for one synthetic editor id. */
 
 export default (ID: string, URI: any, Position: number): any => {
-
 	return {
 		documentUri: URI,
 

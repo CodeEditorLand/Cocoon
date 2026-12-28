@@ -9,17 +9,14 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Extracts the debug focus DTO (`undefined` clears the active stack item). */
 
 export default (Payload: any, Method: string): any => {
-
 	const Raw =
 		Payload &&
 		typeof Payload === "object" &&
 		Object.prototype.hasOwnProperty.call(Payload, "focus")
-
 			? Payload.focus
 			: Payload &&
 				  typeof Payload === "object" &&
 				  Object.prototype.hasOwnProperty.call(Payload, "focusDto")
-
 				? Payload.focusDto
 				: Payload;
 
@@ -47,7 +44,6 @@ export default (Payload: any, Method: string): any => {
 			? Raw.sessionId
 			: typeof Raw.sessionId === "number"
 				? String(Raw.sessionId)
-
 				: "";
 
 	const ThreadID = Number(Raw.threadId);

@@ -11,7 +11,6 @@ import LowFrequencyHandleOf from "./LowFrequencyHandleOf.js";
 /** Normalizes the `$resolveTask` handle and task DTO. */
 
 export default (Payload: any): any[] => {
-
 	return [
 		LowFrequencyHandleOf(
 			LowFrequencyArgumentOf(Payload, 0, "handle") ??

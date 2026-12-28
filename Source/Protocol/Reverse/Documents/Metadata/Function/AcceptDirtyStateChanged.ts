@@ -23,7 +23,6 @@ export default async (
 
 	Method: string,
 ) => {
-
 	const URI = DocumentURIOf(Payload, Method);
 
 	const IsDirty = DocumentBooleanMetadataOf(

@@ -12,7 +12,6 @@ import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Bound
 export default async (
 	IncomingRequest: HTTP.IncomingMessage,
 ): Promise<unknown> => {
-
 	const Chunks: Buffer[] = [];
 
 	for await (const C of IncomingRequest) Chunks.push(C as Buffer);

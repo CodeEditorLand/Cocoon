@@ -48,7 +48,6 @@ const WriteUInt32 = (
 
 	Value: number,
 ): void => {
-
 	Bytes[Offset] = (Value >>> 24) & 0xff;
 
 	Bytes[Offset + 1] = (Value >>> 16) & 0xff;
@@ -67,7 +66,6 @@ const RequestFrame = (
 
 	Arguments: unknown[] = [],
 ): Uint8Array => {
-
 	const MethodBytes = Buffer.from(Method, "utf8");
 
 	const ArgumentBytes = Buffer.from(JSON.stringify(Arguments), "utf8");
@@ -102,7 +100,6 @@ const ReplyFrame = (
 
 	Value: unknown,
 ): Uint8Array => {
-
 	const Text = Buffer.from(JSON.stringify(Value), "utf8");
 
 	const Header = Buffer.alloc(9);
@@ -125,7 +122,6 @@ const ReplyErrFrame = (RequestID: number, Value: unknown): Uint8Array =>
 const RegisterDeferred = (
 	RelayCalls: Array<[string, string, any[]]>,
 ): Map<number, any> => {
-
 	const Registered = new Map<number, any>();
 
 	SetRendererRelayAvailable(true);
@@ -626,7 +622,6 @@ describe("MainContext typed reply routing", () => {
 		} finally {
 			for (const [Field, Value] of Saved) {
 				if (Value === undefined) delete Row[Field];
-
 				else Row[Field] = Value;
 			}
 		}
@@ -885,7 +880,6 @@ describe("MainContext typed reply routing", () => {
 		} finally {
 			for (const [Field, Value] of Saved) {
 				if (Value === undefined) delete Row[Field];
-
 				else Row[Field] = Value;
 			}
 		}

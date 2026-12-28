@@ -29,7 +29,6 @@ const WireOf = (Method: string): string =>
 
 /** Resolves the typed reply route for one MainThread method. */
 export default (Surface: string | undefined, Method: string): ReplyRoute => {
-
 	const Decision: MainThreadOwnershipDecision = LookupMainThreadOwnership(
 		Surface,
 

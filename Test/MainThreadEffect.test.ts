@@ -84,9 +84,9 @@ describe("MainThreadEffect", () => {
 	});
 
 	it("covers the generated effect rows", () => {
-		expect(
-			Find("MainThreadTextEditorsShape/$tryApplyEdits"),
-		).toMatchObject({ Kinds: ["EditApplied"], Owner: "StockRenderer" });
+		expect(Find("MainThreadTextEditorsShape/$tryApplyEdits")).toMatchObject(
+			{ Kinds: ["EditApplied"], Owner: "StockRenderer" },
+		);
 
 		expect(
 			Find("MainThreadBulkEditsShape/$tryApplyWorkspaceEdit"),
@@ -165,7 +165,9 @@ describe("MainThreadEffect", () => {
 
 		expect(MainThreadEffectCounts.ByKind.WorkspaceEdit).toBeGreaterThan(0);
 
-		expect(MainThreadEffectCounts.ByKind.CommandExecuted).toBeGreaterThan(0);
+		expect(MainThreadEffectCounts.ByKind.CommandExecuted).toBeGreaterThan(
+			0,
+		);
 
 		expect(
 			MainThreadEffectCounts.ByKind.ProviderRegistered,

@@ -7,7 +7,6 @@
 /** Unwraps a `{ value: [...] }` envelope or a bare array into an array. */
 
 export default (Value: any): any[] => {
-
 	if (Array.isArray(Value)) {
 		return Value;
 	}

@@ -6,7 +6,6 @@
 
 /** Correlation context for the ext-host RPC request currently being dispatched. */
 export interface ExtHostRequestContext {
-
 	readonly RequestID: number;
 
 	readonly Generation: number;

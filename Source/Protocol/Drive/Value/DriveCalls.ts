@@ -6,7 +6,6 @@
 
 /** Declared `ExtHost*Shape` methods Cocoon drives. */
 const DriveCalls: ReadonlyArray<{
-
 	readonly Shape: string;
 
 	readonly Method: string;
@@ -16,7 +15,6 @@ const DriveCalls: ReadonlyArray<{
 	{ Method: "$initializeConfiguration", Shape: "ExtHostConfigurationShape" },
 
 	{
-
 		Method: "$acceptConfigurationChanged",
 
 		Shape: "ExtHostConfigurationShape",

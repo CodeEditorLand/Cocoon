@@ -11,7 +11,6 @@ import { NormalizeURI } from "../../../../InitData.js";
 /** Normalizes an optional URI-shaped argument to URI components. */
 
 export default (Value: any, Method: string): any => {
-
 	if (Value === undefined || Value === null) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,

@@ -7,7 +7,6 @@
 /** Converts one ext-host `TreeItem` DTO into Mountain's tree-item wire shape. */
 
 export default (Item: any): any => {
-
 	if (!Item || typeof Item !== "object" || Array.isArray(Item)) {
 		return undefined;
 	}
@@ -52,7 +51,6 @@ export default (Item: any): any => {
 		typeof Item.icon === "object" &&
 		!Array.isArray(Item.icon) &&
 		("light" in Item.icon || "dark" in Item.icon)
-
 			? Item.icon
 			: undefined;
 

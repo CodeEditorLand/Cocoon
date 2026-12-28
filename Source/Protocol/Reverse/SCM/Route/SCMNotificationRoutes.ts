@@ -13,7 +13,6 @@ import SCMSelectedSourceControlRoute from "../Function/SCMSelectedSourceControlR
 /** SCM workbench -> ext-host notification routes. */
 
 const SCMNotificationRoutes: Record<string, ReverseRoute> = {
-
 	$onInputBoxValueChange: SCMInputBoxValueRoute(),
 
 	$setSelectedSourceControl: SCMSelectedSourceControlRoute(),

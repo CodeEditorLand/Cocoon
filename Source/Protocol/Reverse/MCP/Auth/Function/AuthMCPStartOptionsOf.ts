@@ -9,7 +9,6 @@ import AuthMCPArgumentOf from "./AuthMCPArgumentOf.js";
 /** Normalizes `$startMcp` options from `opts`/`options` or flat fields. */
 
 export default (Payload: any): any => {
-
 	const Explicit =
 		AuthMCPArgumentOf(Payload, 1, "opts") ??
 		AuthMCPArgumentOf(Payload, 1, "options");

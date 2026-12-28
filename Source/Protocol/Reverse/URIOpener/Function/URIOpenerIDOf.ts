@@ -43,9 +43,7 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 //   opener and the OS default opener remains the fallback.
 
 export default (Payload: any, Method: string): string => {
-
 	const Raw = Array.isArray(Payload)
-
 		? Payload[0]
 		: (Payload?.id ?? Payload?.openerId ?? Payload?.openerID);
 
@@ -54,7 +52,6 @@ export default (Payload: any, Method: string): string => {
 			? Raw
 			: Raw !== undefined && Raw !== null
 				? String(Raw)
-
 				: "";
 
 	if (!ID) {

@@ -3,7 +3,6 @@
 import { LENGTH_PREFIX_HEADER_BYTES } from "@codeeditorland/common/Generated/TransportPolicy.js";
 
 export default (Payload: Uint8Array): Buffer => {
-
 	const Bytes = Buffer.from(Payload);
 
 	const Header = Buffer.alloc(LENGTH_PREFIX_HEADER_BYTES);

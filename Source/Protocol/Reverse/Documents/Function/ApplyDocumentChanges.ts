@@ -13,7 +13,6 @@ export default (
 
 	Content: any,
 ): string[] => {
-
 	if (typeof Content === "string" && Changes.length === 0) {
 		return Content.split(/\r\n|\r|\n/);
 	}

@@ -23,10 +23,8 @@ export default (
 
 	ExistingGroup?: EditorFlowTabGroup,
 ): EditorFlowTabGroup => {
-
 	const Raw =
 		Group && typeof Group === "object" && !Array.isArray(Group)
-
 			? Group
 			: {};
 
@@ -47,7 +45,6 @@ export default (
 	if (typeof Raw.viewColumn === "number" && Number.isFinite(Raw.viewColumn)) {
 		ViewColumn = Vanilla
 			? Math.max(0, Math.floor(Raw.viewColumn))
-
 			: Raw.viewColumn >= 1
 				? Math.floor(Raw.viewColumn) - 1
 				: Index;

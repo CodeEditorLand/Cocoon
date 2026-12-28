@@ -11,7 +11,6 @@ import type ReverseTerminalPhase from "../../../Contract/Type/ReverseTerminalPha
 /** Creates an empty per-dispatcher terminal mirror. */
 
 export default (): ReverseTerminalMirror => {
-
 	return {
 		AutomationProfile: undefined,
 

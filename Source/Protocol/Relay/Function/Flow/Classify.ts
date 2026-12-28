@@ -16,14 +16,12 @@
  *   sequence mutation (SCM splices and registration changes).
  */
 interface FlowPlan {
-
 	Key: string | undefined;
 
 	Retryable: boolean;
 }
 
 const IDOf = (Value: any): string => {
-
 	if (typeof Value === "number" || typeof Value === "string") {
 		return String(Value);
 	}
@@ -51,7 +49,6 @@ export default (
 
 	Parameters: any,
 ): FlowPlan => {
-
 	const Args = Array.isArray(Parameters) ? Parameters : [];
 
 	const Shape = String(Surface ?? "");

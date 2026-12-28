@@ -31,7 +31,6 @@ import TreeViewHasResolveRoute from "./Function/TreeViewHasResolveRoute.js";
 /** Workbench callback request routes. */
 
 const WorkbenchCallbackRequestRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostComments$updateCommentThread: CommentUpdateRoute(),
 
 	ExtHostCustomEditors$captureCustomTextEditorViewState:

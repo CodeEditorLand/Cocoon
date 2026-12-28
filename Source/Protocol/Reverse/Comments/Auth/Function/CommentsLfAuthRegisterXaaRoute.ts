@@ -21,7 +21,6 @@ import CommentsLfAuthFirstOf from "../../Helper/Function/CommentsLfAuthFirstOf.j
 /** Auth `$registerXaaAuthProvider` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

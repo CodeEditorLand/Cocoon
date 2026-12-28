@@ -9,7 +9,6 @@ import { TerminalShellTypeValues } from "@codeeditorland/common/Generated/Termin
 /** Normalizes a shell type name or enum value to `TerminalShellType`. */
 
 export default (Value: any): number | undefined => {
-
 	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
 
 	if (typeof Value === "string") {

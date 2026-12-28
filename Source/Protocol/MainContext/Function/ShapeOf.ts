@@ -15,7 +15,6 @@
  * the generated rows instead of classifying as `Discard`.
  */
 export default (Name: string): string => {
-
 	if (Name.endsWith("Shape") || /Shape\d+$/.test(Name)) return Name;
 
 	// Upstream identifier typo: the runtime key is `MainThreadDialogs` while

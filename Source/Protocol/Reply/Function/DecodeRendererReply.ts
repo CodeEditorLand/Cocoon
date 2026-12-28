@@ -50,7 +50,6 @@ export default (
 
 	Pending: PendingRendererReply,
 ): ReplyEnvelope => {
-
 	const Base = {
 		Generation: Pending.Generation,
 

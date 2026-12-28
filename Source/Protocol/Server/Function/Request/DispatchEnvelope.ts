@@ -32,7 +32,6 @@ export default async (
 
 	Bytes: Buffer,
 ): Promise<void> => {
-
 	const Envelope = DecodeEnvelope(Bytes);
 
 	if (Envelope.Request) {

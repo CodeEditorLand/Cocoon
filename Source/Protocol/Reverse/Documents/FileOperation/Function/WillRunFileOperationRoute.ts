@@ -23,7 +23,6 @@ import RenamedFilesOf from "./RenamedFilesOf.js";
 /** Builds the shared `$onWillRunFileOperation` request route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 
@@ -33,9 +32,7 @@ export default (): ReverseRoute => {
 			const Operation = FileOperationOf(Payload);
 
 			const FilesPayload = Array.isArray(Payload)
-
 				? { files: Payload[1] }
-
 				: { files: Payload?.files };
 
 			const Files =
@@ -45,7 +42,6 @@ export default (): ReverseRoute => {
 
 							"$onWillRunFileOperation",
 						)
-
 					: FileTargetsOf(
 							FilesPayload,
 

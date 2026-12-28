@@ -7,6 +7,5 @@
 /** Builds the `ExtHost<Shape>$<method>` alias accepted alongside the wire name. */
 
 export default (Shape: string, Method: string): string => {
-
 	return `${Shape}$${Method.startsWith("$") ? Method.slice(1) : Method}`;
 };

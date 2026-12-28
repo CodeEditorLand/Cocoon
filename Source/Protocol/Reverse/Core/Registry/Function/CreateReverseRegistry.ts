@@ -11,7 +11,6 @@ import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 /** One generated reverse-route row, reduced to the fields dispatch needs. */
 
 interface ReverseRegistryRow {
-
 	readonly Key: string;
 
 	readonly Kind: "Notification" | "Request";
@@ -31,7 +30,6 @@ export default (
 
 	HandRequests: Readonly<Record<string, ReverseRoute>>,
 ): ReverseRegistry => {
-
 	const Notifications: Record<string, ReverseRoute> = {};
 
 	const Requests: Record<string, ReverseRoute> = {};

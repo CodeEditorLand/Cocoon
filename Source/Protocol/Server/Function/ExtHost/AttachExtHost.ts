@@ -22,7 +22,6 @@ import QueueExtHostReply from "../Notification/QueueExtHostReply.js";
  * RPC phase and `MarkExtHostReady` flushes the frames queued so far.
  */
 export default (Sink: ExtHostSink): void => {
-
 	State.ExtHost = Sink;
 
 	State.ExtHostReady = false;

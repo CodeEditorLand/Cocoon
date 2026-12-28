@@ -253,7 +253,6 @@ function RequestFrame(
 
 	RequestID: number,
 ): Uint8Array {
-
 	const MethodBytes = new TextEncoder().encode(Method);
 
 	const ArgsBytes = new TextEncoder().encode(JSON.stringify(Arguments));
@@ -280,7 +279,6 @@ function RequestFrame(
 }
 
 const Shapes = {
-
 	MainThreadOtherShape: { nid: 202 },
 
 	MainThreadSyntheticShape: { nid: 201 },

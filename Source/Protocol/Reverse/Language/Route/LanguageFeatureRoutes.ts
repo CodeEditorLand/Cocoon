@@ -38,7 +38,6 @@ import SemanticTokensPreviousResultOf from "../SemanticToken/Function/SemanticTo
  */
 
 const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
-
 	$prepareCallHierarchy: {
 		Build: (Args: any[], Method: string) => {
 			const [Handle, Resource] = LanguagePair(Args, Method);
@@ -594,9 +593,7 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 			const [Handle, Resource] = LanguagePair(Args, Method);
 
 			const OtherModels = Array.isArray(Args[3])
-
 				? Args[3].map((Each: any) => NormalizeURI(Each))
-
 				: [];
 
 			return [
@@ -786,7 +783,6 @@ const LanguageFeatureRoutes: Readonly<Record<string, LanguageFeatureRoute>> = {
 
 				{
 					changes: Array.isArray(Context.changes)
-
 						? Context.changes
 						: [],
 				},

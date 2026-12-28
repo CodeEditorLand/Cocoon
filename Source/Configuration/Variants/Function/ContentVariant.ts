@@ -13,8 +13,9 @@ import type ContentVariantName from "../Type/ContentVariantName.js";
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 /** Resolved content variant for the build environment. */
-export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): ContentVariantName => {
-
+export default (
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
+): ContentVariantName => {
 	const Explicit = Env["LAND_COCOON_VARIANT"]?.trim();
 
 	if (

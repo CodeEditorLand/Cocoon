@@ -15,7 +15,6 @@ import TestingArgumentOf from "../../Function/TestingArgumentOf.js";
 /** Builds the `$cancelExtensionTestRun` notification route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

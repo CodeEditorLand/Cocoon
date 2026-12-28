@@ -23,7 +23,6 @@ export default async (
 
 	Clock: Clock = SystemClock,
 ): Promise<boolean> => {
-
 	const Budget = Math.max(
 		0,
 

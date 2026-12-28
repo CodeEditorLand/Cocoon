@@ -15,7 +15,6 @@
  */
 
 export default interface ReverseConfigurationMirror {
-
 	/** Whether Reverse forwarded an initial `$initializeConfiguration`. */
 	Initialized: boolean;
 

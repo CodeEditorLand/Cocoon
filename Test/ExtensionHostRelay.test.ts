@@ -29,7 +29,6 @@ import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtH
 import State from "../Source/Protocol/Server/Value/State.js";
 
 function CreateSink(): {
-
 	Frames: Uint8Array[];
 
 	Sink: {
@@ -38,7 +37,6 @@ function CreateSink(): {
 		Send: (Bytes: Uint8Array) => void;
 	};
 } {
-
 	const Frames: Uint8Array[] = [];
 
 	return {

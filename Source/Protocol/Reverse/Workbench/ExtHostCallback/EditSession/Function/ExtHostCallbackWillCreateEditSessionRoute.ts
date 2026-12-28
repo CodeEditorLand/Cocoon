@@ -19,7 +19,6 @@ import ExtHostCallbackWorkspaceFolderOf from "../../Helper/Function/ExtHostCallb
 /** Builds the `ExtHostWorkspace.$onWillCreateEditSessionIdentity` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 
@@ -38,7 +37,6 @@ export default (): ReverseRoute => {
 
 			const Timeout =
 				typeof RawTimeout === "number" && Number.isFinite(RawTimeout)
-
 					? RawTimeout
 					: 10_000;
 

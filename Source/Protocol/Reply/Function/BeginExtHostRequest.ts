@@ -26,7 +26,6 @@ export default (
 
 	Shape?: string,
 ): ExtHostRequestContext => {
-
 	PruneReplyState();
 
 	const Existing = ReplyState.Pending.get(RequestID);

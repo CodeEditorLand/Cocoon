@@ -24,7 +24,6 @@ import { ResetDocumentRelayReadiness } from "./DocumentRelayReadiness.js";
  * are queued for the next ext-host session.
  */
 export default (Sink?: ExtHostSink): void => {
-
 	if (!Sink || State.ExtHost === Sink) {
 		State.ExtHost = undefined;
 

@@ -35,7 +35,6 @@ import RunCancellableRequest from "./RunCancellableRequest.js";
 
 /** Handles `ProcessMountainRequest` (unary GenericRequest). */
 export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
-
 	let Decoded: DecodedRequest;
 
 	try {

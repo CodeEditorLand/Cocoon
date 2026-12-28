@@ -13,7 +13,6 @@ import VSBufferOf from "../../FileSystem/Buffer/Function/VSBufferOf.js";
  */
 
 export default async (Item: any): Promise<any> => {
-
 	if (!Item || typeof Item !== "object") return Item;
 
 	const Out: Record<string, any> = { ...Item };

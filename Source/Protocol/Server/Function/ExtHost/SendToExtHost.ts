@@ -40,7 +40,6 @@ const MaxPendingBytes = 64 * 1024 * 1024;
 
 /** Writes or queues one renderer frame; `false` only when the queue is full. */
 export default (Bytes: Uint8Array): boolean => {
-
 	const Decision = RouteRendererFrame(Bytes);
 
 	if (!Decision.Forward) {

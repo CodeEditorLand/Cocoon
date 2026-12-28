@@ -8,7 +8,6 @@ import { NormalizeURIComponents as NormalizeURI } from "@codeeditorland/common/T
 
 /** Normalizes one extension description for the vanilla extension host. */
 export default (Extension: any): any => {
-
 	if (!Extension || typeof Extension !== "object") return Extension;
 
 	const Out: any = { ...Extension };

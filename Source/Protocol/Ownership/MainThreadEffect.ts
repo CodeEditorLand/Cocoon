@@ -48,7 +48,6 @@ export type MainThreadEffectKind = (typeof MainThreadEffectKinds)[number];
 
 /** One effect expectation projected from a generated MainThread row. */
 export interface MainThreadEffectExpectation {
-
 	/** Generated row key (`Shape/$method`). */
 	readonly Key: string;
 
@@ -84,7 +83,6 @@ export interface MainThreadEffectExpectation {
 export const EffectKindsOfMainThreadWire = (
 	Wire: string,
 ): readonly MainThreadEffectKind[] => {
-
 	const Name = Wire.startsWith("$") ? Wire.slice(1) : Wire;
 
 	if (Name === "tryApplyEdits" || Name === "applyEdits") {
@@ -99,7 +97,10 @@ export const EffectKindsOfMainThreadWire = (
 		return ["WorkspaceEdit"];
 	}
 
-	if (Name === "showMessage" || /^show(?:Information|Warning|Error)Message$/.test(Name)) {
+	if (
+		Name === "showMessage" ||
+		/^show(?:Information|Warning|Error)Message$/.test(Name)
+	) {
 		return ["Toast", "Dialog"];
 	}
 
@@ -137,7 +138,6 @@ const RowExpectation = (
 
 	Row: MainThreadMethodRow,
 ): MainThreadEffectExpectation | undefined => {
-
 	const Kinds = EffectKindsOfMainThreadWire(Row.Wire ?? Row.Method);
 
 	if (Kinds.length === 0) return undefined;
@@ -176,7 +176,6 @@ const RawExpectation = (
 
 	Contract: MainThreadRawMethodContract,
 ): MainThreadEffectExpectation | undefined => {
-
 	const Kinds = EffectKindsOfMainThreadWire(Wire);
 
 	if (Kinds.length === 0) return undefined;
@@ -230,12 +229,12 @@ export const MainThreadEffectRawExpectations: readonly MainThreadEffectExpectati
 
 /** Effect-producing rows whose generated contract lets both paths own the effect. */
 export const MainThreadEffectViolations: readonly MainThreadEffectExpectation[] =
-	[...MainThreadEffectExpectations, ...MainThreadEffectRawExpectations].filter(
-		(Each) => !Each.SinglePath,
-	);
+	[
+		...MainThreadEffectExpectations,
+		...MainThreadEffectRawExpectations,
+	].filter((Each) => !Each.SinglePath);
 
 const CountByKind = (): Record<MainThreadEffectKind, number> => {
-
 	const Counts: Record<MainThreadEffectKind, number> = {
 		CommandExecuted: 0,
 
@@ -264,7 +263,6 @@ const CountByKind = (): Record<MainThreadEffectKind, number> => {
 
 /** Counts derived from the generated rows at module load. */
 export const MainThreadEffectCounts = {
-
 	ByKind: CountByKind(),
 
 	Expectations: MainThreadEffectExpectations.length,

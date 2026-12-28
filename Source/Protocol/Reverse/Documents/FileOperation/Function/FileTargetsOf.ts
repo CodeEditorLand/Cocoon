@@ -11,7 +11,6 @@ import FileOperationFilesOf from "./FileOperationFilesOf.js";
 /** Builds vanilla `{ target }` entries for create/delete file operations. */
 
 export default (Payload: any, Method: string): any[] => {
-
 	return FileOperationFilesOf(Payload, Method).map((Each: any) => ({
 		target: RequiredURIOf(
 			Each && typeof Each === "object"

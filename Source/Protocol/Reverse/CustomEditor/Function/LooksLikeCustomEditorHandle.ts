@@ -7,7 +7,6 @@
 /** True when a value looks like a generated webview/custom-editor handle. */
 
 export default (Value: any): boolean => {
-
 	return (
 		typeof Value === "number" ||
 		(typeof Value === "string" &&

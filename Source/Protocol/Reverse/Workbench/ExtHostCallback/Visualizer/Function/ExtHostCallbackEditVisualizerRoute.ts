@@ -15,7 +15,6 @@ import ExtHostCallbackArgumentOf from "../../Helper/Function/ExtHostCallbackArgu
 /** Builds the `ExtHostDebugService.$editVisualizerTreeItem` request route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

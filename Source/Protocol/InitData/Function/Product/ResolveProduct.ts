@@ -10,7 +10,6 @@ import ReadJSON from "./ReadJSON.js";
 
 /** First readable `product.json` beside `Out`, else `{}`. */
 export default (Out: string): any => {
-
 	for (const Candidate of [
 		path.join(Out, "product.json"),
 

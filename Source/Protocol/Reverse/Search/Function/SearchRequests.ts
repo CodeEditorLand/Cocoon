@@ -33,7 +33,6 @@ import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
  */
 
 export default (): Record<string, ReverseRoute> => {
-
 	const Routes: Record<string, ReverseRoute> = {};
 
 	/** Extracts one named or positional payload field. */

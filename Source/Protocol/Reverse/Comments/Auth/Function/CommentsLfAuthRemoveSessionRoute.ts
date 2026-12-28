@@ -19,7 +19,6 @@ import CommentsLfAuthProviderOf from "../../Helper/Function/CommentsLfAuthProvid
 /** Auth `$removeSession` route. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

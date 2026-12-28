@@ -6,7 +6,6 @@
 
 /** Runtime transport selection for the extension-host connection. */
 export default interface TransportSelection {
-
 	readonly Name: string;
 
 	readonly Mode:

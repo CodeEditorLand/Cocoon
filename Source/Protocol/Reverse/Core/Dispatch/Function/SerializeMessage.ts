@@ -9,7 +9,6 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Serializes one webview message for `$onMessage`'s JSON argument. */
 
 export default (Message: unknown): string => {
-
 	try {
 		const Text = JSON.stringify(Message);
 

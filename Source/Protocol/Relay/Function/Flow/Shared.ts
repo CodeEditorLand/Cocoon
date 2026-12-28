@@ -18,7 +18,6 @@ const Schedulers = new Map<string, ReturnType<typeof CreateScheduler>>();
  * one bounded pending queue.
  */
 export default (URL: string): ReturnType<typeof CreateScheduler> => {
-
 	let Existing = Schedulers.get(URL);
 
 	if (!Existing) {

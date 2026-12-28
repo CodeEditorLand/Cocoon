@@ -194,7 +194,6 @@ import "../../Workbench/State/WorkbenchCallbackAliases.js";
 /** Reverse notification table keyed by Mountain method name. */
 
 const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
-
 	$deltaWorkSpaceFolders: {
 		Kind: "Notification",
 
@@ -359,7 +358,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 		Proxy: (Payload: any) =>
 			HasViewID(Payload)
-
 				? "$disposeWebviewView"
 				: "$onDidDisposeWebviewPanel",
 
@@ -421,7 +419,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 		Proxy: (Payload: any) =>
 			HasViewID(Payload)
-
 				? "$onDidChangeWebviewViewVisibility"
 				: "$onDidChangeWebviewPanelViewStates",
 
@@ -438,9 +435,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				Position: PanelPosition(Payload),
 
 				ViewID: HasViewID(Payload)
-
 					? String(Payload?.viewId ?? Payload?.viewType ?? "")
-
 					: undefined,
 
 				Visible,
@@ -736,7 +731,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Previous = State.Documents.get(Key) ?? [];
 
 			let Changes: any[] = Array.isArray(Event.changes)
-
 				? Event.changes
 				: [];
 
@@ -848,7 +842,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Reason =
 				typeof Payload?.reason === "number" &&
 				Number.isFinite(Payload.reason)
-
 					? Payload.reason
 					: 1;
 
@@ -1137,7 +1130,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Raw =
 				typeof Record === "object" && Record !== null
 					? (Record.id ?? Record.terminalId ?? null)
-
 					: Record;
 
 			const ID =
@@ -1269,7 +1261,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Confidence =
 				typeof Record?.confidence === "number" &&
 				Number.isFinite(Record.confidence)
-
 					? Record.confidence
 					: 0;
 
@@ -1326,7 +1317,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const Confidence =
 				typeof Record?.confidence === "number" &&
 				Number.isFinite(Record.confidence)
-
 					? Record.confidence
 					: 0;
 
@@ -1335,7 +1325,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			const ExitCode =
 				typeof Record?.exitCode === "number" &&
 				Number.isFinite(Record.exitCode)
-
 					? Record.exitCode
 					: undefined;
 
@@ -1388,7 +1377,6 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				exitCode:
 					typeof Record?.exitCode === "number" &&
 					Number.isFinite(Record.exitCode)
-
 						? Record.exitCode
 						: undefined,
 
@@ -1509,9 +1497,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 						: RawID;
 
 			const Filter = Array.isArray(Record.extensionIdFilter)
-
 				? Record.extensionIdFilter.map((Each: any) => String(Each))
-
 				: undefined;
 
 			await ProxyOf(
@@ -1604,9 +1590,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 				typeof FocusRaw === "string" && FocusRaw.length > 0
 					? FocusRaw
 					: typeof FocusRaw === "number" && Number.isFinite(FocusRaw)
-
 						? String(FocusRaw)
-
 						: undefined;
 
 			await ProxyOf(State, "ExtHostTreeViews").$setSelectionAndFocus(
@@ -2500,7 +2484,6 @@ Object.assign(
 						? OpenerIDRaw
 						: OpenerIDRaw !== undefined && OpenerIDRaw !== null
 							? String(OpenerIDRaw)
-
 							: "";
 
 				if (!OpenerID) {

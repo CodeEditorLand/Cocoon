@@ -19,7 +19,6 @@ import CallbackHandleOf from "../../Helper/Function/CallbackHandleOf.js";
 /** Link-presentation data route (notification). */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Notification",
 

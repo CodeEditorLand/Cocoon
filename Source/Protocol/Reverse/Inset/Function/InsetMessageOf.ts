@@ -9,6 +9,5 @@ import CallbackArgumentOf from "../../Workbench/Helper/Function/CallbackArgument
 /** Reads the inset message argument (`[handle, message]` or `{ handle, message }`). */
 
 export default (Payload: any): unknown => {
-
 	return CallbackArgumentOf(Payload, 1, "message");
 };

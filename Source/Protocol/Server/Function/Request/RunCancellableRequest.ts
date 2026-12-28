@@ -26,7 +26,6 @@ export default <T>(
 
 	Start: (Token: MountainRequestCancellationToken) => Promise<T>,
 ): Promise<T> => {
-
 	let IsCancelled = false;
 
 	const Listeners = new Set<() => void>();

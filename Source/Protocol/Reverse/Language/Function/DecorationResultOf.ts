@@ -9,12 +9,10 @@ import DecorationResourcesOf from "./DecorationResourcesOf.js";
 /** Unwraps the single or batched `DecorationReply` tuples into `FileDecoration` shapes. */
 
 export default (Result: any, Args?: any[]): any => {
-
 	if (!Result || typeof Result !== "object") return undefined;
 
 	const Unwrap = (Entry: any) =>
 		Array.isArray(Entry)
-
 			? {
 					badge: Entry[2],
 
@@ -24,11 +22,9 @@ export default (Result: any, Args?: any[]): any => {
 
 					tooltip: Entry[1],
 				}
-
 			: null;
 
 	const Count = Array.isArray(Args)
-
 		? DecorationResourcesOf(Args, "$provideFileDecoration").length
 		: 1;
 

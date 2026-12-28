@@ -12,7 +12,6 @@ import NewLifecycleCell from "../Function/NewLifecycleCell.js";
 
 /** Mutable module state shared by the ReverseDefaults leaves. */
 const State: {
-
 	RuntimePromise: Promise<BridgeRuntime | undefined> | undefined;
 
 	LifecycleCell: LifecycleCell;
@@ -21,7 +20,6 @@ const State: {
 
 	StorageFlushWaiters: Array<() => void>;
 } = {
-
 	LifecycleCell: NewLifecycleCell(),
 
 	PendingStorageCalls: 0,

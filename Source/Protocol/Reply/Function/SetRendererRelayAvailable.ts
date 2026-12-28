@@ -13,6 +13,5 @@ import ReplyState from "../Value/ReplyState.js";
  * waiting for a reply that cannot arrive.
  */
 export default (Available: boolean): void => {
-
 	ReplyState.RendererRelayAvailable = Available === true;
 };

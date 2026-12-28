@@ -17,7 +17,6 @@ export default (
 
 	IsView: boolean,
 ): void => {
-
 	const Record = EnsureWebviewRecord(
 		State,
 

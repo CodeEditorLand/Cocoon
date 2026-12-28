@@ -13,7 +13,6 @@ export default (
 
 	Method: string,
 ): { URI: any; Event: any } => {
-
 	let URIRaw: any;
 
 	let Event: any;
@@ -35,7 +34,6 @@ export default (
 	return {
 		Event:
 			Event && typeof Event === "object" && !Array.isArray(Event)
-
 				? Event
 				: {},
 

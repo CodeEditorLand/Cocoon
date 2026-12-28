@@ -42,7 +42,6 @@ const Encoder = new TextEncoder();
 const EncodeUTF8 = (Text: string): Uint8Array => Encoder.encode(Text);
 
 const Concat = (...Parts: readonly Uint8Array[]): Uint8Array => {
-
 	const Total = Parts.reduce((Sum, Part) => Sum + Part.length, 0);
 
 	const Output = new Uint8Array(Total);
@@ -70,7 +69,6 @@ const EncodeUInt32BE = (Value: number): Uint8Array =>
 	]);
 
 const EncodeShortString = (Text: string): Uint8Array => {
-
 	const Bytes = EncodeUTF8(Text);
 
 	if (Bytes.length > 255) throw new Error("short string too long");
@@ -79,7 +77,6 @@ const EncodeShortString = (Text: string): Uint8Array => {
 };
 
 const EncodeLongString = (Text: string): Uint8Array => {
-
 	const Bytes = EncodeUTF8(Text);
 
 	return Concat(EncodeUInt32BE(Bytes.length), Bytes);
@@ -137,18 +134,14 @@ const EncodeJSONRequest = (
 
 type MixedArgument =
 	| { readonly Type: 1; readonly Value: unknown }
-
 	| { readonly Type: 2; readonly Value: Uint8Array }
-
 	| {
-
 			readonly Type: 3;
 
 			readonly Value: unknown;
 
 			readonly Buffers: readonly Uint8Array[];
 	  }
-
 	| { readonly Type: 4 };
 
 const EncodeMixedRequest = (
@@ -162,7 +155,6 @@ const EncodeMixedRequest = (
 
 	RPCID: number = 9,
 ): Uint8Array => {
-
 	const Parts: Uint8Array[] = [
 		EncodeHeader(Type, RequestID),
 
@@ -234,7 +226,6 @@ const EncodeBufferListReply = (
 
 	RequestID: number = 0x01020304,
 ): Uint8Array => {
-
 	const Parts: Uint8Array[] = [
 		EncodeHeader(10, RequestID),
 
@@ -251,7 +242,6 @@ const EncodeBufferListReply = (
 const ExpectAccept = (
 	Result: ValidateExtHostFrameResult,
 ): ValidatedExtHostFrame => {
-
 	if (!Result.Accept) {
 		throw new Error(
 			`expected accepted frame, got ${Result.Diagnostics.map(
@@ -269,7 +259,6 @@ const ExpectAccept = (
 const ExpectReject = (
 	Result: ValidateExtHostFrameResult,
 ): readonly FrameDiagnostic[] => {
-
 	if (Result.Accept) throw new Error("expected rejected frame");
 
 	expect(Result.Diagnostics.length).toBeGreaterThan(0);
@@ -294,7 +283,6 @@ const ExpectReject = (
 const AsRequest = (
 	Frame: ValidatedExtHostFrame,
 ): Extract<ValidatedExtHostFrame, { Kind: "Request" }> => {
-
 	if (Frame.Kind !== "Request") {
 		throw new Error(`expected Request frame, got ${Frame.Kind}`);
 	}
@@ -309,7 +297,6 @@ const ExpectCode = (
 
 	Limit?: Partial<FrameLimit>,
 ): readonly FrameDiagnostic[] => {
-
 	const Diagnostics = ExpectReject(ValidateExtHostFrame(Bytes, Limit));
 
 	expect(Diagnostics[0]!.Code).toBe(Code);
@@ -320,7 +307,6 @@ const ExpectCode = (
 };
 
 const CreateRandom = (Seed: number): (() => number) => {
-
 	let State = Seed >>> 0;
 
 	return () => {
@@ -344,7 +330,6 @@ const RandomBytes = (
 
 	Length: number,
 ): Uint8Array => {
-
 	const Bytes = new Uint8Array(Length);
 
 	for (let Index = 0; Index < Length; Index += 1) {
@@ -355,7 +340,6 @@ const RandomBytes = (
 };
 
 const RandomMethod = (Random: () => number): string => {
-
 	const Alphabet =
 		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$.";
 
@@ -375,7 +359,6 @@ const RandomJSONValue = (
 
 	Depth: number,
 ): unknown => {
-
 	const Choice = RandomInteger(Random, Depth <= 0 ? 5 : 8);
 
 	if (Choice === 0) return null;
@@ -413,7 +396,6 @@ const RandomJSONValue = (
 
 const SampleJSONArgs = [
 	{
-
 		addedDocuments: [
 			{ uri: { path: "/work/α.ts", scheme: "file" }, versionId: 3 },
 		],
@@ -430,7 +412,6 @@ const SampleMixedArgs: readonly MixedArgument[] = [
 	{ Type: 2, Value: new Uint8Array([0, 1, 2, 255]) },
 
 	{
-
 		Buffers: [new Uint8Array([9]), new Uint8Array([8, 7])],
 
 		Type: 3,
@@ -443,13 +424,11 @@ const SampleMixedArgs: readonly MixedArgument[] = [
 
 /** One valid frame for every RPCProtocol message type (1-12). */
 const ValidFrames: ReadonlyArray<{
-
 	readonly Name: string;
 
 	readonly Bytes: Uint8Array;
 }> = [
 	{
-
 		Bytes: EncodeJSONRequest(
 			"$acceptDocumentsAndEditorsDelta",
 
@@ -462,7 +441,6 @@ const ValidFrames: ReadonlyArray<{
 	},
 
 	{
-
 		Bytes: EncodeJSONRequest(
 			"$acceptDocumentsAndEditorsDelta",
 
@@ -475,14 +453,12 @@ const ValidFrames: ReadonlyArray<{
 	},
 
 	{
-
 		Bytes: EncodeMixedRequest("$provideMixed", SampleMixedArgs, 3),
 
 		Name: "RequestMixedArgs",
 	},
 
 	{
-
 		Bytes: EncodeMixedRequest("$provideMixed", SampleMixedArgs, 4),
 
 		Name: "RequestMixedArgsWithCancellation",
@@ -495,21 +471,18 @@ const ValidFrames: ReadonlyArray<{
 	{ Bytes: EncodeEmptyReply(7), Name: "ReplyOKEmpty" },
 
 	{
-
 		Bytes: EncodeBufferReply(new Uint8Array([4, 5, 6])),
 
 		Name: "ReplyOKVSBuffer",
 	},
 
 	{
-
 		Bytes: EncodeJSONReply(9, { items: [1, 2], ok: true }),
 
 		Name: "ReplyOKJSON",
 	},
 
 	{
-
 		Bytes: EncodeBufferListReply({ refs: [0, 1] }, [
 			new Uint8Array([1, 2]),
 
@@ -520,7 +493,6 @@ const ValidFrames: ReadonlyArray<{
 	},
 
 	{
-
 		Bytes: EncodeJSONReply(11, { message: "boom", name: "Error" }),
 
 		Name: "ReplyErrError",
@@ -1217,7 +1189,6 @@ describe("ValidateExtHostFrame property and fuzz tests", () => {
 			const Length =
 				Iteration % 10 === 0
 					? RandomInteger(Random, 400)
-
 					: RandomInteger(Random, 96);
 
 			const Bytes = RandomBytes(Random, Length);
@@ -1545,7 +1516,6 @@ describe("ValidateExtHostFrame property and fuzz tests", () => {
 			expect(BuffersFrame.Kind).toBe("ReplyOKJSONWithBuffers");
 
 			if (BuffersFrame.Kind !== "ReplyOKJSONWithBuffers")
-
 				throw new Error("kind");
 
 			expect(BuffersFrame.Value).toEqual(

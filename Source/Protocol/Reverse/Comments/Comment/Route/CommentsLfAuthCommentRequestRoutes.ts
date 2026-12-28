@@ -19,7 +19,6 @@ import CommentsLfAuthUpdateTemplateRoute from "../Function/CommentsLfAuthUpdateT
 /** Comments reverse request routes. */
 
 const CommentsLfAuthCommentRequestRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostComments$createCommentThreadTemplate:
 		CommentsLfAuthCreateTemplateRoute(),
 

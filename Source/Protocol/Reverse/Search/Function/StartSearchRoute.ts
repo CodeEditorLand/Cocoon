@@ -15,7 +15,6 @@ import StartSearchArgs from "./StartSearchArgs.js";
 /** Builds one request route on `ExtHostAiSettingsSearch`. */
 
 export default (): ReverseRoute => {
-
 	return {
 		Kind: "Request",
 

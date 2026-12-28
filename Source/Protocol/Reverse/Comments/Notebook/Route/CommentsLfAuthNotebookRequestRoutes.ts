@@ -13,7 +13,6 @@ import CommentsLfAuthSearchInNotebooksRoute from "../Function/CommentsLfAuthSear
 /** Notebook search/execution reverse request routes. */
 
 const CommentsLfAuthNotebookRequestRoutes: Record<string, ReverseRoute> = {
-
 	ExtHostNotebook$searchInNotebooks: CommentsLfAuthSearchInNotebooksRoute(),
 
 	ExtHostNotebookKernels$cancelCells:

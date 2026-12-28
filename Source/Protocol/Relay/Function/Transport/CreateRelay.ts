@@ -55,7 +55,6 @@ import SplitAddress from "../Address/SplitAddress.js";
  * `Options.Timeout` still overrides all three.
  */
 export default (Options: RelayOptions = {}): RelayHook => {
-
 	const Timeout =
 		Options.Timeout ??
 		ResolveOperationClass("Relay.Request").TimeoutMilliseconds;
@@ -124,14 +123,12 @@ export default (Options: RelayOptions = {}): RelayHook => {
 			WireMethod === "showMessage"
 				? ShowMessageTimeout
 				: ActivationMethods.has(WireMethod)
-
 					? ActivationTimeout
 					: Timeout;
 
 		const Parameters =
 			WireMethod === "webview.postMessage"
 				? EncodeWebviewPostMessage(Arguments)
-
 				: RelayParameters(Method, Arguments);
 
 		let ConnectionInfo: ReturnType<typeof Connection>;

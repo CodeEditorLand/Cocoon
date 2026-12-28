@@ -6,7 +6,6 @@
 
 /** Result of an intercepted `MainThread*` call that must not be forwarded. */
 export default interface LocalCallResult {
-
 	readonly Handled: true;
 
 	readonly Value: any;

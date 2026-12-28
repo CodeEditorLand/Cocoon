@@ -35,7 +35,6 @@ import TerminalMirrorOf from "../State/Function/TerminalMirrorOf.js";
 /** Builds the terminal reverse notification routes (canonical and aliases). */
 
 export default (): Record<string, ReverseRoute> => {
-
 	const Routes: Record<string, ReverseRoute> = {};
 
 	const Add = (
@@ -442,10 +441,8 @@ export default (): Record<string, ReverseRoute> => {
 		(Payload: any) => {
 			return [
 				Array.isArray(Payload)
-
 					? Payload
 					: Array.isArray(Payload?.collections)
-
 						? Payload.collections
 						: [],
 			];
@@ -540,7 +537,6 @@ export default (): Record<string, ReverseRoute> => {
 			const Confidence =
 				typeof ConfidenceRaw === "number" &&
 				Number.isFinite(ConfidenceRaw)
-
 					? ConfidenceRaw
 					: 0;
 
@@ -603,7 +599,6 @@ export default (): Record<string, ReverseRoute> => {
 			const Confidence =
 				typeof ConfidenceRaw === "number" &&
 				Number.isFinite(ConfidenceRaw)
-
 					? ConfidenceRaw
 					: 0;
 
@@ -624,7 +619,6 @@ export default (): Record<string, ReverseRoute> => {
 				Confidence,
 				IsTrusted,
 				typeof ExitCodeRaw === "number" && Number.isFinite(ExitCodeRaw)
-
 					? ExitCodeRaw
 					: undefined,
 			];
@@ -741,7 +735,6 @@ export default (): Record<string, ReverseRoute> => {
 					exitCode:
 						typeof Record.exitCode === "number" &&
 						Number.isFinite(Record.exitCode)
-
 							? Record.exitCode
 							: undefined,
 

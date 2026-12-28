@@ -8,7 +8,6 @@ import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.
 
 /** Maps one gRPC status code string to the shared error taxonomy. */
 export default (Status: string): ErrorCode => {
-
 	if (Status === "1") return ErrorCode.Cancelled;
 
 	if (Status === "4") return ErrorCode.Timeout;

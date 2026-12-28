@@ -42,7 +42,6 @@ import ReplyState from "../Value/ReplyState.js";
 
 /** Delivery decision for one renderer frame. */
 export interface RendererFrameDecision {
-
 	readonly Forward: boolean;
 
 	readonly Consumed: "None" | "Pending" | "Duplicate" | "Stale" | "Invalid";
@@ -80,7 +79,6 @@ const ExceptionEnvelope = (
 
 /** Routes one renderer-to-ext-host frame through the pending/duplicate policy. */
 export default (Bytes: Uint8Array): RendererFrameDecision => {
-
 	const Header = ReadExtHostFrameHeader(Bytes);
 
 	if (!Header) {
