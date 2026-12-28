@@ -6,6 +6,8 @@
 
 /** Converts Mountain's selection list into vanilla 1-based `Selection` DTOs. */
 
+import { SelectionFromUpstream } from "@codeeditorland/common/Generated/ValueConverters.js";
+
 export default (Value: any): any[] => {
 	const Out = (Array.isArray(Value) ? Value : Value ? [Value] : [])
 		.map((Each: any) => {
@@ -45,23 +47,10 @@ export default (Value: any): any[] => {
 				};
 			}
 
-			if (
-				Each.anchor &&
-				Each.active &&
-				typeof Each.anchor.line === "number" &&
-				typeof Each.anchor.character === "number" &&
-				typeof Each.active.line === "number" &&
-				typeof Each.active.character === "number"
-			) {
-				return {
-					positionColumn: Each.active.character + 1,
+			if (Each.anchor && Each.active) {
+				const Selection = SelectionFromUpstream(Each);
 
-					positionLineNumber: Each.active.line + 1,
-
-					selectionStartColumn: Each.anchor.character + 1,
-
-					selectionStartLineNumber: Each.anchor.line + 1,
-				};
+				if (Selection) return Selection;
 			}
 
 			if (
