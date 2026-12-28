@@ -40,7 +40,9 @@ export default (): string => {
 		);
 
 		Candidates.push(path.join(RestRoot, "Target/Microsoft/VSCode/out"));
-	} catch {}
+	} catch {
+		/* swallow-policy: justified expected path probe fallback */
+	}
 
 	Candidates.push(
 		path.resolve(process.cwd(), "Rest/Target/Microsoft/VSCode/out"),

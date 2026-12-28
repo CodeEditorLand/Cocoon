@@ -83,6 +83,7 @@ const DecodeUTF8 = (Bytes: Uint8Array): string | undefined => {
 	try {
 		return UTF8Decoder.decode(Bytes);
 	} catch {
+		/* swallow-policy: justified expected invalid UTF-8 decode fallback */
 		return undefined;
 	}
 };

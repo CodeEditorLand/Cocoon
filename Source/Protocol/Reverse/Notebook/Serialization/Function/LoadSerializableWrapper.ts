@@ -35,6 +35,7 @@ export default (): Promise<any> => {
 					)
 				)?.SerializableObjectWithBuffers;
 			} catch {
+				/* swallow-policy: justified expected optional module load fallback */
 				return undefined;
 			}
 		})();

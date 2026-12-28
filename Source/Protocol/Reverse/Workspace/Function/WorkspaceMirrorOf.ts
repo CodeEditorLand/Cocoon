@@ -56,7 +56,9 @@ export default (State: ReverseState): ReverseWorkspaceMirror => {
 					Mirror.Mode,
 				);
 			}
-		} catch {}
+		} catch {
+			/* swallow-policy: justified expected init-data read fallback */
+		}
 
 		WorkspaceMirrors.set(State, Mirror);
 	}

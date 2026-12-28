@@ -11,6 +11,7 @@ export default (File: string): any => {
 	try {
 		return JSON.parse(fs.readFileSync(File, "utf8"));
 	} catch {
+		/* swallow-policy: justified expected missing or invalid init-data fallback */
 		return undefined;
 	}
 };

@@ -58,7 +58,9 @@ Scope.self = Scope;
 Scope.close = () => {
 	try {
 		process.exit(0);
-	} catch {}
+	} catch {
+		/* swallow-policy: justified idempotent worker close */
+	}
 };
 
 Scope.postMessage = (Value: unknown, Transfer?: unknown[]) =>

@@ -42,9 +42,13 @@ export default (
 		Stream.on("wantTrailers", () => {
 			try {
 				Stream.sendTrailers(Trailers);
-			} catch {}
+			} catch {
+				/* swallow-policy: justified idempotent stream teardown */
+			}
 		});
 
 		Stream.end(Frame(Payload));
-	} catch {}
+	} catch {
+		/* swallow-policy: justified idempotent stream teardown */
+	}
 };

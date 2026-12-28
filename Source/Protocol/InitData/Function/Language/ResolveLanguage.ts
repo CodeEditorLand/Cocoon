@@ -4,47 +4,29 @@
  * @module Protocol/InitData/Function/Language/ResolveLanguage
  */
 
-import NormalizeLanguage from "./NormalizeLanguage.js";
+import { ResolveLanguage } from "@codeeditorland/common/Target/Function/ResolveLanguage.js";
 
-/** Resolves the UI language; mirrors Mountain's `EnvironmentProvider::ResolveLanguage`. */
+/** Resolves the UI language through the shared Common resolver; this host supplies the environment candidates. */
 export default (Configured?: unknown): string => {
-	if (typeof Configured === "string" && Configured.trim().length > 0) {
-		return NormalizeLanguage(Configured);
-	}
-
 	const NLS = process.env["VSCODE_NLS_CONFIG"];
-
-	if (NLS) {
-		try {
-			const Parsed = JSON.parse(NLS);
-
-			for (const Key of ["resolvedLanguage", "userLocale", "locale"]) {
-				const Value = Parsed?.[Key];
-
-				if (typeof Value === "string" && Value.trim().length > 0) {
-					return NormalizeLanguage(Value);
-				}
-			}
-		} catch {}
-	}
 
 	const Vslang = process.env["VSLANG"];
 
-	if (typeof Vslang === "string" && Vslang.trim().length > 0) {
-		return NormalizeLanguage(Vslang);
-	}
-
 	const LcAll = process.env["LC_ALL"];
-
-	if (typeof LcAll === "string" && LcAll.trim().length > 0) {
-		return NormalizeLanguage(LcAll);
-	}
 
 	const Lang = process.env["LANG"];
 
-	if (typeof Lang === "string" && Lang.trim().length > 0) {
-		return NormalizeLanguage(Lang);
-	}
+	return ResolveLanguage(
+		Configured,
 
-	return "en";
+		{
+			VSCODE_NLS_CONFIG: NLS,
+
+			VSLANG: Vslang,
+
+			LC_ALL: LcAll,
+
+			LANG: Lang,
+		},
+	);
 };

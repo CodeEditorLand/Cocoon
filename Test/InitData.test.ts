@@ -14,8 +14,8 @@
  *   stay untouched.
  * - `BuildInitData synthesizes defaults and scans extensions`: product.json
  *   fields, one normalized extension row from `extensions.manifest.json`
- *   (entries without a normalized row are skipped, raw manifests are never
- *   parsed), storage/log directories created, explicit defaults
+ *   (entries without a `Land.ExtensionManifest/1` normalized row are skipped,
+ *   raw manifests are never parsed), storage/log directories created, explicit defaults
  *   (`autoStart: false`, `uiKind: 1`, `workspace: null`, `remote.isRemote:
  *   false`, dev telemetry seeds).
  * - `BuildInitData falls back to defaults when product.json is absent`:
@@ -28,6 +28,10 @@
  * - `ScanExtensions consumes normalized rows from an explicit boundary`:
  *   `LAND_NORMALIZED_EXTENSIONS_FILE` rows become the extension payload and
  *   raw `package.json` files are ignored.
+ * - `skips a legacy raw-manifest boundary and falls through to the normalized
+ *   candidate`: a legacy candidate with only raw manifests is skipped and the
+ *   next candidate's `Land.ExtensionManifest/1` rows (including metadata
+ *   passthrough) become the extension payload.
  * - `ResolveOut prefers LAND_VSCODE_OUT with the extension-host entry`: explicit
  *   environment candidate wins over derived paths.
  * - `Drive calls the declared ExtHostContext methods in order`: fake RPC

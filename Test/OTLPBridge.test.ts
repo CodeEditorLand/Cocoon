@@ -176,4 +176,30 @@ describe("Cocoon OTLP exporter retry and batching", () => {
 
 		expect(Bodies).toHaveLength(1);
 	});
+
+	it("refuses unknown land:* names while preserving external spans", async () => {
+		const Bodies: any[] = [];
+
+		MockHTTP(Bodies, () => ({ Status: 200 }));
+
+		const Bridge = await LoadBridge();
+
+		Bridge.CaptureSpan("land:unknown:event", 1n, 2n);
+
+		Bridge.CaptureSpan("maincontext.$publicLog", 3n, 4n);
+
+		await vi.waitFor(
+			() => {
+				expect(Bodies).toHaveLength(1);
+			},
+
+			{ timeout: 2_000 },
+		);
+
+		const Spans = Bodies[0].Body.resourceSpans[0].scopeSpans[0].spans;
+
+		expect(Spans.map((Span: any) => Span.name)).toEqual([
+			"maincontext.$publicLog",
+		]);
+	});
 });

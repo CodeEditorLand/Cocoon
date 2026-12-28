@@ -33,6 +33,7 @@ export default (): Promise<any> => {
 					)
 				)?.VSBuffer;
 			} catch {
+				/* swallow-policy: justified expected optional module load fallback */
 				return undefined;
 			}
 		})();

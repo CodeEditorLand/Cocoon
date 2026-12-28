@@ -15,7 +15,7 @@ export default async (Value: any): Promise<any> => {
 		try {
 			return new Ctor(Value);
 		} catch {
-			/* fall through to the plain envelope */
+			/* swallow-policy: justified expected constructor fallback to plain envelope */
 		}
 	}
 

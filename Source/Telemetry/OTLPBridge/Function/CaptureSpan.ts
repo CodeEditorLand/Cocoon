@@ -8,6 +8,8 @@ import * as NodeHTTP from "node:http";
 
 import * as NodeHTTPS from "node:https";
 
+import { ResolveTelemetryEvent } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 import Configuration from "../Value/Configuration.js";
 
 import State from "../Value/State.js";
@@ -272,6 +274,12 @@ export default (
 	if (process.env.NODE_ENV === "production") return;
 
 	if (!State.OTLPAvailable) return;
+
+	// First-party `land:*` spans must resolve to a generated telemetry schema
+	// row; unknown event names are refused. Non-`land:` names (`maincontext.*`
+	// and other MainContext RPC diagnostics) are the external telemetry
+	// boundary and keep their existing pass-through behavior.
+	if (Name.startsWith("land:") && !ResolveTelemetryEvent(Name)) return;
 
 	QueuedSpans.push({ Attributes, EndNano, Name, StartNano });
 

@@ -61,7 +61,9 @@ export default <T>(
 			for (const Listener of [...Listeners]) {
 				try {
 					Listener();
-				} catch {}
+				} catch {
+					/* swallow-policy: justified idempotent cancellation listener teardown */
+				}
 			}
 
 			Listeners.clear();

@@ -6,32 +6,26 @@
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
-import SCMHistoryRequestRoute from "../Function/SCMHistoryRequestRoute.js";
+import CreateGeneratedRoutes from "../../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
 
 import SCMHistoryMethodTable from "./SCMHistoryMethodTable.js";
 
-// SCM history provider requests that previously had no reverse route. Both
-// Sky's `scm.*` wire names and the vanilla `ExtHostSCM$*` spellings map to the
-// same ext-host method (see `extHostSCM.js`: `$provideHistoryItemChanges`,
-// `$provideHistoryItemRefs`, `$resolveHistoryItem`,
-// `$resolveHistoryItemChatContext`,
-// `$resolveHistoryItemChangeRangeChatContext` and
-// `$resolveHistoryItemRefsCommonAncestor`).
+// SCM history provider requests derived from generated RouteFacts and served
+// by the generated codec adapters. Both Sky's `scm.*` wire names and the
+// vanilla `ExtHostSCM$*` spellings map to the same ext-host method.
 
 const SCMHistoryRoutes: Record<string, ReverseRoute> = {};
 
 for (const Entry of SCMHistoryMethodTable) {
-	const Route = SCMHistoryRequestRoute(
-		Entry.Wire,
+	Object.assign(
+		SCMHistoryRoutes,
 
-		Entry.Proxy,
+		CreateGeneratedRoutes("Request", [
+			Entry.Wire,
 
-		Entry.Build,
+			`ExtHostSCM$${Entry.Proxy.slice(1)}`,
+		]),
 	);
-
-	SCMHistoryRoutes[Entry.Wire] = Route;
-
-	SCMHistoryRoutes[`ExtHostSCM$${Entry.Proxy.slice(1)}`] = Route;
 }
 
 export default SCMHistoryRoutes;

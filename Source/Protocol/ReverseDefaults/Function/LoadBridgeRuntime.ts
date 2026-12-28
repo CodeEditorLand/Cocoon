@@ -32,6 +32,7 @@ export default (): Promise<BridgeRuntime | undefined> => {
 						pathToFileURL(path.join(Root, Relative)).href
 					);
 				} catch {
+					/* swallow-policy: justified expected optional module load fallback */
 					return undefined;
 				}
 			};
@@ -65,6 +66,7 @@ export default (): Promise<BridgeRuntime | undefined> => {
 				createMessageOfType: ProtocolModule?.createMessageOfType,
 			};
 		} catch {
+			/* swallow-policy: justified expected optional bridge runtime load fallback */
 			return undefined;
 		}
 	})().then((Runtime) => {

@@ -68,7 +68,9 @@ const NativeHandlers: Readonly<Record<string, Handler>> = {
 						: Message) ?? ""
 				}\n`,
 			);
-		} catch {}
+		} catch {
+			/* swallow-policy: justified best-effort extension host console write */
+		}
 
 		return undefined;
 	},

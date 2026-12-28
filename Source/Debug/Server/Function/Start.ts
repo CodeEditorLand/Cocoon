@@ -44,7 +44,7 @@ export default (): number | null => {
 					JSON.stringify({ error: String(Err?.stack ?? Err) }),
 				);
 			} catch {
-				/* ignore */
+				/* swallow-policy: justified idempotent response teardown */
 			}
 		});
 	});

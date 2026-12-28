@@ -31,11 +31,11 @@ const ExpectedRows = [
 	["$provideHistoryItemChanges", "scm.provideHistoryItemChanges"],
 	["$provideHistoryItemRefs", "scm.provideHistoryItemRefs"],
 	["$resolveHistoryItem", "scm.resolveHistoryItem"],
-	["$resolveHistoryItemChatContext", "scm.resolveHistoryItemChatContext"],
 	[
 		"$resolveHistoryItemChangeRangeChatContext",
 		"scm.resolveHistoryItemChangeRangeChatContext",
 	],
+	["$resolveHistoryItemChatContext", "scm.resolveHistoryItemChatContext"],
 	[
 		"$resolveHistoryItemRefsCommonAncestor",
 		"scm.resolveHistoryItemRefsCommonAncestor",

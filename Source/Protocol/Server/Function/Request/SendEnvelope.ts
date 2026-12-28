@@ -10,6 +10,10 @@ import Frame from "../../../Relay/Function/Codec/Frame.js";
 
 import EncodeEnvelopeResponse from "../Notification/EncodeEnvelopeResponse.js";
 
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 /** Writes one framed response `Envelope` on the open channel stream. */
 export default (
 	Stream: http2.ServerHttp2Stream,
@@ -24,5 +28,15 @@ export default (
 
 	try {
 		Stream.write(Frame(EncodeEnvelopeResponse(Response, ChannelID)));
-	} catch {}
+	} catch (Failure: unknown) {
+		RecordDiagnostic(
+			DiagnosticEvent.CocoonBridgeRequestFailed,
+			`[cocoon] send envelope failed: ${String(Failure)}`,
+			{
+				ChannelID,
+				Error: Failure instanceof Error ? Failure.message : String(Failure),
+				Source: "SendEnvelope.ts:Stream.write",
+			},
+		);
+	}
 };

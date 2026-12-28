@@ -156,6 +156,7 @@ const Emit = (
 	} catch {
 		// Defensive: a closed stdout (broken pipe on shutdown) must not crash
 		// the extension host mid-log. Swallow the write error silently.
+		// swallow-policy: justified expected broken-pipe log write
 	}
 };
 

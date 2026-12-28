@@ -119,7 +119,9 @@ export default (
 							) {
 								try {
 									Telemetry(Row.Surface, Property, Arguments);
-								} catch {}
+								} catch {
+									/* swallow-policy: justified best-effort telemetry */
+								}
 							}
 
 							if (Row.Kind === "Native") {

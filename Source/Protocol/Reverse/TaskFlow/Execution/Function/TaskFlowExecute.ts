@@ -124,6 +124,7 @@ export default async (
 		} catch {
 			// A provider without `resolveTask` throws inside the vanilla
 			// ExtHostTask; keep the supplied DTO and continue the start.
+			// swallow-policy: justified expected missing resolveTask fallback
 		}
 	}
 

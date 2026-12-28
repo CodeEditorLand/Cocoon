@@ -32,5 +32,7 @@ export default (
 
 			{ endStream: true },
 		);
-	} catch {}
+	} catch {
+		/* swallow-policy: justified idempotent stream teardown */
+	}
 };
