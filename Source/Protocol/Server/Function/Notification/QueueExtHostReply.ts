@@ -17,6 +17,10 @@ import State from "../../Value/State.js";
 
 import ShouldRelayExtHostFrame from "../../../Ownership/ExtHostFrameOwnership.js";
 
+import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
+
+import { QuarantineExtHostFrame } from "../../../Validation/QuarantineExtHostFrame.js";
+
 import RelayNotificationToMountain from "./RelayNotificationToMountain.js";
 
 /** Queues one ext-host frame for relay to Mountain as `extensionHostMessage`. */
@@ -31,6 +35,25 @@ export default (Bytes: Uint8Array): void => {
 		Bytes.byteLength === 1 &&
 		(Bytes[0] === 1 || Bytes[0] === 2 || Bytes[0] === 3)
 	) {
+		return;
+	}
+
+	// Malformed frames are quarantined, never relayed into the renderer's
+	// RPCProtocol event loop. Keep only a bounded preview/fingerprint.
+	const Validation = ValidateExtHostFrame(Bytes);
+
+	if (!Validation.Accept) {
+		const Record = QuarantineExtHostFrame(Bytes, Validation.Diagnostics);
+
+		console.error(
+			"[cocoon] quarantined malformed ext-host frame:",
+			JSON.stringify({
+				Fingerprint: Record.Fingerprint,
+				ByteLength: Record.ByteLength,
+				Diagnostics: Record.Diagnostics,
+			}),
+		);
+
 		return;
 	}
 

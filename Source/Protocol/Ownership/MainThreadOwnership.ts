@@ -1,204 +1,68 @@
 /**
- * # Cocoon/Source/Protocol/Ownership/MainThreadOwnership.ts: single ownership policy for ext-host MainThread calls.
+ * # Cocoon/Source/Protocol/Ownership/MainThreadOwnership.ts: thin lookup over the Maintain-generated MainThread ownership rows.
  *
  * @module Protocol/Ownership/MainThreadOwnership
  *
  * ## Contract
  *
- * - `LookupMainThreadOwnership(Surface, Method) -> { Owner, Reason }`: classifies
- *   one ext-host MainThread call as `StockRenderer`, `Mountain`, or `Split`.
- *   `Surface` is optional because the raw ext-host frame carries only the method
- *   name; pass `undefined` for that lookup.
- * - `ShouldRelayToRenderer(Decision)`: true for `StockRenderer` and `Split`
- *   (the raw frame reaches the stock renderer); false for `Mountain`.
- * - `ShouldForwardToMountain(Decision)`: true for `Mountain` and `Split` (Cocoon
- *   Relay forwards to Mountain); false for `StockRenderer`.
+ * - `LookupMainThreadOwnership(Surface, Method) -> { Owner, Reason }`: looks up
+ *   the generated `MainThreadMethodRows` from
+ *   `Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
+ *   MainThreadProtocol). No ownership table is maintained here.
+ * - `ShouldRelayToRenderer(Decision)`: true for `StockRenderer` and `Split`;
+ *   false for `Mountain`.
+ * - `ShouldForwardToMountain(Decision)`: true for `Mountain` and `Split`; false
+ *   for `StockRenderer`.
+ * - `MainThreadOwnershipCounts`: counts derived from the generated rows at
+ *   module load (never hand-authored).
  *
  * ## Why
  *
  * Ext-host MainThread calls reach both the stock renderer (raw relay) and
- * Cocoon Relay/Mountain/Sky. That double ownership duplicated CSS document
- * symbols and can duplicate every language provider, diagnostics writer and
- * decoration provider. This module is the one table both `QueueExtHostReply`
- * (raw relay) and `CreateRelay` (Mountain forwarding) consult so each method
- * has one owner.
- *
- * ## Ownership meanings
- *
- * - `StockRenderer`: the raw frame relays to the renderer's stock MainThread
- *   service; Cocoon Relay returns resolved `undefined` without contacting
- *   Mountain. Only safe void registration/unregistration/change methods belong
- *   here. Request/result methods must stay `Split` until a renderer-reply-only
- *   wait exists, because returning `undefined` would settle the ext-host call
- *   with the wrong value.
- * - `Mountain`: Cocoon Relay forwards to Mountain; the raw frame is withheld
- *   from the renderer. Provider-invocation methods (`provide*` / `prepare*`)
- *   are Mountain-owned: they are not ext-host MainThread registrations.
- * - `Split`: explicit transitional dual path — raw frame relays AND Cocoon
- *   Relay forwards to Mountain. Used for request/result methods, event wires
- *   whose ownership is not settled, output channels whose `$register` returns
- *   an awaited channel id, and every unclassified MainThread method so behavior
- *   is unchanged until it is audited.
+ * Cocoon Relay/Mountain/Sky. This adapter gives `QueueExtHostReply` and
+ * `CreateRelay` one generated ownership decision per method so each method has
+ * one owner, while the single generated artifact remains
+ * `Generated/MainThreadProtocol.ts`.
  *
  * ## Limits
  *
- * - MainThread methods not listed in the explicit tables default to `Split`
- *   (preserve current behavior); only the audited first batch is single-owner.
- * - Method names are case-sensitive wire names; a leading `$` is ignored.
+ * - `Surface = undefined` is used by the raw frame filter, which has only the
+ *   method name. A method name declared by multiple upstream shapes with mixed
+ *   owners resolves to `Split` (raw relay plus Mountain forwarding) because the
+ *   raw frame carries no shape name.
+ * - Methods not present in the generated upstream rows (including reverse
+ *   provider invocations such as `$provideHover` that are not MainThread
+ *   registrations) default to `Split`, preserving raw relay and Mountain
+ *   forwarding.
  * - Non-MainThread surfaces always forward to Mountain and never participate in
  *   the raw MainThread relay policy.
  */
 
-export type MainThreadOwner = "StockRenderer" | "Mountain" | "Split";
+import {
+	MainThreadMethodRows,
+	type MainThreadMethodRow,
+	type MainThreadOwner,
+} from "../Generated/MainThreadProtocol.js";
+
+export type { MainThreadOwner };
 
 export interface MainThreadOwnershipDecision {
 	readonly Owner: MainThreadOwner;
 
 	readonly Reason: string;
+
+	readonly Shape?: string;
+
+	readonly Method?: string;
 }
 
-/** The 35 MainThreadLanguageFeatures registrations handled by stock MainThreadLanguageFeatures. */
-const StockRendererLanguageMethods: ReadonlySet<string> = new Set([
-	"registerDocumentSymbolProvider",
-
-	"registerStructuralDiffProvider",
-
-	"registerCodeLensSupport",
-
-	"registerDefinitionSupport",
-
-	"registerDeclarationSupport",
-
-	"registerImplementationSupport",
-
-	"registerTypeDefinitionSupport",
-
-	"registerHoverProvider",
-
-	"registerEvaluatableExpressionProvider",
-
-	"registerInlineValuesProvider",
-
-	"registerDocumentHighlightProvider",
-
-	"registerMultiDocumentHighlightProvider",
-
-	"registerLinkedEditingRangeProvider",
-
-	"registerReferenceSupport",
-
-	"registerCodeActionSupport",
-
-	"registerPasteEditProvider",
-
-	"registerDocumentFormattingSupport",
-
-	"registerRangeFormattingSupport",
-
-	"registerOnTypeFormattingSupport",
-
-	"registerNavigateTypeSupport",
-
-	"registerRenameSupport",
-
-	"registerNewSymbolNamesProvider",
-
-	"registerDocumentSemanticTokensProvider",
-
-	"registerDocumentRangeSemanticTokensProvider",
-
-	"registerCompletionsProvider",
-
-	"registerInlineCompletionsSupport",
-
-	"registerSignatureHelpProvider",
-
-	"registerInlayHintsProvider",
-
-	"registerDocumentLinkProvider",
-
-	"registerDocumentColorProvider",
-
-	"registerFoldingRangeProvider",
-
-	"registerSelectionRangeProvider",
-
-	"registerCallHierarchyProvider",
-
-	"registerTypeHierarchyProvider",
-
-	"registerDocumentOnDropEditProvider",
-
-	"unregister",
-]);
-
-/** MainThreadDiagnosticsShape methods owned by stock MainThreadDiagnostics. */
-const StockRendererDiagnosticsMethods: ReadonlySet<string> = new Set([
-	"changeMany",
-
-	"clear",
-]);
-
-/** MainThreadDecorationsShape methods owned by stock MainThreadDecorations. */
-const StockRendererDecorationsMethods: ReadonlySet<string> = new Set([
-	"registerDecorationProvider",
-
-	"unregisterDecorationProvider",
-
-	"onDidChange",
-]);
-
-/** Explicit Split methods whose ownership decision is intentionally deferred. */
-const SplitLanguageMethods: ReadonlySet<string> = new Set([
-	"emitCodeLensEvent",
-
-	"emitInlineValuesEvent",
-
-	"emitDocumentSemanticTokensEvent",
-
-	"emitDocumentRangeSemanticTokensEvent",
-
-	"emitInlayHintsEvent",
-
-	"emitFoldingRangeEvent",
-
-	"emitInlineCompletionsChange",
-
-	"emitInlineCompletionModelInfoChange",
-
-	"emitInlineCompletionProviderOptionsChange",
-
-	"resolvePasteFileData",
-
-	"resolveDocumentOnDropFileData",
-
-	"setLanguageConfiguration",
-]);
-
-/** MainThreadOutputServiceShape methods kept Split because `$register` returns an awaited channel id. */
-const SplitOutputMethods: ReadonlySet<string> = new Set([
-	"register",
-
-	"update",
-
-	"reveal",
-
-	"show",
-
-	"close",
-
-	"dispose",
-]);
-
-/** Strips `ExtHostRPC/` and a trailing `Shape` from a Relay surface name. */
+/** Strips the `ExtHostRPC/` prefix from a Relay surface name, keeping the generated `*Shape` key. */
 const NormalizeSurface = (Surface: string | undefined): string | undefined => {
 	if (!Surface) return undefined;
 
-	const Bare = Surface.startsWith("ExtHostRPC/")
+	return Surface.startsWith("ExtHostRPC/")
 		? Surface.slice("ExtHostRPC/".length)
 		: Surface;
-
-	return Bare.endsWith("Shape") ? Bare.slice(0, -"Shape".length) : Bare;
 };
 
 /** Strips the proxy `$` prefix from a wire method name. */
@@ -209,10 +73,102 @@ const Decision = (
 	Owner: MainThreadOwner,
 
 	Reason: string,
-): MainThreadOwnershipDecision => ({ Owner, Reason });
+
+	Shape?: string,
+
+	Method?: string,
+): MainThreadOwnershipDecision => ({ Owner, Reason, Shape, Method });
+
+interface MethodDecision {
+	readonly Owner: MainThreadOwner;
+
+	readonly Reason: string;
+
+	readonly Shapes: readonly string[];
+}
+
+const RowsByMethod = new Map<string, MainThreadMethodRow[]>();
+
+for (const Row of Object.values(MainThreadMethodRows)) {
+	const Name = NormalizeMethod(Row.Method);
+
+	const Bucket = RowsByMethod.get(Name);
+
+	if (Bucket) Bucket.push(Row);
+	else RowsByMethod.set(Name, [Row]);
+}
+
+const MethodDecisions = new Map<string, MethodDecision>();
+
+for (const [Name, Rows] of RowsByMethod) {
+	const Owners = new Set(Rows.map((Row) => Row.Owner));
+
+	const Shapes = Rows.map((Row) => Row.Shape).sort();
+
+	if (Owners.size === 1) {
+		const Owner = Rows[0]!.Owner;
+
+		MethodDecisions.set(Name, {
+			Owner,
+
+			Reason: `all ${Rows.length} generated upstream MainThread row(s) for ${Name} declare ${Owner}`,
+
+			Shapes,
+		});
+	} else {
+		MethodDecisions.set(Name, {
+			Owner: "Split",
+
+			Reason: `method name ${Name} is shared across upstream shapes with mixed owners (${Rows.map((Row) => `${Row.Shape}:${Row.Owner}`).join(", ")}); raw frame has no shape, so Split preserves raw relay and Mountain forwarding`,
+
+			Shapes,
+		});
+	}
+}
+
+const CountRows = (): Record<MainThreadOwner, number> => {
+	const Counts: Record<MainThreadOwner, number> = {
+		StockRenderer: 0,
+
+		Mountain: 0,
+
+		Split: 0,
+	};
+
+	for (const Row of Object.values(MainThreadMethodRows)) Counts[Row.Owner] += 1;
+
+	return Counts;
+};
+
+const RowCounts = CountRows();
+
+const RawCounts: Record<MainThreadOwner, number> = {
+	StockRenderer: 0,
+
+	Mountain: 0,
+
+	Split: 0,
+};
+
+for (const Method of MethodDecisions.values()) RawCounts[Method.Owner] += 1;
+
+/** Counts derived from the generated rows at module load. */
+export const MainThreadOwnershipCounts = {
+	Rows: RowCounts,
+
+	RawMethods: RawCounts,
+
+	ShapeCount: new Set(
+		Object.values(MainThreadMethodRows).map((Row) => Row.Shape),
+	).size,
+
+	MethodCount: Object.keys(MainThreadMethodRows).length,
+
+	RawMethodCount: MethodDecisions.size,
+} as const;
 
 /**
- * Looks up the single ownership policy for one ext-host MainThread call.
+ * Looks up the generated ownership policy for one ext-host MainThread call.
  * Pass `Surface = undefined` for a raw ext-host frame, which has no shape name.
  */
 export const LookupMainThreadOwnership = (
@@ -224,74 +180,54 @@ export const LookupMainThreadOwnership = (
 
 	const Name = NormalizeMethod(Method);
 
-	if (Shape !== undefined && !Shape.startsWith("MainThread")) {
-		return Decision(
-			"Mountain",
+	const Wire = Method.startsWith("$") ? Method : `$${Name}`;
 
-			`non-MainThread surface ${Shape}: only Mountain forwarding applies`,
-		);
-	}
-
-	if (Shape === "MainThreadLanguageFeatures" || Shape === undefined) {
-		if (StockRendererLanguageMethods.has(Name)) {
-			return Decision(
-				"StockRenderer",
-
-				`${Shape ?? "raw frame"} ${Name}: stock MainThreadLanguageFeatures owns provider registration`,
-			);
-		}
-
-		if (Name.startsWith("provide") || Name.startsWith("prepare")) {
+	if (Shape !== undefined) {
+		if (!Shape.startsWith("MainThread")) {
 			return Decision(
 				"Mountain",
 
-				`${Shape ?? "raw frame"} ${Name}: provider invocation is Mountain-owned, not an ext-host registration`,
+				`non-MainThread surface ${Shape}: only Mountain forwarding applies`,
 			);
 		}
 
-		if (SplitLanguageMethods.has(Name)) {
-			return Decision(
-				"Split",
+		const Row = MainThreadMethodRows[`${Shape}/${Wire}`];
 
-				`${Shape ?? "raw frame"} ${Name}: event/request wire stays Split (raw relay plus Mountain forwarding)`,
-			);
+		if (Row) {
+			return Decision(Row.Owner, Row.Reason, Shape, Wire);
 		}
-	}
 
-	if (Shape === "MainThreadDiagnostics" || Shape === undefined) {
-		if (StockRendererDiagnosticsMethods.has(Name)) {
-			return Decision(
-				"StockRenderer",
-
-				`${Shape ?? "raw frame"} ${Name}: stock MainThreadDiagnostics owns marker updates`,
-			);
-		}
-	}
-
-	if (Shape === "MainThreadDecorations" || Shape === undefined) {
-		if (StockRendererDecorationsMethods.has(Name)) {
-			return Decision(
-				"StockRenderer",
-
-				`${Shape ?? "raw frame"} ${Name}: stock MainThreadDecorations owns decoration providers`,
-			);
-		}
-	}
-
-	if (Shape === "MainThreadOutputService" && SplitOutputMethods.has(Name)) {
 		return Decision(
 			"Split",
 
-			`${Shape} ${Name}: output registration returns an awaited channel id; keep Mountain forwarding until a renderer-reply-only wait exists`,
+			`unclassified ${Shape} method ${Wire} is not declared in the generated upstream MainThread rows; preserve raw relay and Mountain forwarding`,
+			Shape,
+
+			Wire,
+		);
+	}
+
+	const MethodDecision = MethodDecisions.get(Name);
+
+	if (MethodDecision) {
+		return Decision(
+			MethodDecision.Owner,
+
+			MethodDecision.Reason,
+
+			undefined,
+
+			Wire,
 		);
 	}
 
 	return Decision(
 		"Split",
 
-		Shape
-			? `unclassified ${Shape} method ${Name}: preserve raw relay and Mountain forwarding`
-			: `unclassified ext-host method ${Name}: preserve raw relay and Mountain forwarding`,
+		`unclassified ext-host method ${Wire} is not declared in the generated upstream MainThread rows; preserve raw relay and Mountain forwarding`,
+		undefined,
+
+		Wire,
 	);
 };
 
@@ -304,16 +240,3 @@ export const ShouldRelayToRenderer = (
 export const ShouldForwardToMountain = (
 	DecisionValue: MainThreadOwnershipDecision,
 ): boolean => DecisionValue.Owner !== "StockRenderer";
-
-/** Policy table sizes for tests and reports. */
-export const MainThreadOwnershipCounts = {
-	LanguageStockRenderer: StockRendererLanguageMethods.size,
-
-	DiagnosticsStockRenderer: StockRendererDiagnosticsMethods.size,
-
-	DecorationsStockRenderer: StockRendererDecorationsMethods.size,
-
-	LanguageSplit: SplitLanguageMethods.size,
-
-	OutputSplit: SplitOutputMethods.size,
-} as const;

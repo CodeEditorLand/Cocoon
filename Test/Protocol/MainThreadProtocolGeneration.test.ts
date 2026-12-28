@@ -5,8 +5,10 @@
  *
  * ## Contract
  *
- * - `generated table is current with facts and policy`: runs the generator with
- *   `--check`; a stale generated module fails.
+ * - `generated provenance names the Maintain generator and current facts/policy`:
+ *   the generated module's provenance names `Maintain Codegen MainThreadProtocol`
+ *   and the Rest facts / authored policy paths; the Rust drift gate is
+ *   `Maintain Codegen MainThreadProtocol --Check`.
  * - `every upstream MainThread method has an ownership, wire and parameter-shape row`:
  *   reads `Element/Rest/Generated/Fact/vscode-protocol.json` directly and
  *   requires one generated row per upstream `MainThread*Shape` method with a
@@ -74,6 +76,7 @@ interface ParameterFact {
 
 interface MethodFact {
 	readonly params?: readonly ParameterFact[];
+	readonly return?: string;
 }
 
 interface FactsShape {
@@ -85,14 +88,6 @@ interface FactsDocument {
 }
 
 interface PolicyDocument {
-	readonly Ownership: {
-		readonly ReviewedShapes: readonly string[];
-		readonly DefaultOwner: string;
-		readonly ShapeRules: Record<
-			string,
-			readonly { readonly Methods?: readonly string[] }[]
-		>;
-	};
 	readonly PayloadShapes: Record<
 		string,
 		{ readonly AllowOutOfRangeArguments?: boolean }
@@ -151,8 +146,6 @@ describe("MainThread protocol generation", () => {
 			).size,
 		);
 
-		const Reviewed = new Set(Policy.Ownership.ReviewedShapes);
-
 		for (const Key of UpstreamKeys) {
 			const Row = MainThreadMethodRows[Key];
 
@@ -161,10 +154,6 @@ describe("MainThread protocol generation", () => {
 			if (!Row) continue;
 
 			expect(`${Row.Shape}/${Row.Method}`).toBe(Key);
-
-			expect(Reviewed.has(Row.Shape), `unreviewed shape ${Row.Shape}`).toBe(
-				true,
-			);
 
 			expect(["StockRenderer", "Mountain", "Split"]).toContain(Row.Owner);
 
@@ -301,23 +290,138 @@ describe("MainThread protocol generation", () => {
 		expect(MainThreadProtocolProvenance.DriftPayloadRowCount).toBe(7);
 	});
 
-	it("policy reviews every upstream shape and flags every out-of-range payload row", () => {
-		const UpstreamShapes = new Set(
-			UpstreamKeys.map((Key) => Key.slice(0, Key.indexOf("/"))),
+	it("infers ownership from stock MainThread customers and has no authored ownership policy", () => {
+		expect("Ownership" in Policy).toBe(false);
+
+		const StockDirectory = path.join(
+			Workspace,
+			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser",
 		);
 
-		const Reviewed = new Set(Policy.Ownership.ReviewedShapes);
+		const StockFiles = fs
+			.readdirSync(StockDirectory)
+			.filter(
+				(Name) =>
+					Name.startsWith("mainThread") && Name.endsWith(".ts"),
+			)
+			.sort();
 
-		for (const Shape of UpstreamShapes) {
-			expect(
-				Reviewed.has(Shape),
-				`new upstream MainThread shape ${Shape} has no ownership row`,
-			).toBe(true);
+		const ShapeCustomers = new Map<
+			string,
+			Array<{ File: string; Class: string; Methods: Set<string> }>
+		>();
+
+		const MatchBrace = (Text: string, Start: number): number => {
+			let Depth = 0;
+
+			for (let Index = Start; Index < Text.length; Index += 1) {
+				if (Text[Index] === "{") Depth += 1;
+				else if (Text[Index] === "}") {
+					Depth -= 1;
+
+					if (Depth === 0) return Index;
+				}
+			}
+
+			return -1;
+		};
+
+		for (const File of StockFiles) {
+			const Text = fs.readFileSync(
+				path.join(StockDirectory, File),
+				"utf8",
+			);
+
+			const ClassPattern =
+				/\bclass\s+([A-Za-z0-9_]+)(?:\s+extends\s+[^{]+?)?\s+implements\s+([^{]+)\{/g;
+
+			let Match: RegExpExecArray | null;
+
+			while ((Match = ClassPattern.exec(Text)) !== null) {
+				const ClassName = Match[1]!;
+
+				const Shapes = Match[2]!
+					.split(",")
+					.map((Entry) => {
+						const Trimmed = Entry.trim();
+
+						const Token = Trimmed.split(".").pop() ?? Trimmed;
+
+						return /^MainThread\w+Shape\d*$/.test(Token)
+							? Token
+							: undefined;
+					})
+					.filter((Entry): Entry is string => Boolean(Entry));
+
+				if (Shapes.length === 0) continue;
+
+				const Brace = Text.indexOf("{", Match.index);
+
+				const End = MatchBrace(Text, Brace);
+
+				if (End < 0) continue;
+
+				const Body = Text.slice(Brace + 1, End);
+
+				const Methods = new Set<string>();
+
+				const MethodPattern =
+					/(?:^|\n)[ \t]*(?:(?:public|private|protected|static|async|override|readonly|get|set)\s+)*(\$[A-Za-z_][A-Za-z0-9_$]*)\s*(?:<[^\n]*>)?\s*\(/g;
+
+				let MethodMatch: RegExpExecArray | null;
+
+				while ((MethodMatch = MethodPattern.exec(Body)) !== null) {
+					Methods.add(MethodMatch[1]!);
+				}
+
+				for (const Shape of Shapes) {
+					const Bucket = ShapeCustomers.get(Shape) ?? [];
+
+					Bucket.push({ File, Class: ClassName, Methods });
+
+					ShapeCustomers.set(Shape, Bucket);
+				}
+			}
 		}
 
-		expect(["StockRenderer", "Mountain", "Split"]).toContain(
-			Policy.Ownership.DefaultOwner,
-		);
+		const Counts = { StockRenderer: 0, Mountain: 0, Split: 0 };
+
+		for (const Key of UpstreamKeys) {
+			const Row = MainThreadMethodRows[Key]!;
+
+			const Customer = (ShapeCustomers.get(Row.Shape) ?? []).find((Entry) =>
+				Entry.Methods.has(Row.Method),
+			);
+
+			const ExpectedOwner = !Customer
+				? "Mountain"
+				: Upstream[Key]!.return === "void"
+					? "StockRenderer"
+					: "Split";
+
+			expect(Row.Owner, `${Key} inferred owner`).toBe(ExpectedOwner);
+
+			Counts[Row.Owner] += 1;
+
+			if (Customer) {
+				expect(Row.Reason).toContain(`${Customer.File}#${Customer.Class}`);
+			} else {
+				expect(Row.Reason).toContain("no stock MainThread customer");
+			}
+		}
+
+		expect(Counts).toEqual({
+			StockRenderer: 303,
+			Mountain: 0,
+			Split: 262,
+		});
+
+		expect(Object.keys(Policy).sort()).toEqual([
+			"PayloadShapes",
+			"Schema",
+			"Source",
+			"WireDerivation",
+		]);
 
 		const Flagged = Object.entries(Policy.PayloadShapes)
 			.filter(([, Row]) => Row.AllowOutOfRangeArguments === true)

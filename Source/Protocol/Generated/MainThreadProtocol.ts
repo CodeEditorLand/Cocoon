@@ -3,8 +3,9 @@
 // Check: Maintain Codegen MainThreadProtocol --Check
 //
 // Source facts: Element/Rest/Generated/Fact/vscode-protocol.json (parsed extHost.protocol.ts)
-// Authored policy: Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json
-// Generator: Maintain Codegen MainThreadProtocol (Rust); this artifact was seeded by the external verification reference.
+// Ownership inferred from stock MainThread customers under Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts
+// Authored policy: Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json (wire and payload mappings only; no ownership rows)
+// Ownership counts: StockRenderer=303 Mountain=0 Split=262
 //
 // Every upstream MainThread*Shape method has one row here: wire name, ownership
 // decision, parameter shape and declarative payload mapping. Do not add hand
@@ -66,7 +67,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadAiEmbeddingVectorShape/$registerAiEmbeddingVectorProvider": {
 		"Event": false,
 		"Method": "$registerAiEmbeddingVectorProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "model",
@@ -84,7 +85,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiEmbeddingVector.ts#MainThreadAiEmbeddingVector implements $registerAiEmbeddingVectorProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -95,7 +96,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadAiEmbeddingVectorShape/$unregisterAiEmbeddingVectorProvider": {
 		"Event": false,
 		"Method": "$unregisterAiEmbeddingVectorProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -107,7 +108,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiEmbeddingVector.ts#MainThreadAiEmbeddingVector implements $unregisterAiEmbeddingVectorProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -136,7 +137,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiRelatedInformation.ts#MainThreadAiRelatedInformation exists, but $getAiRelatedInformation returns Promise<RelatedInformationResult[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<RelatedInformationResult[]>",
 		"ReturnVoid": false,
@@ -149,7 +150,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadAiRelatedInformationShape/$registerAiRelatedInformationProvider": {
 		"Event": false,
 		"Method": "$registerAiRelatedInformationProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -167,7 +168,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiRelatedInformation.ts#MainThreadAiRelatedInformation implements $registerAiRelatedInformationProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -180,7 +181,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadAiRelatedInformationShape/$unregisterAiRelatedInformationProvider": {
 		"Event": false,
 		"Method": "$unregisterAiRelatedInformationProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -192,7 +193,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiRelatedInformation.ts#MainThreadAiRelatedInformation implements $unregisterAiRelatedInformationProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -203,7 +204,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadAiSettingsSearchShape/$handleSearchResult": {
 		"Event": false,
 		"Method": "$handleSearchResult",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -221,7 +222,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiSettingsSearch.ts#MainThreadAiSettingsSearch implements $handleSearchResult with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -234,7 +235,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadAiSettingsSearchShape/$registerAiSettingsSearchProvider": {
 		"Event": false,
 		"Method": "$registerAiSettingsSearchProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -246,7 +247,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiSettingsSearch.ts#MainThreadAiSettingsSearch implements $registerAiSettingsSearchProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -257,7 +258,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadAiSettingsSearchShape/$unregisterAiSettingsSearchProvider": {
 		"Event": false,
 		"Method": "$unregisterAiSettingsSearchProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -269,7 +270,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAiSettingsSearch.ts#MainThreadAiSettingsSearch implements $unregisterAiSettingsSearchProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -292,7 +293,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $ensureProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -315,7 +316,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $getAccounts returns Promise<ReadonlyArray<Dto<AuthenticationSessionAccount>>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ReadonlyArray<Dto<AuthenticationSessionAccount>>>",
 		"ReturnVoid": false,
@@ -362,7 +363,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $getSession returns Promise<Dto<AuthenticationSession> | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<Dto<AuthenticationSession> | undefined>",
 		"ReturnVoid": false,
@@ -395,7 +396,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $getSessionsForDynamicAuthProvider returns Promise<(IAuthorizationTokenResponse & { created_at: number })[] | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<(IAuthorizationTokenResponse & { created_at: number })[] | undefined>",
 		"ReturnVoid": false,
@@ -418,7 +419,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $promptForClientRegistration returns Promise<{ clientId: string; clientSecret?: string } | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<{ clientId: string; clientSecret?: string } | undefined>",
 		"ReturnVoid": false,
@@ -447,7 +448,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $promptForResourceClientSecret returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -470,7 +471,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $registerAuthenticationProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -495,7 +496,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $registerDynamicAuthenticationProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -526,7 +527,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $removeSession returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -549,7 +550,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $sendDidChangeDynamicProviderInfo returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -580,7 +581,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $sendDidChangeSessions returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -618,7 +619,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $setSessionsForDynamicAuthProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -643,7 +644,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $showContinueNotification returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -672,7 +673,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $showDeviceCodeModal returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -695,7 +696,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $unregisterAuthenticationProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -718,7 +719,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication exists, but $waitForUriHandler returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -731,7 +732,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadBrowserTunnelProxyShape/$closeNetworkConnection": {
 		"Event": false,
 		"Method": "$closeNetworkConnection",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -743,7 +744,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy implements $closeNetworkConnection with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -766,7 +767,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy exists, but $endNetworkConnection returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -801,7 +802,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy exists, but $openNetworkConnection returns Promise<number>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<number>",
 		"ReturnVoid": false,
@@ -824,7 +825,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy exists, but $readNetworkConnection returns Promise<VSBuffer | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<VSBuffer | undefined>",
 		"ReturnVoid": false,
@@ -853,7 +854,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy exists, but $writeNetworkConnection returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -878,7 +879,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers exists, but $closeBrowserTab returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -901,7 +902,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers exists, but $closeCDPSession returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -936,7 +937,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers exists, but $openBrowserTab returns Promise<BrowserTabDto>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<BrowserTabDto>",
 		"ReturnVoid": false,
@@ -968,7 +969,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers exists, but $sendCDPMessage returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -999,7 +1000,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers exists, but $startCDPSession returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -1046,7 +1047,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBulkEdits.ts#MainThreadBulkEdits exists, but $tryApplyWorkspaceEdit returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -1072,7 +1073,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadBulkEdits.ts#MainThreadBulkEdits exists, but $tryApplyWorkspaceEditSequence returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -1086,7 +1087,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$onDidChangeCustomizations": {
 		"Event": true,
 		"Method": "$onDidChangeCustomizations",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1098,7 +1099,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $onDidChangeCustomizations with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1109,7 +1110,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$onDidChangePromptFiles": {
 		"Event": true,
 		"Method": "$onDidChangePromptFiles",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1121,7 +1122,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $onDidChangePromptFiles with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1144,7 +1145,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 exists, but $provideCustomAgents returns Promise<ICustomAgentDto[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ICustomAgentDto[]>",
 		"ReturnVoid": false,
@@ -1169,7 +1170,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 exists, but $provideHooks returns Promise<IHookDto[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<IHookDto[]>",
 		"ReturnVoid": false,
@@ -1194,7 +1195,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 exists, but $provideInstructions returns Promise<IInstructionDto[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<IInstructionDto[]>",
 		"ReturnVoid": false,
@@ -1219,7 +1220,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 exists, but $providePlugins returns Promise<IPluginDto[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<IPluginDto[]>",
 		"ReturnVoid": false,
@@ -1244,7 +1245,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 exists, but $provideSkills returns Promise<ISkillDto[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ISkillDto[]>",
 		"ReturnVoid": false,
@@ -1269,7 +1270,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 exists, but $provideSlashCommands returns Promise<ISlashCommandDto[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ISlashCommandDto[]>",
 		"ReturnVoid": false,
@@ -1282,7 +1283,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$registerAgent": {
 		"Event": false,
 		"Method": "$registerAgent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1318,7 +1319,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $registerAgent with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1333,7 +1334,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$registerAgentCompletionsProvider": {
 		"Event": false,
 		"Method": "$registerAgentCompletionsProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1357,7 +1358,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $registerAgentCompletionsProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1368,7 +1369,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$registerChatParticipantDetectionProvider": {
 		"Event": false,
 		"Method": "$registerChatParticipantDetectionProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1380,7 +1381,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $registerChatParticipantDetectionProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1391,7 +1392,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$registerChatSessionCustomizationProvider": {
 		"Event": false,
 		"Method": "$registerChatSessionCustomizationProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1421,7 +1422,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $registerChatSessionCustomizationProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1435,7 +1436,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$registerPromptFileProvider": {
 		"Event": false,
 		"Method": "$registerPromptFileProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1459,7 +1460,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $registerPromptFileProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1484,7 +1485,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 exists, but $transferActiveChatSession returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -1497,7 +1498,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$unregisterAgent": {
 		"Event": false,
 		"Method": "$unregisterAgent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1509,7 +1510,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterAgent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1520,7 +1521,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$unregisterAgentCompletionsProvider": {
 		"Event": false,
 		"Method": "$unregisterAgentCompletionsProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1538,7 +1539,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterAgentCompletionsProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1549,7 +1550,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$unregisterChatParticipantDetectionProvider": {
 		"Event": false,
 		"Method": "$unregisterChatParticipantDetectionProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1561,7 +1562,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterChatParticipantDetectionProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1572,7 +1573,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$unregisterChatSessionCustomizationProvider": {
 		"Event": false,
 		"Method": "$unregisterChatSessionCustomizationProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1584,7 +1585,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterChatSessionCustomizationProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1595,7 +1596,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$unregisterPromptFileProvider": {
 		"Event": false,
 		"Method": "$unregisterPromptFileProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1607,7 +1608,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterPromptFileProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1618,7 +1619,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatAgentsShape2/$updateAgent": {
 		"Event": false,
 		"Method": "$updateAgent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1636,7 +1637,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $updateAgent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1679,7 +1680,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations exists, but $disableAutomation returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -1690,7 +1691,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatArtifactIntegrationsShape/$onDidChangeDetails": {
 		"Event": true,
 		"Method": "$onDidChangeDetails",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1708,7 +1709,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $onDidChangeDetails with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1721,7 +1722,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatArtifactIntegrationsShape/$onDidChangeIntegration": {
 		"Event": true,
 		"Method": "$onDidChangeIntegration",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1739,7 +1740,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $onDidChangeIntegration with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1752,7 +1753,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatArtifactIntegrationsShape/$onDidChangeProvider": {
 		"Event": true,
 		"Method": "$onDidChangeProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1764,7 +1765,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $onDidChangeProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1793,7 +1794,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations exists, but $reconcileAutomationRun returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -1804,7 +1805,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatArtifactIntegrationsShape/$registerProvider": {
 		"Event": false,
 		"Method": "$registerProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1828,7 +1829,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $registerProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1859,7 +1860,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations exists, but $runAutomation returns Promise<ChatArtifactRunDto>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ChatArtifactRunDto>",
 		"ReturnVoid": false,
@@ -1872,7 +1873,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatArtifactIntegrationsShape/$unregisterProvider": {
 		"Event": false,
 		"Method": "$unregisterProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1884,7 +1885,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $unregisterProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1919,7 +1920,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations exists, but $writeAutomationState returns Promise<ChatArtifactAutomationSnapshotDto>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ChatArtifactAutomationSnapshotDto>",
 		"ReturnVoid": false,
@@ -1942,7 +1943,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext exists, but $executeChatContextItemCommand returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -1953,7 +1954,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatContextShape/$registerChatExplicitContextProvider": {
 		"Event": false,
 		"Method": "$registerChatExplicitContextProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -1971,7 +1972,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $registerChatExplicitContextProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -1982,7 +1983,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatContextShape/$registerChatResourceContextProvider": {
 		"Event": false,
 		"Method": "$registerChatResourceContextProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2006,7 +2007,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $registerChatResourceContextProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2019,7 +2020,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatContextShape/$registerChatWorkspaceContextProvider": {
 		"Event": false,
 		"Method": "$registerChatWorkspaceContextProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2037,7 +2038,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $registerChatWorkspaceContextProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2048,7 +2049,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatContextShape/$unregisterChatContextProvider": {
 		"Event": false,
 		"Method": "$unregisterChatContextProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2060,7 +2061,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $unregisterChatContextProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2071,7 +2072,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatContextShape/$updateWorkspaceContextItems": {
 		"Event": false,
 		"Method": "$updateWorkspaceContextItems",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2089,7 +2090,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $updateWorkspaceContextItems with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2102,7 +2103,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatDebugShape/$acceptChatDebugEvent": {
 		"Event": false,
 		"Method": "$acceptChatDebugEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2120,7 +2121,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $acceptChatDebugEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2133,7 +2134,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatDebugShape/$registerChatDebugLogProvider": {
 		"Event": false,
 		"Method": "$registerChatDebugLogProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2145,7 +2146,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $registerChatDebugLogProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2156,12 +2157,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatDebugShape/$subscribeToCoreDebugEvents": {
 		"Event": false,
 		"Method": "$subscribeToCoreDebugEvents",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $subscribeToCoreDebugEvents with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2172,7 +2173,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatDebugShape/$unregisterChatDebugLogProvider": {
 		"Event": false,
 		"Method": "$unregisterChatDebugLogProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2184,7 +2185,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $unregisterChatDebugLogProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2195,12 +2196,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatDebugShape/$unsubscribeFromCoreDebugEvents": {
 		"Event": false,
 		"Method": "$unsubscribeFromCoreDebugEvents",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $unsubscribeFromCoreDebugEvents with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2211,7 +2212,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatInputNotificationShape/$disposeNotification": {
 		"Event": false,
 		"Method": "$disposeNotification",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -2223,7 +2224,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatInputNotification.ts#MainThreadChatInputNotification implements $disposeNotification with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2234,7 +2235,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatInputNotificationShape/$setNotification": {
 		"Event": false,
 		"Method": "$setNotification",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "notification",
@@ -2246,7 +2247,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatInputNotification.ts#MainThreadChatInputNotification implements $setNotification with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2259,7 +2260,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatOutputRendererShape/$registerChatOutputRenderer": {
 		"Event": false,
 		"Method": "$registerChatOutputRenderer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "viewType",
@@ -2283,7 +2284,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatOutputRenderer.ts#MainThreadChatOutputRenderer implements $registerChatOutputRenderer with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2297,7 +2298,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatOutputRendererShape/$unregisterChatOutputRenderer": {
 		"Event": false,
 		"Method": "$unregisterChatOutputRenderer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "viewType",
@@ -2309,7 +2310,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatOutputRenderer.ts#MainThreadChatOutputRenderer implements $unregisterChatOutputRenderer with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2320,7 +2321,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatQuotaShape/$updateQuotas": {
 		"Event": false,
 		"Method": "$updateQuotas",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "quotas",
@@ -2332,7 +2333,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatQuota.ts#MainThreadChatQuota implements $updateQuotas with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2363,7 +2364,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions exists, but $addOrUpdateChatSessionItem returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -2377,7 +2378,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$handleAnchorResolve": {
 		"Event": false,
 		"Method": "$handleAnchorResolve",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2413,7 +2414,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $handleAnchorResolve with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2458,7 +2459,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions exists, but $handleProgressChunk returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -2472,7 +2473,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$handleProgressComplete": {
 		"Event": false,
 		"Method": "$handleProgressComplete",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2496,7 +2497,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $handleProgressComplete with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2509,7 +2510,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$onDidChangeChatSessionOptions": {
 		"Event": true,
 		"Method": "$onDidChangeChatSessionOptions",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2533,7 +2534,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $onDidChangeChatSessionOptions with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2548,7 +2549,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$onDidChangeChatSessionProviderOptions": {
 		"Event": true,
 		"Method": "$onDidChangeChatSessionProviderOptions",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2560,7 +2561,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $onDidChangeChatSessionProviderOptions with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2571,7 +2572,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$onDidCommitChatSessionItem": {
 		"Event": true,
 		"Method": "$onDidCommitChatSessionItem",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerHandle",
@@ -2595,7 +2596,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $onDidCommitChatSessionItem with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2608,7 +2609,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$registerChatSessionContentProvider": {
 		"Event": false,
 		"Method": "$registerChatSessionContentProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2626,7 +2627,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $registerChatSessionContentProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2637,7 +2638,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$registerChatSessionItemController": {
 		"Event": false,
 		"Method": "$registerChatSessionItemController",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerHandle",
@@ -2661,7 +2662,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $registerChatSessionItemController with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2672,7 +2673,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$unregisterChatSessionContentProvider": {
 		"Event": false,
 		"Method": "$unregisterChatSessionContentProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2684,7 +2685,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $unregisterChatSessionContentProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2695,7 +2696,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$unregisterChatSessionItemController": {
 		"Event": false,
 		"Method": "$unregisterChatSessionItemController",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerHandle",
@@ -2707,7 +2708,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $unregisterChatSessionItemController with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2718,7 +2719,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$updateChatSessionInputState": {
 		"Event": false,
 		"Method": "$updateChatSessionInputState",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerHandle",
@@ -2742,7 +2743,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $updateChatSessionInputState with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2756,7 +2757,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatSessionsShape/$updateChatSessionItemControllerCapabilities": {
 		"Event": false,
 		"Method": "$updateChatSessionItemControllerCapabilities",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerHandle",
@@ -2774,7 +2775,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $updateChatSessionItemControllerCapabilities with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2803,7 +2804,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions exists, but $updateChatSessionItems returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -2816,7 +2817,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatStatusShape/$disposeEntry": {
 		"Event": false,
 		"Method": "$disposeEntry",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -2828,7 +2829,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatStatus.ts#MainThreadChatStatus implements $disposeEntry with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2839,7 +2840,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadChatStatusShape/$setEntry": {
 		"Event": false,
 		"Method": "$setEntry",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -2857,7 +2858,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatStatus.ts#MainThreadChatStatus implements $setEntry with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2875,7 +2876,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadClipboard.ts#MainThreadClipboard exists, but $readText returns Promise<string>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string>",
 		"ReturnVoid": false,
@@ -2898,7 +2899,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadClipboard.ts#MainThreadClipboard exists, but $writeText returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -2927,7 +2928,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatCodeMapper.ts#MainThreadChatCodemapper exists, but $handleProgress returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -2940,7 +2941,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCodeMapperShape/$registerCodeMapperProvider": {
 		"Event": false,
 		"Method": "$registerCodeMapperProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2958,7 +2959,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatCodeMapper.ts#MainThreadChatCodemapper implements $registerCodeMapperProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -2969,7 +2970,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCodeMapperShape/$unregisterCodeMapperProvider": {
 		"Event": false,
 		"Method": "$unregisterCodeMapperProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -2981,7 +2982,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadChatCodeMapper.ts#MainThreadChatCodemapper implements $unregisterCodeMapperProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3016,7 +3017,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands exists, but $executeCommand returns Promise<unknown | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<unknown | undefined>",
 		"ReturnVoid": false,
@@ -3029,7 +3030,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommandsShape/$fireCommandActivationEvent": {
 		"Event": false,
 		"Method": "$fireCommandActivationEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -3041,7 +3042,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands implements $fireCommandActivationEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3058,7 +3059,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			"Fields": {},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands exists, but $getCommands returns Promise<string[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string[]>",
 		"ReturnVoid": false,
@@ -3069,7 +3070,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommandsShape/$registerCommand": {
 		"Event": false,
 		"Method": "$registerCommand",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -3084,7 +3085,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands implements $registerCommand with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3095,7 +3096,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommandsShape/$unregisterCommand": {
 		"Event": false,
 		"Method": "$unregisterCommand",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -3111,7 +3112,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands implements $unregisterCommand with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3146,7 +3147,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView exists, but $createCommentThread returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -3177,7 +3178,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView exists, but $createCommentThreadsView returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -3202,7 +3203,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView exists, but $disposeCommentThreadsView returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -3237,7 +3238,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView exists, but $runCommentThreadAction returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -3308,7 +3309,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments exists, but $createCommentThread returns languages.CommentThread<IRange | ICellRange> | undefined; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "languages.CommentThread<IRange | ICellRange> | undefined",
 		"ReturnVoid": false,
@@ -3325,7 +3326,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommentsShape/$deleteCommentThread": {
 		"Event": false,
 		"Method": "$deleteCommentThread",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3343,7 +3344,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $deleteCommentThread with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3354,7 +3355,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommentsShape/$hideCommentThread": {
 		"Event": false,
 		"Method": "$hideCommentThread",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3372,7 +3373,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $hideCommentThread with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3383,7 +3384,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommentsShape/$registerCommentController": {
 		"Event": false,
 		"Method": "$registerCommentController",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3413,7 +3414,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $registerCommentController with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3454,7 +3455,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments exists, but $revealCommentThread returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -3467,7 +3468,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommentsShape/$unregisterCommentController": {
 		"Event": false,
 		"Method": "$unregisterCommentController",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3479,7 +3480,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $unregisterCommentController with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3490,7 +3491,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommentsShape/$updateCommentControllerFeatures": {
 		"Event": false,
 		"Method": "$updateCommentControllerFeatures",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3508,7 +3509,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $updateCommentControllerFeatures with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3521,7 +3522,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommentsShape/$updateCommentThread": {
 		"Event": false,
 		"Method": "$updateCommentThread",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3557,7 +3558,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $updateCommentThread with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3571,7 +3572,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCommentsShape/$updateCommentingRanges": {
 		"Event": false,
 		"Method": "$updateCommentingRanges",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3589,7 +3590,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $updateCommentingRanges with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3632,7 +3633,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadConfiguration.ts#MainThreadConfiguration exists, but $removeConfigurationOption returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -3682,7 +3683,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadConfiguration.ts#MainThreadConfiguration exists, but $updateConfigurationOption returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -3696,7 +3697,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadConsoleShape/$logExtensionHostMessage": {
 		"Event": false,
 		"Method": "$logExtensionHostMessage",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "msg",
@@ -3708,7 +3709,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadConsole.ts#MainThreadConsole implements $logExtensionHostMessage with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3721,7 +3722,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCustomEditorsShape/$onContentChange": {
 		"Event": true,
 		"Method": "$onContentChange",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "resource",
@@ -3739,7 +3740,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onContentChange with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3752,7 +3753,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCustomEditorsShape/$onDidChangeCustomEditorOutline": {
 		"Event": true,
 		"Method": "$onDidChangeCustomEditorOutline",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3782,7 +3783,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onDidChangeCustomEditorOutline with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3796,7 +3797,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCustomEditorsShape/$onDidChangeCustomTextEditorSelection": {
 		"Event": true,
 		"Method": "$onDidChangeCustomTextEditorSelection",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -3814,7 +3815,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onDidChangeCustomTextEditorSelection with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3828,7 +3829,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCustomEditorsShape/$onDidEdit": {
 		"Event": true,
 		"Method": "$onDidEdit",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "resource",
@@ -3858,7 +3859,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onDidEdit with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3871,7 +3872,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCustomEditorsShape/$registerCustomEditorProvider": {
 		"Event": false,
 		"Method": "$registerCustomEditorProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extension",
@@ -3913,7 +3914,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $registerCustomEditorProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3928,7 +3929,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCustomEditorsShape/$registerTextEditorProvider": {
 		"Event": false,
 		"Method": "$registerTextEditorProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extension",
@@ -3964,7 +3965,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $registerTextEditorProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -3979,7 +3980,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadCustomEditorsShape/$unregisterEditorProvider": {
 		"Event": false,
 		"Method": "$unregisterEditorProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "viewType",
@@ -3991,7 +3992,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $unregisterEditorProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4002,7 +4003,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDataChannelsShape/$acceptLinkPresentationProviderData": {
 		"Event": false,
 		"Method": "$acceptLinkPresentationProviderData",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4020,7 +4021,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $acceptLinkPresentationProviderData with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4031,7 +4032,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDataChannelsShape/$createLinkPresentationWatcher": {
 		"Event": false,
 		"Method": "$createLinkPresentationWatcher",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4061,7 +4062,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $createLinkPresentationWatcher with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4075,7 +4076,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDataChannelsShape/$disposeLinkPresentationWatcher": {
 		"Event": false,
 		"Method": "$disposeLinkPresentationWatcher",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4087,7 +4088,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $disposeLinkPresentationWatcher with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4098,7 +4099,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDataChannelsShape/$registerLinkPresentationProvider": {
 		"Event": false,
 		"Method": "$registerLinkPresentationProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4122,7 +4123,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $registerLinkPresentationProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4133,7 +4134,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDataChannelsShape/$unregisterLinkPresentationProvider": {
 		"Event": false,
 		"Method": "$unregisterLinkPresentationProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4145,7 +4146,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $unregisterLinkPresentationProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4156,7 +4157,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$acceptDAError": {
 		"Event": false,
 		"Method": "$acceptDAError",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4186,7 +4187,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $acceptDAError with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4197,7 +4198,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$acceptDAExit": {
 		"Event": false,
 		"Method": "$acceptDAExit",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4221,7 +4222,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $acceptDAExit with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4232,7 +4233,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$acceptDAMessage": {
 		"Event": false,
 		"Method": "$acceptDAMessage",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4250,7 +4251,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $acceptDAMessage with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4263,7 +4264,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$appendDebugConsole": {
 		"Event": false,
 		"Method": "$appendDebugConsole",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "value",
@@ -4275,7 +4276,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $appendDebugConsole with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4310,7 +4311,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $customDebugAdapterRequest returns Promise<any>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<any>",
 		"ReturnVoid": false,
@@ -4341,7 +4342,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $getDebugProtocolBreakpoint returns Promise<DebugProtocol.Breakpoint | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<DebugProtocol.Breakpoint | undefined>",
 		"ReturnVoid": false,
@@ -4366,7 +4367,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $registerBreakpoints returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -4400,7 +4401,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $registerDebugAdapterDescriptorFactory returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -4459,7 +4460,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $registerDebugConfigurationProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -4472,7 +4473,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$registerDebugTypes": {
 		"Event": false,
 		"Method": "$registerDebugTypes",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "debugTypes",
@@ -4484,7 +4485,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $registerDebugTypes with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4495,7 +4496,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$registerDebugVisualizer": {
 		"Event": false,
 		"Method": "$registerDebugVisualizer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -4513,7 +4514,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $registerDebugVisualizer with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4524,7 +4525,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$registerDebugVisualizerTree": {
 		"Event": false,
 		"Method": "$registerDebugVisualizerTree",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "treeId",
@@ -4542,7 +4543,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $registerDebugVisualizerTree with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4553,7 +4554,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$sessionCached": {
 		"Event": false,
 		"Method": "$sessionCached",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "sessionID",
@@ -4565,7 +4566,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $sessionCached with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4576,7 +4577,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$setDebugSessionName": {
 		"Event": false,
 		"Method": "$setDebugSessionName",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -4594,7 +4595,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $setDebugSessionName with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4631,7 +4632,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $startDebugging returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -4658,7 +4659,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $stopDebugging returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -4695,7 +4696,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService exists, but $unregisterBreakpoints returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -4706,7 +4707,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$unregisterDebugAdapterDescriptorFactory": {
 		"Event": false,
 		"Method": "$unregisterDebugAdapterDescriptorFactory",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4718,7 +4719,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugAdapterDescriptorFactory with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4729,7 +4730,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$unregisterDebugConfigurationProvider": {
 		"Event": false,
 		"Method": "$unregisterDebugConfigurationProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -4741,7 +4742,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugConfigurationProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4752,7 +4753,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$unregisterDebugVisualizer": {
 		"Event": false,
 		"Method": "$unregisterDebugVisualizer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -4770,7 +4771,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugVisualizer with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4781,7 +4782,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDebugServiceShape/$unregisterDebugVisualizerTree": {
 		"Event": false,
 		"Method": "$unregisterDebugVisualizerTree",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "treeId",
@@ -4793,7 +4794,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugVisualizerTree with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4822,7 +4823,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadDecorations owns decoration providers.",
+		"Reason": "stock customer mainThreadDecorations.ts#MainThreadDecorations implements $onDidChange with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4853,7 +4854,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadDecorations owns decoration providers.",
+		"Reason": "stock customer mainThreadDecorations.ts#MainThreadDecorations implements $registerDecorationProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4876,7 +4877,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadDecorations owns decoration providers.",
+		"Reason": "stock customer mainThreadDecorations.ts#MainThreadDecorations implements $unregisterDecorationProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4899,7 +4900,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDialogs.ts#MainThreadDialogs exists, but $showOpenDialog returns Promise<UriComponents[] | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents[] | undefined>",
 		"ReturnVoid": false,
@@ -4924,7 +4925,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDialogs.ts#MainThreadDialogs exists, but $showSaveDialog returns Promise<UriComponents | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents | undefined>",
 		"ReturnVoid": false,
@@ -4955,7 +4956,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadDiagnostics owns marker updates.",
+		"Reason": "stock customer mainThreadDiagnostics.ts#MainThreadDiagnostics implements $changeMany with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -4980,7 +4981,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadDiagnostics owns marker updates.",
+		"Reason": "stock customer mainThreadDiagnostics.ts#MainThreadDiagnostics implements $clear with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5009,7 +5010,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDocumentContentProviders.ts#MainThreadDocumentContentProviders exists, but $onVirtualDocumentChange returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5022,7 +5023,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDocumentContentProvidersShape/$registerTextContentProvider": {
 		"Event": false,
 		"Method": "$registerTextContentProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -5040,7 +5041,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDocumentContentProviders.ts#MainThreadDocumentContentProviders implements $registerTextContentProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5051,7 +5052,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadDocumentContentProvidersShape/$unregisterTextContentProvider": {
 		"Event": false,
 		"Method": "$unregisterTextContentProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -5063,7 +5064,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDocumentContentProviders.ts#MainThreadDocumentContentProviders implements $unregisterTextContentProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5110,7 +5111,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDocumentDiff.ts#MainThreadDocumentDiff exists, but $computeDocumentDiff returns Promise<IDocumentDiffResultDto | null>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<IDocumentDiffResultDto | null>",
 		"ReturnVoid": false,
@@ -5135,7 +5136,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDocuments.ts#MainThreadDocuments exists, but $tryCreateDocument returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -5164,7 +5165,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDocuments.ts#MainThreadDocuments exists, but $tryOpenDocument returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -5189,7 +5190,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDocuments.ts#MainThreadDocuments exists, but $trySaveDocument returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -5220,7 +5221,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadDownloadService.ts#MainThreadDownloadService exists, but $download returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5287,7 +5288,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets exists, but $createEditorInset returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5302,7 +5303,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadEditorInsetsShape/$disposeEditorInset": {
 		"Event": false,
 		"Method": "$disposeEditorInset",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -5314,7 +5315,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $disposeEditorInset with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5343,7 +5344,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets exists, but $postMessage returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -5354,7 +5355,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadEditorInsetsShape/$setHtml": {
 		"Event": false,
 		"Method": "$setHtml",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -5372,7 +5373,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $setHtml with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5383,7 +5384,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadEditorInsetsShape/$setOptions": {
 		"Event": false,
 		"Method": "$setOptions",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -5401,7 +5402,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $setOptions with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5432,7 +5433,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditorTabs.ts#MainThreadEditorTabs exists, but $closeGroup returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -5461,7 +5462,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditorTabs.ts#MainThreadEditorTabs exists, but $closeTab returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -5472,7 +5473,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadEditorTabsShape/$moveTab": {
 		"Event": false,
 		"Method": "$moveTab",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "tabId",
@@ -5502,7 +5503,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditorTabs.ts#MainThreadEditorTabs implements $moveTab with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5539,7 +5540,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEmbeddings.ts#MainThreadEmbeddings exists, but $computeEmbeddings returns Promise<({ values: number[] }[])>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<({ values: number[] }[])>",
 		"ReturnVoid": false,
@@ -5552,7 +5553,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadEmbeddingsShape/$registerEmbeddingProvider": {
 		"Event": false,
 		"Method": "$registerEmbeddingProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -5570,7 +5571,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEmbeddings.ts#MainThreadEmbeddings implements $registerEmbeddingProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5581,7 +5582,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadEmbeddingsShape/$unregisterEmbeddingProvider": {
 		"Event": false,
 		"Method": "$unregisterEmbeddingProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -5593,7 +5594,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEmbeddings.ts#MainThreadEmbeddings implements $unregisterEmbeddingProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5604,7 +5605,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadErrorsShape/$onUnexpectedError": {
 		"Event": true,
 		"Method": "$onUnexpectedError",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "err",
@@ -5616,7 +5617,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadErrors.ts#MainThreadErrors implements $onUnexpectedError with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5647,7 +5648,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $acquireExtensionLock returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5676,7 +5677,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $activateExtension returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5702,7 +5703,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $asBrowserUri returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -5727,7 +5728,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $getExtension returns Promise<Dto<IExtensionDescription> | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<Dto<IExtensionDescription> | undefined>",
 		"ReturnVoid": false,
@@ -5738,7 +5739,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadExtensionServiceShape/$onDidActivateExtension": {
 		"Event": true,
 		"Method": "$onDidActivateExtension",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -5774,7 +5775,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $onDidActivateExtension with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5812,7 +5813,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $onExtensionActivationError returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5827,7 +5828,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadExtensionServiceShape/$onExtensionRuntimeError": {
 		"Event": true,
 		"Method": "$onExtensionRuntimeError",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -5845,7 +5846,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $onExtensionRuntimeError with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5871,7 +5872,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $onWillActivateExtension returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5896,7 +5897,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $releaseExtensionLock returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5919,7 +5920,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService exists, but $setPerformanceMarks returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -5932,7 +5933,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadFileSystemEventServiceShape/$unwatch": {
 		"Event": false,
 		"Method": "$unwatch",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "session",
@@ -5944,7 +5945,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystemEventService.ts#MainThreadFileSystemEventService implements $unwatch with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -5955,7 +5956,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadFileSystemEventServiceShape/$watch": {
 		"Event": false,
 		"Method": "$watch",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -5991,7 +5992,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystemEventService.ts#MainThreadFileSystemEventService implements $watch with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -6034,7 +6035,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $copy returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -6071,7 +6072,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $delete returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -6097,7 +6098,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $ensureActivation returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -6125,7 +6126,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $mkdir returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -6138,7 +6139,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadFileSystemShape/$onFileSystemChange": {
 		"Event": true,
 		"Method": "$onFileSystemChange",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -6156,7 +6157,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $onFileSystemChange with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -6186,7 +6187,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $readFile returns Promise<VSBuffer>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<VSBuffer>",
 		"ReturnVoid": false,
@@ -6216,7 +6217,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $readdir returns Promise<[string, files.FileType][]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<[string, files.FileType][]>",
 		"ReturnVoid": false,
@@ -6259,7 +6260,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $registerFileSystemProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -6302,7 +6303,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $rename returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -6333,7 +6334,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $stat returns Promise<files.IStat>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<files.IStat>",
 		"ReturnVoid": false,
@@ -6346,7 +6347,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadFileSystemShape/$unregisterProvider": {
 		"Event": false,
 		"Method": "$unregisterProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -6358,7 +6359,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $unregisterProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -6393,7 +6394,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem exists, but $writeFile returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -6431,7 +6432,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $createGist returns Promise<GitHubResultDto<IGitHubGistDto>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<IGitHubGistDto>>",
 		"ReturnVoid": false,
@@ -6475,7 +6476,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $createGitHubPullRequest returns Promise<GitHubResultDto<PullRequestSummary>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<PullRequestSummary>>",
 		"ReturnVoid": false,
@@ -6514,7 +6515,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $createGitHubRepository returns Promise<GitHubResultDto<Repository>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<Repository>>",
 		"ReturnVoid": false,
@@ -6552,7 +6553,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $forkGitHubRepository returns Promise<GitHubResultDto<Repository>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<Repository>>",
 		"ReturnVoid": false,
@@ -6590,7 +6591,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $getAnonymousClient returns Promise<GitHubResultDto<void>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<void>>",
 		"ReturnVoid": false,
@@ -6633,7 +6634,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $getClient returns Promise<GitHubResultDto<void>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<void>>",
 		"ReturnVoid": false,
@@ -6670,7 +6671,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $getGist returns Promise<GitHubResultDto<IGitHubGistDto>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<IGitHubGistDto>>",
 		"ReturnVoid": false,
@@ -6713,7 +6714,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $getGitHubCommitAuthor returns Promise<GitHubResultDto<RepositoryCommitAuthor | null>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<RepositoryCommitAuthor | null>>",
 		"ReturnVoid": false,
@@ -6751,7 +6752,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $getGitHubRepository returns Promise<GitHubResultDto<Repository>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<Repository>>",
 		"ReturnVoid": false,
@@ -6789,7 +6790,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $getGitHubRepositoryViewerInfo returns Promise<GitHubResultDto<RepositoryViewerInfo | null>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<RepositoryViewerInfo | null>>",
 		"ReturnVoid": false,
@@ -6821,7 +6822,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $getGitHubUser returns Promise<GitHubResultDto<User>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<User>>",
 		"ReturnVoid": false,
@@ -6858,7 +6859,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $listGitHubAssignableUsers returns Promise<GitHubResultDto<Connection<RepositoryAssignableUser> | null>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<Connection<RepositoryAssignableUser> | null>>",
 		"ReturnVoid": false,
@@ -6902,7 +6903,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $listGitHubBranches returns Promise<GitHubResultDto<readonly Branch[]>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<readonly Branch[]>>",
 		"ReturnVoid": false,
@@ -6947,7 +6948,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $listGitHubPullRequests returns Promise<GitHubResultDto<readonly PullRequestSummary[]>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<readonly PullRequestSummary[]>>",
 		"ReturnVoid": false,
@@ -6986,7 +6987,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $listGitHubRepositories returns Promise<GitHubResultDto<readonly Repository[]>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<readonly Repository[]>>",
 		"ReturnVoid": false,
@@ -7036,7 +7037,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $listGitHubRulesetConnection returns Promise<GitHubResultDto<Connection<RepositoryRulesetNode> | null>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<Connection<RepositoryRulesetNode> | null>>",
 		"ReturnVoid": false,
@@ -7050,7 +7051,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadGitHubShape/$releaseClient": {
 		"Event": false,
 		"Method": "$releaseClient",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -7062,7 +7063,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $releaseClient with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7097,7 +7098,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub exists, but $searchGitHubRepositories returns Promise<GitHubResultDto<readonly RepositorySearchItem[]>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<GitHubResultDto<readonly RepositorySearchItem[]>>",
 		"ReturnVoid": false,
@@ -7110,7 +7111,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLabelServiceShape/$registerResourceLabelFormatter": {
 		"Event": false,
 		"Method": "$registerResourceLabelFormatter",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -7128,7 +7129,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLabelService.ts#MainThreadLabelService implements $registerResourceLabelFormatter with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7141,7 +7142,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLabelServiceShape/$unregisterResourceLabelFormatter": {
 		"Event": false,
 		"Method": "$unregisterResourceLabelFormatter",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -7153,7 +7154,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLabelService.ts#MainThreadLabelService implements $unregisterResourceLabelFormatter with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7164,7 +7165,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitCodeLensEvent": {
 		"Event": false,
 		"Method": "$emitCodeLensEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -7182,7 +7183,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitCodeLensEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7193,7 +7194,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitDocumentRangeSemanticTokensEvent": {
 		"Event": false,
 		"Method": "$emitDocumentRangeSemanticTokensEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -7205,7 +7206,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitDocumentRangeSemanticTokensEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7216,7 +7217,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitDocumentSemanticTokensEvent": {
 		"Event": false,
 		"Method": "$emitDocumentSemanticTokensEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -7228,7 +7229,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitDocumentSemanticTokensEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7239,7 +7240,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitFoldingRangeEvent": {
 		"Event": false,
 		"Method": "$emitFoldingRangeEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -7257,7 +7258,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitFoldingRangeEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7268,7 +7269,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitInlayHintsEvent": {
 		"Event": false,
 		"Method": "$emitInlayHintsEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -7280,7 +7281,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlayHintsEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7291,7 +7292,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitInlineCompletionModelInfoChange": {
 		"Event": false,
 		"Method": "$emitInlineCompletionModelInfoChange",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -7309,7 +7310,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineCompletionModelInfoChange with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7322,7 +7323,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitInlineCompletionProviderOptionsChange": {
 		"Event": false,
 		"Method": "$emitInlineCompletionProviderOptionsChange",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -7340,7 +7341,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineCompletionProviderOptionsChange with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7353,7 +7354,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitInlineCompletionsChange": {
 		"Event": false,
 		"Method": "$emitInlineCompletionsChange",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -7371,7 +7372,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineCompletionsChange with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7384,7 +7385,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$emitInlineValuesEvent": {
 		"Event": false,
 		"Method": "$emitInlineValuesEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -7402,7 +7403,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineValuesEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7431,7 +7432,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerCallHierarchyProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7486,7 +7487,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerCodeActionSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7524,7 +7525,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerCodeLensSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7573,7 +7574,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerCompletionsProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7605,7 +7606,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDeclarationSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7636,7 +7637,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDefinitionSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7667,7 +7668,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentColorProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7710,7 +7711,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentFormattingSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7742,7 +7743,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentHighlightProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7779,7 +7780,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentLinkProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7816,7 +7817,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentOnDropEditProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7860,7 +7861,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentRangeSemanticTokensProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7904,7 +7905,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentSemanticTokensProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7942,7 +7943,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerDocumentSymbolProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -7973,7 +7974,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerEvaluatableExpressionProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8016,7 +8017,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerFoldingRangeProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8048,7 +8049,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerHoverProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8079,7 +8080,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerImplementationSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8128,7 +8129,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerInlayHintsProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8249,7 +8250,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerInlineCompletionsSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8288,7 +8289,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerInlineValuesProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8319,7 +8320,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerLinkedEditingRangeProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8350,7 +8351,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerMultiDocumentHighlightProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8381,7 +8382,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerNavigateTypeSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8410,7 +8411,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerNewSymbolNamesProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8453,7 +8454,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerOnTypeFormattingSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8491,7 +8492,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerPasteEditProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8541,7 +8542,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerRangeFormattingSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8573,7 +8574,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerReferenceSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8610,7 +8611,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerRenameSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8641,7 +8642,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerSelectionRangeProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8678,7 +8679,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerSignatureHelpProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8710,7 +8711,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerStructuralDiffProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8741,7 +8742,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerTypeDefinitionSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8772,7 +8773,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $registerTypeHierarchyProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8809,7 +8810,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures exists, but $resolveDocumentOnDropFileData returns Promise<VSBuffer>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<VSBuffer>",
 		"ReturnVoid": false,
@@ -8844,7 +8845,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures exists, but $resolvePasteFileData returns Promise<VSBuffer>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<VSBuffer>",
 		"ReturnVoid": false,
@@ -8855,7 +8856,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageFeaturesShape/$setLanguageConfiguration": {
 		"Event": false,
 		"Method": "$setLanguageConfiguration",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -8879,7 +8880,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "event/request wire stays Split (raw relay plus Mountain forwarding).",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $setLanguageConfiguration with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8904,7 +8905,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "stock MainThreadLanguageFeatures owns provider registration.",
+		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $unregister with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8915,7 +8916,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelToolsShape/$acceptToolProgress": {
 		"Event": false,
 		"Method": "$acceptToolProgress",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "callId",
@@ -8933,7 +8934,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $acceptToolProgress with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -8970,7 +8971,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools exists, but $countTokensForInvocation returns Promise<number>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<number>",
 		"ReturnVoid": false,
@@ -8988,7 +8989,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools exists, but $getTools returns Promise<Dto<IToolDataDto>[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<Dto<IToolDataDto>[]>",
 		"ReturnVoid": false,
@@ -9017,7 +9018,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools exists, but $invokeTool returns Promise<Dto<IToolResult> | SerializableObjectWithBuffers<Dto<IToolResult>>>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<Dto<IToolResult> | SerializableObjectWithBuffers<Dto<IToolResult>>>",
 		"ReturnVoid": false,
@@ -9032,7 +9033,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelToolsShape/$registerTool": {
 		"Event": false,
 		"Method": "$registerTool",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -9050,7 +9051,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $registerTool with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9061,7 +9062,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelToolsShape/$registerToolWithDefinition": {
 		"Event": false,
 		"Method": "$registerToolWithDefinition",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -9085,7 +9086,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $registerToolWithDefinition with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9099,7 +9100,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelToolsShape/$unregisterTool": {
 		"Event": false,
 		"Method": "$unregisterTool",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "name",
@@ -9111,7 +9112,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $unregisterTool with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9122,7 +9123,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelsShape/$cancelLanguageModelChatRequest": {
 		"Event": false,
 		"Method": "$cancelLanguageModelChatRequest",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "requestId",
@@ -9134,7 +9135,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $cancelLanguageModelChatRequest with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9169,7 +9170,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels exists, but $countTokens returns Promise<number>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<number>",
 		"ReturnVoid": false,
@@ -9201,7 +9202,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels exists, but $fileIsIgnored returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -9215,7 +9216,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelsShape/$onLMProviderChange": {
 		"Event": true,
 		"Method": "$onLMProviderChange",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "vendor",
@@ -9227,7 +9228,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $onLMProviderChange with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9238,7 +9239,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelsShape/$registerFileIgnoreProvider": {
 		"Event": false,
 		"Method": "$registerFileIgnoreProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -9250,7 +9251,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $registerFileIgnoreProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9261,7 +9262,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelsShape/$registerLanguageModelProvider": {
 		"Event": false,
 		"Method": "$registerLanguageModelProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "vendor",
@@ -9273,7 +9274,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $registerLanguageModelProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9302,7 +9303,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels exists, but $reportResponseDone returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9334,7 +9335,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			"ArgumentIndex": 1,
 			"Kind": "ChatBuffers"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels exists, but $reportResponsePart returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9360,7 +9361,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels exists, but $selectChatModels returns Promise<string[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string[]>",
 		"ReturnVoid": false,
@@ -9416,7 +9417,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			"ArgumentIndex": 3,
 			"Kind": "ChatBuffers"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels exists, but $tryStartChatRequest returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9432,7 +9433,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelsShape/$unregisterFileIgnoreProvider": {
 		"Event": false,
 		"Method": "$unregisterFileIgnoreProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -9444,7 +9445,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $unregisterFileIgnoreProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9455,7 +9456,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguageModelsShape/$unregisterProvider": {
 		"Event": false,
 		"Method": "$unregisterProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "vendor",
@@ -9467,7 +9468,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $unregisterProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9496,7 +9497,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages exists, but $changeLanguage returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9527,7 +9528,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages exists, but $computeFullSyntaxHighlighting returns Promise<ISyntaxHighlightingResultDto>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ISyntaxHighlightingResultDto>",
 		"ReturnVoid": false,
@@ -9538,7 +9539,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguagesShape/$removeLanguageStatus": {
 		"Event": false,
 		"Method": "$removeLanguageStatus",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -9550,7 +9551,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages implements $removeLanguageStatus with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9561,7 +9562,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLanguagesShape/$setLanguageStatus": {
 		"Event": false,
 		"Method": "$setLanguageStatus",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -9579,7 +9580,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages implements $setLanguageStatus with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9610,7 +9611,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages exists, but $tokensAtPosition returns Promise<undefined | { type: StandardTokenType; range: IRange }>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<undefined | { type: StandardTokenType; range: IRange }>",
 		"ReturnVoid": false,
@@ -9642,7 +9643,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLocalization.ts#MainThreadLocalization exists, but $fetchBuiltInBundleUri returns Promise<UriComponents | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents | undefined>",
 		"ReturnVoid": false,
@@ -9665,7 +9666,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLocalization.ts#MainThreadLocalization exists, but $fetchBundleContents returns Promise<string>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string>",
 		"ReturnVoid": false,
@@ -9696,7 +9697,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService exists, but $createLogger returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9722,7 +9723,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService exists, but $deregisterLogger returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9735,7 +9736,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLoggerShape/$flush": {
 		"Event": false,
 		"Method": "$flush",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "file",
@@ -9747,7 +9748,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService implements $flush with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9760,7 +9761,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadLoggerShape/$log": {
 		"Event": false,
 		"Method": "$log",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "file",
@@ -9778,7 +9779,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService implements $log with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9804,7 +9805,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService exists, but $registerLogger returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9836,7 +9837,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService exists, but $setVisibility returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9849,7 +9850,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadManagedSocketsShape/$onDidManagedSocketClose": {
 		"Event": true,
 		"Method": "$onDidManagedSocketClose",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "socketId",
@@ -9867,7 +9868,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets implements $onDidManagedSocketClose with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9878,7 +9879,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadManagedSocketsShape/$onDidManagedSocketEnd": {
 		"Event": true,
 		"Method": "$onDidManagedSocketEnd",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "socketId",
@@ -9890,7 +9891,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets implements $onDidManagedSocketEnd with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9901,7 +9902,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadManagedSocketsShape/$onDidManagedSocketHaveData": {
 		"Event": true,
 		"Method": "$onDidManagedSocketHaveData",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "socketId",
@@ -9919,7 +9920,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets implements $onDidManagedSocketHaveData with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -9944,7 +9945,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets exists, but $registerSocketFactory returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9967,7 +9968,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets exists, but $unregisterSocketFactory returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -9996,7 +9997,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp exists, but $checkMcpServerAllowed returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -10007,7 +10008,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadMcpShape/$deleteMcpCollection": {
 		"Event": false,
 		"Method": "$deleteMcpCollection",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "collectionId",
@@ -10019,7 +10020,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $deleteMcpCollection with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10060,7 +10061,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp exists, but $getTokenForProviderId returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -10097,7 +10098,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp exists, but $getTokenFromServerMetadata returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -10111,7 +10112,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadMcpShape/$logMcpAuthSetup": {
 		"Event": false,
 		"Method": "$logMcpAuthSetup",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "data",
@@ -10123,7 +10124,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $logMcpAuthSetup with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10136,7 +10137,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadMcpShape/$onDidChangeState": {
 		"Event": true,
 		"Method": "$onDidChangeState",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -10154,7 +10155,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $onDidChangeState with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10167,7 +10168,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadMcpShape/$onDidPublishLog": {
 		"Event": true,
 		"Method": "$onDidPublishLog",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -10191,7 +10192,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $onDidPublishLog with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10204,7 +10205,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadMcpShape/$onDidReceiveMessage": {
 		"Event": true,
 		"Method": "$onDidReceiveMessage",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -10222,7 +10223,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $onDidReceiveMessage with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10233,7 +10234,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadMcpShape/$upsertMcpCollection": {
 		"Event": false,
 		"Method": "$upsertMcpCollection",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "collection",
@@ -10251,7 +10252,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $upsertMcpCollection with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10301,7 +10302,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadMessageService.ts#MainThreadMessageService exists, but $showMessage returns Promise<number | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<number | undefined>",
 		"ReturnVoid": false,
@@ -10327,7 +10328,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookDocuments.ts#MainThreadNotebookDocuments exists, but $tryCreateNotebook returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -10352,7 +10353,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookDocuments.ts#MainThreadNotebookDocuments exists, but $tryOpenNotebook returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -10377,7 +10378,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookDocuments.ts#MainThreadNotebookDocuments exists, but $trySaveNotebook returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -10414,7 +10415,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookEditors.ts#MainThreadNotebookEditors exists, but $tryRevealRange returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -10428,7 +10429,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookEditorsShape/$trySetSelections": {
 		"Event": false,
 		"Method": "$trySetSelections",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -10446,7 +10447,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookEditors.ts#MainThreadNotebookEditors implements $trySetSelections with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10483,7 +10484,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookEditors.ts#MainThreadNotebookEditors exists, but $tryShowNotebookDocument returns Promise<string>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string>",
 		"ReturnVoid": false,
@@ -10515,7 +10516,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels exists, but $addKernel returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -10546,7 +10547,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels exists, but $addKernelDetectionTask returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -10581,7 +10582,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels exists, but $addKernelSourceActionProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -10592,7 +10593,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$beginNotebookExecution": {
 		"Event": false,
 		"Method": "$beginNotebookExecution",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10604,7 +10605,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $beginNotebookExecution with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10615,7 +10616,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$completeExecution": {
 		"Event": false,
 		"Method": "$completeExecution",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10633,7 +10634,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $completeExecution with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10647,7 +10648,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$completeNotebookExecution": {
 		"Event": false,
 		"Method": "$completeNotebookExecution",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10659,7 +10660,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $completeNotebookExecution with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10670,7 +10671,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$createExecution": {
 		"Event": false,
 		"Method": "$createExecution",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10700,7 +10701,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $createExecution with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10713,7 +10714,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$createNotebookExecution": {
 		"Event": false,
 		"Method": "$createNotebookExecution",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10737,7 +10738,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $createNotebookExecution with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10750,7 +10751,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$emitNotebookKernelSourceActionsChangeEvent": {
 		"Event": false,
 		"Method": "$emitNotebookKernelSourceActionsChangeEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -10762,7 +10763,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $emitNotebookKernelSourceActionsChangeEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10797,7 +10798,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels exists, but $postMessage returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -10808,7 +10809,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$receiveVariable": {
 		"Event": false,
 		"Method": "$receiveVariable",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "requestId",
@@ -10826,7 +10827,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $receiveVariable with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10839,7 +10840,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$removeKernel": {
 		"Event": false,
 		"Method": "$removeKernel",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10851,7 +10852,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $removeKernel with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10862,7 +10863,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$removeKernelDetectionTask": {
 		"Event": false,
 		"Method": "$removeKernelDetectionTask",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10874,7 +10875,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $removeKernelDetectionTask with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10885,7 +10886,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$removeKernelSourceActionProvider": {
 		"Event": false,
 		"Method": "$removeKernelSourceActionProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10903,7 +10904,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $removeKernelSourceActionProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10914,7 +10915,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$updateExecution": {
 		"Event": false,
 		"Method": "$updateExecution",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10932,7 +10933,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $updateExecution with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10946,7 +10947,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$updateKernel": {
 		"Event": false,
 		"Method": "$updateKernel",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -10964,7 +10965,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $updateKernel with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -10978,7 +10979,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$updateNotebookPriority": {
 		"Event": false,
 		"Method": "$updateNotebookPriority",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -11002,7 +11003,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $updateNotebookPriority with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -11015,7 +11016,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookKernelsShape/$variablesUpdated": {
 		"Event": false,
 		"Method": "$variablesUpdated",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "notebookUri",
@@ -11027,7 +11028,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $variablesUpdated with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -11064,7 +11065,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebookRenderers.ts#MainThreadNotebookRenderers exists, but $postMessage returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -11075,7 +11076,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookShape/$emitCellStatusBarEvent": {
 		"Event": false,
 		"Method": "$emitCellStatusBarEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventHandle",
@@ -11087,7 +11088,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks implements $emitCellStatusBarEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -11122,7 +11123,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks exists, but $registerNotebookCellStatusBarItemProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11133,7 +11134,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookShape/$registerNotebookSerializer": {
 		"Event": false,
 		"Method": "$registerNotebookSerializer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -11169,7 +11170,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks implements $registerNotebookSerializer with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -11202,7 +11203,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks exists, but $unregisterNotebookCellStatusBarItemProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11213,7 +11214,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadNotebookShape/$unregisterNotebookSerializer": {
 		"Event": false,
 		"Method": "$unregisterNotebookSerializer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -11225,7 +11226,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks implements $unregisterNotebookSerializer with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -11248,7 +11249,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "output registration returns an awaited channel id; keep Mountain forwarding until a renderer-reply-only wait exists.",
+		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService exists, but $close returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11271,7 +11272,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "output registration returns an awaited channel id; keep Mountain forwarding until a renderer-reply-only wait exists.",
+		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService exists, but $dispose returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11312,7 +11313,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "output registration returns an awaited channel id; keep Mountain forwarding until a renderer-reply-only wait exists.",
+		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService exists, but $register returns Promise<string>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<string>",
 		"ReturnVoid": false,
@@ -11343,7 +11344,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "output registration returns an awaited channel id; keep Mountain forwarding until a renderer-reply-only wait exists.",
+		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService exists, but $reveal returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11378,7 +11379,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "output registration returns an awaited channel id; keep Mountain forwarding until a renderer-reply-only wait exists.",
+		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService exists, but $update returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11396,7 +11397,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadPower.ts#MainThreadPower exists, but $getCurrentThermalState returns Promise<PowerThermalState>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<PowerThermalState>",
 		"ReturnVoid": false,
@@ -11419,7 +11420,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadPower.ts#MainThreadPower exists, but $getSystemIdleState returns Promise<PowerSystemIdleState>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<PowerSystemIdleState>",
 		"ReturnVoid": false,
@@ -11435,7 +11436,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadPower.ts#MainThreadPower exists, but $getSystemIdleTime returns Promise<number>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<number>",
 		"ReturnVoid": false,
@@ -11451,7 +11452,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadPower.ts#MainThreadPower exists, but $isOnBatteryPower returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -11474,7 +11475,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadPower.ts#MainThreadPower exists, but $isPowerSaveBlockerStarted returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -11497,7 +11498,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadPower.ts#MainThreadPower exists, but $startPowerSaveBlocker returns Promise<number>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<number>",
 		"ReturnVoid": false,
@@ -11522,7 +11523,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadPower.ts#MainThreadPower exists, but $stopPowerSaveBlocker returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -11563,7 +11564,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadProfileContentHandlers.ts#MainThreadProfileContentHandlers exists, but $registerProfileContentHandler returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11586,7 +11587,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadProfileContentHandlers.ts#MainThreadProfileContentHandlers exists, but $unregisterProfileContentHandler returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11597,7 +11598,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadProgressShape/$progressEnd": {
 		"Event": false,
 		"Method": "$progressEnd",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -11609,7 +11610,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadProgress.ts#MainThreadProgress implements $progressEnd with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -11620,7 +11621,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadProgressShape/$progressReport": {
 		"Event": false,
 		"Method": "$progressReport",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -11638,7 +11639,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadProgress.ts#MainThreadProgress implements $progressReport with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -11675,7 +11676,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadProgress.ts#MainThreadProgress exists, but $startProgress returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11712,7 +11713,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickDiff.ts#MainThreadQuickDiff exists, but $createSourceControlDiffInformation returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11737,7 +11738,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickDiff.ts#MainThreadQuickDiff exists, but $disposeSourceControlDiffInformation returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11784,7 +11785,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickDiff.ts#MainThreadQuickDiff exists, but $registerQuickDiffProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11810,7 +11811,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickDiff.ts#MainThreadQuickDiff exists, but $unregisterQuickDiffProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11833,7 +11834,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen exists, but $createOrUpdate returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11858,7 +11859,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen exists, but $dispose returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11893,7 +11894,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen exists, but $input returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -11925,7 +11926,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen exists, but $setError returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11956,7 +11957,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen exists, but $setItems returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -11993,7 +11994,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen exists, but $show returns Promise<number | number[] | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<number | number[] | undefined>",
 		"ReturnVoid": false,
@@ -12008,7 +12009,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadRemoteAgentHostsShape/$registerRemoteAgentHost": {
 		"Event": false,
 		"Method": "$registerRemoteAgentHost",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12026,7 +12027,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadRemoteAgentHosts.ts#MainThreadRemoteAgentHosts implements $registerRemoteAgentHost with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12039,7 +12040,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadRemoteAgentHostsShape/$unregisterRemoteAgentHost": {
 		"Event": false,
 		"Method": "$unregisterRemoteAgentHost",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12051,7 +12052,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadRemoteAgentHosts.ts#MainThreadRemoteAgentHosts implements $unregisterRemoteAgentHost with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12080,7 +12081,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $onDidChangeArtifacts returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12121,7 +12122,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $onDidChangeHistoryProviderCurrentHistoryItemRefs returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12152,7 +12153,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $onDidChangeHistoryProviderHistoryItemRefs returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12189,7 +12190,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $registerGroups returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12251,7 +12252,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $registerSourceControl returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12283,7 +12284,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $setInputBoxEnablement returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12312,7 +12313,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $setInputBoxPlaceholder returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12341,7 +12342,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $setInputBoxValue returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12370,7 +12371,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $setInputBoxVisibility returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12399,7 +12400,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $setValidationProviderIsEnabled returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12434,7 +12435,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $showValidationMessage returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12466,7 +12467,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $spliceResourceStates returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12497,7 +12498,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $unregisterGroup returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12520,7 +12521,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $unregisterSourceControl returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12555,7 +12556,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $updateGroup returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12592,7 +12593,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $updateGroupLabel returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12621,7 +12622,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM exists, but $updateSourceControl returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12634,7 +12635,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$handleFileMatch": {
 		"Event": false,
 		"Method": "$handleFileMatch",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12658,7 +12659,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleFileMatch with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12671,7 +12672,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$handleKeywordResult": {
 		"Event": false,
 		"Method": "$handleKeywordResult",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12695,7 +12696,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleKeywordResult with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12708,7 +12709,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$handleTelemetry": {
 		"Event": false,
 		"Method": "$handleTelemetry",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventName",
@@ -12726,7 +12727,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleTelemetry with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12737,7 +12738,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$handleTextMatch": {
 		"Event": false,
 		"Method": "$handleTextMatch",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12761,7 +12762,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleTextMatch with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12774,7 +12775,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$registerAITextSearchProvider": {
 		"Event": false,
 		"Method": "$registerAITextSearchProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12792,7 +12793,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $registerAITextSearchProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12803,7 +12804,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$registerFileSearchProvider": {
 		"Event": false,
 		"Method": "$registerFileSearchProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12821,7 +12822,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $registerFileSearchProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12832,7 +12833,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$registerTextSearchProvider": {
 		"Event": false,
 		"Method": "$registerTextSearchProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12850,7 +12851,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $registerTextSearchProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12861,7 +12862,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSearchShape/$unregisterProvider": {
 		"Event": false,
 		"Method": "$unregisterProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -12873,7 +12874,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $unregisterProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -12902,7 +12903,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState exists, but $deletePassword returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -12925,7 +12926,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState exists, but $getKeys returns Promise<string[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string[]>",
 		"ReturnVoid": false,
@@ -12954,7 +12955,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState exists, but $getPassword returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -12989,7 +12990,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState exists, but $setPassword returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13000,7 +13001,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadShareShape/$registerShareProvider": {
 		"Event": false,
 		"Method": "$registerShareProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -13036,7 +13037,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadShare.ts#MainThreadShare implements $registerShareProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13049,7 +13050,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadShareShape/$unregisterShareProvider": {
 		"Event": false,
 		"Method": "$unregisterShareProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -13061,7 +13062,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadShare.ts#MainThreadShare implements $unregisterShareProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13072,7 +13073,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSpeechShape/$emitKeywordRecognitionEvent": {
 		"Event": false,
 		"Method": "$emitKeywordRecognitionEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "session",
@@ -13090,7 +13091,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $emitKeywordRecognitionEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13103,7 +13104,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSpeechShape/$emitSpeechToTextEvent": {
 		"Event": false,
 		"Method": "$emitSpeechToTextEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "session",
@@ -13121,7 +13122,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $emitSpeechToTextEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13134,7 +13135,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSpeechShape/$emitTextToSpeechEvent": {
 		"Event": false,
 		"Method": "$emitTextToSpeechEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "session",
@@ -13152,7 +13153,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $emitTextToSpeechEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13165,7 +13166,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSpeechShape/$registerProvider": {
 		"Event": false,
 		"Method": "$registerProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -13189,7 +13190,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $registerProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13202,7 +13203,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSpeechShape/$registerVoiceLiveSessionProvider": {
 		"Event": false,
 		"Method": "$registerVoiceLiveSessionProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -13226,7 +13227,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $registerVoiceLiveSessionProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13239,7 +13240,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadSpeechShape/$unregisterProvider": {
 		"Event": false,
 		"Method": "$unregisterProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -13251,7 +13252,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $unregisterProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13262,7 +13263,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadStatusBarShape/$disposeEntry": {
 		"Event": false,
 		"Method": "$disposeEntry",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -13274,7 +13275,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadStatusBar.ts#MainThreadStatusBar implements $disposeEntry with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13285,7 +13286,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadStatusBarShape/$setEntry": {
 		"Event": false,
 		"Method": "$setEntry",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -13369,7 +13370,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadStatusBar.ts#MainThreadStatusBar implements $setEntry with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13403,7 +13404,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadStorage.ts#MainThreadStorage exists, but $initializeExtensionStorage returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -13414,7 +13415,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadStorageShape/$registerExtensionStorageKeysToSync": {
 		"Event": false,
 		"Method": "$registerExtensionStorageKeysToSync",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extension",
@@ -13432,7 +13433,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadStorage.ts#MainThreadStorage implements $registerExtensionStorageKeysToSync with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13469,7 +13470,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadStorage.ts#MainThreadStorage exists, but $setValue returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13492,7 +13493,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $createTaskId returns Promise<string>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string>",
 		"ReturnVoid": false,
@@ -13523,7 +13524,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $customExecutionComplete returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13546,7 +13547,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $executeTask returns Promise<tasks.ITaskExecutionDTO>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<tasks.ITaskExecutionDTO>",
 		"ReturnVoid": false,
@@ -13572,7 +13573,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $fetchTasks returns Promise<tasks.ITaskDTO[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<tasks.ITaskDTO[]>",
 		"ReturnVoid": false,
@@ -13597,7 +13598,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $getTaskExecution returns Promise<tasks.ITaskExecutionDTO>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<tasks.ITaskExecutionDTO>",
 		"ReturnVoid": false,
@@ -13635,7 +13636,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $registerSupportedExecutions returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13664,7 +13665,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $registerTaskProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13675,7 +13676,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTaskShape/$registerTaskSystem": {
 		"Event": false,
 		"Method": "$registerTaskSystem",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "scheme",
@@ -13693,7 +13694,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $registerTaskSystem with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13718,7 +13719,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $terminateTask returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13741,7 +13742,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTask.ts#MainThreadTask exists, but $unregisterTaskProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13752,7 +13753,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTelemetryShape/$publicLog": {
 		"Event": false,
 		"Method": "$publicLog",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventName",
@@ -13770,7 +13771,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTelemetry.ts#MainThreadTelemetry implements $publicLog with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13781,7 +13782,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTelemetryShape/$publicLog2": {
 		"Event": false,
 		"Method": "$publicLog2",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "eventName",
@@ -13799,7 +13800,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTelemetry.ts#MainThreadTelemetry implements $publicLog2 with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13832,7 +13833,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService exists, but $createTerminal returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -13845,7 +13846,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$dispose": {
 		"Event": false,
 		"Method": "$dispose",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -13857,7 +13858,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $dispose with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13870,7 +13871,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$hide": {
 		"Event": false,
 		"Method": "$hide",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -13882,7 +13883,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $hide with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13895,7 +13896,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$registerCompletionProvider": {
 		"Event": false,
 		"Method": "$registerCompletionProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -13919,7 +13920,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $registerCompletionProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13930,7 +13931,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$registerProcessSupport": {
 		"Event": false,
 		"Method": "$registerProcessSupport",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "isSupported",
@@ -13942,7 +13943,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $registerProcessSupport with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13953,7 +13954,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$registerProfileProvider": {
 		"Event": false,
 		"Method": "$registerProfileProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -13975,7 +13976,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $registerProfileProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -13986,7 +13987,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$registerQuickFixProvider": {
 		"Event": false,
 		"Method": "$registerQuickFixProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -14004,7 +14005,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $registerQuickFixProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14015,7 +14016,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$sendProcessData": {
 		"Event": false,
 		"Method": "$sendProcessData",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "terminalId",
@@ -14033,7 +14034,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessData with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14044,7 +14045,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$sendProcessExit": {
 		"Event": false,
 		"Method": "$sendProcessExit",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "terminalId",
@@ -14062,7 +14063,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessExit with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14073,7 +14074,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$sendProcessProperty": {
 		"Event": false,
 		"Method": "$sendProcessProperty",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "terminalId",
@@ -14091,7 +14092,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessProperty with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14104,7 +14105,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$sendProcessReady": {
 		"Event": false,
 		"Method": "$sendProcessReady",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "terminalId",
@@ -14134,7 +14135,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessReady with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14147,7 +14148,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$sendText": {
 		"Event": false,
 		"Method": "$sendText",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -14171,7 +14172,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendText with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14184,7 +14185,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection": {
 		"Event": false,
 		"Method": "$setEnvironmentVariableCollection",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionIdentifier",
@@ -14214,7 +14215,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $setEnvironmentVariableCollection with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14228,7 +14229,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$show": {
 		"Event": false,
 		"Method": "$show",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -14246,7 +14247,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $show with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14259,12 +14260,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$startLinkProvider": {
 		"Event": false,
 		"Method": "$startLinkProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $startLinkProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14275,12 +14276,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$startSendingCommandEvents": {
 		"Event": false,
 		"Method": "$startSendingCommandEvents",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $startSendingCommandEvents with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14291,12 +14292,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$startSendingDataEvents": {
 		"Event": false,
 		"Method": "$startSendingDataEvents",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $startSendingDataEvents with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14307,12 +14308,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$stopLinkProvider": {
 		"Event": false,
 		"Method": "$stopLinkProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $stopLinkProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14323,12 +14324,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$stopSendingCommandEvents": {
 		"Event": false,
 		"Method": "$stopSendingCommandEvents",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $stopSendingCommandEvents with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14339,12 +14340,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$stopSendingDataEvents": {
 		"Event": false,
 		"Method": "$stopSendingDataEvents",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $stopSendingDataEvents with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14355,7 +14356,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$unregisterCompletionProvider": {
 		"Event": false,
 		"Method": "$unregisterCompletionProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -14367,7 +14368,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $unregisterCompletionProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14378,7 +14379,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$unregisterProfileProvider": {
 		"Event": false,
 		"Method": "$unregisterProfileProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -14393,7 +14394,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $unregisterProfileProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14404,7 +14405,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalServiceShape/$unregisterQuickFixProvider": {
 		"Event": false,
 		"Method": "$unregisterQuickFixProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "id",
@@ -14416,7 +14417,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $unregisterQuickFixProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14427,7 +14428,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTerminalShellIntegrationShape/$executeCommand": {
 		"Event": false,
 		"Method": "$executeCommand",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "terminalId",
@@ -14445,7 +14446,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTerminalShellIntegration.ts#MainThreadTerminalShellIntegration implements $executeCommand with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14456,7 +14457,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$addTestsToRun": {
 		"Event": false,
 		"Method": "$addTestsToRun",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -14480,7 +14481,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $addTestsToRun with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14493,7 +14494,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$appendCoverage": {
 		"Event": false,
 		"Method": "$appendCoverage",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "runId",
@@ -14517,7 +14518,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $appendCoverage with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14530,7 +14531,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$appendOutputToRun": {
 		"Event": false,
 		"Method": "$appendOutputToRun",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "runId",
@@ -14566,7 +14567,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $appendOutputToRun with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14580,7 +14581,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$appendTestMessagesInRun": {
 		"Event": false,
 		"Method": "$appendTestMessagesInRun",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "runId",
@@ -14610,7 +14611,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $appendTestMessagesInRun with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14623,7 +14624,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$applyTestRunUpdates": {
 		"Event": false,
 		"Method": "$applyTestRunUpdates",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -14647,7 +14648,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $applyTestRunUpdates with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14661,7 +14662,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$finishedExtensionTestRun": {
 		"Event": false,
 		"Method": "$finishedExtensionTestRun",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "runId",
@@ -14673,7 +14674,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $finishedExtensionTestRun with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14684,7 +14685,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$finishedTestRunTask": {
 		"Event": false,
 		"Method": "$finishedTestRunTask",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "runId",
@@ -14702,7 +14703,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $finishedTestRunTask with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14743,7 +14744,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting exists, but $getCoverageDetails returns Promise<CoverageDetails.Serialized[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<CoverageDetails.Serialized[]>",
 		"ReturnVoid": false,
@@ -14757,7 +14758,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$markTestRetired": {
 		"Event": false,
 		"Method": "$markTestRetired",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "testIds",
@@ -14769,7 +14770,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $markTestRetired with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14780,7 +14781,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$publishDiff": {
 		"Event": false,
 		"Method": "$publishDiff",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -14798,7 +14799,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $publishDiff with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14811,7 +14812,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$publishTestRunProfile": {
 		"Event": false,
 		"Method": "$publishTestRunProfile",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "config",
@@ -14823,7 +14824,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $publishTestRunProfile with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14836,7 +14837,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$registerTestController": {
 		"Event": false,
 		"Method": "$registerTestController",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -14860,7 +14861,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $registerTestController with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14873,7 +14874,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$removeTestProfile": {
 		"Event": false,
 		"Method": "$removeTestProfile",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -14891,7 +14892,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $removeTestProfile with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14920,7 +14921,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting exists, but $runTests returns Promise<string>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string>",
 		"ReturnVoid": false,
@@ -14934,7 +14935,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$startedExtensionTestRun": {
 		"Event": false,
 		"Method": "$startedExtensionTestRun",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "req",
@@ -14946,7 +14947,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $startedExtensionTestRun with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14959,7 +14960,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$startedTestRunTask": {
 		"Event": false,
 		"Method": "$startedTestRunTask",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "runId",
@@ -14977,7 +14978,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $startedTestRunTask with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -14990,12 +14991,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$subscribeToDiffs": {
 		"Event": false,
 		"Method": "$subscribeToDiffs",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $subscribeToDiffs with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15006,7 +15007,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$unregisterTestController": {
 		"Event": false,
 		"Method": "$unregisterTestController",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -15018,7 +15019,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $unregisterTestController with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15029,12 +15030,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$unsubscribeFromDiffs": {
 		"Event": false,
 		"Method": "$unsubscribeFromDiffs",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $unsubscribeFromDiffs with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15045,7 +15046,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$updateController": {
 		"Event": false,
 		"Method": "$updateController",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -15063,7 +15064,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $updateController with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15076,7 +15077,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$updateTestRunConfig": {
 		"Event": false,
 		"Method": "$updateTestRunConfig",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "controllerId",
@@ -15100,7 +15101,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $updateTestRunConfig with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15114,7 +15115,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTestingShape/$updateTestStateInRun": {
 		"Event": false,
 		"Method": "$updateTestStateInRun",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "runId",
@@ -15150,7 +15151,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $updateTestStateInRun with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15175,7 +15176,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $getDiffInformation returns Promise<IChange[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<IChange[]>",
 		"ReturnVoid": false,
@@ -15186,7 +15187,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTextEditorsShape/$registerTextEditorDecorationType": {
 		"Event": false,
 		"Method": "$registerTextEditorDecorationType",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -15210,7 +15211,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $registerTextEditorDecorationType with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15224,7 +15225,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTextEditorsShape/$removeTextEditorDecorationType": {
 		"Event": false,
 		"Method": "$removeTextEditorDecorationType",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "key",
@@ -15236,7 +15237,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $removeTextEditorDecorationType with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15277,7 +15278,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $tryApplyEdits returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -15303,7 +15304,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $tryHideEditor returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15350,7 +15351,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $tryInsertSnippet returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -15388,7 +15389,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $tryRevealRange returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15426,7 +15427,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $trySetDecorations returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15463,7 +15464,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $trySetDecorationsFast returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15492,7 +15493,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $trySetOptions returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15523,7 +15524,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $trySetSelections returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15554,7 +15555,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $tryShowEditor returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15585,7 +15586,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "ShowTextDocument"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors exists, but $tryShowTextDocument returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -15599,7 +15600,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTimelineShape/$emitTimelineChangeEvent": {
 		"Event": false,
 		"Method": "$emitTimelineChangeEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "source",
@@ -15617,7 +15618,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $emitTimelineChangeEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15630,7 +15631,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTimelineShape/$emitWorkspaceTimelineChangeEvent": {
 		"Event": false,
 		"Method": "$emitWorkspaceTimelineChangeEvent",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "source",
@@ -15642,7 +15643,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $emitWorkspaceTimelineChangeEvent with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15653,7 +15654,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTimelineShape/$registerTimelineProvider": {
 		"Event": false,
 		"Method": "$registerTimelineProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "provider",
@@ -15665,7 +15666,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $registerTimelineProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15678,7 +15679,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTimelineShape/$registerWorkspaceTimelineProvider": {
 		"Event": false,
 		"Method": "$registerWorkspaceTimelineProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "provider",
@@ -15690,7 +15691,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $registerWorkspaceTimelineProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15703,7 +15704,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTimelineShape/$unregisterTimelineProvider": {
 		"Event": false,
 		"Method": "$unregisterTimelineProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "source",
@@ -15715,7 +15716,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $unregisterTimelineProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15726,7 +15727,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTimelineShape/$unregisterWorkspaceTimelineProvider": {
 		"Event": false,
 		"Method": "$unregisterWorkspaceTimelineProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "source",
@@ -15738,7 +15739,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $unregisterWorkspaceTimelineProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15761,7 +15762,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews exists, but $disposeTree returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15772,7 +15773,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTreeViewsShape/$logResolveTreeNodeFailure": {
 		"Event": false,
 		"Method": "$logResolveTreeNodeFailure",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extensionId",
@@ -15784,7 +15785,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $logResolveTreeNodeFailure with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15813,7 +15814,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews exists, but $refresh returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15842,7 +15843,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews exists, but $registerTreeViewDataProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15877,7 +15878,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews exists, but $resolveDropFileData returns Promise<VSBuffer>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<VSBuffer>",
 		"ReturnVoid": false,
@@ -15912,7 +15913,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews exists, but $reveal returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -15926,7 +15927,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTreeViewsShape/$setBadge": {
 		"Event": false,
 		"Method": "$setBadge",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "treeViewId",
@@ -15944,7 +15945,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $setBadge with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15957,7 +15958,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTreeViewsShape/$setMessage": {
 		"Event": false,
 		"Method": "$setMessage",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "treeViewId",
@@ -15975,7 +15976,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $setMessage with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -15988,7 +15989,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadTreeViewsShape/$setTitle": {
 		"Event": false,
 		"Method": "$setTitle",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "treeViewId",
@@ -16012,7 +16013,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $setTitle with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16035,7 +16036,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $closeTunnel returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16051,7 +16052,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $getTunnels returns Promise<TunnelDescription[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<TunnelDescription[]>",
 		"ReturnVoid": false,
@@ -16067,7 +16068,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $hasTunnelProvider returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -16090,7 +16091,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $onFoundNewCandidates returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16121,7 +16122,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $openTunnel returns Promise<TunnelDto | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<TunnelDto | undefined>",
 		"ReturnVoid": false,
@@ -16152,7 +16153,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $registerPortsAttributesProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16170,7 +16171,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $setCandidateFilter returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16193,7 +16194,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $setCandidatePortSource returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16218,7 +16219,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $setRemoteTunnelService returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16247,7 +16248,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $setTunnelProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16272,7 +16273,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService exists, but $unregisterPortsAttributesProvider returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16313,7 +16314,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadUriOpeners.ts#MainThreadUriOpeners exists, but $registerUriOpener returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16338,7 +16339,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadUriOpeners.ts#MainThreadUriOpeners exists, but $unregisterUriOpener returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16361,7 +16362,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadUrls.ts#MainThreadUrls exists, but $createAppUri returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -16398,7 +16399,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadUrls.ts#MainThreadUrls exists, but $registerUriHandler returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": true,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16423,7 +16424,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadUrls.ts#MainThreadUrls exists, but $unregisterUriHandler returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -16434,7 +16435,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewPanelsShape/$createWebviewPanel": {
 		"Event": false,
 		"Method": "$createWebviewPanel",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extension",
@@ -16470,7 +16471,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $createWebviewPanel with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16486,7 +16487,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewPanelsShape/$disposeWebview": {
 		"Event": false,
 		"Method": "$disposeWebview",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16498,7 +16499,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $disposeWebview with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16511,7 +16512,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewPanelsShape/$registerSerializer": {
 		"Event": false,
 		"Method": "$registerSerializer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "viewType",
@@ -16529,7 +16530,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $registerSerializer with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16540,7 +16541,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewPanelsShape/$reveal": {
 		"Event": false,
 		"Method": "$reveal",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16558,7 +16559,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $reveal with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16572,7 +16573,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewPanelsShape/$setIconPath": {
 		"Event": false,
 		"Method": "$setIconPath",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16590,7 +16591,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $setIconPath with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16604,7 +16605,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewPanelsShape/$setTitle": {
 		"Event": false,
 		"Method": "$setTitle",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16622,7 +16623,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $setTitle with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16635,7 +16636,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewPanelsShape/$unregisterSerializer": {
 		"Event": false,
 		"Method": "$unregisterSerializer",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "viewType",
@@ -16647,7 +16648,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $unregisterSerializer with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16658,7 +16659,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewViewsShape/$registerWebviewViewProvider": {
 		"Event": false,
 		"Method": "$registerWebviewViewProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "extension",
@@ -16682,7 +16683,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $registerWebviewViewProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16695,7 +16696,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewViewsShape/$setWebviewViewBadge": {
 		"Event": false,
 		"Method": "$setWebviewViewBadge",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16713,7 +16714,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $setWebviewViewBadge with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16727,7 +16728,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewViewsShape/$setWebviewViewDescription": {
 		"Event": false,
 		"Method": "$setWebviewViewDescription",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16745,7 +16746,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $setWebviewViewDescription with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16758,7 +16759,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewViewsShape/$setWebviewViewTitle": {
 		"Event": false,
 		"Method": "$setWebviewViewTitle",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16776,7 +16777,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $setWebviewViewTitle with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16789,7 +16790,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewViewsShape/$show": {
 		"Event": false,
 		"Method": "$show",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16807,7 +16808,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $show with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16820,7 +16821,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider": {
 		"Event": false,
 		"Method": "$unregisterWebviewViewProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "viewType",
@@ -16832,7 +16833,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $unregisterWebviewViewProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16867,7 +16868,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviews.ts#MainThreadWebviews exists, but $postMessage returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -16881,7 +16882,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewsShape/$setHtml": {
 		"Event": false,
 		"Method": "$setHtml",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16899,7 +16900,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviews.ts#MainThreadWebviews implements $setHtml with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16912,7 +16913,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWebviewsShape/$setOptions": {
 		"Event": false,
 		"Method": "$setOptions",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -16930,7 +16931,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWebviews.ts#MainThreadWebviews implements $setOptions with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -16962,7 +16963,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWindow.ts#MainThreadWindow exists, but $asExternalUri returns Promise<UriComponents>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents>",
 		"ReturnVoid": false,
@@ -16981,7 +16982,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWindow.ts#MainThreadWindow exists, but $getInitialState returns Promise<{ isFocused: boolean; isActive: boolean }>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<{ isFocused: boolean; isActive: boolean }>",
 		"ReturnVoid": false,
@@ -17016,7 +17017,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWindow.ts#MainThreadWindow exists, but $openUri returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -17054,7 +17055,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $checkExists returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -17068,12 +17069,12 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWorkspaceShape/$getWorkspaceFolderLocations": {
 		"Event": false,
 		"Method": "$getWorkspaceFolderLocations",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [],
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $getWorkspaceFolderLocations with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -17096,7 +17097,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $isResourceTrusted returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -17114,7 +17115,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $loadCertificates returns Promise<string[]>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string[]>",
 		"ReturnVoid": false,
@@ -17137,7 +17138,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $lookupAuthorization returns Promise<Credentials | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<Credentials | undefined>",
 		"ReturnVoid": false,
@@ -17162,7 +17163,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $lookupKerberosAuthorization returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -17173,7 +17174,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWorkspaceShape/$registerCanonicalUriProvider": {
 		"Event": false,
 		"Method": "$registerCanonicalUriProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -17191,7 +17192,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $registerCanonicalUriProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -17202,7 +17203,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWorkspaceShape/$registerEditSessionIdentityProvider": {
 		"Event": false,
 		"Method": "$registerEditSessionIdentityProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -17220,7 +17221,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $registerEditSessionIdentityProvider with synchronous void return",
 		"Register": true,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -17243,7 +17244,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $requestResourceTrust returns Promise<boolean | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean | undefined>",
 		"ReturnVoid": false,
@@ -17268,7 +17269,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $requestWorkspaceTrust returns Promise<boolean | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean | undefined>",
 		"ReturnVoid": false,
@@ -17299,7 +17300,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $resolveDecoding returns Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>",
 		"ReturnVoid": false,
@@ -17330,7 +17331,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $resolveEncoding returns Promise<{ encoding: string; addBOM: boolean }>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<{ encoding: string; addBOM: boolean }>",
 		"ReturnVoid": false,
@@ -17355,7 +17356,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $resolveProxy returns Promise<string | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string | undefined>",
 		"ReturnVoid": false,
@@ -17384,7 +17385,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $save returns Promise<UriComponents | undefined>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents | undefined>",
 		"ReturnVoid": false,
@@ -17412,7 +17413,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $saveAll returns Promise<boolean>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<boolean>",
 		"ReturnVoid": false,
@@ -17453,7 +17454,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $startFileSearch returns Promise<UriComponents[] | null>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<UriComponents[] | null>",
 		"ReturnVoid": false,
@@ -17509,7 +17510,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $startTextSearch returns Promise<ITextSearchComplete | null>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<ITextSearchComplete | null>",
 		"ReturnVoid": false,
@@ -17525,7 +17526,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWorkspaceShape/$unregisterCanonicalUriProvider": {
 		"Event": false,
 		"Method": "$unregisterCanonicalUriProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -17537,7 +17538,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $unregisterCanonicalUriProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -17548,7 +17549,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 	"MainThreadWorkspaceShape/$unregisterEditSessionIdentityProvider": {
 		"Event": false,
 		"Method": "$unregisterEditSessionIdentityProvider",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Parameters": [
 			{
 				"Name": "handle",
@@ -17560,7 +17561,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $unregisterEditSessionIdentityProvider with synchronous void return",
 		"Register": false,
 		"ReturnType": "void",
 		"ReturnVoid": true,
@@ -17601,7 +17602,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $updateWorkspaceFolders returns Promise<void>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<void>",
 		"ReturnVoid": true,
@@ -17638,7 +17639,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"Reason": "Reviewed shape with no explicit rule: preserve raw relay and Mountain forwarding.",
+		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace exists, but $validateDetectedEncoding returns Promise<string>; renderer-reply-only wait is not implemented, so raw relay and Mountain forwarding stay split",
 		"Register": false,
 		"ReturnType": "Promise<string>",
 		"ReturnVoid": false,

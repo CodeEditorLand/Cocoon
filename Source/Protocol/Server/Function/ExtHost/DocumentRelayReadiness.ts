@@ -60,7 +60,7 @@
 
 import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
-const MethodDecoder = new TextDecoder();
+import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
 
 const DocumentDeltaMethod = "$acceptDocumentsAndEditorsDelta";
 
@@ -81,59 +81,21 @@ const Waiters = new Map<string, Set<(Status: DocumentReadiness) => void>>();
 export const KeyOfRelayedDocument = (Value: any): string | undefined =>
 	NormalizeURIKey(Value);
 
-const ReadUInt32 = (Bytes: Uint8Array, Offset: number): number =>
-	((Bytes[Offset]! << 24) |
-		(Bytes[Offset + 1]! << 16) |
-		(Bytes[Offset + 2]! << 8) |
-		Bytes[Offset + 3]!) >>>
-	0;
-
 type RelayedDocumentDelta = { Added: string[]; Removed: string[] };
 
 const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
-	// Only JSON-argument request frames carry `$acceptDocumentsAndEditorsDelta`.
-	const Type = Bytes[0] ?? 0;
+	const Result = ValidateExtHostFrame(Bytes);
 
-	if (Type !== 1 && Type !== 2) return undefined;
+	if (!Result.Accept || Result.Frame.Kind !== "Request") return undefined;
 
-	if (Bytes.length < 7) return undefined;
-
-	// Wire layout: type(1) + req(4) + rpcId(1) + methodLength(1) + method
-	// bytes + argsLength(4) + args JSON.
-	const MethodLength = Bytes[6] ?? 0;
-
-	if (MethodLength === 0 || Bytes.length < 7 + MethodLength + 4) {
+	// Document deltas are JSON-argument frames (types 1/2).
+	if (Result.Frame.MessageType !== 1 && Result.Frame.MessageType !== 2) {
 		return undefined;
 	}
 
-	if (
-		MethodDecoder.decode(Bytes.subarray(7, 7 + MethodLength)) !==
-		DocumentDeltaMethod
-	) {
-		return undefined;
-	}
+	if (Result.Frame.Method !== DocumentDeltaMethod) return undefined;
 
-	const ArgsOffset = 7 + MethodLength;
-
-	const ArgsLength = ReadUInt32(Bytes, ArgsOffset);
-
-	const ArgsStart = ArgsOffset + 4;
-
-	if (Bytes.length < ArgsStart + ArgsLength) return undefined;
-
-	let Args: any;
-
-	try {
-		Args = JSON.parse(
-			MethodDecoder.decode(
-				Bytes.subarray(ArgsStart, ArgsStart + ArgsLength),
-			),
-		);
-	} catch {
-		return undefined;
-	}
-
-	const Delta = Array.isArray(Args) ? Args[0] : Args;
+	const Delta = Result.Frame.Arguments[0];
 
 	if (!Delta || typeof Delta !== "object") return undefined;
 
@@ -141,16 +103,23 @@ const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
 
 	const RemovedKeys: string[] = [];
 
-	if (Array.isArray(Delta.addedDocuments)) {
-		for (const Document of Delta.addedDocuments) {
-			const Key = KeyOfRelayedDocument(Document?.uri);
+	const Candidate = Delta as {
+		addedDocuments?: unknown;
+		removedDocuments?: unknown;
+	};
+
+	if (Array.isArray(Candidate.addedDocuments)) {
+		for (const Document of Candidate.addedDocuments) {
+			const Key = KeyOfRelayedDocument(
+				(Document as { uri?: unknown } | null)?.uri,
+			);
 
 			if (Key) Added.push(Key);
 		}
 	}
 
-	if (Array.isArray(Delta.removedDocuments)) {
-		for (const Resource of Delta.removedDocuments) {
+	if (Array.isArray(Candidate.removedDocuments)) {
+		for (const Resource of Candidate.removedDocuments) {
 			const Key = KeyOfRelayedDocument(Resource);
 
 			if (Key) RemovedKeys.push(Key);

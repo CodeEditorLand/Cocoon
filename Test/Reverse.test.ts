@@ -103,8 +103,9 @@
  * - `configuration.changed applies the normalized configuration and change`:
  *   the payload `{ configuration, change }` reaches
  *   `ExtHostConfiguration.$acceptConfigurationChanged(data, change)` with all
- *   six vanilla scopes and the nested contents intact; a payload without data
- *   or cache is `Cocoon:Reverse:MissingConfiguration:configuration.changed`.
+ *   six vanilla scopes and the nested contents intact; a payload without its
+ *   own snapshot is `Cocoon:Reverse:MissingConfiguration:configuration.changed`
+ *   even after an earlier snapshot was cached (never silently re-applied).
  * - `configuration.change applies full payloads and acknowledges keys-only`:
  *   legacy keys-only notifications make no ext-host call; a full configuration
  *   payload is applied like `configuration.changed`.

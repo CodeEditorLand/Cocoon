@@ -229,7 +229,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 			if (!Data) {
 				// Legacy keys-only sender: the provider write already sent the
 				// full `configuration.changed`, so acknowledge without a
-				// second accept/event.
+				// second accept/event. Never reuse `State.Configuration` here:
+				// a keys-only payload must not masquerade as a full snapshot.
 				return undefined;
 			}
 
@@ -324,8 +325,7 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 		Proxy: "$initializeConfiguration",
 
 		Run: async (Payload: any, State: ReverseState) => {
-			const Data =
-				ConfigurationDataPayloadOf(Payload) ?? State.Configuration;
+			const Data = ConfigurationDataPayloadOf(Payload);
 
 			if (!Data) {
 				throw new gRPCError(

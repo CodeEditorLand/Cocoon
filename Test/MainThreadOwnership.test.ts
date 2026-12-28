@@ -172,11 +172,29 @@ afterAll(() => {
 
 describe("MainThread ownership policy", () => {
 	it("counts the audited first batch and classifies all 35 language registrations as StockRenderer", () => {
-		expect(MainThreadOwnershipCounts.LanguageStockRenderer).toBe(36);
+		expect(MainThreadOwnershipCounts.MethodCount).toBe(565);
 
-		expect(MainThreadOwnershipCounts.DiagnosticsStockRenderer).toBe(2);
+		// 89 upstream MainThread shapes exist in facts; 86 declare methods and
+		// therefore have generated rows (the other 3 are empty marker shapes).
+		expect(MainThreadOwnershipCounts.ShapeCount).toBe(86);
 
-		expect(MainThreadOwnershipCounts.DecorationsStockRenderer).toBe(3);
+		expect(MainThreadOwnershipCounts.Rows).toEqual({
+			StockRenderer: 303,
+			Mountain: 0,
+			Split: 262,
+		});
+
+		expect(MainThreadOwnershipCounts.RawMethods).toEqual({
+			StockRenderer: 287,
+			Mountain: 0,
+			Split: 255,
+		});
+
+		expect(
+			MainThreadOwnershipCounts.Rows.StockRenderer +
+				MainThreadOwnershipCounts.Rows.Mountain +
+				MainThreadOwnershipCounts.Rows.Split,
+		).toBe(MainThreadOwnershipCounts.MethodCount);
 
 		expect(LanguageRegistrations).toHaveLength(35);
 
@@ -247,7 +265,7 @@ describe("MainThread ownership policy", () => {
 		}
 	});
 
-	it("classifies provider invocations as Mountain-owned and withholds raw relay", () => {
+	it("defaults non-upstream provider invocations to Split and non-MainThread surfaces to Mountain", () => {
 		for (const Name of [
 			"$provideHover",
 			"$provideCompletionItems",
@@ -258,33 +276,38 @@ describe("MainThread ownership policy", () => {
 				Name,
 			);
 
-			expect(Decision.Owner).toBe("Mountain");
+			// Not declared in upstream MainThread facts: conservative Split.
+			expect(Decision.Owner).toBe("Split");
 
-			expect(ShouldRelayToRenderer(Decision)).toBe(false);
+			expect(ShouldRelayToRenderer(Decision)).toBe(true);
 
 			expect(ShouldForwardToMountain(Decision)).toBe(true);
 
 			expect(LookupMainThreadOwnership(undefined, Name).Owner).toBe(
-				"Mountain",
+				"Split",
 			);
 
 			expect(
 				ShouldRelayExtHostFrame(
 					RequestFrame(Name, [1, {}, {}]),
 				),
-			).toBe(false);
+			).toBe(true);
 		}
 
 		// Non-MainThread surfaces always forward to Mountain.
-		expect(
-			LookupMainThreadOwnership(
-				"ExtHostRPC/ExtHostLanguageFeaturesShape",
-				"$provideHover",
-			).Owner,
-		).toBe("Mountain");
+		const NonMainThread = LookupMainThreadOwnership(
+			"ExtHostRPC/ExtHostLanguageFeaturesShape",
+			"$provideHover",
+		);
+
+		expect(NonMainThread.Owner).toBe("Mountain");
+
+		expect(ShouldRelayToRenderer(NonMainThread)).toBe(false);
+
+		expect(ShouldForwardToMountain(NonMainThread)).toBe(true);
 	});
 
-	it("keeps request/result and event wires explicitly Split", () => {
+	it("keeps request/result wires explicitly Split", () => {
 		const Cases: Array<[string, string]> = [
 			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand"],
 
@@ -294,16 +317,9 @@ describe("MainThread ownership policy", () => {
 
 			["ExtHostRPC/MainThreadOutputServiceShape", "$update"],
 
-			["ExtHostRPC/MainThreadLanguageFeaturesShape", "$emitCodeLensEvent"],
-
 			[
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
 				"$resolvePasteFileData",
-			],
-
-			[
-				"ExtHostRPC/MainThreadLanguageFeaturesShape",
-				"$setLanguageConfiguration",
 			],
 		];
 
@@ -317,11 +333,19 @@ describe("MainThread ownership policy", () => {
 			expect(ShouldForwardToMountain(Decision)).toBe(true);
 		}
 
-		// Unclassified MainThread methods default to Split, preserving both paths.
+		// Inferred stock-owned synchronous void method.
 		expect(
 			LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadStatusBarShape",
 				"$setEntry",
+			).Owner,
+		).toBe("StockRenderer");
+
+		// Unclassified MainThread methods default to Split, preserving both paths.
+		expect(
+			LookupMainThreadOwnership(
+				"ExtHostRPC/MainThreadStatusBarShape",
+				"$notARealMethod",
 			).Owner,
 		).toBe("Split");
 
@@ -332,7 +356,7 @@ describe("MainThread ownership policy", () => {
 });
 
 describe("raw ext-host frame ownership filter", () => {
-	it("relays every StockRenderer and Split frame byte-identically and withholds Mountain frames", async () => {
+	it("relays every StockRenderer and Split frame byte-identically", async () => {
 		const CssSymbols = RequestFrame(
 			"$registerDocumentSymbolProvider",
 
@@ -391,7 +415,7 @@ describe("raw ext-host frame ownership filter", () => {
 			18,
 		);
 
-		const MountainProvide = RequestFrame(
+		const UnknownProvide = RequestFrame(
 			"$provideHover",
 
 			[12, {}, {}],
@@ -423,7 +447,7 @@ describe("raw ext-host frame ownership filter", () => {
 			DecorationRegister,
 			DecorationChange,
 			DecorationUnregister,
-			MountainProvide,
+			UnknownProvide,
 			SplitCommand,
 			SplitEmit,
 		];
@@ -457,6 +481,8 @@ describe("raw ext-host frame ownership filter", () => {
 
 			"$unregisterDecorationProvider",
 
+			"$provideHover",
+
 			"$executeCommand",
 
 			"$emitCodeLensEvent",
@@ -472,12 +498,16 @@ describe("raw ext-host frame ownership filter", () => {
 
 		expect(RelayedBytes[2]).toEqual(Hover);
 
-		expect(RelayedBytes[9]).toEqual(SplitCommand);
+		expect(RelayedBytes[9]).toEqual(UnknownProvide);
 
-		expect(RelayedBytes[10]).toEqual(SplitEmit);
+		expect(RelayedBytes[10]).toEqual(SplitCommand);
+
+		expect(RelayedBytes[11]).toEqual(SplitEmit);
 	});
 
-	it("relays non-request, mixed-arg, malformed, and handshake frames unchanged", async () => {
+	it("quarantines malformed frames before the ownership filter and still drops handshake bytes", async () => {
+		const Log = vi.spyOn(console, "error").mockImplementation(() => {});
+
 		expect(ShouldRelayExtHostFrame(new Uint8Array([7, 1]))).toBe(true);
 
 		expect(ShouldRelayExtHostFrame(new Uint8Array([3, 0, 0]))).toBe(true);
@@ -488,9 +518,21 @@ describe("raw ext-host frame ownership filter", () => {
 
 		QueueExtHostReply(new Uint8Array([1]));
 
+		QueueExtHostReply(new Uint8Array([3, 0, 0]));
+
+		QueueExtHostReply(new Uint8Array([1, 0]));
+
 		await Flush();
 
 		expect(Relay).not.toHaveBeenCalled();
+
+		expect(Log).toHaveBeenCalledWith(
+			"[cocoon] quarantined malformed ext-host frame:",
+
+			expect.any(String),
+		);
+
+		Log.mockRestore();
 	});
 
 	it("clears suppressed Mountain handles on reset", () => {
@@ -536,6 +578,18 @@ describe("CreateRelay ownership forwarding", () => {
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
 				"$unregister",
 				[2],
+			],
+
+			[
+				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+				"$emitCodeLensEvent",
+				[1],
+			],
+
+			[
+				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+				"$setLanguageConfiguration",
+				[1, "css", {}],
 			],
 
 			["ExtHostRPC/MainThreadDiagnosticsShape", "$changeMany", ["css", []]],
@@ -611,12 +665,10 @@ describe("CreateRelay ownership forwarding", () => {
 			],
 
 			[
-				"ExtHostRPC/MainThreadLanguageFeaturesShape",
-				"$emitCodeLensEvent",
-				[1],
+				"ExtHostRPC/MainThreadCommandsShape",
+				"$executeCommand",
+				["cmd"],
 			],
-
-			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
 
 			["ExtHostRPC/MainThreadOutputServiceShape", "$register", ["Output"]],
 
