@@ -24,6 +24,11 @@ import RelayParameters from "../Method/RelayParameters.js";
 
 import InterceptMainThreadCall from "../Queue/InterceptMainThreadCall.js";
 
+import {
+	LookupMainThreadOwnership,
+	ShouldForwardToMountain,
+} from "../../../Ownership/MainThreadOwnership.js";
+
 import Connection from "../Address/Connection.js";
 
 import RelayAddress from "../Address/RelayAddress.js";
@@ -72,6 +77,16 @@ export default (Options: RelayOptions = {}): RelayHook => {
 	]);
 
 	return (Surface: string, Method: string, Arguments: any[]) => {
+		// Ownership policy: StockRenderer methods are answered by the stock
+		// renderer through the raw relay. Return a resolved undefined here so
+		// Cocoon's RPCProtocol still replies to the ext host for these void
+		// registration/unregistration/change calls, and do not forward them to
+		// Mountain (nor record Sky-side capture state). Split/Mountain methods
+		// keep the existing Intercept + Mountain forwarding path.
+		const Ownership = LookupMainThreadOwnership(Surface, Method);
+
+		if (!ShouldForwardToMountain(Ownership)) return Promise.resolve(undefined);
+
 		const Local = InterceptMainThreadCall(Surface, Method, Arguments);
 
 		if (Local) return Local.Value;

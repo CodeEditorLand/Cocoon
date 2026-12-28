@@ -8,7 +8,7 @@ import type ExtHostSink from "../../Interface/ExtHostSink.js";
 
 import State from "../../Value/State.js";
 
-import { ResetSkippedDocumentSymbolHandles } from "../Notification/IsDuplicateDocumentSymbolRegistration.js";
+import { ResetSuppressedExtHostHandles } from "../../../Ownership/ExtHostFrameOwnership.js";
 
 import { ResetDocumentRelayReadiness } from "./DocumentRelayReadiness.js";
 
@@ -29,6 +29,6 @@ export default (Sink?: ExtHostSink): void => {
 
 		ResetDocumentRelayReadiness();
 
-		ResetSkippedDocumentSymbolHandles();
+		ResetSuppressedExtHostHandles();
 	}
 };

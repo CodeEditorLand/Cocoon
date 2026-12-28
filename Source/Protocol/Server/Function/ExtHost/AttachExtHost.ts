@@ -8,7 +8,7 @@ import type ExtHostSink from "../../Interface/ExtHostSink.js";
 
 import State from "../../Value/State.js";
 
-import { ResetSkippedDocumentSymbolHandles } from "../Notification/IsDuplicateDocumentSymbolRegistration.js";
+import { ResetSuppressedExtHostHandles } from "../../../Ownership/ExtHostFrameOwnership.js";
 
 import QueueExtHostReply from "../Notification/QueueExtHostReply.js";
 
@@ -22,7 +22,7 @@ export default (Sink: ExtHostSink): void => {
 
 	State.ExtHostReady = false;
 
-	ResetSkippedDocumentSymbolHandles();
+	ResetSuppressedExtHostHandles();
 
 	Sink.OnData((Bytes: Uint8Array) => {
 		if (State.ExtHost !== Sink) return;

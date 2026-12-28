@@ -7,7 +7,7 @@
  *
  * - `QueueExtHostReply(Bytes)`: appends one serialized ext-host frame to the ordered `State.ReplyQueue` relay to Mountain as `extensionHostMessage`.
  * - Drops the one-byte Ready/Initialized/Terminate handshake control frames: they belong to Cocoon's own handshake with the vanilla extension host and must not reach the renderer, whose `AcquireExtensionHostPort` drives a separate Ready/Initialized handshake and whose RPCProtocol would otherwise parse them as truncated RPC messages.
- * - Drops ext-host `$registerDocumentSymbolProvider` request frames whose selector is CSS-only (`css`/`scss`/`less`) and the `$unregister(handle)` / `$unregisterDocumentSymbolProvider(handle)` frames for those tracked handles: Cocoon's own RPCProtocol already registers them with Mountain for Sky's wildcard renderer provider, and relaying the registration would make the stock `MainThreadLanguageFeatures` register a second Monaco provider and duplicate every CSS outline symbol. JS/TS/JSON registrations, other `$register*Provider` frames, and `$unregister(handle)` for handles this filter did not suppress still relay.
+ * - Applies the shared ownership policy (`LookupMainThreadOwnership`): raw frames for `StockRenderer` methods (all 35 language-feature registrations plus `$unregister`, diagnostics `$changeMany`/`$clear`, decoration `$registerDecorationProvider`/`$unregisterDecorationProvider`/`$onDidChange`) still relay to the stock renderer, and Cocoon Relay skips Mountain forwarding for them. `Mountain`-owned frames are withheld; `Split` and unclassified frames keep relaying alongside Mountain forwarding.
  * - Relay failures are logged once per distinct message and never break the local ext-host path.
  */
 
@@ -15,7 +15,7 @@ import ExtensionHostMessageMethod from "../../Value/ExtensionHostMessageMethod.j
 
 import State from "../../Value/State.js";
 
-import IsDuplicateDocumentSymbolRegistration from "./IsDuplicateDocumentSymbolRegistration.js";
+import ShouldRelayExtHostFrame from "../../../Ownership/ExtHostFrameOwnership.js";
 
 import RelayNotificationToMountain from "./RelayNotificationToMountain.js";
 
@@ -34,12 +34,9 @@ export default (Bytes: Uint8Array): void => {
 		return;
 	}
 
-	// CSS-only document-symbol providers are served by Sky's wildcard renderer
-	// provider; relaying their registration would add a duplicate stock Monaco
-	// provider (quick outline showed each CSS symbol twice). Other languages
-	// keep the stock renderer provider, so only CSS-only registrations and
-	// unregisters for the handles this filter suppressed are withheld.
-	if (IsDuplicateDocumentSymbolRegistration(Bytes)) return;
+	// Ownership policy: StockRenderer frames relay raw; Mountain-owned frames
+	// are withheld; Split/unclassified frames keep relaying alongside Mountain.
+	if (!ShouldRelayExtHostFrame(Bytes)) return;
 
 	const Parameter = Buffer.from(
 		JSON.stringify({ data: Array.from(Bytes) }),
