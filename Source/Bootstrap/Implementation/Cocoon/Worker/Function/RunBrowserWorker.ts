@@ -72,6 +72,7 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 			} catch (Error) {
 				console.error(
 					"[cocoon] browser worker close listener failed:",
+
 					Error,
 				);
 			}
@@ -81,12 +82,10 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 	};
 
 	const Instance = new Worker(
-		pathToFileURL(
-			ResolveEntryFile("Worker/Entry/BrowserWorkerEntry.js"),
-		),
+		pathToFileURL(ResolveEntryFile("Worker/Entry/BrowserWorkerEntry.js")),
 
 		{
-		workerData: { Out: Options.Out },
+			workerData: { Out: Options.Out },
 		},
 	);
 
@@ -137,7 +136,7 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 
 		// The upstream worker factory waits for this message before it creates
 		// and posts its MessagePort back to the host.
-		Instance.postMessage({ type: "vscode.init", data: new Map() });
+		Instance.postMessage({ data: new Map(), type: "vscode.init" });
 	});
 
 	const Port: MessagePortLike = {

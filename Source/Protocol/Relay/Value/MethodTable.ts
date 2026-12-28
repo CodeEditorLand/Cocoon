@@ -82,13 +82,10 @@ const MethodTable: Readonly<Record<string, string>> = {
 
 	"MainThreadTerminalServiceShape/$hide": "Terminal.Hide",
 
-	"MainThreadTerminalServiceShape/$resize": "Terminal.Resize",
-
 	"MainThreadTerminalServiceShape/$registerProfileProvider":
 		"Terminal.RegisterProfileProvider",
 
-	"MainThreadTerminalServiceShape/$unregisterProfileProvider":
-		"Terminal.UnregisterProfileProvider",
+	"MainThreadTerminalServiceShape/$resize": "Terminal.Resize",
 
 	"MainThreadTerminalServiceShape/$sendText": "$terminal:sendText",
 
@@ -96,6 +93,9 @@ const MethodTable: Readonly<Record<string, string>> = {
 		"$terminal:setEnvironmentVariableCollection",
 
 	"MainThreadTerminalServiceShape/$show": "Terminal.Show",
+
+	"MainThreadTerminalServiceShape/$unregisterProfileProvider":
+		"Terminal.UnregisterProfileProvider",
 
 	"MainThreadTerminalShellIntegrationShape/$executeCommand": "executeCommand",
 

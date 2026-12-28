@@ -48,6 +48,7 @@ const MissingDocumentError = (Resource: string): Error =>
 /** Builds one RPCProtocol `$acceptDocumentsAndEditorsDelta` frame (JSON args). */
 function DocumentDeltaFrame(
 	Added: any[],
+
 	Removed: any[] = [],
 ): Uint8Array {
 	const Encoder = new TextEncoder();
@@ -215,13 +216,17 @@ describe("RetryMissingDocument", () => {
 
 describe("document relay readiness", () => {
 	it("matches renderer URI components and Mountain tagged external URIs", () => {
-		expect(
-			KeyOfRelayedDocument(FileURI("/d:/Developer/work/a.ts")),
-		).toBe(KeyOfRelayedDocument(TaggedFileURI("file:///d%3A/Developer/work/a.ts")));
+		expect(KeyOfRelayedDocument(FileURI("/d:/Developer/work/a.ts"))).toBe(
+			KeyOfRelayedDocument(
+				TaggedFileURI("file:///d%3A/Developer/work/a.ts"),
+			),
+		);
 
-		expect(
-			KeyOfRelayedDocument(FileURI("/D:/Developer/work/a.ts")),
-		).toBe(KeyOfRelayedDocument(TaggedFileURI("file:///d%3A/Developer/work/a.ts")));
+		expect(KeyOfRelayedDocument(FileURI("/D:/Developer/work/a.ts"))).toBe(
+			KeyOfRelayedDocument(
+				TaggedFileURI("file:///d%3A/Developer/work/a.ts"),
+			),
+		);
 	});
 
 	it("queued deltas become delivered only after MarkExtHostReady flushes them", async () => {
@@ -233,9 +238,7 @@ describe("document relay readiness", () => {
 			Send: (Bytes: Uint8Array) => Frames.push(Uint8Array.from(Bytes)),
 		});
 
-		const Frame = DocumentDeltaFrame([
-			FileURI("/d:/Developer/work/a.ts"),
-		]);
+		const Frame = DocumentDeltaFrame([FileURI("/d:/Developer/work/a.ts")]);
 
 		expect(SendToExtHost(Frame)).toBe(true);
 
@@ -283,7 +286,9 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		let ProviderCalls = 0;
 
 		const State: any = {
-			ExtHostContext: { ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape" },
+			ExtHostContext: {
+				ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape",
+			},
 
 			RPC: {
 				getProxy: () => ({
@@ -327,7 +332,9 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		let ProviderCalls = 0;
 
 		const State: any = {
-			ExtHostContext: { ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape" },
+			ExtHostContext: {
+				ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape",
+			},
 
 			RPC: {
 				getProxy: () => ({
@@ -373,7 +380,9 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		let ProviderCalls = 0;
 
 		const State: any = {
-			ExtHostContext: { ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape" },
+			ExtHostContext: {
+				ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape",
+			},
 
 			RPC: {
 				getProxy: () => ({
@@ -393,7 +402,13 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		for (let Attempt = 0; Attempt < 5; Attempt++) {
 			expect(
 				await Route.Run(
-					[7, TaggedFileURI("file:///d%3A/Developer/work/src/math.js")],
+					[
+						7,
+
+						TaggedFileURI(
+							"file:///d%3A/Developer/work/src/math.js",
+						),
+					],
 
 					State,
 				),
@@ -407,11 +422,17 @@ describe("language-feature reverse routes wait for the document delta", () => {
 
 	it("waits briefly for a re-add after removal before invoking the provider", async () => {
 		ConfirmDeliveredRelayedFrame(
-			DocumentDeltaFrame([FileURI("/d:/Developer/work/data/sample.json")]),
+			DocumentDeltaFrame([
+				FileURI("/d:/Developer/work/data/sample.json"),
+			]),
 		);
 
 		ConfirmDeliveredRelayedFrame(
-			DocumentDeltaFrame([], [FileURI("/d:/Developer/work/data/sample.json")]),
+			DocumentDeltaFrame(
+				[],
+
+				[FileURI("/d:/Developer/work/data/sample.json")],
+			),
 		);
 
 		const Route = LanguageFeatureRequests()["$provideDocumentSymbols"]!;
@@ -419,7 +440,9 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		let ProviderCalls = 0;
 
 		const State: any = {
-			ExtHostContext: { ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape" },
+			ExtHostContext: {
+				ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape",
+			},
 
 			RPC: {
 				getProxy: () => ({
@@ -442,7 +465,9 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		await Sleep(15);
 
 		ConfirmDeliveredRelayedFrame(
-			DocumentDeltaFrame([FileURI("/d:/Developer/work/data/sample.json")]),
+			DocumentDeltaFrame([
+				FileURI("/d:/Developer/work/data/sample.json"),
+			]),
 		);
 
 		expect(await Running).toEqual([{ kind: 12, name: "readded" }]);
@@ -456,7 +481,9 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		let ProviderCalls = 0;
 
 		const State: any = {
-			ExtHostContext: { ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape" },
+			ExtHostContext: {
+				ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape",
+			},
 
 			RPC: {
 				getProxy: () => ({
@@ -471,7 +498,13 @@ describe("language-feature reverse routes wait for the document delta", () => {
 
 		expect(
 			await Route.Run(
-				[7, TaggedFileURI("file:///d%3A/Developer/work/src/never-opened.js")],
+				[
+					7,
+
+					TaggedFileURI(
+						"file:///d%3A/Developer/work/src/never-opened.js",
+					),
+				],
 
 				State,
 			),
@@ -492,7 +525,9 @@ describe("language-feature reverse routes wait for the document delta", () => {
 		let ProviderCalls = 0;
 
 		const State: any = {
-			ExtHostContext: { ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape" },
+			ExtHostContext: {
+				ExtHostLanguageFeatures: "ExtHostLanguageFeaturesShape",
+			},
 
 			RPC: {
 				getProxy: () => ({

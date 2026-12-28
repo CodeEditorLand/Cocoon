@@ -35,13 +35,13 @@ import Fold from "../Source/Protocol/Relay/Function/Flow/Fold.js";
 import IsTransient from "../Source/Protocol/Relay/Function/Flow/IsTransient.js";
 
 const Bounds = {
+	MaxAttempts: 3,
+
 	MaxInFlight: 2,
 
 	MaxQueued: 8,
 
 	MaxQueuedBytes: 1 << 20,
-
-	MaxAttempts: 3,
 
 	RetryBaseDelayMs: 1,
 
@@ -67,9 +67,9 @@ const Request = (
 
 	Options: undefined,
 
-	Parameters,
-
 	ParamText: JSON.stringify(Parameters),
+
+	Parameters,
 
 	Surface,
 
@@ -161,9 +161,13 @@ describe("Relay flow controller", () => {
 		const Block = Scheduler.Submit(
 			Request("$scm:registerSourceControl", SCM, [
 				0,
+
 				null,
+
 				"git",
+
 				"Git",
+
 				"file:///w",
 			]),
 		);
@@ -252,6 +256,7 @@ describe("Relay flow controller", () => {
 
 						[
 							["file:///a", []],
+
 							["file:///b", [2]],
 						],
 					],
@@ -262,6 +267,7 @@ describe("Relay flow controller", () => {
 
 			[
 				["file:///a", []],
+
 				["file:///b", [2]],
 			],
 		]);
@@ -361,9 +367,13 @@ describe("Relay flow controller", () => {
 
 		await expect(
 			Scheduler.Submit(
-				Request("getCommands", "ExtHostRPC/MainThreadCommandsShape", [
-					2,
-				]),
+				Request(
+					"getCommands",
+
+					"ExtHostRPC/MainThreadCommandsShape",
+
+					[2],
+				),
 			),
 		).rejects.toThrow(/Relay:Backpressure:queue_full/);
 

@@ -41,8 +41,11 @@ import State from "../Source/Protocol/Server/Value/State.js";
  */
 function RequestFrame(
 	Method: string,
+
 	Arguments: unknown[] = [],
+
 	Type: number = 1,
+
 	RequestID: number = 1,
 ): Uint8Array {
 	const MethodBytes = new TextEncoder().encode(Method);
@@ -99,7 +102,9 @@ describe("CSS-only document-symbol registration relay filter", () => {
 	it("classifies CSS-only registrations as duplicates and keeps other languages relaying", () => {
 		const Register = (
 			Handle: number,
+
 			Selector: unknown,
+
 			Type: number = 1,
 		) =>
 			IsDuplicateDocumentSymbolRegistration(
@@ -182,14 +187,12 @@ describe("CSS-only document-symbol registration relay filter", () => {
 			"$registerDocumentSymbolProvider",
 
 			[20, ["css", "scss", "less"], "CSS"],
-
 		);
 
 		const JsRegister = RequestFrame(
 			"$registerDocumentSymbolProvider",
 
 			[21, [{ language: "javascript" }], "JS"],
-
 		);
 
 		expect(IsDuplicateDocumentSymbolRegistration(CssRegister)).toBe(true);
@@ -231,7 +234,6 @@ describe("CSS-only document-symbol registration relay filter", () => {
 					"$registerDocumentSymbolProvider",
 
 					[22, [{ language: "css" }], "CSS"],
-
 				),
 			),
 		).toBe(true);
@@ -256,7 +258,6 @@ describe("CSS-only document-symbol registration relay filter", () => {
 					"$registerDocumentSymbolProvider",
 
 					[30, [{ language: "css" }], "CSS"],
-
 				),
 			),
 		).toBe(true);
@@ -275,7 +276,6 @@ describe("CSS-only document-symbol registration relay filter", () => {
 					"$registerDocumentSymbolProvider",
 
 					[30, [{ language: "css" }], "CSS"],
-
 				),
 			),
 		).toBe(true);
@@ -328,9 +328,25 @@ describe("CSS-only document-symbol registration relay filter", () => {
 
 		const UntrackedUnregister = RequestFrame("$unregister", [99], 1, 16);
 
-		const Provide = RequestFrame("$provideDocumentSymbols", [41, {}, {}], 1, 17);
+		const Provide = RequestFrame(
+			"$provideDocumentSymbols",
 
-		const Delta = RequestFrame("$acceptDocumentsAndEditorsDelta", [{}], 1, 18);
+			[41, {}, {}],
+
+			1,
+
+			17,
+		);
+
+		const Delta = RequestFrame(
+			"$acceptDocumentsAndEditorsDelta",
+
+			[{}],
+
+			1,
+
+			18,
+		);
 
 		const HoverRegister = RequestFrame(
 			"$registerHoverProvider",
@@ -344,14 +360,23 @@ describe("CSS-only document-symbol registration relay filter", () => {
 
 		for (const Frame of [
 			CssRegister,
+
 			JsRegister,
+
 			TsRegister,
+
 			JsonRegister,
+
 			CssUnregister,
+
 			JsUnregister,
+
 			UntrackedUnregister,
+
 			Provide,
+
 			Delta,
+
 			HoverRegister,
 		]) {
 			QueueExtHostReply(Frame);
@@ -385,7 +410,9 @@ describe("CSS-only document-symbol registration relay filter", () => {
 
 		// Relayed payloads are byte-identical to the input frames.
 		const RelayedBytes = Relay.mock.calls.map(([, Parameter]) =>
-			Uint8Array.from(JSON.parse((Parameter as Buffer).toString("utf8")).data),
+			Uint8Array.from(
+				JSON.parse((Parameter as Buffer).toString("utf8")).data,
+			),
 		);
 
 		expect(RelayedBytes[0]).toEqual(JsRegister);

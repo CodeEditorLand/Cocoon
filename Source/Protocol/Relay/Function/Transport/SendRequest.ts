@@ -46,13 +46,21 @@ import ResolveShowTextDocumentEditor from "./ResolveShowTextDocumentEditor.js";
 export default (Request: FlowRequest): Promise<any> => {
 	const {
 		Surface,
+
 		Method,
+
 		WireMethod,
+
 		ParamText,
+
 		Arguments,
+
 		Token,
+
 		Timeout,
+
 		URL,
+
 		Options,
 	} = Request;
 

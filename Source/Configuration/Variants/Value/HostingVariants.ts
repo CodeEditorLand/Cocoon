@@ -27,8 +27,7 @@ const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 		Name: "CocoonChild",
 
-		Reason:
-			"Cocoon sidecar owns a separate extension-host child process (LAND_EXTHOST_CHILD=1)",
+		Reason: "Cocoon sidecar owns a separate extension-host child process (LAND_EXTHOST_CHILD=1)",
 
 		Supported: true,
 
@@ -42,11 +41,17 @@ const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 		Features: [
 			"handshake",
+
 			"rpc",
+
 			"maincontext",
+
 			"reverse",
+
 			"relay",
+
 			"vine-server",
+
 			"exit-gate",
 		],
 
@@ -90,8 +95,7 @@ const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 		Name: "ServerChild",
 
-		Reason:
-			"extension host owned by the vanilla server; Cocoon reports External hosting and does not import extensionHostProcess.js",
+		Reason: "extension host owned by the vanilla server; Cocoon reports External hosting and does not import extensionHostProcess.js",
 
 		Supported: true,
 
@@ -109,8 +113,7 @@ const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 		Name: "WASM",
 
-		Reason:
-			"retained mapping: Grove WASM host retirement coordinated with the Grove owner; Cocoon runtime refuses explicitly (Cocoon:Hosting:WASM:Unsupported)",
+		Reason: "retained mapping: Grove WASM host retirement coordinated with the Grove owner; Cocoon runtime refuses explicitly (Cocoon:Hosting:WASM:Unsupported)",
 
 		Supported: false,
 
@@ -124,10 +127,15 @@ const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 		Features: [
 			"handshake",
+
 			"rpc",
+
 			"maincontext",
+
 			"reverse",
+
 			"relay",
+
 			"worker-entry",
 		],
 
@@ -135,8 +143,7 @@ const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 		Name: "WebWorker",
 
-		Reason:
-			"worker_threads Worker hosting the upstream extension host over MessagePort: browser extensionHostWorker.js original when the Rest output carries it, else node extensionHostProcess.js",
+		Reason: "worker_threads Worker hosting the upstream extension host over MessagePort: browser extensionHostWorker.js original when the Rest output carries it, else node extensionHostProcess.js",
 
 		Supported: true,
 

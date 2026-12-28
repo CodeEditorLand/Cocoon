@@ -614,6 +614,11 @@ describe("Drive boundary", () => {
 
 	it("Drive sends an empty extension delta so the seeded registry keeps 95 unique extensions", async () => {
 		const All = Array.from({ length: 95 }, (_Unused, Index) => ({
+			extensionLocation: {
+				path: `/extensions/ext${Index}`,
+				scheme: "file",
+			},
+
 			identifier: {
 				_lower: `vscode.ext${Index}`.toLowerCase(),
 
@@ -621,13 +626,15 @@ describe("Drive boundary", () => {
 			},
 
 			name: `ext${Index}`,
-
-			extensionLocation: { scheme: "file", path: `/extensions/ext${Index}` },
 		}));
 
 		const Extensions = {
 			activationEvents: Object.fromEntries(
-				All.map((Extension) => [Extension.identifier.value, ["onStartup"]]),
+				All.map((Extension) => [
+					Extension.identifier.value,
+
+					["onStartup"],
+				]),
 			),
 
 			allExtensions: All,
@@ -643,7 +650,9 @@ describe("Drive boundary", () => {
 
 		await Drive(RPC, ExtHostContext, { extensions: Extensions }, 0);
 
-		const StartCall = Calls.find(([, Method]) => Method === "$startExtensionHost");
+		const StartCall = Calls.find(
+			([, Method]) => Method === "$startExtensionHost",
+		);
 
 		expect(StartCall).toBeDefined();
 
@@ -705,7 +714,9 @@ describe("Drive boundary", () => {
 
 		expect(Local.size).toBe(95);
 
-		const NextGlobal = BuildRegistry([...Global.values()].concat(Delta.toAdd));
+		const NextGlobal = BuildRegistry(
+			[...Global.values()].concat(Delta.toAdd),
+		);
 
 		const NextMyIDs = new Set<string>([...Local.keys()]);
 

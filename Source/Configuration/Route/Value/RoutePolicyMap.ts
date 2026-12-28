@@ -13,8 +13,6 @@ import RoutePolicies from "./RoutePolicies.js";
  * `PolicyByName` run on every relayed request/notification, so a linear scan
  * of the policy table per call is replaced by one Map lookup.
  */
-const RoutePolicyMap: ReadonlyMap<string, RelayPolicy> = new Map(
-	RoutePolicies,
-);
+const RoutePolicyMap: ReadonlyMap<string, RelayPolicy> = new Map(RoutePolicies);
 
 export default RoutePolicyMap;

@@ -34,9 +34,7 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 			for (let Index = 1; Index < All.length; Index += 1) {
 				const Parameters = All[Index];
 
-				const Next = Array.isArray(Parameters)
-					? Parameters[1]
-					: null;
+				const Next = Array.isArray(Parameters) ? Parameters[1] : null;
 
 				if (Next === null || Next === undefined) {
 					Resources = null;

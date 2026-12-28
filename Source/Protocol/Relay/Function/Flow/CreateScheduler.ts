@@ -120,7 +120,9 @@ export default (
 		if (Entry.Later.length > 0) {
 			Entry.Parameters = Fold(
 				Entry.WireMethod,
+
 				Entry.Parameters,
+
 				Entry.Later,
 			);
 
@@ -162,8 +164,8 @@ export default (
 							const Delay =
 								Math.min(
 									Bounds.RetryMaxDelayMs,
-									Bounds.RetryBaseDelayMs *
-										2 ** Exponent,
+
+									Bounds.RetryBaseDelayMs * 2 ** Exponent,
 								) +
 								Math.floor(
 									Math.random() * Bounds.RetryBaseDelayMs,
@@ -198,16 +200,16 @@ export default (
 	const Submit = (Request: FlowRequest): Promise<any> => {
 		const Plan = Classify(
 			Request.WireMethod,
+
 			Request.Surface,
+
 			Request.Parameters,
 		);
 
 		const Bytes = Buffer.byteLength(Request.ParamText, "utf8");
 
 		const Tail =
-			Pending.length > Head
-				? Pending[Pending.length - 1]
-				: undefined;
+			Pending.length > Head ? Pending[Pending.length - 1] : undefined;
 
 		if (
 			Plan.Key !== undefined &&

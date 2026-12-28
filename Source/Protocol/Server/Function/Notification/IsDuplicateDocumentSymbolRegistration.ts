@@ -96,9 +96,9 @@ const ParseRequest = (Bytes: Uint8Array): RequestFrame | undefined => {
 	if (!Array.isArray(Arguments)) return undefined;
 
 	return {
-		Method: Decoder.decode(Bytes.subarray(7, ArgsLengthOffset)),
-
 		Arguments,
+
+		Method: Decoder.decode(Bytes.subarray(7, ArgsLengthOffset)),
 	};
 };
 
@@ -106,9 +106,7 @@ const ParseRequest = (Bytes: Uint8Array): RequestFrame | undefined => {
 const HandleOf = (Arguments: unknown[]): number | undefined => {
 	const Handle = Arguments[0];
 
-	return typeof Handle === "number" &&
-		Number.isFinite(Handle) &&
-		Handle > 0
+	return typeof Handle === "number" && Number.isFinite(Handle) && Handle > 0
 		? Handle
 		: undefined;
 };

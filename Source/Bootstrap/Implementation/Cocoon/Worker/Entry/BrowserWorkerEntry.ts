@@ -68,7 +68,8 @@ Scope.importScripts = () => {
 	throw new Error("'importScripts' has been blocked");
 };
 
-if (typeof Scope.addEventListener !== "function") Scope.addEventListener = () => {};
+if (typeof Scope.addEventListener !== "function")
+	Scope.addEventListener = () => {};
 
 if (typeof Scope.removeEventListener !== "function")
 	Scope.removeEventListener = () => {};
@@ -138,9 +139,9 @@ class XMLHttpRequest {
 
 	send(Body?: unknown): void {
 		const Init: RequestInit = {
-			method: this._method ?? "GET",
-
 			headers: this._headers,
+
+			method: this._method ?? "GET",
 
 			signal: this._controller.signal,
 		};

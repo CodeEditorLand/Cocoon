@@ -28,7 +28,8 @@ import path from "node:path";
 import type WorkerEntrySelection from "../Interface/WorkerEntrySelection.js";
 
 /** Tree-relative upstream browser DOM worker entry. */
-export const BrowserWorkerEntry = "vs/workbench/api/worker/extensionHostWorker.js";
+export const BrowserWorkerEntry =
+	"vs/workbench/api/worker/extensionHostWorker.js";
 
 /** Tree-relative upstream Node extension-host entry. */
 export const NodeWorkerEntry = "vs/workbench/api/node/extensionHostProcess.js";

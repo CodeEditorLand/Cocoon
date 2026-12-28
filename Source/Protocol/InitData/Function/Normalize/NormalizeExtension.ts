@@ -163,8 +163,7 @@ export default (Extension: any): any => {
 
 	if (Array.isArray(TerminalProfiles)) {
 		for (const Profile of TerminalProfiles) {
-			const ID =
-				typeof Profile === "string" ? Profile : Profile?.id;
+			const ID = typeof Profile === "string" ? Profile : Profile?.id;
 
 			if (typeof ID === "string" && ID.length > 0) {
 				const Event = `onTerminalProfile:${ID}`;

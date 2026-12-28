@@ -48,7 +48,11 @@ interface WorkerPort {
 
 const Process = process as unknown as {
 	parentPort?: {
-		on(Event: string, Callback: (Value: { ports: unknown[] }) => void): void;
+		on(
+			Event: string,
+
+			Callback: (Value: { ports: unknown[] }) => void,
+		): void;
 	};
 };
 

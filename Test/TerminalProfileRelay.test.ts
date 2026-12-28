@@ -19,6 +19,7 @@ describe("terminal profile provider relay mapping", () => {
 		expect(
 			Relay.RelayMethod(
 				"MainThreadTerminalServiceShape",
+
 				"$registerProfileProvider",
 			),
 		).toBe("Terminal.RegisterProfileProvider");
@@ -26,6 +27,7 @@ describe("terminal profile provider relay mapping", () => {
 		expect(
 			Relay.RelayParameters("$registerProfileProvider", [
 				"extension.js-debug.debugTerminal",
+
 				"ms-vscode.js-debug",
 			]),
 		).toEqual({
@@ -38,6 +40,7 @@ describe("terminal profile provider relay mapping", () => {
 		expect(
 			Relay.RelayMethod(
 				"MainThreadTerminalServiceShape",
+
 				"$unregisterProfileProvider",
 			),
 		).toBe("Terminal.UnregisterProfileProvider");

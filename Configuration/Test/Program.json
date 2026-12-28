@@ -1,57 +1,57 @@
 {
-  "schema": "land.test.program.v1",
-  "element": "Cocoon",
-  "description": "Element-local test execution programs owned by Cocoon. Cocoon's own unit suite runs under vitest; upstream extension-host/integration modules consume the Rest-built manifest and runtime artifact and never transpile upstream TypeScript at runtime.",
-  "programs": [
-    {
-      "id": "land.test.run.cocoon.unit",
-      "kind": "execute",
-      "owner": "Cocoon",
-      "status": "owned",
-      "default": false,
-      "gate": "explicit package script",
-      "description": "Cocoon's own vitest suite (Element/Cocoon/Test/**).",
-      "command": "pnpm --dir Element/Cocoon test",
-      "inputs": ["Element/Cocoon/Test/**", "Element/Cocoon/Source/**"],
-      "outputs": [],
-      "consumes": []
-    },
-    {
-      "id": "land.test.run.cocoon.typecheck",
-      "kind": "execute",
-      "owner": "Cocoon",
-      "status": "owned",
-      "default": false,
-      "gate": "explicit package script",
-      "description": "Cocoon's TypeScript type-check of its own sources and tests.",
-      "command": "pnpm --dir Element/Cocoon type-check",
-      "inputs": ["Element/Cocoon/Test/**", "Element/Cocoon/Source/**"],
-      "outputs": [],
-      "consumes": []
-    },
-    {
-      "id": "land.test.run.cocoon.upstream.ext-host",
-      "kind": "execute",
-      "owner": "Cocoon",
-      "status": "partial",
-      "default": false,
-      "gate": "explicit runner invocation after a TestStage build",
-      "description": "Run the upstream extension-host-applicable modules from the built manifest against Cocoon's extension host (Node lane until a dedicated Cocoon-host lane lands; upstream integration/extension suites are a later separate project).",
-      "command": "node Script/Test/run.mjs --lane node",
-      "inputs": [
-        "out/vs/land-test/manifest.json",
-        "out/vs/land-test/test-build.json",
-        "out/vs/land-test/test-build.certificate.json",
-        "test-runtime.json"
-      ],
-      "outputs": [],
-      "consumes": {
-        "manifest": "out/vs/land-test/manifest.json",
-        "artifact": "out/vs/land-test/test-build.json",
-        "runtime": "test-runtime.json",
-        "schema": {"manifest": 2, "artifact": 1, "runtime": 1},
-        "reader": "Script/Test/lib/manifest.mjs + Script/Test/lib/node-lane.mjs"
-      }
-    }
-  ]
+	"schema": "land.test.program.v1",
+	"element": "Cocoon",
+	"description": "Element-local test execution programs owned by Cocoon. Cocoon's own unit suite runs under vitest; upstream extension-host/integration modules consume the Rest-built manifest and runtime artifact and never transpile upstream TypeScript at runtime.",
+	"programs": [
+		{
+			"id": "land.test.run.cocoon.unit",
+			"kind": "execute",
+			"owner": "Cocoon",
+			"status": "owned",
+			"default": false,
+			"gate": "explicit package script",
+			"description": "Cocoon's own vitest suite (Element/Cocoon/Test/**).",
+			"command": "pnpm --dir Element/Cocoon test",
+			"inputs": ["Element/Cocoon/Test/**", "Element/Cocoon/Source/**"],
+			"outputs": [],
+			"consumes": []
+		},
+		{
+			"id": "land.test.run.cocoon.typecheck",
+			"kind": "execute",
+			"owner": "Cocoon",
+			"status": "owned",
+			"default": false,
+			"gate": "explicit package script",
+			"description": "Cocoon's TypeScript type-check of its own sources and tests.",
+			"command": "pnpm --dir Element/Cocoon type-check",
+			"inputs": ["Element/Cocoon/Test/**", "Element/Cocoon/Source/**"],
+			"outputs": [],
+			"consumes": []
+		},
+		{
+			"id": "land.test.run.cocoon.upstream.ext-host",
+			"kind": "execute",
+			"owner": "Cocoon",
+			"status": "partial",
+			"default": false,
+			"gate": "explicit runner invocation after a TestStage build",
+			"description": "Run the upstream extension-host-applicable modules from the built manifest against Cocoon's extension host (Node lane until a dedicated Cocoon-host lane lands; upstream integration/extension suites are a later separate project).",
+			"command": "node Script/Test/run.mjs --lane node",
+			"inputs": [
+				"out/vs/land-test/manifest.json",
+				"out/vs/land-test/test-build.json",
+				"out/vs/land-test/test-build.certificate.json",
+				"test-runtime.json"
+			],
+			"outputs": [],
+			"consumes": {
+				"manifest": "out/vs/land-test/manifest.json",
+				"artifact": "out/vs/land-test/test-build.json",
+				"runtime": "test-runtime.json",
+				"schema": { "manifest": 2, "artifact": 1, "runtime": 1 },
+				"reader": "Script/Test/lib/manifest.mjs + Script/Test/lib/node-lane.mjs"
+			}
+		}
+	]
 }

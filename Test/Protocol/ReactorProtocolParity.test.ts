@@ -162,6 +162,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 		// legacy dotted spellings; strip only the prefix and kind suffix.
 		const DerivedWire = Value.replace(/^Reverse\//, "").replace(
 			/\/(Request|Notification)$/,
+
 			"",
 		);
 

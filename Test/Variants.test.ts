@@ -1130,13 +1130,12 @@ describe("Cocoon build variants", () => {
 		expect(Port.ProtocolEnvironment.Enabled).toBe("1");
 
 		const ResolveEntryFile = (
-			await import(
-				"../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js"
-			)
+			await import("../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js")
 		).default;
 
 		const WorkerEntryText = fs.readFileSync(
 			ResolveEntryFile("Worker/Entry/WorkerEntry.js"),
+
 			"utf8",
 		);
 
@@ -1144,6 +1143,7 @@ describe("Cocoon build variants", () => {
 
 		const StdioEntryText = fs.readFileSync(
 			ResolveEntryFile("Stdio/Entry/StdioChildEntry.js"),
+
 			"utf8",
 		);
 
@@ -1448,9 +1448,7 @@ describe("Cocoon build variants", () => {
 
 	it("worker and stdio entries are real modules with MessagePort shims", async () => {
 		const ResolveEntryFile = (
-			await import(
-				"../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js"
-			)
+			await import("../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js")
 		).default;
 
 		const Read = (Relative: string) =>
@@ -1472,9 +1470,7 @@ describe("Cocoon build variants", () => {
 			expect(WorkerText, Marker).toContain(Marker);
 		}
 
-		const BrowserWorkerText = Read(
-			"Worker/Entry/BrowserWorkerEntry.js",
-		);
+		const BrowserWorkerText = Read("Worker/Entry/BrowserWorkerEntry.js");
 
 		for (const Marker of [
 			"extensionHostWorker.js",
@@ -1516,7 +1512,13 @@ describe("Cocoon build variants", () => {
 			"Stdio/Function/RunStdio.ts",
 		]) {
 			const RunnerText = fs.readFileSync(
-				path.join(Root, "Source/Bootstrap/Implementation/Cocoon", Runner),
+				path.join(
+					Root,
+
+					"Source/Bootstrap/Implementation/Cocoon",
+
+					Runner,
+				),
 
 				"utf8",
 			);
@@ -1673,7 +1675,9 @@ PortPromise.then((Port) => {
 		const Worker =
 			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
 
-		const Dir = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-worker-entry-"));
+		const Dir = fs.mkdtempSync(
+			path.join(os.tmpdir(), "cocoon-worker-entry-"),
+		);
 
 		try {
 			expect(Worker.ResolveWorkerEntry(Dir)).toEqual({
@@ -1733,7 +1737,9 @@ PortPromise.then((Port) => {
 	it("RunWorker hosts a dummy browser extension-host worker over MessagePort with ArrayBuffer messages", async () => {
 		ClearEnv();
 
-		const Dir = fs.mkdtempSync(path.join(os.tmpdir(), "cocoon-browser-worker-"));
+		const Dir = fs.mkdtempSync(
+			path.join(os.tmpdir(), "cocoon-browser-worker-"),
+		);
 
 		const Entry = path.join(
 			Dir,

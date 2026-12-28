@@ -20,13 +20,13 @@
  *   those retries.
  */
 const Limits = {
+	MaxAttempts: 3,
+
 	MaxInFlight: 32,
 
 	MaxQueued: 8192,
 
 	MaxQueuedBytes: 32 * 1024 * 1024,
-
-	MaxAttempts: 3,
 
 	RetryBaseDelayMs: 20,
 

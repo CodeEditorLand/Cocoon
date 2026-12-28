@@ -10,10 +10,7 @@ import Limits from "./Limits.js";
 
 import SendRequest from "../Transport/SendRequest.js";
 
-const Schedulers = new Map<
-	string,
-	ReturnType<typeof CreateScheduler>
->();
+const Schedulers = new Map<string, ReturnType<typeof CreateScheduler>>();
 
 /**
  * Return the process-wide flow controller for `URL`, creating it on first use.

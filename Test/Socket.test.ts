@@ -58,9 +58,7 @@ describe("Socket boundary", () => {
 
 		const IsWindows = process.platform === "win32";
 
-		const Pipe = IsWindows
-			? PipePath("win32", ID)
-			: `/tmp/${ID}.sock`;
+		const Pipe = IsWindows ? PipePath("win32", ID) : `/tmp/${ID}.sock`;
 
 		const Listener = await Listen(Pipe);
 

@@ -100,14 +100,14 @@ Child, Worker, and Stdio variants remain available for explicit selection.
 `HostingPlan()` reads `HostingFor` and `HostingVariants` from
 `Source/Configuration/Variants.ts`.
 
-| Hosting row       | Mode                  | Selection                                               | Behavior                                                                                                 |
-| ----------------- | --------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `CocoonInProcess` | `InProcess`           | Default; `R9`/`R32`/`InProcess` and `CocoonNode` routes | `Main.ts` imports `extensionHostProcess.js` in-process                                                   |
-| `CocoonChild`     | `Child`               | `LAND_EXTHOST_CHILD=1`                                  | `RunChild` sets the child environment and imports `extensionHostProcess.js`; no listener or RPC handlers |
+| Hosting row       | Mode                  | Selection                                               | Behavior                                                                                                                                                                                   |
+| ----------------- | --------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CocoonInProcess` | `InProcess`           | Default; `R9`/`R32`/`InProcess` and `CocoonNode` routes | `Main.ts` imports `extensionHostProcess.js` in-process                                                                                                                                     |
+| `CocoonChild`     | `Child`               | `LAND_EXTHOST_CHILD=1`                                  | `RunChild` sets the child environment and imports `extensionHostProcess.js`; no listener or RPC handlers                                                                                   |
 | `WebWorker`       | [`Worker`][Worker] 🍩 | `WebWorker` route                                       | `RunWorker` hosts the upstream extension host in a `worker_threads` Worker over a MessagePort: browser `extensionHostWorker.js` original when present, else Node `extensionHostProcess.js` |
-| `ServerChild`     | `External`            | `ServerNode` route                                      | The vanilla server owns the extension-host child; [Cocoon][Cocoon] 🦋 logs and returns                   |
-| `None`            | `None`                | `None` route                                            | No extension host on the route; [Cocoon][Cocoon] 🦋 logs and returns                                     |
-| `WASM`            | `Unsupported`         | `GroveWASM` route                                       | Refused with `Cocoon:Hosting:WASM:Unsupported`                                                           |
+| `ServerChild`     | `External`            | `ServerNode` route                                      | The vanilla server owns the extension-host child; [Cocoon][Cocoon] 🦋 logs and returns                                                                                                     |
+| `None`            | `None`                | `None` route                                            | No extension host on the route; [Cocoon][Cocoon] 🦋 logs and returns                                                                                                                       |
+| `WASM`            | `Unsupported`         | `GroveWASM` route                                       | Refused with `Cocoon:Hosting:WASM:Unsupported`                                                                                                                                             |
 
 > [!NOTE]
 >

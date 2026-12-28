@@ -17,15 +17,18 @@ const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";
 
 const MainContext = {
 	MainThreadDebugServiceShape: { nid: 7, sid: "MainThreadDebugServiceShape" },
+
 	MainThreadWindowShape: { nid: 8, sid: "MainThreadWindowShape" },
 };
 
 const PendingWithin = async (
 	PromiseValue: Promise<unknown>,
+
 	Milliseconds = 25,
 ): Promise<boolean> => {
 	return Promise.race([
 		PromiseValue.then(() => false),
+
 		new Promise<boolean>((Resolve) =>
 			setTimeout(() => Resolve(true), Milliseconds),
 		),
@@ -108,7 +111,10 @@ describe("MainContext renderer deferral", () => {
 		const Ledger = RegisterMainContext(
 			RPC,
 
-			{ MainThreadDebugServiceShape: MainContext.MainThreadDebugServiceShape },
+			{
+				MainThreadDebugServiceShape:
+					MainContext.MainThreadDebugServiceShape,
+			},
 
 			NewLedger(),
 

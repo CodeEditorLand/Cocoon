@@ -47,10 +47,6 @@ const State: {
 
 	ExtHostReady: false,
 
-	PendingExtHostBytes: 0,
-
-	PendingExtHostFrames: [],
-
 	HandleMountainNotification: async (Method: string) => {
 		throw new gRPCError(
 			gRPCStatus.Unimplemented,
@@ -68,6 +64,10 @@ const State: {
 	},
 
 	LastReplyError: "",
+
+	PendingExtHostBytes: 0,
+
+	PendingExtHostFrames: [],
 
 	PendingRequests: new Map(),
 

@@ -66,7 +66,7 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 		pathToFileURL(ResolveEntryFile("Worker/Entry/WorkerEntry.js")),
 
 		{
-		workerData: { Out: Options.Out },
+			workerData: { Out: Options.Out },
 		},
 	);
 

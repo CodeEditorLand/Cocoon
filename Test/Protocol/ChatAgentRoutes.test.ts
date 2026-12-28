@@ -67,8 +67,11 @@ const CreateState = () => {
 
 const Request = {
 	agentId: "test.participant",
+
 	message: "hello",
+
 	requestId: "request-1",
+
 	variables: { variables: [] },
 };
 
@@ -78,8 +81,11 @@ describe("chat agent reverse routes", () => {
 	it("exposes the chat agent request and notification routes", () => {
 		for (const Key of [
 			"ExtHostChatAgents2$invokeAgent",
+
 			"ExtHostChatAgents2$provideFollowups",
+
 			"ExtHostChatAgents2$provideChatTitle",
+
 			"ExtHostChatAgents2$provideChatSummary",
 		]) {
 			expect(ReverseRequests[Key], `${Key} request route`).toBeDefined();
@@ -93,10 +99,12 @@ describe("chat agent reverse routes", () => {
 
 		for (const Key of [
 			"ExtHostChatAgents2$setRequestTools",
+
 			"ExtHostChatAgents2$setYieldRequested",
 		]) {
 			expect(
 				ReverseNotifications[Key],
+
 				`${Key} notification route`,
 			).toBeDefined();
 
@@ -137,6 +145,7 @@ describe("chat agent reverse routes", () => {
 
 		await ReverseRequests["ExtHostChatAgents2$invokeAgent"].Run(
 			["7", Request, Context],
+
 			State,
 		);
 
@@ -153,6 +162,7 @@ describe("chat agent reverse routes", () => {
 		await expect(
 			ReverseRequests["ExtHostChatAgents2$invokeAgent"].Run(
 				{ request: Request },
+
 				State,
 			),
 		).rejects.toThrow();
@@ -173,15 +183,20 @@ describe("chat agent reverse routes", () => {
 					request: Request,
 					result: Result,
 				},
+
 				State,
 			),
 		).toEqual([{ title: "Next" }]);
 
 		expect(Proxy.$provideFollowups.mock.calls[0]).toEqual([
 			Request,
+
 			3,
+
 			Result,
+
 			Context,
+
 			CancellationTokenStub,
 		]);
 
@@ -190,26 +205,32 @@ describe("chat agent reverse routes", () => {
 		expect(
 			await ReverseRequests["ExtHostChatAgents2$provideChatTitle"].Run(
 				{ handle: 3, history: History },
+
 				State,
 			),
 		).toBe("title");
 
 		expect(Proxy.$provideChatTitle.mock.calls[0]).toEqual([
 			3,
+
 			History,
+
 			CancellationTokenStub,
 		]);
 
 		expect(
 			await ReverseRequests["ExtHostChatAgents2$provideChatSummary"].Run(
 				{ handle: 3, history: History },
+
 				State,
 			),
 		).toBe("summary");
 
 		expect(Proxy.$provideChatSummary.mock.calls[0]).toEqual([
 			3,
+
 			History,
+
 			CancellationTokenStub,
 		]);
 	});
@@ -219,21 +240,25 @@ describe("chat agent reverse routes", () => {
 
 		await ReverseNotifications["ExtHostChatAgents2$setRequestTools"].Run(
 			{ requestId: "request-1", tools: { tool: true } },
+
 			State,
 		);
 
 		expect(Proxy.$setRequestTools.mock.calls[0]).toEqual([
 			"request-1",
+
 			{ tool: true },
 		]);
 
 		await ReverseNotifications["ExtHostChatAgents2$setYieldRequested"].Run(
 			{ requestId: "request-1", value: true },
+
 			State,
 		);
 
 		expect(Proxy.$setYieldRequested.mock.calls[0]).toEqual([
 			"request-1",
+
 			true,
 		]);
 	});

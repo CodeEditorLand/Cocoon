@@ -112,9 +112,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 			}
 
 			if (Policy.RequireToken && !Token) {
-				throw new Error(
-					`Relay:Policy:Token:missing:${Record.Route}`,
-				);
+				throw new Error(`Relay:Policy:Token:missing:${Record.Route}`);
 			}
 
 			RequireTLS(Policy, Record.Route);
@@ -122,9 +120,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 			ConnectionInfo = Connection(Address, Policy);
 		} catch (Failure: any) {
 			return Promise.reject(
-				Failure instanceof Error
-					? Failure
-					: new Error(String(Failure)),
+				Failure instanceof Error ? Failure : new Error(String(Failure)),
 			);
 		}
 
@@ -135,9 +131,9 @@ export default (Options: RelayOptions = {}): RelayHook => {
 
 			Options: ConnectionInfo.Options,
 
-			Parameters,
-
 			ParamText: JSON.stringify(Parameters),
+
+			Parameters,
 
 			Surface,
 

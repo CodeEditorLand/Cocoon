@@ -321,13 +321,13 @@ const ExtHostContext: Record<string, { nid: number; sid: string }> = {
 
 	ExtHostNotebook: { nid: 38, sid: "ExtHostNotebook" },
 
-	ExtHostNotebookDocuments: { nid: 39, sid: "ExtHostNotebookDocuments" },
-
 	ExtHostNotebookDocumentSaveParticipant: {
 		nid: 44,
 
 		sid: "ExtHostNotebookDocumentSaveParticipant",
 	},
+
+	ExtHostNotebookDocuments: { nid: 39, sid: "ExtHostNotebookDocuments" },
 
 	ExtHostOutputService: { nid: 40, sid: "ExtHostOutputService" },
 
@@ -2106,7 +2106,7 @@ describe("Cocoon reverse bridge", () => {
 
 			"/i.ts",
 		]) {
-			MarkRelayedDocumentAdded({ scheme: "file", path: Path });
+			MarkRelayedDocumentAdded({ path: Path, scheme: "file" });
 		}
 
 		expect(
@@ -2341,7 +2341,7 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/a.ts" });
+		MarkRelayedDocumentAdded({ path: "/a.ts", scheme: "file" });
 
 		const Reply = await Reverse.Request(
 			"$provideCompletionItems",
@@ -2411,13 +2411,7 @@ describe("Cocoon reverse bridge", () => {
 
 		expect(Calls[2]!.Method).toBe("$provideWorkspaceSymbols");
 
-		expect(Calls[2]!.Args).toEqual([
-			9,
-
-			"fibonacci",
-
-			CancellationTokenStub,
-		]);
+		expect(Calls[2]!.Args).toEqual([9, "fibonacci", CancellationTokenStub]);
 	});
 
 	it("language-feature semantic-token routes decode VSBuffer replies", async () => {
@@ -2525,9 +2519,9 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/a.ts" });
+		MarkRelayedDocumentAdded({ path: "/a.ts", scheme: "file" });
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/s.ts" });
+		MarkRelayedDocumentAdded({ path: "/s.ts", scheme: "file" });
 
 		const Context = {
 			verbosityRequest: {
@@ -2651,7 +2645,7 @@ describe("Cocoon reverse bridge", () => {
 	it("language-feature file decoration batches and unwraps the reply", async () => {
 		const Calls: Call[] = [];
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/e.ts" });
+		MarkRelayedDocumentAdded({ path: "/e.ts", scheme: "file" });
 
 		const Result = await CreateReverse(
 			{
@@ -3670,7 +3664,7 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/a.ts" });
+		MarkRelayedDocumentAdded({ path: "/a.ts", scheme: "file" });
 
 		const URI = {
 			authority: "",
@@ -5482,11 +5476,11 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/orig.ts" });
+		MarkRelayedDocumentAdded({ path: "/orig.ts", scheme: "file" });
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/mod.ts" });
+		MarkRelayedDocumentAdded({ path: "/mod.ts", scheme: "file" });
 
-		MarkRelayedDocumentAdded({ scheme: "file", path: "/r.ts" });
+		MarkRelayedDocumentAdded({ path: "/r.ts", scheme: "file" });
 
 		const URI = (Path: string) => ({
 			authority: "",

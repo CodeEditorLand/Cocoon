@@ -87,8 +87,7 @@ const NormalizePath = (Path: string): string => {
 	let Normalized = Decoded.replace(/\\/g, "/");
 
 	if (/^\/[A-Za-z]:/.test(Normalized)) {
-		Normalized =
-			"/" + Normalized[1]!.toLowerCase() + Normalized.slice(2);
+		Normalized = "/" + Normalized[1]!.toLowerCase() + Normalized.slice(2);
 	}
 
 	return Normalized;
@@ -185,7 +184,9 @@ const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
 
 	try {
 		Args = JSON.parse(
-			MethodDecoder.decode(Bytes.subarray(ArgsStart, ArgsStart + ArgsLength)),
+			MethodDecoder.decode(
+				Bytes.subarray(ArgsStart, ArgsStart + ArgsLength),
+			),
 		);
 	} catch {
 		return undefined;
@@ -316,6 +317,7 @@ export const ResetDocumentRelayReadiness = (): void => {
  */
 export const WaitForRelayedDocument = (
 	Key: string,
+
 	BudgetMilliseconds: number = DefaultBudgetMilliseconds,
 ): Promise<DocumentReadiness> => {
 	if (Delivered.has(Key)) return Promise.resolve("Delivered");
