@@ -167,8 +167,9 @@
  *   `MainThreadTerminalServiceShape/$resize`,
  *   `MainThreadTextEditorsShape/$showTextDocument` and
  *   `MainThreadWorkspaceShape/$saveAs` are legacy/upstream-only spellings:
- *   the Rest protocol facts (`proxies.json`/`schemas.json`) do not declare
- *   them and the compiled ext-host protocol has no such methods, so they stay
+ *   the Rest protocol facts (`Store::Contract::Proxy`/`Store::Contract::Schema`
+ *   rows in `Target/Knowledge.redb`) do not declare them and the compiled
+ *   ext-host protocol has no such methods, so they stay
  *   as explicit legacy rows unresolved against `MainContext` (reported by
  *   `Maintain/Test/RelayTable.rs`) while their wire values keep mapping to
  *   existing Mountain routes

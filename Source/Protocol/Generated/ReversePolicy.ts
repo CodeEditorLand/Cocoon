@@ -9,9 +9,9 @@
  *   from `Maintain Derive::Reverse` (684 rows: 347 notifications and 337
  *   requests over 680 distinct keys; `Key`, `Kind`, `Shape`, `Proxy`). It is an
  *   output, not an input: `Derive::Reverse` derives the facts from the Rest
- *   protocol facts (`proxies.json`/`schemas.json` `ExtHost*Shape`/
- *   `MainThread*Shape` methods), the Mountain/Vine sender scan and the
- *   authored policy below.
+ *   protocol facts (`Store::Contract::Proxy`/`Store::Contract::Schema` rows in
+ *   `Target/Knowledge.redb`: `ExtHost*Shape`/`MainThread*Shape` methods), the
+ *   Mountain/Vine sender scan and the authored policy below.
  * - `RouteKeyGroups`: authored route keys with no Mountain/Vine sender
  *   witness, each group carrying its reason (legacy aliases, wire aliases,
  *   canonical method routes, legacy `ExtHost*$*` spellings).
@@ -5437,9 +5437,10 @@ export const WorkbenchOnlyCallbacks: Readonly<Record<string, { readonly Files: r
 };
 
 /**
- * `ExtHost*` protocol interfaces whose Rest `proxies.json` interface name
- * differs from the runtime `ExtHostContext` proxy key. The protocol-facts
- * audit resolves a method through the alias before checking reverse targets.
+ * `ExtHost*` protocol interfaces whose Rest `Store::Contract::Proxy`
+ * interface name differs from the runtime `ExtHostContext` proxy key. The
+ * protocol-facts audit resolves a method through the alias before checking
+ * reverse targets.
  */
 export const ProtocolShapeAliases: Readonly<Record<string, string>> = {
 	"ExtHostNotebookDocumentsAndEditors": "ExtHostNotebook"

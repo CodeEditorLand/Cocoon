@@ -83,16 +83,18 @@
  *   methods; the `WindowUI`/Sky `env.openExternal` routing, `showTextDocument`
  *   round-trip, numeric message-action handles and debug breakpoint removal
  *   reuse existing routes.
- * - `protocol facts coverage stays closed`: streams the Rest protocol facts
- *   (`Element/Rest/Generated/Fact/proxies.json` and `schemas.json`) for every
- *   `ExtHost*Shape` method in `extHost.protocol.ts` and requires each one to
- *   be a reverse `Shape`/`Proxy` target (resolving
- *   `ProtocolShapeAliases` when the schema interface name differs from the
- *   runtime `ExtHostContext` key), a `WorkbenchOnlyFileMethods` /
- *   `WorkbenchOnlyCallbacks` entry, or an explicit `UnmappedProtocolMethods`
- *   entry. `UnmappedProtocolMethods` stays at 3 justified entries and
- *   `ProtocolShapeAliases` at 1 alias; the live tables stay at 690 distinct
- *   keys and the workbench allowlist at 15 files / 71 methods.
+ * - `protocol facts coverage stays closed`: imports the generated
+ *   `ReverseProtocol` projection (`ReverseProtocolProxies` and
+ *   `ReverseProtocolShapes`, selected from the Rest `Store::Contract::Proxy`
+ *   and `Store::Contract::Schema` rows) for every `ExtHost*Shape` method in
+ *   `extHost.protocol.ts` and requires each one to be a reverse
+ *   `Shape`/`Proxy` target (resolving `ProtocolShapeAliases` when the schema
+ *   interface name differs from the runtime `ExtHostContext` key), a
+ *   `WorkbenchOnlyFileMethods` / `WorkbenchOnlyCallbacks` entry, or an
+ *   explicit `UnmappedProtocolMethods` entry. `UnmappedProtocolMethods` stays
+ *   at 3 justified entries and `ProtocolShapeAliases` at 1 alias; the live
+ *   tables stay at 690 distinct keys and the workbench allowlist at 15 files /
+ *   71 methods.
  * - `workbench proxy calls stay shape-aligned`: every `_proxy.$method` call
  *   in a compiled `mainThread*.js` that names an `ExtHostContext` proxy shape
  *   resolves through a reverse route whose `Shape`/`Proxy` pair matches that
@@ -105,9 +107,10 @@
  *   reuses the existing route key and `MainThreadNotebooks.rs` stays a
  *   dynamic sender.
  * - `MUST` stay deterministic and static: reads the checked-in compiled Rest
- *   output, the Rest protocol facts and Rust source with `fs`; it does not
- *   build, run a server, issue RPC or execute an extension host. The reverse
- *   tables are imported only for their keys, shapes and proxy targets.
+ *   output and Rust source with `fs` and imports the generated reverse tables
+ *   and `ReverseProtocol` projection; it does not build, run a server, issue
+ *   RPC or execute an extension host. The reverse tables are imported only
+ *   for their keys, shapes and proxy targets.
  *
  * ## Limits
  *
@@ -120,12 +123,11 @@
  *   `mainThread*.js` files (`_proxy.$...`, `proxy.$...` and `this._actual.$...`
  *   in `ExtensionHostProxy`); a future different proxy binding would not be
  *   seen.
- * - The protocol-facts scan is a line-oriented reader of the pretty-printed
- *   `schemas.json`, not a full JSON parser: it assumes each interface entry
- *   carries `"ID"`, `"Kind"`, `"Name"`, `"Members"` and `"Holes"` on their own
- *   lines, the same assumptions `Derive::Reverse::Protocol` relies on for the
- *   fact rows. It compares declared methods and reverse targets, not handler
- *   behaviour.
+ * - The protocol projection is the generated typed `ReverseProtocol` module:
+ *   `ReverseProtocolProxies` carries the `ExtHost*` proxy `ID`/`Interface`
+ *   rows and `ReverseProtocolShapes` the `ExtHost*` interface `$` method
+ *   names selected from the Rest facts without inheritance resolution. It
+ *   compares declared methods and reverse targets, not handler behaviour.
  * - `WorkbenchOnlyReasons` is the legacy file-scoped allowlist and is empty;
  *   `WorkbenchOnlyCallbacks` (method -> exact files) and
  *   `WorkbenchOnlyFileMethods` (exact file -> exact methods) narrow every
@@ -139,8 +141,6 @@
  */
 
 import fs from "node:fs";
-
-import * as readline from "node:readline";
 
 import path from "node:path";
 
@@ -166,6 +166,11 @@ import {
 	WorkbenchOnlyFileMethods,
 	WorkbenchOnlyReasons,
 } from "../../Source/Protocol/Generated/ReversePolicy.js";
+
+import {
+	ReverseProtocolProxies,
+	ReverseProtocolShapes,
+} from "../../Source/Protocol/Generated/ReverseProtocol.js";
 
 /** Flattens the shared legacy-alias groups into method -> reason. */
 function BuildLegacyAliasReasons(): Map<string, string> {
@@ -720,117 +725,22 @@ function CollectRoutePairs(
 	return Pairs;
 }
 
-/** Reads the Rest `proxies.json` and streams `schemas.json` interface methods. */
-async function CollectExtHostProtocol(): Promise<{
+/** Builds the ExtHost proxy and shape maps from the generated protocol projection. */
+function CollectExtHostProtocol(): {
 	Proxies: Map<string, string>;
 
 	Shapes: Map<string, Set<string>>;
-}> {
+} {
 	const Proxies = new Map<string, string>();
 
-	const Raw = JSON.parse(
-		fs.readFileSync(
-			path.join(Workspace, "Element/Rest/Generated/Fact/proxies.json"),
-
-			"utf8",
-		),
-	) as Array<{ ID?: string; Interface?: string }>;
-
-	for (const Row of Raw) {
-		if (
-			typeof Row.ID === "string" &&
-			Row.ID.startsWith("ExtHost") &&
-			typeof Row.Interface === "string"
-		) {
-			Proxies.set(Row.Interface, Row.ID);
-		}
+	for (const Row of ReverseProtocolProxies) {
+		Proxies.set(Row.Interface, Row.ID);
 	}
 
 	const Shapes = new Map<string, Set<string>>();
 
-	let Current: string | undefined;
-
-	let Kind = "";
-
-	let InMembers = false;
-
-	const Reader = readline.createInterface({
-		crlfDelay: Infinity,
-
-		input: fs.createReadStream(
-			path.join(Workspace, "Element/Rest/Generated/Fact/schemas.json"),
-
-			"utf8",
-		),
-	});
-
-	for await (const Line of Reader) {
-		const Text = Line.trim();
-
-		if (Text.startsWith('"ID":')) {
-			Current =
-				/^"ID": "vs\/workbench\/api\/common\/extHost\.protocol\.ts#([^"]+)"/.exec(
-					Text,
-				)?.[1];
-
-			Kind = "";
-
-			InMembers = false;
-
-			continue;
-		}
-
-		if (!Current) continue;
-
-		if (Text.startsWith('"Kind":')) {
-			Kind = Text.split('"')[3] ?? "";
-
-			continue;
-		}
-
-		if (Text.startsWith('"Name":') && Kind === "interface" && !InMembers) {
-			const Name = Text.split('"')[3] ?? "";
-
-			if (Name !== Current) {
-				Current = undefined;
-
-				continue;
-			}
-
-			if (!Name.startsWith("ExtHost")) {
-				Current = undefined;
-
-				continue;
-			}
-
-			Shapes.set(Name, new Set());
-
-			continue;
-		}
-
-		if (Text.startsWith('"Members":')) {
-			InMembers = true;
-
-			continue;
-		}
-
-		if (InMembers) {
-			if (Text.startsWith('"Holes":')) {
-				InMembers = false;
-
-				Current = undefined;
-
-				Kind = "";
-
-				continue;
-			}
-
-			const Value = /^"Name": "([^"]+)"/.exec(Text)?.[1];
-
-			if (Value?.startsWith("$") && Current) {
-				Shapes.get(Current)?.add(Value);
-			}
-		}
+	for (const Row of ReverseProtocolShapes) {
+		Shapes.set(Row.Name, new Set(Row.Methods));
 	}
 
 	return { Proxies, Shapes };
@@ -1404,8 +1314,8 @@ describe("Cocoon reverse audit", () => {
 		).toEqual([]);
 	});
 
-	it("classifies every ExtHost protocol method from the Rest facts", async () => {
-		const { Proxies, Shapes } = await CollectExtHostProtocol();
+	it("classifies every ExtHost protocol method from the generated protocol projection", () => {
+		const { Proxies, Shapes } = CollectExtHostProtocol();
 
 		const { Keys, Notifications, Requests } = CollectReverse();
 
