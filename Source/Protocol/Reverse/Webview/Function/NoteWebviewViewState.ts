@@ -27,6 +27,7 @@ export default (
 		Position: number;
 	},
 ): void => {
+
 	const Record = EnsureWebviewRecord(State, Handle, Input.Kind);
 
 	Record.Visible = Input.Visible;

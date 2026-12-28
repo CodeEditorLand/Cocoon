@@ -17,6 +17,7 @@ import {
 
 /** Decodes the JSON payload of an `extensionHostMessage` notification through the boundary runtime. */
 export default (Parameter: string): Uint8Array => {
+
 	const Decoded = DecodeBoundaryJSON(Parameter);
 
 	if (!Decoded.Accept) {

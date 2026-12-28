@@ -9,6 +9,7 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 /** Normalizes the optional `$setSelectedSourceControl` handle. */
 
 export default (Raw: any): number | undefined => {
+
 	if (Raw === undefined || Raw === null || Raw === "") return undefined;
 
 	if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;

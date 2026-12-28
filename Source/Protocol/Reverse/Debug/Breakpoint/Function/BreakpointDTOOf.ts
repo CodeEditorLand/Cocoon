@@ -11,6 +11,7 @@ import BreakpointIDOf from "./BreakpointIDOf.js";
 /** Normalizes one breakpoint record to the vanilla `IBreakpointDTO` shape. */
 
 export default (Raw: any): any => {
+
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) return undefined;
 
 	const ID = BreakpointIDOf(Raw);
@@ -79,6 +80,7 @@ export default (Raw: any): any => {
 				? DataIDRaw
 				: DataIDRaw !== undefined && DataIDRaw !== null
 					? String(DataIDRaw)
+
 					: "";
 
 		Out.label =

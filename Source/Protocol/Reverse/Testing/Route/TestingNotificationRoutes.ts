@@ -21,6 +21,7 @@ import TestingSetDefaultRunProfilesRoute from "./Function/TestingSetDefaultRunPr
 /** Testing callback notification routes. */
 
 const TestingNotificationRoutes: Record<string, ReverseRoute> = {
+
 	ExtHostTesting$acceptDiff: TestingAcceptDiffRoute(),
 
 	ExtHostTesting$cancelExtensionTestRun: TestingCancelRunRoute(),

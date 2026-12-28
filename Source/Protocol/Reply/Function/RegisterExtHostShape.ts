@@ -10,6 +10,7 @@ import ReplyState from "../Value/ReplyState.js";
 
 /** Records the stable rpcId -> shape map from the MainContext proxy identifiers. */
 export default (MainContext: Readonly<Record<string, unknown>>): void => {
+
 	ReplyState.ShapeByRPCID.clear();
 
 	for (const [Name, Identifier] of Object.entries(MainContext)) {

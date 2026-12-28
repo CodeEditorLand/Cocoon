@@ -9,6 +9,7 @@ import { NormalizeURI } from "../../../InitData.js";
 /** Sanitizes one Mountain marker DTO into the vanilla `IMarkerData` fields. */
 
 export default (Marker: any): any => {
+
 	if (!Marker || typeof Marker !== "object" || Array.isArray(Marker)) {
 		return undefined;
 	}

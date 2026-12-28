@@ -6,6 +6,7 @@
 
 /** Workbench runtime classes loaded from the Rest output. */
 export default interface BridgeRuntime {
+
 	readonly VSBuffer?: any;
 
 	readonly SerializableObjectWithBuffers?: any;

@@ -75,6 +75,7 @@ export default (
 		Pending: Promise<unknown>,
 	) => Promise<unknown>,
 ): Ledger => {
+
 	State.ActiveRelay = Relay;
 
 	RegisterExtHostShape(MainContext);
@@ -166,6 +167,7 @@ export default (
 
 											Pending,
 										)
+
 									: Pending;
 							}
 

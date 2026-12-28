@@ -21,6 +21,7 @@ import CommentsLfAuthURIOf from "../../Helper/Function/CommentsLfAuthURIOf.js";
 /** Toggle-reaction route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

@@ -15,6 +15,7 @@ export default (
 
 	ID: string,
 ): number => {
+
 	if (Value === undefined || Value === null) return 0;
 
 	if (typeof Value === "number" && Number.isFinite(Value) && Value >= 0) {

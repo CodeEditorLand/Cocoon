@@ -9,6 +9,7 @@ import type TaskFlowProviderRef from "../../Contract/Interface/TaskFlowProviderR
 /** Builds the `validTypes` map passed to `$provideTasks`. */
 
 export default (Providers: TaskFlowProviderRef[]): Record<string, boolean> => {
+
 	const Valid: Record<string, boolean> = {
 		process: true,
 

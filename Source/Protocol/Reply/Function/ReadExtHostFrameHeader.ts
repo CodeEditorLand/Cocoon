@@ -6,6 +6,7 @@
 
 /** Header fields of one serialized RPCProtocol frame. */
 export interface ExtHostFrameHeader {
+
 	readonly Type: number;
 
 	readonly RequestID: number;
@@ -18,6 +19,7 @@ export interface ExtHostFrameHeader {
 const Decoder = new TextDecoder();
 
 const AsBytes = (Input: unknown): Uint8Array | undefined => {
+
 	if (Input instanceof Uint8Array) return Input;
 
 	if (Input instanceof ArrayBuffer) return new Uint8Array(Input);
@@ -35,6 +37,7 @@ const AsBytes = (Input: unknown): Uint8Array | undefined => {
 
 /** Reads type, request ID, and for requests the rpcId and method name. */
 export default (Input: unknown): ExtHostFrameHeader | undefined => {
+
 	const Bytes = AsBytes(Input);
 
 	if (!Bytes || Bytes.length < 5) return undefined;

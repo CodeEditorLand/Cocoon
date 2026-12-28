@@ -46,6 +46,7 @@ const Fn = function (
 
 	Key: string,
 ): any {
+
 	if (Array.isArray(Payload)) return Payload[Index];
 
 	if (Payload && typeof Payload === "object") {

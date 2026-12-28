@@ -8,6 +8,7 @@ import type RelayPolicy from "../Interface/RelayPolicy.js";
 
 /** Remote policy: non-loopback gRPC with token and TLS required. */
 const RemotePolicy: RelayPolicy = {
+
 	LoopbackOnly: false,
 
 	RequireToken: true,

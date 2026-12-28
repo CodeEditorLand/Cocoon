@@ -8,6 +8,7 @@ import CocoonTiles from "../Value/CocoonTiles.js";
 
 /** Returns every malformed or duplicate tile ID (must be empty). */
 export default (): string[] => {
+
 	const Errors: string[] = [];
 
 	const Seen = new Set<string>();

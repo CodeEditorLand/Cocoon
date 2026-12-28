@@ -6,6 +6,7 @@
 
 /** One resolved route record (mirrors Vine `Route::Record`). */
 export default interface RouteRecord {
+
 	readonly Route: string;
 
 	readonly Shell: string;

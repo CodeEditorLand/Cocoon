@@ -169,6 +169,7 @@ import {
 
 /** Flattens the shared legacy-alias groups into method -> reason. */
 function BuildLegacyAliasReasons(): Map<string, string> {
+
 	const Reasons = new Map<string, string>();
 
 	for (const Group of LegacyAliasGroups) {
@@ -212,6 +213,7 @@ const MainThreadDirs = [
 
 /** Shape of one imported reverse route (only the audited fields). */
 interface AuditedRoute {
+
 	readonly Kind?: string;
 
 	readonly Proxy?: unknown;
@@ -221,6 +223,7 @@ interface AuditedRoute {
 
 /** One `mainThread*.js` call of an ext-host proxy method. */
 interface CallerEvidence {
+
 	readonly Files: string[];
 
 	readonly Method: string;
@@ -228,6 +231,7 @@ interface CallerEvidence {
 
 /** One Rust send call whose method expression is not a static literal. */
 interface DynamicSender {
+
 	readonly Expression: string;
 
 	readonly File: string;
@@ -235,6 +239,7 @@ interface DynamicSender {
 
 /** One parsed Rust call. */
 interface RustCall {
+
 	readonly Args: string[];
 
 	readonly Index: number;
@@ -244,6 +249,7 @@ interface RustCall {
 
 /** One method resolved from a Rust expression. */
 interface ResolvedMethod {
+
 	readonly Kind: "Dynamic" | "Method";
 
 	readonly Value: string;
@@ -251,6 +257,7 @@ interface ResolvedMethod {
 
 /** Escapes one literal for use in a regular expression. */
 function EscapeRegex(Text: string): string {
+
 	return Text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
@@ -260,6 +267,7 @@ function WalkFiles(
 
 	Predicate: (Name: string) => boolean,
 ): string[] {
+
 	const Out: string[] = [];
 
 	for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
@@ -277,6 +285,7 @@ function WalkFiles(
 
 /** Removes Rust line and block comments without touching string literals. */
 function StripRustComments(Text: string): string {
+
 	let Out = "";
 
 	let Cursor = 0;
@@ -374,7 +383,9 @@ function StripRustComments(Text: string): string {
 
 /** Finds calls matching `Pattern` and splits their top-level arguments. */
 function FindCalls(Text: string, Pattern: RegExp): RustCall[] {
+
 	const Flags = Pattern.flags.includes("g")
+
 		? Pattern.flags
 		: `${Pattern.flags}g`;
 
@@ -467,6 +478,7 @@ function PrecedingAssignment(
 
 	Before: number,
 ): { Index: number; RHS: string } | undefined {
+
 	const Pattern = new RegExp(
 		`let\\s+${EscapeRegex(Variable)}\\s*(?::[^=]+)?=\\s*([\\s\\S]*?);`,
 
@@ -494,6 +506,7 @@ function ResolvePrefix(
 
 	Before: number,
 ): string | undefined {
+
 	const EnumMatch = /(?:Target|IPCTarget)::Enum::([A-Za-z0-9_]+)/.exec(Expr);
 
 	if (EnumMatch) return EnumMatch[1];
@@ -529,6 +542,7 @@ function ResolveFormat(
 
 	Before: number,
 ): string | undefined {
+
 	const Call = FindCalls(Expr, /format!/)[0];
 
 	if (!Call || Call.Args.length < 1) return undefined;
@@ -562,6 +576,7 @@ function ResolveDirect(
 
 	Before: number,
 ): ResolvedMethod {
+
 	let Value = Expr.trim();
 
 	Value = Value.replace(/^&/, "");
@@ -581,6 +596,7 @@ function ResolveDirect(
 
 		return Formatted
 			? { Kind: "Method", Value: Formatted }
+
 			: { Kind: "Dynamic", Value };
 	}
 
@@ -601,6 +617,7 @@ function ResolveMethodExpr(
 
 	Before: number,
 ): ResolvedMethod {
+
 	let Value = Expr.trim();
 
 	Value = Value.replace(/^&/, "");
@@ -646,6 +663,7 @@ function ResolveMethodExpr(
 
 /** Builds the reverse key/target sets from the imported tables. */
 function CollectReverse(): {
+
 	Keys: Set<string>;
 
 	Notifications: Readonly<Record<string, AuditedRoute>>;
@@ -654,6 +672,7 @@ function CollectReverse(): {
 
 	Targets: Set<string>;
 } {
+
 	const Notifications = ReverseNotifications as Readonly<
 		Record<string, AuditedRoute>
 	>;
@@ -695,6 +714,7 @@ function CollectRoutePairs(
 
 	Requests: Readonly<Record<string, AuditedRoute>>,
 ): Set<string> {
+
 	const Pairs = new Set<string>();
 
 	for (const [Key, Route] of [
@@ -705,11 +725,13 @@ function CollectRoutePairs(
 		const Shapes =
 			typeof Route.Shape === "string"
 				? Route.Shape.split("|")
+
 				: (DynamicShapeTargets[Key] ?? []);
 
 		const Proxies =
 			typeof Route.Proxy === "string"
 				? Route.Proxy.split("|")
+
 				: (DynamicProxyTargets[Key] ?? []);
 
 		for (const Shape of Shapes) {
@@ -722,10 +744,12 @@ function CollectRoutePairs(
 
 /** Reads the Rest `proxies.json` and streams `schemas.json` interface methods. */
 async function CollectExtHostProtocol(): Promise<{
+
 	Proxies: Map<string, string>;
 
 	Shapes: Map<string, Set<string>>;
 }> {
+
 	const Proxies = new Map<string, string>();
 
 	const Raw = JSON.parse(
@@ -838,6 +862,7 @@ async function CollectExtHostProtocol(): Promise<{
 
 /** Scans the compiled Rest `mainThread*.js` callers for proxy calls. */
 function CollectWorkbenchCallers(): Map<string, string[]> {
+
 	const Callers = new Map<string, Set<string>>();
 
 	for (const Dir of MainThreadDirs) {
@@ -875,10 +900,12 @@ function CollectWorkbenchCallers(): Map<string, string[]> {
 
 /** Scans Mountain's Rust source for cocoon-main senders. */
 function CollectMountainSenders(): {
+
 	Dynamic: DynamicSender[];
 
 	Methods: Map<string, string[]>;
 } {
+
 	const Methods = new Map<string, Set<string>>();
 
 	const Dynamic: DynamicSender[] = [];
@@ -1083,6 +1110,7 @@ function CollectMountainSenders(): {
 
 /** Returns the classification of one reverse key. */
 function ClassifyReverseKey(Method: string): "LegacyAlias" | "Mapped" {
+
 	return LegacyAliasReasons.has(Method) ? "LegacyAlias" : "Mapped";
 }
 
@@ -1219,6 +1247,7 @@ describe("Cocoon reverse audit", () => {
 					Method,
 
 					Result: LegacyAliasReasons.has(Method)
+
 						? "LegacyAlias"
 						: "Mapped",
 				});
@@ -1457,6 +1486,7 @@ describe("Cocoon reverse audit", () => {
 					) ||
 					Allowlisted.has(Method)
 				)
+
 					continue;
 
 				const Explicit = [...Names]
@@ -1535,14 +1565,17 @@ describe("Cocoon reverse audit", () => {
 					const Method = Match[1]!;
 
 					if (Shapes.some((Shape) => Pairs.has(`${Shape}|${Method}`)))
+
 						continue;
 
 					if (WorkbenchOnlyCallbacks[Method]?.Files.includes(Name))
+
 						continue;
 
 					if (
 						WorkbenchOnlyFileMethods[Name]?.Methods.includes(Method)
 					)
+
 						continue;
 
 					if (
@@ -1553,6 +1586,7 @@ describe("Cocoon reverse audit", () => {
 								],
 						)
 					)
+
 						continue;
 
 					Mismatched.push(

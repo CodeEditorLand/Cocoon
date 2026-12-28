@@ -7,5 +7,6 @@
 /** Stable map key for one terminal id. */
 
 export default (ID: string | number): string => {
+
 	return String(ID);
 };

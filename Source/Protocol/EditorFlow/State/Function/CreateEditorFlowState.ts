@@ -13,6 +13,7 @@ import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
 /** Creates an empty editor-flow state. */
 
 export default (): EditorFlowState => {
+
 	return {
 		ActiveEditor: null,
 

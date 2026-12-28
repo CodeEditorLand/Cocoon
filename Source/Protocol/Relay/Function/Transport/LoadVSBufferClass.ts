@@ -18,6 +18,7 @@ import State from "../../Value/State.js";
  * file URL must be used so `instanceof VSBuffer` in `serializeReplyOK` holds.
  */
 export default (): Promise<any> => {
+
 	if (State.VSBufferClassPromise) return State.VSBufferClassPromise;
 
 	const Loading = (async () => {

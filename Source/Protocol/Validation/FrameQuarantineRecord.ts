@@ -15,6 +15,7 @@
 import type { FrameDiagnostic } from "./FrameDiagnostic.js";
 
 export interface FrameQuarantineRecord {
+
 	readonly Disposition: "Quarantine";
 
 	readonly ByteLength: number;
@@ -27,12 +28,14 @@ export interface FrameQuarantineRecord {
 }
 
 export interface FrameQuarantineOption {
+
 	readonly PreviewBytes?: number;
 
 	readonly FingerprintBytes?: number;
 }
 
 export interface FrameQuarantineSnapshot {
+
 	readonly RecordCount: number;
 
 	readonly RetainedBytes: number;
@@ -43,6 +46,7 @@ export interface FrameQuarantineSnapshot {
 }
 
 export interface FrameQuarantine {
+
 	Admit(Bytes: unknown): FrameQuarantineRecord | undefined;
 
 	Snapshot(): FrameQuarantineSnapshot;

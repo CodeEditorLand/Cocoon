@@ -7,6 +7,7 @@
 /** Unwraps the task DTO from `[task, options]` or `{ task, ... }`. */
 
 export default (Payload: any): any => {
+
 	if (Array.isArray(Payload)) {
 		const First = Payload[0];
 

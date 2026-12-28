@@ -16,6 +16,7 @@ import State from "../Value/State.js";
 
 /** Loads the workbench buffer/proxy/protocol classes from the Rest output. */
 export default (): Promise<BridgeRuntime | undefined> => {
+
 	if (State.RuntimePromise) return State.RuntimePromise;
 
 	const Loading = (async () => {

@@ -19,6 +19,7 @@ const Fn = (
 
 	Method: string,
 ): {
+
 	Handle: string | number;
 
 	InitData: any;
@@ -27,6 +28,7 @@ const Fn = (
 
 	ViewType: string;
 } => {
+
 	let HandleRaw: any;
 
 	let ViewTypeRaw: any;

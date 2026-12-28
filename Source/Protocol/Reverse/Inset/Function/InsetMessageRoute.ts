@@ -19,6 +19,7 @@ import InsetMessageOf from "./InsetMessageOf.js";
 /** Builds the `ExtHostEditorInsets.$onDidReceiveMessage(handle, message)` route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

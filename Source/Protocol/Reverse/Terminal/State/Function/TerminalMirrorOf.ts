@@ -15,6 +15,7 @@ import NewTerminalMirror from "./NewTerminalMirror.js";
 /** Returns (creating on first use) the terminal mirror for `State`. */
 
 export default (State: ReverseState): ReverseTerminalMirror => {
+
 	if (State.Terminals) return State.Terminals;
 
 	let Mirror = TerminalMirrors.get(State);

@@ -18,6 +18,7 @@ declare const __LAND_COCOON_ROUTE__: RouteRecord | undefined;
 
 /** Reads the route record from the environment with the Sidecar defaults. */
 export default (Env?: NodeJS.ProcessEnv): RouteRecord => {
+
 	// The bundle plan bakes the resolved record into the build defines. Use it
 	// whenever the caller did not pass a different environment, so bundled
 	// callers neither read six env keys nor allocate a record per call.
@@ -39,6 +40,7 @@ export default (Env?: NodeJS.ProcessEnv): RouteRecord => {
 			? RouteEnv
 			: ProfileEnv.length > 0
 				? (PresetOfProfile(ProfileEnv) ?? ProfileEnv)
+
 				: DefaultRoute;
 
 	return {

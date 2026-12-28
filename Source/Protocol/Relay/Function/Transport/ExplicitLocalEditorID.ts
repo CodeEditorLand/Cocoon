@@ -11,6 +11,7 @@
  * "another editor opened in the meantime".
  */
 export default (Value: unknown): string | undefined => {
+
 	const Candidate =
 		Value && typeof Value === "object"
 			? (Value as Record<string, unknown>)["editorId"]

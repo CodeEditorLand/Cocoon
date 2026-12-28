@@ -11,6 +11,7 @@ import WrapVSBuffer from "./WrapVSBuffer.js";
 /** Wraps one buffer-shaped value in a real ext-host `VSBuffer`. */
 
 export default async (Value: any): Promise<any | undefined> => {
+
 	const Bytes = BytesOf(Value);
 
 	if (!Bytes) return undefined;

@@ -10,6 +10,7 @@
  * fired when `CancelOperation` names the request's identifier.
  */
 export default interface MountainRequestCancellationToken {
+
 	readonly isCancellationRequested: boolean;
 
 	onCancellationRequested(Listener: () => void): { dispose(): void };

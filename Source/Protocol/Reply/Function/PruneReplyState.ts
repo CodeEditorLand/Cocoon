@@ -14,6 +14,7 @@ const MaxForwardedReplies = 4096;
 
 /** Removes expired request IDs and caps the tracking maps. */
 export default (): void => {
+
 	const Now = ReplyState.Clock.Uptime();
 
 	for (const [RequestID, Created] of ReplyState.Owned) {

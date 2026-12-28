@@ -20,6 +20,7 @@ export default (
 
 	Message: string = "",
 ): void => {
+
 	if (Stream.destroyed || Stream.closed) {
 		return;
 	}

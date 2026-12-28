@@ -7,6 +7,7 @@
 /** Canonical JSON text for configuration signatures (sorted object keys). */
 
 const Fn = (Value: any): string => {
+
 	if (Array.isArray(Value)) {
 		return `[${Value.map(Fn).join(",")}]`;
 	}

@@ -12,6 +12,7 @@ import FailureMessage from "./FailureMessage.js";
  * degrade to `undefined` instead of failing the extension host.
  */
 export default (Failure: unknown): boolean => {
+
 	const Message = FailureMessage(Failure);
 
 	return (

@@ -19,6 +19,7 @@ import SCMCallbackHandleOf from "./SCMCallbackHandleOf.js";
 /** Builds the `$executeResourceCommand` request route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 
@@ -72,9 +73,9 @@ export default (): ReverseRoute => {
 			const Correlation = `scm:${SourceControlHandle}:${ResourceHandle}`;
 
 			RecordEffect("CommandExecuted", {
-				requestId: Correlation,
-
 				id: Correlation,
+
+				requestId: Correlation,
 			});
 
 			return Result;

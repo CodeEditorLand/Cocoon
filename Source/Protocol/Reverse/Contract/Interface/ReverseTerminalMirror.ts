@@ -9,6 +9,7 @@ import type ReverseTerminalPhase from "../Type/ReverseTerminalPhase.js";
 /** Per-dispatcher mirror of the terminal ids announced by the workbench. */
 
 export default interface ReverseTerminalMirror {
+
 	/** Live terminal ids keyed by their string form. */
 	readonly Live: Map<string, string | number>;
 

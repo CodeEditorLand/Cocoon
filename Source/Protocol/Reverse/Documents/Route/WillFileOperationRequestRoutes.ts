@@ -11,6 +11,7 @@ import WillRunFileOperationRoute from "../FileOperation/Function/WillRunFileOper
 /** Reverse requests for workspace will-file-operation participants. */
 
 const WillFileOperationRequestRoutes: Record<string, ReverseRoute> = {
+
 	$onWillRunFileOperation: WillRunFileOperationRoute(),
 
 	ExtHostFileSystemEventService$onWillRunFileOperation:

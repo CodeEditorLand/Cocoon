@@ -13,6 +13,7 @@ export default (
 
 	Method: string,
 ): { Profile: any; AutomationProfile: any } => {
+
 	let Profile: any;
 
 	let AutomationProfile: any;

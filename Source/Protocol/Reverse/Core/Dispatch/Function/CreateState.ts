@@ -19,6 +19,7 @@ import NewWebviewMirror from "../../../Webview/Function/NewWebviewMirror.js";
 /** Creates the state used by the reverse dispatcher. */
 
 export default (RPC: any, ExtHostContext: any): ReverseState => {
+
 	return {
 		Configuration: undefined,
 

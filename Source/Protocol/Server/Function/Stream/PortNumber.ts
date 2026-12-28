@@ -13,6 +13,7 @@ import {
 
 /** Parses the configured listen port or throws on an invalid value. */
 export default (): number => {
+
 	const Raw = ReadEnvironmentText(COCOON_GRPC_PORT)?.trim();
 
 	if (!Raw) {

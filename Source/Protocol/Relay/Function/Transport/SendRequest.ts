@@ -63,6 +63,7 @@ import ResolveShowTextDocumentEditor from "./ResolveShowTextDocumentEditor.js";
  * never collides with a still-registered cancellation entry on Mountain.
  */
 export default (Request: FlowRequest): Promise<any> => {
+
 	const {
 		Surface,
 

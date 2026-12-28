@@ -14,6 +14,7 @@ export default <Result>(
 
 	Action: () => Result,
 ): Result => {
+
 	const Previous = ReplyState.Current;
 
 	ReplyState.Current = Context;

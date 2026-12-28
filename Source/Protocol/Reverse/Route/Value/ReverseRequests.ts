@@ -372,6 +372,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				TransferRaw &&
 				typeof TransferRaw === "object" &&
 				!Array.isArray(TransferRaw)
+
 					? TransferRaw
 					: { items: [] };
 
@@ -391,6 +392,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 					typeof SourceViewIDRaw === "number") &&
 				String(SourceViewIDRaw).length > 0
 					? String(SourceViewIDRaw)
+
 					: undefined;
 
 			const SourceTreeItemHandles = StringListOf(
@@ -655,9 +657,11 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			const CursorPosition =
 				typeof Payload?.cursorPosition === "number" &&
 				Number.isFinite(Payload.cursorPosition)
+
 					? Payload.cursorPosition
 					: typeof Payload?.position === "number" &&
 						  Number.isFinite(Payload.position)
+
 						? Payload.position
 						: 0;
 
@@ -1117,6 +1121,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				"value",
 			)
+
 				? Payload.value
 				: Payload?.result;
 
@@ -1239,6 +1244,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const ViewIDRaw = Array.isArray(Payload)
+
 				? Payload[0]
 				: (Payload?.viewId ??
 					Payload?.viewID ??
@@ -1257,6 +1263,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			}
 
 			const RawHandles = Array.isArray(Payload)
+
 				? Payload[1]
 				: (Payload?.treeItemHandles ??
 					Payload?.handles ??
@@ -1296,6 +1303,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const ViewIDRaw = Array.isArray(Payload)
+
 				? Payload[0]
 				: (Payload?.viewId ??
 					Payload?.view_identifier ??
@@ -1334,6 +1342,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Raw = Array.isArray(Payload)
+
 				? Payload[0]
 				: (Payload?.entryId ?? Payload?.id ?? Payload);
 
@@ -1341,7 +1350,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				typeof Raw === "string"
 					? Raw
 					: typeof Raw === "number" && Number.isFinite(Raw)
+
 						? String(Raw)
+
 						: "";
 
 			if (EntryID.length === 0) {
@@ -1416,6 +1427,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const Args = Array.isArray(Payload)
+
 				? Payload
 				: [
 						Payload?.providerId ?? Payload?.provider,
@@ -1441,7 +1453,9 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 				Args[2] &&
 				typeof Args[2] === "object" &&
 				!Array.isArray(Args[2])
+
 					? { ...Args[2] }
+
 					: {};
 
 			const Sessions = await ProxyOf(
@@ -1471,6 +1485,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 		Run: async (Payload: any, State: ReverseState) => {
 			const ProviderID = Array.isArray(Payload)
+
 				? Payload[0]
 				: (Payload?.providerId ?? Payload?.provider ?? Payload);
 
@@ -2115,6 +2130,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 				"capabilities",
 			)
+
 				? Record.capabilities
 				: null;
 
@@ -2263,6 +2279,7 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 			const Method = "ExtHostTreeView$getTreeItem";
 
 			const ViewIDRaw = Array.isArray(Payload)
+
 				? Payload[0]
 				: (Payload?.viewId ??
 					Payload?.view_identifier ??

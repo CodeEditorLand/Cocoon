@@ -20,6 +20,7 @@ export default (
 
 	Clock: Clock = SystemClock,
 ): Promise<any> => {
+
 	return new Promise((Resolve) => {
 		let Done = false;
 

@@ -8,6 +8,7 @@ import type TransportRow from "../Interface/TransportRow.js";
 
 /** Every extension-host transport variant, preserved as a mapping. */
 const TransportVariants: Readonly<Record<string, TransportRow>> = {
+
 	Bridge: {
 		Name: "Bridge",
 

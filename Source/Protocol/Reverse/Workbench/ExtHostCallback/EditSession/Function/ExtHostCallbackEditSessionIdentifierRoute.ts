@@ -17,6 +17,7 @@ import ExtHostCallbackWorkspaceFolderOf from "../../Helper/Function/ExtHostCallb
 /** Builds the `ExtHostWorkspace.$getEditSessionIdentifier` request route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

@@ -49,13 +49,16 @@ import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Bound
 
 export type ValidateExtHostFrameResult =
 	| {
+
 			readonly Accept: true;
 
 			readonly Frame: ValidatedExtHostFrame;
 
 			readonly Diagnostics: readonly [];
 	  }
+
 	| {
+
 			readonly Accept: false;
 
 			readonly Diagnostics: readonly FrameDiagnostic[];
@@ -85,6 +88,7 @@ const ReadUInt32BE = (Bytes: Uint8Array, Offset: number): number =>
 		Bytes[Offset + 3]!);
 
 const DecodeUTF8 = (Bytes: Uint8Array): string | undefined => {
+
 	try {
 		return UTF8Decoder.decode(Bytes);
 	} catch {
@@ -94,6 +98,7 @@ const DecodeUTF8 = (Bytes: Uint8Array): string | undefined => {
 };
 
 interface ParsedJSON {
+
 	readonly Value?: unknown;
 
 	readonly Diagnostic?: FrameDiagnostic;
@@ -108,6 +113,7 @@ const ParseJSONText = (
 
 	MalformedCode: "MalformedJSON" | "MalformedReplyJSON",
 ): ParsedJSON => {
+
 	const Decoded = DecodeBoundaryJSON(Text, {
 		ForbiddenKeys: Limit.ForbiddenJSONKeys,
 		MaxArrayLength: Number.MAX_SAFE_INTEGER,
@@ -178,6 +184,7 @@ const ParseJSONText = (
 };
 
 interface MethodResult {
+
 	readonly Method?: string;
 
 	readonly Diagnostic?: FrameDiagnostic;
@@ -190,6 +197,7 @@ const ReadMethod = (
 
 	Limit: FrameLimit,
 ): MethodResult => {
+
 	if (!HasBytes(Bytes.length, Offset, 1)) {
 		return {
 			Diagnostic: ErrorAt(
@@ -290,6 +298,7 @@ const ReadMethod = (
 };
 
 interface ReadStringResult {
+
 	readonly Ok: boolean;
 
 	readonly Value?: string;
@@ -310,6 +319,7 @@ const ReadLongString = (
 
 	InvalidUTF8Code: FrameDiagnosticCode,
 ): ReadStringResult => {
+
 	if (!HasBytes(Bytes.length, Offset, 4)) {
 		return {
 			Diagnostic: ErrorAt(
@@ -376,6 +386,7 @@ const ReadLongString = (
 };
 
 interface ReadBufferResult {
+
 	readonly Ok: boolean;
 
 	readonly Value?: Uint8Array;
@@ -394,6 +405,7 @@ const ReadLongBuffer = (
 
 	TruncatedCode: FrameDiagnosticCode,
 ): ReadBufferResult => {
+
 	if (!HasBytes(Bytes.length, Offset, 4)) {
 		return {
 			Diagnostic: ErrorAt(
@@ -458,6 +470,7 @@ const DecodeRequest = (
 
 	Limit: FrameLimit,
 ): ValidateExtHostFrameResult => {
+
 	let Offset = 5;
 
 	if (!HasBytes(Bytes.length, Offset, 1)) {
@@ -879,6 +892,7 @@ const DecodeReply = (
 
 	Limit: FrameLimit,
 ): ValidateExtHostFrameResult => {
+
 	if (
 		MessageType === 5 ||
 		MessageType === 6 ||
@@ -1184,6 +1198,7 @@ export const ValidateExtHostFrame = (
 
 	Limit?: Partial<FrameLimit>,
 ): ValidateExtHostFrameResult => {
+
 	try {
 		if (!(Bytes instanceof Uint8Array)) {
 			return Reject(

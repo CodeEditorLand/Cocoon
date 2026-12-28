@@ -12,6 +12,7 @@ import ReplyState from "../Value/ReplyState.js";
 
 /** Cancels a pending wait with `common.transport.cancelled`; false when none matches. */
 export default (RequestID: number): boolean => {
+
 	const Pending = ReplyState.Pending.get(RequestID);
 
 	if (!Pending || Pending.Generation !== ReplyState.Generation) return false;

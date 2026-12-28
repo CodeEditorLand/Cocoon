@@ -24,6 +24,7 @@ import type PortRunOptions from "../Interface/PortRunOptions.js";
 
 /** Runs the Ready/Initialized/RPC handshake over `Port`. */
 export default async (Options: PortRunOptions): Promise<() => void> => {
+
 	const { VSBuffer } = await Options.Load(
 		Options.Out,
 
@@ -98,6 +99,7 @@ export default async (Options: PortRunOptions): Promise<() => void> => {
 		} catch (Error) {
 			console.error(
 				"[cocoon] reply routing availability reset failed:",
+
 				Error,
 			);
 		}

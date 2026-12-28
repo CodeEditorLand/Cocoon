@@ -8,5 +8,6 @@ import TransitionLifecycle from "./TransitionLifecycle.js";
 
 /** Records that a fresh session reattached after a reload. */
 export default (): void => {
+
 	TransitionLifecycle("Reattached");
 };

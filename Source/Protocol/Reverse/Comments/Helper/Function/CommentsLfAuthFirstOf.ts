@@ -15,6 +15,7 @@ export default (
 
 	Keys: string[],
 ): any => {
+
 	for (const Key of Keys) {
 		const Value = CommentsLfAuthArgumentOf(Payload, Index, Key);
 

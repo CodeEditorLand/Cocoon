@@ -11,6 +11,7 @@
  * become `null` (active group).
  */
 export default (Position: number): number | null => {
+
 	if (Position >= 0) return Position + 1;
 
 	if (Position === -2) return -2;

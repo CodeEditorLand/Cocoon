@@ -5,6 +5,7 @@
  */
 
 export default interface ObservedResult {
+
 	Pairs: Array<[string, string]>;
 
 	ShapeEvents: number;

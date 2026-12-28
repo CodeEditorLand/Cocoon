@@ -32,6 +32,7 @@ import State from "./State.js";
  * each round.
  */
 const NativeHandlers: Readonly<Record<string, Handler>> = {
+
 	"ExtHostRPC/MainThreadCommandsShape/$getCommands": async () => {
 		if (!State.ActiveRelay) return [];
 

@@ -46,11 +46,13 @@
 /** Normalizes the `$acceptEmbeddingModels` payload into a model-id list. */
 
 export default (Payload: any): string[] => {
+
 	let Raw: any = Payload;
 
 	if (Array.isArray(Payload)) {
 		Raw =
 			Payload.length === 1 && Array.isArray(Payload[0])
+
 				? Payload[0]
 				: Payload;
 	} else if (Payload && typeof Payload === "object") {

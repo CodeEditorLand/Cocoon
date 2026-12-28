@@ -10,6 +10,7 @@ import type EditorLifecyclePhase from "../../Contract/Type/EditorLifecyclePhase.
 
 const EditorTransitions: Record<EditorLifecyclePhase, EditorLifecyclePhase[]> =
 	{
+
 		Active: ["PropertiesChanged", "Active", "EditorDetached"],
 
 		EditorAttached: ["Active", "PropertiesChanged", "EditorDetached"],

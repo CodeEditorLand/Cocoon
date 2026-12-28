@@ -11,13 +11,16 @@ export default (
 
 	ExtensionID: string,
 ): {
+
 	startup: boolean;
 
 	extensionId: { value: string };
 
 	activationEvent: string;
 } => {
+
 	const RawReason = Array.isArray(Payload)
+
 		? Payload[1]
 		: Payload && typeof Payload === "object"
 			? Payload.reason
@@ -25,6 +28,7 @@ export default (
 
 	const ReasonObject =
 		RawReason && typeof RawReason === "object" && !Array.isArray(RawReason)
+
 			? RawReason
 			: {};
 

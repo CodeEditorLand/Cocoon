@@ -28,6 +28,7 @@ import {
 } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 const BoundaryCandidates = (Out: string): string[] => {
+
 	const Explicit = ReadLandNormalizedExtensionsFile();
 
 	if (Explicit) return [Explicit];
@@ -55,6 +56,7 @@ const HasNormalizedRows = (Extensions: any[]): boolean =>
 	);
 
 const ReadBoundary = (Out: string): any[] => {
+
 	for (const Candidate of BoundaryCandidates(Out)) {
 		if (!fs.existsSync(Candidate)) continue;
 
@@ -76,12 +78,14 @@ const ReadBoundary = (Out: string): any[] => {
 export default (
 	Out: string,
 ): {
+
 	all: any[];
 
 	activationEvents: Record<string, string[]>;
 
 	my: any[];
 } => {
+
 	const Explicit = ReadLandNormalizedExtensionsFile();
 
 	const Roots = Explicit
@@ -144,14 +148,17 @@ export default (
 		}
 
 		const Events: string[] = Array.isArray(Row.activationEvents)
+
 			? Row.activationEvents.filter(
 					(Each: any) => typeof Each === "string",
 				)
+
 			: [];
 
 		const Recorded = typeof Entry.path === "string" ? Entry.path : "";
 
 		const ResolvedPath = path.isAbsolute(Recorded)
+
 			? Recorded
 			: path.resolve(Out, "..", Recorded || `extensions/${Row.name}`);
 

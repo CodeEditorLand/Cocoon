@@ -13,6 +13,7 @@ import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
 /** Builds the `$acceptDiff` notification route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 
@@ -23,6 +24,7 @@ export default (): ReverseRoute => {
 				Array.isArray(Payload) &&
 				Payload.length === 1 &&
 				Array.isArray(Payload[0])
+
 					? Payload[0]
 					: (Payload?.diff ?? Payload?.value ?? Payload);
 

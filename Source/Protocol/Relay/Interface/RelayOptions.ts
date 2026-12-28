@@ -6,6 +6,7 @@
 
 /** Transport options for `CreateRelay` (defaults read from the environment). */
 export default interface RelayOptions {
+
 	readonly Address?: string;
 
 	readonly Token?: string;

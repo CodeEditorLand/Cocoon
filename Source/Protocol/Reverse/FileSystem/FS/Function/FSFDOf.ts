@@ -11,6 +11,7 @@ import FSRecordOf from "./FSRecordOf.js";
 /** Extracts a numeric file descriptor from a file-system request. */
 
 export default (Payload: any, Method: string): number => {
+
 	const Record = FSRecordOf(Payload);
 
 	const Raw =
@@ -23,7 +24,9 @@ export default (Payload: any, Method: string): number => {
 		typeof Raw === "number"
 			? Raw
 			: typeof Raw === "string" && /^\d+$/.test(Raw)
+
 				? Number(Raw)
+
 				: NaN;
 
 	if (!Number.isFinite(FD) || FD < 0) {

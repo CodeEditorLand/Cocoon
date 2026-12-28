@@ -10,5 +10,6 @@ import ByKey from "../Value/ByKey.js";
 
 /** Returns the tile row for a `Surface` + `Method` pair, or `undefined`. */
 export default (Surface: string, Method: string): Tile | undefined => {
+
 	return ByKey.get(`${Surface}/${Method}`);
 };

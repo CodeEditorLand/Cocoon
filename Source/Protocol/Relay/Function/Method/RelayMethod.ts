@@ -16,6 +16,7 @@ import {
 
 /** Wire method name for one `MainThread*Shape/$method` Relay call. */
 export default (Surface: string, Method: string): string => {
+
 	const Shape = SurfaceName(Surface);
 
 	const Mapped = MainThreadMethodTable[`${Shape}/${Method}`];
@@ -29,6 +30,7 @@ export default (Surface: string, Method: string): string => {
 	const Stripped = BareMethod(Method);
 
 	if (MainThreadAmbiguousNames.includes(Stripped))
+
 		return `${Shape}.${Stripped}`;
 
 	return Stripped;

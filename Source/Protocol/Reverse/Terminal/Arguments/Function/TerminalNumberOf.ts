@@ -15,11 +15,13 @@ export default (
 
 	Field: string,
 ): number => {
+
 	const Parsed =
 		typeof Value === "number"
 			? Value
 			: typeof Value === "string" && Value.trim().length > 0
 				? Number(Value)
+
 				: NaN;
 
 	if (!Number.isFinite(Parsed)) {

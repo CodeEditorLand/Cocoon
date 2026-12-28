@@ -8,6 +8,7 @@ import type RouteRecord from "../Interface/RouteRecord.js";
 
 /** Whether the route serves the vanilla ChannelServer over Tauri IPC (R5). */
 export default (Record: RouteRecord): boolean => {
+
 	return (
 		(Record.Transport === "TauriChannel" ||
 			Record.Transport === "TauriIPC") &&

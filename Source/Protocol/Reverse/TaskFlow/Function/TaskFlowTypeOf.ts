@@ -7,6 +7,7 @@
 /** Returns the task type from a task or handle DTO. */
 
 export default (Task: any): string => {
+
 	const Type =
 		Task?.definition?.type ?? Task?.type ?? Task?.task?.definition?.type;
 

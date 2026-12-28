@@ -17,6 +17,7 @@ import DefaultRendererReplyTimeoutMs from "./DefaultRendererReplyTimeoutMs.js";
 
 /** Mutable module state shared by the reply-routing leaves. */
 export interface ReplyRoutingState {
+
 	Generation: number;
 
 	Current: ExtHostRequestContext | undefined;
@@ -37,6 +38,7 @@ export interface ReplyRoutingState {
 }
 
 const State: ReplyRoutingState = {
+
 	Clock: SystemClock,
 
 	Current: undefined,

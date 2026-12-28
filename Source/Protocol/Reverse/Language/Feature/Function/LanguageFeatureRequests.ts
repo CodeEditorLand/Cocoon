@@ -39,6 +39,7 @@ const NonDocumentRoutes = new Set(["$provideFileDecoration"]);
  */
 
 export default (): Record<string, ReverseRoute> => {
+
 	const Out: Record<string, ReverseRoute> = {};
 
 	for (const [Method, Spec] of Object.entries(LanguageFeatureRoutes)) {
@@ -66,6 +67,7 @@ export default (): Record<string, ReverseRoute> => {
 				// be served by the ext host: skip the provider call instead of
 				// invoking it against a missing document and logging failures.
 				const ResourceKey = NonDocumentRoutes.has(Method)
+
 					? undefined
 					: KeyOfRelayedDocument(Args[1]);
 

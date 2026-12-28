@@ -13,6 +13,7 @@ import WindowFlagOf from "../Function/WindowFlagOf.js";
 /** Window focus/active notification routes. */
 
 const WindowStateNotificationRoutes: Record<string, ReverseRoute> = {
+
 	$onDidChangeWindowActive: CallRoute(
 		"Notification",
 

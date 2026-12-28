@@ -13,6 +13,7 @@ export default (
 
 	Method: string,
 ): { FolderURI: any; Configuration: any } => {
+
 	let FolderRaw: any;
 
 	let Configuration: any;

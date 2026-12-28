@@ -28,6 +28,7 @@ import TraceIdentifier from "./TraceIdentifier.js";
 
 /** One finished span waiting to be exported. */
 interface PendingSpan {
+
 	Attributes: SpanAttributes;
 
 	EndNano: bigint;
@@ -62,6 +63,7 @@ let RetryTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Build the OTLP/HTTP JSON body for one batch of spans. */
 const BuildPayload = (Spans: PendingSpan[]): string => {
+
 	const TraceIdentifierResolved = TraceIdentifier();
 
 	return JSON.stringify({
@@ -110,6 +112,7 @@ const BuildPayload = (Spans: PendingSpan[]): string => {
 
 /** Schedule one pump after `DelayMs`; later calls while a timer is pending keep it. */
 const SchedulePump = (DelayMs: number): void => {
+
 	if (RetryTimer !== undefined) return;
 
 	RetryTimer = setTimeout(() => {
@@ -124,6 +127,7 @@ const SchedulePump = (DelayMs: number): void => {
 
 /** Requeue `Batch` and retry with backoff, or drop it once the attempt budget is spent. */
 const FailBatch = (Batch: PendingSpan[]): void => {
+
 	InFlight = false;
 
 	Attempts += 1;
@@ -147,6 +151,7 @@ const FailBatch = (Batch: PendingSpan[]): void => {
 
 /** Send one batch when no request is in flight and no retry is pending. */
 const Pump = (): void => {
+
 	if (InFlight || RetryTimer !== undefined || QueuedSpans.length === 0) {
 		return;
 	}
@@ -273,6 +278,7 @@ export default (
 
 	Attributes: SpanAttributes = [],
 ): void => {
+
 	// Build-time gate: Rest's OXC define fold (fed by Cocoon's
 	// `BundlePlan` define file) replaces the static `process.env.NODE_ENV`
 	// member with the literal `"production"` for prod, this comparison

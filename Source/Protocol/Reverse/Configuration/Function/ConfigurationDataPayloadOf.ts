@@ -9,6 +9,7 @@ import ConfigurationDataOf from "./ConfigurationDataOf.js";
 /** Extracts a full configuration from object or positional payloads. */
 
 const Fn = function (Payload: any): any {
+
 	if (Array.isArray(Payload)) {
 		for (const Candidate of Payload) {
 			const Data = ConfigurationDataOf(Candidate);

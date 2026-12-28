@@ -33,6 +33,7 @@ import ExtHostCallbackVisualizerTreeRoute from "../Visualizer/Function/ExtHostCa
 /** Reverse requests for the grouped ext-host callbacks. */
 
 const ExtHostCallbackRequestRoutes: Record<string, ReverseRoute> = {
+
 	ExtHostDebugService$editVisualizerTreeItem:
 		ExtHostCallbackEditVisualizerRoute(),
 
@@ -65,6 +66,7 @@ const ExtHostCallbackRequestRoutes: Record<string, ReverseRoute> = {
 			const Raw = ExtHostCallbackArgumentOf(Payload, 0, "candidates");
 
 			const Candidates = Array.isArray(Payload)
+
 				? Payload
 				: ExtHostCallbackArrayOf(Raw ?? Payload);
 

@@ -44,6 +44,7 @@ import RouteFromEnv from "./Route/Function/RouteFromEnv.js";
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
 
 if (!Variant || !DefineFile || !TargetFile) {
+
 	throw new Error(
 		"usage: node Configuration/BundlePlan.js <Variant> <DefineFile> <TargetFile> <On>",
 	);

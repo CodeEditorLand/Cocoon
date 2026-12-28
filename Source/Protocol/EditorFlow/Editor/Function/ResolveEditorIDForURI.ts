@@ -45,6 +45,7 @@ export default async (
 
 	Clock: Clock = SystemClock,
 ): Promise<string | undefined> => {
+
 	const URI = NormalizeURI(RawURI);
 
 	if (

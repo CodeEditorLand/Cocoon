@@ -10,6 +10,7 @@ import State from "../Value/State.js";
 
 /** Returns the plain JSON lifecycle view (for the debug health snapshot). */
 export default (): ExtensionHostLifecycleSnapshotShape => {
+
 	return {
 		Method: State.LifecycleCell.Method,
 

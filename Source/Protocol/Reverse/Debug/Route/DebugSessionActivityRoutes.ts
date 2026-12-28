@@ -17,6 +17,7 @@ import DebugCustomEventOf from "../Function/DebugCustomEventOf.js";
 /** Appended debug-session notification routes. */
 
 const DebugSessionActivityRoutes: Record<string, ReverseRoute> = {
+
 	ExtHostDebug$onDidChangeActiveDebugSession: {
 		Kind: "Notification",
 

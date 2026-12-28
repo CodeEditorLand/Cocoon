@@ -8,6 +8,7 @@ import type Phase from "../Type/Phase.js";
 
 /** Handshake state machine. */
 export default interface Handshake {
+
 	/** Current phase. */
 	Phase(): Phase;
 

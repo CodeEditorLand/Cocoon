@@ -16,6 +16,7 @@ import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Gene
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
 export default (Policy: RelayPolicy, Route: string): void => {
+
 	if (Policy.TLS !== "Required") return;
 
 	if (!TLSEnabled()) {

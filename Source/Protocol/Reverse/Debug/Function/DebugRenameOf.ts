@@ -41,6 +41,7 @@ export default (
 
 	Method: string,
 ): { Session: any; Name: string } => {
+
 	let SessionRaw: any;
 
 	let NameRaw: any;

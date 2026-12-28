@@ -9,6 +9,7 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 /** Finds a mirrored task by its display name. */
 
 export default (State: ReverseState, Name: unknown): any => {
+
 	if (typeof Name !== "string" || Name.length === 0) return undefined;
 
 	for (const Task of State.Tasks.Tasks.values()) {

@@ -9,7 +9,9 @@ import { gRPCError, gRPCStatus } from "../../../../Server.js";
 /** Normalizes the FileOperation discriminant (number, numeric or name). */
 
 export default (Payload: any): number => {
+
 	const Raw = Array.isArray(Payload)
+
 		? Payload[0]
 		: (Payload?.operation ?? Payload?.kind);
 

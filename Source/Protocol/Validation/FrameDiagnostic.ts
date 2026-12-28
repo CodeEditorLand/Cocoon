@@ -40,6 +40,7 @@ export type FrameDiagnosticCode =
 	| "UnexpectedFailure";
 
 export interface FrameDiagnostic {
+
 	readonly Code: FrameDiagnosticCode;
 
 	readonly Severity: "Error";

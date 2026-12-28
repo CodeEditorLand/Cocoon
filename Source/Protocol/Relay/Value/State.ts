@@ -21,6 +21,7 @@ import type ShowTextDocumentResolver from "../Type/ShowTextDocumentResolver.js";
  * starts or the host closes, so nothing from a dead session is reused.
  */
 const State: {
+
 	ShowTextDocumentResolver: ShowTextDocumentResolver | undefined;
 
 	Counter: number;
@@ -47,6 +48,7 @@ const State: {
 
 	VSBufferClassPromise: Promise<any> | undefined;
 } = {
+
 	Counter: 0,
 
 	DecorationProviders: new Map(),

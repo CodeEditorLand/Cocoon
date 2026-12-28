@@ -13,6 +13,7 @@ import DebugRenameOf from "../Function/DebugRenameOf.js";
 /** Debug session rename notification routes. */
 
 const DebugRenameNotificationRoutes: Record<string, ReverseRoute> = {
+
 	$acceptDebugSessionNameChanged: CallRoute(
 		"Notification",
 

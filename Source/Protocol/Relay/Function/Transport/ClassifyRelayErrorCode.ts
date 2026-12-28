@@ -8,6 +8,7 @@ import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.
 
 /** Maps one Mountain JSON-RPC-style error code to the shared error taxonomy. */
 export default (Code: number): ErrorCode => {
+
 	if (Code === -32800) return ErrorCode.Cancelled;
 
 	if (Code === -32601) return ErrorCode.MethodNotFound;

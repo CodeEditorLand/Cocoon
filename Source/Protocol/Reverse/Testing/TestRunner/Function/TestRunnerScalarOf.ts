@@ -41,6 +41,7 @@
 /** Reads the scalar argument of a test-runner payload. */
 
 export default (Payload: any, Key: string): number => {
+
 	let Raw: any = Payload;
 
 	if (Array.isArray(Payload)) {

@@ -13,6 +13,7 @@ import EditorMirrors from "../State/EditorMirrors.js";
 /** Returns (creating on first use) the synthetic editor mirror for `State`. */
 
 export default (State: ReverseState): ReverseEditorMirror => {
+
 	let Mirror = EditorMirrors.get(State);
 
 	if (!Mirror) {

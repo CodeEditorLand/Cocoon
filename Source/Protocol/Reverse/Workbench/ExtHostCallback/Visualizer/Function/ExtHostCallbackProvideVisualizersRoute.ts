@@ -19,6 +19,7 @@ import ExtHostCallbackTextOf from "../../Helper/Function/ExtHostCallbackTextOf.j
 /** Builds the `ExtHostDebugService.$provideDebugVisualizers` request route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

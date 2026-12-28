@@ -8,6 +8,7 @@ import { ReadEnvironmentText } from "@codeeditorland/common/Generated/Environmen
 
 /** Reads an environment boolean; only `false`, `0`, `off` and `""` are false. */
 export default (Key: string, Fallback: boolean): boolean => {
+
 	const Value = ReadEnvironmentText(Key);
 
 	if (Value === undefined) return Fallback;

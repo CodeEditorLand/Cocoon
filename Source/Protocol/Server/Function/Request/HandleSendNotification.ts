@@ -31,6 +31,7 @@ import StatusOf from "../Stream/StatusOf.js";
 
 /** Handles `SendMountainNotification` (unary GenericNotification). */
 export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
+
 	let Decoded: DecodedNotification;
 
 	try {

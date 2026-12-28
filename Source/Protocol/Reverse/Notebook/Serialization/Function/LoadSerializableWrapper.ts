@@ -13,6 +13,7 @@ import ResolveOut from "../../../../Rest/Function/ResolveOut.js";
 import SerializableWrapperPromise from "../../State/SerializableWrapperPromise.js";
 
 export default (): Promise<any> => {
+
 	if (!SerializableWrapperPromise.Value) {
 		SerializableWrapperPromise.Value = (async () => {
 			try {

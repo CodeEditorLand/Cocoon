@@ -11,6 +11,7 @@ import TabDTOOf from "./TabDTOOf.js";
 /** Converts one internal tab group to the vanilla `IEditorTabGroupDto` wire shape. */
 
 export default (Group: EditorFlowTabGroup): any => {
+
 	return {
 		groupId: Group.GroupID,
 

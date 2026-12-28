@@ -9,6 +9,7 @@ import type ReverseQuickInputSession from "./ReverseQuickInputSession.js";
 /** Per-dispatcher quick-input mirror (sessions and resolved requests). */
 
 export default interface ReverseQuickInputMirror {
+
 	/** Sessions keyed by numeric session id string. */
 	readonly Sessions: Map<string, ReverseQuickInputSession>;
 

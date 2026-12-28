@@ -17,6 +17,7 @@ import CheckboxUpdatesOf from "../../Helper/Function/CheckboxUpdatesOf.js";
 /** Tree-view checkbox-state route (notification). */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

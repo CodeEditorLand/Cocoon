@@ -13,6 +13,7 @@
  * environment-dependent rather than fixed defaults.
  */
 const InitDataDefaults: ReadonlyArray<{
+
 	readonly Field: string;
 
 	readonly Value: unknown;
@@ -20,6 +21,7 @@ const InitDataDefaults: ReadonlyArray<{
 	readonly Reason: string;
 }> = [
 	{
+
 		Field: "autoStart",
 
 		Reason: "Cocoon drives activation explicitly via Drive",
@@ -28,6 +30,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "uiKind",
 
 		Reason: "desktop extension host kind",
@@ -36,6 +39,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "workspace",
 
 		Reason: "empty workspace until a workspace Tile exists",
@@ -44,6 +48,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "remote.isRemote",
 
 		Reason: "local extension host, no remote authority",
@@ -52,6 +57,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "logLevel",
 
 		Reason: "default ext-host log level",
@@ -60,6 +66,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "version",
 
 		Reason: "product version fallback when product.json is absent",
@@ -68,6 +75,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "commit",
 
 		Reason: "product commit fallback when product.json is absent",
@@ -76,6 +84,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "quality",
 
 		Reason: "product quality fallback when product.json is absent",
@@ -84,6 +93,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "environment.appName",
 
 		Reason: "product name fallback when product.json is absent",
@@ -92,6 +102,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "telemetryInfo.devDeviceId",
 
 		Reason: "fixed dev seed; telemetry is opt-in OTLP only",
@@ -100,6 +111,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "telemetryInfo.machineId",
 
 		Reason: "fixed dev seed; telemetry is opt-in OTLP only",
@@ -108,6 +120,7 @@ const InitDataDefaults: ReadonlyArray<{
 	},
 
 	{
+
 		Field: "telemetryInfo.sqmId",
 
 		Reason: "fixed dev seed; telemetry is opt-in OTLP only",

@@ -12,6 +12,7 @@
  * no second per-plan or per-flavor hosting table.
  */
 export default interface HostingRow {
+
 	readonly Name: string;
 
 	readonly ExtensionHost: readonly string[];

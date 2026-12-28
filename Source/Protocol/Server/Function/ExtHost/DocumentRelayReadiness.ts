@@ -93,6 +93,7 @@ export const KeyOfRelayedDocument = (Value: any): string | undefined =>
 type RelayedDocumentDelta = { Added: string[]; Removed: string[] };
 
 const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
+
 	const Result = ValidateExtHostFrame(Bytes);
 
 	if (!Result.Accept || Result.Frame.Kind !== "Request") return undefined;
@@ -138,10 +139,12 @@ const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
 
 	return Added.length > 0 || RemovedKeys.length > 0
 		? { Added, Removed: RemovedKeys }
+
 		: undefined;
 };
 
 const WakeWaiters = (Key: string, Status: DocumentReadiness): void => {
+
 	const Bucket = Waiters.get(Key);
 
 	if (!Bucket) return;
@@ -159,6 +162,7 @@ const WakeWaiters = (Key: string, Status: DocumentReadiness): void => {
 
 /** Marks one document added to the ext host (direct reverse-route path). */
 export const MarkRelayedDocumentAdded = (Value: any): void => {
+
 	const Key = KeyOfRelayedDocument(Value);
 
 	if (!Key) return;
@@ -172,6 +176,7 @@ export const MarkRelayedDocumentAdded = (Value: any): void => {
 
 /** Marks one document removed from the ext host (direct reverse-route path). */
 export const MarkRelayedDocumentRemoved = (Value: any): void => {
+
 	const Key = KeyOfRelayedDocument(Value);
 
 	if (!Key) return;
@@ -185,6 +190,7 @@ export const MarkRelayedDocumentRemoved = (Value: any): void => {
 
 /** Observes a frame before it is written/queued. */
 export const NoteQueuedRelayedFrame = (Bytes: Uint8Array): void => {
+
 	const Delta = InspectFrame(Bytes);
 
 	if (!Delta) return;
@@ -202,6 +208,7 @@ export const NoteQueuedRelayedFrame = (Bytes: Uint8Array): void => {
 
 /** Marks a frame's added documents delivered after it was written to the socket. */
 export const ConfirmDeliveredRelayedFrame = (Bytes: Uint8Array): void => {
+
 	const Delta = InspectFrame(Bytes);
 
 	if (!Delta) return;
@@ -225,6 +232,7 @@ export const ConfirmDeliveredRelayedFrame = (Bytes: Uint8Array): void => {
 
 /** Clears delivered/removed state for a new ext-host session. */
 export const ResetDocumentRelayReadiness = (): void => {
+
 	Delivered.clear();
 
 	Removed.clear();
@@ -242,12 +250,14 @@ export const WaitForRelayedDocument = (
 
 	Clock: Clock = SystemClock,
 ): Promise<DocumentReadiness> => {
+
 	if (Delivered.has(Key)) return Promise.resolve("Delivered");
 
 	const AlreadyRemoved = Removed.has(Key);
 
 	const WaitMilliseconds = AlreadyRemoved
 		? Math.min(BudgetMilliseconds, RemovedGraceMilliseconds)
+
 		: BudgetMilliseconds;
 
 	return new Promise<DocumentReadiness>((Resolve) => {

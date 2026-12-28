@@ -11,6 +11,7 @@ import FSRecordOf from "./FSRecordOf.js";
 /** Extracts a file-system watch session (number or string key). */
 
 export default (Payload: any, Method: string): number | string => {
+
 	const Record = FSRecordOf(Payload);
 
 	const Raw =

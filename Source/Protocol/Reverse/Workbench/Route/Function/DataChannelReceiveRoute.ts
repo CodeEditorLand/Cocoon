@@ -19,6 +19,7 @@ import CallbackFirstOf from "../../Helper/Function/CallbackFirstOf.js";
 /** Data-channel receive route (notification). */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

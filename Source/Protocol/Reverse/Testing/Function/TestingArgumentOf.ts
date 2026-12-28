@@ -126,6 +126,7 @@
 /** Reads a positional or named argument for one testing route. */
 
 export default (Payload: any, Index: number, Key: string): any => {
+
 	if (Array.isArray(Payload)) {
 		return Payload[Index];
 	}

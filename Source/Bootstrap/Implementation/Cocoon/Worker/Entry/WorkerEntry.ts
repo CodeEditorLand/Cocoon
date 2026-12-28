@@ -39,6 +39,7 @@ process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
 (globalThis as Record<string, unknown>)["_VSCODE_FILE_ROOT"] = Out;
 
 interface WorkerPort {
+
 	on(Name: string, Callback: (Value: unknown) => void): void;
 
 	postMessage(Value: unknown): void;
@@ -47,6 +48,7 @@ interface WorkerPort {
 }
 
 const Process = process as unknown as {
+
 	parentPort?: {
 		on(
 			Event: string,
@@ -57,6 +59,7 @@ const Process = process as unknown as {
 };
 
 if (!Process.parentPort) {
+
 	Process.parentPort = {
 		on(Event, Fn) {
 			if (Event !== "message") return;

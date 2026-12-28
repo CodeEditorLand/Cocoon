@@ -13,6 +13,7 @@ import type HostingMode from "../Type/HostingMode.js";
  * `Transports` and `Features` plus its name, support flag and reason.
  */
 export default interface HostingSelection {
+
 	readonly Name: string;
 
 	readonly Mode: HostingMode;

@@ -8,6 +8,7 @@ import BufferBytes from "./BufferBytes.js";
 
 /** Normalizes one explicit buffer list (never synthesizes a buffer). */
 export default function NormalizeBufferList(Value: unknown): Uint8Array[] {
+
 	if (Value === null || Value === undefined) return [];
 
 	if (Array.isArray(Value)) {

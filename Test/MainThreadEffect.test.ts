@@ -134,11 +134,11 @@ describe("MainThreadEffect", () => {
 		expect(Raw).toMatchObject({
 			Key: "RawMethodContract.tryApplyEdits",
 
-			Shape: "*",
+			Kinds: ["EditApplied"],
 
 			Method: "$tryApplyEdits",
 
-			Kinds: ["EditApplied"],
+			Shape: "*",
 		});
 
 		expect(

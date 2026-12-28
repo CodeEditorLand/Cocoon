@@ -7,6 +7,7 @@
 /** Extracts the activation kind (`0` Normal, `1` Immediate; default `0`). */
 
 export default (Payload: any): number => {
+
 	const Kind =
 		Payload && typeof Payload === "object"
 			? Payload.activationKind

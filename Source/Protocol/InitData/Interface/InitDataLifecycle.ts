@@ -8,6 +8,7 @@ import type InitDataPhase from "../Type/InitDataPhase.js";
 
 /** Forward-only init-data state machine. */
 export default interface InitDataLifecycle {
+
 	/** Current phase. */
 	Phase(): InitDataPhase;
 

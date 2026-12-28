@@ -18,13 +18,16 @@ export default (
 
 	Environment: NodeJS.ProcessEnv = ReadEnvironment(),
 ): string => {
+
 	const LogsLocation = InitData?.logsLocation;
 
 	let Directory: string | undefined;
 
 	if (typeof LogsLocation === "string" && LogsLocation.length > 0) {
 		Directory = LogsLocation.startsWith("file:")
+
 			? fileURLToPath(LogsLocation)
+
 			: LogsLocation;
 	} else if (LogsLocation && typeof LogsLocation === "object") {
 		if (
@@ -39,7 +42,9 @@ export default (
 			// URI component records carry `/C:/...` on Windows; strip the
 			// drive-root slash so Node resolves the real absolute path.
 			Directory = /^\/[A-Za-z]:[\\/]/.test(LogsLocation.path)
+
 				? LogsLocation.path.slice(1)
+
 				: LogsLocation.path;
 		}
 	}

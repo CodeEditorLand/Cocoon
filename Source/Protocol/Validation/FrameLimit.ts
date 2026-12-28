@@ -14,6 +14,7 @@
  */
 
 export interface FrameLimit {
+
 	readonly MaxFrameBytes: number;
 
 	readonly MaxMethodBytes: number;
@@ -32,6 +33,7 @@ export interface FrameLimit {
 }
 
 export const DefaultFrameLimit: FrameLimit = {
+
 	ForbiddenJSONKeys: ["__proto__", "constructor", "prototype"],
 
 	MaxArgumentBytes: 8 * 1024 * 1024,
@@ -55,6 +57,7 @@ const NormalizeCount = (
 	Fallback: number,
 ): number =>
 	Value === undefined || !Number.isFinite(Value)
+
 		? Fallback
 		: Math.max(0, Math.floor(Value));
 

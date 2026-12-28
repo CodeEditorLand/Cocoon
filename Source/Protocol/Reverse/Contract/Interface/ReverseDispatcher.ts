@@ -9,6 +9,7 @@ import type ReverseCancellationToken from "./ReverseCancellationToken.js";
 /** Bound reverse dispatcher for one ext-host RPC connection. */
 
 export default interface ReverseDispatcher {
+
 	Request(
 		Method: string,
 

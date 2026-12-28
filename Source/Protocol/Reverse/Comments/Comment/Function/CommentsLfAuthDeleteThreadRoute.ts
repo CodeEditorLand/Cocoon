@@ -17,6 +17,7 @@ import CommentsLfAuthHandleOf from "../../Helper/Function/CommentsLfAuthHandleOf
 /** Delete-comment-thread route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

@@ -7,6 +7,7 @@
 /** One mirrored webview panel or view. */
 
 export default interface ReverseWebviewRecord {
+
 	readonly Handle: string | number;
 
 	readonly Kind: "panel" | "view";

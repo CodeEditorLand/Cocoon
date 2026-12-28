@@ -13,6 +13,7 @@ import DiffLineChangeOf from "./DiffLineChangeOf.js";
 /** Normalizes vanilla `ITextEditorDiffInformation[] | undefined`. */
 
 export default (Value: any, Method: string): any => {
+
 	if (Value === undefined || Value === null) return undefined;
 
 	if (!Array.isArray(Value)) {
@@ -46,14 +47,17 @@ export default (Value: any, Method: string): any => {
 
 		return {
 			changes: Array.isArray(Entry.changes)
+
 				? Entry.changes.map((Each: any) =>
 						DiffLineChangeOf(Each, Method),
 					)
+
 				: [],
 
 			documentVersion:
 				typeof Entry.documentVersion === "number" &&
 				Number.isFinite(Entry.documentVersion)
+
 					? Entry.documentVersion
 					: 0,
 

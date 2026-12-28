@@ -14,6 +14,7 @@ export default (
 
 	Parameter: Buffer,
 ): Buffer => {
+
 	return Buffer.from(
 		EncodeGenericRequest({ Method, Parameter, RequestIdentifier }),
 	);

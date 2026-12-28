@@ -22,6 +22,7 @@ import type FlowRequest from "./Interface/FlowRequest.js";
 
 /** A pending caller waiting for the result of one (possibly merged) request. */
 interface Waiter {
+
 	Resolve: (Value: any) => void;
 
 	Reject: (Failure: Error) => void;
@@ -29,6 +30,7 @@ interface Waiter {
 
 /** One queued request: its original parameters plus the calls folded into it. */
 interface Entry extends FlowRequest {
+
 	Key: string | undefined;
 
 	Retryable: boolean;
@@ -44,6 +46,7 @@ interface Entry extends FlowRequest {
 
 /** Counters exposed for diagnostics and tests. */
 export interface SchedulerSnapshot {
+
 	InFlight: number;
 
 	Queued: number;
@@ -82,6 +85,7 @@ export default (
 
 	Clock: Clock = SystemClock,
 ) => {
+
 	let InFlight = 0;
 
 	let QueuedBytes = 0;

@@ -31,6 +31,7 @@ export default async (
 
 	Registry: ReverseRegistry = ReverseRegistryValue,
 ): Promise<void> => {
+
 	const Route = Registry.Notifications[Method];
 
 	if (!Route) {

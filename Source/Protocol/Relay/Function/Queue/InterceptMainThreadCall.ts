@@ -31,6 +31,7 @@ export default (
 
 	Arguments: any[],
 ): LocalCallResult | undefined => {
+
 	const Shape = NormalizeShape(Surface);
 
 	const Name = BareMethod(Method);

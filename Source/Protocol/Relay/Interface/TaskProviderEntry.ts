@@ -6,6 +6,7 @@
 
 /** One task provider registration tracked from the ext host. */
 export default interface TaskProviderEntry {
+
 	readonly Handle: number;
 
 	readonly Type: string;

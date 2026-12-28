@@ -7,6 +7,7 @@
 /** Extracts a quick-input text value (bare string or `{ value }`). */
 
 export default (Payload: any): string => {
+
 	if (typeof Payload === "string") return Payload;
 
 	const Raw = Payload?.value ?? Payload?.input ?? Payload?.[0];

@@ -29,10 +29,12 @@ export default async (
 
 	FilterType?: string,
 ): Promise<any[]> => {
+
 	const Selected = FilterType
 		? Providers.filter(
 				(Provider) => !Provider.Type || Provider.Type === FilterType,
 			)
+
 		: Providers;
 
 	if (Selected.length === 0) return [];

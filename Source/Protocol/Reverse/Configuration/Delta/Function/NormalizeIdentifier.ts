@@ -7,6 +7,7 @@
 /** Normalizes one extension identifier to `{ _lower, value }`. */
 
 export default (Each: any): any => {
+
 	if (typeof Each === "string") {
 		return { _lower: Each.toLowerCase(), value: Each };
 	}

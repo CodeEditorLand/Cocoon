@@ -6,6 +6,7 @@
 
 /** Maps a thrown value to a gRPC error message. */
 export default (Failure: unknown): string => {
+
 	if (Failure instanceof Error) {
 		return Failure.message;
 	}

@@ -13,6 +13,7 @@ import EncodeBufferBase64 from "../../../ReverseDefaults/Function/EncodeBufferBa
  * boundary between Cocoon and Mountain.
  */
 export default function EncodeChatBuffers(Argument: any, Depth = 0): any {
+
 	if (Argument === null || Argument === undefined || Depth > 24) {
 		return Argument;
 	}

@@ -24,6 +24,7 @@ const Sessions = new Map<string, http2.ClientHttp2Session>();
 
 const SessionErrorWatchers = new WeakMap<
 	http2.ClientHttp2Session,
+
 	Set<SessionErrorListener>
 >();
 
@@ -36,6 +37,7 @@ export const WatchSessionError = (
 
 	Listener: SessionErrorListener,
 ): (() => void) => {
+
 	let Watchers = SessionErrorWatchers.get(Session);
 
 	if (!Watchers) {
@@ -56,6 +58,7 @@ const KeyOf = (
 
 	Options: http2.SecureClientSessionOptions | undefined,
 ): string => {
+
 	if (!Options) return URL;
 
 	const Ca = Options.ca
@@ -66,6 +69,7 @@ const KeyOf = (
 						: String(Each),
 				)
 				.join(",")
+
 		: "";
 
 	return `${URL}|${String(Options.rejectUnauthorized ?? "")}|${Ca}`;
@@ -77,6 +81,7 @@ export default (
 
 	Options: http2.SecureClientSessionOptions | undefined,
 ): http2.ClientHttp2Session => {
+
 	const Key = KeyOf(URL, Options);
 
 	const Existing = Sessions.get(Key);

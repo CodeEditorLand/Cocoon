@@ -444,6 +444,7 @@ function RegisterMainHandlers(
 
 	Ledger: Ledger,
 ): void {
+
 	const Relay = CreateRelay();
 
 	// Count in-flight storage RPCs so the exit gate can flush globalState /
@@ -511,6 +512,7 @@ const StorageFlushTimeoutMs =
  * the process still exits (Mountain owns the hard-kill timeout).
  */
 function InstallExitGate(): void {
+
 	const NativeExit = process.exit.bind(process);
 
 	let Draining = false;
@@ -564,6 +566,7 @@ function InstallExitGate(): void {
  * unhandled rejection.
  */
 async function InstallIdempotentExtensionHostStart(Out: string): Promise<void> {
+
 	const Module = await Load(
 		Out,
 
@@ -594,6 +597,7 @@ async function InstallIdempotentExtensionHostStart(Out: string): Promise<void> {
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
+
 	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
 

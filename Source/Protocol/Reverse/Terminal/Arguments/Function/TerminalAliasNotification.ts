@@ -21,6 +21,7 @@ export default (
 
 	Proxy: string,
 ): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

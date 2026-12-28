@@ -10,6 +10,7 @@ import type RunLogRecord from "../Interface/RunLogRecord.js";
 
 /** Outcome of redirecting one upstream logger resource. */
 export interface RewriteOutcome {
+
 	readonly Rewritten: boolean;
 
 	readonly Resource: any;
@@ -20,6 +21,7 @@ export interface RewriteOutcome {
 const ExtHostLogName = /^(?:remote|worker)?exthost\.log$/i;
 
 const PathOf = (Resource: any): string | undefined => {
+
 	if (!Resource || typeof Resource !== "object") return undefined;
 
 	if (typeof Resource.fsPath === "string" && Resource.fsPath.length > 0) {
@@ -35,6 +37,7 @@ const PathOf = (Resource: any): string | undefined => {
 
 /** Rewrites `exthost.log`/`remoteexthost.log`/`workerexthost.log` to the run directory. */
 export default (Resource: any, Run: RunLogRecord): RewriteOutcome => {
+
 	const SourcePath = PathOf(Resource);
 
 	if (!SourcePath) return { Resource, Rewritten: false };

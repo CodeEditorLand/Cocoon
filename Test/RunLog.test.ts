@@ -55,6 +55,7 @@ import {
 const TemporaryDirectories: string[] = [];
 
 const MakeTemporaryDirectory = (): string => {
+
 	const Directory = fs.mkdtempSync(
 		path.join(os.tmpdir(), "land-run-log-test-"),
 	);

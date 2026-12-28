@@ -21,6 +21,7 @@ export default async (
 
 	VSBufferClass?: any,
 ): Promise<unknown> => {
+
 	if (Value === null || Value === undefined) return Value;
 
 	const Ctor = VSBufferClass ?? (await LoadVSBufferClass());

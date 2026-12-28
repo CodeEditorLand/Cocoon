@@ -6,6 +6,7 @@
 
 /** Normalizes one vanilla `ConfigurationModel` scope. */
 export default (Value: any): any => {
+
 	if (!Value || typeof Value !== "object" || Array.isArray(Value)) {
 		return { contents: {}, keys: [], overrides: [] };
 	}

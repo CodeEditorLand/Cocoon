@@ -11,6 +11,7 @@ import RequiredURIOf from "./RequiredURIOf.js";
 /** Normalizes one `$acceptModelAdded` payload into a vanilla `addedDocuments` entry. */
 
 export default (Payload: any, Method: string): any => {
+
 	const Raw = Array.isArray(Payload) ? Payload[0] : Payload;
 
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
@@ -28,9 +29,12 @@ export default (Payload: any, Method: string): any => {
 	);
 
 	const Lines = Array.isArray(Raw.lines)
+
 		? Raw.lines.map((Each: any) => String(Each ?? ""))
+
 		: typeof Raw.content === "string"
 			? Raw.content.split(/\r\n|\r|\n/)
+
 			: [];
 
 	const Version =

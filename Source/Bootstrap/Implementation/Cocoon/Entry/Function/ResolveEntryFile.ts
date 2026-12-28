@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 
 /** Returns the absolute path of the named bootstrap entry file. */
 export default (Relative: string): string => {
+
 	const Source = Relative.replace(/\.js$/, ".ts");
 
 	for (const Candidate of [

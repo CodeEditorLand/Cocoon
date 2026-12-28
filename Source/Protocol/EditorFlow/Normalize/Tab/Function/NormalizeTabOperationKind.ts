@@ -11,6 +11,7 @@ import TabOperationKind from "../../../State/Value/TabOperationKind.js";
 /** Normalizes a tab-operation kind (number or string). */
 
 export default (Value: any, Method: string): number => {
+
 	if (
 		typeof Value === "number" &&
 		Number.isFinite(Value) &&
@@ -24,6 +25,7 @@ export default (Value: any, Method: string): number => {
 		const Text = Value.toUpperCase();
 
 		if (Text === "TAB_OPEN" || Text === "OPEN")
+
 			return TabOperationKind.Open;
 
 		if (Text === "TAB_CLOSE" || Text === "CLOSE") {
@@ -35,6 +37,7 @@ export default (Value: any, Method: string): number => {
 		}
 
 		if (Text === "TAB_MOVE" || Text === "MOVE")
+
 			return TabOperationKind.Move;
 	}
 

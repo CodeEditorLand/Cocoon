@@ -21,6 +21,7 @@ export default async (
 
 	Payload: any,
 ): Promise<void> => {
+
 	const {
 		AbortExtensionHostTermination,
 

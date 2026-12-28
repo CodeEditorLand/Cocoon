@@ -48,6 +48,7 @@ export type MainThreadEffectKind = (typeof MainThreadEffectKinds)[number];
 
 /** One effect expectation projected from a generated MainThread row. */
 export interface MainThreadEffectExpectation {
+
 	/** Generated row key (`Shape/$method`). */
 	readonly Key: string;
 
@@ -83,6 +84,7 @@ export interface MainThreadEffectExpectation {
 export const EffectKindsOfMainThreadWire = (
 	Wire: string,
 ): readonly MainThreadEffectKind[] => {
+
 	const Name = Wire.startsWith("$") ? Wire.slice(1) : Wire;
 
 	if (Name === "tryApplyEdits" || Name === "applyEdits") {
@@ -119,8 +121,11 @@ export const EffectKindsOfMainThreadWire = (
 /** Whether one generated contract row assigns the effect to exactly one path. */
 const SinglePathOf = (
 	Owner: string,
+
 	RawRelay: boolean,
+
 	MountainForward: boolean,
+
 	SideEffect: string,
 ): boolean =>
 	!RawRelay ||
@@ -129,8 +134,10 @@ const SinglePathOf = (
 
 const RowExpectation = (
 	Key: string,
+
 	Row: MainThreadMethodRow,
 ): MainThreadEffectExpectation | undefined => {
+
 	const Kinds = EffectKindsOfMainThreadWire(Row.Wire ?? Row.Method);
 
 	if (Kinds.length === 0) return undefined;
@@ -138,33 +145,38 @@ const RowExpectation = (
 	return {
 		Key,
 
-		Shape: Row.Shape,
+		Kinds,
 
 		Method: Row.Method,
 
-		Wire: Row.Wire ?? Row.Method.replace(/^\$/, ""),
-
-		Kinds,
+		MountainForward: Row.MountainForward,
 
 		Owner: Row.Owner,
 
 		RawRelay: Row.RawRelay,
 
-		MountainForward: Row.MountainForward,
+		Shape: Row.Shape,
 
 		SinglePath: SinglePathOf(
 			Row.Owner,
+
 			Row.RawRelay,
+
 			Row.MountainForward,
+
 			Row.SideEffect,
 		),
+
+		Wire: Row.Wire ?? Row.Method.replace(/^\$/, ""),
 	};
 };
 
 const RawExpectation = (
 	Wire: string,
+
 	Contract: MainThreadRawMethodContract,
 ): MainThreadEffectExpectation | undefined => {
+
 	const Kinds = EffectKindsOfMainThreadWire(Wire);
 
 	if (Kinds.length === 0) return undefined;
@@ -172,26 +184,29 @@ const RawExpectation = (
 	return {
 		Key: `RawMethodContract.${Wire}`,
 
-		Shape: "*",
+		Kinds,
 
 		Method: `$${Wire}`,
 
-		Wire,
-
-		Kinds,
+		MountainForward: Contract.MountainForward,
 
 		Owner: Contract.Owner,
 
 		RawRelay: Contract.RawRelay,
 
-		MountainForward: Contract.MountainForward,
+		Shape: "*",
 
 		SinglePath: SinglePathOf(
 			Contract.Owner,
+
 			Contract.RawRelay,
+
 			Contract.MountainForward,
+
 			Contract.SideEffect,
 		),
+
+		Wire,
 	};
 };
 
@@ -220,20 +235,21 @@ export const MainThreadEffectViolations: readonly MainThreadEffectExpectation[] 
 	);
 
 const CountByKind = (): Record<MainThreadEffectKind, number> => {
-	const Counts: Record<MainThreadEffectKind, number> = {
-		EditApplied: 0,
 
-		WorkspaceEdit: 0,
+	const Counts: Record<MainThreadEffectKind, number> = {
+		CommandExecuted: 0,
 
 		Dialog: 0,
 
-		Toast: 0,
-
-		CommandExecuted: 0,
+		EditApplied: 0,
 
 		FileStaged: 0,
 
 		ProviderRegistered: 0,
+
+		Toast: 0,
+
+		WorkspaceEdit: 0,
 	};
 
 	for (const Row of [
@@ -248,6 +264,7 @@ const CountByKind = (): Record<MainThreadEffectKind, number> => {
 
 /** Counts derived from the generated rows at module load. */
 export const MainThreadEffectCounts = {
+
 	ByKind: CountByKind(),
 
 	Expectations: MainThreadEffectExpectations.length,

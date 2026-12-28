@@ -14,6 +14,7 @@ import ReplyState from "../Value/ReplyState.js";
 
 /** Options injected at a session boundary (tests use a manual clock and short timeout). */
 export interface ReplyRoutingOptions {
+
 	readonly Clock?: Clock;
 
 	readonly TimeoutMs?: number;
@@ -25,6 +26,7 @@ export interface ReplyRoutingOptions {
  * new session's requests.
  */
 export default (Options: ReplyRoutingOptions = {}): void => {
+
 	for (const Pending of [...ReplyState.Pending.values()]) {
 		Pending.Cancel(
 			CreateReplyError(

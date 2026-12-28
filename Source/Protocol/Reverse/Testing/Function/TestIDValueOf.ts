@@ -7,6 +7,7 @@
 /** Normalizes one test id value (string, number or `{ id }`). */
 
 export default (Each: any): string => {
+
 	if (typeof Each === "string") return Each;
 
 	if (typeof Each === "number" && Number.isFinite(Each)) {

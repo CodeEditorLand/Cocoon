@@ -8,12 +8,14 @@ import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.
 
 /** Error shape understood by `SerializeError` and by the ext-host RPC serialization. */
 export interface ReplyRoutingError extends Error {
+
 	code: ErrorCode;
 
 	details?: Record<string, string>;
 }
 
 const NameOf = (Code: ErrorCode): string => {
+
 	if (Code === ErrorCode.Cancelled) return "Canceled";
 
 	if (Code === ErrorCode.Timeout) return "Timeout";
@@ -31,6 +33,7 @@ export default (
 
 	Name?: string,
 ): ReplyRoutingError => {
+
 	const Failure = new Error(Message) as ReplyRoutingError;
 
 	Failure.name = Name ?? NameOf(Code);

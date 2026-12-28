@@ -11,6 +11,7 @@ import FileOperationFilesOf from "./FileOperationFilesOf.js";
 /** Builds vanilla `{ source, target }` entries for move/rename file operations. */
 
 export default (Payload: any, Method: string): any[] => {
+
 	return FileOperationFilesOf(Payload, Method).map((Each: any) => ({
 		source: RequiredURIOf(
 			Each && typeof Each === "object"

@@ -13,6 +13,7 @@ import State from "../Value/State.js";
  * observes the same reply or rejection.
  */
 export default (Result: any): any => {
+
 	if (!Result || typeof Result.then !== "function") return Result;
 
 	State.PendingStorageCalls += 1;

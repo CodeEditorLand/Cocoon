@@ -19,6 +19,7 @@ import ProviderHandleOf from "./ProviderHandleOf.js";
 /** Builds the shared chat prompt-file pull route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Request",
 

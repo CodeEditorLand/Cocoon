@@ -15,6 +15,7 @@ import LanguageIDsOf from "./LanguageIDsOf.js";
 /** Builds the shared `$acceptLanguageIds` notification route. */
 
 export default (): ReverseRoute => {
+
 	return {
 		Kind: "Notification",
 

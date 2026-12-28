@@ -30,6 +30,7 @@ const NormalizeByteCount = (
 	Fallback: number,
 ): number =>
 	Value === undefined || !Number.isFinite(Value)
+
 		? Fallback
 		: Math.max(0, Math.floor(Value));
 
@@ -48,6 +49,7 @@ export const QuarantineExtHostFrame = (
 
 	Option?: FrameQuarantineOption,
 ): FrameQuarantineRecord => {
+
 	const Source = Bytes instanceof Uint8Array ? Bytes : new Uint8Array(0);
 
 	const PreviewBytes = NormalizeByteCount(Option?.PreviewBytes, 32);
