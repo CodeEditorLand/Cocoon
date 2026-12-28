@@ -6,7 +6,11 @@
 
 import { MessageChannel, Worker } from "node:worker_threads";
 
+import { pathToFileURL } from "node:url";
+
 import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
+
+import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
 
 import RunPort from "../../Port/Function/RunPort.js";
 
@@ -17,8 +21,6 @@ import type WorkerRunOptions from "../Interface/WorkerRunOptions.js";
 import ResolveWorkerEntry from "./ResolveWorkerEntry.js";
 
 import RunBrowserWorker from "./RunBrowserWorker.js";
-
-import WorkerSource from "./WorkerSource.js";
 
 /**
  * Runs the extension host in a worker_threads Worker over MessagePort.
@@ -60,11 +62,13 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 
 	// `Worker` inherits a copy of `process.env` by default; do not clone the
 	// whole environment into `workerData` only for the worker to copy it back.
-	const Instance = new Worker(WorkerSource(), {
-		eval: true,
+	const Instance = new Worker(
+		pathToFileURL(ResolveEntryFile("Worker/Entry/WorkerEntry.js")),
 
+		{
 		workerData: { Out: Options.Out },
-	});
+		},
+	);
 
 	Instance.on("error", (Error: Error) => {
 		console.error("[cocoon] worker hosting error:", Error);

@@ -42,10 +42,12 @@
  *   `Relay` method to the supplied hook; `ChildEnvironment` carries
  *   `LAND_VSCODE_OUT`, `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID` and
  *   `_VSCODE_FILE_ROOT`.
- * - `WorkerSource and StdioChildSource carry MessagePort shims`: both sources
- *   mention `process.parentPort`, `VSCODE_WILL_SEND_MESSAGE_PORT` and
- *   `extensionHostProcess.js`; stdio framing uses 4-byte length reads/writes
- *   and reserves stdout for frames.
+ * - `worker and stdio entries are real modules with MessagePort shims`: the
+ *   compiled worker and stdio entry modules mention `process.parentPort`,
+ *   `VSCODE_WILL_SEND_MESSAGE_PORT` and `extensionHostProcess.js`; stdio
+ *   framing uses 4-byte length reads/writes and reserves stdout for frames.
+ *   The runner modules start those entry files without `eval: true` or
+ *   `--input-type=module -e`.
  * - `RunWorker hosts a dummy extension host over MessagePort`: a real
  *   worker_threads worker with a temp `extensionHostProcess.js` handshakes
  *   Ready -> InitData -> Initialized, creates `RPCProtocol` and round-trips
@@ -54,7 +56,7 @@
  *   present`: the single selection rule returns `Browser` for a tree carrying
  *   `vs/workbench/api/worker/extensionHostWorker.js` and `Node` otherwise.
  * - `RunWorker hosts a dummy browser extension-host worker over MessagePort`:
- *   a real worker_threads worker running `BrowserWorkerSource` against a temp
+ *   a real worker_threads worker running `BrowserWorkerEntry` against a temp
  *   upstream-shaped `extensionHostWorker.js` (`create()` factory, `vscode.init`
  *   message, posted MessagePort) handshakes Ready -> InitData -> Initialized,
  *   creates `RPCProtocol` and round-trips `ping`/`pong`; cleanup terminates the
@@ -1127,18 +1129,27 @@ describe("Cocoon build variants", () => {
 
 		expect(Port.ProtocolEnvironment.Enabled).toBe("1");
 
-		expect(
-			(
-				await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js")
-			).WorkerSource(),
-		).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
+		const ResolveEntryFile = (
+			await import(
+				"../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js"
+			)
+		).default;
 
-		const Stdio =
-			await import("../Source/Bootstrap/Implementation/Cocoon/Stdio.js");
+		const WorkerEntryText = fs.readFileSync(
+			ResolveEntryFile("Worker/Entry/WorkerEntry.js"),
+			"utf8",
+		);
 
-		expect(Stdio.StdioChildSource()).toContain("VSCODE_PARENT_PID");
+		expect(WorkerEntryText).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
 
-		expect(Stdio.StdioChildSource()).toContain('process.stdin.on("end"');
+		const StdioEntryText = fs.readFileSync(
+			ResolveEntryFile("Stdio/Entry/StdioChildEntry.js"),
+			"utf8",
+		);
+
+		expect(StdioEntryText).toContain("VSCODE_PARENT_PID");
+
+		expect(StdioEntryText).toContain('process.stdin.on("end"');
 
 		const Package = JSON.parse(
 			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
@@ -1435,14 +1446,17 @@ describe("Cocoon build variants", () => {
 		});
 	});
 
-	it("WorkerSource and StdioChildSource carry MessagePort shims", async () => {
-		const Worker =
-			await import("../Source/Bootstrap/Implementation/Cocoon/Worker.js");
+	it("worker and stdio entries are real modules with MessagePort shims", async () => {
+		const ResolveEntryFile = (
+			await import(
+				"../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js"
+			)
+		).default;
 
-		const Stdio =
-			await import("../Source/Bootstrap/Implementation/Cocoon/Stdio.js");
+		const Read = (Relative: string) =>
+			fs.readFileSync(ResolveEntryFile(Relative), "utf8");
 
-		const WorkerText = Worker.WorkerSource();
+		const WorkerText = Read("Worker/Entry/WorkerEntry.js");
 
 		for (const Marker of [
 			"process.parentPort",
@@ -1458,7 +1472,25 @@ describe("Cocoon build variants", () => {
 			expect(WorkerText, Marker).toContain(Marker);
 		}
 
-		const StdioText = Stdio.StdioChildSource();
+		const BrowserWorkerText = Read(
+			"Worker/Entry/BrowserWorkerEntry.js",
+		);
+
+		for (const Marker of [
+			"extensionHostWorker.js",
+
+			"XMLHttpRequest",
+
+			"VSCODE_WILL_SEND_MESSAGE_PORT",
+
+			"parentPort",
+
+			"Scope.onmessage",
+		]) {
+			expect(BrowserWorkerText, Marker).toContain(Marker);
+		}
+
+		const StdioText = Read("Stdio/Entry/StdioChildEntry.js");
 
 		for (const Marker of [
 			"process.parentPort",
@@ -1474,6 +1506,24 @@ describe("Cocoon build variants", () => {
 			"WriteFrame",
 		]) {
 			expect(StdioText, Marker).toContain(Marker);
+		}
+
+		for (const Runner of [
+			"Worker/Function/RunWorker.ts",
+
+			"Worker/Function/RunBrowserWorker.ts",
+
+			"Stdio/Function/RunStdio.ts",
+		]) {
+			const RunnerText = fs.readFileSync(
+				path.join(Root, "Source/Bootstrap/Implementation/Cocoon", Runner),
+
+				"utf8",
+			);
+
+			expect(RunnerText, Runner).not.toContain("eval: true");
+
+			expect(RunnerText, Runner).not.toContain("--input-type=module");
 		}
 	});
 

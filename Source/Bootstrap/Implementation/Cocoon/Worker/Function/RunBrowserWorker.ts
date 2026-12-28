@@ -6,8 +6,8 @@
  * ## Contract
  *
  * - `RunBrowserWorker({ Out, InitData, Load, Start, TimeoutMs? }) -> Promise<() => void>`:
- *   - spawns a `worker_threads` Worker with `BrowserWorkerSource()` and
- *     `workerData: { Out }`;
+ *   - spawns a `worker_threads` Worker from the compiled
+ *     `Worker/Entry/BrowserWorkerEntry.js` file with `workerData: { Out }`;
  *   - sends the upstream `vscode.init` message (`{ type: "vscode.init", data:
  *     new Map() }`) so the upstream `extensionHostWorker.js` `create()` factory
  *     connects to the renderer;
@@ -21,7 +21,7 @@
  *     notify `RunPort` through `onClose`; a worker that exits before posting
  *     its port rejects the wait with `Cocoon:Worker:Browser:NoPort:<code>`.
  * - No handshake or extension-host logic is duplicated: the upstream worker
- *   original runs unchanged behind `BrowserWorkerSource`.
+ *   original runs unchanged behind `BrowserWorkerEntry`.
  *
  * ## Limits
  *
@@ -34,6 +34,10 @@
 
 import { Worker } from "node:worker_threads";
 
+import { pathToFileURL } from "node:url";
+
+import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
+
 import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
 
 import RunPort from "../../Port/Function/RunPort.js";
@@ -41,8 +45,6 @@ import RunPort from "../../Port/Function/RunPort.js";
 import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
 
 import type WorkerRunOptions from "../Interface/WorkerRunOptions.js";
-
-import BrowserWorkerSource from "./BrowserWorkerSource.js";
 
 /** Hosts the upstream browser DOM extension-host worker over MessagePort. */
 export default async (Options: WorkerRunOptions): Promise<() => void> => {
@@ -71,11 +73,15 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 		CloseListeners.clear();
 	};
 
-	const Instance = new Worker(BrowserWorkerSource(), {
-		eval: true,
+	const Instance = new Worker(
+		pathToFileURL(
+			ResolveEntryFile("Worker/Entry/BrowserWorkerEntry.js"),
+		),
 
+		{
 		workerData: { Out: Options.Out },
-	});
+		},
+	);
 
 	Instance.on("error", (Error: Error) => {
 		console.error("[cocoon] browser worker hosting error:", Error);

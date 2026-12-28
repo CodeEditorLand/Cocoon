@@ -29,8 +29,8 @@
  *   session releases provider registrations, queued events and pending
  *   quick-input promises instead of leaking them into the next session.
  * - `ProtocolEnvironment`: the VS Code MessagePort environment keys
- *   (`VSCODE_WILL_SEND_MESSAGE_PORT=1`) interpolated into the Worker/Stdio
- *   bootstrap sources so the flag is declared once.
+ *   (`VSCODE_WILL_SEND_MESSAGE_PORT=1`) declared once for the Worker/Stdio
+ *   bootstrap entries.
  * - `MUST` use the Rest output modules (`VSBuffer`, `RPCProtocol`,
  *   `MainContext`, `ExtHostContext`, `extensionHostProtocol`) via `Load`; no
  *   protocol constants are authored here.
@@ -46,7 +46,7 @@
  *   only settles Relay's pending promises locally.
  * - The browser `vs/workbench/api/worker/extensionHostWorker.js` DOM original
  *   is hosted through `RunBrowserWorker`, which installs the thin DOM-worker
- *   shim in `BrowserWorkerSource`, sends the upstream `vscode.init` message
+ *   shim in `BrowserWorkerEntry`, sends the upstream `vscode.init` message
  *   and wraps the `MessagePort` the original posts back as a
  *   `MessagePortLike`; `RunPort` then runs the same Ready -> InitData ->
  *   Initialized -> `RPCProtocol` handshake over it. The browser original's

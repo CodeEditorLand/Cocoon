@@ -6,6 +6,8 @@
 
 import { spawn } from "node:child_process";
 
+import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
+
 import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
 
 import TerminateChild from "../../Lifecycle/Function/TerminateChild.js";
@@ -18,14 +20,12 @@ import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
 
 import type StdioRunOptions from "../Interface/StdioRunOptions.js";
 
-import StdioChildSource from "./StdioChildSource.js";
-
 /** Spawns the extension-host child and runs the handshake over stdio framing. */
 export default async (Options: StdioRunOptions): Promise<() => void> => {
 	const Child = spawn(
 		process.execPath,
 
-		["--input-type=module", "-e", StdioChildSource()],
+		[ResolveEntryFile("Stdio/Entry/StdioChildEntry.js")],
 
 		{
 			env: {

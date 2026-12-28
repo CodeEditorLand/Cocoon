@@ -5,7 +5,9 @@
  *
  * ## Contract
  *
- * - `StdioChildSource() -> string`: inline ESM child bootstrap that
+ * - `Stdio/Entry/StdioChildEntry.ts` (compiled to
+ *   `Target/.../Stdio/Entry/StdioChildEntry.js`): real ESM child bootstrap module
+ *   spawned by `RunStdio` as a child file; it
  *   - sets `VSCODE_WILL_SEND_MESSAGE_PORT=1` and `_VSCODE_FILE_ROOT` from
  *     `LAND_VSCODE_OUT`;
  *   - installs `process.parentPort` delivering one fake port whose
@@ -14,8 +16,8 @@
  *     the real stdout (logs are redirected to stderr so framing stays clean);
  *   - imports `vs/workbench/api/node/extensionHostProcess.js` from `Out`.
  * - `RunStdio({ Out, InitData, Load, Start }) -> Promise<() => void>`: spawns
- *   `node --input-type=module -e <StdioChildSource()>` with `stdio:
- *   ["pipe","pipe","inherit"]`, frames child stdout into `onMessage` and frames
+ *   `node <StdioChildEntry.js>` with `stdio: ["pipe","pipe","inherit"]`, frames
+ *   child stdout into `onMessage` and frames
  *   `Send` into child stdin, runs `RunPort`, and returns cleanup that ends child
  *   stdin and waits up to `Lifecycle.TerminationBudgetMs` for exit before
  *   SIGKILL (timer unref'd, cleared on exit).
@@ -35,7 +37,5 @@
  */
 
 export type { default as StdioRunOptions } from "./Stdio/Interface/StdioRunOptions.js";
-
-export { default as StdioChildSource } from "./Stdio/Function/StdioChildSource.js";
 
 export { default as RunStdio } from "./Stdio/Function/RunStdio.js";

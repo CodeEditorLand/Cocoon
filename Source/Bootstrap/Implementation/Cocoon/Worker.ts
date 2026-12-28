@@ -5,7 +5,8 @@
  *
  * ## Contract
  *
- * - `WorkerSource() -> string`: inline ESM worker bootstrap that
+ * - `Worker/Entry/WorkerEntry.ts` (compiled to `Target/.../Worker/Entry/WorkerEntry.js`):
+ *   real ESM worker bootstrap module started by `RunWorker` as a worker file; it
  *   - relies on the worker's inherited `process.env`, sets `LAND_VSCODE_OUT` and
  *     `VSCODE_WILL_SEND_MESSAGE_PORT=1`, and sets `_VSCODE_FILE_ROOT`;
  *   - installs `process.parentPort` (Electron-style `{ ports }` message event)
@@ -13,8 +14,12 @@
  *     `MessagePort` so `port.on("message", (e) => e.data)` and
  *     `port.postMessage(bytes)` match what `extensionHostProcess.js` expects;
  *   - imports `vs/workbench/api/node/extensionHostProcess.js` from `Out`.
+ * - `Worker/Entry/BrowserWorkerEntry.ts` (compiled beside `WorkerEntry.js`): real
+ *   ESM DOM-worker shim module started by `RunBrowserWorker`; it installs the
+ *   `DedicatedWorkerGlobalScope` surface and imports the upstream
+ *   `vs/workbench/api/worker/extensionHostWorker.js` original from `Out`.
  * - `RunWorker({ Out, InitData, Load, Start }) -> Promise<() => void>`: creates
- *   a `MessageChannel`, spawns the worker with `WorkerSource()`, transfers
+ *   a `MessageChannel`, spawns the worker entry file, transfers
  *   `port2` to the worker (`postMessage(port2, [port2])`), and runs `RunPort`
  *   over `port1` (bytes in `onMessage`, `postMessage` out). Returns cleanup
  *   closing the port and terminating the worker. Worker `error`/`exit` and
@@ -27,7 +32,7 @@
  *   Node entry `vs/workbench/api/node/extensionHostProcess.js`.
  * - `RunWorker({ Out, InitData, Load, Start }) -> Promise<() => void>`:
  *   delegates to `RunBrowserWorker` when `ResolveWorkerEntry` selects the
- *   browser entry (thin `BrowserWorkerSource` DOM-worker shim over the upstream
+ *   browser entry (`BrowserWorkerEntry` DOM-worker shim over the upstream
  *   `extensionHostWorker.js` original, upstream `vscode.init` handshake, the
  *   port it posts back wrapped as `MessagePortLike`, then `RunPort`); otherwise
  *   runs the Node path described below.
@@ -52,10 +57,6 @@ export type { default as WorkerRunOptions } from "./Worker/Interface/WorkerRunOp
 export type { default as WorkerEntryKind } from "./Worker/Type/WorkerEntryKind.js";
 
 export type { default as WorkerEntrySelection } from "./Worker/Interface/WorkerEntrySelection.js";
-
-export { default as WorkerSource } from "./Worker/Function/WorkerSource.js";
-
-export { default as BrowserWorkerSource } from "./Worker/Function/BrowserWorkerSource.js";
 
 export { default as ResolveWorkerEntry } from "./Worker/Function/ResolveWorkerEntry.js";
 

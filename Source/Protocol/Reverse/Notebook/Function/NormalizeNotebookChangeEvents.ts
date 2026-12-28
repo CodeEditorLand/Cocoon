@@ -117,7 +117,7 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   which selects the upstream browser DOM `extensionHostWorker.js` original
 //   when the Rest output carries it (`ResolveWorkerEntry`, flavor
 //   `ExtensionHostWorker`) and hosts it in a `worker_threads` worker behind
-//   the thin `BrowserWorkerSource` DOM-worker shim; otherwise it runs the
+//   the thin `BrowserWorkerEntry` DOM-worker shim; otherwise it runs the
 //   Node `extensionHostProcess.js` original. Cocoon itself still produces no
 //   browser Worker bundle; the original is compiled by Rest.
 // - Verification debt: these edits are static-only; no
@@ -218,7 +218,7 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 // - Cocoon browser worker variant: `WebWorker` hosting runs `RunWorker`,
 //   which selects the upstream browser DOM `extensionHostWorker.js` original
 //   when the Rest output carries it and hosts it in a `worker_threads` worker
-//   behind the thin `BrowserWorkerSource` DOM-worker shim; otherwise it runs
+//   behind the thin `BrowserWorkerEntry` DOM-worker shim; otherwise it runs
 //   the Node `extensionHostProcess.js` original (`Port.ts`, `Worker.ts`,
 //   `Hosting.ts`, `Variants.ts`). Cocoon itself produces no browser Worker
 //   bundle; the original is compiled by Rest.

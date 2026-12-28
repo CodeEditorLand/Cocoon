@@ -537,11 +537,11 @@ describe("Cocoon product-plane boundary", () => {
 
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 
-				"Bootstrap/Implementation/Cocoon/Stdio/Function/StdioChildSource.ts",
+				"Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts",
 
-				"Bootstrap/Implementation/Cocoon/Worker/Function/BrowserWorkerSource.ts",
+				"Bootstrap/Implementation/Cocoon/Worker/Entry/BrowserWorkerEntry.ts",
 
-				"Bootstrap/Implementation/Cocoon/Worker/Function/WorkerSource.ts",
+				"Bootstrap/Implementation/Cocoon/Worker/Entry/WorkerEntry.ts",
 
 				"Protocol/Rest/Function/ResolveOut.ts",
 			],
@@ -641,11 +641,19 @@ describe("Cocoon product-plane boundary", () => {
 
 				"Bootstrap/Implementation/Cocoon/Main.ts",
 
-				"Bootstrap/Implementation/Cocoon/Stdio/Function/StdioChildSource.ts",
+				"Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts",
 			],
 
 			VSCODE_RECONNECTION_GRACE_TIME: [
 				"Bootstrap/Implementation/Cocoon/Lifecycle/Function/ReconnectionGraceMs.ts",
+			],
+
+			VSCODE_WILL_SEND_MESSAGE_PORT: [
+				"Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts",
+
+				"Bootstrap/Implementation/Cocoon/Worker/Entry/BrowserWorkerEntry.ts",
+
+				"Bootstrap/Implementation/Cocoon/Worker/Entry/WorkerEntry.ts",
 			],
 
 			VSLANG: ["Protocol/InitData/Function/Language/ResolveLanguage.ts"],

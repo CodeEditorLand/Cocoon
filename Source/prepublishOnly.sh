@@ -169,11 +169,59 @@ const require = __cjsRequire(import.meta.url);"
 build_all_bundles() {
 	build_bundle Main "Source/Bootstrap/Implementation/Cocoon/Main.ts"
 
+	build_host_bundles
+
 	build_bundle Child "Source/Bootstrap/Implementation/Cocoon/Child.ts"
 
 	build_bundle Bridge "Source/Bridge/MainContext.ts"
 
 	build_bundle Hooks "Source/Hooks/Telemetry.ts"
+}
+
+# Worker and stdio bootstrap entries are real modules compiled by Rest. Bundle
+# them beside Main.js so the bundled bootstrap starts compiled files with
+# `new Worker(pathToFileURL(<entry>))` / `spawn(node, [<entry>])` instead of
+# evaluating inline source strings. They share Main's build defines.
+build_bundle_entry() {
+	local EntryPath="$1"
+
+	local OutPath="$2"
+
+	CleanupDir="$(mktemp -d "${TMPDIR:-/tmp}/cocoon-bundle.XXXXXX")"
+
+	local DefineFile
+	DefineFile="$CleanupDir/defines"
+
+	local TargetFile
+	TargetFile="$CleanupDir/target"
+
+	node Configuration/BundlePlan.js Main "$DefineFile" "$TargetFile" "$On"
+
+	set -- --Entry "$EntryPath" --Out "$OutPath" --Format esm --Platform node \
+		--External "node:*" --External vscode --External electron \
+		--DefineFile "$DefineFile" \
+		--Banner "import { createRequire as __cjsRequire } from 'module';
+const require = __cjsRequire(import.meta.url);"
+
+	if [ "$On" != "true" ]; then
+		set -- "$@" --Minify
+	else
+		set -- "$@" --SourceMaps --KeepNames
+	fi
+
+	"$RestBinary" Bundle "$@"
+
+	rm -rf -- "$CleanupDir"
+
+	CleanupDir=""
+}
+
+build_host_bundles() {
+	build_bundle_entry "Source/Bootstrap/Implementation/Cocoon/Worker/Entry/WorkerEntry.ts" "Target/Bootstrap/Implementation/Cocoon/Worker/Entry/WorkerEntry.js"
+
+	build_bundle_entry "Source/Bootstrap/Implementation/Cocoon/Worker/Entry/BrowserWorkerEntry.ts" "Target/Bootstrap/Implementation/Cocoon/Worker/Entry/BrowserWorkerEntry.js"
+
+	build_bundle_entry "Source/Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts" "Target/Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.js"
 }
 
 case "$Mode" in
@@ -188,6 +236,10 @@ Bundle)
 		build_all_bundles
 	else
 		build_bundle "$Variant" "$Entry"
+
+		if [ "$Variant" = "Main" ]; then
+			build_host_bundles
+		fi
 	fi
 	;;
 
@@ -200,6 +252,10 @@ Both)
 		build_all_bundles
 	else
 		build_bundle "$Variant" "$Entry"
+
+		if [ "$Variant" = "Main" ]; then
+			build_host_bundles
+		fi
 	fi
 	;;
 esac
