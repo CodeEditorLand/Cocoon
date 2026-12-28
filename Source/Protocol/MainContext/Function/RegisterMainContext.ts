@@ -26,11 +26,16 @@ import IsUnmapped from "./IsUnmapped.js";
 
 import NewLedger from "./NewLedger.js";
 
+import SurfaceOf from "./SurfaceOf.js";
+
 /**
  * Registers one RPC handler per `MainContext` identifier.
  *
  * Every method resolves through `Classify`; non-native kinds record their
- * reason in the ledger. Returns the ledger for inspection.
+ * reason in the ledger. Surfaces named in `DeferToRenderer` are registered as
+ * pending actors instead: Cocoon acknowledges the ext-host call and leaves the
+ * reply to the renderer's own main-thread service. Returns the ledger for
+ * inspection.
  */
 export default (
 	RPC: any,
@@ -44,10 +49,37 @@ export default (
 	Telemetry?: TelemetryHook,
 
 	Classifier: Classifier = Classify,
+
+	DeferToRenderer: ReadonlySet<string> = new Set(),
 ): Ledger => {
 	State.ActiveRelay = Relay;
 
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
+		if (DeferToRenderer.has(SurfaceOf(Name))) {
+			RPC.set(
+				Identifier,
+
+				new Proxy(
+					{},
+
+					{
+						get(_Target, Property) {
+							if (
+								Property === "then" ||
+								typeof Property !== "string"
+							) {
+								return undefined;
+							}
+
+							return () => new Promise(() => {});
+						},
+					},
+				),
+			);
+
+			continue;
+		}
+
 		RPC.set(
 			Identifier,
 

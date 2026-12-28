@@ -31,6 +31,8 @@ export default (
 	Telemetry?: TelemetryHook,
 
 	Classifier?: Classifier,
+
+	DeferToRenderer: ReadonlySet<string> = new Set(),
 ): Ledger => {
 	return RegisterMainContext(
 		RPC,
@@ -44,5 +46,7 @@ export default (
 		Telemetry,
 
 		Classifier,
+
+		DeferToRenderer,
 	);
 };

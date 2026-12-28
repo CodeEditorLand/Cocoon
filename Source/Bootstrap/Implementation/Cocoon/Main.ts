@@ -351,6 +351,8 @@ import { pathToFileURL } from "node:url";
 
 import RegisterBridge from "../../../Bridge/MainContext/Function/RegisterBridge.js";
 
+import RendererOwnedShapes from "../../../Protocol/MainContext/Value/RendererOwnedShapes.js";
+
 import RegisterDebug from "../../../Hooks/Debug/Function/Register.js";
 
 import StartDebug from "../../../Hooks/Debug/Function/Start.js";
@@ -464,6 +466,10 @@ function RegisterMainHandlers(
 		TrackedRelay,
 
 		(Surface, Method, Args) => TelemetryLogEvent(Surface, Method, Args),
+
+		undefined,
+
+		RendererOwnedShapes,
 	);
 }
 
