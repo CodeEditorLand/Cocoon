@@ -45,9 +45,9 @@ describe("Boundary codec migration", () => {
 
 		expect(ParseParameters("   ", "webview.message")).toBeUndefined();
 
-		expect(
-			ParseParameters('{"a":[1,null]}', "webview.message"),
-		).toEqual({ a: [1, null] });
+		expect(ParseParameters('{"a":[1,null]}', "webview.message")).toEqual({
+			a: [1, null],
+		});
 
 		expect(ParseParameters("null", "webview.message")).toBeNull();
 	});
@@ -55,7 +55,9 @@ describe("Boundary codec migration", () => {
 	it("ParseParameters maps boundary rejections to InvalidArgument InvalidJSON", () => {
 		for (const Bad of [
 			"{not-json",
+
 			'{"__proto__":{"polluted":true}}',
+
 			DeepJSON(80),
 		]) {
 			try {

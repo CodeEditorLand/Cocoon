@@ -70,10 +70,7 @@ export type MainThreadOwnershipOwner = MainThreadOwner | "Unclassified";
 
 /** How the runtime decision was produced. */
 export type MainThreadClassification =
-	| "Row"
-	| "RawMethodContract"
-	| "NonMainThreadSurface"
-	| "Unclassified";
+	"Row" | "RawMethodContract" | "NonMainThreadSurface" | "Unclassified";
 
 export interface MainThreadOwnershipDecision {
 	readonly Owner: MainThreadOwnershipOwner;
@@ -132,37 +129,37 @@ const RowDecision = (
 	RequireExplicitRowContract(Row, `${Shape}/${Method}`);
 
 	return {
-		Owner: Row.Owner,
-
-		Reason: Row.Reason,
-
-		Shape,
-
-		Method,
-
 		Classification: "Row",
-
-		RawRelay: Row.RawRelay,
-
-		MountainForward: Row.MountainForward,
-
-		StockReply: Row.StockReply,
-
-		MountainReply: Row.MountainReply,
-
-		RequiresReplyRouting: Row.RequiresReplyRouting,
 
 		EventForwarding: Row.EventForwarding,
 
-		SideEffect: Row.SideEffect,
+		Guard: Row.Guard,
+
+		Method,
+
+		MountainForward: Row.MountainForward,
+
+		MountainReply: Row.MountainReply,
 
 		ObjectKey: Row.ObjectKey,
 
-		Guard: Row.Guard,
-
 		Origin: Row.Origin,
 
+		Owner: Row.Owner,
+
+		RawRelay: Row.RawRelay,
+
+		Reason: Row.Reason,
+
 		Register: Row.Register === true,
+
+		RequiresReplyRouting: Row.RequiresReplyRouting,
+
+		Shape,
+
+		SideEffect: Row.SideEffect,
+
+		StockReply: Row.StockReply,
 	};
 };
 
@@ -197,9 +194,13 @@ const RequireExplicitRowContract = (
 
 	RequireExclusiveContract(
 		Row.Owner,
+
 		Row.RawRelay,
+
 		Row.MountainForward,
+
 		Row.SideEffect,
+
 		Key,
 	);
 };
@@ -255,73 +256,75 @@ const RawDecision = (
 ): MainThreadOwnershipDecision => {
 	RequireExclusiveContract(
 		Contract.Owner,
+
 		Contract.RawRelay,
+
 		Contract.MountainForward,
+
 		Contract.SideEffect,
+
 		`RawMethodContract.${Wire}`,
 	);
 
 	return {
-		Owner: Contract.Owner,
-
-		Reason: Contract.Reason,
-
-		Method: Wire,
-
 		Classification: "RawMethodContract",
-
-		RawRelay: Contract.RawRelay,
-
-		MountainForward: Contract.MountainForward,
-
-		StockReply: Contract.StockReply,
-
-		MountainReply: Contract.MountainReply,
-
-		RequiresReplyRouting: Contract.RequiresReplyRouting,
 
 		EventForwarding: Contract.EventForwarding,
 
-		SideEffect: Contract.SideEffect,
-
 		Guard: Contract.Guard,
+
+		Method: Wire,
+
+		MountainForward: Contract.MountainForward,
+
+		MountainReply: Contract.MountainReply,
 
 		Origin: Contract.Origin,
 
+		Owner: Contract.Owner,
+
+		RawRelay: Contract.RawRelay,
+
+		Reason: Contract.Reason,
+
 		Register: RegisterOfRawContract(Contract, Wire),
+
+		RequiresReplyRouting: Contract.RequiresReplyRouting,
+
+		SideEffect: Contract.SideEffect,
+
+		StockReply: Contract.StockReply,
 	};
 };
 
-const NonMainThreadDecision = (
-	Shape: string,
-): MainThreadOwnershipDecision => ({
-	Owner: "Mountain",
-
-	Reason: `non-MainThread surface ${Shape}: only Mountain forwarding applies`,
-
-	Shape,
-
+const NonMainThreadDecision = (Shape: string): MainThreadOwnershipDecision => ({
 	Classification: "NonMainThreadSurface",
-
-	RawRelay: false,
-
-	MountainForward: true,
-
-	StockReply: "None",
-
-	MountainReply: "RelayResult",
-
-	RequiresReplyRouting: false,
 
 	EventForwarding: "None",
 
-	SideEffect: "MountainOnly",
-
 	Guard: { Condition: "OriginExtHost", YieldTo: "Mountain" },
+
+	MountainForward: true,
+
+	MountainReply: "RelayResult",
 
 	Origin: "Any",
 
+	Owner: "Mountain",
+
+	RawRelay: false,
+
+	Reason: `non-MainThread surface ${Shape}: only Mountain forwarding applies`,
+
 	Register: false,
+
+	RequiresReplyRouting: false,
+
+	Shape,
+
+	SideEffect: "MountainOnly",
+
+	StockReply: "None",
 });
 
 const UnclassifiedDecision = (
@@ -331,58 +334,59 @@ const UnclassifiedDecision = (
 
 	Reason: string,
 ): MainThreadOwnershipDecision => ({
-	Owner: "Unclassified",
-
-	Reason,
-
-	Shape,
-
-	Method: Wire,
-
 	Classification: "Unclassified",
-
-	RawRelay: true,
-
-	MountainForward: false,
-
-	StockReply: "None",
-
-	MountainReply: "None",
-
-	RequiresReplyRouting: false,
 
 	EventForwarding: "None",
 
-	SideEffect: "StockOnly",
-
 	Guard: null,
+
+	Method: Wire,
+
+	MountainForward: false,
+
+	MountainReply: "None",
 
 	Origin: "Any",
 
+	Owner: "Unclassified",
+
+	RawRelay: true,
+
+	Reason,
+
 	Register: false,
+
+	RequiresReplyRouting: false,
+
+	Shape,
+
+	SideEffect: "StockOnly",
+
+	StockReply: "None",
 });
 
 const CountRows = (): Record<MainThreadOwner, number> => {
 	const Counts: Record<MainThreadOwner, number> = {
-		StockRenderer: 0,
-
 		Mountain: 0,
 
 		Split: 0,
+
+		StockRenderer: 0,
 	};
 
-	for (const Row of Object.values(MainThreadMethodRows)) Counts[Row.Owner] += 1;
+	for (const Row of Object.values(MainThreadMethodRows))
+		Counts[Row.Owner] += 1;
 
 	return Counts;
 };
 
 const CountRawMethods = (): Record<MainThreadOwner, number> => {
 	const Counts: Record<MainThreadOwner, number> = {
-		StockRenderer: 0,
-
 		Mountain: 0,
 
 		Split: 0,
+
+		StockRenderer: 0,
 	};
 
 	for (const Contract of Object.values(MainThreadRawMethodContracts)) {
@@ -418,27 +422,27 @@ const RawRelayAndMountainForwardRawMethods = Object.values(
 
 /** Counts derived from the generated rows at module load. */
 export const MainThreadOwnershipCounts = {
-	Rows: RowCounts,
+	AmbiguousRawMethods,
 
-	RawMethods: RawCounts,
-
-	ShapeCount: new Set(
-		Object.values(MainThreadMethodRows).map((Row) => Row.Shape),
-	).size,
+	AwaitRendererRows,
 
 	MethodCount: Object.keys(MainThreadMethodRows).length,
 
 	RawMethodCount: Object.keys(MainThreadRawMethodContracts).length,
 
-	AwaitRendererRows,
+	RawMethods: RawCounts,
 
-	ReplyRoutingRows,
-
-	AmbiguousRawMethods,
+	RawRelayAndMountainForwardRawMethods,
 
 	RawRelayAndMountainForwardRows,
 
-	RawRelayAndMountainForwardRawMethods,
+	ReplyRoutingRows,
+
+	Rows: RowCounts,
+
+	ShapeCount: new Set(
+		Object.values(MainThreadMethodRows).map((Row) => Row.Shape),
+	).size,
 } as const;
 
 /**
@@ -472,7 +476,7 @@ export const LookupMainThreadOwnership = (
 
 			Wire,
 
-			`unclassified ${Shape} method ${Wire} is not declared in the generated upstream MainThread rows; no implicit Split, conservative raw relay and Mountain forwarding with explicit Unclassified classification`,
+			`unclassified ${Shape} method ${Wire} is not declared in the generated upstream MainThread rows; no implicit Split, explicit Unclassified stock-only raw relay (RawRelay=true, MountainForward=false)`,
 		);
 	}
 
@@ -487,7 +491,7 @@ export const LookupMainThreadOwnership = (
 
 		Wire,
 
-		`unclassified ext-host method ${Wire} is not declared in the generated upstream MainThread rows or raw method contracts; no implicit Split, conservative raw relay and Mountain forwarding with explicit Unclassified classification`,
+		`unclassified ext-host method ${Wire} is not declared in the generated upstream MainThread rows or raw method contracts; no implicit Split, explicit Unclassified stock-only raw relay (RawRelay=true, MountainForward=false)`,
 	);
 };
 

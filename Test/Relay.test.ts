@@ -961,7 +961,7 @@ describe("Relay transport", () => {
 			})(
 				"ExtHostRPC/MainThreadCommandsShape",
 
-				"$registerCommand",
+				"$executeCommand",
 
 				[],
 			),

@@ -40,7 +40,9 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -63,20 +65,25 @@ const Workspace = path.resolve(Cocoon, "../..");
 
 const PolicyPath = path.join(
 	Workspace,
+
 	"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
 );
 
 const RelayParametersPath = path.join(
 	Workspace,
+
 	"Element/Cocoon/Source/Protocol/Relay/Function/Method/RelayParameters.ts",
 );
 
 interface PolicyDocument {
 	readonly Ownership: {
 		readonly Exceptions: Record<string, unknown>;
+
 		readonly RefreshRoutes: Record<string, unknown>;
+
 		readonly RawMethodContracts: Record<string, unknown>;
 	};
+
 	readonly PayloadShapes: Record<
 		string,
 		{ readonly AllowOutOfRangeArguments?: boolean }
@@ -91,16 +98,27 @@ const UpstreamKeys = Object.keys(MainThreadMethodRows).sort();
 
 const ContractKeys = [
 	"RawRelay",
+
 	"MountainForward",
+
 	"StockReply",
+
 	"MountainReply",
+
 	"RequiresReplyRouting",
+
 	"EventForwarding",
+
 	"Refresh",
+
 	"SideEffect",
+
 	"ProviderIdOwner",
+
 	"ObjectKey",
+
 	"Guard",
+
 	"Origin",
 ] as const;
 
@@ -158,14 +176,13 @@ describe("MainThread protocol generation", () => {
 	it("every generated MainThread method has an explicit ownership contract, wire and parameter-shape row", () => {
 		expect(UpstreamKeys).toHaveLength(565);
 
-		expect(
-			MainThreadProtocolProvenance.MethodCount,
-		).toBe(UpstreamKeys.length);
+		expect(MainThreadProtocolProvenance.MethodCount).toBe(
+			UpstreamKeys.length,
+		);
 
 		expect(MainThreadProtocolProvenance.ShapeCount).toBe(
-			new Set(
-				UpstreamKeys.map((Key) => Key.slice(0, Key.indexOf("/"))),
-			).size,
+			new Set(UpstreamKeys.map((Key) => Key.slice(0, Key.indexOf("/"))))
+				.size,
 		);
 
 		for (const Key of UpstreamKeys) {
@@ -191,14 +208,18 @@ describe("MainThread protocol generation", () => {
 
 			expect([
 				"Positional",
+
 				"Object",
+
 				"ShowTextDocument",
+
 				"ChatBuffers",
 			]).toContain(Row.Payload.Kind);
 
 			for (const Field of ContractKeys) {
 				expect(
 					Field in Row,
+
 					`${Key} is missing explicit contract field ${Field}`,
 				).toBe(true);
 			}
@@ -233,8 +254,11 @@ describe("MainThread protocol generation", () => {
 
 			expect([
 				"None",
+
 				"StockOnly",
+
 				"MountainOnly",
+
 				"NonOverlapping",
 			]).toContain(Row.SideEffect);
 
@@ -248,8 +272,11 @@ describe("MainThread protocol generation", () => {
 
 			expect([
 				"None",
+
 				"RawOnly",
+
 				"MountainAndSky",
+
 				"RefreshRoute",
 			]).toContain(Row.EventForwarding);
 
@@ -283,10 +310,15 @@ describe("MainThread protocol generation", () => {
 
 			expect([
 				"ExtHost",
+
 				"MountainNative",
+
 				"Wind",
+
 				"Test",
+
 				"Native",
+
 				"Any",
 			]).toContain(Row.Origin);
 
@@ -295,20 +327,17 @@ describe("MainThread protocol generation", () => {
 			} else {
 				expect(Row.Guard).not.toBeNull();
 
-				expect([
-					"NativeExtensionHostRPC",
-					"OriginExtHost",
-				]).toContain(Row.Guard?.Condition);
-
-				expect(["Stock", "Mountain"]).toContain(
-					Row.Guard?.YieldTo,
+				expect(["NativeExtensionHostRPC", "OriginExtHost"]).toContain(
+					Row.Guard?.Condition,
 				);
+
+				expect(["Stock", "Mountain"]).toContain(Row.Guard?.YieldTo);
 			}
 		}
 	});
 
 	it("emits no implicit Split and no both-path row without an explicit side-effect contract", () => {
-		const Counts = { StockRenderer: 0, Mountain: 0, Split: 0 };
+		const Counts = { Mountain: 0, Split: 0, StockRenderer: 0 };
 
 		let AwaitRenderer = 0;
 
@@ -323,6 +352,7 @@ describe("MainThread protocol generation", () => {
 
 			expect(
 				Row.RawRelay && Row.MountainForward,
+
 				`${Row.Shape}/${Row.Method} raw-relays and Mountain-forwards without an explicit non-overlapping side-effect contract`,
 			).toBe(false);
 
@@ -335,9 +365,9 @@ describe("MainThread protocol generation", () => {
 		}
 
 		expect(Counts).toEqual({
-			StockRenderer: 565,
 			Mountain: 0,
 			Split: 0,
+			StockRenderer: 565,
 		});
 
 		expect(AwaitRenderer).toBe(262);
@@ -367,7 +397,10 @@ describe("MainThread protocol generation", () => {
 		for (const [Name, Rows] of RowsByName) {
 			const Contract = MainThreadRawMethodContracts[Name];
 
-			expect(Contract, `missing raw method contract for ${Name}`).toBeDefined();
+			expect(
+				Contract,
+				`missing raw method contract for ${Name}`,
+			).toBeDefined();
 
 			if (!Contract) continue;
 
@@ -412,12 +445,14 @@ describe("MainThread protocol generation", () => {
 	});
 
 	it("preserves migrated wire names, legacy rows and payload mappings", () => {
-		expect(MainThreadMethodTable["MainThreadCommandsShape/$executeCommand"]).toBe(
-			"executeCommand",
-		);
+		expect(
+			MainThreadMethodTable["MainThreadCommandsShape/$executeCommand"],
+		).toBe("executeCommand");
 
 		expect(
-			MainThreadMethodTable["MainThreadTerminalServiceShape/$registerProfileProvider"],
+			MainThreadMethodTable[
+				"MainThreadTerminalServiceShape/$registerProfileProvider"
+			],
 		).toBe("Terminal.RegisterProfileProvider");
 
 		expect(
@@ -445,7 +480,9 @@ describe("MainThread protocol generation", () => {
 		]);
 
 		expect(
-			MainThreadLegacyWireRows["MainThreadTextEditorsShape/$showTextDocument"],
+			MainThreadLegacyWireRows[
+				"MainThreadTextEditorsShape/$showTextDocument"
+			],
 		).toBe("showTextDocument");
 
 		expect(MainThreadPayloadByMethod["$tryShowTextDocument"]).toEqual({
@@ -453,15 +490,15 @@ describe("MainThread protocol generation", () => {
 		});
 
 		expect(MainThreadPayloadByMethod["$tryStartChatRequest"]).toEqual({
-			Kind: "ChatBuffers",
-
 			ArgumentIndex: 3,
+
+			Kind: "ChatBuffers",
 		});
 
 		expect(MainThreadPayloadByMethod["$readFile"]).toEqual({
-			Kind: "Object",
-
 			Fields: { options: 1, path: 0, uri: 0 },
+
+			Kind: "Object",
 		});
 	});
 
@@ -474,13 +511,16 @@ describe("MainThread protocol generation", () => {
 
 		for (const Method of [
 			"$showTextDocument",
+
 			"$findFiles",
+
 			"$findTextInFiles",
 		]) {
 			const Mapping = MainThreadPayloadByMethod[Method];
 
 			expect(
 				Mapping,
+
 				`legacy payload alias ${Method} has no generated payload mapping`,
 			).toBeDefined();
 		}
@@ -492,18 +532,21 @@ describe("MainThread protocol generation", () => {
 
 			expect(
 				MainThreadPayloadByMethod[Row.Method],
+
 				`missing payload mapping for ${Key}`,
 			).toEqual(Row.Payload);
 
 			if (Row.Payload.Kind === "Object") {
 				const Allowed =
-					Policy.PayloadShapes[Row.Method]?.AllowOutOfRangeArguments === true;
+					Policy.PayloadShapes[Row.Method]
+						?.AllowOutOfRangeArguments === true;
 
 				for (const Index of Object.values(Row.Payload.Fields)) {
 					if (Allowed) continue;
 
 					expect(
 						Index,
+
 						`${Key} field index ${Index} exceeds ${Row.Parameters.length} parameters`,
 					).toBeLessThan(Row.Parameters.length);
 				}
@@ -516,14 +559,14 @@ describe("MainThread protocol generation", () => {
 	it("derives ownership from stock MainThread customers with no authored ownership exceptions", () => {
 		const StockDirectory = path.join(
 			Workspace,
+
 			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser",
 		);
 
 		const StockFiles = fs
 			.readdirSync(StockDirectory)
 			.filter(
-				(Name) =>
-					Name.startsWith("mainThread") && Name.endsWith(".ts"),
+				(Name) => Name.startsWith("mainThread") && Name.endsWith(".ts"),
 			)
 			.sort();
 
@@ -550,6 +593,7 @@ describe("MainThread protocol generation", () => {
 		for (const File of StockFiles) {
 			const Text = fs.readFileSync(
 				path.join(StockDirectory, File),
+
 				"utf8",
 			);
 
@@ -598,23 +642,26 @@ describe("MainThread protocol generation", () => {
 				for (const Shape of Shapes) {
 					const Bucket = ShapeCustomers.get(Shape) ?? [];
 
-					Bucket.push({ File, Class: ClassName, Methods });
+					Bucket.push({ Class: ClassName, File, Methods });
 
 					ShapeCustomers.set(Shape, Bucket);
 				}
 			}
 		}
 
-		const Counts = { StockRenderer: 0, Mountain: 0, Split: 0 };
+		const Counts = { Mountain: 0, Split: 0, StockRenderer: 0 };
 
 		for (const Key of UpstreamKeys) {
 			const Row = MainThreadMethodRows[Key]!;
 
-			const Customer = (ShapeCustomers.get(Row.Shape) ?? []).find((Entry) =>
-				Entry.Methods.has(Row.Method),
+			const Customer = (ShapeCustomers.get(Row.Shape) ?? []).find(
+				(Entry) => Entry.Methods.has(Row.Method),
 			);
 
-			expect(Customer, `${Key} has no stock MainThread customer`).toBeDefined();
+			expect(
+				Customer,
+				`${Key} has no stock MainThread customer`,
+			).toBeDefined();
 
 			const ExpectedOwner = Customer ? "StockRenderer" : "Mountain";
 
@@ -623,30 +670,36 @@ describe("MainThread protocol generation", () => {
 			Counts[Row.Owner] += 1;
 
 			if (Customer) {
-				expect(Row.Reason).toContain(`${Customer.File}#${Customer.Class}`);
+				expect(Row.Reason).toContain(
+					`${Customer.File}#${Customer.Class}`,
+				);
 			} else {
 				expect(Row.Reason).toContain("no stock MainThread customer");
 			}
 		}
 
 		expect(Counts).toEqual({
-			StockRenderer: 565,
 			Mountain: 0,
 			Split: 0,
+			StockRenderer: 565,
 		});
 
 		expect(Object.keys(Policy).sort()).toEqual([
 			"Ownership",
+
 			"PayloadShapes",
+
 			"Schema",
+
 			"Source",
+
 			"WireDerivation",
 		]);
 
 		expect(Policy.Ownership).toEqual({
 			Exceptions: {},
-			RefreshRoutes: {},
 			RawMethodContracts: {},
+			RefreshRoutes: {},
 		});
 
 		const Flagged = Object.entries(Policy.PayloadShapes)

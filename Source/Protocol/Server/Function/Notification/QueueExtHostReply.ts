@@ -47,10 +47,11 @@ export default (Bytes: Uint8Array): void => {
 
 		console.error(
 			"[cocoon] quarantined malformed ext-host frame:",
+
 			JSON.stringify({
-				Fingerprint: Record.Fingerprint,
 				ByteLength: Record.ByteLength,
 				Diagnostics: Record.Diagnostics,
+				Fingerprint: Record.Fingerprint,
 			}),
 		);
 

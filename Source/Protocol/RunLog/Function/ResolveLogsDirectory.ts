@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 /** Returns the absolute logs directory named by InitData.logsLocation. */
 export default (
 	InitData: any,
+
 	Environment: NodeJS.ProcessEnv = process.env,
 ): string => {
 	const LogsLocation = InitData?.logsLocation;

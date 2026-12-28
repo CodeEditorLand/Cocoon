@@ -26,6 +26,7 @@ import type {
 
 const NormalizeByteCount = (
 	Value: number | undefined,
+
 	Fallback: number,
 ): number =>
 	Value === undefined || !Number.isFinite(Value)
@@ -35,23 +36,25 @@ const NormalizeByteCount = (
 /** Non-cryptographic FNV-1a 32-bit fingerprint over a bounded prefix. */
 export const FingerprintFrameBytes = (
 	Bytes: Uint8Array,
+
 	Limit: number = 4096,
-): string =>
-	DigestFNV1a32(Bytes, NormalizeByteCount(Limit, 4096));
+): string => DigestFNV1a32(Bytes, NormalizeByteCount(Limit, 4096));
 
 /** Builds a bounded quarantine record for one rejected frame. */
 export const QuarantineExtHostFrame = (
 	Bytes: unknown,
+
 	Diagnostics: readonly FrameDiagnostic[],
+
 	Option?: FrameQuarantineOption,
 ): FrameQuarantineRecord => {
-	const Source =
-		Bytes instanceof Uint8Array ? Bytes : new Uint8Array(0);
+	const Source = Bytes instanceof Uint8Array ? Bytes : new Uint8Array(0);
 
 	const PreviewBytes = NormalizeByteCount(Option?.PreviewBytes, 32);
 
 	const FingerprintBytes = NormalizeByteCount(
 		Option?.FingerprintBytes,
+
 		4096,
 	);
 
@@ -66,11 +69,15 @@ export const QuarantineExtHostFrame = (
 	}
 
 	return {
-		Disposition: "Quarantine",
 		ByteLength: Source.length,
-		Fingerprint: FingerprintFrameBytes(Source, FingerprintBytes),
-		Preview,
+
 		Diagnostics: Diagnostics.map((Diagnostic) => ({ ...Diagnostic })),
+
+		Disposition: "Quarantine",
+
+		Fingerprint: FingerprintFrameBytes(Source, FingerprintBytes),
+
+		Preview,
 	};
 };
 

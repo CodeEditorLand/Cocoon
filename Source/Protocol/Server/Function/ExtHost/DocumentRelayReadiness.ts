@@ -114,6 +114,7 @@ const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
 
 	const Candidate = Delta as {
 		addedDocuments?: unknown;
+
 		removedDocuments?: unknown;
 	};
 

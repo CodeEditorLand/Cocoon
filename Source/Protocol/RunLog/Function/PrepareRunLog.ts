@@ -21,6 +21,7 @@ import type { CreateRunIdentityOptions } from "./CreateRunIdentity.js";
 /** Creates `<logs>/runs/<runID>/exthost.log`, its metadata and the current-run pointer. */
 export default (
 	InitData: any,
+
 	Options: CreateRunIdentityOptions = {},
 ): RunLogRecord => {
 	const BaseLogsDirectory = ResolveLogsDirectory(InitData);
@@ -29,7 +30,9 @@ export default (
 
 	const Directory = path.join(
 		BaseLogsDirectory,
+
 		"runs",
+
 		Identity.RunID,
 	);
 
@@ -51,11 +54,17 @@ export default (
 	const Record: RunLogRecord = {
 		Schema: "land.exthost-run/1",
 		...Identity,
+
 		BaseLogsDirectory,
+
 		Directory,
+
 		LogPath,
+
 		MetadataPath,
+
 		PointerPath,
+
 		Header,
 	};
 

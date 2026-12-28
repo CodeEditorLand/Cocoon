@@ -32,8 +32,11 @@ export default (Parameter: string): Uint8Array => {
 	try {
 		const Fields = ExpectRecord(
 			Decoded.Value,
+
 			"ExtensionHostMessage",
+
 			undefined,
+
 			{ UnknownFields: "Keep" },
 		);
 

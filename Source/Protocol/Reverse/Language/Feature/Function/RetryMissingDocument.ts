@@ -80,9 +80,9 @@ export default async function RetryMissingDocument<T>(
 
 	const MaxAttempts = Math.max(
 		1,
-		Math.floor(
-			BudgetMilliseconds / Math.max(1, InitialDelayMilliseconds),
-		) + 1,
+
+		Math.floor(BudgetMilliseconds / Math.max(1, InitialDelayMilliseconds)) +
+			1,
 	);
 
 	let DelayMilliseconds = InitialDelayMilliseconds;

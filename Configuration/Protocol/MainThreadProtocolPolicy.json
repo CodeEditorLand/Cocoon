@@ -11,10 +11,7 @@
 		"RawMethodContracts": {}
 	},
 	"WireDerivation": {
-		"SCMSurfaces": [
-			"MainThreadSCMShape",
-			"MainThreadQuickDiffShape"
-		],
+		"SCMSurfaces": ["MainThreadSCMShape", "MainThreadQuickDiffShape"],
 		"AmbiguousNames": [
 			"show",
 			"dispose",

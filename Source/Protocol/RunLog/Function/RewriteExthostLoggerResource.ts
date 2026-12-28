@@ -11,7 +11,9 @@ import type RunLogRecord from "../Interface/RunLogRecord.js";
 /** Outcome of redirecting one upstream logger resource. */
 export interface RewriteOutcome {
 	readonly Rewritten: boolean;
+
 	readonly Resource: any;
+
 	readonly LogPath?: string;
 }
 
@@ -35,21 +37,23 @@ const PathOf = (Resource: any): string | undefined => {
 export default (Resource: any, Run: RunLogRecord): RewriteOutcome => {
 	const SourcePath = PathOf(Resource);
 
-	if (!SourcePath) return { Rewritten: false, Resource };
+	if (!SourcePath) return { Resource, Rewritten: false };
 
 	const BaseName = path.basename(SourcePath);
 
-	if (!ExtHostLogName.test(BaseName)) return { Rewritten: false, Resource };
+	if (!ExtHostLogName.test(BaseName)) return { Resource, Rewritten: false };
 
 	const Target = path.join(Run.Directory, BaseName.toLowerCase());
 
 	if (path.resolve(SourcePath).toLowerCase() === Target.toLowerCase()) {
-		return { Rewritten: false, Resource };
+		return { Resource, Rewritten: false };
 	}
 
 	return {
-		Rewritten: true,
-		Resource: { ...Resource, path: Target, fsPath: Target },
 		LogPath: Target,
+
+		Resource: { ...Resource, path: Target, fsPath: Target },
+
+		Rewritten: true,
 	};
 };

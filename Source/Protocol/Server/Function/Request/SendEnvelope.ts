@@ -31,10 +31,15 @@ export default (
 	} catch (Failure: unknown) {
 		RecordDiagnostic(
 			DiagnosticEvent.CocoonBridgeRequestFailed,
+
 			`[cocoon] send envelope failed: ${String(Failure)}`,
+
 			{
 				ChannelID,
-				Error: Failure instanceof Error ? Failure.message : String(Failure),
+				Error:
+					Failure instanceof Error
+						? Failure.message
+						: String(Failure),
 				Source: "SendEnvelope.ts:Stream.write",
 			},
 		);

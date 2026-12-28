@@ -37,55 +37,105 @@ import CancellationTokenStub from "../../Source/Protocol/Reverse/Core/Value/Canc
 
 const Migrated = [
 	"$extensionTestsExecute",
+
 	"$findExecutable",
+
 	"$jsonTasksSupported",
+
 	"$onDidChangeWorkspaceTrustedFolders",
+
 	"$onDidEndTaskProblemMatchers",
+
 	"$onDidGrantWorkspaceTrust",
+
 	"$onDidLockScreen",
+
 	"$onDidResume",
+
 	"$onDidStartTaskProblemMatchers",
+
 	"$onDidSuspend",
+
 	"$onDidUnlockScreen",
+
 	"$onWillShutdown",
+
 	"$resolveMcpLaunch",
+
 	"$sendMessage",
+
 	"$stopMcp",
+
 	"$waitForInitialCollectionProviders",
+
 	"ExtHostChatProvider$onChatModelsChange",
+
 	"ExtHostChatSkills$invokeTool",
+
 	"ExtHostLanguageModelTools$invokeTool",
+
 	"ExtHostMcp$resolveMcpLaunch",
+
 	"ExtHostMcp$sendMessage",
+
 	"ExtHostMcp$stopMcp",
+
 	"ExtHostMcp$waitForInitialCollectionProviders",
+
 	"ExtHostPower$onDidLockScreen",
+
 	"ExtHostPower$onDidResume",
+
 	"ExtHostPower$onDidSuspend",
+
 	"ExtHostPower$onDidUnlockScreen",
+
 	"ExtHostPower$onWillShutdown",
+
 	"ExtHostSCM$provideHistoryItemChanges",
+
 	"ExtHostSCM$provideHistoryItemRefs",
+
 	"ExtHostSCM$resolveHistoryItem",
+
 	"ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
+
 	"ExtHostSCM$resolveHistoryItemChatContext",
+
 	"ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
+
 	"ExtHostTask$findExecutable",
+
 	"ExtHostTask$jsonTasksSupported",
+
 	"ExtHostTask$onDidEndTaskProblemMatchers",
+
 	"ExtHostTask$onDidStartTaskProblemMatchers",
+
 	"ExtHostTaskService$findExecutable",
+
 	"ExtHostTaskService$jsonTasksSupported",
+
 	"ExtHostTaskService$onDidEndTaskProblemMatchers",
+
 	"ExtHostTaskService$onDidStartTaskProblemMatchers",
+
 	"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
+
 	"ExtHostWorkspace$onDidGrantWorkspaceTrust",
+
 	"scm.provideHistoryItemChanges",
+
 	"scm.provideHistoryItemRefs",
+
 	"scm.resolveHistoryItem",
+
 	"scm.resolveHistoryItemChangeRangeChatContext",
+
 	"scm.resolveHistoryItemChatContext",
+
 	"scm.resolveHistoryItemRefsCommonAncestor",
+
 	"test.syncTests",
 ];
 
@@ -100,7 +150,8 @@ function CreateState(Shape: string, Calls: unknown[][]): any {
 					{},
 
 					{
-						get: (_Target, Method) =>
+						get:
+							(_Target, Method) =>
 							(...Arguments: unknown[]) => {
 								Calls.push([String(Method), ...Arguments]);
 
@@ -135,6 +186,7 @@ describe("generated reverse adapters", () => {
 
 			expect(
 				["Arguments", "Single", "Codec"],
+
 				`${Row.Key} mode`,
 			).toContain(Row.Mode);
 
@@ -258,7 +310,10 @@ describe("generated reverse adapters", () => {
 
 		const Workspace = CreateState("ExtHostWorkspace", Calls);
 
-		await ReverseNotifications["$onDidGrantWorkspaceTrust"]?.Run({}, Workspace);
+		await ReverseNotifications["$onDidGrantWorkspaceTrust"]?.Run(
+			{},
+			Workspace,
+		);
 
 		await ReverseNotifications[
 			"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders"
@@ -272,6 +327,7 @@ describe("generated reverse adapters", () => {
 
 		await ReverseRequests["$waitForInitialCollectionProviders"]?.Run(
 			[],
+
 			Mcp,
 		);
 
@@ -368,7 +424,13 @@ describe("generated reverse adapters", () => {
 		]?.Run({ handle: 7, historyItemID: "h1", path: "a.ts" }, State);
 
 		expect(Calls).toEqual([
-			["$provideHistoryItemChanges", 7, "h1", undefined, CancellationTokenStub],
+			[
+				"$provideHistoryItemChanges",
+				7,
+				"h1",
+				undefined,
+				CancellationTokenStub,
+			],
 
 			["$provideHistoryItemRefs", 7, ["r1"], CancellationTokenStub],
 
@@ -400,7 +462,9 @@ describe("generated reverse adapters", () => {
 		);
 
 		const MissingPath =
-			ReverseRequests["ExtHostSCM$resolveHistoryItemChangeRangeChatContext"]!;
+			ReverseRequests[
+				"ExtHostSCM$resolveHistoryItemChangeRangeChatContext"
+			]!;
 
 		await expect(
 			MissingPath.Run({ handle: 7, historyItemID: "h1" }, State),

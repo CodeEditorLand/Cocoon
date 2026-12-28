@@ -28,7 +28,8 @@ export default (Surface: string, Method: string): string => {
 
 	const Stripped = BareMethod(Method);
 
-	if (MainThreadAmbiguousNames.includes(Stripped)) return `${Shape}.${Stripped}`;
+	if (MainThreadAmbiguousNames.includes(Stripped))
+		return `${Shape}.${Stripped}`;
 
 	return Stripped;
 };

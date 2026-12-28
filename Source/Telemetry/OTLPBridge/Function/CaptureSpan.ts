@@ -40,8 +40,9 @@ const MAX_QUEUED_SPANS = 256;
 const MAX_ATTEMPTS = 4;
 
 /** First retry delay; doubled per consecutive failure. */
-const RETRY_BASE_MS =
-	ResolveOperationClass("Telemetry.RetryBase").RetryMilliseconds;
+const RETRY_BASE_MS = ResolveOperationClass(
+	"Telemetry.RetryBase",
+).RetryMilliseconds;
 
 /** Ceiling for the exponential retry delay. */
 const RETRY_CAP_MS =

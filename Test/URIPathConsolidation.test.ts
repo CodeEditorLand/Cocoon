@@ -109,9 +109,9 @@ describe("URI/path consolidation wiring", () => {
 			NormalizeURI({ href: "file:///D:/Developer/work/a%20b.ts" }),
 		).toEqual(Expected);
 
-		expect(
-			NormalizeURI({ fsPath: "D:\\Developer\\work\\a b.ts" }),
-		).toEqual(Expected);
+		expect(NormalizeURI({ fsPath: "D:\\Developer\\work\\a b.ts" })).toEqual(
+			Expected,
+		);
 
 		expect(
 			NormalizeURI({
@@ -139,9 +139,9 @@ describe("URI/path consolidation wiring", () => {
 
 		expect(NormalizeURI("not a uri")).toBe("not a uri");
 
-		expect(NormalizeWorkspaceURIValue("D:\\Developer\\work\\a b.ts")).toEqual(
-			Expected,
-		);
+		expect(
+			NormalizeWorkspaceURIValue("D:\\Developer\\work\\a b.ts"),
+		).toEqual(Expected);
 
 		expect(NormalizeWorkspaceURIValue("/tmp/a b.ts")).toEqual({
 			authority: "",
@@ -187,7 +187,7 @@ describe("URI/path consolidation wiring", () => {
 		}
 
 		// Records without a recognized URI shape keep the legacy tuple fallback.
-		const Opaque = { scheme: "custom", label: "x" };
+		const Opaque = { label: "x", scheme: "custom" };
 
 		expect(DocumentKeyOf(Opaque)).toBe('["custom","","","",""]');
 	});
@@ -225,13 +225,15 @@ describe("URI/path consolidation wiring", () => {
 			JSON.stringify({ key: "memento", shared: true }),
 		);
 
-		expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
-			"ExtHostStorage.$acceptValue",
+		expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
+			[
+				"ExtHostStorage.$acceptValue",
 
-			"ExtHostStorage.$acceptValue",
+				"ExtHostStorage.$acceptValue",
 
-			"ExtHostStorage.$acceptValue",
-		]);
+				"ExtHostStorage.$acceptValue",
+			],
+		);
 
 		expect(RPC.Calls[0]!.Args).toEqual([true, "memento", '"hello"']);
 

@@ -118,7 +118,6 @@ const AuthMCPRequestRoutes: Record<string, ReverseRoute> = {
 				AuthMCPArgumentOf(Payload, 1, "launch"),
 		],
 	),
-
 };
 
 export default AuthMCPRequestRoutes;

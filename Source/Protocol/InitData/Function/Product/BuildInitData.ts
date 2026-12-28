@@ -39,18 +39,23 @@ import {
 	type LandEnvironmentDescriptor,
 } from "@codeeditorland/common/Generated/EnvironmentDescriptor.js";
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import { MintSessionID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 /** Reads the typed host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR`, if any. */
 const ReadHostEnvironmentDescriptor = ():
-	| LandEnvironmentDescriptor
-	| undefined => {
+	LandEnvironmentDescriptor | undefined => {
 	const Raw = process.env["LAND_ENVIRONMENT_DESCRIPTOR"];
 
 	if (!Raw) return undefined;
 
 	try {
-		const Projected = ProjectEnvironmentDescriptor(JSON.parse(Raw));
+		const Decoded = DecodeBoundaryJSON(Raw);
+
+		if (!Decoded.Accept) return undefined;
+
+		const Projected = ProjectEnvironmentDescriptor(Decoded.Value);
 
 		if (
 			Projected.schema !== EnvironmentDescriptorSchema ||
@@ -60,10 +65,7 @@ const ReadHostEnvironmentDescriptor = ():
 			typeof Projected.tmpDir !== "string" ||
 			typeof Projected.builtinExtensionsPath !== "string" ||
 			typeof Projected.extensionsPath !== "string" ||
-			!(
-				typeof Projected.devLog === "string" ||
-				Projected.devLog === null
-			)
+			!(typeof Projected.devLog === "string" || Projected.devLog === null)
 		) {
 			return undefined;
 		}

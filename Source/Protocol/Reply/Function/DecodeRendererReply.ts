@@ -93,7 +93,11 @@ export default (
 		return ExceptionEnvelope(
 			Pending,
 
-			SerializeError("Remote renderer error", "common.rpc.handler-failed"),
+			SerializeError(
+				"Remote renderer error",
+
+				"common.rpc.handler-failed",
+			),
 		);
 	}
 

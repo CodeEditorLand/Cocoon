@@ -18,9 +18,7 @@ export default async (
 
 	if (Chunks.length === 0) return {};
 
-	const Decoded = DecodeBoundaryJSON(
-		Buffer.concat(Chunks).toString("utf8"),
-	);
+	const Decoded = DecodeBoundaryJSON(Buffer.concat(Chunks).toString("utf8"));
 
 	return Decoded.Accept ? Decoded.Value : {};
 };

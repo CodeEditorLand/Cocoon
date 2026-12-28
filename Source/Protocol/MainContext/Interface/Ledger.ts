@@ -21,9 +21,13 @@ export default interface Ledger {
 		string,
 		{
 			Native: number;
+
 			Relay: number;
+
 			Upstream: number;
+
 			Discard: number;
+
 			Deferred: number;
 		}
 	>;

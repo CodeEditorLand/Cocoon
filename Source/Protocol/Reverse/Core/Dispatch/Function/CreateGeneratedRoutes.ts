@@ -36,17 +36,6 @@ import CallRoute from "./CallRoute.js";
 type DecodeCodec = (Payload: any, Method: string, Name: string) => any;
 
 const Codecs: Readonly<Record<string, DecodeCodec>> = {
-	Token: () => CancellationTokenStub,
-
-	SCMHandle: (Payload: any, Method: string) => SCMHandleOf(Payload, Method),
-
-	SCMHistoryItemID: (Payload: any, Method: string) =>
-		SCMHistoryItemIDOf(Payload, Method, "historyItemID"),
-
-	SCMHistoryParentID: (Payload: any) => SCMHistoryParentIDOf(Payload),
-
-	SCMHistoryRefs: (Payload: any) => SCMHistoryRefsOf(Payload),
-
 	RequiredPath: (Payload: any, Method: string) => {
 		const Path = typeof Payload?.path === "string" ? Payload.path : "";
 
@@ -60,6 +49,17 @@ const Codecs: Readonly<Record<string, DecodeCodec>> = {
 
 		return Path;
 	},
+
+	SCMHandle: (Payload: any, Method: string) => SCMHandleOf(Payload, Method),
+
+	SCMHistoryItemID: (Payload: any, Method: string) =>
+		SCMHistoryItemIDOf(Payload, Method, "historyItemID"),
+
+	SCMHistoryParentID: (Payload: any) => SCMHistoryParentIDOf(Payload),
+
+	SCMHistoryRefs: (Payload: any) => SCMHistoryRefsOf(Payload),
+
+	Token: () => CancellationTokenStub,
 };
 
 /** Reads one positional or named payload argument. */

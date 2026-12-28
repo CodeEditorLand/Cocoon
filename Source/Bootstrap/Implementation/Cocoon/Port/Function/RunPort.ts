@@ -96,7 +96,10 @@ export default async (Options: PortRunOptions): Promise<() => void> => {
 		try {
 			SetRendererRelayAvailable(false);
 		} catch (Error) {
-			console.error("[cocoon] reply routing availability reset failed:", Error);
+			console.error(
+				"[cocoon] reply routing availability reset failed:",
+				Error,
+			);
 		}
 	};
 

@@ -102,7 +102,9 @@ export default async (
 		if (!DecodedDelta.Accept) {
 			return FailBoundary(
 				"$",
+
 				DecodedDelta.Diagnostic.Message,
+
 				DecodedDelta.Diagnostic.Code,
 			);
 		}

@@ -81,9 +81,7 @@ export default (
 
 	const Roots = Explicit
 		? []
-		: (
-				process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out)
-			)
+		: (process.env["LAND_EXTENSION_DIRS"] ?? ResolveExtensionsRoot(Out))
 				.split(",")
 				.map((Each) => Each.trim())
 				.filter((Each) => Each.length > 0);
@@ -146,8 +144,7 @@ export default (
 				)
 			: [];
 
-		const Recorded =
-			typeof Entry.path === "string" ? Entry.path : "";
+		const Recorded = typeof Entry.path === "string" ? Entry.path : "";
 
 		const ResolvedPath = path.isAbsolute(Recorded)
 			? Recorded

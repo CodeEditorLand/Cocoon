@@ -29,15 +29,17 @@ import QuarantineExtHostFrame from "./QuarantineExtHostFrame.js";
 
 import ValidateExtHostFrame from "./ValidateExtHostFrame.js";
 
-export interface FrameQuarantineCollectorOption
-	extends FrameQuarantineOption {
+export interface FrameQuarantineCollectorOption extends FrameQuarantineOption {
 	readonly MaxRecordCount?: number;
+
 	readonly MaxRetainedBytes?: number;
+
 	readonly Limit?: Partial<FrameLimit>;
 }
 
 const NormalizeCount = (
 	Value: number | undefined,
+
 	Fallback: number,
 ): number =>
 	Value === undefined || !Number.isFinite(Value)
@@ -45,9 +47,7 @@ const NormalizeCount = (
 		: Math.max(0, Math.floor(Value));
 
 const RetainedBytesOf = (Record: FrameQuarantineRecord): number =>
-	Record.Preview.length === 0
-		? 0
-		: (Record.Preview.length + 1) / 3;
+	Record.Preview.length === 0 ? 0 : (Record.Preview.length + 1) / 3;
 
 /** Creates a bounded synchronous quarantine collector. */
 export const CreateFrameQuarantine = (
@@ -57,6 +57,7 @@ export const CreateFrameQuarantine = (
 
 	const MaxRetainedBytes = NormalizeCount(
 		Option?.MaxRetainedBytes,
+
 		2048,
 	);
 
@@ -74,7 +75,9 @@ export const CreateFrameQuarantine = (
 
 			const Record = QuarantineExtHostFrame(
 				Bytes,
+
 				Result.Diagnostics,
+
 				Option,
 			);
 
@@ -104,15 +107,15 @@ export const CreateFrameQuarantine = (
 	};
 
 	const Snapshot = (): FrameQuarantineSnapshot => ({
-		RecordCount: Records.length,
-		RetainedBytes,
 		DroppedCount,
+		RecordCount: Records.length,
 		Records: Records.map((Record) => ({
 			...Record,
 			Diagnostics: Record.Diagnostics.map((Diagnostic) => ({
 				...Diagnostic,
 			})),
 		})),
+		RetainedBytes,
 	});
 
 	const Clear = (): void => {
@@ -123,7 +126,7 @@ export const CreateFrameQuarantine = (
 		DroppedCount = 0;
 	};
 
-	return { Admit, Snapshot, Clear };
+	return { Admit, Clear, Snapshot };
 };
 
 export default CreateFrameQuarantine;

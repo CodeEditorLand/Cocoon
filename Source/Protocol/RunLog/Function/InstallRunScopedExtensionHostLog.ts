@@ -18,7 +18,9 @@ export type LoadModule = (Out: string, Relative: string) => Promise<any>;
  */
 export default async (
 	Out: string,
+
 	Run: RunLogRecord,
+
 	Load: LoadModule,
 ): Promise<boolean> => {
 	let Module: any;
@@ -26,6 +28,7 @@ export default async (
 	try {
 		Module = await Load(
 			Out,
+
 			"vs/workbench/api/node/extHostLoggerService.js",
 		);
 	} catch {
@@ -44,8 +47,11 @@ export default async (
 
 	Prototype.doCreateLogger = function (
 		this: any,
+
 		Resource: any,
+
 		LogLevel: any,
+
 		Options?: any,
 	): any {
 		const Outcome = RewriteExthostLoggerResource(Resource, Run);

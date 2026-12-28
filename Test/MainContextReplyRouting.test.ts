@@ -2,7 +2,7 @@
  * # Cocoon/Test/MainContextReplyRouting.test.ts: typed reply routing, single settlement, timeout, cancellation and error propagation.
  */
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
@@ -41,7 +41,11 @@ import ShouldRelayExtHostFrame from "../Source/Protocol/Ownership/ExtHostFrameOw
 
 const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";
 
-const WriteUInt32 = (Bytes: Uint8Array, Offset: number, Value: number): void => {
+const WriteUInt32 = (
+	Bytes: Uint8Array,
+	Offset: number,
+	Value: number,
+): void => {
 	Bytes[Offset] = (Value >>> 24) & 0xff;
 
 	Bytes[Offset + 1] = (Value >>> 16) & 0xff;
@@ -53,8 +57,11 @@ const WriteUInt32 = (Bytes: Uint8Array, Offset: number, Value: number): void => 
 
 const RequestFrame = (
 	RequestID: number,
+
 	RPCID: number,
+
 	Method: string,
+
 	Arguments: unknown[] = [],
 ): Uint8Array => {
 	const MethodBytes = Buffer.from(Method, "utf8");
@@ -86,7 +93,9 @@ const RequestFrame = (
 
 const ReplyFrame = (
 	Type: 9 | 11,
+
 	RequestID: number,
+
 	Value: unknown,
 ): Uint8Array => {
 	const Text = Buffer.from(JSON.stringify(Value), "utf8");
@@ -113,6 +122,8 @@ const RegisterDeferred = (
 ): Map<number, any> => {
 	const Registered = new Map<number, any>();
 
+	SetRendererRelayAvailable(true);
+
 	RegisterMainContext(
 		{
 			set(Identifier: { nid: number }, Handler: any) {
@@ -138,10 +149,6 @@ const RegisterDeferred = (
 		},
 
 		undefined,
-
-		undefined,
-
-		new Set([DebugSurface]),
 	);
 
 	return Registered;
@@ -149,17 +156,30 @@ const RegisterDeferred = (
 
 const StartPending = (
 	Handler: any,
+
 	RequestID: number,
+
 	Method: string,
+
 	Arguments: unknown[] = [],
 ): Promise<unknown> =>
 	WithExtHostRequest(
-		BeginExtHostRequest(RequestID, 1, Method, 7, "MainThreadDebugServiceShape"),
+		BeginExtHostRequest(
+			RequestID,
+			1,
+			Method,
+			7,
+			"MainThreadDebugServiceShape",
+		),
 
 		() => Handler[Method](...Arguments),
 	);
 
 describe("MainContext typed reply routing", () => {
+	afterEach(() => {
+		SetRendererRelayAvailable(false);
+	});
+
 	it("exposes request correlation during dispatch and clears it afterwards", () => {
 		let Seen: ReturnType<typeof CurrentExtHostRequest>;
 
@@ -191,8 +211,11 @@ describe("MainContext typed reply routing", () => {
 
 		const Pending = StartPending(
 			Registered.get(7),
+
 			101,
+
 			"$startDebugging",
+
 			[undefined, { type: "node" }, {}],
 		);
 
@@ -330,8 +353,11 @@ describe("MainContext typed reply routing", () => {
 
 		const Pending = StartPending(
 			Registered.get(7),
+
 			103,
+
 			"$customDebugAdapterRequest",
+
 			["session", "request"],
 		);
 
@@ -367,8 +393,11 @@ describe("MainContext typed reply routing", () => {
 
 		const Pending = StartPending(
 			Registered.get(7),
+
 			104,
+
 			"$customDebugAdapterRequest",
+
 			["session", "request", Token],
 		);
 
@@ -390,8 +419,11 @@ describe("MainContext typed reply routing", () => {
 
 		const Pending = StartPending(
 			Registered.get(7),
+
 			105,
+
 			"$getDebugProtocolBreakpoint",
+
 			["session", "breakpoint"],
 		);
 
@@ -431,11 +463,12 @@ describe("MainContext typed reply routing", () => {
 
 		const Registered = RegisterDeferred(RelayCalls);
 
-		const Pending = StartPending(Registered.get(7), 107, "$startDebugging", [
-			undefined,
-			{ type: "node" },
-			{},
-		]);
+		const Pending = StartPending(
+			Registered.get(7),
+			107,
+			"$startDebugging",
+			[undefined, { type: "node" }, {}],
+		);
 
 		ResetReplyRouting();
 
@@ -458,6 +491,7 @@ describe("MainContext typed reply routing", () => {
 		for (const Row of Rows) {
 			const Route = ResolveReplyRoute(
 				`ExtHostRPC/${Row.Shape}`,
+
 				Row.Method,
 			);
 
@@ -529,6 +563,7 @@ describe("MainContext typed reply routing", () => {
 
 			const Await = ResolveReplyRoute(
 				"ExtHostRPC/MainThreadCommandsShape",
+
 				"$executeCommand",
 			);
 
@@ -558,6 +593,7 @@ describe("MainContext typed reply routing", () => {
 
 			const Mountain = ResolveReplyRoute(
 				"ExtHostRPC/MainThreadCommandsShape",
+
 				"$executeCommand",
 			);
 
@@ -598,6 +634,7 @@ describe("MainContext typed reply routing", () => {
 			expect(() =>
 				ResolveReplyRoute(
 					"ExtHostRPC/MainThreadCommandsShape",
+
 					"$executeCommand",
 				),
 			).toThrow(/lacks explicit contract fields/);
@@ -643,9 +680,13 @@ describe("MainContext typed reply routing", () => {
 		const Fallback = WithExtHostRequest(
 			BeginExtHostRequest(
 				300,
+
 				1,
+
 				"$openUri",
+
 				8,
+
 				"MainThreadWindowShape",
 			),
 
@@ -663,9 +704,13 @@ describe("MainContext typed reply routing", () => {
 		const Pending = WithExtHostRequest(
 			BeginExtHostRequest(
 				301,
+
 				1,
+
 				"$openUri",
+
 				8,
+
 				"MainThreadWindowShape",
 			),
 
@@ -688,7 +733,9 @@ describe("MainContext typed reply routing", () => {
 	it("creates typed reply errors with serializable codes", () => {
 		const Failure = CreateReplyError(
 			"common.transport.timeout",
+
 			"Cocoon:ReplyRouting:Timeout:test",
+
 			{ Surface: "ExtHostRPC/Test" },
 		);
 
@@ -702,7 +749,9 @@ describe("MainContext typed reply routing", () => {
 	});
 
 	it("decodes a renderer reply into a typed envelope with request origin and reply source", () => {
-		const Validated = ValidateExtHostFrame(ReplyOKJSONFrame(500, { ok: 1 }));
+		const Validated = ValidateExtHostFrame(
+			ReplyOKJSONFrame(500, { ok: 1 }),
+		);
 
 		expect(Validated.Accept).toBe(true);
 
@@ -710,6 +759,7 @@ describe("MainContext typed reply routing", () => {
 
 		const Route = ResolveReplyRoute(
 			"ExtHostRPC/MainThreadDebugServiceShape",
+
 			"$startDebugging",
 		);
 

@@ -6,10 +6,14 @@
 
 import fs from "node:fs";
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 /** Parses a JSON file or returns `undefined`. */
 export default (File: string): any => {
 	try {
-		return JSON.parse(fs.readFileSync(File, "utf8"));
+		const Decoded = DecodeBoundaryJSON(fs.readFileSync(File, "utf8"));
+
+		return Decoded.Accept ? Decoded.Value : undefined;
 	} catch {
 		/* swallow-policy: justified expected missing or invalid init-data fallback */
 		return undefined;

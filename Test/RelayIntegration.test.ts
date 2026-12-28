@@ -16,8 +16,8 @@
  *   missing token rejects `Relay:Policy:Token:missing:<route>` before any
  *   request reaches the server.
  * - `Bridge route R24 handshakes over loopback with token`: real server, R24
- *   resolves with the positional `$registerCommand` arguments normalized to
- *   `{id}`; non-loopback `192.168.1.9` rejects
+ *   resolves the explicit generated `AwaitRenderer` row `$executeCommand`
+ *   (no renderer sink attached) through the transport; non-loopback `192.168.1.9` rejects
  *   `Relay:Address:non_loopback` before any request.
  * - `Remote route R12 handshakes over TLS with CA and token`: generates a
  *   self-signed cert (SAN `IP:127.0.0.1`) with `openssl`, starts a real
@@ -418,14 +418,14 @@ describe("Relay live HTTP/2 handshake", () => {
 				await Relay.CreateRelay({ Timeout: 10000 })(
 					"ExtHostRPC/MainThreadCommandsShape",
 
-					"$registerCommand",
+					"$executeCommand",
 
-					["land.bridge", "Bridge"],
+					["land.bridge"],
 				),
 			).toEqual({
-				args: { id: "land.bridge" },
+				args: ["land.bridge"],
 
-				method: "registerCommand",
+				method: "executeCommand",
 
 				path: "/Vine.CocoonService/ProcessMountainRequest",
 
@@ -442,7 +442,7 @@ describe("Relay live HTTP/2 handshake", () => {
 				})(
 					"ExtHostRPC/MainThreadCommandsShape",
 
-					"$registerCommand",
+					"$executeCommand",
 
 					[],
 				),
@@ -616,13 +616,13 @@ describe("Relay live HTTP/2 handshake", () => {
 				],
 
 				[
-					"ExtHostRPC/MainThreadLanguageFeaturesShape",
+					"ExtHostRPC/ExtHostLanguageFeaturesShape",
 					"$provideHover",
 					[1, { character: 1, line: 1 }],
 				],
 
 				[
-					"ExtHostRPC/MainThreadLanguageFeaturesShape",
+					"ExtHostRPC/ExtHostLanguageFeaturesShape",
 					"$provideCompletionItems",
 					[1, { character: 1, line: 1 }, 0],
 				],

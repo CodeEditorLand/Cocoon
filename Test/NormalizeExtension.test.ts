@@ -287,7 +287,6 @@ describe("NormalizeExtension", () => {
 
 	it("consumes normalized activation events from contributionRows", () => {
 		const Out = NormalizeExtension({
-			activationEvents: ["onDebugResolve:node"],
 			ContributionRows: {
 				activationEvents: [
 					"onCommand:acme.cmd",
@@ -295,6 +294,7 @@ describe("NormalizeExtension", () => {
 					"onTerminalProfile:extension.js-debug.debugTerminal",
 				],
 			},
+			activationEvents: ["onDebugResolve:node"],
 			contributes: {
 				terminal: {
 					profiles: [
@@ -308,13 +308,17 @@ describe("NormalizeExtension", () => {
 
 		expect(Out.contributionRows.activationEvents).toEqual([
 			"onCommand:acme.cmd",
+
 			"onDebugResolve:node",
+
 			"onTerminalProfile:extension.js-debug.debugTerminal",
 		]);
 
 		expect(Out.activationEvents).toEqual([
 			"onCommand:acme.cmd",
+
 			"onDebugResolve:node",
+
 			"onTerminalProfile:extension.js-debug.debugTerminal",
 		]);
 	});

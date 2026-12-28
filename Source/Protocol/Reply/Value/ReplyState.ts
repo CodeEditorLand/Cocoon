@@ -41,8 +41,6 @@ const State: ReplyRoutingState = {
 
 	Current: undefined,
 
-	RendererRelayAvailable: false,
-
 	Forwarded: new Set(),
 
 	Generation: 1,
@@ -50,6 +48,8 @@ const State: ReplyRoutingState = {
 	Owned: new Map(),
 
 	Pending: new Map(),
+
+	RendererRelayAvailable: false,
 
 	ShapeByRPCID: new Map(),
 

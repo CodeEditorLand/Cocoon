@@ -27,13 +27,13 @@ export default (Configured?: unknown): string => {
 		Configured,
 
 		{
-			VSCODE_NLS_CONFIG: NLS,
-
-			VSLANG: Vslang,
+			LANG: Lang,
 
 			LC_ALL: LcAll,
 
-			LANG: Lang,
+			VSCODE_NLS_CONFIG: NLS,
+
+			VSLANG: Vslang,
 		},
 	);
 };

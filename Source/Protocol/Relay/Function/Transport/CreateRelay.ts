@@ -91,8 +91,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		// legacy Mountain forwarding fallback instead of waiting for a reply
 		// that cannot arrive.
 		const RendererCanReply =
-			Route.StockReply !== "AwaitRenderer" ||
-			IsRendererRelayAvailable();
+			Route.StockReply !== "AwaitRenderer" || IsRendererRelayAvailable();
 
 		if (!Route.MountainForward && RendererCanReply) {
 			return Promise.resolve(undefined);

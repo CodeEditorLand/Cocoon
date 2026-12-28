@@ -40,9 +40,8 @@ export default async (
 
 	Position = 0,
 
-	TimeoutMs = ResolveOperationClass(
-		"Rpc.EditorFlow.ResolveEditorIDForURI",
-	).TimeoutMilliseconds,
+	TimeoutMs = ResolveOperationClass("Rpc.EditorFlow.ResolveEditorIDForURI")
+		.TimeoutMilliseconds,
 
 	Clock: Clock = SystemClock,
 ): Promise<string | undefined> => {

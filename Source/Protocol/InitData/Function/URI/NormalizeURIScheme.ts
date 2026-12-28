@@ -6,6 +6,8 @@
 
 import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
+import { IsURISchemeSyntax } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
+
 /** Normalizes one URI scheme, falling back to `Fallback` when invalid. */
 export default (
 	Value: unknown,
@@ -15,5 +17,5 @@ export default (
 	const Candidate =
 		typeof Value === "string" ? Value.trim().toLowerCase() : "";
 
-	return /^[a-z][a-z0-9+.-]*$/.test(Candidate) ? Candidate : Fallback;
+	return IsURISchemeSyntax(Candidate) ? Candidate : Fallback;
 };

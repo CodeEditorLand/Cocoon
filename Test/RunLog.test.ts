@@ -66,7 +66,7 @@ const MakeTemporaryDirectory = (): string => {
 
 afterEach(() => {
 	for (const Directory of TemporaryDirectories.splice(0)) {
-		fs.rmSync(Directory, { recursive: true, force: true });
+		fs.rmSync(Directory, { force: true, recursive: true });
 	}
 });
 
@@ -76,15 +76,13 @@ describe("RunLog", () => {
 
 		const Identity = CreateRunIdentity({
 			Now,
-			ProcessID: 66164,
 			ParentProcessID: 65500,
+			ProcessID: 66164,
 		});
 
 		expect(Identity.RunID).toBe(`${FormatUTCStamp(Now)}-66164`);
 
-		expect(Identity.RunID).toMatch(
-			/^\d{8}T\d{9}Z-66164$/,
-		);
+		expect(Identity.RunID).toMatch(/^\d{8}T\d{9}Z-66164$/);
 
 		expect(Identity.StartedAt).toBe(Now.toISOString());
 
@@ -102,30 +100,30 @@ describe("RunLog", () => {
 	it("ResolveLogsDirectory accepts URI records, URLs, plain paths and fallback", () => {
 		const Root = MakeTemporaryDirectory();
 
-		expect(
-			ResolveLogsDirectory({ logsLocation: { path: Root } }),
-		).toBe(path.resolve(Root));
+		expect(ResolveLogsDirectory({ logsLocation: { path: Root } })).toBe(
+			path.resolve(Root),
+		);
 
 		const FileURL = new URL(`file:///${Root.replace(/\\/g, "/")}`).href;
 
-		expect(
-			ResolveLogsDirectory({ logsLocation: FileURL }),
-		).toBe(path.resolve(Root));
+		expect(ResolveLogsDirectory({ logsLocation: FileURL })).toBe(
+			path.resolve(Root),
+		);
 
 		if (process.platform === "win32") {
 			const Component = {
-				scheme: "file",
 				path: `/${Root.replace(/\\/g, "/")}`,
+				scheme: "file",
 			};
 
-			expect(
-				ResolveLogsDirectory({ logsLocation: Component }),
-			).toBe(path.resolve(Root));
+			expect(ResolveLogsDirectory({ logsLocation: Component })).toBe(
+				path.resolve(Root),
+			);
 		}
 
-		expect(
-			ResolveLogsDirectory({}, { LAND_LOGS_DIR: Root }),
-		).toBe(path.resolve(Root));
+		expect(ResolveLogsDirectory({}, { LAND_LOGS_DIR: Root })).toBe(
+			path.resolve(Root),
+		);
 
 		expect(ResolveLogsDirectory({}, {})).toBe(
 			path.resolve(path.join(os.tmpdir(), "land-exthost-logs")),
@@ -137,32 +135,25 @@ describe("RunLog", () => {
 
 		const FirstOptions = {
 			Now: new Date(2026, 11, 28, 15, 2, 53, 568),
-			ProcessID: 66164,
 			ParentProcessID: 65500,
+			ProcessID: 66164,
 		};
 
 		const First = PrepareRunLog(
 			{ logsLocation: { path: Root } },
+
 			FirstOptions,
 		);
 
-		expect(First.Directory).toBe(
-			path.join(Root, "runs", First.RunID),
-		);
+		expect(First.Directory).toBe(path.join(Root, "runs", First.RunID));
 
-		expect(First.LogPath).toBe(
-			path.join(First.Directory, "exthost.log"),
-		);
+		expect(First.LogPath).toBe(path.join(First.Directory, "exthost.log"));
 
-		expect(First.PointerPath).toBe(
-			path.join(Root, "exthost-run.json"),
-		);
+		expect(First.PointerPath).toBe(path.join(Root, "exthost-run.json"));
 
 		expect(fs.readFileSync(First.LogPath, "utf8")).toBe(First.Header);
 
-		expect(First.Header).toBe(
-			BuildRunHeader(First, First.LogPath),
-		);
+		expect(First.Header).toBe(BuildRunHeader(First, First.LogPath));
 
 		expect(First.Header).toContain(
 			`[info] [land-run] runID=${First.RunID} pid=66164 parentPID=65500`,
@@ -182,19 +173,19 @@ describe("RunLog", () => {
 		PrepareRunLog({ logsLocation: { path: Root } }, FirstOptions);
 
 		expect(
-			fs
-				.readFileSync(First.LogPath, "utf8")
-				.split("[land-run]").length - 1,
+			fs.readFileSync(First.LogPath, "utf8").split("[land-run]").length -
+				1,
 		).toBe(1);
 
 		const SecondOptions = {
 			Now: new Date(2026, 11, 28, 15, 5, 0, 1),
-			ProcessID: 70001,
 			ParentProcessID: 65500,
+			ProcessID: 70001,
 		};
 
 		const Second = PrepareRunLog(
 			{ logsLocation: { path: Root } },
+
 			SecondOptions,
 		);
 
@@ -214,22 +205,26 @@ describe("RunLog", () => {
 
 		const Run = PrepareRunLog(
 			{ logsLocation: { path: Root } },
+
 			{
 				Now: new Date(2026, 11, 28, 15, 2, 53, 568),
-				ProcessID: 66164,
 				ParentProcessID: 65500,
+				ProcessID: 66164,
 			},
 		);
 
 		for (const Name of [
 			"exthost.log",
+
 			"remoteexthost.log",
+
 			"workerexthost.log",
 		]) {
 			const Source = path.join(Root, Name);
 
 			const Outcome = RewriteExthostLoggerResource(
-				{ scheme: "file", fsPath: Source, path: Source },
+				{ fsPath: Source, path: Source, scheme: "file" },
+
 				Run,
 			);
 
@@ -244,12 +239,15 @@ describe("RunLog", () => {
 
 		const ExtensionLog = path.join(
 			Root,
+
 			"vscode.git",
+
 			"Git.log",
 		);
 
 		const Unchanged = RewriteExthostLoggerResource(
-			{ scheme: "file", fsPath: ExtensionLog, path: ExtensionLog },
+			{ fsPath: ExtensionLog, path: ExtensionLog, scheme: "file" },
+
 			Run,
 		);
 
@@ -258,7 +256,8 @@ describe("RunLog", () => {
 		expect(Unchanged.Resource.fsPath).toBe(ExtensionLog);
 
 		const AlreadyRunScoped = RewriteExthostLoggerResource(
-			{ scheme: "file", fsPath: Run.LogPath, path: Run.LogPath },
+			{ fsPath: Run.LogPath, path: Run.LogPath, scheme: "file" },
+
 			Run,
 		);
 
@@ -270,10 +269,11 @@ describe("RunLog", () => {
 
 		const Run = PrepareRunLog(
 			{ logsLocation: { path: Root } },
+
 			{
 				Now: new Date(2026, 11, 28, 15, 2, 53, 568),
-				ProcessID: 66164,
 				ParentProcessID: 65500,
+				ProcessID: 66164,
 			},
 		);
 
@@ -281,9 +281,9 @@ describe("RunLog", () => {
 
 		class FakeExtHostLoggerService {
 			doCreateLogger(Resource: any, LogLevel: any, Options?: any): any {
-				Calls.push({ Resource, LogLevel, Options });
+				Calls.push({ LogLevel, Options, Resource });
 
-				return { Resource, LogLevel, Options };
+				return { LogLevel, Options, Resource };
 			}
 		}
 
@@ -303,32 +303,36 @@ describe("RunLog", () => {
 			"vs/workbench/api/node/extHostLoggerService.js",
 		]);
 
-		expect(
-			await InstallRunScopedExtensionHostLog("Out", Run, Load),
-		).toBe(false);
+		expect(await InstallRunScopedExtensionHostLog("Out", Run, Load)).toBe(
+			false,
+		);
 
 		const Logger = new FakeExtHostLoggerService();
 
 		const Source = path.join(Root, "exthost.log");
 
 		Logger.doCreateLogger(
-			{ scheme: "file", fsPath: Source, path: Source },
+			{ fsPath: Source, path: Source, scheme: "file" },
+
 			3,
+
 			{ name: "Extension Host" },
 		);
 
 		expect(Calls[0].Resource.fsPath).toBe(Run.LogPath);
 
 		expect(Calls[0].Options).toEqual({
-			name: "Extension Host",
 			donotRotate: true,
+			name: "Extension Host",
 		});
 
 		const ExtensionLog = path.join(Root, "vscode.git", "Git.log");
 
 		Logger.doCreateLogger(
-			{ scheme: "file", fsPath: ExtensionLog, path: ExtensionLog },
+			{ fsPath: ExtensionLog, path: ExtensionLog, scheme: "file" },
+
 			3,
+
 			{ name: "Git" },
 		);
 
@@ -341,8 +345,10 @@ describe("RunLog", () => {
 		const Main = fs.readFileSync(
 			new URL(
 				"../Source/Bootstrap/Implementation/Cocoon/Main.ts",
+
 				import.meta.url,
 			),
+
 			"utf8",
 		);
 
@@ -365,8 +371,10 @@ describe("RunLog", () => {
 		const Patch = fs.readFileSync(
 			new URL(
 				"../Source/Protocol/RunLog/Function/InstallRunScopedExtensionHostLog.ts",
+
 				import.meta.url,
 			),
+
 			"utf8",
 		);
 
@@ -378,6 +386,7 @@ describe("RunLog", () => {
 
 		const SpdLog = new URL(
 			"../../../Dependency/Microsoft/Dependency/Editor/src/vs/platform/log/node/spdlogLog.ts",
+
 			import.meta.url,
 		);
 
@@ -386,7 +395,9 @@ describe("RunLog", () => {
 
 			expect(Upstream).toContain("const filecount = rotating ? 6 : 1;");
 
-			expect(Upstream).toContain("const filesize = (30 / filecount) * ByteSize.MB;");
+			expect(Upstream).toContain(
+				"const filesize = (30 / filecount) * ByteSize.MB;",
+			);
 
 			expect(Upstream).toContain("createAsyncRotatingLogger");
 		}

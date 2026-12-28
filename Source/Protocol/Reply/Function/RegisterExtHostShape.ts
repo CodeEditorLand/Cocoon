@@ -13,9 +13,7 @@ export default (MainContext: Readonly<Record<string, unknown>>): void => {
 	ReplyState.ShapeByRPCID.clear();
 
 	for (const [Name, Identifier] of Object.entries(MainContext)) {
-		const NID = (
-			Identifier as { readonly nid?: unknown } | undefined
-		)?.nid;
+		const NID = (Identifier as { readonly nid?: unknown } | undefined)?.nid;
 
 		if (
 			typeof NID === "number" &&

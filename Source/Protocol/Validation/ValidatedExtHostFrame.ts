@@ -19,49 +19,65 @@
 
 export interface ValidatedRequestFrame {
 	readonly Kind: "Request";
+
 	readonly MessageType: 1 | 2 | 3 | 4;
+
 	readonly RequestID: number;
+
 	readonly RPCID: number;
+
 	readonly Method: string;
+
 	readonly Arguments: readonly unknown[];
 }
 
 export interface ValidatedEmptyFrame {
-	readonly Kind:
-		| "Acknowledged"
-		| "Cancel"
-		| "ReplyOKEmpty"
-		| "ReplyErrEmpty";
+	readonly Kind: "Acknowledged" | "Cancel" | "ReplyOKEmpty" | "ReplyErrEmpty";
+
 	readonly MessageType: 5 | 6 | 7 | 12;
+
 	readonly RequestID: number;
 }
 
 export interface ValidatedReplyOKVSBufferFrame {
 	readonly Kind: "ReplyOKVSBuffer";
+
 	readonly MessageType: 8;
+
 	readonly RequestID: number;
+
 	readonly Value: Uint8Array;
 }
 
 export interface ValidatedReplyOKJSONFrame {
 	readonly Kind: "ReplyOKJSON";
+
 	readonly MessageType: 9;
+
 	readonly RequestID: number;
+
 	readonly Value: unknown;
 }
 
 export interface ValidatedReplyOKJSONWithBuffersFrame {
 	readonly Kind: "ReplyOKJSONWithBuffers";
+
 	readonly MessageType: 10;
+
 	readonly RequestID: number;
+
 	readonly Value: unknown;
+
 	readonly Buffers: readonly Uint8Array[];
 }
 
 export interface ValidatedReplyErrErrorFrame {
 	readonly Kind: "ReplyErrError";
+
 	readonly MessageType: 11;
+
 	readonly RequestID: number;
+
 	readonly Value: unknown;
 }
 

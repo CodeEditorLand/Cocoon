@@ -9,7 +9,9 @@ import type RunIdentity from "../Interface/RunIdentity.js";
 /** Options accepted by CreateRunIdentity; tests pin every time/process input. */
 export interface CreateRunIdentityOptions {
 	readonly Now?: Date;
+
 	readonly ProcessID?: number;
+
 	readonly ParentProcessID?: number;
 }
 
@@ -41,10 +43,14 @@ export default (Options: CreateRunIdentityOptions = {}): RunIdentity => {
 	const ParentProcessID = Options.ParentProcessID ?? process.ppid;
 
 	return {
-		RunID: `${FormatUTCStamp(Now)}-${ProcessID}`,
-		StartedAt: Now.toISOString(),
 		LocalTimestamp: FormatLocalTimestamp(Now),
-		ProcessID,
+
 		ParentProcessID,
+
+		ProcessID,
+
+		RunID: `${FormatUTCStamp(Now)}-${ProcessID}`,
+
+		StartedAt: Now.toISOString(),
 	};
 };

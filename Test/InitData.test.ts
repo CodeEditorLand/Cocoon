@@ -454,6 +454,7 @@ describe("InitData boundary", () => {
 
 		expect(Data.extensions.activationEvents["acme.alpha"]).toEqual([
 			"onStartup",
+
 			"onCommand:acme.cmd",
 		]);
 
@@ -635,8 +636,6 @@ describe("InitData boundary", () => {
 
 						id: "acme.self",
 
-						path: path.join(Root, "self"),
-
 						normalized: {
 							activationEvents: ["onStartup"],
 
@@ -654,6 +653,8 @@ describe("InitData boundary", () => {
 
 							version: "2.0.0",
 						},
+
+						path: path.join(Root, "self"),
 					},
 				],
 

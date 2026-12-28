@@ -136,6 +136,7 @@ export default (Request: FlowRequest): Promise<any> => {
 
 		Timer = ScheduleTimeout(
 			Clock,
+
 			() => {
 				Fail(
 					CreateRelayFailure(
@@ -145,6 +146,7 @@ export default (Request: FlowRequest): Promise<any> => {
 					),
 				);
 			},
+
 			Timeout,
 		);
 
@@ -281,7 +283,9 @@ export default (Request: FlowRequest): Promise<any> => {
 					if (!Decoded.Accept) {
 						FailBoundary(
 							Decoded.Diagnostic.Path,
+
 							Decoded.Diagnostic.Message,
+
 							Decoded.Diagnostic.Code,
 						);
 					}

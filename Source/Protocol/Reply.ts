@@ -46,7 +46,10 @@ export type { ExtHostRequestContext } from "./Reply/Interface/ExtHostRequestCont
 
 export type { PendingRendererReply } from "./Reply/Interface/PendingRendererReply.js";
 
-export type { ReplyEnvelope, ReplySource } from "./Reply/Interface/ReplyEnvelope.js";
+export type {
+	ReplyEnvelope,
+	ReplySource,
+} from "./Reply/Interface/ReplyEnvelope.js";
 
 export type {
 	MountainReplyMode,

@@ -84,6 +84,7 @@ const Suppress = (Shape: string | undefined, Handle: number): void => {
 
 const TakeSuppressed = (
 	Shape: string | undefined,
+
 	Handle: number,
 ): boolean => {
 	const Keys =
@@ -120,8 +121,7 @@ export default (Bytes: Uint8Array): boolean => {
 
 	const Shape = ShapeOfExtHostRPCID(Request.RPCID);
 
-	const Surface =
-		Shape === undefined ? undefined : `ExtHostRPC/${Shape}`;
+	const Surface = Shape === undefined ? undefined : `ExtHostRPC/${Shape}`;
 
 	const Route: ReplyRoute = ResolveReplyRoute(Surface, Request.Method);
 

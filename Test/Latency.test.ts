@@ -235,14 +235,14 @@ describe("Latency budget gate", () => {
 				],
 
 				[
-					"ExtHostRPC/MainThreadLanguageFeaturesShape",
+					"ExtHostRPC/ExtHostLanguageFeaturesShape",
 					"$provideHover",
 					[1, { character: 1, line: 1 }],
 					LatencyBudgets.RelayProvideHoverMs,
 				],
 
 				[
-					"ExtHostRPC/MainThreadLanguageFeaturesShape",
+					"ExtHostRPC/ExtHostLanguageFeaturesShape",
 					"$provideCompletionItems",
 					[1, { character: 1, line: 1 }, 0],
 					LatencyBudgets.RelayProvideCompletionItemsMs,

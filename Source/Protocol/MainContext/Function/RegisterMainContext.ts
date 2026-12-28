@@ -97,9 +97,9 @@ export default (
 							const Row = Classifier(Name, Property);
 
 							const Count = (Ledger.Surfaces[Row.Surface] ??= {
-								Discard: 0,
-
 								Deferred: 0,
+
+								Discard: 0,
 
 								Native: 0,
 
@@ -136,10 +136,7 @@ export default (
 								Route.StockReply === "AwaitRenderer" &&
 								IsRendererRelayAvailable();
 
-							if (
-								AwaitRenderer &&
-								Context
-							) {
+							if (AwaitRenderer && Context) {
 								Count.Deferred += 1;
 
 								Ledger.Deferred += 1;
@@ -178,10 +175,7 @@ export default (
 								return NativeHandlers[Key]!(...Arguments);
 							}
 
-							if (
-								AwaitRenderer &&
-								!Context
-							) {
+							if (AwaitRenderer && !Context) {
 								return Promise.reject(
 									CreateReplyError(
 										"common.transport.unavailable",

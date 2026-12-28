@@ -29,15 +29,22 @@ import SCMHistoryMethodTable, {
 
 const ExpectedRows = [
 	["$provideHistoryItemChanges", "scm.provideHistoryItemChanges"],
+
 	["$provideHistoryItemRefs", "scm.provideHistoryItemRefs"],
+
 	["$resolveHistoryItem", "scm.resolveHistoryItem"],
+
 	[
 		"$resolveHistoryItemChangeRangeChatContext",
+
 		"scm.resolveHistoryItemChangeRangeChatContext",
 	],
+
 	["$resolveHistoryItemChatContext", "scm.resolveHistoryItemChatContext"],
+
 	[
 		"$resolveHistoryItemRefsCommonAncestor",
+
 		"scm.resolveHistoryItemRefsCommonAncestor",
 	],
 ] as const;
@@ -61,6 +68,7 @@ describe("SCM history method table", () => {
 
 			expect(
 				Matches,
+
 				`${Row.Wire} must have one generated ExtHostSCM request route fact`,
 			).toHaveLength(1);
 
@@ -71,9 +79,7 @@ describe("SCM history method table", () => {
 	});
 
 	it("fails on missing, duplicated or drifted route facts", () => {
-		expect(() => DeriveSCMHistoryMethodTable([])).toThrow(
-			/RouteFactDrift/,
-		);
+		expect(() => DeriveSCMHistoryMethodTable([])).toThrow(/RouteFactDrift/);
 
 		const Dropped = RouteFacts.filter(
 			(Fact) => Fact.Key !== "scm.resolveHistoryItem",

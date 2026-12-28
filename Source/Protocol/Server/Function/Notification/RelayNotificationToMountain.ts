@@ -52,7 +52,9 @@ import EncodeNotification from "./EncodeNotification.js";
  */
 export default async (
 	Method: string,
+
 	Parameter: Buffer,
+
 	Clock: Clock = SystemClock,
 ): Promise<void> => {
 	const Record = RouteFromEnv();
@@ -135,7 +137,8 @@ export default async (
 
 	const Body = Frame(EncodeNotification(Method, Parameter));
 
-	const Timeout = ResolveOperationClass("Rpc.Notification").TimeoutMilliseconds;
+	const Timeout =
+		ResolveOperationClass("Rpc.Notification").TimeoutMilliseconds;
 
 	await new Promise<void>((Resolve, Reject) => {
 		const Client = AcquireSession(URL, Options);
@@ -178,6 +181,7 @@ export default async (
 
 		Timer = ScheduleTimeout(
 			Clock,
+
 			() => {
 				Fail(
 					new Error(
@@ -185,6 +189,7 @@ export default async (
 					),
 				);
 			},
+
 			Timeout,
 		);
 

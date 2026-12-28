@@ -31,6 +31,7 @@ const WireOf = (Method: string): string =>
 export default (Surface: string | undefined, Method: string): ReplyRoute => {
 	const Decision: MainThreadOwnershipDecision = LookupMainThreadOwnership(
 		Surface,
+
 		Method,
 	);
 

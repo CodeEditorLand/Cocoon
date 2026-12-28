@@ -20,7 +20,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { Rows, RawContracts } = vi.hoisted(() => {
 	const Make = (
 		Shape: string,
+
 		Method: string,
+
 		Overrides: Record<string, unknown> = {},
 	): Record<string, unknown> => ({
 		Event: false,
@@ -92,6 +94,7 @@ const { Rows, RawContracts } = vi.hoisted(() => {
 
 	const Raw = (
 		Shapes: readonly string[],
+
 		Overrides: Record<string, unknown> = {},
 	): Record<string, unknown> => ({
 		Ambiguous: false,
@@ -124,48 +127,59 @@ const { Rows, RawContracts } = vi.hoisted(() => {
 	});
 
 	const Rows = {
+		"MainThreadOtherShape/$unregister": Make(
+			"MainThreadOtherShape",
+
+			"$unregister",
+		),
+
+		"MainThreadSyntheticShape/$addThing": Make(
+			"MainThreadSyntheticShape",
+
+			"$addThing",
+
+			WithheldRegistration,
+		),
+
+		"MainThreadSyntheticShape/$createThing": Make(
+			"MainThreadSyntheticShape",
+
+			"$createThing",
+
+			WithheldRegistration,
+		),
+
+		"MainThreadSyntheticShape/$registerStockThing": Make(
+			"MainThreadSyntheticShape",
+
+			"$registerStockThing",
+
+			{ Register: true },
+		),
+
 		"MainThreadSyntheticShape/$registerWidget": Make(
 			"MainThreadSyntheticShape",
+
 			"$registerWidget",
+
 			WithheldRegistration,
 		),
 
 		"MainThreadSyntheticShape/$unregister": Make(
 			"MainThreadSyntheticShape",
+
 			"$unregister",
-		),
-
-		"MainThreadSyntheticShape/$createThing": Make(
-			"MainThreadSyntheticShape",
-			"$createThing",
-			WithheldRegistration,
-		),
-
-		"MainThreadSyntheticShape/$addThing": Make(
-			"MainThreadSyntheticShape",
-			"$addThing",
-			WithheldRegistration,
 		),
 
 		"MainThreadSyntheticShape/$unregisterThing": Make(
 			"MainThreadSyntheticShape",
+
 			"$unregisterThing",
-		),
-
-		"MainThreadSyntheticShape/$registerStockThing": Make(
-			"MainThreadSyntheticShape",
-			"$registerStockThing",
-			{ Register: true },
-		),
-
-		"MainThreadOtherShape/$unregister": Make(
-			"MainThreadOtherShape",
-			"$unregister",
 		),
 	};
 
 	const RawContracts = {
-		registerWidget: Raw(["MainThreadSyntheticShape"], {
+		addThing: Raw(["MainThreadSyntheticShape"], {
 			MountainForward: true,
 
 			MountainReply: "RelayResult",
@@ -193,7 +207,9 @@ const { Rows, RawContracts } = vi.hoisted(() => {
 			SideEffect: "MountainOnly",
 		}),
 
-		addThing: Raw(["MainThreadSyntheticShape"], {
+		registerStockThing: Raw(["MainThreadSyntheticShape"]),
+
+		registerWidget: Raw(["MainThreadSyntheticShape"], {
 			MountainForward: true,
 
 			MountainReply: "RelayResult",
@@ -207,17 +223,12 @@ const { Rows, RawContracts } = vi.hoisted(() => {
 			SideEffect: "MountainOnly",
 		}),
 
-		unregister: Raw([
-			"MainThreadSyntheticShape",
-			"MainThreadOtherShape",
-		]),
+		unregister: Raw(["MainThreadSyntheticShape", "MainThreadOtherShape"]),
 
 		unregisterThing: Raw(["MainThreadSyntheticShape"]),
-
-		registerStockThing: Raw(["MainThreadSyntheticShape"]),
 	};
 
-	return { Rows, RawContracts };
+	return { RawContracts, Rows };
 });
 
 vi.mock("../Source/Protocol/Generated/MainThreadProtocol.js", () => ({
@@ -235,8 +246,11 @@ import { RegisterExtHostShape } from "../Source/Protocol/Reply.js";
 /** Builds one simple-JSON RPCProtocol request frame with a chosen rpcId. */
 function RequestFrame(
 	Method: string,
+
 	Arguments: unknown[],
+
 	RPCID: number,
+
 	RequestID: number,
 ): Uint8Array {
 	const MethodBytes = new TextEncoder().encode(Method);
@@ -265,9 +279,9 @@ function RequestFrame(
 }
 
 const Shapes = {
-	MainThreadSyntheticShape: { nid: 201 },
-
 	MainThreadOtherShape: { nid: 202 },
+
+	MainThreadSyntheticShape: { nid: 201 },
 };
 
 beforeEach(() => {
@@ -301,9 +315,7 @@ describe("generalized per-handle unregister suppression", () => {
 
 	it("uses the generated Register flag for non-register names and any unregister* method", () => {
 		expect(
-			ShouldRelayExtHostFrame(
-				RequestFrame("$createThing", [9], 201, 20),
-			),
+			ShouldRelayExtHostFrame(RequestFrame("$createThing", [9], 201, 20)),
 		).toBe(false);
 
 		expect(
@@ -323,9 +335,7 @@ describe("generalized per-handle unregister suppression", () => {
 		).toBe(false);
 
 		expect(
-			ShouldRelayExtHostFrame(
-				RequestFrame("$unregister", [11], 201, 24),
-			),
+			ShouldRelayExtHostFrame(RequestFrame("$unregister", [11], 201, 24)),
 		).toBe(false);
 	});
 
@@ -337,9 +347,7 @@ describe("generalized per-handle unregister suppression", () => {
 		).toBe(true);
 
 		expect(
-			ShouldRelayExtHostFrame(
-				RequestFrame("$unregister", [13], 201, 31),
-			),
+			ShouldRelayExtHostFrame(RequestFrame("$unregister", [13], 201, 31)),
 		).toBe(true);
 	});
 

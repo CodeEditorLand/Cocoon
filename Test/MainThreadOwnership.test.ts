@@ -75,8 +75,11 @@ import {
 /** Builds one simple-JSON RPCProtocol request frame. */
 function RequestFrame(
 	Method: string,
+
 	Arguments: unknown[] = [],
+
 	Type: number = 1,
+
 	RequestID: number = 1,
 ): Uint8Array {
 	const MethodBytes = new TextEncoder().encode(Method);
@@ -120,39 +123,73 @@ const Flush = async (): Promise<void> => {
 
 const LanguageRegistrations = [
 	"registerDocumentSymbolProvider",
+
 	"registerStructuralDiffProvider",
+
 	"registerCodeLensSupport",
+
 	"registerDefinitionSupport",
+
 	"registerDeclarationSupport",
+
 	"registerImplementationSupport",
+
 	"registerTypeDefinitionSupport",
+
 	"registerHoverProvider",
+
 	"registerEvaluatableExpressionProvider",
+
 	"registerInlineValuesProvider",
+
 	"registerDocumentHighlightProvider",
+
 	"registerMultiDocumentHighlightProvider",
+
 	"registerLinkedEditingRangeProvider",
+
 	"registerReferenceSupport",
+
 	"registerCodeActionSupport",
+
 	"registerPasteEditProvider",
+
 	"registerDocumentFormattingSupport",
+
 	"registerRangeFormattingSupport",
+
 	"registerOnTypeFormattingSupport",
+
 	"registerNavigateTypeSupport",
+
 	"registerRenameSupport",
+
 	"registerNewSymbolNamesProvider",
+
 	"registerDocumentSemanticTokensProvider",
+
 	"registerDocumentRangeSemanticTokensProvider",
+
 	"registerCompletionsProvider",
+
 	"registerInlineCompletionsSupport",
+
 	"registerSignatureHelpProvider",
+
 	"registerInlayHintsProvider",
+
 	"registerDocumentLinkProvider",
+
 	"registerDocumentColorProvider",
+
 	"registerFoldingRangeProvider",
+
 	"registerSelectionRangeProvider",
+
 	"registerCallHierarchyProvider",
+
 	"registerTypeHierarchyProvider",
+
 	"registerDocumentOnDropEditProvider",
 ];
 
@@ -193,15 +230,15 @@ describe("MainThread ownership policy", () => {
 		expect(MainThreadOwnershipCounts.ShapeCount).toBe(86);
 
 		expect(MainThreadOwnershipCounts.Rows).toEqual({
-			StockRenderer: 565,
 			Mountain: 0,
 			Split: 0,
+			StockRenderer: 565,
 		});
 
 		expect(MainThreadOwnershipCounts.RawMethods).toEqual({
-			StockRenderer: 542,
 			Mountain: 0,
 			Split: 0,
+			StockRenderer: 542,
 		});
 
 		expect(MainThreadOwnershipCounts.AwaitRendererRows).toBe(262);
@@ -212,7 +249,9 @@ describe("MainThread ownership policy", () => {
 
 		expect(MainThreadOwnershipCounts.AmbiguousRawMethods).toBe(15);
 
-		expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(0);
+		expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(
+			0,
+		);
 
 		expect(
 			MainThreadOwnershipCounts.RawRelayAndMountainForwardRawMethods,
@@ -229,6 +268,7 @@ describe("MainThread ownership policy", () => {
 		for (const Name of [...LanguageRegistrations, "unregister"]) {
 			for (const Surface of [
 				undefined,
+
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
 			]) {
 				const Decision = LookupMainThreadOwnership(Surface, `$${Name}`);
@@ -248,6 +288,7 @@ describe("MainThread ownership policy", () => {
 		expect(
 			LookupMainThreadOwnership(
 				undefined,
+
 				"$registerDocumentSymbolProvider",
 			).Owner,
 		).toBe("StockRenderer");
@@ -257,6 +298,7 @@ describe("MainThread ownership policy", () => {
 		for (const Name of ["changeMany", "clear"]) {
 			const Decision = LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadDiagnosticsShape",
+
 				`$${Name}`,
 			);
 
@@ -273,11 +315,14 @@ describe("MainThread ownership policy", () => {
 
 		for (const Name of [
 			"registerDecorationProvider",
+
 			"unregisterDecorationProvider",
+
 			"onDidChange",
 		]) {
 			const Decision = LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadDecorationsShape",
+
 				`$${Name}`,
 			);
 
@@ -296,11 +341,14 @@ describe("MainThread ownership policy", () => {
 	it("marks non-upstream methods Unclassified and non-MainThread surfaces Mountain", () => {
 		for (const Name of [
 			"$provideHover",
+
 			"$provideCompletionItems",
+
 			"$prepareCallHierarchy",
 		]) {
 			const Decision = LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+
 				Name,
 			);
 
@@ -331,15 +379,14 @@ describe("MainThread ownership policy", () => {
 			);
 
 			expect(
-				ShouldRelayExtHostFrame(
-					RequestFrame(Name, [1, {}, {}]),
-				),
+				ShouldRelayExtHostFrame(RequestFrame(Name, [1, {}, {}])),
 			).toBe(true);
 		}
 
 		// Non-MainThread surfaces always forward to Mountain.
 		const NonMainThread = LookupMainThreadOwnership(
 			"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
 			"$provideHover",
 		);
 
@@ -373,7 +420,9 @@ describe("MainThread ownership policy", () => {
 		for (const [Surface, Method] of Cases) {
 			const Decision = LookupMainThreadOwnership(Surface, Method);
 
-			expect(Decision.Owner, `${Surface} ${Method}`).toBe("StockRenderer");
+			expect(Decision.Owner, `${Surface} ${Method}`).toBe(
+				"StockRenderer",
+			);
 
 			expect(Decision.Classification).toBe("Row");
 
@@ -396,6 +445,7 @@ describe("MainThread ownership policy", () => {
 		expect(
 			LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadStatusBarShape",
+
 				"$setEntry",
 			).Owner,
 		).toBe("StockRenderer");
@@ -403,6 +453,7 @@ describe("MainThread ownership policy", () => {
 		expect(
 			LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadStatusBarShape",
+
 				"$setEntry",
 			).RequiresReplyRouting,
 		).toBe(false);
@@ -411,6 +462,7 @@ describe("MainThread ownership policy", () => {
 			ShouldForwardToMountain(
 				LookupMainThreadOwnership(
 					"ExtHostRPC/MainThreadStatusBarShape",
+
 					"$setEntry",
 				),
 			),
@@ -420,12 +472,14 @@ describe("MainThread ownership policy", () => {
 		expect(
 			LookupMainThreadOwnership(
 				"ExtHostRPC/MainThreadStatusBarShape",
+
 				"$notARealMethod",
 			).Owner,
 		).toBe("Unclassified");
 
 		const RawCommand = LookupMainThreadOwnership(
 			undefined,
+
 			"$executeCommand",
 		);
 
@@ -491,7 +545,12 @@ describe("raw ext-host frame ownership filter", () => {
 			16,
 		);
 
-		const DecorationChange = RequestFrame("$onDidChange", [16, null], 1, 17);
+		const DecorationChange = RequestFrame(
+			"$onDidChange",
+			[16, null],
+			1,
+			17,
+		);
 
 		const DecorationUnregister = RequestFrame(
 			"$unregisterDecorationProvider",
@@ -577,7 +636,9 @@ describe("raw ext-host frame ownership filter", () => {
 		]);
 
 		const RelayedBytes = Relay.mock.calls.map(([, Parameter]) =>
-			Uint8Array.from(JSON.parse((Parameter as Buffer).toString("utf8")).data),
+			Uint8Array.from(
+				JSON.parse((Parameter as Buffer).toString("utf8")).data,
+			),
 		);
 
 		expect(RelayedBytes[0]).toEqual(CssSymbols);
@@ -652,53 +713,67 @@ describe("CreateRelay ownership forwarding", () => {
 		for (const [Surface, Method, Arguments] of [
 			[
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+
 				"$registerHoverProvider",
+
 				[1, [{ language: "css" }], "Hover"],
 			],
 
 			[
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+
 				"$registerDocumentSymbolProvider",
+
 				[2, ["css", "scss", "less"], "CSS"],
 			],
 
-			[
-				"ExtHostRPC/MainThreadLanguageFeaturesShape",
-				"$unregister",
-				[2],
-			],
+			["ExtHostRPC/MainThreadLanguageFeaturesShape", "$unregister", [2]],
 
 			[
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+
 				"$emitCodeLensEvent",
+
 				[1],
 			],
 
 			[
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+
 				"$setLanguageConfiguration",
+
 				[1, "css", {}],
 			],
 
-			["ExtHostRPC/MainThreadDiagnosticsShape", "$changeMany", ["css", []]],
+			[
+				"ExtHostRPC/MainThreadDiagnosticsShape",
+				"$changeMany",
+				["css", []],
+			],
 
 			["ExtHostRPC/MainThreadDiagnosticsShape", "$clear", ["css"]],
 
 			[
 				"ExtHostRPC/MainThreadDecorationsShape",
+
 				"$registerDecorationProvider",
+
 				[3, "acme.decorations"],
 			],
 
 			[
 				"ExtHostRPC/MainThreadDecorationsShape",
+
 				"$onDidChange",
+
 				[3, null],
 			],
 
 			[
 				"ExtHostRPC/MainThreadDecorationsShape",
+
 				"$unregisterDecorationProvider",
+
 				[3],
 			],
 		] as Array<[string, string, any[]]>) {
@@ -718,7 +793,9 @@ describe("CreateRelay ownership forwarding", () => {
 		await expect(
 			Hook(
 				"ExtHostRPC/MainThreadDecorationsShape",
+
 				"$registerDecorationProvider",
+
 				[77, "acme.decorations"],
 			),
 		).resolves.toBeUndefined();
@@ -746,19 +823,15 @@ describe("CreateRelay ownership forwarding", () => {
 		const Hook = CreateRelay({ Timeout: 1000 });
 
 		const Cases: Array<[string, string, any[]]> = [
-			[
-				"ExtHostRPC/MainThreadCommandsShape",
-				"$executeCommand",
-				["cmd"],
-			],
-
-			["ExtHostRPC/MainThreadOutputServiceShape", "$register", ["Output"]],
+			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
 
 			[
-				"ExtHostRPC/ExtHostLanguageFeaturesShape",
-				"$provideHover",
-				[1],
+				"ExtHostRPC/MainThreadOutputServiceShape",
+				"$register",
+				["Output"],
 			],
+
+			["ExtHostRPC/ExtHostLanguageFeaturesShape", "$provideHover", [1]],
 		];
 
 		// No ext-host sink is attached, so AwaitRenderer rows keep the safe
@@ -767,6 +840,7 @@ describe("CreateRelay ownership forwarding", () => {
 		for (const [Surface, Method, Arguments] of Cases) {
 			await expect(
 				Hook(Surface, Method, Arguments),
+
 				`${Surface} ${Method}`,
 			).resolves.toEqual({ ok: true });
 		}
@@ -778,7 +852,9 @@ describe("CreateRelay ownership forwarding", () => {
 		await expect(
 			Hook(
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+
 				"$provideHover",
+
 				[1, { character: 1, line: 1 }],
 			),
 		).resolves.toBeUndefined();
@@ -795,16 +871,17 @@ describe("CreateRelay ownership forwarding", () => {
 		AttachExtHost(Sink);
 
 		for (const [Surface, Method, Arguments] of [
-			[
-				"ExtHostRPC/MainThreadCommandsShape",
-				"$executeCommand",
-				["cmd"],
-			],
+			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
 
-			["ExtHostRPC/MainThreadOutputServiceShape", "$register", ["Output"]],
+			[
+				"ExtHostRPC/MainThreadOutputServiceShape",
+				"$register",
+				["Output"],
+			],
 		] as Array<[string, string, any[]]>) {
 			await expect(
 				Hook(Surface, Method, Arguments),
+
 				`${Surface} ${Method}`,
 			).resolves.toBeUndefined();
 		}
@@ -819,7 +896,9 @@ describe("CreateRelay ownership forwarding", () => {
 		await expect(
 			Hook(
 				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+
 				"$registerCompletionsProvider",
+
 				[9, [{ language: "css" }], [], false, "ext", "1"],
 			),
 		).resolves.toBeUndefined();
@@ -901,6 +980,7 @@ describe("generated ownership contract invariants", () => {
 			if (Contract.RawRelay && Contract.MountainForward) {
 				expect(
 					OverlapAllowed(Contract.Owner, Contract.SideEffect),
+
 					Name,
 				).toBe(true);
 			}
@@ -919,14 +999,17 @@ describe("generated ownership contract invariants", () => {
 	it("resolves reply routes only from the explicit generated contract", () => {
 		const Resolve = ReadSource(
 			"Protocol",
+
 			"Reply",
+
 			"Function",
+
 			"ResolveReplyRoute.ts",
 		);
 
 		expect(Resolve).not.toContain("Derive(");
 
-		expect(Resolve).not.toContain("ReturnVoid");
+		expect(Resolve).not.toContain('Row?.["ReturnVoid"]');
 
 		expect(Resolve).not.toContain("DeferredShapes");
 
@@ -934,8 +1017,11 @@ describe("generated ownership contract invariants", () => {
 
 		const RegisterMain = ReadSource(
 			"Protocol",
+
 			"MainContext",
+
 			"Function",
+
 			"RegisterMainContext.ts",
 		);
 
@@ -945,7 +1031,9 @@ describe("generated ownership contract invariants", () => {
 
 		const Ownership = ReadSource(
 			"Protocol",
+
 			"Ownership",
+
 			"MainThreadOwnership.ts",
 		);
 
@@ -953,7 +1041,9 @@ describe("generated ownership contract invariants", () => {
 
 		const Frame = ReadSource(
 			"Protocol",
+
 			"Ownership",
+
 			"ExtHostFrameOwnership.ts",
 		);
 

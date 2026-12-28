@@ -41,7 +41,10 @@ export type FrameDiagnosticCode =
 
 export interface FrameDiagnostic {
 	readonly Code: FrameDiagnosticCode;
+
 	readonly Severity: "Error";
+
 	readonly Offset: number;
+
 	readonly Message: string;
 }

@@ -105,32 +105,31 @@ export const MAIN_CONTEXT_METHODS: readonly MainContextMethodRow[] =
 	);
 
 /** Water shape metadata joined with the derived per-shape method rows and counts. */
-export const MAIN_CONTEXT_ROWS: readonly MainContextShapeRow[] =
-	Object.freeze(
-		MAIN_CONTEXT_SHAPE_ROWS.map((Metadata): MainContextShapeRow => {
-			const Rows = MAIN_CONTEXT_METHODS.filter(
-				(Row) => Row.Shape === Metadata.Shape,
-			);
+export const MAIN_CONTEXT_ROWS: readonly MainContextShapeRow[] = Object.freeze(
+	MAIN_CONTEXT_SHAPE_ROWS.map((Metadata): MainContextShapeRow => {
+		const Rows = MAIN_CONTEXT_METHODS.filter(
+			(Row) => Row.Shape === Metadata.Shape,
+		);
 
-			return {
-				Corroborated: Metadata.Corroborated,
+		return {
+			Corroborated: Metadata.Corroborated,
 
-				Methods: Rows.map((Row) => Row.Method),
+			Methods: Rows.map((Row) => Row.Method),
 
-				Product: Metadata.Product,
+			Product: Metadata.Product,
 
-				Relay: Rows.filter((Row) => Row.Kind === "Relay").length,
+			Relay: Rows.filter((Row) => Row.Kind === "Relay").length,
 
-				Shape: Metadata.Shape,
+			Shape: Metadata.Shape,
 
-				State: Metadata.State,
+			State: Metadata.State,
 
-				Surface: Metadata.Surface,
+			Surface: Metadata.Surface,
 
-				Upstream: Rows.filter((Row) => Row.Kind === "Upstream").length,
-			};
-		}),
-	);
+			Upstream: Rows.filter((Row) => Row.Kind === "Upstream").length,
+		};
+	}),
+);
 
 export const MAIN_CONTEXT_COUNT = MAIN_CONTEXT_ROWS.length;
 
@@ -150,9 +149,7 @@ export type MainContextMethod = MainContextMethodRow;
 
 export const MAIN_CONTEXT_BY_SURFACE: Readonly<
 	Record<string, MainContextShapeRow>
-> = Object.fromEntries(
-	MAIN_CONTEXT_ROWS.map((Row) => [Row.Surface, Row]),
-);
+> = Object.fromEntries(MAIN_CONTEXT_ROWS.map((Row) => [Row.Surface, Row]));
 
 export function Find_Shape(Surface: string): MainContextShapeRow | undefined {
 	return MAIN_CONTEXT_BY_SURFACE[Surface];
@@ -166,6 +163,7 @@ export const MAIN_CONTEXT_METHOD_BY_KEY: Readonly<
 
 export function Find_Method(
 	Surface: string,
+
 	Method: string,
 ): MainContextMethodRow | undefined {
 	return MAIN_CONTEXT_METHOD_BY_KEY[`${Surface}/${Method}`];

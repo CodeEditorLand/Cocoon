@@ -50,11 +50,14 @@ import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Bound
 export type ValidateExtHostFrameResult =
 	| {
 			readonly Accept: true;
+
 			readonly Frame: ValidatedExtHostFrame;
+
 			readonly Diagnostics: readonly [];
 	  }
 	| {
 			readonly Accept: false;
+
 			readonly Diagnostics: readonly FrameDiagnostic[];
 	  };
 
@@ -62,9 +65,11 @@ const UTF8Decoder = new TextDecoder("utf-8", { fatal: true });
 
 const ErrorAt = (
 	Code: FrameDiagnosticCode,
+
 	Offset: number,
+
 	Message: string,
-): FrameDiagnostic => ({ Code, Severity: "Error", Offset, Message });
+): FrameDiagnostic => ({ Code, Message, Offset, Severity: "Error" });
 
 const Reject = (
 	...Diagnostics: FrameDiagnostic[]
@@ -90,23 +95,27 @@ const DecodeUTF8 = (Bytes: Uint8Array): string | undefined => {
 
 interface ParsedJSON {
 	readonly Value?: unknown;
+
 	readonly Diagnostic?: FrameDiagnostic;
 }
 
 const ParseJSONText = (
 	Text: string,
+
 	Limit: FrameLimit,
+
 	Offset: number,
+
 	MalformedCode: "MalformedJSON" | "MalformedReplyJSON",
 ): ParsedJSON => {
 	const Decoded = DecodeBoundaryJSON(Text, {
+		ForbiddenKeys: Limit.ForbiddenJSONKeys,
+		MaxArrayLength: Number.MAX_SAFE_INTEGER,
 		MaxBytes: Limit.MaxArgumentBytes,
 		MaxDepth: Limit.MaxJSONDepth,
 		MaxNodes: Number.MAX_SAFE_INTEGER,
-		MaxStringLength: Number.MAX_SAFE_INTEGER,
-		MaxArrayLength: Number.MAX_SAFE_INTEGER,
 		MaxObjectKeys: Number.MAX_SAFE_INTEGER,
-		ForbiddenKeys: Limit.ForbiddenJSONKeys,
+		MaxStringLength: Number.MAX_SAFE_INTEGER,
 	});
 
 	if (Decoded.Accept) return { Value: Decoded.Value };
@@ -117,7 +126,9 @@ const ParseJSONText = (
 		return {
 			Diagnostic: ErrorAt(
 				MalformedCode,
+
 				Offset,
+
 				"payload is not valid JSON",
 			),
 		};
@@ -127,7 +138,9 @@ const ParseJSONText = (
 		return {
 			Diagnostic: ErrorAt(
 				"JSONDepthExceeded",
+
 				Offset,
+
 				`JSON depth exceeds limit ${Limit.MaxJSONDepth}`,
 			),
 		};
@@ -139,7 +152,9 @@ const ParseJSONText = (
 		return {
 			Diagnostic: ErrorAt(
 				"ForbiddenJSONKey",
+
 				Offset,
+
 				`JSON payload contains forbidden key "${Key}"`,
 			),
 		};
@@ -149,7 +164,9 @@ const ParseJSONText = (
 		return {
 			Diagnostic: ErrorAt(
 				"ArgumentTooLong",
+
 				Offset,
+
 				`JSON payload exceeds limit ${Limit.MaxArgumentBytes}`,
 			),
 		};
@@ -162,19 +179,24 @@ const ParseJSONText = (
 
 interface MethodResult {
 	readonly Method?: string;
+
 	readonly Diagnostic?: FrameDiagnostic;
 }
 
 const ReadMethod = (
 	Bytes: Uint8Array,
+
 	Offset: number,
+
 	Limit: FrameLimit,
 ): MethodResult => {
 	if (!HasBytes(Bytes.length, Offset, 1)) {
 		return {
 			Diagnostic: ErrorAt(
 				"TruncatedRequest",
+
 				Offset,
+
 				"frame ends before method length",
 			),
 		};
@@ -188,7 +210,9 @@ const ReadMethod = (
 		return {
 			Diagnostic: ErrorAt(
 				"EmptyMethod",
+
 				Offset,
+
 				"method length is zero",
 			),
 		};
@@ -198,7 +222,9 @@ const ReadMethod = (
 		return {
 			Diagnostic: ErrorAt(
 				"MethodTooLong",
+
 				Offset,
+
 				`method length ${MethodLength} exceeds limit ${Limit.MaxMethodBytes}`,
 			),
 		};
@@ -208,7 +234,9 @@ const ReadMethod = (
 		return {
 			Diagnostic: ErrorAt(
 				"TruncatedRequest",
+
 				MethodOffset,
+
 				`frame ends inside method (${MethodLength} declared bytes)`,
 			),
 		};
@@ -222,7 +250,9 @@ const ReadMethod = (
 		return {
 			Diagnostic: ErrorAt(
 				"InvalidUTF8Method",
+
 				MethodOffset,
+
 				"method is not valid UTF-8",
 			),
 		};
@@ -232,7 +262,9 @@ const ReadMethod = (
 		return {
 			Diagnostic: ErrorAt(
 				"InvalidMethodCharacter",
+
 				MethodOffset,
+
 				"method is blank",
 			),
 		};
@@ -245,7 +277,9 @@ const ReadMethod = (
 			return {
 				Diagnostic: ErrorAt(
 					"InvalidMethodCharacter",
+
 					MethodOffset,
+
 					"method contains a control character",
 				),
 			};
@@ -257,26 +291,36 @@ const ReadMethod = (
 
 interface ReadStringResult {
 	readonly Ok: boolean;
+
 	readonly Value?: string;
+
 	readonly Next?: number;
+
 	readonly Diagnostic?: FrameDiagnostic;
 }
 
 const ReadLongString = (
 	Bytes: Uint8Array,
+
 	Offset: number,
+
 	Limit: FrameLimit,
+
 	TruncatedCode: FrameDiagnosticCode,
+
 	InvalidUTF8Code: FrameDiagnosticCode,
 ): ReadStringResult => {
 	if (!HasBytes(Bytes.length, Offset, 4)) {
 		return {
-			Ok: false,
 			Diagnostic: ErrorAt(
 				TruncatedCode,
+
 				Offset,
+
 				"frame ends before string length",
 			),
+
+			Ok: false,
 		};
 	}
 
@@ -286,23 +330,29 @@ const ReadLongString = (
 
 	if (ByteLength > Limit.MaxArgumentBytes) {
 		return {
-			Ok: false,
 			Diagnostic: ErrorAt(
 				"ArgumentTooLong",
+
 				Offset,
+
 				`string length ${ByteLength} exceeds limit ${Limit.MaxArgumentBytes}`,
 			),
+
+			Ok: false,
 		};
 	}
 
 	if (!HasBytes(Bytes.length, Start, ByteLength)) {
 		return {
-			Ok: false,
 			Diagnostic: ErrorAt(
 				TruncatedCode,
+
 				Start,
+
 				`frame ends inside string (${ByteLength} declared bytes)`,
 			),
+
+			Ok: false,
 		};
 	}
 
@@ -310,39 +360,51 @@ const ReadLongString = (
 
 	if (Value === undefined) {
 		return {
-			Ok: false,
 			Diagnostic: ErrorAt(
 				InvalidUTF8Code,
+
 				Start,
+
 				"string payload is not valid UTF-8",
 			),
+
+			Ok: false,
 		};
 	}
 
-	return { Ok: true, Value, Next: Start + ByteLength };
+	return { Next: Start + ByteLength, Ok: true, Value };
 };
 
 interface ReadBufferResult {
 	readonly Ok: boolean;
+
 	readonly Value?: Uint8Array;
+
 	readonly Next?: number;
+
 	readonly Diagnostic?: FrameDiagnostic;
 }
 
 const ReadLongBuffer = (
 	Bytes: Uint8Array,
+
 	Offset: number,
+
 	Limit: FrameLimit,
+
 	TruncatedCode: FrameDiagnosticCode,
 ): ReadBufferResult => {
 	if (!HasBytes(Bytes.length, Offset, 4)) {
 		return {
-			Ok: false,
 			Diagnostic: ErrorAt(
 				TruncatedCode,
+
 				Offset,
+
 				"frame ends before buffer length",
 			),
+
+			Ok: false,
 		};
 	}
 
@@ -352,37 +414,48 @@ const ReadLongBuffer = (
 
 	if (ByteLength > Limit.MaxBufferBytes) {
 		return {
-			Ok: false,
 			Diagnostic: ErrorAt(
 				"BufferTooLarge",
+
 				Offset,
+
 				`buffer length ${ByteLength} exceeds limit ${Limit.MaxBufferBytes}`,
 			),
+
+			Ok: false,
 		};
 	}
 
 	if (!HasBytes(Bytes.length, Start, ByteLength)) {
 		return {
-			Ok: false,
 			Diagnostic: ErrorAt(
 				TruncatedCode,
+
 				Start,
+
 				`frame ends inside buffer (${ByteLength} declared bytes)`,
 			),
+
+			Ok: false,
 		};
 	}
 
 	return {
-		Ok: true,
-		Value: Bytes.subarray(Start, Start + ByteLength),
 		Next: Start + ByteLength,
+
+		Ok: true,
+
+		Value: Bytes.subarray(Start, Start + ByteLength),
 	};
 };
 
 const DecodeRequest = (
 	Bytes: Uint8Array,
+
 	MessageType: 1 | 2 | 3 | 4,
+
 	RequestID: number,
+
 	Limit: FrameLimit,
 ): ValidateExtHostFrameResult => {
 	let Offset = 5;
@@ -402,7 +475,13 @@ const DecodeRequest = (
 	if (MethodResult.Method === undefined) {
 		return Reject(
 			MethodResult.Diagnostic ??
-				ErrorAt("UnexpectedFailure", Offset, "method validation failed"),
+				ErrorAt(
+					"UnexpectedFailure",
+
+					Offset,
+
+					"method validation failed",
+				),
 		);
 	}
 
@@ -417,7 +496,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"TruncatedArguments",
+
 					Offset,
+
 					"frame ends before argument length",
 				),
 			);
@@ -433,7 +514,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"ArgumentTooLong",
+
 					LengthOffset,
+
 					`argument length ${ArgumentLength} exceeds limit ${Limit.MaxArgumentBytes}`,
 				),
 			);
@@ -443,7 +526,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"TruncatedArguments",
+
 					Offset,
+
 					`frame ends inside arguments (${ArgumentLength} declared bytes)`,
 				),
 			);
@@ -457,7 +542,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"InvalidUTF8Arguments",
+
 					Offset,
+
 					"argument payload is not valid UTF-8",
 				),
 			);
@@ -471,7 +558,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"NonArrayArguments",
+
 					Offset,
+
 					"JSON arguments must be an array",
 				),
 			);
@@ -483,7 +572,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"TrailingBytes",
+
 					End,
+
 					`${Bytes.length - End} trailing byte(s) after arguments`,
 				),
 			);
@@ -491,15 +582,22 @@ const DecodeRequest = (
 
 		return {
 			Accept: true,
-			Frame: {
-				Kind: "Request",
-				MessageType,
-				RequestID,
-				RPCID,
-				Method,
-				Arguments: Parsed.Value,
-			},
+
 			Diagnostics: [],
+
+			Frame: {
+				Arguments: Parsed.Value,
+
+				Kind: "Request",
+
+				MessageType,
+
+				Method,
+
+				RPCID,
+
+				RequestID,
+			},
 		};
 	}
 
@@ -507,7 +605,9 @@ const DecodeRequest = (
 		return Reject(
 			ErrorAt(
 				"TruncatedArguments",
+
 				Offset,
+
 				"frame ends before mixed argument count",
 			),
 		);
@@ -523,7 +623,9 @@ const DecodeRequest = (
 		return Reject(
 			ErrorAt(
 				"MixedArgumentCountExceeded",
+
 				CountOffset,
+
 				`mixed argument count ${ArgumentCount} exceeds limit ${Limit.MaxMixedArgumentCount}`,
 			),
 		);
@@ -536,7 +638,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"TruncatedArguments",
+
 					Offset,
+
 					`frame ends before mixed argument ${Index} type`,
 				),
 			);
@@ -551,9 +655,13 @@ const DecodeRequest = (
 		if (ArgumentType === 1) {
 			const StringResult = ReadLongString(
 				Bytes,
+
 				Offset,
+
 				Limit,
+
 				"TruncatedArguments",
+
 				"InvalidUTF8Arguments",
 			);
 
@@ -562,7 +670,9 @@ const DecodeRequest = (
 					StringResult.Diagnostic ??
 						ErrorAt(
 							"UnexpectedFailure",
+
 							ArgumentTypeOffset,
+
 							"mixed string argument failed",
 						),
 				);
@@ -572,8 +682,11 @@ const DecodeRequest = (
 
 			const Parsed = ParseJSONText(
 				StringResult.Value,
+
 				Limit,
+
 				ArgumentTypeOffset,
+
 				"MalformedJSON",
 			);
 
@@ -583,8 +696,11 @@ const DecodeRequest = (
 		} else if (ArgumentType === 2) {
 			const BufferResult = ReadLongBuffer(
 				Bytes,
+
 				Offset,
+
 				Limit,
+
 				"TruncatedArguments",
 			);
 
@@ -593,7 +709,9 @@ const DecodeRequest = (
 					BufferResult.Diagnostic ??
 						ErrorAt(
 							"UnexpectedFailure",
+
 							ArgumentTypeOffset,
+
 							"mixed buffer argument failed",
 						),
 				);
@@ -607,7 +725,9 @@ const DecodeRequest = (
 				return Reject(
 					ErrorAt(
 						"TruncatedArguments",
+
 						Offset,
+
 						"frame ends before serialized buffer count",
 					),
 				);
@@ -623,7 +743,9 @@ const DecodeRequest = (
 				return Reject(
 					ErrorAt(
 						"BufferCountExceeded",
+
 						BufferCountOffset,
+
 						`buffer count ${BufferCount} exceeds limit ${Limit.MaxBufferCount}`,
 					),
 				);
@@ -631,9 +753,13 @@ const DecodeRequest = (
 
 			const StringResult = ReadLongString(
 				Bytes,
+
 				Offset,
+
 				Limit,
+
 				"TruncatedArguments",
+
 				"InvalidUTF8Arguments",
 			);
 
@@ -642,7 +768,9 @@ const DecodeRequest = (
 					StringResult.Diagnostic ??
 						ErrorAt(
 							"UnexpectedFailure",
+
 							ArgumentTypeOffset,
+
 							"mixed serialized object failed",
 						),
 				);
@@ -652,8 +780,11 @@ const DecodeRequest = (
 
 			const Parsed = ParseJSONText(
 				StringResult.Value,
+
 				Limit,
+
 				ArgumentTypeOffset,
+
 				"MalformedJSON",
 			);
 
@@ -666,8 +797,11 @@ const DecodeRequest = (
 			) {
 				const BufferResult = ReadLongBuffer(
 					Bytes,
+
 					Offset,
+
 					Limit,
+
 					"TruncatedArguments",
 				);
 
@@ -676,7 +810,9 @@ const DecodeRequest = (
 						BufferResult.Diagnostic ??
 							ErrorAt(
 								"UnexpectedFailure",
+
 								Offset,
+
 								"mixed serialized buffer failed",
 							),
 					);
@@ -692,7 +828,9 @@ const DecodeRequest = (
 			return Reject(
 				ErrorAt(
 					"UnknownMixedArgumentType",
+
 					ArgumentTypeOffset,
+
 					`unknown mixed argument type ${ArgumentType}`,
 				),
 			);
@@ -703,7 +841,9 @@ const DecodeRequest = (
 		return Reject(
 			ErrorAt(
 				"TrailingBytes",
+
 				Offset,
+
 				`${Bytes.length - Offset} trailing byte(s) after mixed arguments`,
 			),
 		);
@@ -711,22 +851,32 @@ const DecodeRequest = (
 
 	return {
 		Accept: true,
-		Frame: {
-			Kind: "Request",
-			MessageType,
-			RequestID,
-			RPCID,
-			Method,
-			Arguments,
-		},
+
 		Diagnostics: [],
+
+		Frame: {
+			Arguments,
+
+			Kind: "Request",
+
+			MessageType,
+
+			Method,
+
+			RPCID,
+
+			RequestID,
+		},
 	};
 };
 
 const DecodeReply = (
 	Bytes: Uint8Array,
+
 	MessageType: 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12,
+
 	RequestID: number,
+
 	Limit: FrameLimit,
 ): ValidateExtHostFrameResult => {
 	if (
@@ -739,7 +889,9 @@ const DecodeReply = (
 			return Reject(
 				ErrorAt(
 					"TrailingBytes",
+
 					5,
+
 					`${Bytes.length - 5} trailing byte(s) after empty frame`,
 				),
 			);
@@ -748,31 +900,39 @@ const DecodeReply = (
 		if (MessageType === 5) {
 			return {
 				Accept: true,
-				Frame: { Kind: "Acknowledged", MessageType: 5, RequestID },
+
 				Diagnostics: [],
+
+				Frame: { Kind: "Acknowledged", MessageType: 5, RequestID },
 			};
 		}
 
 		if (MessageType === 6) {
 			return {
 				Accept: true,
-				Frame: { Kind: "Cancel", MessageType: 6, RequestID },
+
 				Diagnostics: [],
+
+				Frame: { Kind: "Cancel", MessageType: 6, RequestID },
 			};
 		}
 
 		if (MessageType === 7) {
 			return {
 				Accept: true,
-				Frame: { Kind: "ReplyOKEmpty", MessageType: 7, RequestID },
+
 				Diagnostics: [],
+
+				Frame: { Kind: "ReplyOKEmpty", MessageType: 7, RequestID },
 			};
 		}
 
 		return {
 			Accept: true,
-			Frame: { Kind: "ReplyErrEmpty", MessageType: 12, RequestID },
+
 			Diagnostics: [],
+
+			Frame: { Kind: "ReplyErrEmpty", MessageType: 12, RequestID },
 		};
 	}
 
@@ -790,7 +950,9 @@ const DecodeReply = (
 			return Reject(
 				ErrorAt(
 					"TrailingBytes",
+
 					BufferResult.Next!,
+
 					`${Bytes.length - BufferResult.Next!} trailing byte(s) after reply buffer`,
 				),
 			);
@@ -798,22 +960,31 @@ const DecodeReply = (
 
 		return {
 			Accept: true,
+
+			Diagnostics: [],
+
 			Frame: {
 				Kind: "ReplyOKVSBuffer",
+
 				MessageType: 8,
+
 				RequestID,
+
 				Value: BufferResult.Value,
 			},
-			Diagnostics: [],
 		};
 	}
 
 	if (MessageType === 9 || MessageType === 11) {
 		const StringResult = ReadLongString(
 			Bytes,
+
 			5,
+
 			Limit,
+
 			"TruncatedReply",
+
 			"InvalidUTF8Reply",
 		);
 
@@ -828,7 +999,9 @@ const DecodeReply = (
 			return Reject(
 				ErrorAt(
 					"TrailingBytes",
+
 					StringResult.Next!,
+
 					`${Bytes.length - StringResult.Next!} trailing byte(s) after reply JSON`,
 				),
 			);
@@ -836,8 +1009,11 @@ const DecodeReply = (
 
 		const Parsed = ParseJSONText(
 			StringResult.Value,
+
 			Limit,
+
 			5,
+
 			"MalformedReplyJSON",
 		);
 
@@ -846,25 +1022,35 @@ const DecodeReply = (
 		if (MessageType === 9) {
 			return {
 				Accept: true,
+
+				Diagnostics: [],
+
 				Frame: {
 					Kind: "ReplyOKJSON",
+
 					MessageType: 9,
+
 					RequestID,
+
 					Value: Parsed.Value,
 				},
-				Diagnostics: [],
 			};
 		}
 
 		return {
 			Accept: true,
+
+			Diagnostics: [],
+
 			Frame: {
 				Kind: "ReplyErrError",
+
 				MessageType: 11,
+
 				RequestID,
+
 				Value: Parsed.Value,
 			},
-			Diagnostics: [],
 		};
 	}
 
@@ -872,7 +1058,9 @@ const DecodeReply = (
 		return Reject(
 			ErrorAt(
 				"TruncatedReply",
+
 				5,
+
 				"frame ends before reply buffer count",
 			),
 		);
@@ -884,7 +1072,9 @@ const DecodeReply = (
 		return Reject(
 			ErrorAt(
 				"BufferCountExceeded",
+
 				5,
+
 				`buffer count ${BufferCount} exceeds limit ${Limit.MaxBufferCount}`,
 			),
 		);
@@ -892,9 +1082,13 @@ const DecodeReply = (
 
 	const StringResult = ReadLongString(
 		Bytes,
+
 		9,
+
 		Limit,
+
 		"TruncatedReply",
+
 		"InvalidUTF8Reply",
 	);
 
@@ -907,8 +1101,11 @@ const DecodeReply = (
 
 	const Parsed = ParseJSONText(
 		StringResult.Value,
+
 		Limit,
+
 		9,
+
 		"MalformedReplyJSON",
 	);
 
@@ -921,8 +1118,11 @@ const DecodeReply = (
 	for (let Index = 0; Index < BufferCount; Index += 1) {
 		const BufferResult = ReadLongBuffer(
 			Bytes,
+
 			Cursor,
+
 			Limit,
+
 			"TruncatedReply",
 		);
 
@@ -931,7 +1131,9 @@ const DecodeReply = (
 				BufferResult.Diagnostic ??
 					ErrorAt(
 						"UnexpectedFailure",
+
 						Cursor,
+
 						"reply buffer failed",
 					),
 			);
@@ -946,7 +1148,9 @@ const DecodeReply = (
 		return Reject(
 			ErrorAt(
 				"TrailingBytes",
+
 				Cursor,
+
 				`${Bytes.length - Cursor} trailing byte(s) after reply buffers`,
 			),
 		);
@@ -954,14 +1158,20 @@ const DecodeReply = (
 
 	return {
 		Accept: true,
-		Frame: {
-			Kind: "ReplyOKJSONWithBuffers",
-			MessageType: 10,
-			RequestID,
-			Value: Parsed.Value,
-			Buffers,
-		},
+
 		Diagnostics: [],
+
+		Frame: {
+			Buffers,
+
+			Kind: "ReplyOKJSONWithBuffers",
+
+			MessageType: 10,
+
+			RequestID,
+
+			Value: Parsed.Value,
+		},
 	};
 };
 
@@ -971,6 +1181,7 @@ const DecodeReply = (
  */
 export const ValidateExtHostFrame = (
 	Bytes: unknown,
+
 	Limit?: Partial<FrameLimit>,
 ): ValidateExtHostFrameResult => {
 	try {
@@ -978,7 +1189,9 @@ export const ValidateExtHostFrame = (
 			return Reject(
 				ErrorAt(
 					"InvalidInput",
+
 					0,
+
 					"frame must be a Uint8Array",
 				),
 			);
@@ -994,7 +1207,9 @@ export const ValidateExtHostFrame = (
 			return Reject(
 				ErrorAt(
 					"FrameTooLarge",
+
 					Resolved.MaxFrameBytes,
+
 					`frame is ${Bytes.length} bytes, limit is ${Resolved.MaxFrameBytes}`,
 				),
 			);
@@ -1004,7 +1219,9 @@ export const ValidateExtHostFrame = (
 			return Reject(
 				ErrorAt(
 					"TruncatedHeader",
+
 					Bytes.length,
+
 					"frame ends before the 5-byte header",
 				),
 			);
@@ -1026,8 +1243,11 @@ export const ValidateExtHostFrame = (
 		if (MessageType >= 5 && MessageType <= 12) {
 			return DecodeReply(
 				Bytes,
+
 				MessageType as 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12,
+
 				RequestID,
+
 				Resolved,
 			);
 		}
@@ -1035,7 +1255,9 @@ export const ValidateExtHostFrame = (
 		return Reject(
 			ErrorAt(
 				"UnsupportedMessageType",
+
 				0,
+
 				`unsupported message type ${MessageType}`,
 			),
 		);
@@ -1043,7 +1265,9 @@ export const ValidateExtHostFrame = (
 		return Reject(
 			ErrorAt(
 				"UnexpectedFailure",
+
 				-1,
+
 				Failure instanceof Error
 					? `frame validation failed: ${Failure.message}`
 					: "frame validation failed",

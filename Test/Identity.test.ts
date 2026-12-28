@@ -53,9 +53,7 @@ describe("Cocoon shared identity adoption", () => {
 
 		expect(ID).toMatch(UUID_V4);
 
-		expect(PipePath("win32", ID)).toBe(
-			`\\\\.\\pipe\\land-exthost-${ID}`,
-		);
+		expect(PipePath("win32", ID)).toBe(`\\\\.\\pipe\\land-exthost-${ID}`);
 
 		expect(PipePath("darwin", ID)).toBe(
 			path.join(os.tmpdir(), `land-exthost-${ID}.sock`),

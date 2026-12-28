@@ -28,12 +28,13 @@ const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";
 const MainContext = {
 	MainThreadDebugServiceShape: { nid: 7, sid: "MainThreadDebugServiceShape" },
 
-	MainThreadWindowShape: { nid: 8, sid: "MainThreadWindowShape" },
-
 	MainThreadStatusBarShape: {
 		nid: 9,
+
 		sid: "MainThreadStatusBarShape",
 	},
+
+	MainThreadWindowShape: { nid: 8, sid: "MainThreadWindowShape" },
 };
 
 const ReplyOKJSONFrame = (RequestID: number, Value: unknown): Uint8Array => {
@@ -90,14 +91,18 @@ describe("MainContext renderer deferral", () => {
 
 		const Context = BeginExtHostRequest(
 			42,
+
 			1,
-			"$registerDebugTypes",
+
+			"$startDebugging",
+
 			7,
+
 			"MainThreadDebugServiceShape",
 		);
 
 		const Pending = WithExtHostRequest(Context, () =>
-			Debug.$registerDebugTypes(["pwa-node"]),
+			Debug.$startDebugging(undefined, { type: "node" }, {}),
 		);
 
 		expect(Relayed).toBe(0);
@@ -119,12 +124,17 @@ describe("MainContext renderer deferral", () => {
 		const Second = WithExtHostRequest(
 			BeginExtHostRequest(
 				43,
+
 				1,
-				"$acceptDAMessage",
+
+				"$stopDebugging",
+
 				7,
+
 				"MainThreadDebugServiceShape",
 			),
-			() => Debug.$acceptDAMessage(1, {}),
+
+			() => Debug.$stopDebugging("session"),
 		);
 
 		const SecondDecision = RouteRendererFrame(ReplyOKJSONFrame(43, null));

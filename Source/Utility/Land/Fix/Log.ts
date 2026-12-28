@@ -23,12 +23,12 @@
  * - `Mode()` collapses any `Mend` value other than `off` or `long` (including a tag list) to `"short"`.
  */
 
-type LogLevel = "debug" | "info" | "warn" | "error";
-
 import {
 	Mend,
 	ReadEnvironmentText,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+type LogLevel = "debug" | "info" | "warn" | "error";
 
 const Mode = (ReadEnvironmentText(Mend) ?? "short").trim();
 

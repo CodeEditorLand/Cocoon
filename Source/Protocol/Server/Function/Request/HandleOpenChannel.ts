@@ -35,9 +35,12 @@ export default async (Stream: http2.ServerHttp2Stream): Promise<void> => {
 	} catch (Failure) {
 		RecordDiagnostic(
 			DiagnosticEvent.CocoonBridgeRequestFailed,
+
 			Failure instanceof Error ? Failure.message : String(Failure),
+
 			{
-				FailureName: Failure instanceof Error ? Failure.name : typeof Failure,
+				FailureName:
+					Failure instanceof Error ? Failure.name : typeof Failure,
 				Source: "HandleOpenChannel.ts:Stream.respond",
 			},
 		);

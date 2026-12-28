@@ -37,9 +37,9 @@ import ReplyState from "../Value/ReplyState.js";
 interface CancellationTokenLike {
 	readonly isCancellationRequested?: boolean;
 
-	readonly onCancellationRequested?: (
-		Listener: () => void,
-	) => { readonly dispose?: () => void };
+	readonly onCancellationRequested?: (Listener: () => void) => {
+		readonly dispose?: () => void;
+	};
 }
 
 /** Awaits the renderer's reply for one request and returns its typed result. */
@@ -226,8 +226,7 @@ export default (
 		}
 
 		const Token = Arguments[Arguments.length - 1] as
-			| CancellationTokenLike
-			| undefined;
+			CancellationTokenLike | undefined;
 
 		if (Token && typeof Token.onCancellationRequested === "function") {
 			const Cancel = (): void => {
