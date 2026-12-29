@@ -15,8 +15,9 @@
  *   folded pending wait with the same decoded envelope and returns one extra
  *   delivery per folded ID (same reply bytes, request ID patched), so each
  *   ext-host request receives its own reply and Cocoon's duplicate replies are
- *   suppressed for every folded ID. Folded waits are settled only once and a
- *   stale-generation folded wait is cancelled like its base.
+ *   suppressed for every folded ID. Folded waits are settled only once, a
+ *   stale-generation folded wait is cancelled like its base, and an invalid
+ *   renderer reply cancels folded waits with the same InvalidFrame failure.
  * - A renderer Reply for a request ID whose reply Cocoon owns (Mountain,
  *   StockRenderer void, legacy Split, or a timed-out/cancelled wait) is a
  *   duplicate and is dropped.
@@ -36,6 +37,8 @@ import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
 import ValidateExtHostFrame from "../../Validation/ValidateExtHostFrame.js";
 
 import { PatchExtHostFrameRequestID } from "../../Validation/EncodeExtHostFrame.js";
+
+import type { ValidatedExtHostFrame } from "../../Validation/ValidatedExtHostFrame.js";
 
 import type { PendingRendererReply } from "../Interface/PendingRendererReply.js";
 
@@ -154,12 +157,93 @@ const InvalidReplyError = (Pending: PendingRendererReply): ErrorWire =>
 		ErrorCode.InvalidFrame,
 	);
 
+const InvalidFoldedError = (Pending: PendingRendererReply): Error =>
+	CreateReplyError(
+		ErrorCode.InvalidFrame,
+
+		`Cocoon:ReplyRouting:InvalidRendererReply:${Pending.Surface}/${Pending.Method}`,
+
+		{
+			Method: Pending.Method,
+
+			RequestID: String(Pending.RequestID),
+
+			Surface: Pending.Surface,
+		},
+
+		"InvalidFrame",
+	);
+
 const TakeFoldedIDs = (BaseRequestID: number): number[] => {
 	const Folded = ReplyState.Folded.get(BaseRequestID);
 
 	if (Folded) ReplyState.Folded.delete(BaseRequestID);
 
 	return Folded ?? [];
+};
+
+/** Cancels every still-pending folded wait for an invalid or stale base reply. */
+const CancelFoldedPending = (
+	FoldedIDs: readonly number[],
+
+	MakeError: (Pending: PendingRendererReply) => Error,
+): void => {
+	for (const FoldedID of FoldedIDs) {
+		const FoldedPending = ReplyState.Pending.get(FoldedID);
+
+		if (!FoldedPending) continue;
+
+		ReplyState.Pending.delete(FoldedID);
+
+		FoldedPending.Cancel(
+			FoldedPending.Generation !== ReplyState.Generation
+				? StaleError(FoldedPending)
+				: MakeError(FoldedPending),
+		);
+	}
+};
+
+/** Builds one patched reply delivery per folded pending wait for a valid reply. */
+const BuildFoldedExtras = (
+	Bytes: Uint8Array,
+
+	FoldedIDs: readonly number[],
+
+	Frame: ValidatedExtHostFrame,
+): RendererFrameExtra[] => {
+	const Extras: RendererFrameExtra[] = [];
+
+	for (const FoldedID of FoldedIDs) {
+		const FoldedPending = ReplyState.Pending.get(FoldedID);
+
+		if (!FoldedPending) continue;
+
+		ReplyState.Pending.delete(FoldedID);
+
+		if (FoldedPending.Generation !== ReplyState.Generation) {
+			FoldedPending.Cancel(StaleError(FoldedPending));
+
+			continue;
+		}
+
+		ReplyState.Forwarded.add(FoldedID);
+
+		const FoldedEnvelope = DecodeRendererReply(Frame, FoldedPending);
+
+		Extras.push({
+			Abort: () => {
+				ReplyState.Forwarded.delete(FoldedID);
+
+				FoldedPending.Cancel(UndeliverableError(FoldedPending));
+			},
+
+			Bytes: PatchExtHostFrameRequestID(Bytes, FoldedID),
+
+			Complete: () => FoldedPending.Settle(FoldedEnvelope),
+		});
+	}
+
+	return Extras;
 };
 
 /** Routes one renderer-to-ext-host frame through the pending/duplicate policy. */
@@ -188,19 +272,11 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 
 	if (Pending) {
 		if (Pending.Generation !== ReplyState.Generation) {
-			Pending.Cancel(
-				StaleError(Pending),
-			);
+			ReplyState.Pending.delete(Header.RequestID);
 
-			for (const FoldedID of FoldedIDs) {
-				const FoldedPending = ReplyState.Pending.get(FoldedID);
+			Pending.Cancel(StaleError(Pending));
 
-				if (!FoldedPending) continue;
-
-				ReplyState.Pending.delete(FoldedID);
-
-				FoldedPending.Cancel(StaleError(FoldedPending));
-			}
+			CancelFoldedPending(FoldedIDs, StaleError);
 
 			return { Consumed: "Stale", Forward: false };
 		}
@@ -217,22 +293,11 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 			ReplyState.Forwarded.delete(Header.RequestID);
 
 			return {
-				Complete: () =>
-					{
-						Pending.Settle(ExceptionEnvelope(Pending, Error));
+				Complete: () => {
+					Pending.Settle(ExceptionEnvelope(Pending, Error));
 
-						for (const FoldedID of FoldedIDs) {
-							const FoldedPending = ReplyState.Pending.get(FoldedID);
-
-							if (!FoldedPending) continue;
-
-							ReplyState.Pending.delete(FoldedID);
-
-							FoldedPending.Settle(
-								ExceptionEnvelope(FoldedPending, Error),
-							);
-						}
-					},
+					CancelFoldedPending(FoldedIDs, InvalidFoldedError);
+				},
 
 				Consumed: "Invalid",
 
@@ -242,43 +307,7 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 
 		const Envelope = DecodeRendererReply(Validated.Frame, Pending);
 
-		const Extras: RendererFrameExtra[] = [];
-
-		for (const FoldedID of FoldedIDs) {
-			const FoldedPending = ReplyState.Pending.get(FoldedID);
-
-			if (!FoldedPending) continue;
-
-			if (FoldedPending.Generation !== ReplyState.Generation) {
-				ReplyState.Pending.delete(FoldedID);
-
-				FoldedPending.Cancel(StaleError(FoldedPending));
-
-				continue;
-			}
-
-			ReplyState.Pending.delete(FoldedID);
-
-			ReplyState.Forwarded.add(FoldedID);
-
-			const FoldedEnvelope = DecodeRendererReply(
-				Validated.Frame,
-
-				FoldedPending,
-			);
-
-			Extras.push({
-				Abort: () => {
-					ReplyState.Forwarded.delete(FoldedID);
-
-					FoldedPending.Cancel(UndeliverableError(FoldedPending));
-				},
-
-				Bytes: PatchExtHostFrameRequestID(Bytes, FoldedID),
-
-				Complete: () => FoldedPending.Settle(FoldedEnvelope),
-			});
-		}
+		const Extras = BuildFoldedExtras(Bytes, FoldedIDs, Validated.Frame);
 
 		return {
 			Abort: () => {
@@ -304,72 +333,12 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 
 		const Validated = ValidateExtHostFrame(Bytes);
 
-		const Extras: RendererFrameExtra[] = [];
+		let Extras: RendererFrameExtra[] = [];
 
 		if (Validated.Accept) {
-			for (const FoldedID of FoldedIDs) {
-				const FoldedPending = ReplyState.Pending.get(FoldedID);
-
-				if (!FoldedPending) continue;
-
-				if (FoldedPending.Generation !== ReplyState.Generation) {
-					ReplyState.Pending.delete(FoldedID);
-
-					FoldedPending.Cancel(StaleError(FoldedPending));
-
-					continue;
-				}
-
-				ReplyState.Pending.delete(FoldedID);
-
-				ReplyState.Forwarded.add(FoldedID);
-
-				const FoldedEnvelope = DecodeRendererReply(
-					Validated.Frame,
-
-					FoldedPending,
-				);
-
-				Extras.push({
-					Abort: () => {
-						ReplyState.Forwarded.delete(FoldedID);
-
-						FoldedPending.Cancel(
-							UndeliverableError(FoldedPending),
-						);
-					},
-
-					Bytes: PatchExtHostFrameRequestID(Bytes, FoldedID),
-
-					Complete: () => FoldedPending.Settle(FoldedEnvelope),
-				});
-			}
+			Extras = BuildFoldedExtras(Bytes, FoldedIDs, Validated.Frame);
 		} else {
-			for (const FoldedID of FoldedIDs) {
-				const FoldedPending = ReplyState.Pending.get(FoldedID);
-
-				if (!FoldedPending) continue;
-
-				ReplyState.Pending.delete(FoldedID);
-
-				FoldedPending.Cancel(
-					CreateReplyError(
-						ErrorCode.InvalidFrame,
-
-						`Cocoon:ReplyRouting:InvalidRendererReply:${FoldedPending.Surface}/${FoldedPending.Method}`,
-
-						{
-							Method: FoldedPending.Method,
-
-							RequestID: String(FoldedID),
-
-							Surface: FoldedPending.Surface,
-						},
-
-						"InvalidFrame",
-					),
-				);
-			}
+			CancelFoldedPending(FoldedIDs, InvalidFoldedError);
 		}
 
 		return {
@@ -383,44 +352,12 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 
 	const Validated = ValidateExtHostFrame(Bytes);
 
-	const Extras: RendererFrameExtra[] = [];
+	let Extras: RendererFrameExtra[] = [];
 
 	if (Validated.Accept) {
-		for (const FoldedID of FoldedIDs) {
-			const FoldedPending = ReplyState.Pending.get(FoldedID);
-
-			if (!FoldedPending) continue;
-
-			if (FoldedPending.Generation !== ReplyState.Generation) {
-				ReplyState.Pending.delete(FoldedID);
-
-				FoldedPending.Cancel(StaleError(FoldedPending));
-
-				continue;
-			}
-
-			ReplyState.Pending.delete(FoldedID);
-
-			ReplyState.Forwarded.add(FoldedID);
-
-			const FoldedEnvelope = DecodeRendererReply(
-				Validated.Frame,
-
-				FoldedPending,
-			);
-
-			Extras.push({
-				Abort: () => {
-					ReplyState.Forwarded.delete(FoldedID);
-
-					FoldedPending.Cancel(UndeliverableError(FoldedPending));
-				},
-
-				Bytes: PatchExtHostFrameRequestID(Bytes, FoldedID),
-
-				Complete: () => FoldedPending.Settle(FoldedEnvelope),
-			});
-		}
+		Extras = BuildFoldedExtras(Bytes, FoldedIDs, Validated.Frame);
+	} else {
+		CancelFoldedPending(FoldedIDs, InvalidFoldedError);
 	}
 
 	return {

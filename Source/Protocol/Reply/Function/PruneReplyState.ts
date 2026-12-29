@@ -40,12 +40,17 @@ export default (): void => {
 		ReplyState.Forwarded.clear();
 	}
 
-	// A folded-request entry is only useful while its base request is still
-	// waiting for the renderer reply; drop entries whose base already settled.
-	for (const BaseRequestID of [...ReplyState.Folded.keys()]) {
-		if (!ReplyState.Pending.has(BaseRequestID)) {
-			ReplyState.Folded.delete(BaseRequestID);
+	// A folded-request entry is only useful while the base or any folded
+	// request is still waiting for the renderer reply; drop entries whose
+	// base and folded waits have all settled.
+	for (const [BaseRequestID, FoldedIDs] of [...ReplyState.Folded]) {
+		if (ReplyState.Pending.has(BaseRequestID)) continue;
+
+		if (FoldedIDs.some((FoldedID) => ReplyState.Pending.has(FoldedID))) {
+			continue;
 		}
+
+		ReplyState.Folded.delete(BaseRequestID);
 	}
 
 	if (ReplyState.Folded.size > MaxFoldedRequests) {

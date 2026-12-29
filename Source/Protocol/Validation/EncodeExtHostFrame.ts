@@ -9,8 +9,6 @@
  *   JSON-argument request frame (message type 1) in the exact layout accepted
  *   by `ValidateExtHostFrame`: `type(1) + req(4 BE) + rpcId(1) +
  *   methodLength(1) + method UTF-8 + argsLength(4 BE) + args JSON`.
- * - `EncodeExtHostAcknowledgedFrame(RequestID)` writes the five-byte
- *   Acknowledged frame (type 5).
  * - `EncodeExtHostErrorReplyFrame(RequestID, Message, Name?)` writes one
  *   ReplyErrError frame (type 11) with the `$isError` JSON object the vanilla
  *   ext-host `RPCProtocol._receiveReplyErr` turns into an `Error`.
@@ -55,6 +53,12 @@ export const EncodeExtHostRequestFrame = (
 ): Uint8Array => {
 	const MethodBytes = TextEncoderInstance.encode(Method);
 
+	if (MethodBytes.length === 0 || MethodBytes.length > 0xff) {
+		throw new RangeError(
+			`Cocoon:EncodeExtHostFrame:MethodLength:${MethodBytes.length}`,
+		);
+	}
+
 	const ArgsBytes = TextEncoderInstance.encode(JSON.stringify(Arguments));
 
 	const ArgsLengthOffset = 7 + MethodBytes.length;
@@ -74,17 +78,6 @@ export const EncodeExtHostRequestFrame = (
 	WriteUInt32BE(Output, ArgsLengthOffset, ArgsBytes.length);
 
 	Output.set(ArgsBytes, ArgsLengthOffset + 4);
-
-	return Output;
-};
-
-/** Encodes the five-byte Acknowledged frame (message type 5). */
-export const EncodeExtHostAcknowledgedFrame = (RequestID: number): Uint8Array => {
-	const Output = new Uint8Array(5);
-
-	Output[0] = 5;
-
-	WriteUInt32BE(Output, 1, RequestID);
 
 	return Output;
 };

@@ -22,9 +22,10 @@
  *   the queued SCM relay; overflow refuses the request explicitly instead of
  *   dropping it. `MaxBatchFrames`/`MaxBatchBytes` flush the batch early and
  *   start a new bounded batch.
- * - `ResetSCMRelayState()` clears the batch, cancels its flush timer, clears
- *   the fan-out state and bumps the generation; `AttachExtHost` and
- *   `DetachExtHost` call it at every ext-host session boundary.
+ * - `ResetSCMRelayState()` clears the batch, cancels its flush timer, resets
+ *   the fan-out counter and bumps the generation; `AttachExtHost` and
+ *   `DetachExtHost` call it at every ext-host session boundary (their
+ *   `ResetReplyRouting` call clears `ReplyState.Folded`).
  */
 
 import type { Timer } from "@codeeditorland/common/Target/Function/Clock.js";
@@ -107,6 +108,8 @@ export interface SCMRelayStateShape {
 	Refused: number;
 
 	FannedOutReplies: number;
+
+	LastRefusal: string;
 }
 
 const State: SCMRelayStateShape = {
@@ -119,6 +122,8 @@ const State: SCMRelayStateShape = {
 	FannedOutReplies: 0,
 
 	Generation: 1,
+
+	LastRefusal: "",
 
 	PendingRelayBytes: 0,
 
@@ -169,6 +174,8 @@ export const ResetSCMRelayState = (): void => {
 	State.Refused = 0;
 
 	State.FannedOutReplies = 0;
+
+	State.LastRefusal = "";
 };
 
 export default State;

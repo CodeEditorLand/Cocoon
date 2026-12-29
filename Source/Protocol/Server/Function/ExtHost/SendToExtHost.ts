@@ -27,7 +27,9 @@
  *   with the request ID patched); this module writes each extra through the
  *   same bounded queue/writer and runs its pending-wait completion. Folded
  *   extras bypass the reverse-request filter because they are replies to
- *   ext-host-originated raw requests, not to Cocoon-owned requests.
+ *   ext-host-originated raw requests, not to Cocoon-owned requests. When a base
+ *   or extra write fails, the affected pending waits are cancelled (including
+ *   every remaining folded extra) instead of hanging until timeout.
  * - `WriteExtHostFrame(Bytes) -> boolean`: the shared raw writer/queue used by
  *   both `SendToExtHost` and the SCM coalescer's synthetic error replies; it
  *   does not run the reverse-request routing filter.
@@ -113,19 +115,25 @@ export default (Bytes: Uint8Array): boolean => {
 		Decision.Complete?.();
 	}
 
-	for (const Extra of Extras) {
+	for (let Index = 0; Index < Extras.length; Index += 1) {
+		const Extra = Extras[Index]!;
+
 		let Written: boolean;
 
 		try {
 			Written = WriteExtHostFrame(Extra.Bytes);
 		} catch (Failure: unknown) {
-			Extra.Abort();
+			for (let Rest = Index; Rest < Extras.length; Rest += 1) {
+				Extras[Rest]!.Abort();
+			}
 
 			throw Failure;
 		}
 
 		if (!Written) {
-			Extra.Abort();
+			for (let Rest = Index; Rest < Extras.length; Rest += 1) {
+				Extras[Rest]!.Abort();
+			}
 
 			return false;
 		}

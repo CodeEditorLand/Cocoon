@@ -144,7 +144,7 @@ export { default as EncodeNotification } from "./Server/Function/Notification/En
 export { default as EncodeExtHostMessagePayload } from "./Server/Function/Notification/EncodeExtHostMessagePayload.js";
 
 export {
-	default as CoalesceSCMFrame,
+	default as QueueSCMFrame,
 	EnqueueExtHostFrame,
 	FlushSCMRelayBatch,
 	IsSCMFrame,

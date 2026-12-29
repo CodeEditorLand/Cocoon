@@ -42,7 +42,11 @@
 
 import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
 
-import { ScheduleTimeout, SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import {
+	ScheduleTimeout,
+
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import Classify from "../../../Relay/Function/Flow/Classify.js";
 
@@ -75,8 +79,6 @@ import EncodeExtHostMessagePayload from "./EncodeExtHostMessagePayload.js";
 import RelayNotificationToMountain from "./RelayNotificationToMountain.js";
 
 const SCMSurface = "ExtHostRPC/MainThreadSCMShape";
-
-let LastRefusal = "";
 
 interface SCMFramePlan {
 	readonly Key: string;
@@ -208,6 +210,8 @@ const RefuseSCMFrame = (
 	const Pending = ReplyState.Pending.get(Frame.RequestID);
 
 	if (Pending) {
+		ReplyState.Pending.delete(Frame.RequestID);
+
 		Pending.Cancel(
 			CreateReplyError(
 				ErrorCode.Unavailable,
@@ -229,8 +233,8 @@ const RefuseSCMFrame = (
 		);
 	}
 
-	if (Message !== LastRefusal) {
-		LastRefusal = Message;
+	if (Message !== SCMRelayState.LastRefusal) {
+		SCMRelayState.LastRefusal = Message;
 
 		console.error("[cocoon] refused SCM ext-host frame:", Message);
 	}
@@ -317,7 +321,11 @@ const StartBatch = (
  * Routes one validated, raw-relayed SCM request frame through coalescing.
  * Returns `false` only when the frame was refused under explicit backpressure.
  */
-export default (Frame: ValidatedRequestFrame, Bytes: Uint8Array): boolean => {
+export const QueueSCMFrame = (
+	Frame: ValidatedRequestFrame,
+
+	Bytes: Uint8Array,
+): boolean => {
 	const Plan = PlanSCMFrame(Frame);
 
 	if (!Plan) {
@@ -365,3 +373,5 @@ export default (Frame: ValidatedRequestFrame, Bytes: Uint8Array): boolean => {
 
 	return true;
 };
+
+export default QueueSCMFrame;
