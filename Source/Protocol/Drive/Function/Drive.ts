@@ -10,7 +10,7 @@ import {
 	ReadLandActivateEvent,
 	ReadLandDriveDelayMilliseconds,
 	ReadLandExtensionDeltaFile,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import {
 	DecodeBoundaryJSON,

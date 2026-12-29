@@ -4,7 +4,7 @@
  * @module Bootstrap/Cocoon/Child/Function/ChildEnvironment
  */
 
-import { ReadVSCodeExtensionHostIPCHook } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadVSCodeExtensionHostIPCHook } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 /** Environment keys applied to the extension-host child process. */
 export default (

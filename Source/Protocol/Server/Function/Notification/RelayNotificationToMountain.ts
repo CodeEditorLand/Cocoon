@@ -13,7 +13,7 @@ import { ResolveOperationClass } from "@codeeditorland/common/Generated/Decision
 import {
 	ReadMountainTLSCertificateAuthority,
 	ReadVineAuthToken,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import {
 	ScheduleTimeout,

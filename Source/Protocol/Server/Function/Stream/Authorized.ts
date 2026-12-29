@@ -6,7 +6,7 @@
 
 import * as http2 from "node:http2";
 
-import { ReadVineAuthToken } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadVineAuthToken } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import RelayTokenHeader from "../../../Relay/Value/RelayTokenHeader.js";
 

@@ -23,10 +23,9 @@
  * - `Mode()` collapses any `Mend` value other than `off` or `long` (including a tag list) to `"short"`.
  */
 
-import {
-	Mend,
-	ReadEnvironmentText,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+
+import { Mend } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import {
 	FormatLocalMillis,

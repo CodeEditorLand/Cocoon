@@ -6,7 +6,7 @@
 
 import fs from "node:fs";
 
-import { ReadLandInitDataFile } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadLandInitDataFile } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import NormalizeInitData from "../Normalize/NormalizeInitData.js";
 

@@ -7,9 +7,10 @@
 import {
 	ReadLanguage,
 	ReadLCAll,
-	ReadVSCodeNLSConfiguration,
 	ReadVSLanguage,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/OS.js";
+
+import { ReadVSCodeNLSConfiguration } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import { ResolveLanguage } from "@codeeditorland/common/Target/Function/ResolveLanguage.js";
 

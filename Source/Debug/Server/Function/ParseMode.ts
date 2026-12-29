@@ -4,7 +4,7 @@
  * @module Cocoon/Debug/Server/Function/ParseMode
  */
 
-import { ReadDebugServer } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadDebugServer } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import type LayerMode from "../Type/LayerMode.js";
 

@@ -4,7 +4,7 @@
  * @module Protocol/InitData/Function/URI/ResolveURIScheme
  */
 
-import { ReadProductURLProtocol } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadProductURLProtocol } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity/Constants.js";
 

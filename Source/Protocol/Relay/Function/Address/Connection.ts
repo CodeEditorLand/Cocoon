@@ -8,7 +8,7 @@ import fs from "node:fs";
 
 import * as http2 from "node:http2";
 
-import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 

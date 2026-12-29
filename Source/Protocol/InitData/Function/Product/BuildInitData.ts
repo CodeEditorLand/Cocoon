@@ -29,7 +29,7 @@ import {
 	ReadProductCommit,
 	ReadProductQuality,
 	ReadProductVersion,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 

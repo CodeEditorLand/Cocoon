@@ -6,12 +6,13 @@
 
 import { MountaingRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint/Constants.js";
 
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+
 import {
 	MOUNTAIN_GRPC_PORT,
-	ReadEnvironmentText,
 	ReadLandMountaingRPC,
 	ReadMountaingRPCHost,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 /** Loopback `host:port` of Mountain's Vine gRPC server. */
 export default (): string => {

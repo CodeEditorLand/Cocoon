@@ -26,10 +26,9 @@ import path from "node:path";
 
 import { pathToFileURL } from "node:url";
 
-import {
-	ReadEnvironmentText,
-	ReadLandVSCodeOut,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+
+import { ReadLandVSCodeOut } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import {
 	ScheduleInterval,

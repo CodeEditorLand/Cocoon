@@ -6,7 +6,7 @@
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
-import { ReadVineAuthToken } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadVineAuthToken } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
 

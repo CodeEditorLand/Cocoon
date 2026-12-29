@@ -6,7 +6,7 @@
 
 import fs from "node:fs";
 
-import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
 

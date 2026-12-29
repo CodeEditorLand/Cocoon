@@ -14,7 +14,7 @@
  * - Does not write to stderr, buffer, add timestamps, or re-read `Trace` after module load.
  */
 
-import { ReadTrace } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadTrace } from "@codeeditorland/common/Generated/EnvironmentRegistry/Console.js";
 
 const TagSet = new Set(
 	(ReadTrace() ?? "")

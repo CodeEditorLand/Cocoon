@@ -12,7 +12,7 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { ReadLandVSCodeOut } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadLandVSCodeOut } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import Entry from "../Value/Entry.js";
 
