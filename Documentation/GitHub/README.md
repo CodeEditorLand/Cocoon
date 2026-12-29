@@ -128,7 +128,7 @@ checklist.
 | `Source/prepublishOnly.sh`                            | Builds configuration, source, and the content bundles                                                                                                                                                                                              |
 | `Source/Smoke.mjs`                                    | Variant load checks, route smokes, and `Target/receipts/Build.json`                                                                                                                                                                                |
 | `Configuration/Generated/MainContext.ts`              | [Water][Water] 💧 Emit generated table (89 shapes / 565 methods, 565 `Relay`, 0 `Upstream`)                                                                                                                                                        |
-| `Configuration/Generated/.Water_Emit.json`            | [Water][Water] 💧 Emit manifest for the generated table                                                                                                                                                                                            |
+| `Target/Knowledge.redb#DerivedWaterEmitState`         | Typed `Tree`/`File` emit-state rows for the generated table (no JSON manifest file)                                                                                                                                                               |
 
 ---
 

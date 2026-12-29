@@ -33,10 +33,12 @@
  *
  * ## Limits
  *
- * - Static: reads the authored policy, generated module, stock MainThread
- *   customers and `RelayParameters.ts`; does not build, run a server or execute
- *   Relay. Upstream facts now live in `Target/Knowledge.redb` and are not read
- *   from JSON here.
+ * - Static: reads the generated module, its typed policy projection, stock
+ *   MainThread customers and `RelayParameters.ts`; does not build, run a server
+ *   or execute Relay. Upstream facts now live in `Target/Knowledge.redb` and
+ *   the authored policy lives in the Maintain typed owner
+ *   `Codegen/Generator/MainThreadProtocol/Policy.rs`; neither is read from JSON
+ *   here.
  */
 
 import fs from "node:fs";
@@ -52,6 +54,7 @@ import {
 	MainThreadMethodRows,
 	MainThreadMethodTable,
 	MainThreadParameterShapes,
+	MainThreadPayloadDriftMethods,
 	MainThreadPayloadByMethod,
 	MainThreadProtocolProvenance,
 	MainThreadRawMethodContracts,
@@ -63,36 +66,11 @@ const Cocoon = path.resolve(Here, "../..");
 
 const Workspace = path.resolve(Cocoon, "../..");
 
-const PolicyPath = path.join(
-	Workspace,
-
-	"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
-);
-
 const RelayParametersPath = path.join(
 	Workspace,
 
 	"Element/Cocoon/Source/Protocol/Relay/Function/Method/RelayParameters.ts",
 );
-
-interface PolicyDocument {
-	readonly Ownership: {
-		readonly Exceptions: Record<string, unknown>;
-
-		readonly RefreshRoutes: Record<string, unknown>;
-
-		readonly RawMethodContracts: Record<string, unknown>;
-	};
-
-	readonly PayloadShapes: Record<
-		string,
-		{ readonly AllowOutOfRangeArguments?: boolean }
-	>;
-}
-
-const Policy = JSON.parse(
-	fs.readFileSync(PolicyPath, "utf8"),
-) as PolicyDocument;
 
 const UpstreamKeys = Object.keys(MainThreadMethodRows).sort();
 
@@ -137,7 +115,7 @@ describe("MainThread protocol generation", () => {
 		);
 
 		expect(MainThreadProtocolProvenance.PolicyPath).toBe(
-			"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
+			"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs",
 		);
 
 		expect(MainThreadProtocolProvenance.MethodCount).toBe(565);
@@ -538,9 +516,9 @@ describe("MainThread protocol generation", () => {
 			).toEqual(Row.Payload);
 
 			if (Row.Payload.Kind === "Object") {
-				const Allowed =
-					Policy.PayloadShapes[Row.Method]
-						?.AllowOutOfRangeArguments === true;
+				const Allowed = MainThreadPayloadDriftMethods.includes(
+					Row.Method,
+				);
 
 				for (const Index of Object.values(Row.Payload.Fields)) {
 					if (Allowed) continue;
@@ -686,30 +664,17 @@ describe("MainThread protocol generation", () => {
 			StockRenderer: 565,
 		});
 
-		expect(Object.keys(Policy).sort()).toEqual([
-			"Ownership",
+		expect(
+			MainThreadProtocolProvenance.AuthoredOwnershipExceptionCount,
+		).toBe(0);
 
-			"PayloadShapes",
+		expect(MainThreadProtocolProvenance.RefreshRouteCount).toBe(0);
 
-			"Schema",
+		expect(MainThreadPayloadDriftMethods).toHaveLength(
+			MainThreadProtocolProvenance.DriftPayloadRowCount,
+		);
 
-			"Source",
-
-			"WireDerivation",
-		]);
-
-		expect(Policy.Ownership).toEqual({
-			Exceptions: {},
-			RawMethodContracts: {},
-			RefreshRoutes: {},
-		});
-
-		const Flagged = Object.entries(Policy.PayloadShapes)
-			.filter(([, Row]) => Row.AllowOutOfRangeArguments === true)
-			.map(([Method]) => Method)
-			.sort();
-
-		expect(Flagged).toEqual([
+		expect([...MainThreadPayloadDriftMethods].sort()).toEqual([
 			"$findFiles",
 
 			"$mkdir",

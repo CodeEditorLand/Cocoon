@@ -513,7 +513,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     build/hosting/transport/variant environment to write the bundle's define and
     target files. The build removes generated declaration artifacts from
     `Configuration/Generated` (`clean_generated_declarations`) so the tree keeps
-    only `MainContext.ts` and `.Water_Emit.json`. `Source/Smoke.mjs` builds
+    only `MainContext.ts`. `Source/Smoke.mjs` builds
     every content variant, `node --check`s and loads each output, runs the route
     smokes against bundled `Main.js`, and writes `Target/receipts/Build.json`.
     Variant campaign routes: R33 Node headless, R3 sidecar, R5 IPC, R30
@@ -682,7 +682,7 @@ Element/Cocoon/
 │   ├── BundlePlan.js
 │   ├── Route.js
 │   ├── Variants.js
-│   └── Generated/                  # Water Emit output (MainContext.ts, .Water_Emit.json)
+│   └── Generated/                  # Water Emit output (MainContext.ts)
 ├── Documentation/                  # GitHub docs (Architecture, DeepDive, plans) and Rust notes
 ├── Model/
 │   └── Changes.md                  # Generated change projection (do not edit)
@@ -809,7 +809,8 @@ development. `Source/prepublishOnly.sh` is the variant build: it compiles
 bundle with `Rest Bundle` (Rolldown) through `Configuration/BundlePlan.js`
 (`BundleTarget`, `ResolveDefines`, `CocoonTierDefine`). The
 `Configuration/Generated` tree is Water-owned and must contain only
-`MainContext.ts` + `.Water_Emit.json`; the build removes generated declaration
+`MainContext.ts` (the incremental emit state is typed `WaterEmitState` rows in
+`Target/Knowledge.redb`); the build removes generated declaration
 artifacts (`clean_generated_declarations`). `Source/prepublishOnly.sh` resolves
 `RestBinary` from the environment, [`Rest`][Rest] ⛱️ on `PATH`, or the workspace
 `Target/debug`/`Target/release` binaries through

@@ -120,8 +120,9 @@ build_source() {
 
 # Water-owned generated tree: declaration emit follows the imported
 # Configuration/Generated/MainContext.ts and writes .d.ts/.d.ts.map beside it.
-# Remove those build artifacts so Generated keeps only the Water manifest and
-# table (.Water_Emit.json lists MainContext.ts only).
+# Remove those build artifacts so Generated keeps only the Water-generated table
+# (MainContext.ts; the incremental emit state is typed rows in
+# Target/Knowledge.redb, not a file here).
 clean_generated_declarations() {
 	rm -f Configuration/Generated/*.d.ts Configuration/Generated/*.d.ts.map
 }

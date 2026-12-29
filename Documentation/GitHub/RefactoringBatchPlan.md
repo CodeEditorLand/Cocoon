@@ -263,7 +263,6 @@ behavior, and build-option gates; `Test/Boundary.test.ts` and
 | File                                         | Kind              | Owner                                   | Change process                                                                        |
 | -------------------------------------------- | ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------- |
 | `Configuration/Generated/MainContext.ts`     | Generated         | [Water][Water] 💧 Emit                  | Regenerate from [Water][Water]; do not hand-edit                                      |
-| `Configuration/Generated/.Water_Emit.json`   | Generated         | [Water][Water] 💧 Emit                  | Regenerate; manifest for the emitted table                                            |
 | `Source/Protocol/Generated/ReversePolicy.ts` | Authored + parity | [Cocoon][Cocoon] 🦋                     | Edit the policy, then run `Maintain Codegen Reverse`                                  |
 | `Source/Protocol/Generated/ReverseRoutes.ts` | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse | Regenerate from the policy, [Rest][Rest] ⛱️ protocol facts, and Mountain/Vine senders |
 
