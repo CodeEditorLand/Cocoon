@@ -36,9 +36,7 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
-
 import { parentPort, workerData } from "node:worker_threads";
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
@@ -208,11 +206,13 @@ process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
 
 Scope._VSCODE_FILE_ROOT = Out;
 
-const Host = (await import(
-	pathToFileURL(
-		path.join(Output, "vs/workbench/api/worker/extensionHostWorker.js"),
-	).href
-)).create();
+const Host = (
+	await import(
+		pathToFileURL(
+			path.join(Output, "vs/workbench/api/worker/extensionHostWorker.js"),
+		).href
+	)
+).create();
 
 Scope.onmessage = (Event: { data?: unknown } | undefined) =>
 	Host.onmessage(Event?.data);

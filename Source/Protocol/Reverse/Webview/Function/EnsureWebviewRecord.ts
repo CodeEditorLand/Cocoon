@@ -5,9 +5,7 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import type ReverseWebviewRecord from "../../Contract/Interface/ReverseWebviewRecord.js";
-
 import WebviewKeyOf from "./WebviewKeyOf.js";
 
 /** Returns (creating on first use) the webview record for a handle. */

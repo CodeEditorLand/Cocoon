@@ -17,13 +17,34 @@
  *   the Mountain forwarding fallback when no renderer relay sink is attached.
  */
 
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import fs from "node:fs";
-
-import path from "node:path";
-
-import { fileURLToPath } from "node:url";
+import {
+	MainThreadMethodRows,
+	MainThreadRawMethodContracts,
+} from "../Source/Protocol/Generated/MainThreadProtocol.js";
+import ShouldRelayExtHostFrame, {
+	ResetSuppressedExtHostHandles,
+} from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
+import {
+	LookupMainThreadOwnership,
+	MainThreadOwnershipCounts,
+	ShouldForwardToMountain,
+	ShouldRelayToRenderer,
+} from "../Source/Protocol/Ownership/MainThreadOwnership.js";
+import {
+	DecorationProviderEntries,
+	ResetRelayState,
+} from "../Source/Protocol/Relay.js";
+import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
+import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
+import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
+import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
+import State from "../Source/Protocol/Server/Value/State.js";
 
 const { Relay, Submit } = vi.hoisted(() => ({
 	Relay: vi.fn(async () => {}),
@@ -40,37 +61,6 @@ vi.mock(
 vi.mock("../Source/Protocol/Relay/Function/Flow/Shared.js", () => ({
 	default: () => ({ Submit }),
 }));
-
-import ShouldRelayExtHostFrame, {
-	ResetSuppressedExtHostHandles,
-} from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
-import {
-	LookupMainThreadOwnership,
-	MainThreadOwnershipCounts,
-	ShouldForwardToMountain,
-	ShouldRelayToRenderer,
-} from "../Source/Protocol/Ownership/MainThreadOwnership.js";
-
-import {
-	MainThreadMethodRows,
-	MainThreadRawMethodContracts,
-} from "../Source/Protocol/Generated/MainThreadProtocol.js";
-
-import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
-
-import State from "../Source/Protocol/Server/Value/State.js";
-
-import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
-
-import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
-
-import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
-import {
-	DecorationProviderEntries,
-	ResetRelayState,
-} from "../Source/Protocol/Relay.js";
 
 /** Builds one simple-JSON RPCProtocol request frame. */
 function RequestFrame(
@@ -780,7 +770,10 @@ describe("CreateRelay ownership forwarding", () => {
 				[3],
 			],
 		] as Array<[string, string, any[]]>) {
-			expect(await Hook(Surface, Method, Arguments), `${Surface} ${Method}`).toBeUndefined();
+			expect(
+				await Hook(Surface, Method, Arguments),
+				`${Surface} ${Method}`,
+			).toBeUndefined();
 		}
 
 		expect(Submit).not.toHaveBeenCalled();
@@ -1030,13 +1023,15 @@ describe("generated ownership contract invariants", () => {
 
 		expect(RegisterMain).not.toContain("DeferredShapes");
 
-		expect(ReadSource(
-			"Protocol",
+		expect(
+			ReadSource(
+				"Protocol",
 
-			"Ownership",
+				"Ownership",
 
-			"MainThreadOwnership.ts",
-		)).toContain("RequireExplicitRowContract");
+				"MainThreadOwnership.ts",
+			),
+		).toContain("RequireExplicitRowContract");
 
 		const Frame = ReadSource(
 			"Protocol",

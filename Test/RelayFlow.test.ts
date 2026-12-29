@@ -29,9 +29,7 @@
 import { describe, expect, it } from "vitest";
 
 import CreateScheduler from "../Source/Protocol/Relay/Function/Flow/CreateScheduler.js";
-
 import Fold from "../Source/Protocol/Relay/Function/Flow/Fold.js";
-
 import IsTransient from "../Source/Protocol/Relay/Function/Flow/IsTransient.js";
 
 const Bounds = {
@@ -141,16 +139,19 @@ describe("Relay flow controller", () => {
 
 		let Release!: () => void;
 
-		const Scheduler = CreateScheduler((Entry: any): Promise<any> => {
-			Seen.push(Entry);
+		const Scheduler = CreateScheduler(
+			(Entry: any): Promise<any> => {
+				Seen.push(Entry);
 
-			return new Promise((Resolve) => {
-				Release = () => Resolve({ ok: true });
-			});
-		}, {
-			...Bounds,
-			MaxInFlight: 1,
-		});
+				return new Promise((Resolve) => {
+					Release = () => Resolve({ ok: true });
+				});
+			},
+			{
+				...Bounds,
+				MaxInFlight: 1,
+			},
+		);
 
 		const Block = Scheduler.Submit(
 			Request("$scm:registerSourceControl", SCM, [
@@ -296,9 +297,15 @@ describe("Relay flow controller", () => {
 			return Promise.resolve({ success: true });
 		}, Bounds);
 
-		expect(await Scheduler.Submit(
-			Request("onDidChange", "ExtHostRPC/MainThreadDecorationsShape", [1, null]),
-		)).toEqual({ success: true });
+		expect(
+			await Scheduler.Submit(
+				Request(
+					"onDidChange",
+					"ExtHostRPC/MainThreadDecorationsShape",
+					[1, null],
+				),
+			),
+		).toEqual({ success: true });
 
 		expect(Attempts).toBe(3);
 
@@ -332,14 +339,17 @@ describe("Relay flow controller", () => {
 	it("refuses queue overflow explicitly instead of dropping silently", async () => {
 		let Release!: () => void;
 
-		const Scheduler = CreateScheduler((): Promise<any> =>
-			new Promise((Resolve) => {
-				Release = () => Resolve(null);
-			}), {
-			...Bounds,
-			MaxInFlight: 1,
-			MaxQueued: 1,
-		});
+		const Scheduler = CreateScheduler(
+			(): Promise<any> =>
+				new Promise((Resolve) => {
+					Release = () => Resolve(null);
+				}),
+			{
+				...Bounds,
+				MaxInFlight: 1,
+				MaxQueued: 1,
+			},
+		);
 
 		const Block = Scheduler.Submit(
 			Request("getCommands", "ExtHostRPC/MainThreadCommandsShape", [0]),

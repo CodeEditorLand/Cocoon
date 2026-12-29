@@ -5,9 +5,7 @@
  */
 
 import { TaskProviderEntries } from "../../../Relay.js";
-
 import type TaskFlowProviderRef from "../../Contract/Interface/TaskFlowProviderRef.js";
-
 import TaskFlowProviderOf from "./TaskFlowProviderOf.js";
 
 /** Resolves the provider list from a payload, then from Relay capture. */

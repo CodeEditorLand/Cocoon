@@ -5,9 +5,7 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
-
 import DocumentKeyOf from "../../Documents/Function/DocumentKeyOf.js";
-
 import MarkerDTOOf from "./MarkerDTOOf.js";
 
 /** Builds vanilla `$acceptMarkersChange` data from a diagnostics payload. */

@@ -4,16 +4,11 @@
  * @module Protocol/EditorFlow/Handler/Tab/Function/HandleTabGroupUpdate
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 import NormalizeTabGroup from "../../../Normalize/Tab/Function/NormalizeTabGroup.js";
-
 import TabGroupDTOOf from "../../../Normalize/Tab/Function/TabGroupDTOOf.js";
-
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
-
 import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptTabGroupUpdate`. */

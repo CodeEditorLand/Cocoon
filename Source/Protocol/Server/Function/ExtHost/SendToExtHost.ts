@@ -23,14 +23,12 @@
  *   unchanged.
  */
 
+import RouteRendererFrame from "../../../Reply/Function/RouteRendererFrame.js";
 import State from "../../Value/State.js";
-
 import {
 	ConfirmDeliveredRelayedFrame,
 	NoteQueuedRelayedFrame,
 } from "./DocumentRelayReadiness.js";
-
-import RouteRendererFrame from "../../../Reply/Function/RouteRendererFrame.js";
 
 /** Maximum number of renderer frames held until the ext host is ready. */
 const MaxPendingFrames = 8192;

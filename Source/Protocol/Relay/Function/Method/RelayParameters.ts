@@ -4,14 +4,12 @@
  * @module Protocol/Relay/Function/Method/RelayParameters
  */
 
-import EncodeChatBuffers from "./EncodeChatBuffers.js";
-
-import ViewColumnFromPosition from "./ViewColumnFromPosition.js";
-
 import {
 	MainThreadPayloadByMethod,
 	type MainThreadPayloadMapping,
 } from "../../../Generated/MainThreadProtocol.js";
+import EncodeChatBuffers from "./EncodeChatBuffers.js";
+import ViewColumnFromPosition from "./ViewColumnFromPosition.js";
 
 /**
  * Normalizes one `MainThread*Shape` positional argument list into the object

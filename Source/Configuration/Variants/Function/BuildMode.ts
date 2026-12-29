@@ -4,9 +4,9 @@
  * @module Variants/Function/BuildMode
  */
 
-import type BuildModeName from "../Type/BuildModeName.js";
-
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import type BuildModeName from "../Type/BuildModeName.js";
 
 /** Resolved build mode for the build environment. */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): BuildModeName => {

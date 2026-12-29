@@ -4,21 +4,15 @@
  * @module Protocol/Reverse/Webview/Function/DeliverWebviewMessage
  */
 
-import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import {
 	CreateSerializableBuffers,
 	NormalizeBufferList,
 } from "../../../ReverseDefaults.js";
-
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
-
 import SerializeMessage from "../../Core/Dispatch/Function/SerializeMessage.js";
-
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
-
 import NoteWebviewMessage from "./NoteWebviewMessage.js";
 
 /**

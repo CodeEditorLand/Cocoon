@@ -5,16 +5,13 @@
  */
 
 import fs from "node:fs";
-
 import { createRequire } from "node:module";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
-import Entry from "../Value/Entry.js";
-
 import { ReadLandVSCodeOut } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import Entry from "../Value/Entry.js";
 
 // Preserve the original module-relative base (`Source/Protocol`) so the
 // candidate paths below stay byte-identical after the move into `Rest/Function`.

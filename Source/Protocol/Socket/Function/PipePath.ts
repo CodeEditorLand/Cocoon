@@ -5,7 +5,6 @@
  */
 
 import os from "node:os";
-
 import path from "node:path";
 
 import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";

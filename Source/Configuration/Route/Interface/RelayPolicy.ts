@@ -5,7 +5,6 @@
  */
 
 import type RelayTLS from "../Type/RelayTLS.js";
-
 import type RelayTransport from "../Type/RelayTransport.js";
 
 /** Resolved transport and security policy for one route (mirrors `Route::Policy`). */

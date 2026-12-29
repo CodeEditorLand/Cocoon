@@ -11,16 +11,11 @@
  * - Relay failures are logged once per distinct message and never break the local ext-host path.
  */
 
-import ExtensionHostMessageMethod from "../../Value/ExtensionHostMessageMethod.js";
-
-import State from "../../Value/State.js";
-
 import ShouldRelayExtHostFrame from "../../../Ownership/ExtHostFrameOwnership.js";
-
-import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
-
 import { QuarantineExtHostFrame } from "../../../Validation/QuarantineExtHostFrame.js";
-
+import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
+import ExtensionHostMessageMethod from "../../Value/ExtensionHostMessageMethod.js";
+import State from "../../Value/State.js";
 import RelayNotificationToMountain from "./RelayNotificationToMountain.js";
 
 /** Queues one ext-host frame for relay to Mountain as `extensionHostMessage`. */

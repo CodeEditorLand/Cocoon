@@ -5,7 +5,6 @@
  */
 
 import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
-
 import TransitionEditor from "./TransitionEditor.js";
 
 /** Detaches one editor from the state and reports whether it was active. */

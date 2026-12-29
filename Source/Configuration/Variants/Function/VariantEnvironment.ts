@@ -4,9 +4,9 @@
  * @module Variants/Function/VariantEnvironment
  */
 
-import EnvValue from "./EnvValue.js";
-
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import EnvValue from "./EnvValue.js";
 
 /** Environment value helper exported for gates (`LAND_COCOON_*` readers). */
 export default (

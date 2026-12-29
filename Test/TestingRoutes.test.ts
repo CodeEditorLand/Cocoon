@@ -22,9 +22,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import InterceptMainThreadCall from "../Source/Protocol/Relay/Function/Queue/InterceptMainThreadCall.js";
-
 import State from "../Source/Protocol/Relay/Value/State.js";
-
 import RunControllerTestsOf from "../Source/Protocol/Reverse/Testing/Function/RunControllerTestsOf.js";
 
 const BuildState = (Proxy: any) =>
@@ -81,13 +79,15 @@ describe("Cocoon testing routes", () => {
 	});
 
 	it("records $updateController for test.poll and still forwards it", () => {
-		expect(InterceptMainThreadCall(
-			"MainThreadTesting",
+		expect(
+			InterceptMainThreadCall(
+				"MainThreadTesting",
 
-			"$updateController",
+				"$updateController",
 
-			["rust", { capabilities: 4, label: "Rust Tests" }],
-		)).toBeUndefined();
+				["rust", { capabilities: 4, label: "Rust Tests" }],
+			),
+		).toBeUndefined();
 
 		expect(State.TestEvents.at(-1)).toEqual({
 			controllerID: "rust",

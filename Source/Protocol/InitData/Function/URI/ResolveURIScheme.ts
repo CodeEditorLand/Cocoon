@@ -4,11 +4,10 @@
  * @module Protocol/InitData/Function/URI/ResolveURIScheme
  */
 
-import NormalizeURIScheme from "./NormalizeURIScheme.js";
-
+import { ReadProductURLProtocol } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
-import { ReadProductURLProtocol } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import NormalizeURIScheme from "./NormalizeURIScheme.js";
 
 /** Resolves the product URI scheme; mirrors Mountain's `ResolveURIScheme`. */
 export default (Product?: any): string => {

@@ -4,11 +4,9 @@
  * @module Protocol/Relay/Function/Flow/Shared
  */
 
-import CreateScheduler from "./CreateScheduler.js";
-
-import Limits from "./Limits.js";
-
 import SendRequest from "../Transport/SendRequest.js";
+import CreateScheduler from "./CreateScheduler.js";
+import Limits from "./Limits.js";
 
 const Schedulers = new Map<string, ReturnType<typeof CreateScheduler>>();
 

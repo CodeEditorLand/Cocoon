@@ -22,24 +22,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import LanguageFeatureRequests from "../Source/Protocol/Reverse/Language/Feature/Function/LanguageFeatureRequests.js";
-
 import RetryMissingDocument from "../Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.js";
-
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
-
 import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
-
 import {
 	ConfirmDeliveredRelayedFrame,
 	KeyOfRelayedDocument,
 	ResetDocumentRelayReadiness,
 	WaitForRelayedDocument,
 } from "../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
-
 import MarkExtHostReady from "../Source/Protocol/Server/Function/ExtHost/MarkExtHostReady.js";
-
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
-
 import State from "../Source/Protocol/Server/Value/State.js";
 
 const MissingDocumentError = (Resource: string): Error =>
@@ -131,19 +124,21 @@ describe("RetryMissingDocument", () => {
 	it("retries a transient missing-document failure until the provider succeeds", async () => {
 		let Calls = 0;
 
-		expect(await RetryMissingDocument(
-			async () => {
-				Calls++;
+		expect(
+			await RetryMissingDocument(
+				async () => {
+					Calls++;
 
-				if (Calls < 3) throw MissingDocumentError("file:///a.ts");
+					if (Calls < 3) throw MissingDocumentError("file:///a.ts");
 
-				return "provider-result";
-			},
+					return "provider-result";
+				},
 
-			500,
+				500,
 
-			5,
-		)).toBe("provider-result");
+				5,
+			),
+		).toBe("provider-result");
 
 		expect(Calls).toBe(3);
 	});
@@ -236,7 +231,11 @@ describe("document relay readiness", () => {
 			Send: (Bytes: Uint8Array) => Frames.push(Uint8Array.from(Bytes)),
 		});
 
-		expect(SendToExtHost(DocumentDeltaFrame([FileURI("/d:/Developer/work/a.ts")]))).toBe(true);
+		expect(
+			SendToExtHost(
+				DocumentDeltaFrame([FileURI("/d:/Developer/work/a.ts")]),
+			),
+		).toBe(true);
 
 		const Key = KeyOfRelayedDocument(
 			TaggedFileURI("file:///d%3A/Developer/work/a.ts"),

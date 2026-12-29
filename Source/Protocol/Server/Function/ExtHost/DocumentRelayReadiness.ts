@@ -60,14 +60,13 @@
  *   `SystemClock`) through `ScheduleTimeout`; a test injects `CreateManualClock`.
  */
 
-import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,
 	type Clock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
 
@@ -98,7 +97,8 @@ const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
 		return undefined;
 	}
 
-	if (Result.Frame.Method !== "$acceptDocumentsAndEditorsDelta") return undefined;
+	if (Result.Frame.Method !== "$acceptDocumentsAndEditorsDelta")
+		return undefined;
 
 	const Delta = Result.Frame.Arguments[0];
 

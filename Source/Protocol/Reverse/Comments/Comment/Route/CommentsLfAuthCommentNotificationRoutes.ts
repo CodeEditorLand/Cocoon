@@ -5,7 +5,6 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import CommentsLfAuthDeleteThreadRoute from "../Function/CommentsLfAuthDeleteThreadRoute.js";
 
 /** Comments reverse notification routes. */

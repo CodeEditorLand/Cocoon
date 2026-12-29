@@ -5,40 +5,24 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+import { ReadVineAuthToken } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
-
 import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
-
 import RouteFromEnv from "../../../../Configuration/Route/Function/RouteFromEnv.js";
-
-import type RelayHook from "../../Type/RelayHook.js";
-
-import type RelayOptions from "../../Interface/RelayOptions.js";
-
-import Shared from "../Flow/Shared.js";
-
-import EncodeWebviewPostMessage from "../Method/EncodeWebviewPostMessage.js";
-
-import RelayMethod from "../Method/RelayMethod.js";
-
-import RelayParameters from "../Method/RelayParameters.js";
-
-import InterceptMainThreadCall from "../Queue/InterceptMainThreadCall.js";
-
-import ResolveReplyRoute from "../../../Reply/Function/ResolveReplyRoute.js";
-
 import IsRendererRelayAvailable from "../../../Reply/Function/IsRendererRelayAvailable.js";
-
+import ResolveReplyRoute from "../../../Reply/Function/ResolveReplyRoute.js";
+import type RelayOptions from "../../Interface/RelayOptions.js";
+import type RelayHook from "../../Type/RelayHook.js";
 import Connection from "../Address/Connection.js";
-
 import RelayAddress from "../Address/RelayAddress.js";
-
 import RequireTLS from "../Address/RequireTLS.js";
-
 import SplitAddress from "../Address/SplitAddress.js";
-
-import { ReadVineAuthToken } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import Shared from "../Flow/Shared.js";
+import EncodeWebviewPostMessage from "../Method/EncodeWebviewPostMessage.js";
+import RelayMethod from "../Method/RelayMethod.js";
+import RelayParameters from "../Method/RelayParameters.js";
+import InterceptMainThreadCall from "../Queue/InterceptMainThreadCall.js";
 
 /**
  * Creates the Relay hook that forwards `MainThread*Shape` `Relay` calls to

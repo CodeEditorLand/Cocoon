@@ -5,21 +5,13 @@
  */
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
 import TransitionEditor from "../../../Editor/Function/TransitionEditor.js";
-
 import AttachLegacyEditor from "../../../Legacy/Function/AttachLegacyEditor.js";
-
 import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
-
 import LegacyURIOf from "../../../Legacy/Function/LegacyURIOf.js";
-
 import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
-
 import EditorOptionsDTOOf from "../../../Normalize/Selection/Function/EditorOptionsDTOOf.js";
-
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
-
 import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptTextEditorOptionsChanged`. */

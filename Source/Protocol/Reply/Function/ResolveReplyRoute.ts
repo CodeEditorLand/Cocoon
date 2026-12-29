@@ -21,7 +21,6 @@ import {
 	LookupMainThreadOwnership,
 	type MainThreadOwnershipDecision,
 } from "../../Ownership/MainThreadOwnership.js";
-
 import type { ReplyRoute } from "../Interface/ReplyRoute.js";
 
 const WireOf = (Method: string): string =>

@@ -352,45 +352,31 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import RegisterBridge from "../../../Bridge/MainContext/Function/RegisterBridge.js";
-
 import RegisterDebug from "../../../Hooks/Debug/Function/Register.js";
-
 import StartDebug from "../../../Hooks/Debug/Function/Start.js";
-
 import TelemetryLogEvent from "../../../Hooks/Telemetry/Function/LogEvent.js";
-
 import Drive from "../../../Protocol/Drive/Function/Drive.js";
-
 import {
 	BuildInitData,
 	VerifyCommit,
 	VerifyPackaging,
 } from "../../../Protocol/InitData.js";
-
 import NewLedger from "../../../Protocol/MainContext/Function/NewLedger.js";
-
 import Snapshot from "../../../Protocol/MainContext/Function/Snapshot.js";
-
 import type Ledger from "../../../Protocol/MainContext/Interface/Ledger.js";
-
 import { CreateRelay, ResetRelayState } from "../../../Protocol/Relay.js";
-
 import { ReplyRoutingSnapshot } from "../../../Protocol/Reply.js";
-
+import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
 import {
 	CreateReverse,
 	type ReverseDispatcher,
 } from "../../../Protocol/Reverse.js";
-
-import {
-	InstallRunScopedExtensionHostLog,
-	PrepareRunLog,
-} from "../../../Protocol/RunLog.js";
-
 import {
 	ExtensionHostLifecycleSnapshot,
 	IsExtensionHostTerminating,
@@ -400,13 +386,10 @@ import {
 	TrackExtensionHostStorageCall,
 	WaitForExtensionHostStorageFlush,
 } from "../../../Protocol/ReverseDefaults.js";
-
-import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
-
-import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
-
+import {
+	InstallRunScopedExtensionHostLog,
+	PrepareRunLog,
+} from "../../../Protocol/RunLog.js";
 import {
 	AttachExtHost,
 	DecodeExtensionHostMessage,
@@ -420,23 +403,14 @@ import {
 	Start as StartServer,
 	Stop as StopServer,
 } from "../../../Protocol/Server.js";
-
 import Inherited from "../../../Protocol/Socket/Function/Inherited.js";
-
 import Listen from "../../../Protocol/Socket/Function/Listen.js";
-
 import SocketSource from "../../../Protocol/Socket/Function/SocketSource.js";
-
 import TransportPlan from "../../../Protocol/Socket/Function/TransportPlan.js";
-
 import RunChild from "./Child/Function/RunChild.js";
-
 import HostingPlan from "./Hosting/Function/HostingPlan.js";
-
 import RunPort from "./Port/Function/RunPort.js";
-
 import RunStdio from "./Stdio/Function/RunStdio.js";
-
 import RunWorker from "./Worker/Function/RunWorker.js";
 
 function RegisterMainHandlers(
@@ -566,11 +540,13 @@ function InstallExitGate(): void {
  * unhandled rejection.
  */
 async function InstallIdempotentExtensionHostStart(Out: string): Promise<void> {
-	const Prototype = (await Load(
-		Out,
+	const Prototype = (
+		await Load(
+			Out,
 
-		"vs/workbench/api/common/extHostExtensionService.js",
-	))?.AbstractExtHostExtensionService?.prototype;
+			"vs/workbench/api/common/extHostExtensionService.js",
+		)
+	)?.AbstractExtHostExtensionService?.prototype;
 
 	if (
 		!Prototype ||
@@ -996,7 +972,11 @@ await (async (): Promise<void> => {
 	// `<logsLocation>/runs/<runID>/exthost.log` with rotation disabled and
 	// leave extension/output loggers on their existing shared paths.
 	try {
-		await InstallRunScopedExtensionHostLog(Out, PrepareRunLog(InitData), Load);
+		await InstallRunScopedExtensionHostLog(
+			Out,
+			PrepareRunLog(InitData),
+			Load,
+		);
 	} catch (Error) {
 		console.error(
 			"[cocoon] run-scoped extension-host log unavailable; using shared log:",

@@ -67,7 +67,7 @@ await import(
 ## Handshake 🤝
 
 | Check                             | [Cocoon][Cocoon] 🦋 implementation                                                                                                | Status |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------- | --- |
 | Listen before import              | `Source/Protocol/Socket.ts` `PipePath`/`Listen` (named pipe or Unix socket); `TransportPlan` selects the transport                | ✅     |
 | Wait for `Ready`                  | `Source/Protocol/Handshake.ts` `CreateHandshake` (`IsReady`) driven by `Source/Bootstrap/Implementation/Cocoon/Port.ts` `RunPort` | ✅     |
 | Send init data                    | `RunPort` `SendInitData` hook (`Protocol.send(VSBuffer.fromString(...))`)                                                         | ✅     |

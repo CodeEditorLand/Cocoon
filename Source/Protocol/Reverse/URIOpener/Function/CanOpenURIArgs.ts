@@ -5,9 +5,7 @@
  */
 
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
-
 import URIOpenerIDOf from "./URIOpenerIDOf.js";
-
 import URIOpenerURIOf from "./URIOpenerURIOf.js";
 
 /** Builds the `$canOpenUri` argument list. */

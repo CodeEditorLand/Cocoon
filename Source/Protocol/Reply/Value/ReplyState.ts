@@ -10,9 +10,7 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import type { ExtHostRequestContext } from "../Interface/ExtHostRequestContext.js";
-
 import type { PendingRendererReply } from "../Interface/PendingRendererReply.js";
-
 import DefaultRendererReplyTimeoutMs from "./DefaultRendererReplyTimeoutMs.js";
 
 /** Mutable module state shared by the reply-routing leaves. */

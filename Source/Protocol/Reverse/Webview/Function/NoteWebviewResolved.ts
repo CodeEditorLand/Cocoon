@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import EnsureWebviewRecord from "./EnsureWebviewRecord.js";
 
 /** Records a resolved view or deserialized panel. */

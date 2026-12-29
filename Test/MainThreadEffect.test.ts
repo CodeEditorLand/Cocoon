@@ -127,9 +127,11 @@ describe("MainThreadEffect", () => {
 	});
 
 	it("keeps raw expectations aligned with the generated raw contracts", () => {
-		expect(MainThreadEffectRawExpectations.find(
-			(Each) => Each.Wire === "tryApplyEdits",
-		)).toMatchObject({
+		expect(
+			MainThreadEffectRawExpectations.find(
+				(Each) => Each.Wire === "tryApplyEdits",
+			),
+		).toMatchObject({
 			Key: "RawMethodContract.tryApplyEdits",
 
 			Kinds: ["EditApplied"],

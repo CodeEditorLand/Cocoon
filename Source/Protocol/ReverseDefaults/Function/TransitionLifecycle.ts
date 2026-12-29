@@ -5,9 +5,7 @@
  */
 
 import type ExtensionHostLifecycleState from "../Type/ExtensionHostLifecycleState.js";
-
 import LifecycleTransitions from "../Value/LifecycleTransitions.js";
-
 import State from "../Value/State.js";
 
 /** Moves the lifecycle cell to `Next` when the transition is legal. */

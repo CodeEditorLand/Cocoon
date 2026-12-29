@@ -32,6 +32,7 @@
 
 import { describe, expect, it } from "vitest";
 
+import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js";
 import {
 	CreateReverseRegistry,
 	DispatchNotification,
@@ -41,10 +42,7 @@ import {
 	ReverseRegistry,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
-
 import type ReverseRoute from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRoute.js";
-
-import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js";
 
 /** One generated reverse-route row, reduced to the audited fields. */
 interface Row {

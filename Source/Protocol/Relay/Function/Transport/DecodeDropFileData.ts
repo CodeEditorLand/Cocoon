@@ -60,8 +60,8 @@ export default async (
 
 		if (Decoded === undefined) {
 			throw new Error(
-				(typeof (globalThis as any).Buffer?.from === "function" ||
-				typeof (globalThis as any).atob === "function")
+				typeof (globalThis as any).Buffer?.from === "function" ||
+					typeof (globalThis as any).atob === "function"
 					? "Relay:DropFileData:DecodeFailed"
 					: "Relay:DropFileData:Base64Unavailable",
 			);

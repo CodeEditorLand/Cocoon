@@ -4,9 +4,9 @@
  * @module Protocol/Reverse/Workspace/Accept/Function/NormalizeWorkspaceURIValue
  */
 
-import { NormalizeURI } from "../../../../InitData.js";
-
 import { NormalizeURIComponents } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
+
+import { NormalizeURI } from "../../../../InitData.js";
 
 /**
  * Normalizes a workspace URI value: URI components, URI strings, and raw

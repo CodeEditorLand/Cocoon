@@ -9,7 +9,6 @@ import {
 	ExpectArray,
 	ExpectRecord,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
-
 import {
 	gRPCError,
 	gRPCStatus,
@@ -30,15 +29,18 @@ export default (Parameter: string): Uint8Array => {
 	let Data: unknown[];
 
 	try {
-		Data = ExpectArray(ExpectRecord(
-			Decoded.Value,
+		Data = ExpectArray(
+			ExpectRecord(
+				Decoded.Value,
 
-			"ExtensionHostMessage",
+				"ExtensionHostMessage",
 
-			undefined,
+				undefined,
 
-			{ UnknownFields: "Keep" },
-		)["data"], "ExtensionHostMessage.data");
+				{ UnknownFields: "Keep" },
+			)["data"],
+			"ExtensionHostMessage.data",
+		);
 	} catch {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,

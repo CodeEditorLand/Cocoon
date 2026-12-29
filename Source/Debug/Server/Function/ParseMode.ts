@@ -4,9 +4,9 @@
  * @module Cocoon/Debug/Server/Function/ParseMode
  */
 
-import type LayerMode from "../Type/LayerMode.js";
-
 import { ReadDebugServer } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import type LayerMode from "../Type/LayerMode.js";
 
 /** Parses `DebugServer` into a layer mode; unknown values disable the server. */
 export default (): LayerMode => {

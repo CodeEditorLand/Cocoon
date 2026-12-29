@@ -4,22 +4,15 @@
  * @module Bootstrap/Cocoon/Worker/Function/RunWorker
  */
 
+import { pathToFileURL } from "node:url";
 import { MessageChannel, Worker } from "node:worker_threads";
 
-import { pathToFileURL } from "node:url";
-
-import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
-
 import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
-
+import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
 import RunPort from "../../Port/Function/RunPort.js";
-
 import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
-
 import type WorkerRunOptions from "../Interface/WorkerRunOptions.js";
-
 import ResolveWorkerEntry from "./ResolveWorkerEntry.js";
-
 import RunBrowserWorker from "./RunBrowserWorker.js";
 
 /**

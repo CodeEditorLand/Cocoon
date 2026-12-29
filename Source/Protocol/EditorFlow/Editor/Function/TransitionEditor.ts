@@ -5,11 +5,8 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
-
 import type EditorLifecyclePhase from "../../Contract/Type/EditorLifecyclePhase.js";
-
 import EditorTransitions from "../../State/Value/EditorTransitions.js";
 
 /** Applies one state-machine transition to an editor. */

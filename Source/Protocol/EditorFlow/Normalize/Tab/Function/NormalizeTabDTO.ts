@@ -5,17 +5,11 @@
  */
 
 import { NormalizeURI } from "../../../../InitData.js";
-
-import type EditorFlowState from "../../../Contract/Interface/EditorFlowState.js";
-
-import type EditorFlowTab from "../../../Contract/Interface/EditorFlowTab.js";
-
-import type EditorFlowTabGroup from "../../../Contract/Interface/EditorFlowTabGroup.js";
-
-import TabInputKind from "../../../State/Value/TabInputKind.js";
-
 import KeyOf from "../../../../Reverse/Documents/Function/DocumentKeyOf.js";
-
+import type EditorFlowState from "../../../Contract/Interface/EditorFlowState.js";
+import type EditorFlowTab from "../../../Contract/Interface/EditorFlowTab.js";
+import type EditorFlowTabGroup from "../../../Contract/Interface/EditorFlowTabGroup.js";
+import TabInputKind from "../../../State/Value/TabInputKind.js";
 import NormalizeTabInput from "./NormalizeTabInput.js";
 
 /** Normalizes one tab DTO (accepts Sky's `{ label, uri }` and vanilla DTOs). */

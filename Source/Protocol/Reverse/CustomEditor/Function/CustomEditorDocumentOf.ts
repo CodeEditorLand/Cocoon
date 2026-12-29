@@ -4,9 +4,8 @@
  * @module Protocol/Reverse/CustomEditor/Function/CustomEditorDocumentOf
  */
 
-import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import { NormalizeURI } from "../../../InitData.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Extracts a custom-document resource and view type for `$onSave`. */
 

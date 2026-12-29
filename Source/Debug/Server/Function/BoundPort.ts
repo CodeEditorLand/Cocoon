@@ -5,7 +5,6 @@
  */
 
 import State from "../Value/State.js";
-
 import CocoonPort from "./CocoonPort.js";
 
 /** Returns the bound address port, else the configured Cocoon port. */

@@ -6,13 +6,12 @@
 
 import * as http2 from "node:http2";
 
-import Frame from "../../../Relay/Function/Codec/Frame.js";
-
-import EncodeEnvelopeResponse from "../Notification/EncodeEnvelopeResponse.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
+import Frame from "../../../Relay/Function/Codec/Frame.js";
+import EncodeEnvelopeResponse from "../Notification/EncodeEnvelopeResponse.js";
 
 /** Writes one framed response `Envelope` on the open channel stream. */
 export default (

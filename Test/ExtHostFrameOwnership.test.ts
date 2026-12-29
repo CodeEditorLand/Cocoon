@@ -17,6 +17,11 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import ShouldRelayExtHostFrame, {
+	ResetSuppressedExtHostHandles,
+} from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
+import { RegisterExtHostShape } from "../Source/Protocol/Reply.js";
+
 const { Rows, RawContracts } = vi.hoisted(() => {
 	const Make = (
 		Shape: string,
@@ -236,12 +241,6 @@ vi.mock("../Source/Protocol/Generated/MainThreadProtocol.js", () => ({
 
 	MainThreadRawMethodContracts: RawContracts,
 }));
-
-import ShouldRelayExtHostFrame, {
-	ResetSuppressedExtHostHandles,
-} from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
-import { RegisterExtHostShape } from "../Source/Protocol/Reply.js";
 
 /** Builds one simple-JSON RPCProtocol request frame with a chosen rpcId. */
 function RequestFrame(

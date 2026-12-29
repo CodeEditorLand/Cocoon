@@ -5,9 +5,7 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
 import NoteTaskExecutionStarted from "../../../Task/Function/NoteTaskExecutionStarted.js";
 
 /** Emits the ext-host task start lifecycle for one execution. */

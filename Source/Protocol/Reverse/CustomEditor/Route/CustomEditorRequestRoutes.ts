@@ -5,29 +5,17 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
-
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
-
 import CustomEditorCreateDocumentArgumentsOf from "../Arguments/Function/CustomEditorCreateDocumentArgumentsOf.js";
-
 import CustomEditorEditStateOf from "../Arguments/Function/CustomEditorEditStateOf.js";
-
 import CustomEditorArgumentOf from "../Function/CustomEditorArgumentOf.js";
-
 import CustomEditorDocumentOf from "../Function/CustomEditorDocumentOf.js";
-
 import CustomEditorHandleOf from "../Function/CustomEditorHandleOf.js";
-
 import CustomEditorPanelInitDataOf from "../Function/CustomEditorPanelInitDataOf.js";
-
 import CustomEditorPositionOf from "../Function/CustomEditorPositionOf.js";
-
 import CustomEditorResourceOf from "../Function/CustomEditorResourceOf.js";
-
 import CustomEditorViewTypeOf from "../Function/CustomEditorViewTypeOf.js";
 
 /** Builds the custom-editor request routes. */

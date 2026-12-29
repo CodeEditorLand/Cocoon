@@ -4,14 +4,10 @@
  * @module Protocol/EditorFlow/Handler/Editor/Function/HandleDocumentsAndEditorsDelta
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 import ApplyDocumentsAndEditorsDelta from "../../../Editor/Function/ApplyDocumentsAndEditorsDelta.js";
-
 import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
-
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
 /** Handles `$acceptModelAdded` / `$acceptDocumentsAndEditorsDelta`. */

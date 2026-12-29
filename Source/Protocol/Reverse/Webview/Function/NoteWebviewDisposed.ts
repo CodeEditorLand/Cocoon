@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import EnsureWebviewRecord from "./EnsureWebviewRecord.js";
 
 /** Marks a panel or view disposed (idempotent). */

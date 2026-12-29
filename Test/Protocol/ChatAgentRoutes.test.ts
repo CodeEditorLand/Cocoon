@@ -24,16 +24,13 @@
 
 import { describe, expect, it, vi } from "vitest";
 
+import Classify from "../../Source/Protocol/MainContext/Function/Classify.js";
+import RelayMethod from "../../Source/Protocol/Relay/Function/Method/RelayMethod.js";
 import {
 	ReverseNotifications,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
-
 import CancellationTokenStub from "../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
-import Classify from "../../Source/Protocol/MainContext/Function/Classify.js";
-
-import RelayMethod from "../../Source/Protocol/Relay/Function/Method/RelayMethod.js";
 
 /** Builds one recording ext-host proxy state. */
 const CreateState = () => {
@@ -121,9 +118,12 @@ describe("chat agent reverse routes", () => {
 	it("forwards invokeAgent with handle, request, context and the cancellation token", async () => {
 		const { Proxy, State } = CreateState();
 
-		expect(await ReverseRequests[
-			"ExtHostChatAgents2$invokeAgent"
-		].Run({ context: Context, handle: 3, request: Request }, State)).toEqual({
+		expect(
+			await ReverseRequests["ExtHostChatAgents2$invokeAgent"].Run(
+				{ context: Context, handle: 3, request: Request },
+				State,
+			),
+		).toEqual({
 			Args: [3, Request, Context, CancellationTokenStub],
 		});
 

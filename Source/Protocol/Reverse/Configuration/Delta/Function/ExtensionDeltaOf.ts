@@ -5,7 +5,6 @@
  */
 
 import { NormalizeExtension } from "../../../../InitData.js";
-
 import NormalizeIdentifier from "./NormalizeIdentifier.js";
 
 /** Builds the vanilla `IExtensionDescriptionDelta` for `$deltaExtensions`. */

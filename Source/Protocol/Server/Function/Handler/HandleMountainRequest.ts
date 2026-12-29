@@ -5,7 +5,6 @@
  */
 
 import type MountainRequestHandler from "../../Type/MountainRequestHandler.js";
-
 import State from "../../Value/State.js";
 
 /** Default request handler: explicit NOT_FOUND instead of hanging. */

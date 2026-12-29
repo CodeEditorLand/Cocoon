@@ -4,9 +4,8 @@
  * @module Protocol/ReverseDefaults/Function/ResetExtensionHostLifecycle
  */
 
-import NewLifecycleCell from "./NewLifecycleCell.js";
-
 import State from "../Value/State.js";
+import NewLifecycleCell from "./NewLifecycleCell.js";
 
 /** Resets the lifecycle cell to `Running` for a new protocol session. */
 export default (): void => {

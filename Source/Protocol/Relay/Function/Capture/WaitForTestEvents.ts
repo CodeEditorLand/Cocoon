@@ -5,7 +5,6 @@
  */
 
 import State from "../../Value/State.js";
-
 import WaitForEvents from "./WaitForEvents.js";
 
 /**

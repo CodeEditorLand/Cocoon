@@ -5,7 +5,6 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import CreateGeneratedRoutes from "../../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
 
 /** MCP launch-resolution request routes. */

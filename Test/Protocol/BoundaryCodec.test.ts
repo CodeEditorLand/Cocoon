@@ -26,12 +26,9 @@ import { Readable } from "node:stream";
 import { describe, expect, it } from "vitest";
 
 import ReadJSONBody from "../../Source/Debug/Server/Function/ReadJSONBody.js";
-
 import ParseParameters from "../../Source/Protocol/Reverse/Core/Dispatch/Function/ParseParameters.js";
-
-import DecodeExtensionHostMessage from "../../Source/Protocol/Server/Function/ExtHost/DecodeExtensionHostMessage.js";
-
 import { gRPCStatus } from "../../Source/Protocol/Server.js";
+import DecodeExtensionHostMessage from "../../Source/Protocol/Server/Function/ExtHost/DecodeExtensionHostMessage.js";
 
 const DeepJSON = (Depth: number): string =>
 	"[".repeat(Depth) + "]".repeat(Depth);

@@ -5,15 +5,10 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import CommentsLfAuthCreateTemplateRoute from "../Function/CommentsLfAuthCreateTemplateRoute.js";
-
 import CommentsLfAuthProvideCommentingRangesRoute from "../Function/CommentsLfAuthProvideCommentingRangesRoute.js";
-
 import CommentsLfAuthSetActiveCommentRoute from "../Function/CommentsLfAuthSetActiveCommentRoute.js";
-
 import CommentsLfAuthToggleReactionRoute from "../Function/CommentsLfAuthToggleReactionRoute.js";
-
 import CommentsLfAuthUpdateTemplateRoute from "../Function/CommentsLfAuthUpdateTemplateRoute.js";
 
 /** Comments reverse request routes. */

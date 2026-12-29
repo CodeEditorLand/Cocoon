@@ -4,10 +4,8 @@
  * @module Protocol/Reverse/CustomEditor/Function/CustomEditorResolveOf
  */
 
-import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import { NormalizeURI } from "../../../InitData.js";
-
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 import CustomEditorInitDataOf from "./CustomEditorInitDataOf.js";
 
 /** Extracts the custom-editor resolve arguments from Mountain's payload. */

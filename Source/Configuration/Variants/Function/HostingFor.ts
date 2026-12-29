@@ -4,15 +4,12 @@
  * @module Variants/Function/HostingFor
  */
 
-import RouteFromEnv from "../../Route/Function/RouteFromEnv.js";
-
-import type RouteRecord from "../../Route/Interface/RouteRecord.js";
-
-import HostingVariants from "../Value/HostingVariants.js";
-
-import type HostingRow from "../Interface/HostingRow.js";
-
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import RouteFromEnv from "../../Route/Function/RouteFromEnv.js";
+import type RouteRecord from "../../Route/Interface/RouteRecord.js";
+import type HostingRow from "../Interface/HostingRow.js";
+import HostingVariants from "../Value/HostingVariants.js";
 
 /** Hosting variant row for the route record. */
 export default (

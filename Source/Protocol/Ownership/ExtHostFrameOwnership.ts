@@ -38,13 +38,10 @@
  *   method-only generated lookup is used.
  */
 
-import ValidateExtHostFrame from "../Validation/ValidateExtHostFrame.js";
-
 import ResolveReplyRoute from "../Reply/Function/ResolveReplyRoute.js";
-
 import ShapeOfExtHostRPCID from "../Reply/Function/ShapeOfExtHostRPCID.js";
-
 import type { ReplyRoute } from "../Reply/Interface/ReplyRoute.js";
+import ValidateExtHostFrame from "../Validation/ValidateExtHostFrame.js";
 
 const SuppressedHandles = new Map<string, Set<number>>();
 
@@ -121,7 +118,10 @@ export default (Bytes: Uint8Array): boolean => {
 
 	const Shape = ShapeOfExtHostRPCID(Request.RPCID);
 
-	const Route: ReplyRoute = ResolveReplyRoute(Shape === undefined ? undefined : `ExtHostRPC/${Shape}`, Request.Method);
+	const Route: ReplyRoute = ResolveReplyRoute(
+		Shape === undefined ? undefined : `ExtHostRPC/${Shape}`,
+		Request.Method,
+	);
 
 	if (!Route.RawRelay) {
 		const Handle = HandleOf(Request.Arguments);

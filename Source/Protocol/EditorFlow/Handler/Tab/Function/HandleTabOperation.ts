@@ -4,24 +4,15 @@
  * @module Protocol/EditorFlow/Handler/Tab/Function/HandleTabOperation
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 import type EditorFlowTab from "../../../Contract/Interface/EditorFlowTab.js";
-
 import MergeTabRaw from "../../../Normalize/Tab/Function/MergeTabRaw.js";
-
 import NormalizeTabDTO from "../../../Normalize/Tab/Function/NormalizeTabDTO.js";
-
 import NormalizeTabOperationKind from "../../../Normalize/Tab/Function/NormalizeTabOperationKind.js";
-
 import TabDTOOf from "../../../Normalize/Tab/Function/TabDTOOf.js";
-
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
-
 import ProxyOf from "../../../State/Function/ProxyOf.js";
-
 import TabOperationKind from "../../../State/Value/TabOperationKind.js";
 
 /** Handles `$acceptTabOperation`. */

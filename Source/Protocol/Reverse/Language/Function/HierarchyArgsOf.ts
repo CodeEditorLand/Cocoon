@@ -5,7 +5,6 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
 
 /** Reads `[handle, sessionId, itemId]` from a hierarchy request. */

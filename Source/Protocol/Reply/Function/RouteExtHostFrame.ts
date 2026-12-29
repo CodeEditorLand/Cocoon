@@ -5,13 +5,9 @@
  */
 
 import BeginExtHostRequest from "./BeginExtHostRequest.js";
-
 import CancelExtHostRequest from "./CancelExtHostRequest.js";
-
 import ReadExtHostFrameHeader from "./ReadExtHostFrameHeader.js";
-
 import ShapeOfExtHostRPCID from "./ShapeOfExtHostRPCID.js";
-
 import WithExtHostRequest from "./WithExtHostRequest.js";
 
 /**
@@ -37,17 +33,20 @@ export default (
 				? ShapeOfExtHostRPCID(Header.RPCID)
 				: undefined;
 
-		WithExtHostRequest(BeginExtHostRequest(
-			Header.RequestID,
+		WithExtHostRequest(
+			BeginExtHostRequest(
+				Header.RequestID,
 
-			Header.Type,
+				Header.Type,
 
-			Header.Method ?? "",
+				Header.Method ?? "",
 
-			Header.RPCID,
+				Header.RPCID,
 
-			Shape,
-		), () => Listener(Message));
+				Shape,
+			),
+			() => Listener(Message),
+		);
 
 		return;
 	}

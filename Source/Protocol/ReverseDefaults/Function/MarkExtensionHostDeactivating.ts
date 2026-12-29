@@ -5,7 +5,6 @@
  */
 
 import State from "../Value/State.js";
-
 import TransitionLifecycle from "./TransitionLifecycle.js";
 
 /** Records that the terminate frame was accepted by the RPC protocol. */

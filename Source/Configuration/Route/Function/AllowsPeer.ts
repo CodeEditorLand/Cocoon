@@ -5,7 +5,6 @@
  */
 
 import type RelayPolicy from "../Interface/RelayPolicy.js";
-
 import IsLoopback from "./IsLoopback.js";
 
 /** Whether `Host` may be connected under `Policy`. */

@@ -4,16 +4,11 @@
  * @module Protocol/EditorFlow/Editor/Function/AttachEditor
  */
 
-import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
-
-import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
-
 import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
-
+import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
+import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
 import EditorOptionsDTOOf from "../../Normalize/Selection/Function/EditorOptionsDTOOf.js";
-
 import RangeDTOsOf from "../../Normalize/Selection/Function/RangeDTOsOf.js";
-
 import SelectionDTOsOf from "../../Normalize/Selection/Function/SelectionDTOsOf.js";
 
 /**

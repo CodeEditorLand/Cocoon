@@ -41,13 +41,12 @@
  *   rethrows the last failure.
  */
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 import {
 	Sleep,
 	SystemClock,
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
-import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
 const MissingDocumentPolicy = ResolveOperationClass("Document.MissingRetry");
 
@@ -90,14 +89,17 @@ export default async function RetryMissingDocument<T>(
 			return await Invoke();
 		} catch (Failure: unknown) {
 			if (
-				!FailureMessageOf(Failure).includes("Unable to retrieve document from URI") ||
+				!FailureMessageOf(Failure).includes(
+					"Unable to retrieve document from URI",
+				) ||
 				Attempt >= MaxAttempts ||
 				Clock.Uptime() >= Deadline
 			) {
 				throw Failure;
 			}
 
-			if ((await Sleep(Clock, DelayMilliseconds)) !== "Elapsed") throw Failure;
+			if ((await Sleep(Clock, DelayMilliseconds)) !== "Elapsed")
+				throw Failure;
 
 			DelayMilliseconds *= 2;
 		}

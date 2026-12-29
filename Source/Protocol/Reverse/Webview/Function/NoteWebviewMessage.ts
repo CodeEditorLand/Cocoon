@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import WebviewKeyOf from "./WebviewKeyOf.js";
 
 /** Records one delivered webview message on any matching mirror record. */

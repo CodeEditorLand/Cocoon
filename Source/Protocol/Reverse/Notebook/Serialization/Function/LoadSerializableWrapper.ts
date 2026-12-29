@@ -5,11 +5,9 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
 
 import ResolveOut from "../../../../Rest/Function/ResolveOut.js";
-
 import SerializableWrapperPromise from "../../State/SerializableWrapperPromise.js";
 
 export default (): Promise<any> => {

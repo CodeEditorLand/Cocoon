@@ -47,9 +47,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -59,8 +57,8 @@ import {
 	MainThreadMethodRows,
 	MainThreadMethodTable,
 	MainThreadParameterShapes,
-	MainThreadPayloadDriftMethods,
 	MainThreadPayloadByMethod,
+	MainThreadPayloadDriftMethods,
 	MainThreadProtocolProvenance,
 	MainThreadRawMethodContracts,
 } from "../../Source/Protocol/Generated/MainThreadProtocol.js";
@@ -597,7 +595,12 @@ describe("MainThread protocol generation", () => {
 
 			let Match: RegExpExecArray | null;
 
-			while ((Match = /\bclass\s+([A-Za-z0-9_]+)(?:\s+extends\s+[^{]+?)?\s+implements\s+([^{]+)\{/g.exec(Text)) !== null) {
+			while (
+				(Match =
+					/\bclass\s+([A-Za-z0-9_]+)(?:\s+extends\s+[^{]+?)?\s+implements\s+([^{]+)\{/g.exec(
+						Text,
+					)) !== null
+			) {
 				const ClassName = Match[1]!;
 
 				const Shapes = Match[2]!
@@ -627,7 +630,12 @@ describe("MainThread protocol generation", () => {
 
 				let MethodMatch: RegExpExecArray | null;
 
-				while ((MethodMatch = /(?:^|\n)[ \t]*(?:(?:public|private|protected|static|async|override|readonly|get|set)\s+)*(\$[A-Za-z_][A-Za-z0-9_$]*)\s*(?:<[^\n]*>)?\s*\(/g.exec(Body)) !== null) {
+				while (
+					(MethodMatch =
+						/(?:^|\n)[ \t]*(?:(?:public|private|protected|static|async|override|readonly|get|set)\s+)*(\$[A-Za-z_][A-Za-z0-9_$]*)\s*(?:<[^\n]*>)?\s*\(/g.exec(
+							Body,
+						)) !== null
+				) {
 					Methods.add(MethodMatch[1]!);
 				}
 

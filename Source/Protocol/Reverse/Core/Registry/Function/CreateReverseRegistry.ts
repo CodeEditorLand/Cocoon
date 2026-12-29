@@ -5,7 +5,6 @@
  */
 
 import type ReverseRegistry from "../../../Contract/Interface/ReverseRegistry.js";
-
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
 /** One generated reverse-route row, reduced to the fields dispatch needs. */

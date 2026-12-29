@@ -4,12 +4,9 @@
  * @module Protocol/Reverse/Workspace/Lifecycle/Function/RequestExtensionHostTermination
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import { SendExtensionHostTerminate } from "../../../../ReverseDefaults.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import LifecycleSessionIDOf from "./LifecycleSessionIDOf.js";
 
 /** Sends one terminate frame and records the lifecycle transition. */

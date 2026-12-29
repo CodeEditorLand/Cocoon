@@ -4,9 +4,9 @@
  * @module Hooks/Enabled/Function/HooksEnabled
  */
 
-import type HookName from "../Type/HookName.js";
-
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import type HookName from "../Type/HookName.js";
 
 /** Whether an optional hook is enabled for the current process. */
 export default (

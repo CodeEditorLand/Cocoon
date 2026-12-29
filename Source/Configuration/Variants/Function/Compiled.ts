@@ -5,11 +5,8 @@
  */
 
 import BuildMode from "./BuildMode.js";
-
 import ContentVariant from "./ContentVariant.js";
-
 import HostingFor from "./HostingFor.js";
-
 import TransportFor from "./TransportFor.js";
 
 declare const __LAND_COCOON_VARIANT__: string | undefined;

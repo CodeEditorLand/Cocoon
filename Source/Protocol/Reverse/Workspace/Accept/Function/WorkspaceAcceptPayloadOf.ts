@@ -5,13 +5,9 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import WorkspaceDataOf from "../../Function/WorkspaceDataOf.js";
-
 import WorkspaceMirrorOf from "../../Function/WorkspaceMirrorOf.js";
-
 import NormalizeAcceptedWorkspace from "./NormalizeAcceptedWorkspace.js";
-
 import WorkspaceModeOf from "./WorkspaceModeOf.js";
 
 /** Extracts the snapshot workspace and mode for `$acceptWorkspaceData`. */

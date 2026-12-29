@@ -5,9 +5,7 @@
  */
 
 import type MountainNotificationHandler from "../../Type/MountainNotificationHandler.js";
-
 import type MountainRequestHandler from "../../Type/MountainRequestHandler.js";
-
 import State from "../../Value/State.js";
 
 /** Replaces the exported handler boundaries (request and/or notification). */

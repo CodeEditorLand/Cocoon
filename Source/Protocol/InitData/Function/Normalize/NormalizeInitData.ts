@@ -4,14 +4,11 @@
  * @module Protocol/InitData/Function/Normalize/NormalizeInitData
  */
 
-import ResolveLanguage from "../Language/ResolveLanguage.js";
-
 import { NormalizeURIComponents as NormalizeURI } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
+import ResolveLanguage from "../Language/ResolveLanguage.js";
 import ResolveURISchemeValue from "../URI/ResolveURISchemeValue.js";
-
 import NormalizeConfigurationData from "./NormalizeConfigurationData.js";
-
 import NormalizeExtension from "./NormalizeExtension.js";
 
 /** Normalizes a Mountain init-data payload for the vanilla extension host. */

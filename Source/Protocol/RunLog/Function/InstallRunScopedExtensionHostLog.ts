@@ -4,9 +4,8 @@
  * @module Protocol/RunLog/Function/InstallRunScopedExtensionHostLog
  */
 
-import RewriteExthostLoggerResource from "./RewriteExthostLoggerResource.js";
-
 import type RunLogRecord from "../Interface/RunLogRecord.js";
+import RewriteExthostLoggerResource from "./RewriteExthostLoggerResource.js";
 
 /** Loads one module from the Rest output tree. */
 export type LoadModule = (Out: string, Relative: string) => Promise<any>;

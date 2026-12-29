@@ -36,16 +36,14 @@
  * - Binary buffer values are `Uint8Array` views over the input frame.
  */
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import type {
 	FrameDiagnostic,
 	FrameDiagnosticCode,
 } from "./FrameDiagnostic.js";
-
 import { ResolveFrameLimit, type FrameLimit } from "./FrameLimit.js";
-
 import type { ValidatedExtHostFrame } from "./ValidatedExtHostFrame.js";
-
-import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 export type ValidateExtHostFrameResult =
 	| {

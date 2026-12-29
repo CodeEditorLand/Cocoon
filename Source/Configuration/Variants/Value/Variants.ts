@@ -4,9 +4,8 @@
  * @module Variants/Value/Variants
  */
 
-import type VariantName from "../Type/VariantName.js";
-
 import type VariantRow from "../Interface/VariantRow.js";
+import type VariantName from "../Type/VariantName.js";
 
 /** Every Cocoon build configuration, preserved as a mapping. */
 const Variants: Readonly<Record<VariantName, VariantRow>> = {

@@ -5,7 +5,6 @@
  */
 
 import ExtHostCallbackArgumentOf from "./ExtHostCallbackArgumentOf.js";
-
 import ExtHostCallbackTextOf from "./ExtHostCallbackTextOf.js";
 
 /** Normalizes a browser-tab DTO for `ExtHostBrowsers`. */

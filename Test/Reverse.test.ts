@@ -236,17 +236,14 @@
 
 import { describe, expect, it } from "vitest";
 
+import { RelayMethod } from "../Source/Protocol/Relay.js";
 import {
 	CancellationTokenStub,
 	CreateReverse,
 	ReverseNotifications,
 	ReverseRequests,
 } from "../Source/Protocol/Reverse.js";
-
-import { RelayMethod } from "../Source/Protocol/Relay.js";
-
 import { gRPCStatus } from "../Source/Protocol/Server.js";
-
 import { MarkRelayedDocumentAdded } from "../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
 
 interface Call {
@@ -2344,21 +2341,23 @@ describe("Cocoon reverse bridge", () => {
 
 		MarkRelayedDocumentAdded({ path: "/a.ts", scheme: "file" });
 
-		expect(await Reverse.Request(
-			"$provideCompletionItems",
+		expect(
+			await Reverse.Request(
+				"$provideCompletionItems",
 
-			JSON.stringify([
-				8,
+				JSON.stringify([
+					8,
 
-				{ $mid: 1, external: "file:///a.ts" },
+					{ $mid: 1, external: "file:///a.ts" },
 
-				{ column: 10, lineNumber: 14 },
+					{ column: 10, lineNumber: 14 },
 
-				{ triggerCharacter: ".", triggerKind: 1 },
+					{ triggerCharacter: ".", triggerKind: 1 },
 
-				null,
-			]),
-		)).toBe("null");
+					null,
+				]),
+			),
+		).toBe("null");
 
 		await Reverse.Request(
 			"$resolveCompletionItem",
@@ -3150,14 +3149,14 @@ describe("Cocoon reverse bridge", () => {
 				change: { keys: ["css.lint.emptyRules"], overrides: [] },
 
 				configuration: {
-			defaults: {
-				contents: { css: { lint: { emptyRules: "warning" } } },
+					defaults: {
+						contents: { css: { lint: { emptyRules: "warning" } } },
 
-				keys: ["css.lint.emptyRules"],
+						keys: ["css.lint.emptyRules"],
 
-				overrides: [],
-			},
-		},
+						overrides: [],
+					},
+				},
 			}),
 		);
 

@@ -4,21 +4,15 @@
  * @module Protocol/Reverse/Language/Feature/Function/LanguageFeatureRequests
  */
 
-import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
-import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
-import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
-import LanguageArgumentsOf from "../../Function/LanguageArgumentsOf.js";
-
-import LanguageFeatureRoutes from "../../Route/LanguageFeatureRoutes.js";
-
 import {
 	KeyOfRelayedDocument,
 	WaitForRelayedDocument,
 } from "../../../../Server/Function/ExtHost/DocumentRelayReadiness.js";
-
+import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
+import type ReverseState from "../../../Contract/Interface/ReverseState.js";
+import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
+import LanguageArgumentsOf from "../../Function/LanguageArgumentsOf.js";
+import LanguageFeatureRoutes from "../../Route/LanguageFeatureRoutes.js";
 import RetryMissingDocument from "./RetryMissingDocument.js";
 
 /**
@@ -70,7 +64,11 @@ export default (): Record<string, ReverseRoute> => {
 					: KeyOfRelayedDocument(Args[1]);
 
 				if (ResourceKey) {
-					if ((await WaitForRelayedDocument(ResourceKey)) !== "Delivered") return undefined;
+					if (
+						(await WaitForRelayedDocument(ResourceKey)) !==
+						"Delivered"
+					)
+						return undefined;
 				}
 
 				const Result = await RetryMissingDocument(() =>

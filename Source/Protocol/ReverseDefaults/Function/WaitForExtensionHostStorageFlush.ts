@@ -4,8 +4,6 @@
  * @module Protocol/ReverseDefaults/Function/WaitForExtensionHostStorageFlush
  */
 
-import State from "../Value/State.js";
-
 import {
 	ScheduleTimeout,
 	Sleep,
@@ -13,6 +11,8 @@ import {
 	type Clock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+
+import State from "../Value/State.js";
 
 /**
  * Waits for every tracked storage RPC to settle, after one event-loop tick so

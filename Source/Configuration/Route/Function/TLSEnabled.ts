@@ -4,9 +4,9 @@
  * @module Configuration/Route/Function/TLSEnabled
  */
 
-import TLSEnv from "../Value/TLSEnv.js";
-
 import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import TLSEnv from "../Value/TLSEnv.js";
 
 /** Whether `MOUNTAIN_ENABLE_TLS` enables TLS on Vine servers/clients. */
 export default (): boolean => {

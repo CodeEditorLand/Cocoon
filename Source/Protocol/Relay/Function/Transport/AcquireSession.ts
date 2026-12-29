@@ -14,9 +14,9 @@
  * - Watchers are notified only for an `error` on the session; a stream that fails on its own still rejects through its own `error` event or the request timeout.
  */
 
-import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
-
 import * as http2 from "node:http2";
+
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 type SessionErrorListener = (Failure: Error) => void;
 

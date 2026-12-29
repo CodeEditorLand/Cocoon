@@ -237,31 +237,31 @@ export const MainThreadEffectViolations: readonly MainThreadEffectExpectation[] 
 /** Counts derived from the generated rows at module load. */
 export const MainThreadEffectCounts = {
 	ByKind: ((): Record<MainThreadEffectKind, number> => {
-	const Counts: Record<MainThreadEffectKind, number> = {
-		CommandExecuted: 0,
+		const Counts: Record<MainThreadEffectKind, number> = {
+			CommandExecuted: 0,
 
-		Dialog: 0,
+			Dialog: 0,
 
-		EditApplied: 0,
+			EditApplied: 0,
 
-		FileStaged: 0,
+			FileStaged: 0,
 
-		ProviderRegistered: 0,
+			ProviderRegistered: 0,
 
-		Toast: 0,
+			Toast: 0,
 
-		WorkspaceEdit: 0,
-	};
+			WorkspaceEdit: 0,
+		};
 
-	for (const Row of [
-		...MainThreadEffectExpectations,
-		...MainThreadEffectRawExpectations,
-	]) {
-		for (const Kind of Row.Kinds) Counts[Kind] += 1;
-	}
+		for (const Row of [
+			...MainThreadEffectExpectations,
+			...MainThreadEffectRawExpectations,
+		]) {
+			for (const Kind of Row.Kinds) Counts[Kind] += 1;
+		}
 
-	return Counts;
-})(),
+		return Counts;
+	})(),
 
 	Expectations: MainThreadEffectExpectations.length,
 

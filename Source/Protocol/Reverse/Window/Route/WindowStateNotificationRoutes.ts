@@ -5,9 +5,7 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
-
 import WindowFlagOf from "../Function/WindowFlagOf.js";
 
 /** Window focus/active notification routes. */

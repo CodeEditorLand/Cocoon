@@ -47,23 +47,21 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	RetainedRoutes,
-	ReverseNotifications,
-	ReverseRequests,
-} from "../../Source/Protocol/Reverse.js";
-
+	DynamicProxyTargets,
+	DynamicShapeTargets,
+} from "../../Source/Protocol/Generated/ReversePolicy.js";
 import {
 	ReverseNotificationCount,
 	ReverseRequestCount,
 	ReverseRouteCount,
-	ReverseRowCount,
 	ReverseRoutes,
+	ReverseRowCount,
 } from "../../Source/Protocol/Generated/ReverseRoutes.js";
-
 import {
-	DynamicProxyTargets,
-	DynamicShapeTargets,
-} from "../../Source/Protocol/Generated/ReversePolicy.js";
+	RetainedRoutes,
+	ReverseNotifications,
+	ReverseRequests,
+} from "../../Source/Protocol/Reverse.js";
 
 /** One generated reverse-route row. */
 interface Row {

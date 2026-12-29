@@ -5,18 +5,14 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
 
-import BuildRunHeader from "./BuildRunHeader.js";
-
-import CreateRunIdentity from "./CreateRunIdentity.js";
-
-import ResolveLogsDirectory from "./ResolveLogsDirectory.js";
-
 import type RunLogRecord from "../Interface/RunLogRecord.js";
-
-import type { CreateRunIdentityOptions } from "./CreateRunIdentity.js";
+import BuildRunHeader from "./BuildRunHeader.js";
+import CreateRunIdentity, {
+	type CreateRunIdentityOptions,
+} from "./CreateRunIdentity.js";
+import ResolveLogsDirectory from "./ResolveLogsDirectory.js";
 
 /** Creates `<logs>/runs/<runID>/exthost.log`, its metadata and the current-run pointer. */
 export default (

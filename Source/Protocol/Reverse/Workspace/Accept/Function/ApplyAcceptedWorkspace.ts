@@ -5,13 +5,9 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import type ReverseWorkspacePhase from "../../../Contract/Type/ReverseWorkspacePhase.js";
-
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
 import WorkspaceMirrorOf from "../../Function/WorkspaceMirrorOf.js";
-
 import WorkspaceAcceptSignature from "./WorkspaceAcceptSignature.js";
 
 /** Applies one normalized workspace snapshot, suppressing duplicate accepts. */

@@ -17,15 +17,12 @@
  */
 
 import os from "node:os";
-
 import path from "node:path";
 
+import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
 import { describe, expect, it } from "vitest";
 
-import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
-
 import NewWebviewHandle from "../Source/Protocol/Reverse/Webview/Function/NewWebviewHandle.js";
-
 import { PipePath } from "../Source/Protocol/Socket.js";
 
 const UUID_V4 =
@@ -47,7 +44,9 @@ describe("Cocoon shared identity adoption", () => {
 	});
 
 	it("PipePath default id is a UUID v4", () => {
-		const ID = path.basename(PipePath("linux"), ".sock").replace(/^land-exthost-/, "");
+		const ID = path
+			.basename(PipePath("linux"), ".sock")
+			.replace(/^land-exthost-/, "");
 
 		expect(ID).toMatch(UUID_V4);
 

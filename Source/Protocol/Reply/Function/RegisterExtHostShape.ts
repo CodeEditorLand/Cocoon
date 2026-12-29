@@ -5,7 +5,6 @@
  */
 
 import ShapeOf from "../../MainContext/Function/ShapeOf.js";
-
 import ReplyState from "../Value/ReplyState.js";
 
 /** Records the stable rpcId -> shape map from the MainContext proxy identifiers. */

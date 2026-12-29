@@ -5,18 +5,14 @@
  */
 
 import fs from "node:fs";
-
 import * as http2 from "node:http2";
 
-import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
-
-import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
-
-import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPolicy.js";
-
-import SplitAddress from "./SplitAddress.js";
-
 import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import AllowsPeer from "../../../../Configuration/Route/Function/AllowsPeer.js";
+import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
+import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPolicy.js";
+import SplitAddress from "./SplitAddress.js";
 
 /** Builds the HTTP/2 session URL and TLS options for the route policy. */
 export default (

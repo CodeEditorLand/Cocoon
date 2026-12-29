@@ -17,16 +17,13 @@
  */
 
 import type { FrameLimit } from "./FrameLimit.js";
-
 import type {
 	FrameQuarantine,
 	FrameQuarantineOption,
 	FrameQuarantineRecord,
 	FrameQuarantineSnapshot,
 } from "./FrameQuarantineRecord.js";
-
 import QuarantineExtHostFrame from "./QuarantineExtHostFrame.js";
-
 import ValidateExtHostFrame from "./ValidateExtHostFrame.js";
 
 export interface FrameQuarantineCollectorOption extends FrameQuarantineOption {

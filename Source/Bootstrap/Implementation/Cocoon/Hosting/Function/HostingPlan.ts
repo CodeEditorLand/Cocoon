@@ -4,15 +4,12 @@
  * @module Bootstrap/Cocoon/Hosting/Function/HostingPlan
  */
 
-import RouteFromEnv from "../../../../../Configuration/Route/Function/RouteFromEnv.js";
-
-import HostingFor from "../../../../../Configuration/Variants/Function/HostingFor.js";
-
-import HostingVariants from "../../../../../Configuration/Variants/Value/HostingVariants.js";
-
-import type HostingSelection from "../Interface/HostingSelection.js";
-
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import RouteFromEnv from "../../../../../Configuration/Route/Function/RouteFromEnv.js";
+import HostingFor from "../../../../../Configuration/Variants/Function/HostingFor.js";
+import HostingVariants from "../../../../../Configuration/Variants/Value/HostingVariants.js";
+import type HostingSelection from "../Interface/HostingSelection.js";
 
 /**
  * Resolves the hosting plan for `Name` (default: the route hosting row).

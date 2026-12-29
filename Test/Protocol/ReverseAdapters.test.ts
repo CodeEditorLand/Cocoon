@@ -25,14 +25,11 @@
 import { describe, expect, it } from "vitest";
 
 import { ReverseAdapters } from "../../Source/Protocol/Generated/ReverseAdapters.js";
-
 import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js";
-
 import {
 	ReverseNotifications,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
-
 import CancellationTokenStub from "../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
 
 const Migrated = [
@@ -320,7 +317,10 @@ describe("generated reverse adapters", () => {
 			"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders"
 		]?.Run({ ignored: true }, Workspace);
 
-		await ReverseRequests["test.syncTests"]?.Run({}, CreateState("ExtHostTesting", Calls));
+		await ReverseRequests["test.syncTests"]?.Run(
+			{},
+			CreateState("ExtHostTesting", Calls),
+		);
 
 		await ReverseRequests["$waitForInitialCollectionProviders"]?.Run(
 			[],
@@ -448,11 +448,18 @@ describe("generated reverse adapters", () => {
 			],
 		]);
 
-		await expect(ReverseRequests["scm.resolveHistoryItem"]!.Run({}, State)).rejects.toThrow(
+		await expect(
+			ReverseRequests["scm.resolveHistoryItem"]!.Run({}, State),
+		).rejects.toThrow(
 			"Cocoon:Reverse:MissingHandle:scm.resolveHistoryItem",
 		);
 
-		await expect(ReverseRequests["ExtHostSCM$resolveHistoryItem"]!.Run({ handle: 7 }, State)).rejects.toThrow(
+		await expect(
+			ReverseRequests["ExtHostSCM$resolveHistoryItem"]!.Run(
+				{ handle: 7 },
+				State,
+			),
+		).rejects.toThrow(
 			"Cocoon:Reverse:MissingHistoryItemID:scm.resolveHistoryItem",
 		);
 

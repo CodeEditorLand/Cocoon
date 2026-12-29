@@ -4,9 +4,8 @@
  * @module Protocol/Reverse/CustomEditor/Function/CustomEditorResourceOf
  */
 
-import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import { NormalizeURI } from "../../../InitData.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Normalizes a custom-editor resource argument, rejecting a missing URI. */
 

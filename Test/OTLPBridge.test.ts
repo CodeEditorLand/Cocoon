@@ -196,8 +196,10 @@ describe("Cocoon OTLP exporter retry and batching", () => {
 			{ timeout: 2_000 },
 		);
 
-		expect(Bodies[0].Body.resourceSpans[0].scopeSpans[0].spans.map((Span: any) => Span.name)).toEqual([
-			"maincontext.$publicLog",
-		]);
+		expect(
+			Bodies[0].Body.resourceSpans[0].scopeSpans[0].spans.map(
+				(Span: any) => Span.name,
+			),
+		).toEqual(["maincontext.$publicLog"]);
 	});
 });

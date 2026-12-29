@@ -6,25 +6,17 @@
 
 import { spawn } from "node:child_process";
 
-import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
-
-import EncodeFrame from "./EncodeFrame.js";
-
-import ReadFrame from "./ReadFrame.js";
-
-import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
-
-import TerminateChild from "../../Lifecycle/Function/TerminateChild.js";
-
-import ProtocolEnvironment from "../../Port/Value/ProtocolEnvironment.js";
-
-import RunPort from "../../Port/Function/RunPort.js";
-
-import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
-
-import type StdioRunOptions from "../Interface/StdioRunOptions.js";
-
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
+import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
+import TerminateChild from "../../Lifecycle/Function/TerminateChild.js";
+import RunPort from "../../Port/Function/RunPort.js";
+import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
+import ProtocolEnvironment from "../../Port/Value/ProtocolEnvironment.js";
+import type StdioRunOptions from "../Interface/StdioRunOptions.js";
+import EncodeFrame from "./EncodeFrame.js";
+import ReadFrame from "./ReadFrame.js";
 
 /** Spawns the extension-host child and runs the handshake over stdio framing. */
 export default async (Options: StdioRunOptions): Promise<() => void> => {

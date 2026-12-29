@@ -67,29 +67,13 @@
  */
 
 import crypto from "node:crypto";
-
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import {
-	DIGEST,
-	Find_Method,
-	Find_Shape,
-	MAIN_CONTEXT_COUNT,
-	MAIN_CONTEXT_METHODS,
-	MAIN_CONTEXT_ROWS,
-	METHOD_COUNT,
-	RELAY_COUNT,
-	UPSTREAM_COUNT,
-} from "../Source/Protocol/MainContext/Inventory.js";
-
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
-
 import {
 	Classify,
 	Generated,
@@ -101,6 +85,17 @@ import {
 	Snapshot,
 	SurfaceOf,
 } from "../Source/Protocol/MainContext.js";
+import {
+	DIGEST,
+	Find_Method,
+	Find_Shape,
+	MAIN_CONTEXT_COUNT,
+	MAIN_CONTEXT_METHODS,
+	MAIN_CONTEXT_ROWS,
+	METHOD_COUNT,
+	RELAY_COUNT,
+	UPSTREAM_COUNT,
+} from "../Source/Protocol/MainContext/Inventory.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 

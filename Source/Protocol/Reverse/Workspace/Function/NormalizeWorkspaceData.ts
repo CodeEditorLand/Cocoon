@@ -5,7 +5,6 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
-
 import NormalizeWorkspaceFolder from "./NormalizeWorkspaceFolder.js";
 
 /** Normalizes a vanilla `IWorkspaceData` payload (`null` when absent). */

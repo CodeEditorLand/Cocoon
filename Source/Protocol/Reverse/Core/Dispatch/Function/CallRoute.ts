@@ -5,9 +5,7 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "./ProxyOf.js";
 
 /** Builds a route that calls one proxy method with `Build`'s arguments. */

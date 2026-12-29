@@ -5,7 +5,6 @@
  */
 
 import type { ExtHostRequestContext } from "../Interface/ExtHostRequestContext.js";
-
 import ReplyState from "../Value/ReplyState.js";
 
 /** Current request correlation, or undefined for a direct (non-RPC) handler call. */

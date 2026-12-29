@@ -4,18 +4,12 @@
  * @module Protocol/Reverse/Comments/Auth/Function/CommentsLfAuthRegisterDynamicRoute
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import { NormalizeURI } from "../../../../InitData.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
 import CommentsLfAuthArgumentOf from "../../Helper/Function/CommentsLfAuthArgumentOf.js";
-
 import CommentsLfAuthFirstOf from "../../Helper/Function/CommentsLfAuthFirstOf.js";
 
 /** Auth `$registerDynamicAuthProvider` route. */

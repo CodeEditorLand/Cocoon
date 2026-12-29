@@ -4,9 +4,9 @@
  * @module Variants/Function/BundleTarget
  */
 
-import ContentVariant from "./ContentVariant.js";
-
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import ContentVariant from "./ContentVariant.js";
 
 /** Bootstrap entry and output paths for the selected content variant. */
 export default (

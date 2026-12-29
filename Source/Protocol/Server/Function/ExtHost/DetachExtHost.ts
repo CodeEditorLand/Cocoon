@@ -4,18 +4,12 @@
  * @module Protocol/Server/Function/ExtHost/DetachExtHost
  */
 
-import type ExtHostSink from "../../Interface/ExtHostSink.js";
-
-import State from "../../Value/State.js";
-
 import { ResetSuppressedExtHostHandles } from "../../../Ownership/ExtHostFrameOwnership.js";
-
 import ResetRelayState from "../../../Relay/Function/Queue/ResetRelayState.js";
-
 import ResetReplyRouting from "../../../Reply/Function/ResetReplyRouting.js";
-
 import SetRendererRelayAvailable from "../../../Reply/Function/SetRendererRelayAvailable.js";
-
+import type ExtHostSink from "../../Interface/ExtHostSink.js";
+import State from "../../Value/State.js";
 import { ResetDocumentRelayReadiness } from "./DocumentRelayReadiness.js";
 
 /**

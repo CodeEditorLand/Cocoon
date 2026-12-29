@@ -5,13 +5,9 @@
  */
 
 import type RelayPolicy from "../Interface/RelayPolicy.js";
-
 import BridgePolicy from "./BridgePolicy.js";
-
 import DisabledPolicy from "./DisabledPolicy.js";
-
 import LoopbackPolicy from "./LoopbackPolicy.js";
-
 import RemotePolicy from "./RemotePolicy.js";
 
 /** Every named route and its policy row (mirrors Vine `Route::ROUTES`). */

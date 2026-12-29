@@ -17,32 +17,29 @@
 import { describe, expect, it } from "vitest";
 
 import { CreateFrameQuarantine } from "../../Source/Protocol/Validation/CreateFrameQuarantine.js";
-
 import type { FrameDiagnostic } from "../../Source/Protocol/Validation/FrameDiagnostic.js";
-
 import {
 	DefaultFrameLimit,
 	ResolveFrameLimit,
 	type FrameLimit,
 } from "../../Source/Protocol/Validation/FrameLimit.js";
-
 import {
 	FingerprintFrameBytes,
 	QuarantineExtHostFrame,
 } from "../../Source/Protocol/Validation/QuarantineExtHostFrame.js";
-
+import type { ValidatedExtHostFrame } from "../../Source/Protocol/Validation/ValidatedExtHostFrame.js";
 import ValidateExtHostFrame, {
 	type ValidateExtHostFrameResult,
 } from "../../Source/Protocol/Validation/ValidateExtHostFrame.js";
-
-import type { ValidatedExtHostFrame } from "../../Source/Protocol/Validation/ValidatedExtHostFrame.js";
 
 const Encoder = new TextEncoder();
 
 const EncodeUTF8 = (Text: string): Uint8Array => Encoder.encode(Text);
 
 const Concat = (...Parts: readonly Uint8Array[]): Uint8Array => {
-	const Output = new Uint8Array(Parts.reduce((Sum, Part) => Sum + Part.length, 0));
+	const Output = new Uint8Array(
+		Parts.reduce((Sum, Part) => Sum + Part.length, 0),
+	);
 
 	let Offset = 0;
 
@@ -502,17 +499,23 @@ const ValidFrames: ReadonlyArray<{
 describe("ValidateExtHostFrame request decoding", () => {
 	it("accepts JSON request frames (types 1 and 2) and decodes fields", () => {
 		for (const Type of [1, 2] as const) {
-			const Frame = AsRequest(ExpectAccept(ValidateExtHostFrame(EncodeJSONRequest(
-				"$acceptDocumentsAndEditorsDelta",
+			const Frame = AsRequest(
+				ExpectAccept(
+					ValidateExtHostFrame(
+						EncodeJSONRequest(
+							"$acceptDocumentsAndEditorsDelta",
 
-				SampleJSONArgs,
+							SampleJSONArgs,
 
-				Type,
+							Type,
 
-				0xdeadbeef,
+							0xdeadbeef,
 
-				17,
-			))));
+							17,
+						),
+					),
+				),
+			);
 
 			expect(Frame.Kind).toBe("Request");
 
@@ -530,17 +533,23 @@ describe("ValidateExtHostFrame request decoding", () => {
 
 	it("accepts mixed request frames (types 3 and 4) with every argument kind", () => {
 		for (const Type of [3, 4] as const) {
-			const Frame = AsRequest(ExpectAccept(ValidateExtHostFrame(EncodeMixedRequest(
-				"$provideMixed",
+			const Frame = AsRequest(
+				ExpectAccept(
+					ValidateExtHostFrame(
+						EncodeMixedRequest(
+							"$provideMixed",
 
-				SampleMixedArgs,
+							SampleMixedArgs,
 
-				Type,
+							Type,
 
-				0x0000002a,
+							0x0000002a,
 
-				3,
-			))));
+							3,
+						),
+					),
+				),
+			);
 
 			expect(Frame.MessageType).toBe(Type);
 
@@ -567,11 +576,15 @@ describe("ValidateExtHostFrame request decoding", () => {
 	});
 
 	it("accepts an empty mixed argument list", () => {
-		expect(AsRequest(
-			ExpectAccept(
-				ValidateExtHostFrame(EncodeMixedRequest("$noArguments", [], 3)),
-			),
-		).Arguments).toEqual([]);
+		expect(
+			AsRequest(
+				ExpectAccept(
+					ValidateExtHostFrame(
+						EncodeMixedRequest("$noArguments", [], 3),
+					),
+				),
+			).Arguments,
+		).toEqual([]);
 	});
 });
 
@@ -711,11 +724,13 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 	it("rejects unsupported message types", () => {
 		for (const Type of [0, 13, 127, 255]) {
-			expect(ExpectCode(
-				Concat(new Uint8Array([Type]), EncodeUInt32BE(1)),
+			expect(
+				ExpectCode(
+					Concat(new Uint8Array([Type]), EncodeUInt32BE(1)),
 
-				"UnsupportedMessageType",
-			)[0]!.Offset).toBe(0);
+					"UnsupportedMessageType",
+				)[0]!.Offset,
+			).toBe(0);
 		}
 	});
 
@@ -724,8 +739,8 @@ describe("ValidateExtHostFrame malformed input", () => {
 			for (let Prefix = 0; Prefix < Bytes.length; Prefix += 1) {
 				expect(
 					ExpectReject(
-					ValidateExtHostFrame(Bytes.subarray(0, Prefix)),
-				)[0]!.Code,
+						ValidateExtHostFrame(Bytes.subarray(0, Prefix)),
+					)[0]!.Code,
 
 					`${Name} prefix ${Prefix}`,
 				).not.toBe("UnexpectedFailure");
@@ -735,11 +750,14 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 	it("rejects trailing bytes after every valid frame type", () => {
 		for (const { Name, Bytes } of ValidFrames) {
-			expect(ExpectCode(
-				Concat(Bytes, new Uint8Array([0])),
+			expect(
+				ExpectCode(
+					Concat(Bytes, new Uint8Array([0])),
 
-				"TrailingBytes",
-			)[0]!.Code, Name).toBe("TrailingBytes");
+					"TrailingBytes",
+				)[0]!.Code,
+				Name,
+			).toBe("TrailingBytes");
 		}
 	});
 
@@ -838,29 +856,35 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 		ExpectCode(Valid, "ArgumentTooLong", { MaxArgumentBytes: 4 });
 
-		ExpectCode(Concat(
-			EncodeHeader(1, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(1, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			EncodeUInt32BE(0xffffffff),
+				EncodeUInt32BE(0xffffffff),
 
-			EncodeUTF8("[]"),
-		), "ArgumentTooLong");
+				EncodeUTF8("[]"),
+			),
+			"ArgumentTooLong",
+		);
 
-		ExpectCode(Concat(
-			EncodeHeader(1, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(1, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			EncodeUInt32BE(100),
+				EncodeUInt32BE(100),
 
-			EncodeUTF8("[1]"),
-		), "TruncatedArguments");
+				EncodeUTF8("[1]"),
+			),
+			"TruncatedArguments",
+		);
 
 		ExpectCode(
 			Concat(EncodeHeader(8, 1), EncodeUInt32BE(0xffffffff)),
@@ -890,85 +914,103 @@ describe("ValidateExtHostFrame malformed input", () => {
 			{ MaxMixedArgumentCount: 0 },
 		);
 
-		ExpectCode(Concat(
-			EncodeHeader(3, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(3, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			new Uint8Array([1, 9]),
-		), "UnknownMixedArgumentType");
+				new Uint8Array([1, 9]),
+			),
+			"UnknownMixedArgumentType",
+		);
 
-		ExpectCode(Concat(
-			EncodeHeader(3, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(3, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			new Uint8Array([1, 1]),
+				new Uint8Array([1, 1]),
 
-			EncodeLongString("[1,"),
-		), "MalformedJSON");
+				EncodeLongString("[1,"),
+			),
+			"MalformedJSON",
+		);
 
-		ExpectCode(Concat(
-			EncodeHeader(3, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(3, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			new Uint8Array([1, 1]),
+				new Uint8Array([1, 1]),
 
-			EncodeUInt32BE(2),
+				EncodeUInt32BE(2),
 
-			new Uint8Array([0xff, 0xfe]),
-		), "InvalidUTF8Arguments");
+				new Uint8Array([0xff, 0xfe]),
+			),
+			"InvalidUTF8Arguments",
+		);
 
-		ExpectCode(Concat(
-			EncodeHeader(3, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(3, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			new Uint8Array([1, 2]),
+				new Uint8Array([1, 2]),
 
-			EncodeUInt32BE(0xffffffff),
-		), "BufferTooLarge");
+				EncodeUInt32BE(0xffffffff),
+			),
+			"BufferTooLarge",
+		);
 
-		ExpectCode(Concat(
-			EncodeHeader(3, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(3, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			new Uint8Array([1, 3]),
+				new Uint8Array([1, 3]),
 
-			EncodeUInt32BE(DefaultFrameLimit.MaxBufferCount + 1),
+				EncodeUInt32BE(DefaultFrameLimit.MaxBufferCount + 1),
 
-			EncodeLongString("{}"),
-		), "BufferCountExceeded");
+				EncodeLongString("{}"),
+			),
+			"BufferCountExceeded",
+		);
 
-		ExpectCode(Concat(
-			EncodeHeader(3, 1),
+		ExpectCode(
+			Concat(
+				EncodeHeader(3, 1),
 
-			new Uint8Array([9]),
+				new Uint8Array([9]),
 
-			EncodeShortString("$m"),
+				EncodeShortString("$m"),
 
-			new Uint8Array([1, 3]),
+				new Uint8Array([1, 3]),
 
-			EncodeUInt32BE(1),
+				EncodeUInt32BE(1),
 
-			EncodeLongString("{}"),
+				EncodeLongString("{}"),
 
-			EncodeUInt32BE(10),
+				EncodeUInt32BE(10),
 
-			new Uint8Array([1, 2]),
-		), "TruncatedArguments");
+				new Uint8Array([1, 2]),
+			),
+			"TruncatedArguments",
+		);
 
 		ExpectCode(
 			EncodeMixedRequest("$m", SampleMixedArgs, 3).subarray(0, 12),
@@ -1305,17 +1347,21 @@ describe("ValidateExtHostFrame property and fuzz tests", () => {
 				);
 
 				const Frame = AsRequest(
-					ExpectAccept(ValidateExtHostFrame(EncodeJSONRequest(
-					Method,
+					ExpectAccept(
+						ValidateExtHostFrame(
+							EncodeJSONRequest(
+								Method,
 
-					Arguments,
+								Arguments,
 
-					Type,
+								Type,
 
-					RequestID,
+								RequestID,
 
-					RPCID,
-				))),
+								RPCID,
+							),
+						),
+					),
 				);
 
 				expect(Frame.MessageType).toBe(Type);
@@ -1374,17 +1420,21 @@ describe("ValidateExtHostFrame property and fuzz tests", () => {
 				}
 
 				const Frame = AsRequest(
-					ExpectAccept(ValidateExtHostFrame(EncodeMixedRequest(
-					Method,
+					ExpectAccept(
+						ValidateExtHostFrame(
+							EncodeMixedRequest(
+								Method,
 
-					Mixed,
+								Mixed,
 
-					Type,
+								Type,
 
-					RequestID,
+								RequestID,
 
-					RPCID,
-				))),
+								RPCID,
+							),
+						),
+					),
 				);
 
 				expect(Frame.MessageType).toBe(Type);
@@ -1501,9 +1551,11 @@ describe("ValidateExtHostFrame property and fuzz tests", () => {
 
 			const Prefix = RandomInteger(Random, Source.length);
 
-			expect(ExpectReject(
-				ValidateExtHostFrame(Source.subarray(0, Prefix)),
-			)[0]!.Code).not.toBe("UnexpectedFailure");
+			expect(
+				ExpectReject(
+					ValidateExtHostFrame(Source.subarray(0, Prefix)),
+				)[0]!.Code,
+			).not.toBe("UnexpectedFailure");
 		}
 	});
 });
@@ -1544,10 +1596,12 @@ describe("QuarantineExtHostFrame", () => {
 
 		expect(First.Diagnostics[0]!.Message).toBe("payload is not valid JSON");
 
-		expect(QuarantineExtHostFrame(Bytes, First.Diagnostics, {
-			FingerprintBytes: 8,
-			PreviewBytes: 4,
-		})).toEqual(First);
+		expect(
+			QuarantineExtHostFrame(Bytes, First.Diagnostics, {
+				FingerprintBytes: 8,
+				PreviewBytes: 4,
+			}),
+		).toEqual(First);
 
 		const Hostile = QuarantineExtHostFrame("not bytes", First.Diagnostics);
 
@@ -1649,9 +1703,10 @@ describe("CreateFrameQuarantine", () => {
 			PreviewBytes: 8,
 		});
 
-		expect(Quarantine.Admit(
-			new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
-		)?.Disposition).toBe("Quarantine");
+		expect(
+			Quarantine.Admit(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]))
+				?.Disposition,
+		).toBe("Quarantine");
 
 		const Snapshot = Quarantine.Snapshot();
 

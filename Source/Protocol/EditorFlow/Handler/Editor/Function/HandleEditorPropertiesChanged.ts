@@ -4,24 +4,15 @@
  * @module Protocol/EditorFlow/Handler/Editor/Function/HandleEditorPropertiesChanged
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 import RequireEditor from "../../../Editor/Function/RequireEditor.js";
-
 import TransitionEditor from "../../../Editor/Function/TransitionEditor.js";
-
 import EditorOptionsDTOOf from "../../../Normalize/Selection/Function/EditorOptionsDTOOf.js";
-
 import RangeDTOsOf from "../../../Normalize/Selection/Function/RangeDTOsOf.js";
-
 import SelectionDTOsOf from "../../../Normalize/Selection/Function/SelectionDTOsOf.js";
-
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
-
 import ProxyOf from "../../../State/Function/ProxyOf.js";
-
 import ParsePropertiesPayload from "../../Parse/Function/ParsePropertiesPayload.js";
 
 /** Handles vanilla `ExtHostEditors$acceptEditorPropertiesChanged`. */

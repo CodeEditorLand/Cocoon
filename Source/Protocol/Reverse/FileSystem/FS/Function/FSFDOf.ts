@@ -5,7 +5,6 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import FSRecordOf from "./FSRecordOf.js";
 
 /** Extracts a numeric file descriptor from a file-system request. */

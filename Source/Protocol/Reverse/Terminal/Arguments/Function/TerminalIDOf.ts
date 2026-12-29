@@ -5,7 +5,6 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import TerminalRecordOf from "./TerminalRecordOf.js";
 
 /** Extracts a required terminal id from a terminal payload. */

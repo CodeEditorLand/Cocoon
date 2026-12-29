@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import type ReverseWorkspaceMirror from "../../Contract/Interface/ReverseWorkspaceMirror.js";
 
 const WorkspaceMirrors = new WeakMap<ReverseState, ReverseWorkspaceMirror>();

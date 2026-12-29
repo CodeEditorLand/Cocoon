@@ -6,13 +6,11 @@
 
 import fs from "node:fs";
 
-import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
-
-import TLSEnv from "../../../../Configuration/Route/Value/TLSEnv.js";
-
-import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPolicy.js";
-
 import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
+import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPolicy.js";
+import TLSEnv from "../../../../Configuration/Route/Value/TLSEnv.js";
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */
 export default (Policy: RelayPolicy, Route: string): void => {

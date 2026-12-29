@@ -7,29 +7,24 @@
 import { readFileSync } from "node:fs";
 
 import {
+	ReadEnvironmentText,
+	ReadLandActivateEvent,
+	ReadLandExtensionDeltaFile,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import {
+	DecodeBoundaryJSON,
+	FailBoundary,
+} from "@codeeditorland/common/Target/Function/Boundary.js";
+import {
 	Sleep,
 	SystemClock,
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import {
-	DecodeBoundaryJSON,
-	FailBoundary,
-} from "@codeeditorland/common/Target/Function/Boundary.js";
-
-import {
-	ReadEnvironmentText,
-	ReadLandActivateEvent,
-	ReadLandExtensionDeltaFile,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
-
 import SetExtensionSnapshot from "../../MainContext/Function/SetExtensionSnapshot.js";
-
-import ApplyExtensionDelta from "./ApplyExtensionDelta.js";
-
-import ConfigurationData from "./ConfigurationData.js";
-
 import EmptyConfigurationChange from "../Value/EmptyConfigurationChange.js";
+import ApplyExtensionDelta from "./ApplyExtensionDelta.js";
+import ConfigurationData from "./ConfigurationData.js";
 
 /** Drives the hosted extension host after the RPC handshake. */
 export default async (

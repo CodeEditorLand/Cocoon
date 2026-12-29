@@ -6,14 +6,12 @@
 
 import * as http2 from "node:http2";
 
-import { DrainFrames } from "@codeeditorland/wind/Target/Transport/Codec.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import { DrainFrames } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import MessageOf from "../Stream/MessageOf.js";
-
 import DispatchEnvelope from "./DispatchEnvelope.js";
 
 /** Handles `OpenChannelFromMountain` (bidirectional Envelope stream). */

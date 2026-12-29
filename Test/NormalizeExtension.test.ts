@@ -322,14 +322,16 @@ describe("NormalizeExtension", () => {
 	});
 
 	it("does not derive terminal-profile events from raw contributes", () => {
-		expect(NormalizeExtension({
-			activationEvents: ["onDebugResolve:node"],
-			contributes: {
-				terminal: {
-					profiles: [{ id: "extension.js-debug.debugTerminal" }],
+		expect(
+			NormalizeExtension({
+				activationEvents: ["onDebugResolve:node"],
+				contributes: {
+					terminal: {
+						profiles: [{ id: "extension.js-debug.debugTerminal" }],
+					},
 				},
-			},
-			identifier: "ms-vscode.js-debug",
-		}).activationEvents).toEqual(["onDebugResolve:node"]);
+				identifier: "ms-vscode.js-debug",
+			}).activationEvents,
+		).toEqual(["onDebugResolve:node"]);
 	});
 });

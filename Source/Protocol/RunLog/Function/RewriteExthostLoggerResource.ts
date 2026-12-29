@@ -39,7 +39,8 @@ export default (Resource: any, Run: RunLogRecord): RewriteOutcome => {
 
 	const BaseName = path.basename(SourcePath);
 
-	if (!/^(?:remote|worker)?exthost\.log$/i.test(BaseName)) return { Resource, Rewritten: false };
+	if (!/^(?:remote|worker)?exthost\.log$/i.test(BaseName))
+		return { Resource, Rewritten: false };
 
 	const Target = path.join(Run.Directory, BaseName.toLowerCase());
 

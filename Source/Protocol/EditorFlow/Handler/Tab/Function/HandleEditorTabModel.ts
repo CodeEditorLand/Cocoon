@@ -5,13 +5,9 @@
  */
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
 import NormalizeTabGroups from "../../../Normalize/Tab/Function/NormalizeTabGroups.js";
-
 import TabGroupDTOOf from "../../../Normalize/Tab/Function/TabGroupDTOOf.js";
-
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
-
 import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /**

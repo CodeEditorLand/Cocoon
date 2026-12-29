@@ -141,17 +141,10 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
-
-import {
-	ReverseNotifications,
-	ReverseRequests,
-} from "../../Source/Protocol/Reverse.js";
 
 import {
 	DynamicProxyTargets,
@@ -166,11 +159,14 @@ import {
 	WorkbenchOnlyFileMethods,
 	WorkbenchOnlyReasons,
 } from "../../Source/Protocol/Generated/ReversePolicy.js";
-
 import {
 	ReverseProtocolProxies,
 	ReverseProtocolShapes,
 } from "../../Source/Protocol/Generated/ReverseProtocol.js";
+import {
+	ReverseNotifications,
+	ReverseRequests,
+} from "../../Source/Protocol/Reverse.js";
 
 /** Flattens the shared legacy-alias groups into method -> reason. */
 function BuildLegacyAliasReasons(): Map<string, string> {
@@ -1116,11 +1112,13 @@ describe("Cocoon reverse audit", () => {
 		}> = [];
 
 		for (const Evidence of [...Callers.entries()]
-			.map(([Method, Files]): CallerEvidence => ({
-				Files,
+			.map(
+				([Method, Files]): CallerEvidence => ({
+					Files,
 
-				Method,
-			}))
+					Method,
+				}),
+			)
 			.sort((A, B) => A.Method.localeCompare(B.Method))) {
 			const { Files, Method } = Evidence;
 

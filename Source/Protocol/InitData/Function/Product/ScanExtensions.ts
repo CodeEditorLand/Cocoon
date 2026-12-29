@@ -13,19 +13,16 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
-import URI from "../URI/URI.js";
-
-import ReadJSON from "./ReadJSON.js";
-
-import ResolveExtensionsRoot from "./ResolveExtensionsRoot.js";
 
 import {
 	ReadLandExtensionDirectories,
 	ReadLandNormalizedExtensionsFile,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import URI from "../URI/URI.js";
+import ReadJSON from "./ReadJSON.js";
+import ResolveExtensionsRoot from "./ResolveExtensionsRoot.js";
 
 const BoundaryCandidates = (Out: string): string[] => {
 	const Explicit = ReadLandNormalizedExtensionsFile();
@@ -127,18 +124,21 @@ export default (
 		if (!Explicit && Roots.length > 0) {
 			const Recorded = typeof Entry.path === "string" ? Entry.path : "";
 
-			if (!Roots.some((Root) => {
-				const Base = path.basename(Root);
+			if (
+				!Roots.some((Root) => {
+					const Base = path.basename(Root);
 
-				const Parts = Recorded.split(/[\\/]+/).filter(Boolean);
+					const Parts = Recorded.split(/[\\/]+/).filter(Boolean);
 
-				return (
-					Recorded === Root ||
-					Recorded.startsWith(`${Root}/`) ||
-					Recorded.startsWith(`${Root}\\`) ||
-					Parts.includes(Base)
-				);
-			})) continue;
+					return (
+						Recorded === Root ||
+						Recorded.startsWith(`${Root}/`) ||
+						Recorded.startsWith(`${Root}\\`) ||
+						Parts.includes(Base)
+					);
+				})
+			)
+				continue;
 		}
 
 		const Events: string[] = Array.isArray(Row.activationEvents)

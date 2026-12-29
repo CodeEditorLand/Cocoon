@@ -5,37 +5,21 @@
  */
 
 import type ReverseRoute from "../../../Reverse/Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
-
 import HandleActiveEditorChanged from "../../Handler/Editor/Function/HandleActiveEditorChanged.js";
-
 import HandleDiffInformationChanged from "../../Handler/Editor/Function/HandleDiffInformationChanged.js";
-
 import HandleDocumentsAndEditorsDelta from "../../Handler/Editor/Function/HandleDocumentsAndEditorsDelta.js";
-
 import HandleEditorDiffInformation from "../../Handler/Editor/Function/HandleEditorDiffInformation.js";
-
 import HandleEditorPositionData from "../../Handler/Editor/Function/HandleEditorPositionData.js";
-
 import HandleEditorPropertiesChanged from "../../Handler/Editor/Function/HandleEditorPropertiesChanged.js";
-
 import HandleModelRemoved from "../../Handler/Editor/Function/HandleModelRemoved.js";
-
 import HandleOptionsChanged from "../../Handler/Editor/Function/HandleOptionsChanged.js";
-
 import HandleSelectionChanged from "../../Handler/Editor/Function/HandleSelectionChanged.js";
-
 import HandleViewColumnChanged from "../../Handler/Editor/Function/HandleViewColumnChanged.js";
-
 import HandleVisibleEditorsChanged from "../../Handler/Editor/Function/HandleVisibleEditorsChanged.js";
-
 import HandleVisibleRangesChanged from "../../Handler/Editor/Function/HandleVisibleRangesChanged.js";
-
 import HandleEditorTabModel from "../../Handler/Tab/Function/HandleEditorTabModel.js";
-
 import HandleTabGroupUpdate from "../../Handler/Tab/Function/HandleTabGroupUpdate.js";
-
 import HandleTabOperation from "../../Handler/Tab/Function/HandleTabOperation.js";
 
 /** Builds the notification routes for the full-state editor/tab flow. */

@@ -23,9 +23,7 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
-
 import { parentPort, workerData } from "node:worker_threads";
 
 const { Out } = (workerData ?? {}) as { Out?: string };
@@ -62,25 +60,32 @@ if (!Process.parentPort) {
 			if (Event !== "message") return;
 
 			parentPort?.on("message", (Port: WorkerPort) => {
-				Fn({ ports: [{
-					on(Name: string, Callback: (Value: unknown) => void) {
-						if (Name === "message") {
-							Port.on("message", (Data: unknown) =>
-								Callback({ data: Data }),
-							);
-						} else {
-							Port.on(Name, Callback);
-						}
-					},
+				Fn({
+					ports: [
+						{
+							on(
+								Name: string,
+								Callback: (Value: unknown) => void,
+							) {
+								if (Name === "message") {
+									Port.on("message", (Data: unknown) =>
+										Callback({ data: Data }),
+									);
+								} else {
+									Port.on(Name, Callback);
+								}
+							},
 
-					postMessage(Value: unknown) {
-						Port.postMessage(Value);
-					},
+							postMessage(Value: unknown) {
+								Port.postMessage(Value);
+							},
 
-					start() {
-						Port.start?.();
-					},
-				}] });
+							start() {
+								Port.start?.();
+							},
+						},
+					],
+				});
 			});
 		},
 	};

@@ -4,9 +4,8 @@
  * @module Protocol/Reverse/Editor/Function/EditorEventURIOf
  */
 
-import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import { NormalizeURI } from "../../../InitData.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Extracts and normalizes the URI of an editor event. */
 

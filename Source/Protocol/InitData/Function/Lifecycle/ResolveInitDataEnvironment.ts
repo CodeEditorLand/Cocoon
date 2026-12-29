@@ -5,9 +5,7 @@
  */
 
 import type InitDataLifecycle from "../../Interface/InitDataLifecycle.js";
-
 import ResolveLanguage from "../Language/ResolveLanguage.js";
-
 import ResolveURISchemeValue from "../URI/ResolveURISchemeValue.js";
 
 /** Resolves the environment fields and advances the lifecycle to `Delivered`. */

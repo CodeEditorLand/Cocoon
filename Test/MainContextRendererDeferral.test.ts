@@ -6,15 +6,13 @@
  * registration still relays it, and that other surfaces keep relaying.
  */
 
-import { describe, expect, it } from "vitest";
-
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import { describe, expect, it } from "vitest";
 
 import {
 	NewLedger,
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
-
 import {
 	BeginExtHostRequest,
 	ResetReplyRouting,
@@ -89,18 +87,19 @@ describe("MainContext renderer deferral", () => {
 
 		const Debug = Locals[7];
 
-		const Pending = WithExtHostRequest(BeginExtHostRequest(
-			42,
+		const Pending = WithExtHostRequest(
+			BeginExtHostRequest(
+				42,
 
-			1,
+				1,
 
-			"$startDebugging",
+				"$startDebugging",
 
-			7,
+				7,
 
-			"MainThreadDebugServiceShape",
-		), () =>
-			Debug.$startDebugging(undefined, { type: "node" }, {}),
+				"MainThreadDebugServiceShape",
+			),
+			() => Debug.$startDebugging(undefined, { type: "node" }, {}),
 		);
 
 		expect(Relayed).toBe(0);
@@ -164,12 +163,12 @@ describe("MainContext renderer deferral", () => {
 
 		RegisterMainContext(
 			{
-			set(Identifier: { nid: number }, Value: any) {
-				Locals[Identifier.nid] = Value;
+				set(Identifier: { nid: number }, Value: any) {
+					Locals[Identifier.nid] = Value;
 
-				return Value;
+					return Value;
+				},
 			},
-		},
 
 			{
 				MainThreadDebugServiceShape:

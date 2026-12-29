@@ -11,9 +11,12 @@ import RequiredURIOf from "../../../Documents/Function/RequiredURIOf.js";
 /** Normalizes one raw file-event URI (string or component record). */
 
 export default (Raw: any, Method: string): any => {
-	return RequiredURIOf(typeof Raw === "string" && Raw.length > 0
+	return RequiredURIOf(
+		typeof Raw === "string" && Raw.length > 0
 			? /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(Raw)
 				? Raw
 				: pathToFileURL(Raw).href
-			: Raw, Method);
+			: Raw,
+		Method,
+	);
 };

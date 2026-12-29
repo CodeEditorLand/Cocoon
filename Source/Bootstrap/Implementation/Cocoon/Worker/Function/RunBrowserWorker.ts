@@ -39,18 +39,13 @@
  *   owned by the upstream worker original.
  */
 
+import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 
-import { pathToFileURL } from "node:url";
-
 import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
-
 import ExitCodeName from "../../Lifecycle/Function/ExitCodeName.js";
-
 import RunPort from "../../Port/Function/RunPort.js";
-
 import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
-
 import type WorkerRunOptions from "../Interface/WorkerRunOptions.js";
 
 /** Hosts the upstream browser DOM extension-host worker over MessagePort. */

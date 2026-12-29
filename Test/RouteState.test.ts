@@ -59,15 +59,18 @@
  */
 
 import crypto from "node:crypto";
-
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { DriveCalls } from "../Source/Protocol/Drive.js";
+import {
+	Classify,
+	NativeHandlers,
+	SurfaceOf,
+} from "../Source/Protocol/MainContext.js";
 import {
 	DIGEST,
 	Find_Method,
@@ -76,15 +79,6 @@ import {
 	RELAY_COUNT,
 	UPSTREAM_COUNT,
 } from "../Source/Protocol/MainContext/Inventory.js";
-
-import { DriveCalls } from "../Source/Protocol/Drive.js";
-
-import {
-	Classify,
-	NativeHandlers,
-	SurfaceOf,
-} from "../Source/Protocol/MainContext.js";
-
 import { ObservedCalls } from "./Support/Observed.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));

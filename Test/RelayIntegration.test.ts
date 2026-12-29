@@ -38,13 +38,9 @@
  */
 
 import { execFileSync } from "node:child_process";
-
 import fs from "node:fs";
-
 import * as http2 from "node:http2";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";

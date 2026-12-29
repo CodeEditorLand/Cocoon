@@ -5,15 +5,10 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import AcceptDirtyStateChanged from "./AcceptDirtyStateChanged.js";
-
 import AcceptEncodingChanged from "./AcceptEncodingChanged.js";
-
 import AcceptModelLanguageChanged from "./AcceptModelLanguageChanged.js";
-
 import AcceptReadonlyStateChanged from "./AcceptReadonlyStateChanged.js";
 
 /** Builds the document metadata notification routes and their aliases. */

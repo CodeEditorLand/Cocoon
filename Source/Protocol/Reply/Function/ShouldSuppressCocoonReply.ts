@@ -4,9 +4,8 @@
  * @module Protocol/Reply/Function/ShouldSuppressCocoonReply
  */
 
-import ReadExtHostFrameHeader from "./ReadExtHostFrameHeader.js";
-
 import ReplyState from "../Value/ReplyState.js";
+import ReadExtHostFrameHeader from "./ReadExtHostFrameHeader.js";
 
 /** True once for a reply frame whose request ID was settled by a forwarded renderer reply. */
 export default (Value: unknown): boolean => {

@@ -4,26 +4,16 @@
  * @module Protocol/EditorFlow/Normalize/Document/Function/NormalizeAddedEditor
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
-import type EditorFlowDocument from "../../../Contract/Interface/EditorFlowDocument.js";
-
-import type EditorFlowEditor from "../../../Contract/Interface/EditorFlowEditor.js";
-
-import EditorIDOf from "../../Editor/Function/EditorIDOf.js";
-
 import KeyOf from "../../../../Reverse/Documents/Function/DocumentKeyOf.js";
-
-import NormalizeEditorPosition from "../../Editor/Function/NormalizeEditorPosition.js";
-
 import NormalizeRequiredURI from "../../../../Reverse/Documents/Function/RequiredURIOf.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
+import type EditorFlowDocument from "../../../Contract/Interface/EditorFlowDocument.js";
+import type EditorFlowEditor from "../../../Contract/Interface/EditorFlowEditor.js";
+import EditorIDOf from "../../Editor/Function/EditorIDOf.js";
+import NormalizeEditorPosition from "../../Editor/Function/NormalizeEditorPosition.js";
 import URILabelOf from "../../Editor/Function/URILabelOf.js";
-
 import EditorOptionsDTOOf from "../../Selection/Function/EditorOptionsDTOOf.js";
-
 import RangeDTOsOf from "../../Selection/Function/RangeDTOsOf.js";
-
 import SelectionDTOsOf from "../../Selection/Function/SelectionDTOsOf.js";
 
 /** Normalizes one vanilla `addedEditors` entry. */

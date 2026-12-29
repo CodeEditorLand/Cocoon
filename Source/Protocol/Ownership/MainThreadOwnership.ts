@@ -70,7 +70,10 @@ export type MainThreadOwnershipOwner = MainThreadOwner | "Unclassified";
 
 /** How the runtime decision was produced. */
 export type MainThreadClassification =
-	"Row" | "RawMethodContract" | "NonMainThreadSurface" | "Unclassified";
+	| "Row"
+	| "RawMethodContract"
+	| "NonMainThreadSurface"
+	| "Unclassified";
 
 export interface MainThreadOwnershipDecision {
 	readonly Owner: MainThreadOwnershipOwner;
@@ -241,7 +244,8 @@ const RegisterOfRawContract = (
 	Wire: string,
 ): boolean => {
 	for (const Shape of Contract.Shapes) {
-		if (MainThreadMethodRows[`${Shape}/${Wire}`]?.Register === true) return true;
+		if (MainThreadMethodRows[`${Shape}/${Wire}`]?.Register === true)
+			return true;
 	}
 
 	return false;

@@ -4,21 +4,17 @@
  * @module Protocol/Relay/Function/Flow/CreateScheduler
  */
 
-import Classify from "./Classify.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import Classify from "./Classify.js";
 import Fold from "./Fold.js";
-
-import IsTransient from "./IsTransient.js";
-
-import Limits from "./Limits.js";
-
 import type FlowRequest from "./Interface/FlowRequest.js";
+import IsTransient from "./IsTransient.js";
+import Limits from "./Limits.js";
 
 /** A pending caller waiting for the result of one (possibly merged) request. */
 interface Waiter {
@@ -167,14 +163,19 @@ export default (
 
 							Retried += 1;
 
-							ScheduleTimeout(Clock, Attempt, Math.min(
+							ScheduleTimeout(
+								Clock,
+								Attempt,
+								Math.min(
 									Bounds.RetryMaxDelayMs,
 
-									Bounds.RetryBaseDelayMs * 2 ** (Entry.Attempt - 2),
+									Bounds.RetryBaseDelayMs *
+										2 ** (Entry.Attempt - 2),
 								) +
-								Math.floor(
-									Math.random() * Bounds.RetryBaseDelayMs,
-								));
+									Math.floor(
+										Math.random() * Bounds.RetryBaseDelayMs,
+									),
+							);
 
 							return;
 						}

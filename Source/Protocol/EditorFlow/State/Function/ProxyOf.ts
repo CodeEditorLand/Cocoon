@@ -4,9 +4,8 @@
  * @module Protocol/EditorFlow/State/Function/ProxyOf
  */
 
-import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
+import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Resolves one `ExtHostContext` shape through `RPC.getProxy`. */
 

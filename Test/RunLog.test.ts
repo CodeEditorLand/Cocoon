@@ -34,9 +34,7 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -104,17 +102,22 @@ describe("RunLog", () => {
 			path.resolve(Root),
 		);
 
-		expect(ResolveLogsDirectory({ logsLocation: new URL(`file:///${Root.replace(/\\/g, "/")}`).href })).toBe(
-			path.resolve(Root),
-		);
+		expect(
+			ResolveLogsDirectory({
+				logsLocation: new URL(`file:///${Root.replace(/\\/g, "/")}`)
+					.href,
+			}),
+		).toBe(path.resolve(Root));
 
 		if (process.platform === "win32") {
-			expect(ResolveLogsDirectory({ logsLocation: {
-				path: `/${Root.replace(/\\/g, "/")}`,
-				scheme: "file",
-			} })).toBe(
-				path.resolve(Root),
-			);
+			expect(
+				ResolveLogsDirectory({
+					logsLocation: {
+						path: `/${Root.replace(/\\/g, "/")}`,
+						scheme: "file",
+					},
+				}),
+			).toBe(path.resolve(Root));
 		}
 
 		expect(ResolveLogsDirectory({}, { LAND_LOGS_DIR: Root })).toBe(
@@ -177,10 +180,10 @@ describe("RunLog", () => {
 			{ logsLocation: { path: Root } },
 
 			{
-			Now: new Date(2026, 11, 28, 15, 5, 0, 1),
-			ParentProcessID: 65500,
-			ProcessID: 70001,
-		},
+				Now: new Date(2026, 11, 28, 15, 5, 0, 1),
+				ParentProcessID: 65500,
+				ProcessID: 70001,
+			},
 		);
 
 		expect(Second.RunID).not.toBe(First.RunID);
@@ -249,11 +252,13 @@ describe("RunLog", () => {
 
 		expect(Unchanged.Resource.fsPath).toBe(ExtensionLog);
 
-		expect(RewriteExthostLoggerResource(
-			{ fsPath: Run.LogPath, path: Run.LogPath, scheme: "file" },
+		expect(
+			RewriteExthostLoggerResource(
+				{ fsPath: Run.LogPath, path: Run.LogPath, scheme: "file" },
 
-			Run,
-		).Rewritten).toBe(false);
+				Run,
+			).Rewritten,
+		).toBe(false);
 	});
 
 	it("InstallRunScopedExtensionHostLog patches the upstream logger class", async () => {

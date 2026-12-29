@@ -5,11 +5,8 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
-
 import EmbeddingModelsOf from "../Function/EmbeddingModelsOf.js";
 
 /** Embedding-model notification routes. */

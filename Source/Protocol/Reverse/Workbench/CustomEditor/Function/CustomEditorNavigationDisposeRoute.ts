@@ -5,13 +5,9 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
 import CustomEditorArgumentOf from "../../../CustomEditor/Function/CustomEditorArgumentOf.js";
-
 import CustomEditorHandleOf from "../../../CustomEditor/Function/CustomEditorHandleOf.js";
 
 /** Custom-editor navigation disposal route (notification). */

@@ -80,11 +80,8 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1133,11 +1130,13 @@ describe("Cocoon build variants", () => {
 			await import("../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js")
 		).default;
 
-		expect(fs.readFileSync(
-			ResolveEntryFile("Worker/Entry/WorkerEntry.js"),
+		expect(
+			fs.readFileSync(
+				ResolveEntryFile("Worker/Entry/WorkerEntry.js"),
 
-			"utf8",
-		)).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
+				"utf8",
+			),
+		).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
 
 		const StdioEntryText = fs.readFileSync(
 			ResolveEntryFile("Stdio/Entry/StdioChildEntry.js"),

@@ -5,9 +5,7 @@
  */
 
 import type SpanAttributes from "../Type/SpanAttributes.js";
-
 import CaptureSpan from "./CaptureSpan.js";
-
 import NowNano from "./NowNano.js";
 
 /**
@@ -31,15 +29,22 @@ export default async <Result>(
 
 		return Output;
 	} catch (Error) {
-		CaptureSpan(Name.endsWith(":error") ? Name : `${Name}:error`, StartNano, NowNano(), [
-			...Attributes,
-
+		CaptureSpan(
+			Name.endsWith(":error") ? Name : `${Name}:error`,
+			StartNano,
+			NowNano(),
 			[
-				"error",
+				...Attributes,
 
-				String((Error as Error | null | undefined)?.message ?? Error),
+				[
+					"error",
+
+					String(
+						(Error as Error | null | undefined)?.message ?? Error,
+					),
+				],
 			],
-		]);
+		);
 
 		throw Error;
 	}

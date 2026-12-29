@@ -5,27 +5,16 @@
  */
 
 import { NormalizeURI } from "../../../../InitData.js";
-
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
-import ActivateEditor from "../../../Editor/Function/ActivateEditor.js";
-
-import AttachEditor from "../../../Editor/Function/AttachEditor.js";
-
-import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
-
-import ApplyLegacySelection from "../../../Legacy/Function/ApplyLegacySelection.js";
-
-import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
-
-import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
-
-import EditorDTOOf from "../../../Normalize/Editor/Function/EditorDTOOf.js";
-
 import KeyOf from "../../../../Reverse/Documents/Function/DocumentKeyOf.js";
-
+import ActivateEditor from "../../../Editor/Function/ActivateEditor.js";
+import AttachEditor from "../../../Editor/Function/AttachEditor.js";
+import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
+import ApplyLegacySelection from "../../../Legacy/Function/ApplyLegacySelection.js";
+import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
+import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
+import EditorDTOOf from "../../../Normalize/Editor/Function/EditorDTOOf.js";
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
-
 import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `window.didChangeActiveTextEditor`. */
@@ -45,12 +34,14 @@ export default async (
 		Record?.uri ?? Record?.resource ?? Record?.uriComponents,
 	);
 
-	if (!(
-		Normalized &&
-		typeof Normalized === "object" &&
-		typeof Normalized.scheme === "string" &&
-		typeof Normalized.path === "string"
-	)) {
+	if (
+		!(
+			Normalized &&
+			typeof Normalized === "object" &&
+			typeof Normalized.scheme === "string" &&
+			typeof Normalized.path === "string"
+		)
+	) {
 		await SendDocumentsDelta(State, { newActiveEditor: null });
 
 		ActivateEditor(Flow, null, Method);

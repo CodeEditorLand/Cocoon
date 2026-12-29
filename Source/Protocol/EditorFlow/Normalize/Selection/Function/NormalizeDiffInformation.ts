@@ -4,10 +4,8 @@
  * @module Protocol/EditorFlow/Normalize/Selection/Function/NormalizeDiffInformation
  */
 
-import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import NormalizeRequiredURI from "../../../../Reverse/Documents/Function/RequiredURIOf.js";
-
+import { gRPCError, gRPCStatus } from "../../../../Server.js";
 import DiffLineChangeOf from "./DiffLineChangeOf.js";
 
 /** Normalizes vanilla `ITextEditorDiffInformation[] | undefined`. */

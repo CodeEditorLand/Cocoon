@@ -22,7 +22,6 @@
 import { describe, expect, it } from "vitest";
 
 import { RouteFacts } from "../../Source/Protocol/Generated/ReversePolicy.js";
-
 import SCMHistoryMethodTable, {
 	DeriveSCMHistoryMethodTable,
 } from "../../Source/Protocol/Reverse/SCM/History/Value/SCMHistoryMethodTable.js";
@@ -60,12 +59,12 @@ describe("SCM history method table", () => {
 		for (const Row of SCMHistoryMethodTable) {
 			expect(
 				RouteFacts.filter(
-				(Fact) =>
-					Fact.Key === Row.Wire &&
-					Fact.Shape === "ExtHostSCM" &&
-					Fact.Kind === "Request" &&
-					Fact.Proxy === Row.Proxy,
-			),
+					(Fact) =>
+						Fact.Key === Row.Wire &&
+						Fact.Shape === "ExtHostSCM" &&
+						Fact.Kind === "Request" &&
+						Fact.Proxy === Row.Proxy,
+				),
 
 				`${Row.Wire} must have one generated ExtHostSCM request route fact`,
 			).toHaveLength(1);

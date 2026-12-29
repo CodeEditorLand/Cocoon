@@ -5,19 +5,12 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import CommentsLfAuthCreateSessionFromChallengesRoute from "../Function/CommentsLfAuthCreateSessionFromChallengesRoute.js";
-
 import CommentsLfAuthCreateSessionRoute from "../Function/CommentsLfAuthCreateSessionRoute.js";
-
 import CommentsLfAuthGetSessionsFromChallengesRoute from "../Function/CommentsLfAuthGetSessionsFromChallengesRoute.js";
-
 import CommentsLfAuthGetSessionsRoute from "../Function/CommentsLfAuthGetSessionsRoute.js";
-
 import CommentsLfAuthRegisterDynamicRoute from "../Function/CommentsLfAuthRegisterDynamicRoute.js";
-
 import CommentsLfAuthRegisterXaaRoute from "../Function/CommentsLfAuthRegisterXaaRoute.js";
-
 import CommentsLfAuthRemoveSessionRoute from "../Function/CommentsLfAuthRemoveSessionRoute.js";
 
 /** Auth reverse request routes. */

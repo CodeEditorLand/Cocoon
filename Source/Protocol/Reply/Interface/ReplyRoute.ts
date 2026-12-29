@@ -6,7 +6,11 @@
 
 /** Ownership value emitted by the generated MainThread protocol table or the explicit runtime classification. */
 export type ReplyOwner =
-	"StockRenderer" | "Mountain" | "Deferred" | "Split" | "Unclassified";
+	| "StockRenderer"
+	| "Mountain"
+	| "Deferred"
+	| "Split"
+	| "Unclassified";
 
 /** How Cocoon answers the ext-host request. */
 export type StockReplyMode = "None" | "AwaitRenderer";

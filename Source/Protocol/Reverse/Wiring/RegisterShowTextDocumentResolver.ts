@@ -9,8 +9,7 @@
 // import `EditorFlow` directly (the `Server` module imports Relay), so it
 // exposes a resolver hook and this module wires in the live editor mirror.
 
-import { RegisterShowTextDocumentResolver } from "../../Relay.js";
-
 import ResolveEditorIDForURI from "../../EditorFlow/Editor/Function/ResolveEditorIDForURI.js";
+import { RegisterShowTextDocumentResolver } from "../../Relay.js";
 
 export default RegisterShowTextDocumentResolver(ResolveEditorIDForURI);

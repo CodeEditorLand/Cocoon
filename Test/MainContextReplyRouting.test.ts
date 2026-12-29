@@ -2,19 +2,16 @@
  * # Cocoon/Test/MainContextReplyRouting.test.ts: typed reply routing, single settlement, timeout, cancellation and error propagation.
  */
 
+import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
-
-import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
-
 import { MainThreadMethodRows } from "../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import {
 	NewLedger,
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
-
+import ShouldRelayExtHostFrame from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
 import {
 	BeginExtHostRequest,
 	CancelExtHostRequest,
@@ -30,14 +27,9 @@ import {
 	ShouldSuppressCocoonReply,
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
-
-import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
-
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
-
 import ServerState from "../Source/Protocol/Server/Value/State.js";
-
-import ShouldRelayExtHostFrame from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
+import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
 
 const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";
 
@@ -323,9 +315,14 @@ describe("MainContext typed reply routing", () => {
 
 		ResetReplyRouting({ Clock, TimeoutMs: 100 });
 
-		const Pending = StartPending(RegisterDeferred(([] satisfies Array<[string, string, any[]]>)).get(7), 102, "$stopDebugging", [
-			"session",
-		]);
+		const Pending = StartPending(
+			RegisterDeferred([] satisfies Array<[string, string, any[]]>).get(
+				7,
+			),
+			102,
+			"$stopDebugging",
+			["session"],
+		);
 
 		Clock.Advance(100);
 
@@ -348,7 +345,9 @@ describe("MainContext typed reply routing", () => {
 		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 1000 });
 
 		const Pending = StartPending(
-			RegisterDeferred(([] satisfies Array<[string, string, any[]]>)).get(7),
+			RegisterDeferred([] satisfies Array<[string, string, any[]]>).get(
+				7,
+			),
 
 			103,
 
@@ -371,7 +370,9 @@ describe("MainContext typed reply routing", () => {
 	it("cancels a pending wait from its cancellation token", async () => {
 		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 1000 });
 
-		const Registered = RegisterDeferred(([] satisfies Array<[string, string, any[]]>));
+		const Registered = RegisterDeferred(
+			[] satisfies Array<[string, string, any[]]>,
+		);
 
 		const Listeners: Array<() => void> = [];
 
@@ -408,7 +409,9 @@ describe("MainContext typed reply routing", () => {
 		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 1000 });
 
 		const Pending = StartPending(
-			RegisterDeferred(([] satisfies Array<[string, string, any[]]>)).get(7),
+			RegisterDeferred([] satisfies Array<[string, string, any[]]>).get(
+				7,
+			),
 
 			105,
 
@@ -450,7 +453,9 @@ describe("MainContext typed reply routing", () => {
 		const Generation = ReplyRoutingSnapshot()["Generation"] as number;
 
 		const Pending = StartPending(
-			RegisterDeferred(([] satisfies Array<[string, string, any[]]>)).get(7),
+			RegisterDeferred([] satisfies Array<[string, string, any[]]>).get(
+				7,
+			),
 
 			107,
 
@@ -513,10 +518,9 @@ describe("MainContext typed reply routing", () => {
 	});
 
 	it("prefers explicit generated contract fields when the generator emits them", () => {
-		const Row = MainThreadMethodRows["MainThreadCommandsShape/$executeCommand"]! as unknown as Record<
-			string,
-			unknown
-		>;
+		const Row = MainThreadMethodRows[
+			"MainThreadCommandsShape/$executeCommand"
+		]! as unknown as Record<string, unknown>;
 
 		const Saved = new Map<string, unknown>();
 
@@ -548,11 +552,13 @@ describe("MainContext typed reply routing", () => {
 
 			Row["RequiresReplyRouting"] = true;
 
-			expect(ResolveReplyRoute(
-				"ExtHostRPC/MainThreadCommandsShape",
+			expect(
+				ResolveReplyRoute(
+					"ExtHostRPC/MainThreadCommandsShape",
 
-				"$executeCommand",
-			)).toMatchObject({
+					"$executeCommand",
+				),
+			).toMatchObject({
 				Deferred: true,
 
 				MountainForward: false,
@@ -576,11 +582,13 @@ describe("MainContext typed reply routing", () => {
 
 			Row["MountainReply"] = "RelayResult";
 
-			expect(ResolveReplyRoute(
-				"ExtHostRPC/MainThreadCommandsShape",
+			expect(
+				ResolveReplyRoute(
+					"ExtHostRPC/MainThreadCommandsShape",
 
-				"$executeCommand",
-			)).toMatchObject({
+					"$executeCommand",
+				),
+			).toMatchObject({
 				Deferred: false,
 
 				MountainForward: true,
@@ -602,10 +610,9 @@ describe("MainContext typed reply routing", () => {
 	});
 
 	it("refuses a generated row missing explicit contract fields instead of deriving from Owner and ReturnVoid", () => {
-		const Row = MainThreadMethodRows["MainThreadCommandsShape/$executeCommand"]! as unknown as Record<
-			string,
-			unknown
-		>;
+		const Row = MainThreadMethodRows[
+			"MainThreadCommandsShape/$executeCommand"
+		]! as unknown as Record<string, unknown>;
 
 		const Saved = Row["RawRelay"];
 
@@ -658,21 +665,23 @@ describe("MainContext typed reply routing", () => {
 			},
 		);
 
-		await expect(WithExtHostRequest(
-			BeginExtHostRequest(
-				300,
+		await expect(
+			WithExtHostRequest(
+				BeginExtHostRequest(
+					300,
 
-				1,
+					1,
 
-				"$openUri",
+					"$openUri",
 
-				8,
+					8,
 
-				"MainThreadWindowShape",
+					"MainThreadWindowShape",
+				),
+
+				() => Registered.get(8).$openUri(),
 			),
-
-			() => Registered.get(8).$openUri(),
-		)).resolves.toBe("mountain");
+		).resolves.toBe("mountain");
 
 		expect(Calls).toHaveLength(1);
 
@@ -740,23 +749,25 @@ describe("MainContext typed reply routing", () => {
 			"$startDebugging",
 		);
 
-		expect(DecodeRendererReply(Validated.Frame, {
-			Cancel: () => undefined,
+		expect(
+			DecodeRendererReply(Validated.Frame, {
+				Cancel: () => undefined,
 
-			Generation: 1,
+				Generation: 1,
 
-			Method: "$startDebugging",
+				Method: "$startDebugging",
 
-			RequestID: 500,
+				RequestID: 500,
 
-			Route,
+				Route,
 
-			Settle: () => undefined,
+				Settle: () => undefined,
 
-			Surface: "ExtHostRPC/MainThreadDebugServiceShape",
+				Surface: "ExtHostRPC/MainThreadDebugServiceShape",
 
-			Wire: "startDebugging",
-		})).toMatchObject({
+				Wire: "startDebugging",
+			}),
+		).toMatchObject({
 			Generation: 1,
 
 			Kind: "Result",
@@ -774,10 +785,9 @@ describe("MainContext typed reply routing", () => {
 	});
 
 	it("withholds the raw frame for a Mountain-owned row and relays a stock-owned row", () => {
-		const Row = MainThreadMethodRows["MainThreadCommandsShape/$executeCommand"]! as unknown as Record<
-			string,
-			unknown
-		>;
+		const Row = MainThreadMethodRows[
+			"MainThreadCommandsShape/$executeCommand"
+		]! as unknown as Record<string, unknown>;
 
 		const Saved = new Map<string, unknown>();
 

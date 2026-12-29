@@ -5,7 +5,6 @@
  */
 
 import { MountainGRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
-
 import {
 	MOUNTAIN_GRPC_PORT,
 	ReadEnvironmentText,
