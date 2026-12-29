@@ -24,6 +24,8 @@ import type MessagePortLike from "../../Port/Interface/MessagePortLike.js";
 
 import type StdioRunOptions from "../Interface/StdioRunOptions.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Spawns the extension-host child and runs the handshake over stdio framing. */
 export default async (Options: StdioRunOptions): Promise<() => void> => {
 	const Child = spawn(
@@ -33,7 +35,7 @@ export default async (Options: StdioRunOptions): Promise<() => void> => {
 
 		{
 			env: {
-				...process.env,
+				...ReadEnvironment(),
 
 				LAND_VSCODE_OUT: Options.Out,
 

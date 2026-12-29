@@ -38,6 +38,8 @@ import RequireTLS from "../Address/RequireTLS.js";
 
 import SplitAddress from "../Address/SplitAddress.js";
 
+import { ReadVineAuthToken } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /**
  * Creates the Relay hook that forwards `MainThread*Shape` `Relay` calls to
  * Mountain's `Vine.CocoonService/ProcessMountainRequest` over loopback gRPC.
@@ -115,7 +117,7 @@ export default (Options: RelayOptions = {}): RelayHook => {
 
 		const Address = Options.Address ?? RelayAddress();
 
-		const Token = Options.Token ?? process.env["VINE_AUTH_TOKEN"]?.trim();
+		const Token = Options.Token ?? ReadVineAuthToken()?.trim();
 
 		const WireMethod = RelayMethod(Surface, Method);
 

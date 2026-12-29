@@ -30,7 +30,12 @@ import EncodeFrame from "../Function/EncodeFrame.js";
 
 import ReadFrame from "../Function/ReadFrame.js";
 
-const Out = process.env["LAND_VSCODE_OUT"];
+import {
+	ReadEnvironmentText,
+	ReadLandVSCodeOut,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+const Out = ReadLandVSCodeOut();
 
 process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
 
@@ -70,7 +75,7 @@ process.stdin.on("end", () => process.exit(0));
 
 process.stdin.resume();
 
-const ParentPID = Number(process.env["VSCODE_PARENT_PID"] ?? "0");
+const ParentPID = Number(ReadEnvironmentText("VSCODE_PARENT_PID") ?? "0");
 
 if (ParentPID > 0) {
 	setInterval(() => {

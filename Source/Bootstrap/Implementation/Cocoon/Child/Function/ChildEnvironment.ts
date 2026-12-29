@@ -4,6 +4,8 @@
  * @module Bootstrap/Cocoon/Child/Function/ChildEnvironment
  */
 
+import { ReadVSCodeExtHostIPCHook } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Environment keys applied to the extension-host child process. */
 export default (
 	Out: string,
@@ -13,7 +15,7 @@ export default (
 	return {
 		LAND_VSCODE_OUT: Out,
 
-		VSCODE_EXTHOST_IPC_HOOK: process.env["VSCODE_EXTHOST_IPC_HOOK"] ?? "",
+		VSCODE_EXTHOST_IPC_HOOK: ReadVSCodeExtHostIPCHook() ?? "",
 
 		VSCODE_PARENT_PID: String(ParentPID),
 

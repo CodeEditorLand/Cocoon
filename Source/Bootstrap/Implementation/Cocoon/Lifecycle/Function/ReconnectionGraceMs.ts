@@ -4,8 +4,10 @@
  * @module Bootstrap/Cocoon/Lifecycle/Function/ReconnectionGraceMs
  */
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Reads the reconnection grace window from the environment (ms). */
-export default (Env: NodeJS.ProcessEnv = process.env): number => {
+export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): number => {
 	const Raw = Env["VSCODE_RECONNECTION_GRACE_TIME"]?.trim();
 
 	if (!Raw) return 0;

@@ -403,6 +403,8 @@ import {
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
 
 import {
@@ -681,7 +683,7 @@ await (async (): Promise<void> => {
 			process.exit(0);
 		});
 
-		const ExitAfter = process.env["LAND_SHIM_EXIT_AFTER_MS"];
+		const ExitAfter = ReadEnvironmentText("LAND_SHIM_EXIT_AFTER_MS");
 
 		if (ExitAfter) {
 			setTimeout(() => {
@@ -948,7 +950,7 @@ await (async (): Promise<void> => {
 		await HandleConnection(Socket);
 	}
 
-	const ExitAfter = process.env["LAND_SHIM_EXIT_AFTER_MS"];
+	const ExitAfter = ReadEnvironmentText("LAND_SHIM_EXIT_AFTER_MS");
 
 	if (ExitAfter) {
 		setTimeout(() => {

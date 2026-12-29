@@ -26,6 +26,11 @@
  *   `case "$method"` table, the legacy payload aliases resolve through it, and
  *   every generated row's payload mapping is valid for its declared parameters
  *   unless explicitly drift-flagged.
+ * - `parameter shapes and payloads are derived at load from method rows`:
+ *   `MainThreadParameterShapes` and `MainThreadPayloadByMethod` are load-time
+ *   projections of `MainThreadMethodRows` (plus the generated legacy payload
+ *   aliases), so the module never emits duplicated parameter or payload tables
+ *   and the equality assertions below hold by construction.
  * - `ownership is derived from stock MainThread customers with no authored ownership exceptions`:
  *   every row has a stock MainThread customer under the pinned upstream
  *   directory, the row is StockRenderer, its reason names that customer, and
@@ -503,6 +508,22 @@ describe("MainThread protocol generation", () => {
 				`legacy payload alias ${Method} has no generated payload mapping`,
 			).toBeDefined();
 		}
+
+		expect(MainThreadPayloadByMethod["$showTextDocument"]).toEqual({
+			Kind: "ShowTextDocument",
+		});
+
+		expect(MainThreadPayloadByMethod["$findFiles"]).toEqual({
+			Fields: { exclude: 2, folder: 1, include: 0, maxResults: 3 },
+
+			Kind: "Object",
+		});
+
+		expect(MainThreadPayloadByMethod["$findTextInFiles"]).toEqual({
+			Fields: { folder: 1, options: 2, pattern: 0 },
+
+			Kind: "Object",
+		});
 
 		for (const Key of UpstreamKeys) {
 			const Row = MainThreadMethodRows[Key];

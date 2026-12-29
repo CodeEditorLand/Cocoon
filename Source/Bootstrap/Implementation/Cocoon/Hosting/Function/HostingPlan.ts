@@ -12,6 +12,8 @@ import HostingVariants from "../../../../../Configuration/Variants/Value/Hosting
 
 import type HostingSelection from "../Interface/HostingSelection.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /**
  * Resolves the hosting plan for `Name` (default: the route hosting row).
  *
@@ -24,7 +26,7 @@ import type HostingSelection from "../Interface/HostingSelection.js";
 export default (
 	Name?: string,
 
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): HostingSelection => {
 	const Resolved = Name ?? HostingFor(RouteFromEnv(Env), Env).Name;
 
