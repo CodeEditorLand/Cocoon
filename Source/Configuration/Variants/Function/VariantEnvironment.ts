@@ -4,7 +4,7 @@
  * @module Variants/Function/VariantEnvironment
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import EnvValue from "./EnvValue.js";
 

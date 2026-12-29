@@ -4,7 +4,7 @@
  * @module Hooks/Enabled/Function/HooksEnabled
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import type HookName from "../Type/HookName.js";
 

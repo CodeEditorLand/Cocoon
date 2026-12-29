@@ -4,7 +4,7 @@
  * @module Bootstrap/Cocoon/Lifecycle/Function/ReconnectionGraceMs
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Reads the reconnection grace window from the environment (ms). */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): number => {

@@ -4,7 +4,7 @@
  * @module Configuration/Route/Function/TLSEnabled
  */
 
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import TLSEnv from "../Value/TLSEnv.js";
 

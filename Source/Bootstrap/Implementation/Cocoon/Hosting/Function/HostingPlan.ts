@@ -4,7 +4,7 @@
  * @module Bootstrap/Cocoon/Hosting/Function/HostingPlan
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import RouteFromEnv from "../../../../../Configuration/Route/Function/RouteFromEnv.js";
 

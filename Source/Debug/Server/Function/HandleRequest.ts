@@ -6,7 +6,7 @@
 
 import type * as HTTP from "node:http";
 
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import Compiled from "../../../Configuration/Variants/Function/Compiled.js";
 

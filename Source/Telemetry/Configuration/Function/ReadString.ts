@@ -4,7 +4,7 @@
  * @module Telemetry/Configuration/Function/ReadString
  */
 
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Reads an environment string, falling back when unset or empty. */
 export default (Key: string, Fallback: string): string => {

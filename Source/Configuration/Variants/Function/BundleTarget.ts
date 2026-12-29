@@ -4,7 +4,7 @@
  * @module Variants/Function/BundleTarget
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import ContentVariant from "./ContentVariant.js";
 

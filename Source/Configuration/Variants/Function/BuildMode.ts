@@ -4,7 +4,7 @@
  * @module Variants/Function/BuildMode
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import type BuildModeName from "../Type/BuildModeName.js";
 

@@ -4,7 +4,7 @@
  * @module Protocol/InitData/Function/URI/NormalizeURIScheme
  */
 
-import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity.js";
+import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity/Constants.js";
 
 import { IsURISchemeSyntax } from "@codeeditorland/common/Generated/URISchemeRegistry/Constants.js";
 

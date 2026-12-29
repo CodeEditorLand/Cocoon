@@ -4,7 +4,7 @@
  * @module Configuration/Route/Function/RouteFromEnv
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import type RouteRecord from "../Interface/RouteRecord.js";
 

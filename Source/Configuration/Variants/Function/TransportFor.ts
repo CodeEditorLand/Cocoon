@@ -4,7 +4,7 @@
  * @module Variants/Function/TransportFor
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import RouteFromEnv from "../../Route/Function/RouteFromEnv.js";
 

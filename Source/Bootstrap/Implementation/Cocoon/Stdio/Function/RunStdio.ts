@@ -6,7 +6,7 @@
 
 import { spawn } from "node:child_process";
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import ResolveEntryFile from "../../Entry/Function/ResolveEntryFile.js";
 

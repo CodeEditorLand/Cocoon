@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Returns the absolute logs directory named by InitData.logsLocation. */
 export default (

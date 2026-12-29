@@ -4,7 +4,7 @@
  * @module Variants/Function/ContentVariant
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import PolicyOf from "../../Route/Function/PolicyOf.js";
 

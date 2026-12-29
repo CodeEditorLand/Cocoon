@@ -4,7 +4,7 @@
  * @module Telemetry/Configuration/Function/ReadBoolean
  */
 
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Reads an environment boolean; only `false`, `0`, `off` and `""` are false. */
 export default (Key: string, Fallback: boolean): boolean => {

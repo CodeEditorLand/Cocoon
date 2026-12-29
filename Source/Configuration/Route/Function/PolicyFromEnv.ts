@@ -4,7 +4,7 @@
  * @module Configuration/Route/Function/PolicyFromEnv
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import type RelayPolicy from "../Interface/RelayPolicy.js";
 

@@ -4,7 +4,7 @@
  * @module Configuration/Route/Function/EnvValue
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Reads one environment value, trimmed, or `Fallback` when absent/empty. */
 export default (
