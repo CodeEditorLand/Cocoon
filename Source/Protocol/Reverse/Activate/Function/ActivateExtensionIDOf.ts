@@ -13,8 +13,9 @@ import { gRPCError, gRPCStatus } from "../../../Server.js";
 // Adds the request route for `ExtHostExtensionServiceShape.$activate`
 // (`$activate(extensionId: ExtensionIdentifier, reason:
 // ExtensionActivationReason): Promise<boolean>`, verified against the compiled
-// `extHostExtensionService.js` and the Water `Target/Protocol.json#shapeSignatures`
-// `$activate` row). Mountain `ActivateExtension` sends this route with the real
+// `extHostExtensionService.js` and the Rest protocol facts
+// (`Store::Contract::Proxy`/`Store::Contract::Schema` rows) `$activate` row).
+// Mountain `ActivateExtension` sends this route with the real
 // extension id so only that extension (and its dependencies) is activated,
 // instead of fanning out `$activateByEvent` to every extension that shares an
 // activation event. The boolean reply is forwarded to Mountain: `true` when the

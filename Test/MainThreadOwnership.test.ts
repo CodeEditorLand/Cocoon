@@ -518,7 +518,7 @@ describe("raw ext-host frame ownership filter", () => {
 	});
 
 	it("relays every stock-contract frame byte-identically", async () => {
-		const CssSymbols = RequestFrame(
+		const CSSSymbols = RequestFrame(
 			"$registerDocumentSymbolProvider",
 
 			[10, ["css", "scss", "less"], "CSS"],
@@ -607,7 +607,7 @@ describe("raw ext-host frame ownership filter", () => {
 		const SplitEmit = RequestFrame("$emitCodeLensEvent", [21], 1, 21);
 
 		const Frames = [
-			CssSymbols,
+			CSSSymbols,
 			JsSymbols,
 			Hover,
 			Unregister,
@@ -663,7 +663,7 @@ describe("raw ext-host frame ownership filter", () => {
 			),
 		);
 
-		expect(RelayedBytes[0]).toEqual(CssSymbols);
+		expect(RelayedBytes[0]).toEqual(CSSSymbols);
 
 		expect(RelayedBytes[1]).toEqual(JsSymbols);
 

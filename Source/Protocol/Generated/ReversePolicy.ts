@@ -4798,7 +4798,7 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 		]
 	},
 	{
-		"Reason": "FileDecoration provider relay derived by ReactorProviders from the manifest/Water facts; its dynamic provider dispatch sender is not resolved by the static sender scan",
+		"Reason": "FileDecoration provider relay derived by ReactorProviders from the generated transport manifest and Rest protocol facts; its dynamic provider dispatch sender is not resolved by the static sender scan",
 		"Keys": [
 			"$provideFileDecoration"
 		]

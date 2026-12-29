@@ -121,7 +121,7 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   Node `extensionHostProcess.js` original. Cocoon itself still produces no
 //   browser Worker bundle; the original is compiled by Rest.
 // - Verification debt: these edits are static-only; no
-//   `Element/Water/Target/` ledger, Wind `Target/` bundle, build or test run was
+//   Maintain generation ledger, Wind `Target/` bundle, build or test run was
 //   produced, so the checked-in receipts remain historical until regenerated.
 //
 // ## Limits
