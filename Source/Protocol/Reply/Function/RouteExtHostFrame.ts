@@ -5,9 +5,13 @@
  */
 
 import BeginExtHostRequest from "./BeginExtHostRequest.js";
+
 import CancelExtHostRequest from "./CancelExtHostRequest.js";
+
 import ReadExtHostFrameHeader from "./ReadExtHostFrameHeader.js";
+
 import ShapeOfExtHostRPCID from "./ShapeOfExtHostRPCID.js";
+
 import WithExtHostRequest from "./WithExtHostRequest.js";
 
 /**

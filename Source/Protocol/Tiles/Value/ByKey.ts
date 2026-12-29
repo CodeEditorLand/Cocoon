@@ -5,6 +5,7 @@
  */
 
 import type Tile from "../Interface/Tile.js";
+
 import CocoonTiles from "./CocoonTiles.js";
 
 /** Tile rows keyed by `Surface/Method`. */

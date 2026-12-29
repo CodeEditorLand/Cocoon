@@ -5,6 +5,7 @@
  */
 
 import { ReadProductURLProtocol } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
 import NormalizeURIScheme from "./NormalizeURIScheme.js";

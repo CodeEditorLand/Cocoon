@@ -5,10 +5,15 @@
  */
 
 import CreateEditorFlowState from "../../../../EditorFlow/State/Function/CreateEditorFlowState.js";
+
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
+
 import NewQuickInputMirror from "../../../QuickInput/Function/NewQuickInputMirror.js";
+
 import NewTaskMirror from "../../../Task/Function/NewTaskMirror.js";
+
 import NewTerminalMirror from "../../../Terminal/State/Function/NewTerminalMirror.js";
+
 import NewWebviewMirror from "../../../Webview/Function/NewWebviewMirror.js";
 
 /** Creates the state used by the reverse dispatcher. */

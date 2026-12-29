@@ -5,6 +5,7 @@
  */
 
 import type MountainNotificationHandler from "../../Type/MountainNotificationHandler.js";
+
 import State from "../../Value/State.js";
 
 /** Default notification handler: explicit UNIMPLEMENTED instead of hanging. */

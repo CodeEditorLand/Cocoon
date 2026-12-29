@@ -5,7 +5,9 @@
  */
 
 import CaptureSpan from "../Function/CaptureSpan.js";
+
 import TraceIdentifier from "../Function/TraceIdentifier.js";
+
 import WithSpan from "../Function/WithSpan.js";
 
 /** Default bridge object exposing the span helpers. */

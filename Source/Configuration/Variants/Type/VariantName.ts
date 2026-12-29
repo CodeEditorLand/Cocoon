@@ -5,6 +5,7 @@
  */
 
 import type BuildModeName from "./BuildModeName.js";
+
 import type ContentVariantName from "./ContentVariantName.js";
 
 /** Every Cocoon variant name. */

@@ -5,6 +5,7 @@
  */
 
 import type HostingRow from "../../../../../Configuration/Variants/Interface/HostingRow.js";
+
 import type HostingMode from "../Type/HostingMode.js";
 
 /**

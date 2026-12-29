@@ -5,6 +5,7 @@
  */
 
 import type URIHandlerEntry from "../../Interface/URIHandlerEntry.js";
+
 import State from "../../Value/State.js";
 
 /** Return the URI handlers currently registered by the ext host. */

@@ -7,7 +7,9 @@
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 import PolicyOf from "../../Route/Function/PolicyOf.js";
+
 import RouteFromEnv from "../../Route/Function/RouteFromEnv.js";
+
 import type ContentVariantName from "../Type/ContentVariantName.js";
 
 /** Resolved content variant for the build environment. */

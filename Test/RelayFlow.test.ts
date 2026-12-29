@@ -29,7 +29,9 @@
 import { describe, expect, it } from "vitest";
 
 import CreateScheduler from "../Source/Protocol/Relay/Function/Flow/CreateScheduler.js";
+
 import Fold from "../Source/Protocol/Relay/Function/Flow/Fold.js";
+
 import IsTransient from "../Source/Protocol/Relay/Function/Flow/IsTransient.js";
 
 const Bounds = {

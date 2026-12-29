@@ -5,6 +5,7 @@
  */
 
 import HandleOf from "../../Core/Identity/Function/HandleOf.js";
+
 import URIOf from "../../Core/Identity/Function/URIOf.js";
 
 /** Reads `[handle, resource]` from Mountain's language-feature arguments. */

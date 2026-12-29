@@ -23,7 +23,9 @@
  */
 
 import path from "node:path";
+
 import { pathToFileURL } from "node:url";
+
 import { parentPort, workerData } from "node:worker_threads";
 
 const { Out } = (workerData ?? {}) as { Out?: string };

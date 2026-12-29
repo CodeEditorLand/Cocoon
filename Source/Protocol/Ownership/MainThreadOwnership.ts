@@ -70,10 +70,7 @@ export type MainThreadOwnershipOwner = MainThreadOwner | "Unclassified";
 
 /** How the runtime decision was produced. */
 export type MainThreadClassification =
-	| "Row"
-	| "RawMethodContract"
-	| "NonMainThreadSurface"
-	| "Unclassified";
+	"Row" | "RawMethodContract" | "NonMainThreadSurface" | "Unclassified";
 
 export interface MainThreadOwnershipDecision {
 	readonly Owner: MainThreadOwnershipOwner;

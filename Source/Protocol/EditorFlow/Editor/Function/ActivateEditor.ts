@@ -5,7 +5,9 @@
  */
 
 import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
+
 import RequireEditor from "./RequireEditor.js";
+
 import TransitionEditor from "./TransitionEditor.js";
 
 /** Makes `ID` the active editor (or clears it) and updates editor phases. */

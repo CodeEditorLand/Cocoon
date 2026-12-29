@@ -5,11 +5,17 @@
  */
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
+
 import RequireEditor from "../../../Editor/Function/RequireEditor.js";
+
 import TransitionEditor from "../../../Editor/Function/TransitionEditor.js";
+
 import NormalizeDiffInformation from "../../../Normalize/Selection/Function/NormalizeDiffInformation.js";
+
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
+
 import ProxyOf from "../../../State/Function/ProxyOf.js";
+
 import ParseDiffPayload from "../../Parse/Function/ParseDiffPayload.js";
 
 /** Handles vanilla `ExtHostEditors$acceptEditorDiffInformation`. */

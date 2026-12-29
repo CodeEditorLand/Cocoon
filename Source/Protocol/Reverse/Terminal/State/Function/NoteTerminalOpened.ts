@@ -5,7 +5,9 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
+
 import TerminalKeyOf from "./TerminalKeyOf.js";
+
 import TerminalMirrorOf from "./TerminalMirrorOf.js";
 
 /** Records a terminal announced by `$acceptTerminalOpened`. */

@@ -5,11 +5,17 @@
  */
 
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
+
 import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
+
 import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
+
 import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
+
 import AttachEditor from "../../Editor/Function/AttachEditor.js";
+
 import SendDocumentsDelta from "../../Editor/Function/SendDocumentsDelta.js";
+
 import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
 
 /**

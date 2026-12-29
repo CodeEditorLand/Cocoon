@@ -5,13 +5,21 @@
  */
 
 import { NormalizeURI } from "../../../../InitData.js";
+
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
+
 import KeyOf from "../../../../Reverse/Documents/Function/DocumentKeyOf.js";
+
 import AttachEditor from "../../../Editor/Function/AttachEditor.js";
+
 import DetachEditor from "../../../Editor/Function/DetachEditor.js";
+
 import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
+
 import VisibleURIsOf from "../../../Legacy/Function/VisibleURIsOf.js";
+
 import EditorDTOOf from "../../../Normalize/Editor/Function/EditorDTOOf.js";
+
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
 /** Handles `$acceptVisibleEditorsChanged` / visible-editor reconciliation. */

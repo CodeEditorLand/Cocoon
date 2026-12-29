@@ -5,6 +5,7 @@
  */
 
 import StopDebug from "../../../Debug/Server/Function/Stop.js";
+
 import HooksEnabled from "../../Enabled/Function/HooksEnabled.js";
 
 /** Stops the debug server when the optional Debug hook is enabled. */

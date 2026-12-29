@@ -5,6 +5,7 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
+
 import EditorIDOf from "../../../Normalize/Editor/Function/EditorIDOf.js";
 
 /** Parses `$acceptEditorPositionData` into `[id, position]` entries. */

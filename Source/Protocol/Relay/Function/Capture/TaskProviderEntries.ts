@@ -5,6 +5,7 @@
  */
 
 import type TaskProviderEntry from "../../Interface/TaskProviderEntry.js";
+
 import State from "../../Value/State.js";
 
 /** Return the task providers currently registered by the ext host. */

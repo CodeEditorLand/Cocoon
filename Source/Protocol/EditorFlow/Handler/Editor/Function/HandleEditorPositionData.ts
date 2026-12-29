@@ -5,11 +5,17 @@
  */
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
+
 import RequireEditor from "../../../Editor/Function/RequireEditor.js";
+
 import TransitionEditor from "../../../Editor/Function/TransitionEditor.js";
+
 import NormalizeEditorPosition from "../../../Normalize/Editor/Function/NormalizeEditorPosition.js";
+
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
+
 import ProxyOf from "../../../State/Function/ProxyOf.js";
+
 import ParsePositionEntries from "../../Parse/Function/ParsePositionEntries.js";
 
 /** Handles vanilla `ExtHostEditors$acceptEditorPositionData`. */

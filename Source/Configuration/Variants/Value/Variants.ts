@@ -5,6 +5,7 @@
  */
 
 import type VariantRow from "../Interface/VariantRow.js";
+
 import type VariantName from "../Type/VariantName.js";
 
 /** Every Cocoon build configuration, preserved as a mapping. */

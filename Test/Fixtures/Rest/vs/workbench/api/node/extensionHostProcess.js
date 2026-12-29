@@ -1,10 +1,13 @@
 // Fixture extension host: full Ready -> InitData -> Initialized -> RPC handshake
 // over IPC pipe (in-process Pipe hosting) or process.parentPort (Stdio/worker).
 import fs from "node:fs";
+
 import net from "node:net";
 
 import { VSBuffer } from "../../../base/common/buffer.js";
+
 import { PersistentProtocol } from "../../../base/parts/ipc/common/ipc.net.js";
+
 import { NodeSocket } from "../../../base/parts/ipc/node/ipc.net.js";
 
 const Marker = process.env.LAND_ACTIVATION_MARKER ?? "";

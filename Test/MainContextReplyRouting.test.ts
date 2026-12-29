@@ -3,15 +3,20 @@
  */
 
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
+
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MainThreadMethodRows } from "../Source/Protocol/Generated/MainThreadProtocol.js";
+
 import {
 	NewLedger,
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
+
 import ShouldRelayExtHostFrame from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
+
 import {
 	BeginExtHostRequest,
 	CancelExtHostRequest,
@@ -27,8 +32,11 @@ import {
 	ShouldSuppressCocoonReply,
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
+
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
+
 import ServerState from "../Source/Protocol/Server/Value/State.js";
+
 import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
 
 const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";

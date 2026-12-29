@@ -6,9 +6,6 @@
 
 /** Ordered phases of one init-data resolution. */
 type Type =
-	| "InitDataBuilt"
-	| "LanguageResolved"
-	| "URISchemeResolved"
-	| "Delivered";
+	"InitDataBuilt" | "LanguageResolved" | "URISchemeResolved" | "Delivered";
 
 export type { Type as default };

@@ -5,6 +5,7 @@
  */
 
 import Active from "./Active.js";
+
 import Span from "./Span.js";
 
 /** Captures one MainContext telemetry event as a span when active. */

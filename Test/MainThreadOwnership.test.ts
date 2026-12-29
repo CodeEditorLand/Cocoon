@@ -18,7 +18,9 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,23 +29,31 @@ import {
 	MainThreadMethodRows,
 	MainThreadRawMethodContracts,
 } from "../Source/Protocol/Generated/MainThreadProtocol.js";
+
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
 } from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
+
 import {
 	LookupMainThreadOwnership,
 	MainThreadOwnershipCounts,
 	ShouldForwardToMountain,
 	ShouldRelayToRenderer,
 } from "../Source/Protocol/Ownership/MainThreadOwnership.js";
+
 import {
 	DecorationProviderEntries,
 	ResetRelayState,
 } from "../Source/Protocol/Relay.js";
+
 import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
+
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
+
 import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
+
 import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
+
 import State from "../Source/Protocol/Server/Value/State.js";
 
 const { Relay, Submit } = vi.hoisted(() => ({

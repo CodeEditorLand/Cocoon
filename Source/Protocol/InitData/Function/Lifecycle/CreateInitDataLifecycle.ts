@@ -5,6 +5,7 @@
  */
 
 import type InitDataLifecycle from "../../Interface/InitDataLifecycle.js";
+
 import type InitDataPhase from "../../Type/InitDataPhase.js";
 
 /** Creates a lifecycle at `InitDataBuilt`. */

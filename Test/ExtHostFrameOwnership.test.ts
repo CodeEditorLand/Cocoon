@@ -20,6 +20,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
 } from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
+
 import { RegisterExtHostShape } from "../Source/Protocol/Reply.js";
 
 const { Rows, RawContracts } = vi.hoisted(() => {

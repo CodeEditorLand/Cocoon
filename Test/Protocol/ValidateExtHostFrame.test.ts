@@ -17,17 +17,22 @@
 import { describe, expect, it } from "vitest";
 
 import { CreateFrameQuarantine } from "../../Source/Protocol/Validation/CreateFrameQuarantine.js";
+
 import type { FrameDiagnostic } from "../../Source/Protocol/Validation/FrameDiagnostic.js";
+
 import {
 	DefaultFrameLimit,
 	ResolveFrameLimit,
 	type FrameLimit,
 } from "../../Source/Protocol/Validation/FrameLimit.js";
+
 import {
 	FingerprintFrameBytes,
 	QuarantineExtHostFrame,
 } from "../../Source/Protocol/Validation/QuarantineExtHostFrame.js";
+
 import type { ValidatedExtHostFrame } from "../../Source/Protocol/Validation/ValidatedExtHostFrame.js";
+
 import ValidateExtHostFrame, {
 	type ValidateExtHostFrameResult,
 } from "../../Source/Protocol/Validation/ValidateExtHostFrame.js";

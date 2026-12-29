@@ -7,8 +7,11 @@
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 import type VariantRow from "../Interface/VariantRow.js";
+
 import Variants from "../Value/Variants.js";
+
 import BuildMode from "./BuildMode.js";
+
 import ContentVariant from "./ContentVariant.js";
 
 /** Resolved content and build rows for the environment. */

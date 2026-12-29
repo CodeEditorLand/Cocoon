@@ -36,7 +36,9 @@
  */
 
 import path from "node:path";
+
 import { pathToFileURL } from "node:url";
+
 import { parentPort, workerData } from "node:worker_threads";
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";

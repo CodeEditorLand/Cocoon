@@ -25,11 +25,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 import Classify from "../../Source/Protocol/MainContext/Function/Classify.js";
+
 import RelayMethod from "../../Source/Protocol/Relay/Function/Method/RelayMethod.js";
+
 import {
 	ReverseNotifications,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
+
 import CancellationTokenStub from "../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
 
 /** Builds one recording ext-host proxy state. */

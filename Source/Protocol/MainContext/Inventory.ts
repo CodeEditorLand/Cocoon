@@ -35,6 +35,7 @@ import {
 	MAIN_CONTEXT_OBSERVED,
 	MAIN_CONTEXT_SHAPE_ROWS,
 } from "../../../Configuration/Generated/MainContext.js";
+
 import { MainThreadMethodRows } from "../Generated/MainThreadProtocol.js";
 
 /** One derived MainContext shape row. */

@@ -5,10 +5,15 @@
  */
 
 import { ResetSuppressedExtHostHandles } from "../../../Ownership/ExtHostFrameOwnership.js";
+
 import ResetReplyRouting from "../../../Reply/Function/ResetReplyRouting.js";
+
 import SetRendererRelayAvailable from "../../../Reply/Function/SetRendererRelayAvailable.js";
+
 import type ExtHostSink from "../../Interface/ExtHostSink.js";
+
 import State from "../../Value/State.js";
+
 import QueueExtHostReply from "../Notification/QueueExtHostReply.js";
 
 /**

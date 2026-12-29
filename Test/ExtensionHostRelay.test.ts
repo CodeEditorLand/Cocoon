@@ -19,9 +19,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
+
 import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
+
 import MarkExtHostReady from "../Source/Protocol/Server/Function/ExtHost/MarkExtHostReady.js";
+
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
+
 import State from "../Source/Protocol/Server/Value/State.js";
 
 function CreateSink(): {

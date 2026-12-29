@@ -5,10 +5,15 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
+
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
+
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
+
 import DocumentKeyOf from "../../Documents/Function/DocumentKeyOf.js";
+
 import EditorDTOOf from "./EditorDTOOf.js";
+
 import EditorMirrorOf from "./EditorMirrorOf.js";
 
 /** Reconciles the ext-host visible-editor set with Mountain's URI snapshot. */

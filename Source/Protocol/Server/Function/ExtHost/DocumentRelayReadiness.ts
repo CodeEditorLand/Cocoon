@@ -66,6 +66,7 @@ import {
 	type Clock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";

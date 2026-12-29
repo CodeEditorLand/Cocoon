@@ -5,7 +5,9 @@
  */
 
 import CaptureSpan from "../../../Telemetry/OTLPBridge/Function/CaptureSpan.js";
+
 import type SpanAttributes from "../../../Telemetry/OTLPBridge/Type/SpanAttributes.js";
+
 import Active from "./Active.js";
 
 /** Captures one span when optional telemetry is active. */

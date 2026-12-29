@@ -12,10 +12,15 @@
  */
 
 import ShouldRelayExtHostFrame from "../../../Ownership/ExtHostFrameOwnership.js";
+
 import { QuarantineExtHostFrame } from "../../../Validation/QuarantineExtHostFrame.js";
+
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
+
 import ExtensionHostMessageMethod from "../../Value/ExtensionHostMessageMethod.js";
+
 import State from "../../Value/State.js";
+
 import RelayNotificationToMountain from "./RelayNotificationToMountain.js";
 
 /** Queues one ext-host frame for relay to Mountain as `extensionHostMessage`. */

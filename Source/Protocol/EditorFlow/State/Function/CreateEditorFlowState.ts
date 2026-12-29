@@ -5,7 +5,9 @@
  */
 
 import type EditorFlowDocument from "../../Contract/Interface/EditorFlowDocument.js";
+
 import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
+
 import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
 
 /** Creates an empty editor-flow state. */

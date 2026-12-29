@@ -5,7 +5,9 @@
  */
 
 import { SendExtensionHostTerminate } from "../../../../ReverseDefaults.js";
+
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
+
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
 
 /** Sends the vanilla ext-host terminate frame for a lifecycle notification. */

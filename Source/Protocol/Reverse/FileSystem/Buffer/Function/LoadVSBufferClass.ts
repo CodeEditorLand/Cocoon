@@ -5,9 +5,11 @@
  */
 
 import path from "node:path";
+
 import { pathToFileURL } from "node:url";
 
 import ResolveOut from "../../../../Rest/Function/ResolveOut.js";
+
 import VSBufferClassPromise from "../../State/VSBufferClassPromise.js";
 
 /** Loads the Rest output's `VSBuffer` class (same module URL as the RPC). */

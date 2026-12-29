@@ -5,9 +5,13 @@
  */
 
 import CreateEditorFlowState from "../../../EditorFlow/State/Function/CreateEditorFlowState.js";
+
 import type ReverseQuickInputMirror from "./ReverseQuickInputMirror.js";
+
 import type ReverseTaskMirror from "./ReverseTaskMirror.js";
+
 import type ReverseTerminalMirror from "./ReverseTerminalMirror.js";
+
 import type ReverseWebviewMirror from "./ReverseWebviewMirror.js";
 
 /** Per-dispatcher reverse state (views, documents, editors/tabs, terminals, tasks, webviews, quick input). */

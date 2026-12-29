@@ -5,7 +5,9 @@
  */
 
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
+
 import ProviderArgumentOf from "../../Provider/Function/ProviderArgumentOf.js";
+
 import ProviderHandleOf from "../../Provider/Function/ProviderHandleOf.js";
 
 /** Builds the `$startSearch` argument list. */

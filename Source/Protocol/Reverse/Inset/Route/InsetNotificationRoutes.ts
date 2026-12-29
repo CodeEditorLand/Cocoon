@@ -5,8 +5,11 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
+
 import InsetDisposeRoute from "../Function/InsetDisposeRoute.js";
+
 import InsetMessageRoute from "../Function/InsetMessageRoute.js";
+
 import OnDidReceiveMessageRoute from "../Function/OnDidReceiveMessageRoute.js";
 
 /** Editor-inset reverse notification routes. */

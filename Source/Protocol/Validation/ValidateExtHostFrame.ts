@@ -42,7 +42,9 @@ import type {
 	FrameDiagnostic,
 	FrameDiagnosticCode,
 } from "./FrameDiagnostic.js";
+
 import { ResolveFrameLimit, type FrameLimit } from "./FrameLimit.js";
+
 import type { ValidatedExtHostFrame } from "./ValidatedExtHostFrame.js";
 
 export type ValidateExtHostFrameResult =

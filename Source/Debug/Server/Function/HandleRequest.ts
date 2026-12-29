@@ -9,12 +9,19 @@ import type * as HTTP from "node:http";
 import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 import Compiled from "../../../Configuration/Variants/Function/Compiled.js";
+
 import State from "../Value/State.js";
+
 import CocoonEnabled from "./CocoonEnabled.js";
+
 import CocoonPort from "./CocoonPort.js";
+
 import ParseMode from "./ParseMode.js";
+
 import ReadJSONBody from "./ReadJSONBody.js";
+
 import SafeSerialize from "./SafeSerialize.js";
+
 import SendJSON from "./SendJSON.js";
 
 /** Handles one request: discovery, EH eval, introspection and 404 fallback. */

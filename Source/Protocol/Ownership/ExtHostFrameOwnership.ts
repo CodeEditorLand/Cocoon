@@ -39,8 +39,11 @@
  */
 
 import ResolveReplyRoute from "../Reply/Function/ResolveReplyRoute.js";
+
 import ShapeOfExtHostRPCID from "../Reply/Function/ShapeOfExtHostRPCID.js";
+
 import type { ReplyRoute } from "../Reply/Interface/ReplyRoute.js";
+
 import ValidateExtHostFrame from "../Validation/ValidateExtHostFrame.js";
 
 const SuppressedHandles = new Map<string, Set<number>>();

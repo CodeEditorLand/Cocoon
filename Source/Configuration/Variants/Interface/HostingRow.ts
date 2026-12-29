@@ -22,12 +22,7 @@ export default interface HostingRow {
 
 	/** Runtime mode the composition root executes for this row. */
 	readonly Mode:
-		| "InProcess"
-		| "Child"
-		| "Worker"
-		| "External"
-		| "None"
-		| "Unsupported";
+		"InProcess" | "Child" | "Worker" | "External" | "None" | "Unsupported";
 
 	/** Upstream extension-host adapter this hosting loads. */
 	readonly Entry:

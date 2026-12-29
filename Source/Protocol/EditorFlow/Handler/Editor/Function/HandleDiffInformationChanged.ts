@@ -5,13 +5,21 @@
  */
 
 import { NormalizeURI } from "../../../../InitData.js";
+
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
+
 import TransitionEditor from "../../../Editor/Function/TransitionEditor.js";
+
 import AttachLegacyEditor from "../../../Legacy/Function/AttachLegacyEditor.js";
+
 import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
+
 import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
+
 import DiffLineChangeOf from "../../../Normalize/Selection/Function/DiffLineChangeOf.js";
+
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
+
 import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptTextEditorDiffInformationChanged`. */

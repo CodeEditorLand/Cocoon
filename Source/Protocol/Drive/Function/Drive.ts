@@ -11,10 +11,12 @@ import {
 	ReadLandActivateEvent,
 	ReadLandExtensionDeltaFile,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import {
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import {
 	Sleep,
 	SystemClock,
@@ -22,8 +24,11 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import SetExtensionSnapshot from "../../MainContext/Function/SetExtensionSnapshot.js";
+
 import EmptyConfigurationChange from "../Value/EmptyConfigurationChange.js";
+
 import ApplyExtensionDelta from "./ApplyExtensionDelta.js";
+
 import ConfigurationData from "./ConfigurationData.js";
 
 /** Drives the hosted extension host after the RPC handshake. */

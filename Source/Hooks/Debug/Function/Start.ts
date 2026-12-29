@@ -5,6 +5,7 @@
  */
 
 import StartDebug from "../../../Debug/Server/Function/Start.js";
+
 import HooksEnabled from "../../Enabled/Function/HooksEnabled.js";
 
 /** Starts the debug server when the optional Debug hook is enabled. */

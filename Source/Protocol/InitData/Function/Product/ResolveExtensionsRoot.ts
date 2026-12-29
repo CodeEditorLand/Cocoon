@@ -5,6 +5,7 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
 
 /** `Out/extensions` when present, else `Out/../extensions`. */

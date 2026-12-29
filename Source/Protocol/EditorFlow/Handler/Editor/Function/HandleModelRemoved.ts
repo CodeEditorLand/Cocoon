@@ -5,9 +5,13 @@
  */
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
+
 import ApplyDocumentsAndEditorsDelta from "../../../Editor/Function/ApplyDocumentsAndEditorsDelta.js";
+
 import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
+
 import DocumentURIFromPayload from "../../../Legacy/Function/DocumentURIFromPayload.js";
+
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
 
 /** Handles `$acceptModelRemoved` (removes editors before the document). */

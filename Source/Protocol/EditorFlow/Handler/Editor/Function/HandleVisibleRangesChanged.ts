@@ -5,15 +5,25 @@
  */
 
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
+
 import RequireEditor from "../../../Editor/Function/RequireEditor.js";
+
 import TransitionEditor from "../../../Editor/Function/TransitionEditor.js";
+
 import AttachLegacyEditor from "../../../Legacy/Function/AttachLegacyEditor.js";
+
 import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
+
 import LegacyURIOf from "../../../Legacy/Function/LegacyURIOf.js";
+
 import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
+
 import EditorIDOf from "../../../Normalize/Editor/Function/EditorIDOf.js";
+
 import RangeDTOsOf from "../../../Normalize/Selection/Function/RangeDTOsOf.js";
+
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
+
 import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `$acceptVisibleRangesChanged` and the legacy visible-ranges alias. */

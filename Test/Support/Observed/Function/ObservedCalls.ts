@@ -5,6 +5,7 @@
  */
 
 import type ObservedResult from "../Interface/ObservedResult.js";
+
 import ShapeOf from "./ShapeOf.js";
 
 /** Extracts observed MainThread shapes and method pairs from Water events. */

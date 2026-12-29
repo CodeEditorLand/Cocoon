@@ -5,6 +5,7 @@
  */
 
 import { CocoonGRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
+
 import {
 	COCOON_GRPC_PORT,
 	ReadEnvironmentText,

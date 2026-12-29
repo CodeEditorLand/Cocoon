@@ -22,17 +22,24 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import LanguageFeatureRequests from "../Source/Protocol/Reverse/Language/Feature/Function/LanguageFeatureRequests.js";
+
 import RetryMissingDocument from "../Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.js";
+
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
+
 import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
+
 import {
 	ConfirmDeliveredRelayedFrame,
 	KeyOfRelayedDocument,
 	ResetDocumentRelayReadiness,
 	WaitForRelayedDocument,
 } from "../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
+
 import MarkExtHostReady from "../Source/Protocol/Server/Function/ExtHost/MarkExtHostReady.js";
+
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
+
 import State from "../Source/Protocol/Server/Value/State.js";
 
 const MissingDocumentError = (Resource: string): Error =>

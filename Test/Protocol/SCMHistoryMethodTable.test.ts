@@ -22,6 +22,7 @@
 import { describe, expect, it } from "vitest";
 
 import { RouteFacts } from "../../Source/Protocol/Generated/ReversePolicy.js";
+
 import SCMHistoryMethodTable, {
 	DeriveSCMHistoryMethodTable,
 } from "../../Source/Protocol/Reverse/SCM/History/Value/SCMHistoryMethodTable.js";

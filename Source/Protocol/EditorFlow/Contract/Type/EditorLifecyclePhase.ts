@@ -7,9 +7,6 @@
 /** Lifecycle phases of one mirrored editor. */
 
 type Type =
-	| "EditorAttached"
-	| "Active"
-	| "PropertiesChanged"
-	| "EditorDetached";
+	"EditorAttached" | "Active" | "PropertiesChanged" | "EditorDetached";
 
 export type { Type as default };

@@ -5,6 +5,7 @@
  */
 
 import { NormalizeConfigurationData } from "../../InitData.js";
+
 import EmptyConfigurationData from "./EmptyConfigurationData.js";
 
 /** Vanilla configuration data shape sent to the extension host. */

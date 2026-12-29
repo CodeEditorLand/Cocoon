@@ -5,7 +5,9 @@
  */
 
 import type SpanAttributes from "../Type/SpanAttributes.js";
+
 import CaptureSpan from "./CaptureSpan.js";
+
 import NowNano from "./NowNano.js";
 
 /**

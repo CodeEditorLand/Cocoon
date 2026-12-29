@@ -5,13 +5,17 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
 
 import type RunLogRecord from "../Interface/RunLogRecord.js";
+
 import BuildRunHeader from "./BuildRunHeader.js";
+
 import CreateRunIdentity, {
 	type CreateRunIdentityOptions,
 } from "./CreateRunIdentity.js";
+
 import ResolveLogsDirectory from "./ResolveLogsDirectory.js";
 
 /** Creates `<logs>/runs/<runID>/exthost.log`, its metadata and the current-run pointer. */

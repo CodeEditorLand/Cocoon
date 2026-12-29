@@ -5,8 +5,11 @@
  */
 
 import type Handshake from "../Interface/Handshake.js";
+
 import type HandshakeHooks from "../Interface/HandshakeHooks.js";
+
 import type HandshakeOptions from "../Interface/HandshakeOptions.js";
+
 import type Phase from "../Type/Phase.js";
 
 /** Creates a handshake state machine over the supplied hooks. */
