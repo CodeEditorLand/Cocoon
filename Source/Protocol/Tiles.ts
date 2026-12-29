@@ -12,7 +12,7 @@
  *   `Upstream` is reserved, and `NativeHandlers` is Cocoon's authored `Native`
  *   override).
  * - `Tile`: `{ ID, Surface, Method, Kind, Evidence }`; `ID` is
- *   `Cocoon/<Surface>/$<Method>`, `Surface` is a Water `ExtHostRPC/<Shape>`
+ *   `Cocoon/<Surface>/$<Method>`, `Surface` is an `ExtHostRPC/<Shape>`
  *   surface, `Method` is a `$` method, and `Evidence` is a non-empty witness.
  * - `CocoonTiles`: the 5 `DriveCalls` rows + 1 `DeltaCalls` row (`Relay` into
  *   the hosted extension host) plus the 6 `NativeHandlers` rows (`Native`
@@ -29,8 +29,8 @@
  * - `InitDataDefaults`: explicit `InitData` defaults with a reason each
  *   (`autoStart`, `uiKind`, `workspace`, `remote.isRemote`, `logLevel`,
  *   `version`, `commit`, `quality`, `appName`, telemetry seeds).
- * - `MUST` keep `ID` unique and every `Surface`/`Method` a declared Water
- *   protocol method; `Test/Tiles.test.ts` proves it.
+ * - `MUST` keep `ID` unique and every `Surface`/`Method` a declared protocol
+ *   method; `Test/Tiles.test.ts` proves it.
  *
  * ## Limits
  *

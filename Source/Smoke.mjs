@@ -390,12 +390,16 @@ try {
 
 	Build("All", "Source");
 
-	const GeneratedFiles = fs
-		.readdirSync("Configuration/Generated")
-		.filter((Entry) => !Entry.startsWith("."))
-		.sort();
+	const GeneratedDir = "Configuration/Generated";
 
-	if (GeneratedFiles.length !== 1 || GeneratedFiles[0] !== "MainContext.ts") {
+	const GeneratedFiles = fs.existsSync(GeneratedDir)
+		? fs
+				.readdirSync(GeneratedDir)
+				.filter((Entry) => !Entry.startsWith("."))
+				.sort()
+		: [];
+
+	if (GeneratedFiles.length !== 0) {
 		Fail(
 			`Configuration/Generated polluted after Source build: ${GeneratedFiles.join(", ")}`,
 		);

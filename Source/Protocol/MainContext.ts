@@ -5,17 +5,17 @@
  *
  * ## Contract
  *
- * - `SurfaceOf(Name) -> string`: exact Water surface ID `ExtHostRPC/<Shape>` for
+ * - `SurfaceOf(Name) -> string`: exact `ExtHostRPC/<Shape>` surface ID for
  *   a `MainContext` identifier.
  * - `Generated`: summary of the derived `MainContext` inventory
  *   (`Protocol/MainContext/Inventory.ts`): `Shapes` 89, `Methods` 565,
  *   `Relay` 565, `Upstream` 0 and `Digest`. The generated
  *   `Source/Protocol/Generated/MainThreadProtocol.ts` `MainThreadMethodRows`
- *   is the sole method/ownership/wire inventory; Water's generated
- *   `Configuration/Generated/MainContext.ts` now carries only shape metadata,
- *   observed keys and the canonical digest, and `Inventory.ts` derives method
- *   rows, per-shape methods, counts and lookups from those rows. Every
- *   declared method is `Relay`; `Upstream` is reserved and no longer emitted.
+ *   is the sole method/ownership/wire inventory and `MainThreadShapeRows` is
+ *   the sole 89-shape metadata inventory (including the three method-less
+ *   shapes); `Inventory.ts` derives method rows, per-shape methods, counts,
+ *   lookups and the canonical digest from that module alone. Every declared
+ *   method is `Relay`; `Upstream` is reserved and no longer emitted.
  * - `NativeHandlers`: the six Cocoon-owned bootstrap replies, keyed by exact
  *   `<Surface>/$method`; an explicit authored override on top of the generated
  *   table (`Native` kind), not a classification table.
@@ -76,11 +76,11 @@
  * - `Ledger`: per-kind call counts (`Native`, `Relay`, `Upstream`, `Discard`),
  *   per-surface rows and recorded reasons; `Snapshot(Ledger)` returns plain JSON
  *   for the debug server and gates.
- * - `MUST` keep method names identical to the Rest output `MainContext`; the
- *   `Test/MainContext.test.ts` gate proves 89 identifiers / 565 `$` methods
- *   against Water `Target/Protocol.json`, the derived inventory and the
- *   generated digest.
- *
+ * - `MUST` keep method names identical to the upstream `extHost.protocol`
+ *   MainThread shapes; the `Test/MainContext.test.ts` gate proves 89
+ *   identifiers / 565 `$` methods against the generated `MainThreadProtocol.ts`
+ *   tables and the generated digest.
+
  * ## Limits
  *
  * - Does not implement real `MainThread*Shape` behaviour: only six bootstrap

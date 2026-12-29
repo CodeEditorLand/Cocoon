@@ -20,7 +20,7 @@ import {
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import type { ExtHostRequestContext } from "../Interface/ExtHostRequestContext.js";
 

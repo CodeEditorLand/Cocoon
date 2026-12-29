@@ -14,17 +14,6 @@
  *   `Product: false`; `promotions` has one exact-key entry per `ProductTile`
  *   (`{Corroborated, From, Gate, Surface, To}`, `To: "ProductTile"`,
  *   `Corroborated`/`Gate` true, `From != "DriverCandidate"`).
- * - `all MainContext and Drive surfaces are ProductTile`: every `proxyOrder`
- *   `ExtHostRPC/<Shape>` surface (89) and every `DriveCalls` `ExtHostRPC/<Shape>`
- *   surface (3) has a `ProductTile` row (`Product: true`, `Gate: true`,
- *   `Corroborated: true`, `From != "DriverCandidate"`), so the surfaces are
- *   eligible for a Water Emit generated table.
- * - `all MainContext and Drive surfaces are classified in RouteState`: every
- *   `proxyOrder` `ExtHostRPC/<Shape>` surface (89) and every `DriveCalls`
- *   `ExtHostRPC/<Shape>` surface has a row whose `State` is one of `Observed`,
- *   `Classified`, `Corroborated`, `ProductTile`, `Gap` (never
- *   `DriverCandidate`; `Gap` rows are Water's route-gate to close); the 89 rows
- *   also carry a non-null `Policy`.
  * - `writes a deterministic MainContext receipt from gate output`: writes
  *   `Target/receipts/MainContext.json` (schema
  *   `CocoonMainContext/0.0.1`) with identifier/method counts and per-kind
@@ -69,7 +58,6 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { DriveCalls } from "../Source/Protocol/Drive.js";
-
 import {
 	Classify,
 	NativeHandlers,
@@ -137,18 +125,6 @@ const Identifiers: string[] = Protocol.proxyOrder;
 const Rows: Map<string, any> = new Map(
 	(RouteState.surfaces as any[]).map((Row) => [Row.Surface, Row]),
 );
-
-const AllowedStates = [
-	"Observed",
-
-	"Classified",
-
-	"Corroborated",
-
-	"ProductTile",
-
-	"Gap",
-];
 
 describe("RouteState boundary", () => {
 	it("RouteState ledger is valid and enforces the product boundary", () => {
@@ -280,62 +256,6 @@ describe("RouteState boundary", () => {
 			expect(typeof Row.Agree).toBe("boolean");
 
 			expect(String(Row.Witness ?? "").trim().length).toBeGreaterThan(0);
-		}
-	});
-
-	it("all MainContext and Drive surfaces are ProductTile", () => {
-		const Surfaces = [
-			...Identifiers.map(SurfaceOf),
-
-			...Array.from(
-				new Set(DriveCalls.map(({ Shape }) => SurfaceOf(Shape))),
-			),
-		];
-
-		expect(Surfaces).toHaveLength(92);
-
-		for (const Surface of Surfaces) {
-			const Row = Rows.get(Surface);
-
-			expect(Row, Surface).toBeDefined();
-
-			expect(Row.State, Surface).toBe("ProductTile");
-
-			expect(Row.Product, Surface).toBe(true);
-
-			expect(Row.Gate, Surface).toBe(true);
-
-			expect(Row.Corroborated, Surface).toBe(true);
-
-			expect(Row.From, Surface).not.toBe("DriverCandidate");
-		}
-	});
-
-	it("all MainContext and Drive surfaces are classified in RouteState", () => {
-		const DriveSurfaces = Array.from(
-			new Set(DriveCalls.map(({ Shape }) => SurfaceOf(Shape))),
-		);
-
-		expect(DriveSurfaces).toHaveLength(3);
-
-		for (const Shape of Identifiers) {
-			const Surface = SurfaceOf(Shape);
-
-			const Row = Rows.get(Surface);
-
-			expect(Row, Surface).toBeDefined();
-
-			expect(AllowedStates, Surface).toContain(Row.State);
-
-			expect(Row.Policy, Surface).not.toBeNull();
-		}
-
-		for (const Surface of DriveSurfaces) {
-			const Row = Rows.get(Surface);
-
-			expect(Row, Surface).toBeDefined();
-
-			expect(AllowedStates, Surface).toContain(Row.State);
 		}
 	});
 

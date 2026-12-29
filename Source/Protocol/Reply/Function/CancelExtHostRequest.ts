@@ -4,7 +4,7 @@
  * @module Protocol/Reply/Function/CancelExtHostRequest
  */
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import ReplyState from "../Value/ReplyState.js";
 

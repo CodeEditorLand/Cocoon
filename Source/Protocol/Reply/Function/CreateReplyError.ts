@@ -4,7 +4,7 @@
  * @module Protocol/Reply/Function/CreateReplyError
  */
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 /** Error shape understood by `SerializeError` and by the ext-host RPC serialization. */
 export interface ReplyRoutingError extends Error {

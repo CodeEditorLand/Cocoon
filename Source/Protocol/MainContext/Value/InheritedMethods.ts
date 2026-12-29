@@ -6,8 +6,9 @@
  * ## Contract
  *
  * - `InheritedMethods`: maps one `ExtHostRPC/<Shape>` surface to the methods it
- *   inherits from a base protocol interface whose generated `MainContext.ts`
- *   rows were emitted only for the sibling shape. `Classify` classifies each
+ *   inherits from a base protocol interface whose generated
+ *   `MainThreadProtocol.ts` rows were emitted only for the sibling shape.
+ *   `Classify` classifies each
  *   listed method as `Relay` so `RegisterMainContext` forwards it to Mountain
  *   with the same wire name as the generated sibling row.
  * - `ExtHostRPC/MainThreadChatAgentsShape2`: `$handleAnchorResolve` and
@@ -24,8 +25,9 @@
  *
  * ## Limits
  *
- * - Remove an entry once `MainContext.ts` regeneration emits the inherited
- *   rows; the generated row then supplies the same `Relay` classification.
+ * - Remove an entry once `MainThreadProtocol.ts` regeneration emits the
+ *   inherited rows; the generated row then supplies the same `Relay`
+ *   classification.
  */
 
 /** Inherited methods per generated surface that classify as `Relay`. */

@@ -5,20 +5,20 @@
  *
  * ## Contract
  *
- * - `generated table matches Water Protocol and is internally consistent`:
- *   reads the derived `Source/Protocol/MainContext/Inventory.ts` projection of
- *   the sole `MainThreadProtocol.ts` method inventory and Water's generated
- *   `Configuration/Generated/MainContext.ts` metadata
- *   (`MAIN_CONTEXT_ROWS` 89 shapes sorted by `Shape`, `MAIN_CONTEXT_METHODS`
- *   565 methods sorted by `Surface` then `Method`); every shape row has
- *   `Surface = ExtHostRPC/<Shape>`, `Methods` equal to Water
- *   `Target/Protocol.json` `shapeMethods[Shape]`, `State: "ProductTile"`,
- *   `Corroborated`/`Product` true and `Relay`/`Upstream` counts matching its
- *   method rows; every method row is `Kind: "Relay"` (`Upstream` is reserved)
- *   with `observed:Harness/Events.json:` or `Rest:extHost.protocol:` evidence;
- *   `RELAY_COUNT`/`UPSTREAM_COUNT` match the rows; `DIGEST` equals
- *   SHA-256 over canonical method rows `Surface\tMethod\tKind\tEvidence\n`;
- *   `Find_Shape`/`Find_Method` resolve declared rows and `undefined` otherwise.
+ * - `generated table is internally consistent`: reads the derived
+ *   `Source/Protocol/MainContext/Inventory.ts` projection of the sole
+ *   `Source/Protocol/Generated/MainThreadProtocol.ts` tables
+ *   (`MainThreadShapeRows` 89 shapes sorted by `Shape`, `MainThreadMethodRows`
+ *   565 methods and `MainThreadProtocolDigest`); every shape row has
+ *   `Surface = ExtHostRPC/<Shape>`, `Methods` equal to the declared method rows
+ *   of that shape, `State: "ProductTile"`, `Corroborated`/`Product` true and
+ *   `Relay`/`Upstream` counts matching its method rows; every method row is
+ *   `Kind: "Relay"` (`Upstream` is reserved) with
+ *   `Evidence = Rest:extHost.protocol:<Surface>/$<method>`; `RELAY_COUNT`/
+ *   `UPSTREAM_COUNT` match the rows; `DIGEST` equals SHA-256 over canonical
+ *   method rows `Surface\tMethod\tKind\tEvidence\n` and equals the generated
+ *   `MainThreadProtocolDigest`; `Find_Shape`/`Find_Method` resolve declared
+ *   rows and `undefined` otherwise.
  * - `classifies every MainContext identifier and method`: 89 identifiers / 565
  *   `$` methods; `Classify` returns `Native` for the six `NativeHandlers` keys,
  *   the generated row kind (`Relay`/`Upstream`) with the generated `Evidence`
@@ -26,17 +26,8 @@
  *   `Discard` with `Cocoon:MainContext:Unknown:` for an undeclared method;
  *   counts are Native 6, Relay 559, Upstream 0, Discard 0.
  * - `native handlers are declared protocol methods`: every `NativeHandlers` key
- *   parses as `ExtHostRPC/<Shape>/$method`, the shape is in `proxyOrder`, the
- *   method is in `shapeMethods[Shape]` and in the generated method table (no
- *   invented names).
- * - `every MainContext surface is partitioned in the Water route ledger`: reads
- *   Water `Target/Coverage.json`; all 89 `ExtHostRPC/<Shape>` surfaces are
- *   `route.declared`, appear in exactly one of `observed`, `policySkipped`,
- *   `unobservable`, `control`, `gap`, none is in `route.gap`, and
- *   `route.policyMissing` contains none of them.
- * - `every MainContext surface has a Water Policy row with evidence`: reads
- *   Water `Target/Policy.json`; all 89 `ExtHostRPC/MainThread*Shape` surfaces
- *   have a row with non-empty `Reason`, `Witness` and `Evidence`.
+ *   parses as `ExtHostRPC/<Shape>/$method`, the shape is declared and the
+ *   method is in the generated method table (no invented names).
  * - `RegisterMainContext records native and relay calls`: registers
  *   all 89 identifiers against a fake RPC and invokes all 565 methods; every
  *   call is counted in the ledger (`Native` 6, `Relay` 559, `Upstream` 0,
@@ -53,26 +44,19 @@
  *   `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
  *   resolves `undefined` instead of throwing (sync and async hooks).
  * - `Drive calls only declared ExtHostContext methods`: the five declared
- *   `Drive` calls exist in `shapeMethods` of their `ExtHost*Shape`.
- * - `MUST` fail with a clear message when Water's ledger is absent
- *   (`WATER_TARGET` or sibling `Element/Water/Target`); no silent skip.
+ *   `Drive` calls and the snapshot-delta call exist in the generated
+ *   `ReverseProtocolShapes` `ExtHost*Shape` method rows.
+ * - `MUST` fail with a clear message when the generated inventory is
+ *   inconsistent; no silent skip.
  *
  * ## Limits
  *
- * - Reads Water's `Target/` ledger at test time; it does not verify the compiled
- *   `MainContext` object from the Rest output.
- * - Checks `Policy.json` rows for presence and evidence only; Water's route gate
- *   owns `gap`/`unmatched`/`policyMissing` counts and `Emit::Gate` owns
- *   `ProductTile` promotions.
+ * - Static/unit: reads the generated module through the derived inventory; it
+ *   does not verify the compiled `MainContext` object from the Rest output and
+ *   reads no Water ledger.
  */
 
 import crypto from "node:crypto";
-
-import fs from "node:fs";
-
-import path from "node:path";
-
-import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
@@ -102,54 +86,27 @@ import {
 	UPSTREAM_COUNT,
 } from "../Source/Protocol/MainContext/Inventory.js";
 
-const Here = path.dirname(fileURLToPath(import.meta.url));
+import {
+	MainThreadMethodRows,
+	MainThreadProtocolDigest,
+	MainThreadShapeRows,
+} from "../Source/Protocol/Generated/MainThreadProtocol.js";
 
-const Target = ((): string => {
-	const Candidates = [
-		process.env["WATER_TARGET"],
-
-		path.resolve(Here, "../../Water/Target"),
-
-		path.resolve(Here, "../../../Element/Water/Target"),
-	].filter(
-		(Each): Each is string => typeof Each === "string" && Each.length > 0,
-	);
-
-	for (const Candidate of Candidates) {
-		if (fs.existsSync(path.join(Candidate, "Protocol.json"))) {
-			return Candidate;
-		}
-	}
-
-	throw new Error(
-		`Water ledger missing: expected Protocol.json under ${Candidates.join(", ")}; set WATER_TARGET`,
-	);
-})();
-
-const Protocol: any = JSON.parse(
-	fs.readFileSync(path.join(Target, "Protocol.json"), "utf8"),
-);
-
-const Coverage: any = JSON.parse(
-	fs.readFileSync(path.join(Target, "Coverage.json"), "utf8"),
-);
-
-const Policy: any = JSON.parse(
-	fs.readFileSync(path.join(Target, "Policy.json"), "utf8"),
-);
-
-const Identifiers: string[] = Protocol.proxyOrder;
+import { ReverseProtocolShapes } from "../Source/Protocol/Generated/ReverseProtocol.js";
 
 const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
 
 const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 
+const Identifiers: string[] = MAIN_CONTEXT_ROWS.map((Row) => Row.Shape);
+
 function Methods(Shape: string): string[] {
-	return (Protocol.shapeMethods[Shape] ?? []) as string[];
+	return (MAIN_CONTEXT_ROWS.find((Row) => Row.Shape === Shape)?.Methods ??
+		[]) as string[];
 }
 
 describe("MainContext boundary", () => {
-	it("generated table matches Water Protocol and is internally consistent", () => {
+	it("generated table is internally consistent", () => {
 		expect(MAIN_CONTEXT_COUNT).toBe(89);
 
 		expect(ShapeRows).toHaveLength(89);
@@ -161,6 +118,10 @@ describe("MainContext boundary", () => {
 		expect(RELAY_COUNT).toBe(565);
 
 		expect(UPSTREAM_COUNT).toBe(0);
+
+		expect(MAIN_CONTEXT_COUNT).toBe(Object.keys(MainThreadShapeRows).length);
+
+		expect(METHOD_COUNT).toBe(Object.keys(MainThreadMethodRows).length);
 
 		expect(RELAY_COUNT).toBe(
 			MethodRows.filter((Row) => Row.Kind === "Relay").length,
@@ -210,17 +171,13 @@ describe("MainContext boundary", () => {
 
 			Previous = Key;
 
+			expect(Row.Evidence).toBe(`Rest:extHost.protocol:${Key}`);
+
 			(MethodCounts[Row.Surface] ??= {
 				Relay: 0,
 
 				Upstream: 0,
 			})[Row.Kind as "Relay" | "Upstream"] += 1;
-
-			expect([
-				`observed:Harness/Events.json:${Key}`,
-
-				`Rest:extHost.protocol:${Key}`,
-			]).toContain(Row.Evidence);
 		}
 
 		for (const Row of ShapeRows) {
@@ -234,8 +191,21 @@ describe("MainContext boundary", () => {
 
 			expect(Row.Product).toBe(true);
 
+			expect(MainThreadShapeRows[Row.Shape]).toMatchObject({
+				Corroborated: Row.Corroborated,
+
+				Product: Row.Product,
+
+				Shape: Row.Shape,
+
+				State: Row.State,
+
+				Surface: Row.Surface,
+			});
+
 			const Count = MethodCounts[Row.Surface] ?? {
 				Relay: 0,
+
 				Upstream: 0,
 			};
 
@@ -266,6 +236,8 @@ describe("MainContext boundary", () => {
 		expect(
 			crypto.createHash("sha256").update(Canonical).digest("hex"),
 		).toBe(DIGEST);
+
+		expect(MainThreadProtocolDigest).toBe(DIGEST);
 
 		expect(Generated).toEqual({
 			Digest: DIGEST,
@@ -464,82 +436,6 @@ describe("MainContext boundary", () => {
 
 			Surface: "ExtHostRPC/MainThreadDiaglogsShape",
 		});
-	});
-
-	it("every MainContext surface is partitioned in the Water route ledger", () => {
-		const Declared = new Set<string>(Coverage.route.declared);
-
-		const Surfaces = Identifiers.map(SurfaceOf);
-
-		expect(Surfaces.filter((Each) => !Declared.has(Each))).toEqual([]);
-
-		const Buckets: Array<[string, Set<string>]> = [
-			["observed", new Set<string>(Coverage.route.observed)],
-
-			["policySkipped", new Set<string>(Coverage.route.policySkipped)],
-
-			["unobservable", new Set<string>(Coverage.route.unobservable)],
-
-			["control", new Set<string>(Coverage.route.control)],
-
-			["gap", new Set<string>(Coverage.route.gap)],
-		];
-
-		const Missing: string[] = [];
-
-		const Multiple: string[] = [];
-
-		for (const Surface of Surfaces) {
-			const Hits = Buckets.filter(([, Set]) => Set.has(Surface)).map(
-				([Name]) => Name,
-			);
-
-			if (Hits.length === 0) Missing.push(Surface);
-
-			if (Hits.length > 1) {
-				Multiple.push(`${Surface}:${Hits.join(",")}`);
-			}
-		}
-
-		expect(Missing).toEqual([]);
-
-		expect(Multiple).toEqual([]);
-
-		expect(
-			(Coverage.route.gap as string[]).filter((Each) =>
-				Surfaces.includes(Each),
-			),
-		).toEqual([]);
-
-		expect(
-			(Coverage.route.policyMissing as string[]).filter((Each) =>
-				Surfaces.includes(Each),
-			),
-		).toEqual([]);
-	});
-
-	it("every MainContext surface has a Water Policy row with evidence", () => {
-		const Rows = new Map<string, any>(
-			(Policy.surfaces as any[]).map((Row) => [Row.Surface, Row]),
-		);
-
-		for (const Shape of Identifiers) {
-			const Surface = SurfaceOf(Shape);
-
-			const Row = Rows.get(Surface);
-
-			expect(Row, Surface).toBeDefined();
-
-			expect(String(Row.Reason ?? "").length).toBeGreaterThan(0);
-
-			expect(
-				Array.isArray(Row.Witness) ? Row.Witness.length : 0,
-			).toBeGreaterThan(0);
-
-			expect(
-				Array.isArray(Row.Evidence) ? Row.Evidence.length : 0,
-			).toBeGreaterThan(0);
-		}
 	});
 
 	it("RegisterMainContext records native and relay calls", async () => {
@@ -916,8 +812,12 @@ describe("MainContext boundary", () => {
 	it("Drive calls only declared ExtHostContext methods", () => {
 		expect(DriveCalls).toHaveLength(5);
 
+		const Declared = new Map<string, readonly string[]>(
+			ReverseProtocolShapes.map((Row) => [Row.Name, Row.Methods]),
+		);
+
 		for (const { Shape, Method } of [...DriveCalls, ...DeltaCalls]) {
-			expect(Methods(Shape), `${Shape}/${Method}`).toContain(Method);
+			expect(Declared.get(Shape), `${Shape}/${Method}`).toContain(Method);
 		}
 	});
 

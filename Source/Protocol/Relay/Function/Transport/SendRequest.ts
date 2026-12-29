@@ -17,7 +17,7 @@ import {
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import { DecodegRPCMessage } from "@codeeditorland/wind/Target/Transport/Codec.js";
 

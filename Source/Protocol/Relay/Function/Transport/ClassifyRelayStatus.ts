@@ -4,7 +4,7 @@
  * @module Protocol/Relay/Function/Transport/ClassifyRelayStatus
  */
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 /** Maps one gRPC status code string to the shared error taxonomy. */
 export default (Status: string): ErrorCode => {

@@ -4,7 +4,7 @@
  * @module Protocol/Reply/Function/BeginExtHostRequest
  */
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import type { ExtHostRequestContext } from "../Interface/ExtHostRequestContext.js";
 

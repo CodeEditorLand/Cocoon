@@ -6,7 +6,7 @@
 
 import type { Clock } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import ReplyState from "../Value/ReplyState.js";
 

@@ -4,7 +4,7 @@
  * @module Protocol/Relay/Function/Transport/CreateRelayFailure
  */
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 /** Error shape serialized by the ext-host RPC protocol with a typed `code`. */
 export interface RelayFailure extends Error {

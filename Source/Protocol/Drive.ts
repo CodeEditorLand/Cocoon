@@ -8,8 +8,9 @@
  * - `DriveCalls`: the five declared `ExtHost*Shape` calls `Drive` makes on the
  *   hosted extension host (`$initializeWorkspace`, `$initializeConfiguration`,
  *   `$acceptConfigurationChanged`, `$startExtensionHost`, `$activateByEvent`),
- *   keyed by exact Water surface name and `$method`; `Test/MainContext.test.ts`
- *   proves each exists in Water `Target/Protocol.json` `shapeMethods`.
+ *   keyed by exact `ExtHostRPC/<Shape>` surface name and `$method`;
+ *   `Test/MainContext.test.ts` proves each exists in the generated
+ *   `ReverseProtocolShapes` rows.
  * - `DeltaCalls`: the one declared snapshot-delta call (`$deltaExtensions`) used
  *   by `ApplyExtensionDelta`; tiled alongside `DriveCalls`.
  * - `ConfigurationData(InitData?) -> object`: vanilla configuration data shape

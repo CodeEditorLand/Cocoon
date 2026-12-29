@@ -9,7 +9,7 @@
  *
  * The compiled `extHost.protocol.js` keys are interface-free names
  * (`MainThreadCommands`, `MainThreadChatAgents2`, `MainThreadDialogs`), while
- * the Water-generated table uses TypeScript interface names
+ * the generated `MainThreadProtocol.ts` table uses TypeScript interface names
  * (`MainThreadCommandsShape`, `MainThreadChatAgentsShape2`,
  * `MainThreadDiaglogsShape`). Normalize both spellings so runtime calls hit
  * the generated rows instead of classifying as `Discard`.

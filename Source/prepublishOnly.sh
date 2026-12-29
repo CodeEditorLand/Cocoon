@@ -118,11 +118,10 @@ build_source() {
 	CleanupDir=""
 }
 
-# Water-owned generated tree: declaration emit follows the imported
-# Configuration/Generated/MainContext.ts and writes .d.ts/.d.ts.map beside it.
-# Remove those build artifacts so Generated keeps only the Water-generated table
-# (MainContext.ts; the incremental emit state is typed rows in
-# Target/Knowledge.redb, not a file here).
+# Configuration/Generated carries no generated MainContext table: the sole
+# generated protocol table is Source/Protocol/Generated/MainThreadProtocol.ts,
+# owned by Maintain Codegen MainThreadProtocol. Remove any declaration emit
+# artifacts so Generated stays empty.
 clean_generated_declarations() {
 	rm -f Configuration/Generated/*.d.ts Configuration/Generated/*.d.ts.map
 }

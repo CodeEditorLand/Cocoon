@@ -4,7 +4,7 @@
  * @module Protocol/MainContext/Function/RegisterMainContext
  */
 
-import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import AwaitRendererReply from "../../Reply/Function/AwaitRendererReply.js";
 

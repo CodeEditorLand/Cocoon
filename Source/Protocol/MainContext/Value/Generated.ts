@@ -12,7 +12,7 @@ import {
 	UPSTREAM_COUNT,
 } from "../Inventory.js";
 
-/** Summary of the derived `MainContext` inventory and Water digest. */
+/** Summary of the derived `MainContext` inventory and generated protocol digest. */
 export default {
 	Digest: DIGEST,
 

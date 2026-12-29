@@ -4,13 +4,15 @@
 //
 // Source facts: Target/Knowledge.redb#Upstream.VSCodeProtocol (parsed extHost.protocol.ts)
 // Ownership contract derived from stock MainThread customers under Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts plus explicit authored Ownership exceptions (no catch-all Split)
-// Authored policy: Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs (typed wire, payload and minimal non-inferable ownership exceptions)
+// Authored policy: Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs (typed wire, payload and minimal non-inferable ownership exceptions)
 // Ownership counts: StockRenderer=565 Mountain=0 Split=0 AwaitRenderer=262 ReplyRoutingRequired=262 AuthoredOwnershipExceptions=0
 //
 // Every upstream MainThread*Shape method has one row here: wire name, explicit ownership
 // contract, parameter shape and declarative payload mapping. Do not add hand
 // rows to this file; edit the authored policy and regenerate.
 // MainThreadParameterShapes and MainThreadPayloadByMethod are derived at load from these rows.
+// MainThreadShapeRows carries every upstream MainThread* shape (including the three method-less shapes);
+// MainThreadProtocolDigest is the SHA-256 over the canonical MainContext method rows.
 
 export type MainThreadOwner = "StockRenderer" | "Mountain" | "Split";
 
@@ -97,12 +99,21 @@ export interface MainThreadRawMethodContract {
 	readonly Reason: string;
 }
 
+export interface MainThreadShapeRow {
+	readonly Corroborated: boolean;
+	readonly Product: boolean;
+	readonly Shape: string;
+	readonly State: string;
+	readonly Surface: string;
+}
+
 export interface MainThreadProtocolProvenanceRecord {
 	readonly Schema: string;
 	readonly ContractSchema: string;
 	readonly FactsPath: string;
 	readonly PolicyPath: string;
 	readonly ShapeCount: number;
+	readonly ShapeRowCount: number;
 	readonly MethodCount: number;
 	readonly LegacyWireRowCount: number;
 	readonly PayloadRowCount: number;
@@ -130,12 +141,13 @@ export const MainThreadProtocolProvenance: MainThreadProtocolProvenanceRecord = 
 	"MethodCount": 565,
 	"MountainOwnedRowCount": 0,
 	"PayloadRowCount": 545,
-	"PolicyPath": "Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs",
+	"PolicyPath": "Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs",
 	"RawMethodContractCount": 542,
 	"RefreshRouteCount": 0,
 	"ReplyRoutingRequiredCount": 262,
 	"Schema": "Land.MainThreadProtocolTable/1",
 	"ShapeCount": 86,
+	"ShapeRowCount": 89,
 	"StockOnlyRowCount": 565
 };
 
@@ -37507,6 +37519,634 @@ export const MainThreadRawMethodContracts: Readonly<Record<string, MainThreadRaw
 		"StockReply": "AwaitRenderer"
 	}
 };
+
+export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {
+	"MainThreadAiEmbeddingVectorShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadAiEmbeddingVectorShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadAiEmbeddingVectorShape"
+	},
+	"MainThreadAiRelatedInformationShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadAiRelatedInformationShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadAiRelatedInformationShape"
+	},
+	"MainThreadAiSettingsSearchShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadAiSettingsSearchShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadAiSettingsSearchShape"
+	},
+	"MainThreadAuthenticationShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadAuthenticationShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadAuthenticationShape"
+	},
+	"MainThreadBrowserTunnelProxyShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadBrowserTunnelProxyShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadBrowserTunnelProxyShape"
+	},
+	"MainThreadBrowsersShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadBrowsersShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadBrowsersShape"
+	},
+	"MainThreadBulkEditsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadBulkEditsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadBulkEditsShape"
+	},
+	"MainThreadChatAgentsShape2": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatAgentsShape2",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatAgentsShape2"
+	},
+	"MainThreadChatArtifactIntegrationsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatArtifactIntegrationsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatArtifactIntegrationsShape"
+	},
+	"MainThreadChatContextShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatContextShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatContextShape"
+	},
+	"MainThreadChatDebugShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatDebugShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatDebugShape"
+	},
+	"MainThreadChatInputNotificationShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatInputNotificationShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatInputNotificationShape"
+	},
+	"MainThreadChatOutputRendererShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatOutputRendererShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatOutputRendererShape"
+	},
+	"MainThreadChatQuotaShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatQuotaShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatQuotaShape"
+	},
+	"MainThreadChatSessionsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatSessionsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatSessionsShape"
+	},
+	"MainThreadChatStatusShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadChatStatusShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadChatStatusShape"
+	},
+	"MainThreadClipboardShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadClipboardShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadClipboardShape"
+	},
+	"MainThreadCodeMapperShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadCodeMapperShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadCodeMapperShape"
+	},
+	"MainThreadCommandsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadCommandsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadCommandsShape"
+	},
+	"MainThreadCommentThreadsViewShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadCommentThreadsViewShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadCommentThreadsViewShape"
+	},
+	"MainThreadCommentsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadCommentsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadCommentsShape"
+	},
+	"MainThreadConfigurationShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadConfigurationShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadConfigurationShape"
+	},
+	"MainThreadConsoleShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadConsoleShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadConsoleShape"
+	},
+	"MainThreadCustomEditorsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadCustomEditorsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadCustomEditorsShape"
+	},
+	"MainThreadDataChannelsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDataChannelsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDataChannelsShape"
+	},
+	"MainThreadDebugServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDebugServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDebugServiceShape"
+	},
+	"MainThreadDecorationsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDecorationsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDecorationsShape"
+	},
+	"MainThreadDiaglogsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDiaglogsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDiaglogsShape"
+	},
+	"MainThreadDiagnosticsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDiagnosticsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDiagnosticsShape"
+	},
+	"MainThreadDocumentContentProvidersShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDocumentContentProvidersShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDocumentContentProvidersShape"
+	},
+	"MainThreadDocumentDiffShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDocumentDiffShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDocumentDiffShape"
+	},
+	"MainThreadDocumentsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDocumentsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDocumentsShape"
+	},
+	"MainThreadDownloadServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadDownloadServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadDownloadServiceShape"
+	},
+	"MainThreadEditorInsetsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadEditorInsetsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadEditorInsetsShape"
+	},
+	"MainThreadEditorTabsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadEditorTabsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadEditorTabsShape"
+	},
+	"MainThreadEmbeddingsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadEmbeddingsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadEmbeddingsShape"
+	},
+	"MainThreadErrorsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadErrorsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadErrorsShape"
+	},
+	"MainThreadExtensionServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadExtensionServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadExtensionServiceShape"
+	},
+	"MainThreadFileSystemEventServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadFileSystemEventServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadFileSystemEventServiceShape"
+	},
+	"MainThreadFileSystemShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadFileSystemShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadFileSystemShape"
+	},
+	"MainThreadGitHubShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadGitHubShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadGitHubShape"
+	},
+	"MainThreadInteractiveShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadInteractiveShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadInteractiveShape"
+	},
+	"MainThreadLabelServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadLabelServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadLabelServiceShape"
+	},
+	"MainThreadLanguageFeaturesShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadLanguageFeaturesShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadLanguageFeaturesShape"
+	},
+	"MainThreadLanguageModelToolsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadLanguageModelToolsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadLanguageModelToolsShape"
+	},
+	"MainThreadLanguageModelsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadLanguageModelsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadLanguageModelsShape"
+	},
+	"MainThreadLanguagesShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadLanguagesShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadLanguagesShape"
+	},
+	"MainThreadLocalizationShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadLocalizationShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadLocalizationShape"
+	},
+	"MainThreadLoggerShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadLoggerShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadLoggerShape"
+	},
+	"MainThreadManagedSocketsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadManagedSocketsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadManagedSocketsShape"
+	},
+	"MainThreadMcpShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadMcpShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadMcpShape"
+	},
+	"MainThreadMessageServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadMessageServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadMessageServiceShape"
+	},
+	"MainThreadMeteredConnectionShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadMeteredConnectionShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadMeteredConnectionShape"
+	},
+	"MainThreadNotebookDocumentsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadNotebookDocumentsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadNotebookDocumentsShape"
+	},
+	"MainThreadNotebookEditorsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadNotebookEditorsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadNotebookEditorsShape"
+	},
+	"MainThreadNotebookKernelsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadNotebookKernelsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadNotebookKernelsShape"
+	},
+	"MainThreadNotebookRenderersShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadNotebookRenderersShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadNotebookRenderersShape"
+	},
+	"MainThreadNotebookShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadNotebookShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadNotebookShape"
+	},
+	"MainThreadOutputServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadOutputServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadOutputServiceShape"
+	},
+	"MainThreadPowerShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadPowerShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadPowerShape"
+	},
+	"MainThreadProfileContentHandlersShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadProfileContentHandlersShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadProfileContentHandlersShape"
+	},
+	"MainThreadProgressShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadProgressShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadProgressShape"
+	},
+	"MainThreadQuickDiffShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadQuickDiffShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadQuickDiffShape"
+	},
+	"MainThreadQuickOpenShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadQuickOpenShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadQuickOpenShape"
+	},
+	"MainThreadRemoteAgentHostsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadRemoteAgentHostsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadRemoteAgentHostsShape"
+	},
+	"MainThreadSCMShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadSCMShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadSCMShape"
+	},
+	"MainThreadSearchShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadSearchShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadSearchShape"
+	},
+	"MainThreadSecretStateShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadSecretStateShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadSecretStateShape"
+	},
+	"MainThreadShareShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadShareShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadShareShape"
+	},
+	"MainThreadSpeechShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadSpeechShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadSpeechShape"
+	},
+	"MainThreadStatusBarShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadStatusBarShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadStatusBarShape"
+	},
+	"MainThreadStorageShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadStorageShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadStorageShape"
+	},
+	"MainThreadTaskShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTaskShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTaskShape"
+	},
+	"MainThreadTelemetryShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTelemetryShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTelemetryShape"
+	},
+	"MainThreadTerminalServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTerminalServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTerminalServiceShape"
+	},
+	"MainThreadTerminalShellIntegrationShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTerminalShellIntegrationShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTerminalShellIntegrationShape"
+	},
+	"MainThreadTestingShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTestingShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTestingShape"
+	},
+	"MainThreadTextEditorsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTextEditorsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTextEditorsShape"
+	},
+	"MainThreadThemingShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadThemingShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadThemingShape"
+	},
+	"MainThreadTimelineShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTimelineShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTimelineShape"
+	},
+	"MainThreadTreeViewsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTreeViewsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTreeViewsShape"
+	},
+	"MainThreadTunnelServiceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadTunnelServiceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadTunnelServiceShape"
+	},
+	"MainThreadUriOpenersShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadUriOpenersShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadUriOpenersShape"
+	},
+	"MainThreadUrlsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadUrlsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadUrlsShape"
+	},
+	"MainThreadWebviewPanelsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadWebviewPanelsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadWebviewPanelsShape"
+	},
+	"MainThreadWebviewViewsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadWebviewViewsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadWebviewViewsShape"
+	},
+	"MainThreadWebviewsShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadWebviewsShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadWebviewsShape"
+	},
+	"MainThreadWindowShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadWindowShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadWindowShape"
+	},
+	"MainThreadWorkspaceShape": {
+		"Corroborated": true,
+		"Product": true,
+		"Shape": "MainThreadWorkspaceShape",
+		"State": "ProductTile",
+		"Surface": "ExtHostRPC/MainThreadWorkspaceShape"
+	}
+};
+
+export const MainThreadProtocolDigest: string = "1cf081db4f83e211a4017a447d49bbe7701f558ad343c309010c0439a5732f76";
 
 export const MainThreadMethodTable: Readonly<Record<string, string>> = {
 	"MainThreadAiEmbeddingVectorShape/$registerAiEmbeddingVectorProvider": "registerAiEmbeddingVectorProvider",
