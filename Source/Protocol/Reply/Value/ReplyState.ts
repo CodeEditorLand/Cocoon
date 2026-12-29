@@ -23,6 +23,13 @@ export interface ReplyRoutingState {
 
 	Pending: Map<number, PendingRendererReply>;
 
+	/**
+	 * Ext-host request IDs folded into one coalesced wire request, keyed by the
+	 * base request ID; the renderer's reply for the base settles every folded
+	 * wait through the same decoded envelope.
+	 */
+	Folded: Map<number, number[]>;
+
 	Owned: Map<number, number>;
 
 	Forwarded: Set<number>;
@@ -55,6 +62,8 @@ const State: ReplyRoutingState = {
 	Clock: SystemClock,
 
 	Current: undefined,
+
+	Folded: new Map(),
 
 	Forwarded: new Set(),
 

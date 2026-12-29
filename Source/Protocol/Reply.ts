@@ -62,4 +62,7 @@ export type {
 
 export type { ReplyRoutingError } from "./Reply/Function/CreateReplyError.js";
 
-export type { RendererFrameDecision } from "./Reply/Function/RouteRendererFrame.js";
+export type {
+	RendererFrameDecision,
+	RendererFrameExtra,
+} from "./Reply/Function/RouteRendererFrame.js";

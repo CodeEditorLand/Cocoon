@@ -22,11 +22,22 @@
  *   request whose reply Cocoon owns is dropped; all other frames forward
  *   unchanged. The document readiness delta is inspected once per frame and
  *   shared between the queued and delivered observations.
+ * - When the reply settles a coalesced SCM request, `RouteRendererFrame`
+ *   returns one extra delivery per folded request ID (the same reply bytes
+ *   with the request ID patched); this module writes each extra through the
+ *   same bounded queue/writer and runs its pending-wait completion. Folded
+ *   extras bypass the reverse-request filter because they are replies to
+ *   ext-host-originated raw requests, not to Cocoon-owned requests.
+ * - `WriteExtHostFrame(Bytes) -> boolean`: the shared raw writer/queue used by
+ *   both `SendToExtHost` and the SCM coalescer's synthetic error replies; it
+ *   does not run the reverse-request routing filter.
  */
 
 import RouteRendererFrame from "../../../Reply/Function/RouteRendererFrame.js";
 
 import State from "../../Value/State.js";
+
+import SCMRelayState from "../../Value/SCMRelayState.js";
 
 import {
 	ConfirmDeliveredRelayedFrame,
@@ -40,32 +51,10 @@ const MaxPendingFrames = 8192;
 /** Maximum number of renderer bytes held until the ext host is ready. */
 const MaxPendingBytes = 64 * 1024 * 1024;
 
-/** Writes or queues one renderer frame; `false` only when the queue is full. */
-export default (Bytes: Uint8Array): boolean => {
-	const Decision = RouteRendererFrame(Bytes);
-
-	if (!Decision.Forward) {
-		Decision.Complete?.();
-
-		return true;
-	}
-
-	const Delta = InspectRelayedDocumentFrame(Bytes);
-
-	NoteQueuedRelayedFrame(Bytes, Delta);
-
+/** Writes or queues one raw frame; `false` only when the queue is full. */
+export const WriteExtHostFrame = (Bytes: Uint8Array): boolean => {
 	if (State.ExtHost && State.ExtHostReady) {
-		try {
-			State.ExtHost.Send(Bytes);
-		} catch (Failure: unknown) {
-			Decision.Abort?.();
-
-			throw Failure;
-		}
-
-		ConfirmDeliveredRelayedFrame(Bytes, Delta);
-
-		Decision.Complete?.();
+		State.ExtHost.Send(Bytes);
 
 		return true;
 	}
@@ -74,8 +63,6 @@ export default (Bytes: Uint8Array): boolean => {
 		State.PendingExtHostFrames.length >= MaxPendingFrames ||
 		State.PendingExtHostBytes + Bytes.byteLength > MaxPendingBytes
 	) {
-		Decision.Abort?.();
-
 		return false;
 	}
 
@@ -83,7 +70,70 @@ export default (Bytes: Uint8Array): boolean => {
 
 	State.PendingExtHostBytes += Bytes.byteLength;
 
-	Decision.Complete?.();
+	return true;
+};
+
+/** Writes or queues one renderer frame; `false` only when the queue is full. */
+export default (Bytes: Uint8Array): boolean => {
+	const Decision = RouteRendererFrame(Bytes);
+
+	const Extras = Decision.Extras ?? [];
+
+	if (Decision.Forward) {
+		const Delta = InspectRelayedDocumentFrame(Bytes);
+
+		NoteQueuedRelayedFrame(Bytes, Delta);
+
+		let Written: boolean;
+
+		try {
+			Written = WriteExtHostFrame(Bytes);
+		} catch (Failure: unknown) {
+			Decision.Abort?.();
+
+			for (const Extra of Extras) Extra.Abort();
+
+			throw Failure;
+		}
+
+		if (!Written) {
+			Decision.Abort?.();
+
+			for (const Extra of Extras) Extra.Abort();
+
+			return false;
+		}
+
+		if (State.ExtHost && State.ExtHostReady) {
+			ConfirmDeliveredRelayedFrame(Bytes, Delta);
+		}
+
+		Decision.Complete?.();
+	} else {
+		Decision.Complete?.();
+	}
+
+	for (const Extra of Extras) {
+		let Written: boolean;
+
+		try {
+			Written = WriteExtHostFrame(Extra.Bytes);
+		} catch (Failure: unknown) {
+			Extra.Abort();
+
+			throw Failure;
+		}
+
+		if (!Written) {
+			Extra.Abort();
+
+			return false;
+		}
+
+		SCMRelayState.FannedOutReplies += 1;
+
+		Extra.Complete();
+	}
 
 	return true;
 };

@@ -10,6 +10,8 @@ import ReplyState from "../Value/ReplyState.js";
 
 const MaxOwnedRequests = 8192;
 
+const MaxFoldedRequests = 4096;
+
 /** Removes expired request IDs and caps the tracking maps. */
 export default (): void => {
 	const Now = ReplyState.Clock.Uptime();
@@ -36,5 +38,27 @@ export default (): void => {
 
 	if (ReplyState.Forwarded.size > 4096) {
 		ReplyState.Forwarded.clear();
+	}
+
+	// A folded-request entry is only useful while its base request is still
+	// waiting for the renderer reply; drop entries whose base already settled.
+	for (const BaseRequestID of [...ReplyState.Folded.keys()]) {
+		if (!ReplyState.Pending.has(BaseRequestID)) {
+			ReplyState.Folded.delete(BaseRequestID);
+		}
+	}
+
+	if (ReplyState.Folded.size > MaxFoldedRequests) {
+		const Excess = ReplyState.Folded.size - MaxFoldedRequests;
+
+		let Removed = 0;
+
+		for (const BaseRequestID of ReplyState.Folded.keys()) {
+			ReplyState.Folded.delete(BaseRequestID);
+
+			Removed += 1;
+
+			if (Removed >= Excess) break;
+		}
 	}
 };

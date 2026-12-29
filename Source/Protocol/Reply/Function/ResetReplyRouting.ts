@@ -47,6 +47,8 @@ export default (Options: ReplyRoutingOptions = {}): void => {
 
 	ReplyState.Pending.clear();
 
+	ReplyState.Folded.clear();
+
 	ReplyState.Forwarded.clear();
 
 	ReplyState.Owned.clear();

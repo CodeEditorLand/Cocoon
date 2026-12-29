@@ -86,8 +86,11 @@
  * - Does not validate request parameters beyond framing/decoding; JSON
  *   interpretation belongs to the handler boundary.
  * - The ext-host reply relay sends one unary notification per frame over a
- *   fresh HTTP/2 session (serialized in arrival order) and does not retry or
- *   batch; failures are logged and never block the local ext-host connection.
+ *   fresh HTTP/2 session (serialized in arrival order) and does not retry;
+ *   consecutive raw-relayed SCM state updates for one target fold into one
+ *   bounded merged notification (`CoalesceSCMFrame`) with folded-request reply
+ *   fan-out, and overflow is refused explicitly. Failures are logged and never
+ *   block the local ext-host connection.
  *
  * The implementation lives in `Protocol/Server/`; this module is the
  * compatibility barrel re-exporting the types, interfaces, values and
@@ -137,6 +140,22 @@ export { default as MarkExtHostReady } from "./Server/Function/ExtHost/MarkExtHo
 export { default as DecodeExtensionHostMessage } from "./Server/Function/ExtHost/DecodeExtensionHostMessage.js";
 
 export { default as EncodeNotification } from "./Server/Function/Notification/EncodeNotification.js";
+
+export { default as EncodeExtHostMessagePayload } from "./Server/Function/Notification/EncodeExtHostMessagePayload.js";
+
+export {
+	default as CoalesceSCMFrame,
+	EnqueueExtHostFrame,
+	FlushSCMRelayBatch,
+	IsSCMFrame,
+	PlanSCMFrame,
+} from "./Server/Function/Notification/CoalesceSCMFrame.js";
+
+export {
+	ResetSCMRelayState,
+	SCMRelayLimits,
+	SCMRelaySnapshot,
+} from "./Server/Value/SCMRelayState.js";
 
 export type { default as DecodedNotification } from "./Server/Interface/DecodedNotification.js";
 

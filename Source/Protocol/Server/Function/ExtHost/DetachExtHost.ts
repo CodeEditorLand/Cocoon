@@ -16,6 +16,8 @@ import type ExtHostSink from "../../Interface/ExtHostSink.js";
 
 import State from "../../Value/State.js";
 
+import { ResetSCMRelayState } from "../../Value/SCMRelayState.js";
+
 import { ResetDocumentRelayReadiness } from "./DocumentRelayReadiness.js";
 
 /**
@@ -38,6 +40,8 @@ export default (Sink?: ExtHostSink): void => {
 		ResetSuppressedExtHostHandles();
 
 		ResetReplyRouting();
+
+		ResetSCMRelayState();
 
 		SetRendererRelayAvailable(false);
 

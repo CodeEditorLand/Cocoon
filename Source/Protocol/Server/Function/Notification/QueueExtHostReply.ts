@@ -5,10 +5,22 @@
  *
  * ## Contract
  *
- * - `QueueExtHostReply(Bytes)`: appends one serialized ext-host frame to the ordered `State.ReplyQueue` relay to Mountain as `extensionHostMessage`.
+ * - `QueueExtHostReply(Bytes) -> boolean`: validates and routes one serialized
+ *   ext-host frame onto the ordered relay to Mountain as `extensionHostMessage`.
+ *   Returns `false` only when an SCM frame was refused under explicit
+ *   backpressure (`Cocoon:SCMRelay:Backpressure:...`); handled, withheld,
+ *   dropped and quarantined frames return `true`.
  * - Drops the one-byte Ready/Initialized/Terminate handshake control frames: they belong to Cocoon's own handshake with the vanilla extension host and must not reach the renderer, whose `AcquireExtensionHostPort` drives a separate Ready/Initialized handshake and whose RPCProtocol would otherwise parse them as truncated RPC messages.
  * - Applies the explicit generated ownership route to the frame it already validated (`ShouldRelayValidatedExtHostFrame`), so each ext-host frame is validated and parsed once: raw frames whose generated `RawRelay=true` relay to the stock renderer; frames with `RawRelay=false` are withheld. `RawRelay` and `MountainForward` are mutually exclusive in the generated contract (an explicit `Owner=Split` + `SideEffect=NonOverlapping` row is the only allowed overlap); unclassified methods are explicit stock-only raw relay, never both paths.
- * - `EncodeExtHostMessagePayload(Bytes)` writes the `{ "data": number[] }` JSON payload bytes directly, byte-identical to `JSON.stringify({ data: Array.from(Bytes) })` without allocating the intermediate number array or JSON string.
+ * - Raw-relayed SCM requests (`$scm:*`) go through `CoalesceSCMFrame`: a burst
+ *   of consecutive provider/group/resource-state updates for the same target
+ *   folds into one bounded merged frame with reply fan-out; every other frame
+ *   flushes the pending SCM batch first and then relays unchanged, preserving
+ *   source order. Registration/unregistration rows are never folded.
+ * - `EncodeExtHostMessagePayload(Bytes)` is re-exported from its own leaf; it
+ *   writes the `{ "data": number[] }` JSON payload bytes directly,
+ *   byte-identical to `JSON.stringify({ data: Array.from(Bytes) })` without
+ *   allocating the intermediate number array or JSON string.
  * - Relay failures are logged once per distinct message and never break the local ext-host path.
  */
 
@@ -18,47 +30,17 @@ import { QuarantineExtHostFrame } from "../../../Validation/QuarantineExtHostFra
 
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
 
-import ExtensionHostMessageMethod from "../../Value/ExtensionHostMessageMethod.js";
+import {
+	EnqueueExtHostFrame,
+	FlushSCMRelayBatch,
+	IsSCMFrame,
+	QueueSCMFrame,
+} from "./CoalesceSCMFrame.js";
 
-import State from "../../Value/State.js";
-
-import RelayNotificationToMountain from "./RelayNotificationToMountain.js";
-
-const PayloadPrefix = Buffer.from('{"data":[', "ascii");
-
-const PayloadSuffix = Buffer.from("]}", "ascii");
-
-/** Encodes the ext-host frame bytes as the `{ "data": number[] }` JSON payload. */
-export const EncodeExtHostMessagePayload = (Bytes: Uint8Array): Buffer => {
-	const Output = Buffer.allocUnsafe(
-		PayloadPrefix.length + Bytes.length * 4 + PayloadSuffix.length,
-	);
-
-	let Offset = PayloadPrefix.copy(Output, 0);
-
-	for (let Index = 0; Index < Bytes.length; Index += 1) {
-		if (Index > 0) Output[Offset++] = 0x2c;
-
-		const Value = Bytes[Index]!;
-
-		if (Value >= 100) {
-			Output[Offset++] = 0x30 + Math.floor(Value / 100);
-		}
-
-		if (Value >= 10) {
-			Output[Offset++] = 0x30 + Math.floor((Value % 100) / 10);
-		}
-
-		Output[Offset++] = 0x30 + (Value % 10);
-	}
-
-	Offset += PayloadSuffix.copy(Output, Offset);
-
-	return Output.subarray(0, Offset);
-};
+export { default as EncodeExtHostMessagePayload } from "./EncodeExtHostMessagePayload.js";
 
 /** Queues one ext-host frame for relay to Mountain as `extensionHostMessage`. */
-export default (Bytes: Uint8Array): void => {
+export default (Bytes: Uint8Array): boolean => {
 	// The vanilla ext host's handshake frames (Ready [2], Initialized [1],
 	// Terminate [3]) are addressed to Cocoon's RunPort, not to the renderer.
 	// The renderer's handshake is driven by Wind's AcquireExtensionHostPort;
@@ -69,7 +51,7 @@ export default (Bytes: Uint8Array): void => {
 		Bytes.byteLength === 1 &&
 		(Bytes[0] === 1 || Bytes[0] === 2 || Bytes[0] === 3)
 	) {
-		return;
+		return true;
 	}
 
 	// Malformed frames are quarantined, never relayed into the renderer's
@@ -89,26 +71,26 @@ export default (Bytes: Uint8Array): void => {
 			}),
 		);
 
-		return;
+		return true;
 	}
 
 	// Ownership-route policy: the explicit generated RawRelay field decides; no
 	// local ownership table or fallback is consulted here. Reuse the frame
 	// validation above instead of parsing the same frame a second time.
-	if (!ShouldRelayValidatedExtHostFrame(Validation)) return;
+	if (!ShouldRelayValidatedExtHostFrame(Validation)) return true;
 
-	const Parameter = EncodeExtHostMessagePayload(Bytes);
+	const Frame = Validation.Frame;
 
-	State.ReplyQueue = State.ReplyQueue.then(() =>
-		RelayNotificationToMountain(ExtensionHostMessageMethod, Parameter),
-	).catch((Failure: unknown) => {
-		const Message =
-			Failure instanceof Error ? Failure.message : String(Failure);
+	// Raw-relayed SCM updates are coalesced at this source before they enter
+	// the Mountain/extensionHostMessage relay; the coalescer preserves source
+	// order, settles folded reply correlations and bounds the pending batch.
+	if (IsSCMFrame(Frame) && Frame.Kind === "Request") {
+		return QueueSCMFrame(Frame, Bytes);
+	}
 
-		if (Message !== State.LastReplyError) {
-			State.LastReplyError = Message;
+	FlushSCMRelayBatch();
 
-			console.error("[cocoon] ext-host reply relay failed:", Message);
-		}
-	});
+	EnqueueExtHostFrame(Bytes);
+
+	return true;
 };
