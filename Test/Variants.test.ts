@@ -1133,13 +1133,11 @@ describe("Cocoon build variants", () => {
 			await import("../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js")
 		).default;
 
-		const WorkerEntryText = fs.readFileSync(
+		expect(fs.readFileSync(
 			ResolveEntryFile("Worker/Entry/WorkerEntry.js"),
 
 			"utf8",
-		);
-
-		expect(WorkerEntryText).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
+		)).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
 
 		const StdioEntryText = fs.readFileSync(
 			ResolveEntryFile("Stdio/Entry/StdioChildEntry.js"),

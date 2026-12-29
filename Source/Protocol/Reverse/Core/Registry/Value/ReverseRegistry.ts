@@ -19,14 +19,12 @@ import RetainedRoutes from "./RetainedRoutes.js";
 const IsRetained = (Key: string): boolean =>
 	RetainedRoutes.some((Row) => Row.Key === Key);
 
-const RuntimeRows = [
+export default CreateReverseRegistry(
+	[
 	...ReverseRoutes.filter((Row) => !IsRetained(Row.Key)),
 
 	...RetainedRoutes,
-];
-
-export default CreateReverseRegistry(
-	RuntimeRows,
+],
 
 	ReverseNotifications,
 

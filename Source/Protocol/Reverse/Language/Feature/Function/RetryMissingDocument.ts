@@ -51,8 +51,6 @@ import { ResolveOperationClass } from "@codeeditorland/common/Generated/Decision
 
 const MissingDocumentPolicy = ResolveOperationClass("Document.MissingRetry");
 
-const MissingDocumentFragment = "Unable to retrieve document from URI";
-
 const FailureMessageOf = (Failure: unknown): string => {
 	if (Failure instanceof Error) return Failure.message;
 
@@ -92,16 +90,14 @@ export default async function RetryMissingDocument<T>(
 			return await Invoke();
 		} catch (Failure: unknown) {
 			if (
-				!FailureMessageOf(Failure).includes(MissingDocumentFragment) ||
+				!FailureMessageOf(Failure).includes("Unable to retrieve document from URI") ||
 				Attempt >= MaxAttempts ||
 				Clock.Uptime() >= Deadline
 			) {
 				throw Failure;
 			}
 
-			const Slept = await Sleep(Clock, DelayMilliseconds);
-
-			if (Slept !== "Elapsed") throw Failure;
+			if ((await Sleep(Clock, DelayMilliseconds)) !== "Elapsed") throw Failure;
 
 			DelayMilliseconds *= 2;
 		}

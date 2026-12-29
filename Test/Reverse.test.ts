@@ -2344,7 +2344,7 @@ describe("Cocoon reverse bridge", () => {
 
 		MarkRelayedDocumentAdded({ path: "/a.ts", scheme: "file" });
 
-		const Reply = await Reverse.Request(
+		expect(await Reverse.Request(
 			"$provideCompletionItems",
 
 			JSON.stringify([
@@ -2358,9 +2358,7 @@ describe("Cocoon reverse bridge", () => {
 
 				null,
 			]),
-		);
-
-		expect(Reply).toBe("null");
+		)).toBe("null");
 
 		await Reverse.Request(
 			"$resolveCompletionItem",
@@ -3145,7 +3143,13 @@ describe("Cocoon reverse bridge", () => {
 
 		const Reverse = CreateReverse(RPC, ExtHostContext);
 
-		const Configuration = {
+		await Reverse.Notification(
+			"configuration.changed",
+
+			JSON.stringify({
+				change: { keys: ["css.lint.emptyRules"], overrides: [] },
+
+				configuration: {
 			defaults: {
 				contents: { css: { lint: { emptyRules: "warning" } } },
 
@@ -3153,15 +3157,7 @@ describe("Cocoon reverse bridge", () => {
 
 				overrides: [],
 			},
-		};
-
-		await Reverse.Notification(
-			"configuration.changed",
-
-			JSON.stringify({
-				change: { keys: ["css.lint.emptyRules"], overrides: [] },
-
-				configuration: Configuration,
+		},
 			}),
 		);
 

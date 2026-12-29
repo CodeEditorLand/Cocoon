@@ -17,8 +17,6 @@ export interface RewriteOutcome {
 	readonly LogPath?: string;
 }
 
-const ExtHostLogName = /^(?:remote|worker)?exthost\.log$/i;
-
 const PathOf = (Resource: any): string | undefined => {
 	if (!Resource || typeof Resource !== "object") return undefined;
 
@@ -41,7 +39,7 @@ export default (Resource: any, Run: RunLogRecord): RewriteOutcome => {
 
 	const BaseName = path.basename(SourcePath);
 
-	if (!ExtHostLogName.test(BaseName)) return { Resource, Rewritten: false };
+	if (!/^(?:remote|worker)?exthost\.log$/i.test(BaseName)) return { Resource, Rewritten: false };
 
 	const Target = path.join(Run.Directory, BaseName.toLowerCase());
 

@@ -612,9 +612,7 @@ describe("InitData boundary", () => {
 			JSON.stringify({ logsPath: LogsPath, schema: "Other/1" }),
 		);
 
-		const Ignored = BuildInitData(Out);
-
-		expect(Ignored.logsLocation).toEqual(
+		expect(BuildInitData(Out).logsLocation).toEqual(
 			URI(path.join(os.tmpdir(), "land-exthost-logs")),
 		);
 	});

@@ -89,7 +89,7 @@ describe("MainContext renderer deferral", () => {
 
 		const Debug = Locals[7];
 
-		const Context = BeginExtHostRequest(
+		const Pending = WithExtHostRequest(BeginExtHostRequest(
 			42,
 
 			1,
@@ -99,9 +99,7 @@ describe("MainContext renderer deferral", () => {
 			7,
 
 			"MainThreadDebugServiceShape",
-		);
-
-		const Pending = WithExtHostRequest(Context, () =>
+		), () =>
 			Debug.$startDebugging(undefined, { type: "node" }, {}),
 		);
 
@@ -137,9 +135,7 @@ describe("MainContext renderer deferral", () => {
 			() => Debug.$stopDebugging("session"),
 		);
 
-		const SecondDecision = RouteRendererFrame(ReplyOKJSONFrame(43, null));
-
-		SecondDecision.Complete?.();
+		RouteRendererFrame(ReplyOKJSONFrame(43, null)).Complete?.();
 
 		await expect(Second).resolves.toBeNull();
 
@@ -166,16 +162,14 @@ describe("MainContext renderer deferral", () => {
 
 		const Locals: Record<number, any> = {};
 
-		const RPC = {
+		RegisterMainContext(
+			{
 			set(Identifier: { nid: number }, Value: any) {
 				Locals[Identifier.nid] = Value;
 
 				return Value;
 			},
-		};
-
-		RegisterMainContext(
-			RPC,
+		},
 
 			{
 				MainThreadDebugServiceShape:

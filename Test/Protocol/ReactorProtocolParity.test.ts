@@ -134,11 +134,9 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 	for (let Index = 0; Index < Lines.length; Index++) {
 		const Line = Lines[Index] ?? "";
 
-		const Inline = /^\s*(?:ID:\s*)?String::from\("(Reverse\/[^"]+)"\)/.exec(
+		let Value = /^\s*(?:ID:\s*)?String::from\("(Reverse\/[^"]+)"\)/.exec(
 			Line,
-		);
-
-		let Value = Inline?.[1];
+		)?.[1];
 
 		if (!Value && /^\s*(?:ID:\s*)?String::from\(\s*$/.test(Line)) {
 			const Wrapped = /^\s*"(Reverse\/[^"]+)"\s*,?\s*$/.exec(

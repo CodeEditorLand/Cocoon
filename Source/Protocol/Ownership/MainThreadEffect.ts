@@ -234,7 +234,9 @@ export const MainThreadEffectViolations: readonly MainThreadEffectExpectation[] 
 		...MainThreadEffectRawExpectations,
 	].filter((Each) => !Each.SinglePath);
 
-const CountByKind = (): Record<MainThreadEffectKind, number> => {
+/** Counts derived from the generated rows at module load. */
+export const MainThreadEffectCounts = {
+	ByKind: ((): Record<MainThreadEffectKind, number> => {
 	const Counts: Record<MainThreadEffectKind, number> = {
 		CommandExecuted: 0,
 
@@ -259,11 +261,7 @@ const CountByKind = (): Record<MainThreadEffectKind, number> => {
 	}
 
 	return Counts;
-};
-
-/** Counts derived from the generated rows at module load. */
-export const MainThreadEffectCounts = {
-	ByKind: CountByKind(),
+})(),
 
 	Expectations: MainThreadEffectExpectations.length,
 

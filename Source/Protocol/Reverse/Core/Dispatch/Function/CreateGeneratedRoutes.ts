@@ -80,9 +80,7 @@ const ExtractSingle = (Payload: any, Name: string): any => {
 	if (Array.isArray(Payload)) return Payload[0];
 
 	if (Payload && typeof Payload === "object") {
-		const Value = Name in Payload ? Payload[Name] : undefined;
-
-		return Value ?? Payload;
+		return (Name in Payload ? Payload[Name] : undefined) ?? Payload;
 	}
 
 	return Payload;

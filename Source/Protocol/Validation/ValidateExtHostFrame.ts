@@ -147,15 +147,13 @@ const ParseJSONText = (
 	}
 
 	if (Diagnostic.Code === "ForbiddenKey") {
-		const Key = Diagnostic.Path.slice(Diagnostic.Path.lastIndexOf(".") + 1);
-
 		return {
 			Diagnostic: ErrorAt(
 				"ForbiddenJSONKey",
 
 				Offset,
 
-				`JSON payload contains forbidden key "${Key}"`,
+				`JSON payload contains forbidden key "${Diagnostic.Path.slice(Diagnostic.Path.lastIndexOf(".") + 1)}"`,
 			),
 		};
 	}

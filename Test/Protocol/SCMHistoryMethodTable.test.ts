@@ -58,16 +58,14 @@ describe("SCM history method table", () => {
 		expect(SCMHistoryMethodTable).toHaveLength(6);
 
 		for (const Row of SCMHistoryMethodTable) {
-			const Matches = RouteFacts.filter(
+			expect(
+				RouteFacts.filter(
 				(Fact) =>
 					Fact.Key === Row.Wire &&
 					Fact.Shape === "ExtHostSCM" &&
 					Fact.Kind === "Request" &&
 					Fact.Proxy === Row.Proxy,
-			);
-
-			expect(
-				Matches,
+			),
 
 				`${Row.Wire} must have one generated ExtHostSCM request route fact`,
 			).toHaveLength(1);

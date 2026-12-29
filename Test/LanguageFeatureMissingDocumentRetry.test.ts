@@ -131,7 +131,7 @@ describe("RetryMissingDocument", () => {
 	it("retries a transient missing-document failure until the provider succeeds", async () => {
 		let Calls = 0;
 
-		const Result = await RetryMissingDocument(
+		expect(await RetryMissingDocument(
 			async () => {
 				Calls++;
 
@@ -143,9 +143,7 @@ describe("RetryMissingDocument", () => {
 			500,
 
 			5,
-		);
-
-		expect(Result).toBe("provider-result");
+		)).toBe("provider-result");
 
 		expect(Calls).toBe(3);
 	});
@@ -238,9 +236,7 @@ describe("document relay readiness", () => {
 			Send: (Bytes: Uint8Array) => Frames.push(Uint8Array.from(Bytes)),
 		});
 
-		const Frame = DocumentDeltaFrame([FileURI("/d:/Developer/work/a.ts")]);
-
-		expect(SendToExtHost(Frame)).toBe(true);
+		expect(SendToExtHost(DocumentDeltaFrame([FileURI("/d:/Developer/work/a.ts")]))).toBe(true);
 
 		const Key = KeyOfRelayedDocument(
 			TaggedFileURI("file:///d%3A/Developer/work/a.ts"),

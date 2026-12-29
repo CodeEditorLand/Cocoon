@@ -37,7 +37,7 @@ export default (
 				? ShapeOfExtHostRPCID(Header.RPCID)
 				: undefined;
 
-		const Context = BeginExtHostRequest(
+		WithExtHostRequest(BeginExtHostRequest(
 			Header.RequestID,
 
 			Header.Type,
@@ -47,9 +47,7 @@ export default (
 			Header.RPCID,
 
 			Shape,
-		);
-
-		WithExtHostRequest(Context, () => Listener(Message));
+		), () => Listener(Message));
 
 		return;
 	}

@@ -108,9 +108,7 @@ function RequestFrame(
 }
 
 function RelayedMethod(Parameter: Buffer): string {
-	const Payload = JSON.parse(Parameter.toString("utf8"));
-
-	const Bytes = Uint8Array.from(Payload.data);
+	const Bytes = Uint8Array.from(JSON.parse(Parameter.toString("utf8")).data);
 
 	return new TextDecoder().decode(Bytes.subarray(7, 7 + (Bytes[6] ?? 0)));
 }
@@ -782,9 +780,7 @@ describe("CreateRelay ownership forwarding", () => {
 				[3],
 			],
 		] as Array<[string, string, any[]]>) {
-			const Result = await Hook(Surface, Method, Arguments);
-
-			expect(Result, `${Surface} ${Method}`).toBeUndefined();
+			expect(await Hook(Surface, Method, Arguments), `${Surface} ${Method}`).toBeUndefined();
 		}
 
 		expect(Submit).not.toHaveBeenCalled();
@@ -793,10 +789,8 @@ describe("CreateRelay ownership forwarding", () => {
 	it("does not record stock-owned decoration handles for the Sky aggregate provider", async () => {
 		ResetRelayState();
 
-		const Hook = CreateRelay({ Timeout: 1000 });
-
 		await expect(
-			Hook(
+			CreateRelay({ Timeout: 1000 })(
 				"ExtHostRPC/MainThreadDecorationsShape",
 
 				"$registerDecorationProvider",
@@ -1036,15 +1030,13 @@ describe("generated ownership contract invariants", () => {
 
 		expect(RegisterMain).not.toContain("DeferredShapes");
 
-		const Ownership = ReadSource(
+		expect(ReadSource(
 			"Protocol",
 
 			"Ownership",
 
 			"MainThreadOwnership.ts",
-		);
-
-		expect(Ownership).toContain("RequireExplicitRowContract");
+		)).toContain("RequireExplicitRowContract");
 
 		const Frame = ReadSource(
 			"Protocol",

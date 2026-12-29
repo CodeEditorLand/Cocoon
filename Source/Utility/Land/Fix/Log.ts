@@ -30,9 +30,7 @@ import {
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 
-const Mode = (ReadEnvironmentText(Mend) ?? "short").trim();
-
-const ModeWord = Mode.toLowerCase();
+const ModeWord = (ReadEnvironmentText(Mend) ?? "short").trim().toLowerCase();
 
 const Enabled = ModeWord !== "off";
 

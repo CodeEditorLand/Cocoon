@@ -59,12 +59,9 @@ export default async (
 		const Decoded = DecodeBase64(Base64);
 
 		if (Decoded === undefined) {
-			const HasCodec =
-				typeof (globalThis as any).Buffer?.from === "function" ||
-				typeof (globalThis as any).atob === "function";
-
 			throw new Error(
-				HasCodec
+				(typeof (globalThis as any).Buffer?.from === "function" ||
+				typeof (globalThis as any).atob === "function")
 					? "Relay:DropFileData:DecodeFailed"
 					: "Relay:DropFileData:Base64Unavailable",
 			);

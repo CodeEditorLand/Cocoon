@@ -31,9 +31,7 @@ export default async <Result>(
 
 		return Output;
 	} catch (Error) {
-		const ErrorName = Name.endsWith(":error") ? Name : `${Name}:error`;
-
-		CaptureSpan(ErrorName, StartNano, NowNano(), [
+		CaptureSpan(Name.endsWith(":error") ? Name : `${Name}:error`, StartNano, NowNano(), [
 			...Attributes,
 
 			[

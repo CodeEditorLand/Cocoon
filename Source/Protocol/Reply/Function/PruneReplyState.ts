@@ -10,8 +10,6 @@ import ReplyState from "../Value/ReplyState.js";
 
 const MaxOwnedRequests = 8192;
 
-const MaxForwardedReplies = 4096;
-
 /** Removes expired request IDs and caps the tracking maps. */
 export default (): void => {
 	const Now = ReplyState.Clock.Uptime();
@@ -36,7 +34,7 @@ export default (): void => {
 		}
 	}
 
-	if (ReplyState.Forwarded.size > MaxForwardedReplies) {
+	if (ReplyState.Forwarded.size > 4096) {
 		ReplyState.Forwarded.clear();
 	}
 };

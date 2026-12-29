@@ -104,19 +104,15 @@ describe("RunLog", () => {
 			path.resolve(Root),
 		);
 
-		const FileURL = new URL(`file:///${Root.replace(/\\/g, "/")}`).href;
-
-		expect(ResolveLogsDirectory({ logsLocation: FileURL })).toBe(
+		expect(ResolveLogsDirectory({ logsLocation: new URL(`file:///${Root.replace(/\\/g, "/")}`).href })).toBe(
 			path.resolve(Root),
 		);
 
 		if (process.platform === "win32") {
-			const Component = {
+			expect(ResolveLogsDirectory({ logsLocation: {
 				path: `/${Root.replace(/\\/g, "/")}`,
 				scheme: "file",
-			};
-
-			expect(ResolveLogsDirectory({ logsLocation: Component })).toBe(
+			} })).toBe(
 				path.resolve(Root),
 			);
 		}
@@ -177,16 +173,14 @@ describe("RunLog", () => {
 				1,
 		).toBe(1);
 
-		const SecondOptions = {
-			Now: new Date(2026, 11, 28, 15, 5, 0, 1),
-			ParentProcessID: 65500,
-			ProcessID: 70001,
-		};
-
 		const Second = PrepareRunLog(
 			{ logsLocation: { path: Root } },
 
-			SecondOptions,
+			{
+			Now: new Date(2026, 11, 28, 15, 5, 0, 1),
+			ParentProcessID: 65500,
+			ProcessID: 70001,
+		},
 		);
 
 		expect(Second.RunID).not.toBe(First.RunID);
@@ -255,13 +249,11 @@ describe("RunLog", () => {
 
 		expect(Unchanged.Resource.fsPath).toBe(ExtensionLog);
 
-		const AlreadyRunScoped = RewriteExthostLoggerResource(
+		expect(RewriteExthostLoggerResource(
 			{ fsPath: Run.LogPath, path: Run.LogPath, scheme: "file" },
 
 			Run,
-		);
-
-		expect(AlreadyRunScoped.Rewritten).toBe(false);
+		).Rewritten).toBe(false);
 	});
 
 	it("InstallRunScopedExtensionHostLog patches the upstream logger class", async () => {

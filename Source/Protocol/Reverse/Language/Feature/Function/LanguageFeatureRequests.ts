@@ -70,9 +70,7 @@ export default (): Record<string, ReverseRoute> => {
 					: KeyOfRelayedDocument(Args[1]);
 
 				if (ResourceKey) {
-					const Readiness = await WaitForRelayedDocument(ResourceKey);
-
-					if (Readiness !== "Delivered") return undefined;
+					if ((await WaitForRelayedDocument(ResourceKey)) !== "Delivered") return undefined;
 				}
 
 				const Result = await RetryMissingDocument(() =>

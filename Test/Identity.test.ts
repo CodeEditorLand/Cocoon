@@ -47,9 +47,7 @@ describe("Cocoon shared identity adoption", () => {
 	});
 
 	it("PipePath default id is a UUID v4", () => {
-		const Base = path.basename(PipePath("linux"), ".sock");
-
-		const ID = Base.replace(/^land-exthost-/, "");
+		const ID = path.basename(PipePath("linux"), ".sock").replace(/^land-exthost-/, "");
 
 		expect(ID).toMatch(UUID_V4);
 

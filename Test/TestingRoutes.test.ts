@@ -81,15 +81,13 @@ describe("Cocoon testing routes", () => {
 	});
 
 	it("records $updateController for test.poll and still forwards it", () => {
-		const Result = InterceptMainThreadCall(
+		expect(InterceptMainThreadCall(
 			"MainThreadTesting",
 
 			"$updateController",
 
 			["rust", { capabilities: 4, label: "Rust Tests" }],
-		);
-
-		expect(Result).toBeUndefined();
+		)).toBeUndefined();
 
 		expect(State.TestEvents.at(-1)).toEqual({
 			controllerID: "rust",

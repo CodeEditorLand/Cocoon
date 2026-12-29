@@ -89,9 +89,7 @@ export const CreateFrameQuarantine = (
 				Records.length > MaxRecordCount ||
 				(RetainedBytes > MaxRetainedBytes && Records.length > 0)
 			) {
-				const Evicted = Records.shift()!;
-
-				RetainedBytes -= RetainedBytesOf(Evicted);
+				RetainedBytes -= RetainedBytesOf(Records.shift()!);
 
 				DroppedCount += 1;
 			}

@@ -30,7 +30,7 @@ export default (Parameter: string): Uint8Array => {
 	let Data: unknown[];
 
 	try {
-		const Fields = ExpectRecord(
+		Data = ExpectArray(ExpectRecord(
 			Decoded.Value,
 
 			"ExtensionHostMessage",
@@ -38,9 +38,7 @@ export default (Parameter: string): Uint8Array => {
 			undefined,
 
 			{ UnknownFields: "Keep" },
-		);
-
-		Data = ExpectArray(Fields["data"], "ExtensionHostMessage.data");
+		)["data"], "ExtensionHostMessage.data");
 	} catch {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,

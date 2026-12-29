@@ -241,9 +241,7 @@ const RegisterOfRawContract = (
 	Wire: string,
 ): boolean => {
 	for (const Shape of Contract.Shapes) {
-		const Row = MainThreadMethodRows[`${Shape}/${Wire}`];
-
-		if (Row?.Register === true) return true;
+		if (MainThreadMethodRows[`${Shape}/${Wire}`]?.Register === true) return true;
 	}
 
 	return false;

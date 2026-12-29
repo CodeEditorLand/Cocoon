@@ -50,8 +50,6 @@ const Bounds = {
 
 const SCM = "ExtHostRPC/MainThreadSCMShape";
 
-const Decorations = "ExtHostRPC/MainThreadDecorationsShape";
-
 const Diagnostics = "ExtHostRPC/MainThreadDiagnosticsShape";
 
 const Request = (
@@ -93,7 +91,7 @@ describe("Relay flow controller", () => {
 
 		const Release: Array<() => void> = [];
 
-		const Send = (Entry: any): Promise<any> => {
+		const Scheduler = CreateScheduler((Entry: any): Promise<any> => {
 			Active += 1;
 
 			Peak = Math.max(Peak, Active);
@@ -105,9 +103,7 @@ describe("Relay flow controller", () => {
 					Resolve(Entry);
 				});
 			});
-		};
-
-		const Scheduler = CreateScheduler(Send, Bounds);
+		}, Bounds);
 
 		const Calls = [1, 2, 3, 4, 5].map((Value) =>
 			Scheduler.Submit(
@@ -145,15 +141,13 @@ describe("Relay flow controller", () => {
 
 		let Release!: () => void;
 
-		const Send = (Entry: any): Promise<any> => {
+		const Scheduler = CreateScheduler((Entry: any): Promise<any> => {
 			Seen.push(Entry);
 
 			return new Promise((Resolve) => {
 				Release = () => Resolve({ ok: true });
 			});
-		};
-
-		const Scheduler = CreateScheduler(Send, {
+		}, {
 			...Bounds,
 			MaxInFlight: 1,
 		});
@@ -288,7 +282,7 @@ describe("Relay flow controller", () => {
 	it("retries an idempotent request after ENHANCE_YOUR_CALM", async () => {
 		let Attempts = 0;
 
-		const Send = (): Promise<any> => {
+		const Scheduler = CreateScheduler((): Promise<any> => {
 			Attempts += 1;
 
 			if (Attempts < 3) {
@@ -300,15 +294,11 @@ describe("Relay flow controller", () => {
 			}
 
 			return Promise.resolve({ success: true });
-		};
+		}, Bounds);
 
-		const Scheduler = CreateScheduler(Send, Bounds);
-
-		const Result = await Scheduler.Submit(
-			Request("onDidChange", Decorations, [1, null]),
-		);
-
-		expect(Result).toEqual({ success: true });
+		expect(await Scheduler.Submit(
+			Request("onDidChange", "ExtHostRPC/MainThreadDecorationsShape", [1, null]),
+		)).toEqual({ success: true });
 
 		expect(Attempts).toBe(3);
 
@@ -318,7 +308,7 @@ describe("Relay flow controller", () => {
 	it("does not replay a non-idempotent SCM splice after a reset", async () => {
 		let Attempts = 0;
 
-		const Send = (): Promise<any> => {
+		const Scheduler = CreateScheduler((): Promise<any> => {
 			Attempts += 1;
 
 			return Promise.reject(
@@ -326,9 +316,7 @@ describe("Relay flow controller", () => {
 					"Relay:Stream:Stream closed with error code NGHTTP2_ENHANCE_YOUR_CALM",
 				),
 			);
-		};
-
-		const Scheduler = CreateScheduler(Send, Bounds);
+		}, Bounds);
 
 		await expect(
 			Scheduler.Submit(
@@ -344,12 +332,10 @@ describe("Relay flow controller", () => {
 	it("refuses queue overflow explicitly instead of dropping silently", async () => {
 		let Release!: () => void;
 
-		const Send = (): Promise<any> =>
+		const Scheduler = CreateScheduler((): Promise<any> =>
 			new Promise((Resolve) => {
 				Release = () => Resolve(null);
-			});
-
-		const Scheduler = CreateScheduler(Send, {
+			}), {
 			...Bounds,
 			MaxInFlight: 1,
 			MaxQueued: 1,

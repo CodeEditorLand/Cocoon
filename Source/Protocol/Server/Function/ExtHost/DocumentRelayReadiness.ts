@@ -71,10 +71,6 @@ import {
 
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
 
-const DocumentDeltaMethod = "$acceptDocumentsAndEditorsDelta";
-
-const DefaultBudgetMilliseconds = 1000;
-
 /** Time a Removed document is given to be re-added before provider calls skip. */
 const RemovedGraceMilliseconds = 60;
 
@@ -102,7 +98,7 @@ const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
 		return undefined;
 	}
 
-	if (Result.Frame.Method !== DocumentDeltaMethod) return undefined;
+	if (Result.Frame.Method !== "$acceptDocumentsAndEditorsDelta") return undefined;
 
 	const Delta = Result.Frame.Arguments[0];
 
@@ -238,15 +234,13 @@ export const ResetDocumentRelayReadiness = (): void => {
 export const WaitForRelayedDocument = (
 	Key: string,
 
-	BudgetMilliseconds: number = DefaultBudgetMilliseconds,
+	BudgetMilliseconds: number = 1000,
 
 	Clock: Clock = SystemClock,
 ): Promise<DocumentReadiness> => {
 	if (Delivered.has(Key)) return Promise.resolve("Delivered");
 
-	const AlreadyRemoved = Removed.has(Key);
-
-	const WaitMilliseconds = AlreadyRemoved
+	const WaitMilliseconds = Removed.has(Key)
 		? Math.min(BudgetMilliseconds, RemovedGraceMilliseconds)
 		: BudgetMilliseconds;
 

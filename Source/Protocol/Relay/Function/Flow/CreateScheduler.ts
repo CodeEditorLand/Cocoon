@@ -167,19 +167,14 @@ export default (
 
 							Retried += 1;
 
-							const Exponent = Entry.Attempt - 2;
-
-							const Delay =
-								Math.min(
+							ScheduleTimeout(Clock, Attempt, Math.min(
 									Bounds.RetryMaxDelayMs,
 
-									Bounds.RetryBaseDelayMs * 2 ** Exponent,
+									Bounds.RetryBaseDelayMs * 2 ** (Entry.Attempt - 2),
 								) +
 								Math.floor(
 									Math.random() * Bounds.RetryBaseDelayMs,
-								);
-
-							ScheduleTimeout(Clock, Attempt, Delay);
+								));
 
 							return;
 						}

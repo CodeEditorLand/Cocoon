@@ -320,16 +320,12 @@ describe("generated reverse adapters", () => {
 			"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders"
 		]?.Run({ ignored: true }, Workspace);
 
-		const Testing = CreateState("ExtHostTesting", Calls);
-
-		await ReverseRequests["test.syncTests"]?.Run({}, Testing);
-
-		const Mcp = CreateState("ExtHostMcp", Calls);
+		await ReverseRequests["test.syncTests"]?.Run({}, CreateState("ExtHostTesting", Calls));
 
 		await ReverseRequests["$waitForInitialCollectionProviders"]?.Run(
 			[],
 
-			Mcp,
+			CreateState("ExtHostMcp", Calls),
 		);
 
 		expect(Calls).toEqual([
@@ -382,12 +378,10 @@ describe("generated reverse adapters", () => {
 			"ExtHostTaskService$onDidEndTaskProblemMatchers"
 		]?.Run([{ execution: { id: "t" }, hasErrors: true }], TaskState);
 
-		const ToolState = CreateState("ExtHostLanguageModelTools", Calls);
-
 		await ReverseRequests["ExtHostChatSkills$invokeTool"]?.Run(
 			{ dto: { toolId: "tool" } },
 
-			ToolState,
+			CreateState("ExtHostLanguageModelTools", Calls),
 		);
 
 		expect(Calls).toEqual([
@@ -454,25 +448,18 @@ describe("generated reverse adapters", () => {
 			],
 		]);
 
-		const MissingHandle = ReverseRequests["scm.resolveHistoryItem"]!;
-
-		await expect(MissingHandle.Run({}, State)).rejects.toThrow(
+		await expect(ReverseRequests["scm.resolveHistoryItem"]!.Run({}, State)).rejects.toThrow(
 			"Cocoon:Reverse:MissingHandle:scm.resolveHistoryItem",
 		);
 
-		const MissingItem = ReverseRequests["ExtHostSCM$resolveHistoryItem"]!;
-
-		await expect(MissingItem.Run({ handle: 7 }, State)).rejects.toThrow(
+		await expect(ReverseRequests["ExtHostSCM$resolveHistoryItem"]!.Run({ handle: 7 }, State)).rejects.toThrow(
 			"Cocoon:Reverse:MissingHistoryItemID:scm.resolveHistoryItem",
 		);
 
-		const MissingPath =
+		await expect(
 			ReverseRequests[
 				"ExtHostSCM$resolveHistoryItemChangeRangeChatContext"
-			]!;
-
-		await expect(
-			MissingPath.Run({ handle: 7, historyItemID: "h1" }, State),
+			]!.Run({ handle: 7, historyItemID: "h1" }, State),
 		).rejects.toThrow(
 			"Cocoon:Reverse:MissingPath:scm.resolveHistoryItemChangeRangeChatContext",
 		);

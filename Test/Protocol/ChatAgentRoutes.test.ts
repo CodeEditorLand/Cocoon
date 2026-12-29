@@ -121,11 +121,9 @@ describe("chat agent reverse routes", () => {
 	it("forwards invokeAgent with handle, request, context and the cancellation token", async () => {
 		const { Proxy, State } = CreateState();
 
-		const Reply = await ReverseRequests[
+		expect(await ReverseRequests[
 			"ExtHostChatAgents2$invokeAgent"
-		].Run({ context: Context, handle: 3, request: Request }, State);
-
-		expect(Reply).toEqual({
+		].Run({ context: Context, handle: 3, request: Request }, State)).toEqual({
 			Args: [3, Request, Context, CancellationTokenStub],
 		});
 

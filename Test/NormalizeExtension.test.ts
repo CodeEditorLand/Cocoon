@@ -225,7 +225,7 @@ describe("NormalizeExtension", () => {
 	});
 
 	it("keeps a camelCase DTO payload and is idempotent", () => {
-		const Camel = {
+		const Once = NormalizeExtension({
 			contributes: { languages: [{ id: "git-commit" }] },
 			enabledApiProposals: ["workspaceFolderLocations"],
 			extensionKind: ["workspace"],
@@ -241,9 +241,7 @@ describe("NormalizeExtension", () => {
 			type: "module",
 			uuid: "uuid-1",
 			version: "1.0.0",
-		};
-
-		const Once = NormalizeExtension(Camel);
+		});
 
 		expect(Once.type).toBe("module");
 
@@ -324,7 +322,7 @@ describe("NormalizeExtension", () => {
 	});
 
 	it("does not derive terminal-profile events from raw contributes", () => {
-		const Out = NormalizeExtension({
+		expect(NormalizeExtension({
 			activationEvents: ["onDebugResolve:node"],
 			contributes: {
 				terminal: {
@@ -332,8 +330,6 @@ describe("NormalizeExtension", () => {
 				},
 			},
 			identifier: "ms-vscode.js-debug",
-		});
-
-		expect(Out.activationEvents).toEqual(["onDebugResolve:node"]);
+		}).activationEvents).toEqual(["onDebugResolve:node"]);
 	});
 });
