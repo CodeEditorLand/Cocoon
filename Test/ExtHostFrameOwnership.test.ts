@@ -19,9 +19,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
+	ShouldRelayValidatedExtHostFrame,
 } from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
 
 import { RegisterExtHostShape } from "../Source/Protocol/Reply.js";
+
+import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
 
 const { Rows, RawContracts } = vi.hoisted(() => {
 	const Make = (
@@ -365,5 +368,50 @@ describe("generalized per-handle unregister suppression", () => {
 		expect(
 			ShouldRelayExtHostFrame(RequestFrame("$unregister", [7], 201, 41)),
 		).toBe(false);
+	});
+
+	it("withholds cancel frames for requests withheld from the stock renderer", () => {
+		const CancelFrame = (RequestID: number): Uint8Array => {
+			const Frame = new Uint8Array(5);
+
+			Frame[0] = 6;
+
+			new DataView(Frame.buffer).setUint32(1, RequestID, false);
+
+			return Frame;
+		};
+
+		expect(
+			ShouldRelayExtHostFrame(
+				RequestFrame("$registerWidget", [5], 201, 50),
+			),
+		).toBe(false);
+
+		expect(ShouldRelayExtHostFrame(CancelFrame(50))).toBe(false);
+
+		// The withheld cancel is consumed once; an unknown cancel forwards.
+		expect(ShouldRelayExtHostFrame(CancelFrame(50))).toBe(true);
+
+		expect(
+			ShouldRelayExtHostFrame(
+				RequestFrame("$registerStockThing", [13], 201, 51),
+			),
+		).toBe(true);
+
+		expect(ShouldRelayExtHostFrame(CancelFrame(51))).toBe(true);
+	});
+
+	it("decides the same ownership route from an already validated frame", () => {
+		const Withheld = RequestFrame("$registerWidget", [5], 201, 60);
+
+		const Stock = RequestFrame("$registerStockThing", [13], 201, 61);
+
+		expect(
+			ShouldRelayValidatedExtHostFrame(ValidateExtHostFrame(Withheld)),
+		).toBe(false);
+
+		expect(
+			ShouldRelayValidatedExtHostFrame(ValidateExtHostFrame(Stock)),
+		).toBe(true);
 	});
 });

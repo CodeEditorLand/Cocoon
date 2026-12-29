@@ -66,6 +66,9 @@
 	"include": ["Source", "Configuration/Generated"],
 	"references": [
 		{
+			"path": "../Common"
+		},
+		{
 			"path": "../Wind"
 		}
 	]

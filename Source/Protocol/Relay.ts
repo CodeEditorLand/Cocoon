@@ -26,7 +26,8 @@
  *   tree views -> `$tree:*`/`tree.*` (including
  *   `MainThreadTreeViewsShape/$resolveDropFileData` ->
  *   `$tree:resolveDropFileData`); webviews -> `$webview:*`/`webview.*`;
- *   SCM/QuickDiff -> `$scm:*`; status bar -> `$statusBar:*`; output ->
+ *   SCM/QuickDiff -> `$scm:*`; status bar entries -> the stripped method name
+ *   (`$setEntry` -> `setEntry`); output ->
  *   `output.*`; workspace -> `Workspace.*`/`saveAll`/`findFiles`/
  *   `findTextInFiles`; configuration -> `Configuration.Update`. Any other
  *   `MainThreadSCMShape`/`MainThreadQuickDiffShape` method gets `$scm:` +
@@ -96,7 +97,9 @@
  *   length-prefixed framing (5-byte header, uncompressed flag 0) over the
  *   shared codec's `Frame`/`UnframeWithFlag`.
  * - `CreateRelay(Options?) -> RelayHook`: returns the hook passed to
- *   `RegisterMainContext`; each `Relay` call resolves the route policy from the
+ *   `RegisterMainContext`; each `Relay` call takes the source-resolved
+ *   generated ownership route when supplied (and otherwise resolves it from
+ *   the same contract) and resolves the route policy from the
  *   environment first: `Disabled` rejects `Relay:Policy:Disabled:<route>`;
  *   a disallowed host rejects `Relay:Address:non_loopback:<host>`; a missing
  *   token rejects `Relay:Policy:Token:missing:<route>`; a required TLS route

@@ -659,23 +659,22 @@ describe("MainContext boundary", () => {
 	});
 
 	it("Relay hook receives relay calls", async () => {
-		const Row = MethodRows.find(
-			(Each) =>
-				!Object.hasOwn(
-					NativeHandlers,
-
-					`${Each.Surface}/${Each.Method}`,
-				),
-		)!;
-
 		const RelayRow = {
-			...Row,
+			Evidence: "synthetic:relay",
+
 			Kind: "Relay" as const,
-			Reason: `${ReasonRules.Relay}${Row.Surface}/${Row.Method}`,
+
+			Method: "$provideHover",
+
+			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+			Shape: "ExtHostLanguageFeaturesShape",
 		};
 
 		const RelayClassifier = (Name: string, Method: string) =>
-			Name === RelayRow.Shape && Method === RelayRow.Method
+			Name === "ExtHostLanguageFeaturesShape" && Method === "$provideHover"
 				? RelayRow
 				: Classify(Name, Method);
 
@@ -720,23 +719,22 @@ describe("MainContext boundary", () => {
 	});
 
 	it("Relay hook failure records a reason and propagates", async () => {
-		const Row = MethodRows.find(
-			(Each) =>
-				!Object.hasOwn(
-					NativeHandlers,
-
-					`${Each.Surface}/${Each.Method}`,
-				),
-		)!;
-
 		const RelayRow = {
-			...Row,
+			Evidence: "synthetic:relay",
+
 			Kind: "Relay" as const,
-			Reason: `${ReasonRules.Relay}${Row.Surface}/${Row.Method}`,
+
+			Method: "$provideHover",
+
+			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+			Shape: "ExtHostLanguageFeaturesShape",
 		};
 
 		const RelayClassifier = (Name: string, Method: string) =>
-			Name === RelayRow.Shape && Method === RelayRow.Method
+			Name === "ExtHostLanguageFeaturesShape" && Method === "$provideHover"
 				? RelayRow
 				: Classify(Name, Method);
 
@@ -771,16 +769,21 @@ describe("MainContext boundary", () => {
 	});
 
 	it("Relay hook method-not-found rejection records passthrough and resolves undefined", async () => {
-		const Row = MethodRows.find(
-			(Each) =>
-				!Object.hasOwn(
-					NativeHandlers,
+		const RelayRow = {
+			Evidence: "synthetic:relay",
 
-					`${Each.Surface}/${Each.Method}`,
-				),
-		)!;
+			Kind: "Relay" as const,
 
-		const Key = `${Row.Surface}/${Row.Method}`;
+			Method: "$provideHover",
+
+			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+			Shape: "ExtHostLanguageFeaturesShape",
+		};
+
+		const Key = `${RelayRow.Surface}/${RelayRow.Method}`;
 
 		const Registered = new Map<string, any>();
 
@@ -790,7 +793,7 @@ describe("MainContext boundary", () => {
 					Registered.set(Identifier, Handler),
 			},
 
-			{ [Row.Shape]: Row.Shape },
+			{ [RelayRow.Shape]: RelayRow.Shape },
 
 			NewLedger(),
 
@@ -798,10 +801,18 @@ describe("MainContext boundary", () => {
 				Promise.reject(
 					new Error("Relay:Remote:-32601:Method 'x' not found"),
 				),
+
+			undefined,
+
+			(Name: string, Method: string) =>
+				Name === "ExtHostLanguageFeaturesShape" &&
+				Method === "$provideHover"
+					? RelayRow
+					: Classify(Name, Method),
 		);
 
 		await expect(
-			Registered.get(Row.Shape)[Row.Method](),
+			Registered.get(RelayRow.Shape)[RelayRow.Method](),
 		).resolves.toBeUndefined();
 
 		expect(Ledger.Relay).toBe(1);
@@ -814,16 +825,21 @@ describe("MainContext boundary", () => {
 	});
 
 	it("Relay hook Unimplemented and non-method failures stay distinct", async () => {
-		const Row = MethodRows.find(
-			(Each) =>
-				!Object.hasOwn(
-					NativeHandlers,
+		const RelayRow = {
+			Evidence: "synthetic:relay",
 
-					`${Each.Surface}/${Each.Method}`,
-				),
-		)!;
+			Kind: "Relay" as const,
 
-		const Key = `${Row.Surface}/${Row.Method}`;
+			Method: "$provideHover",
+
+			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+			Shape: "ExtHostLanguageFeaturesShape",
+		};
+
+		const Key = `${RelayRow.Surface}/${RelayRow.Method}`;
 
 		const Registered = new Map<string, any>();
 
@@ -833,7 +849,7 @@ describe("MainContext boundary", () => {
 					Registered.set(Identifier, Handler),
 			},
 
-			{ [Row.Shape]: Row.Shape },
+			{ [RelayRow.Shape]: RelayRow.Shape },
 
 			NewLedger(),
 
@@ -842,10 +858,18 @@ describe("MainContext boundary", () => {
 					"Relay:Status:12:Unimplemented: Method 'x' not found",
 				);
 			},
+
+			undefined,
+
+			(Name: string, Method: string) =>
+				Name === "ExtHostLanguageFeaturesShape" &&
+				Method === "$provideHover"
+					? RelayRow
+					: Classify(Name, Method),
 		);
 
 		await expect(
-			Registered.get(Row.Shape)[Row.Method](),
+			Registered.get(RelayRow.Shape)[RelayRow.Method](),
 		).resolves.toBeUndefined();
 
 		expect(Ledger.Reasons[Key]).toBe(
@@ -860,7 +884,7 @@ describe("MainContext boundary", () => {
 					Other.set(Identifier, Handler),
 			},
 
-			{ [Row.Shape]: Row.Shape },
+			{ [RelayRow.Shape]: RelayRow.Shape },
 
 			NewLedger(),
 
@@ -868,9 +892,19 @@ describe("MainContext boundary", () => {
 				Promise.reject(
 					new Error("Relay:Remote:-32000:Command 'x' not found"),
 				),
+
+			undefined,
+
+			(Name: string, Method: string) =>
+				Name === "ExtHostLanguageFeaturesShape" &&
+				Method === "$provideHover"
+					? RelayRow
+					: Classify(Name, Method),
 		);
 
-		await expect(Other.get(Row.Shape)[Row.Method]()).rejects.toThrow(
+		await expect(
+			Other.get(RelayRow.Shape)[RelayRow.Method](),
+		).rejects.toThrow(
 			"Relay:Remote:-32000:Command 'x' not found",
 		);
 

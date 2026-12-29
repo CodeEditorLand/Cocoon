@@ -18,6 +18,8 @@ import RegisterExtHostShape from "../../Reply/Function/RegisterExtHostShape.js";
 
 import ResolveReplyRoute from "../../Reply/Function/ResolveReplyRoute.js";
 
+import ShouldAnswerWithoutMountain from "../../Reply/Function/ShouldAnswerWithoutMountain.js";
+
 import type Ledger from "../Interface/Ledger.js";
 
 import type Classifier from "../Type/Classifier.js";
@@ -53,6 +55,11 @@ import NewLedger from "./NewLedger.js";
  * ext-host request context rejects with a typed `MissingRequestContext` error
  * instead of hanging. No per-surface deferral override exists; the generated
  * `StockReply` field is the only decision. Returns the ledger for inspection.
+ * Stock-owned rows that the stock renderer can answer
+ * (`ShouldAnswerWithoutMountain`) resolve immediately at this source handler
+ * without invoking the optional `Relay` hook; Mountain-owned rows and
+ * `AwaitRenderer` rows without a renderer relay sink invoke the hook with the
+ * already-resolved generated ownership route.
  */
 export default (
 	RPC: any,
@@ -200,6 +207,15 @@ export default (
 
 								Ledger.Relay += 1;
 
+								// Ownership-aware routing at the source: the
+								// generated contract gives stock-owned calls to
+								// the stock renderer through the raw relay, so
+								// they never enter the Mountain Relay transport
+								// (or its translation/Sky fallback) at all.
+								if (ShouldAnswerWithoutMountain(Route)) {
+									return Promise.resolve(undefined);
+								}
+
 								const Record = (Failure: any) => {
 									if (IsUnmapped(Failure)) {
 										Ledger.Reasons[Key] =
@@ -221,6 +237,8 @@ export default (
 										Property,
 
 										Arguments,
+
+										Route,
 									);
 
 									if (

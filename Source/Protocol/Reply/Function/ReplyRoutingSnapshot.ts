@@ -14,6 +14,8 @@ export default (): Record<string, unknown> => ({
 
 	Owned: ReplyState.Owned.size,
 
+	Ownership: { ...ReplyState.Ownership },
+
 	Pending: [...ReplyState.Pending.values()].map((Pending) => ({
 		Generation: Pending.Generation,
 

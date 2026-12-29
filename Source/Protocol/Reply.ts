@@ -38,6 +38,8 @@ export { default as SetRendererRelayAvailable } from "./Reply/Function/SetRender
 
 export { default as ShapeOfExtHostRPCID } from "./Reply/Function/ShapeOfExtHostRPCID.js";
 
+export { default as ShouldAnswerWithoutMountain } from "./Reply/Function/ShouldAnswerWithoutMountain.js";
+
 export { default as ShouldSuppressCocoonReply } from "./Reply/Function/ShouldSuppressCocoonReply.js";
 
 export { default as WithExtHostRequest } from "./Reply/Function/WithExtHostRequest.js";

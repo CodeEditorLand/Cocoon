@@ -27,10 +27,14 @@
  *   every generated row's payload mapping is valid for its declared parameters
  *   unless explicitly drift-flagged.
  * - `parameter shapes and payloads are derived at load from method rows`:
+ *   `MainThreadMethodRows` and `MainThreadRawMethodContracts` are decoded at
+ *   load by thin `Decode*` helpers from the positional value arrays
+ *   `MainThreadMethodRowValues` / `MainThreadRawMethodContractValues` (field
+ *   names and parameter objects are not emitted per row);
  *   `MainThreadParameterShapes` and `MainThreadPayloadByMethod` are load-time
  *   projections of `MainThreadMethodRows` (plus the generated legacy payload
- *   aliases), so the module never emits duplicated parameter or payload tables
- *   and the equality assertions below hold by construction.
+ *   aliases), so the module never emits duplicated field-name, parameter or
+ *   payload tables and the equality assertions below hold by construction.
  * - `ownership is derived from stock MainThread customers with no authored ownership exceptions`:
  *   every row has a stock MainThread customer under the pinned upstream
  *   directory, the row is StockRenderer, its reason names that customer, and

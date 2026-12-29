@@ -34,6 +34,21 @@ export interface ReplyRoutingState {
 	Clock: Clock;
 
 	TimeoutMs: number;
+
+	/** Ownership-routing counters for the current session generation. */
+	Ownership: {
+		/** Ext-host request frames relayed raw to the stock renderer. */
+		RawRelayedFrames: number;
+
+		/** Ext-host request frames withheld from the stock renderer. */
+		WithheldFrames: number;
+
+		/** Calls that actually entered the Mountain Relay transport. */
+		MountainForwardedCalls: number;
+
+		/** Stock-owned calls answered without entering the Mountain Relay transport. */
+		StockShortCircuitedCalls: number;
+	};
 }
 
 const State: ReplyRoutingState = {
@@ -54,6 +69,16 @@ const State: ReplyRoutingState = {
 	ShapeByRPCID: new Map(),
 
 	TimeoutMs: DefaultRendererReplyTimeoutMs,
+
+	Ownership: {
+		MountainForwardedCalls: 0,
+
+		RawRelayedFrames: 0,
+
+		StockShortCircuitedCalls: 0,
+
+		WithheldFrames: 0,
+	},
 };
 
 export default State;

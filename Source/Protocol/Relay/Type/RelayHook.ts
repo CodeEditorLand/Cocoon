@@ -4,7 +4,13 @@
  * @module Protocol/Relay/Type/RelayHook
  */
 
-/** Hook signature consumed by `RegisterMainContext`. */
-type Type = (Surface: string, Method: string, Arguments: any[]) => any;
+import type RelayHook from "../../MainContext/Type/RelayHook.js";
+
+/**
+ * Hook signature consumed by `RegisterMainContext`. The source handler passes
+ * the already-resolved generated ownership route so the transport does not
+ * resolve or translate it a second time.
+ */
+type Type = RelayHook;
 
 export type { Type as default };

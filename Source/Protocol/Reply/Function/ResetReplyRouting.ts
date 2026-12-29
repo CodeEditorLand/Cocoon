@@ -53,6 +53,14 @@ export default (Options: ReplyRoutingOptions = {}): void => {
 
 	ReplyState.Current = undefined;
 
+	ReplyState.Ownership.MountainForwardedCalls = 0;
+
+	ReplyState.Ownership.RawRelayedFrames = 0;
+
+	ReplyState.Ownership.StockShortCircuitedCalls = 0;
+
+	ReplyState.Ownership.WithheldFrames = 0;
+
 	ReplyState.Generation += 1;
 
 	if (Options.Clock) ReplyState.Clock = Options.Clock;

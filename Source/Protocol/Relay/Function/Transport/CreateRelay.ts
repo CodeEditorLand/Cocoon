@@ -14,9 +14,13 @@ import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
 
 import RouteFromEnv from "../../../../Configuration/Route/Function/RouteFromEnv.js";
 
-import IsRendererRelayAvailable from "../../../Reply/Function/IsRendererRelayAvailable.js";
+import type { ReplyRoute } from "../../../Reply/Interface/ReplyRoute.js";
 
 import ResolveReplyRoute from "../../../Reply/Function/ResolveReplyRoute.js";
+
+import ShouldAnswerWithoutMountain from "../../../Reply/Function/ShouldAnswerWithoutMountain.js";
+
+import ReplyState from "../../../Reply/Value/ReplyState.js";
 
 import type RelayOptions from "../../Interface/RelayOptions.js";
 
@@ -89,25 +93,31 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		"fireCommandActivationEvent",
 	]);
 
-	return (Surface: string, Method: string, Arguments: any[]) => {
-		// Reply-routing policy: the explicit generated contract decides. Rows
-		// with MountainForward=false are answered by the stock renderer through
-		// the raw relay; return a resolved undefined here so Cocoon's RPCProtocol
+	return (
+		Surface: string,
+		Method: string,
+		Arguments: any[],
+		ProvidedRoute?: ReplyRoute,
+	) => {
+		// Reply-routing policy: the explicit generated contract decides. The
+		// source handler passes the route it already resolved; direct callers
+		// still resolve it here from the same generated contract. Rows with
+		// MountainForward=false are answered by the stock renderer through the
+		// raw relay; return a resolved undefined here so Cocoon's RPCProtocol
 		// still replies to the ext host for void registration/unregistration/
 		// change calls, and do not forward them to Mountain. Only rows whose
 		// generated MountainForward=true (Mountain-owned or explicit
 		// non-overlapping Split) keep the Intercept + Mountain forwarding path.
-		const Route = ResolveReplyRoute(Surface, Method);
+		const Route = ProvidedRoute ?? ResolveReplyRoute(Surface, Method);
 
 		// A generated AwaitRenderer row is answered by the stock renderer
 		// through the raw relay. When no ext-host sink is attached (Worker /
 		// Stdio hosting) no raw frame can reach the renderer, so keep the
 		// legacy Mountain forwarding fallback instead of waiting for a reply
 		// that cannot arrive.
-		const RendererCanReply =
-			Route.StockReply !== "AwaitRenderer" || IsRendererRelayAvailable();
+		if (ShouldAnswerWithoutMountain(Route)) {
+			ReplyState.Ownership.StockShortCircuitedCalls += 1;
 
-		if (!Route.MountainForward && RendererCanReply) {
 			return Promise.resolve(undefined);
 		}
 
@@ -162,6 +172,8 @@ export default (Options: RelayOptions = {}): RelayHook => {
 				Failure instanceof Error ? Failure : new Error(String(Failure)),
 			);
 		}
+
+		ReplyState.Ownership.MountainForwardedCalls += 1;
 
 		return Shared(ConnectionInfo.URL).Submit({
 			Arguments: Array.isArray(Arguments) ? Arguments : [],

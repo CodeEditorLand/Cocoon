@@ -36,10 +36,11 @@
 		"smoke": "node Source/Smoke.mjs",
 		"test": "vitest --run",
 		"test:protocol": "vitest --run Test/Protocol",
-		"type-check": "tsc --noEmit -p tsconfig.check.json"
+		"type-check": "tsc --noEmit -p tsconfig.check.json",
+		"type-check:watch": "tsc --noEmit --watch --preserveWatchOutput -p tsconfig.check.json"
 	},
 	"dependencies": {
-		"@codeeditorland/common": "0.0.6",
+		"@codeeditorland/common": "0.0.1",
 		"@codeeditorland/rest": "0.0.1",
 		"@codeeditorland/wind": "0.0.1"
 	},

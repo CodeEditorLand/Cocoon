@@ -4,7 +4,7 @@
  * @module Protocol/Server/Function/Stream/PortNumber
  */
 
-import { CocoonGRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
+import { CocoongRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
 
 import {
 	COCOON_GRPC_PORT,
@@ -16,7 +16,7 @@ export default (): number => {
 	const Raw = ReadEnvironmentText(COCOON_GRPC_PORT)?.trim();
 
 	if (!Raw) {
-		return CocoonGRPC_DefaultPort;
+		return CocoongRPC_DefaultPort;
 	}
 
 	const Port = Number(Raw);

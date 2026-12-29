@@ -20,7 +20,8 @@
  *   pending `AwaitRenderer` request is forwarded raw and settles the pending
  *   wait (suppressing Cocoon's duplicate reply); a duplicate reply for a
  *   request whose reply Cocoon owns is dropped; all other frames forward
- *   unchanged.
+ *   unchanged. The document readiness delta is inspected once per frame and
+ *   shared between the queued and delivered observations.
  */
 
 import RouteRendererFrame from "../../../Reply/Function/RouteRendererFrame.js";
@@ -29,6 +30,7 @@ import State from "../../Value/State.js";
 
 import {
 	ConfirmDeliveredRelayedFrame,
+	InspectRelayedDocumentFrame,
 	NoteQueuedRelayedFrame,
 } from "./DocumentRelayReadiness.js";
 
@@ -48,7 +50,9 @@ export default (Bytes: Uint8Array): boolean => {
 		return true;
 	}
 
-	NoteQueuedRelayedFrame(Bytes);
+	const Delta = InspectRelayedDocumentFrame(Bytes);
+
+	NoteQueuedRelayedFrame(Bytes, Delta);
 
 	if (State.ExtHost && State.ExtHostReady) {
 		try {
@@ -59,7 +63,7 @@ export default (Bytes: Uint8Array): boolean => {
 			throw Failure;
 		}
 
-		ConfirmDeliveredRelayedFrame(Bytes);
+		ConfirmDeliveredRelayedFrame(Bytes, Delta);
 
 		Decision.Complete?.();
 

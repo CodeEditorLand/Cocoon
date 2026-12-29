@@ -9,7 +9,7 @@
  *   RPCProtocol frame with the shared `ValidateExtHostFrame`, resolves the
  *   shape from the frame's `rpcId` (falling back to method-only lookup when the
  *   shape map is not registered yet), resolves the typed reply route
- *   (`ResolveReplyRoute`), and returns `Route.RawRelay`:
+ *   (`LookupMainThreadOwnership`), and returns its explicit `RawRelay` field:
  *   - `StockRenderer`: returns true (the raw frame reaches the stock renderer).
  *   - `Mountain`: returns false (the raw frame is withheld; Cocoon Relay/Mountain
  *     owns the call).
@@ -17,8 +17,9 @@
  *     `SideEffect=NonOverlapping` contract; the generated contract forbids any
  *     other `RawRelay && MountainForward` row.
  * - Invalid frames, replies, handshake bytes and non-request frames return true
- *   and relay unchanged here; `QueueExtHostReply` quarantines invalid frames
- *   before calling this filter.
+ *   and relay unchanged here (the sole exception is a Cancel for a withheld
+ *   request ID); `QueueExtHostReply` quarantines invalid frames before calling
+ *   this filter.
  * - Tracks numeric handles of withheld registration rows (generated
  *   `Register=true`, not a method-name guess) keyed per shape so the matching
  *   `$unregister` or `$unregister*` call is withheld too even when that
@@ -27,6 +28,16 @@
  *   shape-less unregister; a suppressed handle is consumed once.
  * - `ResetSuppressedExtHostHandles()`: clears the tracked handles; called by
  *   `AttachExtHost` and `DetachExtHost` when the ext-host session changes.
+ * - `ShouldRelayValidatedExtHostFrame(Result) -> boolean`: the same decision
+ *   over a frame the caller already validated with `ValidateExtHostFrame`, so
+ *   the source handler validates and parses each frame once instead of twice.
+ * - Every accepted request increments the ownership-routing counters in
+ *   `ReplyState` (`RawRelayedFrames` or `WithheldFrames`) for session
+ *   diagnostics.
+ * - A withheld request ID is remembered for the session so a later ext-host
+ *   `Cancel` frame for that request is withheld too: the stock renderer never
+ *   received the request, so raw-forwarding its cancel would only be
+ *   discarded. A Cancel for a raw-relayed request still forwards.
  *
  * ## Limits
  *
@@ -38,21 +49,45 @@
  *   method-only generated lookup is used.
  */
 
-import ResolveReplyRoute from "../Reply/Function/ResolveReplyRoute.js";
+import {
+	LookupMainThreadOwnership,
+	type MainThreadOwnershipDecision,
+} from "./MainThreadOwnership.js";
 
 import ShapeOfExtHostRPCID from "../Reply/Function/ShapeOfExtHostRPCID.js";
 
-import type { ReplyRoute } from "../Reply/Interface/ReplyRoute.js";
+import ReplyState from "../Reply/Value/ReplyState.js";
 
-import ValidateExtHostFrame from "../Validation/ValidateExtHostFrame.js";
+import ValidateExtHostFrame, {
+	type ValidateExtHostFrameResult,
+} from "../Validation/ValidateExtHostFrame.js";
 
 const SuppressedHandles = new Map<string, Set<number>>();
+
+/** Request IDs withheld from the stock renderer in this session. */
+const WithheldRequests = new Set<number>();
+
+const MaxWithheldRequests = 4096;
 
 const AnyShape = "*";
 
 /** Clears handles of withheld registrations suppressed on the previous connection. */
 export const ResetSuppressedExtHostHandles = (): void => {
 	SuppressedHandles.clear();
+
+	WithheldRequests.clear();
+};
+
+const RememberWithheldRequest = (RequestID: number): void => {
+	if (WithheldRequests.has(RequestID)) return;
+
+	if (WithheldRequests.size >= MaxWithheldRequests) {
+		const Oldest = WithheldRequests.values().next().value;
+
+		if (Oldest !== undefined) WithheldRequests.delete(Oldest);
+	}
+
+	WithheldRequests.add(RequestID);
 };
 
 const HandleOf = (Arguments: readonly unknown[]): number | undefined => {
@@ -109,31 +144,44 @@ const TakeSuppressed = (
 const IsUnregisterMethod = (Name: string): boolean =>
 	Name.toLowerCase().startsWith("unregister");
 
-/** Whether one raw ext-host frame must be relayed to the stock renderer. */
-export default (Bytes: Uint8Array): boolean => {
-	const Result = ValidateExtHostFrame(Bytes);
+/** Whether one already-validated raw ext-host frame must be relayed to the stock renderer. */
+export const ShouldRelayValidatedExtHostFrame = (
+	Result: ValidateExtHostFrameResult,
+): boolean => {
+	if (!Result.Accept) return true;
 
-	if (!Result.Accept || Result.Frame.Kind !== "Request") return true;
+	if (Result.Frame.Kind === "Cancel") {
+		return !WithheldRequests.delete(Result.Frame.RequestID);
+	}
+
+	if (Result.Frame.Kind !== "Request") return true;
 
 	const Request = Result.Frame;
 
 	const Name = Bare(Request.Method);
 
+	// A new request with a reused ID is no longer the earlier withheld one.
+	WithheldRequests.delete(Request.RequestID);
+
 	const Shape = ShapeOfExtHostRPCID(Request.RPCID);
 
-	const Route: ReplyRoute = ResolveReplyRoute(
+	const Decision: MainThreadOwnershipDecision = LookupMainThreadOwnership(
 		Shape === undefined ? undefined : `ExtHostRPC/${Shape}`,
 
 		Request.Method,
 	);
 
-	if (!Route.RawRelay) {
+	if (!Decision.RawRelay) {
+		RememberWithheldRequest(Request.RequestID);
+
 		const Handle = HandleOf(Request.Arguments);
 
 		if (Handle !== undefined) {
-			if (Route.Register) Suppress(Shape, Handle);
+			if (Decision.Register) Suppress(Shape, Handle);
 			else if (IsUnregisterMethod(Name)) TakeSuppressed(Shape, Handle);
 		}
+
+		ReplyState.Ownership.WithheldFrames += 1;
 
 		return false;
 	}
@@ -142,9 +190,17 @@ export default (Bytes: Uint8Array): boolean => {
 		const Handle = HandleOf(Request.Arguments);
 
 		if (Handle !== undefined && TakeSuppressed(Shape, Handle)) {
+			ReplyState.Ownership.WithheldFrames += 1;
+
 			return false;
 		}
 	}
 
+	ReplyState.Ownership.RawRelayedFrames += 1;
+
 	return true;
 };
+
+/** Whether one raw ext-host frame must be relayed to the stock renderer. */
+export default (Bytes: Uint8Array): boolean =>
+	ShouldRelayValidatedExtHostFrame(ValidateExtHostFrame(Bytes));

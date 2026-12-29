@@ -20002,7 +20002,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"SideEffect": "StockOnly",
 		"StockReply": "None",
 		"TypeNames": [],
-		"Wire": "$statusBar:dispose"
+		"Wire": "disposeEntry"
 	},
 	"MainThreadStatusBarShape/$setEntry": {
 		"Event": false,
@@ -20117,7 +20117,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			"IMarkdownString",
 			"ThemeColor"
 		],
-		"Wire": "$statusBar:set"
+		"Wire": "setEntry"
 	},
 	"MainThreadStorageShape/$initializeExtensionStorage": {
 		"Event": false,
@@ -37929,8 +37929,8 @@ export const MainThreadMethodTable: Readonly<Record<string, string>> = {
 	"MainThreadSpeechShape/$registerProvider": "registerProvider",
 	"MainThreadSpeechShape/$registerVoiceLiveSessionProvider": "registerVoiceLiveSessionProvider",
 	"MainThreadSpeechShape/$unregisterProvider": "unregisterProvider",
-	"MainThreadStatusBarShape/$disposeEntry": "$statusBar:dispose",
-	"MainThreadStatusBarShape/$setEntry": "$statusBar:set",
+	"MainThreadStatusBarShape/$disposeEntry": "disposeEntry",
+	"MainThreadStatusBarShape/$setEntry": "setEntry",
 	"MainThreadStorageShape/$initializeExtensionStorage": "initializeExtensionStorage",
 	"MainThreadStorageShape/$registerExtensionStorageKeysToSync": "registerExtensionStorageKeysToSync",
 	"MainThreadStorageShape/$setValue": "setValue",

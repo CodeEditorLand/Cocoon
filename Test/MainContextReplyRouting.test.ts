@@ -29,6 +29,7 @@ import {
 	RouteExtHostFrame,
 	RouteRendererFrame,
 	SetRendererRelayAvailable,
+	ShouldAnswerWithoutMountain,
 	ShouldSuppressCocoonReply,
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
@@ -867,6 +868,124 @@ describe("MainContext typed reply routing", () => {
 				if (Value === undefined) delete Row[Field];
 				else Row[Field] = Value;
 			}
+		}
+	});
+
+	it("decides stock-owned answers without Mountain from the generated route", () => {
+		try {
+			SetRendererRelayAvailable(false);
+
+			expect(
+				ShouldAnswerWithoutMountain(
+					ResolveReplyRoute(
+						"ExtHostRPC/MainThreadStatusBarShape",
+
+						"$setEntry",
+					),
+				),
+			).toBe(true);
+
+			expect(
+				ShouldAnswerWithoutMountain(
+					ResolveReplyRoute(
+						"ExtHostRPC/MainThreadCommandsShape",
+
+						"$executeCommand",
+					),
+				),
+			).toBe(false);
+
+			SetRendererRelayAvailable(true);
+
+			expect(
+				ShouldAnswerWithoutMountain(
+					ResolveReplyRoute(
+						"ExtHostRPC/MainThreadCommandsShape",
+
+						"$executeCommand",
+					),
+				),
+			).toBe(true);
+
+			expect(
+				ShouldAnswerWithoutMountain(
+					ResolveReplyRoute(
+						"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+						"$provideHover",
+					),
+				),
+			).toBe(false);
+		} finally {
+			SetRendererRelayAvailable(false);
+		}
+	});
+
+	it("passes the source-resolved ownership route to the Relay hook", async () => {
+		try {
+			SetRendererRelayAvailable(false);
+
+			const Registered = new Map<number, any>();
+
+			const Routes: any[] = [];
+
+			RegisterMainContext(
+				{
+					set(Identifier: { nid: number }, Handler: any) {
+						Registered.set(Identifier.nid, Handler);
+
+						return Handler;
+					},
+				},
+
+				{
+					MainThreadCommandsShape: {
+						nid: 9,
+
+						sid: "MainThreadCommandsShape",
+					},
+				},
+
+				NewLedger(),
+
+				(Surface, Method, Arguments, Route) => {
+					Routes.push(Route);
+
+					return Promise.resolve("relayed");
+				},
+			);
+
+			await expect(
+				WithExtHostRequest(
+					BeginExtHostRequest(
+						700,
+
+						1,
+
+						"$executeCommand",
+
+						9,
+
+						"MainThreadCommandsShape",
+					),
+
+					() => Registered.get(9).$executeCommand("cmd"),
+				),
+			).resolves.toBe("relayed");
+
+			expect(Routes).toHaveLength(1);
+
+			expect(Routes[0]).toMatchObject({
+				MountainForward: false,
+
+				Owner: "StockRenderer",
+
+				RawRelay: true,
+
+				StockReply: "AwaitRenderer",
+			});
+		} finally {
+			SetRendererRelayAvailable(false);
 		}
 	});
 });

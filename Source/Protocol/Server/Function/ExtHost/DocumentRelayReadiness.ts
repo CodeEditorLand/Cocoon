@@ -10,12 +10,19 @@
  *   or tagged URI (`{external}` / `{href}`). Windows drive letters are
  *   lowercased and percent-encoding is decoded so renderer model URIs and
  *   Mountain's tagged `external` URIs map to the same key.
- * - `NoteQueuedRelayedFrame(Bytes)`: observes a renderer frame before it is
- *   written or queued; `removedDocuments` move keys to the Removed state,
- *   `addedDocuments` clear a previous Removed state (the add is in flight).
- * - `ConfirmDeliveredRelayedFrame(Bytes)`: called after a frame has been
- *   written to the ext-host socket; `addedDocuments` become Delivered and wake
- *   waiting provider requests, `removedDocuments` become Removed.
+ * - `InspectRelayedDocumentFrame(Bytes)`: reads only the frame header first and
+ *   validates/parses the frame only when its method is
+ *   `$acceptDocumentsAndEditorsDelta`, returning the added/removed document
+ *   keys.
+ * - `NoteQueuedRelayedFrame(Bytes, Delta?)`: observes a renderer frame before
+ *   it is written or queued; `removedDocuments` move keys to the Removed
+ *   state, `addedDocuments` clear a previous Removed state (the add is in
+ *   flight). The optional `Delta` is the result of one
+ *   `InspectRelayedDocumentFrame` call shared with the delivery confirmation.
+ * - `ConfirmDeliveredRelayedFrame(Bytes, Delta?)`: called after a frame has
+ *   been written to the ext-host socket; `addedDocuments` become Delivered and
+ *   wake waiting provider requests, `removedDocuments` become Removed. The
+ *   optional `Delta` avoids parsing the same delta frame a second time.
  * - `MarkRelayedDocumentAdded(Value)` / `MarkRelayedDocumentRemoved(Value)`:
  *   same transitions for documents added/removed through Cocoon's own reverse
  *   routes (`$acceptModelAdded` / `$acceptModelRemoved`) rather than the
@@ -69,6 +76,8 @@ import {
 
 import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
+import ReadExtHostFrameHeader from "../../../Reply/Function/ReadExtHostFrameHeader.js";
+
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
 
 /** Time a Removed document is given to be re-added before provider calls skip. */
@@ -86,9 +95,21 @@ const Waiters = new Map<string, Set<(Status: DocumentReadiness) => void>>();
 export const KeyOfRelayedDocument = (Value: any): string | undefined =>
 	NormalizeURIKey(Value);
 
-type RelayedDocumentDelta = { Added: string[]; Removed: string[] };
+export type RelayedDocumentDelta = { Added: string[]; Removed: string[] };
 
-const InspectFrame = (Bytes: Uint8Array): RelayedDocumentDelta | undefined => {
+/** Inspects one renderer frame for document add/remove readiness transitions. */
+export const InspectRelayedDocumentFrame = (
+	Bytes: Uint8Array,
+): RelayedDocumentDelta | undefined => {
+	// Every renderer frame passes here twice (queued and delivered). Read only
+	// the header first: only the document/editor delta frame needs the full
+	// frame validation and JSON argument parse.
+	const Header = ReadExtHostFrameHeader(Bytes);
+
+	if (!Header || Header.Method !== "$acceptDocumentsAndEditorsDelta") {
+		return undefined;
+	}
+
 	const Result = ValidateExtHostFrame(Bytes);
 
 	if (!Result.Accept || Result.Frame.Kind !== "Request") return undefined;
@@ -181,8 +202,11 @@ export const MarkRelayedDocumentRemoved = (Value: any): void => {
 };
 
 /** Observes a frame before it is written/queued. */
-export const NoteQueuedRelayedFrame = (Bytes: Uint8Array): void => {
-	const Delta = InspectFrame(Bytes);
+export const NoteQueuedRelayedFrame = (
+	Bytes: Uint8Array,
+	Inspected?: RelayedDocumentDelta,
+): void => {
+	const Delta = Inspected ?? InspectRelayedDocumentFrame(Bytes);
 
 	if (!Delta) return;
 
@@ -198,8 +222,11 @@ export const NoteQueuedRelayedFrame = (Bytes: Uint8Array): void => {
 };
 
 /** Marks a frame's added documents delivered after it was written to the socket. */
-export const ConfirmDeliveredRelayedFrame = (Bytes: Uint8Array): void => {
-	const Delta = InspectFrame(Bytes);
+export const ConfirmDeliveredRelayedFrame = (
+	Bytes: Uint8Array,
+	Inspected?: RelayedDocumentDelta,
+): void => {
+	const Delta = Inspected ?? InspectRelayedDocumentFrame(Bytes);
 
 	if (!Delta) return;
 

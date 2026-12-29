@@ -145,12 +145,13 @@ describe("MainContext renderer deferral", () => {
 
 		expect(Ledger.Relay).toBe(0);
 
-		// Generated void rows (StockReply None) keep relaying through the hook.
+		// Generated void rows (StockReply None) are stock-owned: the source
+		// handler answers them without invoking the Mountain relay hook.
 		const StatusBar = Locals[9];
 
 		await StatusBar.$setEntry({ id: "test" }, "test", 0);
 
-		expect(Relayed).toBe(1);
+		expect(Relayed).toBe(0);
 
 		expect(Ledger.Relay).toBe(1);
 

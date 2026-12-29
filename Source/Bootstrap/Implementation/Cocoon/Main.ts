@@ -334,6 +334,10 @@
  *   External and returns (the vanilla server owns the extension host); `None`
  *   logs and returns; `WASM`/unknown throw
  *   `Cocoon:Hosting:<Name>:Unsupported` before any socket.
+ * - The hosting-specific bootstrap modules (`RunChild`, `RunWorker`,
+ *   `RunStdio`) are imported only on the branch that selects them, so the
+ *   in-process path never evaluates the child/worker/stdio module graphs
+ *   (including the stdio frame code's generated transport-policy table).
  * - Transport is selected by `TransportPlan()`/`SocketSource()`
  *   (`Protocol/Socket`): `Pipe`/`Bridge` listen on
  *   `LAND_EXTHOST_SOCKET`/`PipePath()`; `InheritedSocket` wraps the inherited
@@ -383,7 +387,10 @@ import type Ledger from "../../../Protocol/MainContext/Interface/Ledger.js";
 
 import { CreateRelay, ResetRelayState } from "../../../Protocol/Relay.js";
 
-import { ReplyRoutingSnapshot } from "../../../Protocol/Reply.js";
+import {
+	ReplyRoutingSnapshot,
+	type ReplyRoute,
+} from "../../../Protocol/Reply.js";
 
 import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
 
@@ -429,15 +436,9 @@ import SocketSource from "../../../Protocol/Socket/Function/SocketSource.js";
 
 import TransportPlan from "../../../Protocol/Socket/Function/TransportPlan.js";
 
-import RunChild from "./Child/Function/RunChild.js";
-
 import HostingPlan from "./Hosting/Function/HostingPlan.js";
 
 import RunPort from "./Port/Function/RunPort.js";
-
-import RunStdio from "./Stdio/Function/RunStdio.js";
-
-import RunWorker from "./Worker/Function/RunWorker.js";
 
 function RegisterMainHandlers(
 	RPC: any,
@@ -456,8 +457,10 @@ function RegisterMainHandlers(
 		Method: string,
 
 		Args: any[],
+
+		Route?: ReplyRoute,
 	): any => {
-		const Result = Relay(Surface, Method, Args);
+		const Result = Relay(Surface, Method, Args, Route);
 
 		if (
 			Surface === "ExtHostRPC/MainThreadStorageShape" &&
@@ -753,6 +756,10 @@ await (async (): Promise<void> => {
 	});
 
 	if (Hosting.Mode === "Child" && Transport.Mode !== "Stdio") {
+		const { default: RunChild } = await import(
+			"./Child/Function/RunChild.js"
+		);
+
 		await RunChild(Out);
 
 		return;
@@ -766,6 +773,10 @@ await (async (): Promise<void> => {
 				`Cocoon:Hosting:WebWorker:RequiresMessagePort:${Transport.Name}`,
 			);
 		}
+
+		const { default: RunWorker } = await import(
+			"./Worker/Function/RunWorker.js"
+		);
 
 		WireExit(
 			await RunWorker({
@@ -783,6 +794,10 @@ await (async (): Promise<void> => {
 	}
 
 	if (Transport.Mode === "Stdio") {
+		const { default: RunStdio } = await import(
+			"./Stdio/Function/RunStdio.js"
+		);
+
 		WireExit(
 			await RunStdio({
 				InitData,

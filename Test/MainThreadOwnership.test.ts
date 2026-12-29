@@ -46,13 +46,20 @@ import {
 	ResetRelayState,
 } from "../Source/Protocol/Relay.js";
 
+import {
+	ReplyRoutingSnapshot,
+	SetRendererRelayAvailable,
+} from "../Source/Protocol/Reply.js";
+
 import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
 
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
 
 import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
 
-import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
+import QueueExtHostReply, {
+	EncodeExtHostMessagePayload,
+} from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
 
 import State from "../Source/Protocol/Server/Value/State.js";
 
@@ -496,6 +503,20 @@ describe("MainThread ownership policy", () => {
 });
 
 describe("raw ext-host frame ownership filter", () => {
+	it("encodes the extension-host message payload byte-identically to JSON.stringify", () => {
+		for (const Bytes of [
+			new Uint8Array([]),
+
+			new Uint8Array([0, 9, 10, 99, 100, 199, 255]),
+
+			Uint8Array.from({ length: 256 }, (_, Index) => Index),
+		]) {
+			expect(
+				EncodeExtHostMessagePayload(Bytes).toString("utf8"),
+			).toBe(JSON.stringify({ data: Array.from(Bytes) }));
+		}
+	});
+
 	it("relays every stock-contract frame byte-identically", async () => {
 		const CssSymbols = RequestFrame(
 			"$registerDocumentSymbolProvider",
@@ -806,6 +827,57 @@ describe("CreateRelay ownership forwarding", () => {
 		expect(DecorationProviderEntries()).toEqual([]);
 
 		expect(Submit).not.toHaveBeenCalled();
+	});
+
+	it("reports stock short-circuits and Mountain forwards in the ownership counters", async () => {
+		const Before = (ReplyRoutingSnapshot() as any).Ownership;
+
+		const PreviousAvailable = (ReplyRoutingSnapshot() as any)
+			.RendererRelayAvailable;
+
+		try {
+			SetRendererRelayAvailable(true);
+
+			const Hook = CreateRelay({ Timeout: 1000 });
+
+			await Hook(
+				"ExtHostRPC/MainThreadStatusBarShape",
+
+				"$setEntry",
+
+				[1],
+			);
+
+			await Hook(
+				"ExtHostRPC/MainThreadStatusBarShape",
+
+				"$disposeEntry",
+
+				[1],
+			);
+
+			SetRendererRelayAvailable(false);
+
+			await Hook(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				["cmd"],
+			);
+
+			const After = (ReplyRoutingSnapshot() as any).Ownership;
+
+			expect(
+				After.StockShortCircuitedCalls - Before.StockShortCircuitedCalls,
+			).toBe(2);
+
+			expect(
+				After.MountainForwardedCalls - Before.MountainForwardedCalls,
+			).toBe(1);
+		} finally {
+			SetRendererRelayAvailable(PreviousAvailable);
+		}
 	});
 
 	it("forwards pending and non-MainThread calls to Mountain without a renderer sink and uses the renderer reply path with a sink", async () => {

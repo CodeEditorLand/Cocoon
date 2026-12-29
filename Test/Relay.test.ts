@@ -12,7 +12,8 @@
  *   `executeCommand`/`registerCommand`/`unregisterCommand`/`getCommands`,
  *   terminal to `$terminal:*`/`Terminal.*`, tree views to `$tree:*`/`tree.*`,
  *   webviews to `$webview:*`/`webview.*`, SCM/QuickDiff to `$scm:*`, status
- *   bar to `$statusBar:*`, output to `output.*`, workspace to
+ *   bar entries to the stripped method name (`$setEntry` -> `setEntry`),
+ *   output to `output.*`, workspace to
  *   `Workspace.*`/`saveAll`/`findFiles`/`findTextInFiles`, and configuration
  *   to `Configuration.Update`; ambiguous names fall back to
  *   `<Shape>.<name>`, and other methods strip the leading `$`.
@@ -242,7 +243,7 @@ describe("Relay transport", () => {
 
 				"$setEntry",
 			),
-		).toBe("$statusBar:set");
+		).toBe("setEntry");
 
 		expect(
 			Relay.RelayMethod(
