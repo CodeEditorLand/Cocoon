@@ -4,7 +4,7 @@
  * @module Protocol/Server/Function/Stream/PortNumber
  */
 
-import { CocoongRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
+import { CocoongRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint/Constants.js";
 
 import {
 	COCOON_GRPC_PORT,

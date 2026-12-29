@@ -4,7 +4,7 @@
  * @module Protocol/Relay/Function/Address/RelayAddress
  */
 
-import { MountaingRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint.js";
+import { MountaingRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint/Constants.js";
 
 import {
 	MOUNTAIN_GRPC_PORT,
