@@ -513,16 +513,16 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     build/hosting/transport/variant environment to write the bundle's define and
     target files. The build removes generated declaration artifacts from
     `Configuration/Generated` (`clean_generated_declarations`) so the tree keeps
-    only `MainContext.ts`. `Source/Smoke.mjs` builds
-    every content variant, `node --check`s and loads each output, runs the route
-    smokes against bundled `Main.js`, and writes `Target/receipts/Build.json`.
-    Variant campaign routes: R33 Node headless, R3 sidecar, R5 IPC, R30
-    embedded, R31 minimal, R10 worker. The route smokes use the fixture
-    [Rest][Rest] ⛱️ tree `Test/Fixtures/Rest` and assert the `$activateByEvent`
-    activation marker, `vanilla extension host started`, and sidecar parity
-    markers: `$acceptConfigurationChanged`, `$startExtensionHost`,
-    `$activateByEvent`, `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`)
-    and InitData `commit=dev` / `version=1.118.0` / numeric `parentPid`.
+    only `MainContext.ts`. `Source/Smoke.mjs` builds every content variant,
+    `node --check`s and loads each output, runs the route smokes against bundled
+    `Main.js`, and writes `Target/receipts/Build.json`. Variant campaign routes:
+    R33 Node headless, R3 sidecar, R5 IPC, R30 embedded, R31 minimal, R10
+    worker. The route smokes use the fixture [Rest][Rest] ⛱️ tree
+    `Test/Fixtures/Rest` and assert the `$activateByEvent` activation marker,
+    `vanilla extension host started`, and sidecar parity markers:
+    `$acceptConfigurationChanged`, `$startExtensionHost`, `$activateByEvent`,
+    `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`) and InitData
+    `commit=dev` / `version=1.118.0` / numeric `parentPid`.
 
 - **Test Gates.**
 
@@ -810,8 +810,8 @@ bundle with `Rest Bundle` (Rolldown) through `Configuration/BundlePlan.js`
 (`BundleTarget`, `ResolveDefines`, `CocoonTierDefine`). The
 `Configuration/Generated` tree is Water-owned and must contain only
 `MainContext.ts` (the incremental emit state is typed `WaterEmitState` rows in
-`Target/Knowledge.redb`); the build removes generated declaration
-artifacts (`clean_generated_declarations`). `Source/prepublishOnly.sh` resolves
+`Target/Knowledge.redb`); the build removes generated declaration artifacts
+(`clean_generated_declarations`). `Source/prepublishOnly.sh` resolves
 `RestBinary` from the environment, [`Rest`][Rest] ⛱️ on `PATH`, or the workspace
 `Target/debug`/`Target/release` binaries through
 `Element/Common/Source/RestBinary.sh`; `Source/Run.sh` checks `RestBinary`,

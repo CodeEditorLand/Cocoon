@@ -101,8 +101,8 @@ points, build configuration, diagnostics, and logging.
 > `Source/Protocol/Generated`: the authored `ReversePolicy.ts` policy (with its
 > generated `RouteFacts` parity section) and the generated `ReverseRoutes.ts`
 > output. `Configuration/Generated` holds the [Water][Water] 💧 Emit output
-> `MainContext.ts`; the incremental emit state is typed `WaterEmitState` rows
-> in `Target/Knowledge.redb`.
+> `MainContext.ts`; the incremental emit state is typed `WaterEmitState` rows in
+> `Target/Knowledge.redb`.
 
 ---
 
