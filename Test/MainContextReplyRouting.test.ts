@@ -319,8 +319,11 @@ describe("MainContext typed reply routing", () => {
 			RegisterDeferred([] satisfies Array<[string, string, any[]]>).get(
 				7,
 			),
+
 			102,
+
 			"$stopDebugging",
+
 			["session"],
 		);
 

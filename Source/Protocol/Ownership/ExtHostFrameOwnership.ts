@@ -120,6 +120,7 @@ export default (Bytes: Uint8Array): boolean => {
 
 	const Route: ReplyRoute = ResolveReplyRoute(
 		Shape === undefined ? undefined : `ExtHostRPC/${Shape}`,
+
 		Request.Method,
 	);
 

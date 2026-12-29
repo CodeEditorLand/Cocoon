@@ -756,6 +756,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 					"TrailingBytes",
 				)[0]!.Code,
+
 				Name,
 			).toBe("TrailingBytes");
 		}
@@ -868,6 +869,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				EncodeUTF8("[]"),
 			),
+
 			"ArgumentTooLong",
 		);
 
@@ -883,6 +885,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				EncodeUTF8("[1]"),
 			),
+
 			"TruncatedArguments",
 		);
 
@@ -924,6 +927,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				new Uint8Array([1, 9]),
 			),
+
 			"UnknownMixedArgumentType",
 		);
 
@@ -939,6 +943,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				EncodeLongString("[1,"),
 			),
+
 			"MalformedJSON",
 		);
 
@@ -956,6 +961,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				new Uint8Array([0xff, 0xfe]),
 			),
+
 			"InvalidUTF8Arguments",
 		);
 
@@ -971,6 +977,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				EncodeUInt32BE(0xffffffff),
 			),
+
 			"BufferTooLarge",
 		);
 
@@ -988,6 +995,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				EncodeLongString("{}"),
 			),
+
 			"BufferCountExceeded",
 		);
 
@@ -1009,6 +1017,7 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 				new Uint8Array([1, 2]),
 			),
+
 			"TruncatedArguments",
 		);
 

@@ -147,6 +147,7 @@ describe("Relay flow controller", () => {
 					Release = () => Resolve({ ok: true });
 				});
 			},
+
 			{
 				...Bounds,
 				MaxInFlight: 1,
@@ -301,7 +302,9 @@ describe("Relay flow controller", () => {
 			await Scheduler.Submit(
 				Request(
 					"onDidChange",
+
 					"ExtHostRPC/MainThreadDecorationsShape",
+
 					[1, null],
 				),
 			),
@@ -344,6 +347,7 @@ describe("Relay flow controller", () => {
 				new Promise((Resolve) => {
 					Release = () => Resolve(null);
 				}),
+
 			{
 				...Bounds,
 				MaxInFlight: 1,

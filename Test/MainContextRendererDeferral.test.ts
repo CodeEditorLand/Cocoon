@@ -99,6 +99,7 @@ describe("MainContext renderer deferral", () => {
 
 				"MainThreadDebugServiceShape",
 			),
+
 			() => Debug.$startDebugging(undefined, { type: "node" }, {}),
 		);
 

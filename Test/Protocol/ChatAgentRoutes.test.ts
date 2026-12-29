@@ -121,6 +121,7 @@ describe("chat agent reverse routes", () => {
 		expect(
 			await ReverseRequests["ExtHostChatAgents2$invokeAgent"].Run(
 				{ context: Context, handle: 3, request: Request },
+
 				State,
 			),
 		).toEqual({

@@ -65,6 +65,7 @@ if (!Process.parentPort) {
 						{
 							on(
 								Name: string,
+
 								Callback: (Value: unknown) => void,
 							) {
 								if (Name === "message") {

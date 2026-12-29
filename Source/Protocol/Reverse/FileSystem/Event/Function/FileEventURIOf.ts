@@ -17,6 +17,7 @@ export default (Raw: any, Method: string): any => {
 				? Raw
 				: pathToFileURL(Raw).href
 			: Raw,
+
 		Method,
 	);
 };

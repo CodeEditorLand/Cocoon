@@ -319,6 +319,7 @@ describe("generated reverse adapters", () => {
 
 		await ReverseRequests["test.syncTests"]?.Run(
 			{},
+
 			CreateState("ExtHostTesting", Calls),
 		);
 
@@ -457,6 +458,7 @@ describe("generated reverse adapters", () => {
 		await expect(
 			ReverseRequests["ExtHostSCM$resolveHistoryItem"]!.Run(
 				{ handle: 7 },
+
 				State,
 			),
 		).rejects.toThrow(

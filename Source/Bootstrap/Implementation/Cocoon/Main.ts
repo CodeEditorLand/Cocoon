@@ -974,7 +974,9 @@ await (async (): Promise<void> => {
 	try {
 		await InstallRunScopedExtensionHostLog(
 			Out,
+
 			PrepareRunLog(InitData),
+
 			Load,
 		);
 	} catch (Error) {

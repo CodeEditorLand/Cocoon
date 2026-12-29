@@ -772,6 +772,7 @@ describe("CreateRelay ownership forwarding", () => {
 		] as Array<[string, string, any[]]>) {
 			expect(
 				await Hook(Surface, Method, Arguments),
+
 				`${Surface} ${Method}`,
 			).toBeUndefined();
 		}

@@ -45,6 +45,7 @@ export default (
 
 				Shape,
 			),
+
 			() => Listener(Message),
 		);
 

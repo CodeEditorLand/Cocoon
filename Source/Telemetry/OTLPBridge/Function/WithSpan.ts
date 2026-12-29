@@ -31,8 +31,11 @@ export default async <Result>(
 	} catch (Error) {
 		CaptureSpan(
 			Name.endsWith(":error") ? Name : `${Name}:error`,
+
 			StartNano,
+
 			NowNano(),
+
 			[
 				...Attributes,
 

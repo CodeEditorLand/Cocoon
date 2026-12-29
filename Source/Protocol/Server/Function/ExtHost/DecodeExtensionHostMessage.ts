@@ -39,6 +39,7 @@ export default (Parameter: string): Uint8Array => {
 
 				{ UnknownFields: "Keep" },
 			)["data"],
+
 			"ExtensionHostMessage.data",
 		);
 	} catch {
