@@ -196,12 +196,11 @@ and classifies each call through `Classify(Name, Method)`:
   for the debug server and gates.
 
 Gates: `Test/MainContext.test.ts` proves the generated table (89 shapes / 565
-methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against
-[Water][Water] 💧 `Target/Protocol.json`, the route partition and Policy rows;
+methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, `DIGEST`) against the Maintain
+Codegen `MainThreadProtocol.ts` tables and the derived inventory;
 `Test/Relay.test.ts` proves the gRPC wire codec/headers/error mapping;
-`Test/Observed.test.ts` classifies the observed MainThread shapes from
-[Water][Water] 💧 `Target/Harness/Events.json`; `Test/Tiles.test.ts` proves the
-tile table.
+`Test/MainContextReceipt.test.ts` proves the deterministic receipt from the
+generated tables; `Test/Tiles.test.ts` proves the tile table.
 
 ### Source/Protocol/Relay.ts and Source/Protocol/Server.ts
 

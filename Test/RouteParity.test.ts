@@ -24,15 +24,27 @@
  *   `UsesShims`, `UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) and
  *   policies (`Disabled` for R1/R2/R4, `Loopback` for R3/R5/R33, `Bridge` for
  *   R24, `Remote` for R12/R20/R28/R38).
- * - `every generated Water combination maps to the expected policy`: all 120
- *   valid combinations map through `PolicyOf` and parse back through
- *   `RouteFromEnv` with the same dimensions.
+ * - `PolicyOf infers policies for unnamed route combinations`: dimension
+ *   inference maps `Workbench=Server` and
+ *   `ExtensionHost=None|WebWorker|GroveWASM` to `Disabled`,
+ *   `Workbench=RemoteWeb` to `Remote`, `Transport=Bridge` to `Bridge`, and
+ *   everything else to `Loopback`; a named `RoutePolicies` row wins over
+ *   inference; `RouteFromEnv` round-trips each representative combination's
+ *   dimensions.
+ * - `Mountain transport vocabulary and validation cover the shared routes`:
+ *   reads Mountain `Route/Dimension/Transport/As_Str.rs` and
+ *   `Route/Resolution/Validate.rs` for the transport spellings Cocoon mirrors
+ *   (`ServerWS`, `TauriIPC`, `WebSocketDirect`, `VinegRPC`, `VinegRPCWeb`,
+ *   `ElectronIPC`).
  * - `MUST` read the actual sibling Rust sources, never a copied table.
  *
  * ## Limits
  *
- * - Reads `Route.rs` text with regexes for the declared tables; it does not
- *   compile the Rust crates.
+ * - Reads the sibling Vine/Common/Mountain Rust sources with regexes for the
+ *   declared tables; it does not compile the Rust crates.
+ * - Does not read the retired Water-generated `Generated/Water/Route.rs`
+ *   combination grid; `Common::Domain::Route` presets/profiles/overlays and
+ *   Mountain `Route/Resolution/Validate.rs` are the route owners.
  * - If the sibling files are absent (standalone Cocoon checkout), the tests
  *   fail rather than skip.
  */
@@ -62,12 +74,6 @@ const CommonRouteTable = (Name: string): string =>
 
 		`../Common/Configuration/Source/Domain/Route/${Name}.rs`,
 	);
-
-const GeneratedRoute = path.resolve(
-	Root,
-
-	"../Mountain/Configuration/Generated/Water/Route.rs",
-);
 
 const Saved = new Map<string, string | undefined>();
 
@@ -535,95 +541,224 @@ describe("Route policy parity", () => {
 		}
 	});
 
-	it("every generated Water combination maps to the expected policy", async () => {
+	it("PolicyOf infers policies for unnamed route combinations and RouteFromEnv round-trips", async () => {
 		const Route = await import("../Source/Configuration/Route.js");
 
-		const Blocks = fs
-			.readFileSync(GeneratedRoute, "utf8")
-			.split("\n    Row {")
-			.slice(1)
-			.map((Block) => Block.split("},")[0]!);
+		const TransportAsStr = fs.readFileSync(
+			path.resolve(
+				Root,
 
-		const Field = (Block: string, Name: string): string =>
-			new RegExp(`${Name}: "([^"]*)"`).exec(Block)?.[1] ?? "";
+				"../Mountain/Configuration/Source/Route/Dimension/Transport/As_Str.rs",
+			),
+			"utf8",
+		);
 
-		let Seen = 0;
+		const Validate = fs.readFileSync(
+			path.resolve(
+				Root,
 
-		let Web = 0;
+				"../Mountain/Configuration/Source/Route/Resolution/Validate.rs",
+			),
+			"utf8",
+		);
 
-		for (const Block of Blocks) {
-			if (Field(Block, "Kind") !== "Combination") continue;
+		for (const Transport of [
+			"ServerWS",
+			"TauriIPC",
+			"WebSocketDirect",
+			"VinegRPC",
+			"VinegRPCWeb",
+			"ElectronIPC",
+		]) {
+			expect(TransportAsStr, Transport).toContain(`"${Transport}"`);
+		}
 
-			Seen += 1;
+		expect(Validate).toContain("Transport::Enum::Enum::VinegRPCWeb");
 
-			const Workbench = Field(Block, "Workbench");
+		expect(Validate).toContain("Transport::Enum::Enum::WebSocketDirect");
 
-			const ExtensionHost = Field(Block, "ExtensionHost");
+		const Combinations: Array<{
+			Compile: string;
 
-			const Transport = Field(Block, "Transport");
+			Expected: any;
 
-			if (Transport === "VinegRPCWeb") Web += 1;
+			ExtensionHost: string;
 
-			const Expected =
-				Workbench === "Server" ||
-				[
-					"None",
-					"WebWorker",
-					"ExtensionHostWorker",
-					"GroveWASM",
-				].includes(ExtensionHost)
-					? Route.DisabledPolicy
-					: Workbench === "RemoteWeb"
-						? Route.RemotePolicy
-						: Route.LoopbackPolicy;
+			Shell: string;
+
+			Transport: string;
+
+			Workbench: string;
+		}> = [
+			{
+				Compile: "Server",
+
+				Expected: Route.DisabledPolicy,
+
+				ExtensionHost: "ServerNode",
+
+				Shell: "Node",
+
+				Transport: "ServerWS",
+
+				Workbench: "Server",
+			},
+			{
+				Compile: "Static,ExtensionHost",
+
+				Expected: Route.DisabledPolicy,
+
+				ExtensionHost: "None",
+
+				Shell: "Tauri",
+
+				Transport: "TauriIPC",
+
+				Workbench: "Static",
+			},
+			{
+				Compile: "Static,ExtensionHost",
+
+				Expected: Route.DisabledPolicy,
+
+				ExtensionHost: "WebWorker",
+
+				Shell: "Node",
+
+				Transport: "WebSocketDirect",
+
+				Workbench: "Static",
+			},
+			{
+				Compile: "Static,ExtensionHost",
+
+				Expected: Route.DisabledPolicy,
+
+				ExtensionHost: "GroveWASM",
+
+				Shell: "Tauri",
+
+				Transport: "TauriIPC",
+
+				Workbench: "Static",
+			},
+			{
+				Compile: "Static",
+
+				Expected: Route.RemotePolicy,
+
+				ExtensionHost: "ServerNode",
+
+				Shell: "Browser",
+
+				Transport: "ServerWS",
+
+				Workbench: "RemoteWeb",
+			},
+			{
+				Compile: "Static,ExtensionHost",
+
+				Expected: Route.BridgePolicy,
+
+				ExtensionHost: "CocoonNode",
+
+				Shell: "Tauri",
+
+				Transport: "Bridge",
+
+				Workbench: "Static",
+			},
+			{
+				Compile: "Static,ExtensionHost",
+
+				Expected: Route.LoopbackPolicy,
+
+				ExtensionHost: "CocoonNode",
+
+				Shell: "Tauri",
+
+				Transport: "VinegRPC",
+
+				Workbench: "Static",
+			},
+			{
+				Compile: "ExtensionHost",
+
+				Expected: Route.LoopbackPolicy,
+
+				ExtensionHost: "CocoonNode",
+
+				Shell: "Node",
+
+				Transport: "WebSocketDirect",
+
+				Workbench: "None",
+			},
+		];
+
+		for (const Combination of Combinations) {
+			const Label = `${Combination.Workbench}/${Combination.ExtensionHost}/${Combination.Transport}`;
 
 			expect(
 				Route.PolicyOf({
-					Compile: [],
+					Compile: Combination.Compile.split(","),
 
-					ExtensionHost,
+					ExtensionHost: Combination.ExtensionHost,
 
 					Route: "Combination",
 
-					Shell: Field(Block, "Shell"),
+					Shell: Combination.Shell,
 
-					Transport,
+					Transport: Combination.Transport,
 
-					Workbench,
+					Workbench: Combination.Workbench,
 				}),
 
-				Field(Block, "ID"),
-			).toEqual(Expected);
+				Label,
+			).toEqual(Combination.Expected);
 
 			expect(
 				Route.RouteFromEnv({
-					LandCompile: Field(Block, "Compile"),
+					LandCompile: Combination.Compile,
 
-					LandExtensionHost: Field(Block, "ExtensionHost"),
+					LandExtensionHost: Combination.ExtensionHost,
 
-					LandShell: Field(Block, "Shell"),
+					LandShell: Combination.Shell,
 
-					LandTransport: Field(Block, "Transport"),
+					LandTransport: Combination.Transport,
 
-					LandWorkbench: Field(Block, "Workbench"),
+					LandWorkbench: Combination.Workbench,
 				}),
 
-				Field(Block, "ID"),
+				Label,
 			).toMatchObject({
-				Compile: Field(Block, "Compile").split(",").filter(Boolean),
+				Compile: Combination.Compile.split(","),
 
-				ExtensionHost: Field(Block, "ExtensionHost"),
+				ExtensionHost: Combination.ExtensionHost,
 
-				Shell: Field(Block, "Shell"),
+				Shell: Combination.Shell,
 
-				Transport: Field(Block, "Transport"),
+				Transport: Combination.Transport,
 
-				Workbench: Field(Block, "Workbench"),
+				Workbench: Combination.Workbench,
 			});
 		}
 
-		expect(Seen).toBe(120);
+		// A named policy row wins over dimension inference.
+		expect(
+			Route.PolicyOf({
+				Compile: ["Static"],
 
-		expect(Web).toBe(24);
+				ExtensionHost: "CocoonNode",
+
+				Route: "R1",
+
+				Shell: "Tauri",
+
+				Transport: "TauriIPC",
+
+				Workbench: "Static",
+			}),
+		).toEqual(Route.DisabledPolicy);
 	});
 });

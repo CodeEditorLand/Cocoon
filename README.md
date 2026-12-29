@@ -149,11 +149,9 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
   Rest-compiled).
 - **Owner:** [Cocoon][Cocoon] 🦋; protocol bridge boundaries under
   `Source/Protocol/`.
-- **May read:** observed/classified `RouteState` rows, generated contracts,
-  receipts; [Water][Water] 💧
-  `Target/{Protocol,Coverage,Policy,RouteState}.json` and
-  `Target/Harness/Events.json` at test-gate time only (`Test/`, via
-  `WATER_TARGET` or sibling `Element/Water/Target`).
+- **May read:** the Maintain Codegen `Source/Protocol/Generated/MainThreadProtocol.ts`
+  and `ReverseProtocol.ts` generated tables, the derived `MainContext`
+  inventory, and receipts.
 - **May write:** `Source/**`, `Test/**`, authored `Configuration/**` build
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, [Water][Water] 💧
@@ -532,28 +530,26 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
 - **Test Gates.**
 
     The suite covers protocol handlers, initialization data, handshake, sockets,
-    relay, reverse dispatch, route parity, variants, boundaries, route state,
-    observed events, tiles and runtime. `Test/MainContext.test.ts`,
+    relay, reverse dispatch, route parity, variants, boundaries, MainContext
+    receipts, tiles and runtime. `Test/MainContext.test.ts`,
     `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
     `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
     `Test/Reverse.test.ts`, `Test/ReverseDefaults.test.ts`,
     `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts`,
     `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
-    `Test/Boundary.test.ts`, `Test/RouteState.test.ts`, `Test/Observed.test.ts`,
+    `Test/Boundary.test.ts`, `Test/MainContextReceipt.test.ts`,
     `Test/Tiles.test.ts`, `Test/Markers.test.ts`, `Test/DropFileData.test.ts`
     and `Test/Runtime.test.ts` are the gates. They check the derived
     `MainContext` inventory (89 identifiers / 565 `$` methods;
     `MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 565,
     `UPSTREAM_COUNT` 0; classification 6 `Native`, 559 `Relay`, 0 `Upstream`, 0
-    `Discard`), the [Water][Water] 💧 route-ledger partition and Policy rows,
-    the observed MainThread shapes and method pairs in [Water][Water] 💧
-    `Harness/Events.json`, the 12 [Cocoon][Cocoon] 🦋 tile rows (5
+    `Discard`) against the Maintain Codegen `MainThreadProtocol.ts` tables and
+    digest, the 12 [Cocoon][Cocoon] 🦋 tile rows (5
     `DriveCalls` + 1 `DeltaCalls` + 6 `Native` bootstrap replies), the 12
-    `InitDataDefaults`, and the receipt outputs
-    (`Target/receipts/MainContext.json` and `Target/receipts/Corroboration.json`
-    written from gate output). The gates read [Water][Water] 💧's `Target/`
-    ledger at test time (`WATER_TARGET` or sibling `Element/Water/Target`) and
-    fail when it is absent; no silent skip. Standards `Cocoon-Bridge` and
+    `InitDataDefaults`, and the deterministic receipt output
+    (`Target/receipts/MainContext.json` computed from the generated tables).
+    The gates read the Maintain-owned generated tables and no Water ledger;
+    no silent skip. Standards `Cocoon-Bridge` and
     `Cocoon-Tile-Convention`.
 
 ---
@@ -839,9 +835,9 @@ node Target/Bootstrap/Implementation/Cocoon/Main.js
 ```
 
 The suite covers the protocol handlers, initialization data, handshake, sockets,
-relay, reverse dispatch, route parity, variants, boundaries, route state,
-observed events, tiles and runtime (`Test/`, 20 test files; sequential runner
-with 15 s timeouts in `vitest.config.ts`).
+relay, reverse dispatch, route parity, variants, boundaries, MainContext
+receipts, tiles and runtime (`Test/**/*.test.ts`; sequential runner with 15 s
+timeouts in `vitest.config.ts`).
 
 ### Runtime Environment ⚙️
 

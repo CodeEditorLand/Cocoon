@@ -125,9 +125,7 @@ const Gates = [
 
 	"Test/Boundary.test.ts",
 
-	"Test/RouteState.test.ts",
-
-	"Test/Observed.test.ts",
+	"Test/MainContextReceipt.test.ts",
 
 	"Test/Tiles.test.ts",
 

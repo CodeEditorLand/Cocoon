@@ -35,7 +35,7 @@ build order.
 | 2     | Protocol Boundaries           | `Source/Protocol/**`                                                                                                               | 762                              | [Cocoon][Cocoon] 🦋                                             | 13 top-level barrels plus `Source/Protocol/Generated/`                                 |
 | 3     | Handler Bridge                | `Source/Bridge/**`                                                                                                                 | 2                                | [Cocoon][Cocoon] 🦋                                             | `Source/Bridge/MainContext.ts`                                                         |
 | 4     | Diagnostics and Observability | `Source/Debug/**`, `Source/Hooks/**`, `Source/Telemetry/**`, `Source/Services/Dev/**`, `Source/Utility/Land/Fix/**`                | 50                               | [Cocoon][Cocoon] 🦋                                             | `Source/Debug/Server.ts`, `Source/Hooks/Enabled.ts`, `Source/Telemetry/OTLPBridge.ts`  |
-| 5     | Generated and Policy          | `Configuration/Generated/**`, `Source/Protocol/Generated/**`                                                                       | 4                                | [Water][Water] 💧, [Maintain][Maintain] 💪🏻, [Cocoon][Cocoon] 🦋 | `Configuration/Generated/MainContext.ts`, `Source/Protocol/Generated/ReversePolicy.ts` |
+| 5     | Generated and Policy          | `Source/Protocol/Generated/**`                                                                                                     | 5                                | [Maintain][Maintain] 💪🏻, [Cocoon][Cocoon] 🦋                   | `Source/Protocol/Generated/MainThreadProtocol.ts`, `Source/Protocol/Generated/ReversePolicy.ts` |
 | 6     | Verification                  | `Test/**`, `vitest.config.ts`, `tsconfig.check.json`, `tsconfig.json`                                                              | 25 TS files                      | [Cocoon][Cocoon] 🦋                                             | `Test/*.test.ts`, `vitest.config.ts`                                                   |
 | 7     | Documentation                 | `Documentation/GitHub/**`, `README.md`, `CHANGELOG.md`                                                                             | —                                | [Cocoon][Cocoon] 🦋 docs                                        | `Documentation/GitHub/README.md`                                                       |
 
@@ -85,8 +85,8 @@ the route policy; `Source/Bootstrap/Implementation/Cocoon/Main.ts` and
 `Source/Configuration/BundlePlan.ts` read the variant and bundle tables;
 `Source/prepublishOnly.sh` reads the content variant and build mode.
 
-**Verification:** `Test/RouteParity.test.ts`, `Test/RouteState.test.ts`,
-`Test/Variants.test.ts`, and `Source/Smoke.mjs`.
+**Verification:** `Test/RouteParity.test.ts`, `Test/Variants.test.ts`, and
+`Source/Smoke.mjs`.
 
 ---
 
@@ -180,7 +180,7 @@ route exposes the ledger.
 `Test/Protocol/ReverseAudit.test.ts`, `Test/Relay.test.ts`,
 `Test/RelayIntegration.test.ts`, `Test/InitData.test.ts`,
 `Test/ReverseDefaults.test.ts`, `Test/Latency.test.ts`,
-`Test/DropFileData.test.ts`, `Test/Observed.test.ts`, `Test/Boundary.test.ts`,
+`Test/DropFileData.test.ts`, `Test/Boundary.test.ts`,
 and `Test/Markers.test.ts`.
 
 ---
@@ -206,8 +206,8 @@ the `Bridge` content variant entry.
 
 **Consumers:** `Main.ts` and the `Bridge` content variant.
 
-**Verification:** `Test/MainContext.test.ts`, `Test/Observed.test.ts`, and
-`Test/Runtime.test.ts`.
+**Verification:** `Test/MainContext.test.ts`,
+`Test/MainContextReceipt.test.ts`, and `Test/Runtime.test.ts`.
 
 ---
 
@@ -257,34 +257,37 @@ behavior, and build-option gates; `Test/Boundary.test.ts` and
 
 ## Batch 5 - Generated and Policy 🧾
 
-**Scope:** `Configuration/Generated/**` (2 files) and
-`Source/Protocol/Generated/**` (2 files).
+**Scope:** `Source/Protocol/Generated/**` (5 files).
 
 | File                                         | Kind              | Owner                                   | Change process                                                                        |
 | -------------------------------------------- | ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Configuration/Generated/MainContext.ts`     | Generated         | [Water][Water] 💧 Emit                  | Regenerate from [Water][Water]; do not hand-edit                                      |
+| `Source/Protocol/Generated/MainThreadProtocol.ts` | Generated    | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Regenerate from Rest protocol facts and the typed Maintain policy; do not hand-edit |
+| `Source/Protocol/Generated/ReverseProtocol.ts`    | Generated    | [Maintain][Maintain] 💪🏻 Codegen Reverse | Regenerate from the Rest protocol facts; do not hand-edit                           |
+| `Source/Protocol/Generated/ReverseAdapters.ts`    | Generated    | [Maintain][Maintain] 💪🏻 Codegen Reverse | Regenerate from the derived reverse route rows; do not hand-edit                    |
 | `Source/Protocol/Generated/ReversePolicy.ts` | Authored + parity | [Cocoon][Cocoon] 🦋                     | Edit the policy, then run `Maintain Codegen Reverse`                                  |
 | `Source/Protocol/Generated/ReverseRoutes.ts` | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse | Regenerate from the policy, [Rest][Rest] ⛱️ protocol facts, and Mountain/Vine senders |
 
 **Contract:**
 
-- `Configuration/Generated/MainContext.ts` reports 89 shapes, 565 methods, 565
-  `Relay` rows, 0 `Upstream` rows, and a digest over canonical method rows.
-  `Source/Protocol/MainContext/Value/Generated.ts` re-exports the summary;
-  `Classify.ts` reads the table through `Find_Method`.
+- `Source/Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
+  `MainThreadProtocol`, the owner of the Cocoon table) reports 89 shapes, 565
+  methods, 565 `Relay` rows, 0 `Upstream` rows, and a digest over canonical
+  method rows. `Source/Protocol/MainContext/Value/Generated.ts` re-exports the
+  summary derived by `Inventory.ts`; `Classify.ts` reads the table through
+  `Find_Method`.
 - `Source/Protocol/Generated/ReversePolicy.ts` holds the authored route key
   groups, bindings, kind overrides, and audit tables, plus the generated
   `RouteFacts` parity output. `Source/Protocol/Generated/ReverseRoutes.ts` is
   the generated route output.
-- Generated files are never edited by hand. `Configuration/Generated` is
-  excluded from hand formatting; `Source/Protocol/Generated/ReverseRoutes.ts`
-  carries a generated-file header.
+- Generated files are never edited by hand. `Source/Protocol/Generated/*.ts`
+  generated files carry a generated-file header.
 
 **Consumers:** Batch 2 imports the generated MainContext table and the reverse
-route rows. Batch 6 proves the table against [Water][Water] 💧's protocol facts
-and the audit policy.
+route rows. Batch 6 proves the table against the generated
+`MainThreadProtocol.ts` rows and digest and the audit policy.
 
 **Verification:** `Test/MainContext.test.ts`,
+`Test/Protocol/MainThreadProtocolGeneration.test.ts`,
 `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts`, and
 `Test/RouteParity.test.ts`.
 
@@ -292,9 +295,9 @@ and the audit policy.
 
 ## Batch 6 - Verification 🧪
 
-**Scope:** `Test/**` (25 TypeScript files, including 18 `*.test.ts` files and
-support modules, plus 8 non-TypeScript fixtures), `vitest.config.ts`,
-`tsconfig.check.json`, and `tsconfig.json`.
+**Scope:** `Test/**` (`Test/**/*.test.ts` suites, plus fixtures under
+`Test/Fixtures`), `vitest.config.ts`, `tsconfig.check.json`, and
+`tsconfig.json`.
 
 **Entry points:**
 
@@ -308,7 +311,7 @@ support modules, plus 8 non-TypeScript fixtures), `vitest.config.ts`,
 
 - `vitest.config.ts` runs files sequentially (`fileParallelism: false`,
   `maxWorkers: 1`, `minWorkers: 1`) with 15 s test and hook timeouts.
-- Tests read the real generated table (`Configuration/Generated/MainContext.ts`)
+- Tests read the real generated table (`Source/Protocol/Generated/MainThreadProtocol.ts`)
   and the generated reverse rows rather than copying them.
 - `Test/Fixtures/Rest` holds minimal [Rest][Rest] ⛱️ fixtures; it is not a real
   [Rest][Rest] ⛱️ output.
@@ -366,7 +369,7 @@ review against the source tree.
 | -------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `Source/Configuration/**`                    | [Cocoon][Cocoon] 🦋                             | Owns the route mirror and variant tables                                                       | [Cocoon][Cocoon] reviewer; parity test with Vine/Mountain                |
 | `Source/Bootstrap/**`                        | [Cocoon][Cocoon] 🦋                             | Owns process entry, hosting, and handshake port                                                | [Cocoon][Cocoon] reviewer                                                |
-| `Source/Protocol/**`                         | [Cocoon][Cocoon] 🦋                             | Owns MainContext, Relay, Reverse, Drive, InitData, Server, Socket, EditorFlow, ReverseDefaults | [Cocoon][Cocoon] reviewer; protocol changes also review Rest/Water facts |
+| `Source/Protocol/**`                         | [Cocoon][Cocoon] 🦋                             | Owns MainContext, Relay, Reverse, Drive, InitData, Server, Socket, EditorFlow, ReverseDefaults | [Cocoon][Cocoon] reviewer; protocol changes also review Rest facts and Maintain Codegen owners |
 | `Source/Bridge/**`                           | [Cocoon][Cocoon] 🦋                             | Owns handler wiring only                                                                       | [Cocoon][Cocoon] reviewer                                                |
 | `Source/Debug/**`                            | [Cocoon][Cocoon] 🦋                             | Owns the loopback inspection server                                                            | [Cocoon][Cocoon] reviewer                                                |
 | `Source/Hooks/**`                            | [Cocoon][Cocoon] 🦋                             | Owns hook gating and forwarding                                                                | [Cocoon][Cocoon] reviewer                                                |
@@ -376,7 +379,7 @@ review against the source tree.
 | `Source/Export.ts`                           | [Cocoon][Cocoon] 🦋 and [Exchange][Exchange] 🔁 | Declares the export dialect and payload contracts                                              | [Cocoon][Cocoon] reviewer; [Exchange][Exchange] scan must still resolve  |
 | `Source/Protocol/Generated/ReversePolicy.ts` | [Cocoon][Cocoon] 🦋                             | Authored policy input plus generated `RouteFacts` parity output                                | [Cocoon][Cocoon] reviewer; regenerate `ReverseRoutes.ts`                 |
 | `Source/Protocol/Generated/ReverseRoutes.ts` | [Maintain][Maintain] 💪🏻 Codegen Reverse         | Generated output                                                                               | Regenerate; do not hand-edit                                             |
-| `Configuration/Generated/**`                 | [Water][Water] 💧 Emit                          | Consumer of the MainContext table                                                              | Regenerate; do not hand-edit                                             |
+| `Source/Protocol/Generated/MainThreadProtocol.ts` | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer of the generated MainContext table                                                    | Regenerate; do not hand-edit                                             |
 | `Configuration/*.js`                         | [Rest][Rest] ⛱️ Compile                         | Compiled output from `Source/Configuration`                                                    | Rebuild; do not hand-edit                                                |
 | `Target/**`                                  | [Rest][Rest] ⛱️ Compile and [Rest][Rest] Bundle | Build output                                                                                   | Rebuild; not source                                                      |
 | `Test/**`                                    | [Cocoon][Cocoon] 🦋                             | Owns gates and fixtures                                                                        | [Cocoon][Cocoon] reviewer                                                |
@@ -392,7 +395,7 @@ review against the source tree.
 >
 > Ownership is about change authority, not code location. A change in
 > [Cocoon][Cocoon] 🦋 that alters a [Rest][Rest] ⛱️ protocol fact, a
-> Water-generated table, a [Vine][Vine] 🌿 route row, or a
+> Maintain-generated table, a [Vine][Vine] 🌿 route row, or a
 > [Mountain][Mountain] ⛰️ policy needs the owner of that surface in review even
 > when the edit lands in `Source/`.
 
@@ -416,9 +419,9 @@ a change is:
 
 | Change                                     | Batches to touch                                                                                                                             | Gates to run                                                                                        |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Route or policy row                        | Batch 0 (`Source/Configuration/Route.ts`), Batch 5 (`ReversePolicy.ts` when the reverse route changes), Batch 2 (`Relay`/`Server` consumers) | `Test/RouteParity.test.ts`, `Test/RouteState.test.ts`, `Test/Relay.test.ts`                         |
+| Route or policy row                        | Batch 0 (`Source/Configuration/Route.ts`), Batch 5 (`ReversePolicy.ts` when the reverse route changes), Batch 2 (`Relay`/`Server` consumers) | `Test/RouteParity.test.ts`, `Test/Relay.test.ts`                                                    |
 | Variant, hosting, or transport row         | Batch 0 (`Source/Configuration/Variants.ts`), Batch 1 (`Hosting.ts`/`Port.ts`), Batch 2 (`Socket.ts`)                                        | `Test/Variants.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`                            |
-| MainContext classification or native reply | Batch 5 (generated table if the method set changes), Batch 2 (`MainContext.ts`), Batch 3 (`RegisterBridge`)                                  | `Test/MainContext.test.ts`, `Test/Tiles.test.ts`, `Test/Observed.test.ts`                           |
+| MainContext classification or native reply | Batch 5 (generated table if the method set changes), Batch 2 (`MainContext.ts`), Batch 3 (`RegisterBridge`)                                  | `Test/MainContext.test.ts`, `Test/Tiles.test.ts`, `Test/MainContextReceipt.test.ts`                  |
 | Reverse route key or target                | Batch 5 (`ReversePolicy.ts`, regenerate `ReverseRoutes.ts`), Batch 2 (`Reverse.ts` and its route directory)                                  | `Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts` |
 | InitData field or default                  | Batch 2 (`InitData.ts`), Batch 1 (`Main.ts`/`Port.ts` consumers)                                                                             | `Test/InitData.test.ts`                                                                             |
 | Handshake or socket behavior               | Batch 2 (`Handshake.ts`/`Socket.ts`), Batch 1 (`Port.ts`/`Main.ts`)                                                                          | `Test/Handshake.test.ts`, `Test/Socket.test.ts`                                                     |
@@ -429,7 +432,7 @@ a change is:
 
 ### Boundaries not to cross
 
-- Do not edit `Configuration/Generated/MainContext.ts` or
+- Do not edit `Source/Protocol/Generated/MainThreadProtocol.ts` or
   `Source/Protocol/Generated/ReverseRoutes.ts` by hand.
 - Do not move route or policy decisions into `Source/Bridge`; the bridge only
   wires handlers.
@@ -458,8 +461,8 @@ a change is:
 - [ ] The change identifies its batch and owner.
 - [ ] Cross-batch consumers are updated (configuration to protocol, protocol to
       bridge, protocol to entry, diagnostics to entry).
-- [ ] Generated files were regenerated through [Water][Water] 💧 or
-      `Maintain Codegen Reverse`, not edited by hand.
+- [ ] Generated files were regenerated through `Maintain Codegen MainThreadProtocol`
+      or `Maintain Codegen Reverse`, not edited by hand.
 - [ ] New route or policy rows are mirrored in `Source/Configuration/Route.ts`
       and proven by `Test/RouteParity.test.ts`.
 - [ ] New reverse routes have a `ReversePolicy.ts` entry, a regenerated

@@ -304,9 +304,9 @@ readiness is the `Initialized` handshake), starts with an empty workspace
 (`null`) and empty configuration scopes, and
 keeps `autoStart` `false`. After activation it applies
 `LAND_EXTENSION_DELTA_FILE` when that file exists. Gates:
-`Test/MainContext.test.ts` (89 identifiers / 565 methods, route partition,
-Policy rows, `DriveCalls`), `Test/Observed.test.ts` (observed MainThread
-shapes), `Test/Tiles.test.ts`, and `Test/Relay.test.ts`.
+`Test/MainContext.test.ts` (89 identifiers / 565 methods, generated
+`MainThreadProtocol.ts` rows and digest, `DriveCalls`), `Test/Tiles.test.ts`,
+`Test/MainContextReceipt.test.ts`, and `Test/Relay.test.ts`.
 
 > [!NOTE]
 >

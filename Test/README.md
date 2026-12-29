@@ -3,8 +3,8 @@
 Cocoon owns the extension-host TypeScript tests and their runner configuration.
 Everything needed to run them already lives in this Element: the
 `Test/**/*.test.ts` suites (extension-host runtime, protocol/reverse routes,
-relay, handshake, tiles, variants, observed events, markers, OTLP bridge, ...),
-the fixtures/support under `Test/Fixtures` and `Test/Support`, the Vitest
+relay, handshake, tiles, variants, MainContext receipts, markers, OTLP bridge,
+...), the fixtures under `Test/Fixtures`, the Vitest
 configuration in `Element/Cocoon/vitest.config.ts` (sequential `maxWorkers: 1`,
 `include: ["Test/**/*.test.ts"]`, 15 s timeouts), and the owner-local scripts in
 `Element/Cocoon/package.json`:

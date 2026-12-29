@@ -7,28 +7,34 @@
  *
  * - `tile rows are unique, declared and evidenced`: every `CocoonTiles` row has
  *   a unique `ID` of the form `Cocoon/<Surface>/$<Method>`, a `Surface` in the
- *   Water `proxyOrder` identifiers (for `MainContext`) or `ExtHost*Shape`
- *   surfaces declared in `shapeMethods`, a `Method` declared for that shape, a
- *   `Kind` in `Native`/`Relay`/`Discard`/`Upstream`, and a non-empty `Evidence`.
+ *   Maintain Codegen `MainThreadProtocol.ts` shape rows (for `MainContext`) or
+ *   the Maintain Codegen `ReverseProtocol.ts` `ExtHost*Shape` rows, a `Method`
+ *   declared for that shape, a `Kind` in `Native`/`Relay`/`Discard`/`Upstream`,
+ *   and a non-empty `Evidence`.
  * - `tile rows match the boundary tables`: `Relay` tiles equal `DriveCalls` (5) + `DeltaCalls` (1)
  *   and `Native` tiles equal `NativeHandlers` keys (6); every `Native` tile
  *   classifies as `Native`; `ReasonRules` carries the `Discard`, `Relay`,
  *   `RelayFailed`, `RelayPassthrough`, `Unknown` and `Upstream` reason
  *   prefixes.
- * - `tile surfaces are observed with Policy in RouteState`: every tile surface
- *   has a `RouteState.json` row in `Observed`/`Classified`/`Corroborated`/
- *   `ProductTile` and a non-null `Policy`.
+ * - `tile surfaces carry Maintain product metadata`: every `Native` tile
+ *   surface has a derived `MainContext` shape row (`Find_Shape`) with
+ *   `State: "ProductTile"`, `Corroborated`/`Product` true and the tile method
+ *   declared; every `Relay` tile surface is declared in `ReverseProtocolShapes`
+ *   with the tile method declared.
  * - `InitData defaults match BuildInitData fallback output`: with no
  *   `product.json` and empty extension roots, `BuildInitData` returns every
  *   `InitDataDefaults` value (`autoStart`, `uiKind`, `workspace`,
  *   `remote.isRemote`, `logLevel`, `version`, `commit`, `quality`,
  *   `environment.appName`, telemetry seeds) and leaves `landConfiguration`
  *   absent so `Drive` falls back to empty configuration scopes.
- * - `MUST` fail with a clear message when Water's ledgers are absent.
+ * - `MUST` fail with a clear message when a tile surface or method is not
+ *   declared in the Maintain generated protocol tables; no silent skip.
  *
  * ## Limits
  *
- * - Reads Water `Target/` at test time; does not promote or demote tiles.
+ * - Reads the Maintain Codegen `MainThreadProtocol.ts` rows (through the derived
+ *   `MainContext` inventory) and `ReverseProtocol.ts` shape rows; reads no Water
+ *   ledger and does not promote or demote tiles.
  * - Does not enumerate the generated `Relay`/`Upstream` method rows (covered by
  *   `Test/MainContext.test.ts`).
  */
@@ -39,11 +45,11 @@ import os from "node:os";
 
 import path from "node:path";
 
-import { fileURLToPath } from "node:url";
-
 import { describe, expect, it } from "vitest";
 
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
+
+import { ReverseProtocolShapes } from "../Source/Protocol/Generated/ReverseProtocol.js";
 
 import { BuildInitData } from "../Source/Protocol/InitData.js";
 
@@ -52,6 +58,11 @@ import {
 	NativeHandlers,
 	ReasonRules,
 } from "../Source/Protocol/MainContext.js";
+
+import {
+	Find_Shape,
+	MAIN_CONTEXT_ROWS,
+} from "../Source/Protocol/MainContext/Inventory.js";
 
 import {
 	CocoonTiles,
@@ -63,47 +74,11 @@ import {
 	Path_Errors,
 } from "../Source/Protocol/Tiles.js";
 
-const Here = path.dirname(fileURLToPath(import.meta.url));
+const Declared = new Map<string, readonly string[]>();
 
-const Target = ((): string => {
-	const Candidates = [
-		process.env["WATER_TARGET"],
+for (const Row of MAIN_CONTEXT_ROWS) Declared.set(Row.Shape, Row.Methods);
 
-		path.resolve(Here, "../../Water/Target"),
-
-		path.resolve(Here, "../../../Element/Water/Target"),
-	].filter(
-		(Each): Each is string => typeof Each === "string" && Each.length > 0,
-	);
-
-	for (const Candidate of Candidates) {
-		if (fs.existsSync(path.join(Candidate, "RouteState.json"))) {
-			return Candidate;
-		}
-	}
-
-	throw new Error(
-		`Water ledger missing: expected RouteState.json under ${Candidates.join(", ")}; set WATER_TARGET`,
-	);
-})();
-
-const Protocol: any = JSON.parse(
-	fs.readFileSync(path.join(Target, "Protocol.json"), "utf8"),
-);
-
-const Rows: Map<string, any> = new Map(
-	(
-		(
-			JSON.parse(
-				fs.readFileSync(path.join(Target, "RouteState.json"), "utf8"),
-			) satisfies any
-		).surfaces as any[]
-	).map((Row) => [Row.Surface, Row]),
-);
-
-const Identifiers = new Set<string>(Protocol.proxyOrder as string[]);
-
-const Shapes = new Set<string>(Object.keys(Protocol.shapeMethods as object));
+for (const Row of ReverseProtocolShapes) Declared.set(Row.Name, Row.Methods);
 
 describe("Cocoon tile rows", () => {
 	it("tile rows are unique, declared and evidenced", () => {
@@ -128,16 +103,10 @@ describe("Cocoon tile rows", () => {
 
 			const Shape = Tile.Surface.replace(/^ExtHostRPC\//, "");
 
-			expect(
-				Identifiers.has(Shape) || Shapes.has(Shape),
-
-				Tile.ID,
-			).toBe(true);
+			expect(Declared.has(Shape), Tile.ID).toBe(true);
 
 			expect(
-				((Protocol.shapeMethods[Shape] ?? []) as string[]).includes(
-					Tile.Method,
-				),
+				(Declared.get(Shape) ?? []).includes(Tile.Method),
 
 				Tile.ID,
 			).toBe(true);
@@ -214,19 +183,33 @@ describe("Cocoon tile rows", () => {
 		);
 	});
 
-	it("tile surfaces are observed with Policy in RouteState", () => {
+	it("tile surfaces carry Maintain product metadata", () => {
 		for (const Tile of CocoonTiles) {
-			const Row = Rows.get(Tile.Surface);
+			const Shape = Tile.Surface.replace(/^ExtHostRPC\//, "");
 
-			expect(Row, Tile.ID).toBeDefined();
+			const MainRow = Find_Shape(Tile.Surface);
 
-			expect(
-				["Observed", "Classified", "Corroborated", "ProductTile"],
+			if (Tile.Kind === "Native") {
+				expect(MainRow, Tile.ID).toBeDefined();
 
-				Tile.ID,
-			).toContain(Row.State);
+				expect(MainRow!.State, Tile.ID).toBe("ProductTile");
 
-			expect(Row.Policy, Tile.ID).not.toBeNull();
+				expect(MainRow!.Corroborated, Tile.ID).toBe(true);
+
+				expect(MainRow!.Product, Tile.ID).toBe(true);
+
+				expect(MainRow!.Methods, Tile.ID).toContain(Tile.Method);
+			} else {
+				expect(MainRow, Tile.ID).toBeUndefined();
+
+				const ReverseRow = ReverseProtocolShapes.find(
+					(Row) => Row.Name === Shape,
+				);
+
+				expect(ReverseRow, Tile.ID).toBeDefined();
+
+				expect(ReverseRow!.Methods, Tile.ID).toContain(Tile.Method);
+			}
 		}
 	});
 

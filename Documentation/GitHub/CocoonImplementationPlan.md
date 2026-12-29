@@ -438,15 +438,17 @@ sequenceDiagram
 
 `Source/Protocol/MainContext.ts` classifies every method on [Rest][Rest] ⛱️'s
 `MainContext` surfaces. The generated table in
-`Configuration/Generated/MainContext.ts` is the authority for the identifier and
-method set: 89 shapes, 565 methods, 565 `Relay` rows, and 0 `Upstream` rows. The
-six authored `NativeHandlers` entries are an override on top of that table, so
-runtime classification yields 6 `Native` methods and 559 `Relay` methods.
+`Source/Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
+`MainThreadProtocol`, the owner of the Cocoon table) is the authority for the
+identifier and method set: 89 shapes, 565 methods, 565 `Relay` rows, and 0
+`Upstream` rows. The six authored `NativeHandlers` entries are an override on
+top of that table, so runtime classification yields 6 `Native` methods and 559
+`Relay` methods.
 
 | Kind       | Source                                                         | Behavior                                                                                                                                                                                                                                                                                                                                   |
 | ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Native`   | `NativeHandlers` authored override (6 entries)                 | Runs the [Cocoon][Cocoon] 🦋 handler. `$getCommands`, `$getTools`, and `$getInitialState` forward through the active Relay hook to [Mountain][Mountain] ⛰️; `$getExtension` answers from the Drive snapshot; `$asBrowserUri` echoes its argument; `$logExtensionHostMessage` logs                                                          |
-| `Relay`    | Generated row kind in `Configuration/Generated/MainContext.ts` | Calls the Relay hook and returns the result unchanged. An unmapped `-32601`, `Unimplemented`, or `Method ... not found` rejection records `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and resolves `undefined`; other failures record `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagate |
+| `Relay`    | Generated row kind in `Source/Protocol/Generated/MainThreadProtocol.ts` | Calls the Relay hook and returns the result unchanged. An unmapped `-32601`, `Unimplemented`, or `Method ... not found` rejection records `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and resolves `undefined`; other failures record `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagate |
 | `Upstream` | Reserved; 0 rows                                               | Records `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                         |
 | `Discard`  | Undeclared method                                              | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                          |
 
@@ -494,8 +496,8 @@ The `Ledger` keeps per-kind call counts, per-surface rows, and recorded reasons.
 >
 > MainContext method names must stay identical to [Rest][Rest] ⛱️'s output
 > `MainContext`. `Test/MainContext.test.ts` proves 89 identifiers and 565 `$`
-> methods against [Water][Water] 💧's protocol facts and the generated table
-> digest.
+> methods against the Maintain Codegen `MainThreadProtocol` generated table and
+> its digest.
 
 ### Reply and binary handling
 
@@ -828,21 +830,21 @@ gate.
 
 | Gate       | Command                                                   | What it covers                                                                                                |
 | ---------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Tests      | `pnpm test` (`vitest --run`)                              | 18 test files under `Test/`; sequential runner with 15 s timeouts in `vitest.config.ts`                       |
+| Tests      | `pnpm test` (`vitest --run`)                              | `Test/**/*.test.ts` suites; sequential runner with 15 s timeouts in `vitest.config.ts`                        |
 | Type check | `pnpm type-check` (`tsc --noEmit -p tsconfig.check.json`) | `Source`, `Test`, and `Configuration/Generated`                                                               |
 | Smoke      | `pnpm smoke` (`node Source/Smoke.mjs`)                    | Builds every content variant, load-checks outputs, runs route smokes, and writes `Target/receipts/Build.json` |
 
 | Test family                                                                                                                                           | Proves                                                                                                 |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `Test/MainContext.test.ts`                                                                                                                            | Generated table consistency, 89 identifiers / 565 methods, classification, route partition, DriveCalls |
+| `Test/MainContext.test.ts`, `Test/MainContextReceipt.test.ts`                                                                                         | Generated `MainThreadProtocol.ts` table consistency, 89 identifiers / 565 methods, classification, deterministic receipt, DriveCalls |
 | `Test/Tiles.test.ts`                                                                                                                                  | Tile rows, evidence, and unique ids                                                                    |
 | `Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts`                                                   | Reverse table mappings, route facts, and audit coverage                                                |
 | `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`                                                                                                 | Relay policy, codec, and local HTTP/2 integration                                                      |
 | `Test/Handshake.test.ts`, `Test/Socket.test.ts`                                                                                                       | Handshake phases and transport selection                                                               |
 | `Test/InitData.test.ts`                                                                                                                               | InitData normalization and defaults                                                                    |
-| `Test/RouteParity.test.ts`, `Test/RouteState.test.ts`, `Test/Variants.test.ts`                                                                        | Route parity, route state, and variant selection                                                       |
+| `Test/RouteParity.test.ts`, `Test/Variants.test.ts`                                                                                                   | Route policy parity and variant selection                                                              |
 | `Test/ReverseDefaults.test.ts`                                                                                                                        | Lifecycle transitions, buffer conversion, and storage tracking                                         |
-| `Test/Boundary.test.ts`, `Test/Markers.test.ts`, `Test/Observed.test.ts`, `Test/Latency.test.ts`, `Test/DropFileData.test.ts`, `Test/Runtime.test.ts` | Boundary markers, observed shapes, latency budgets, drop-file data, and runtime behavior               |
+| `Test/Boundary.test.ts`, `Test/Markers.test.ts`, `Test/Latency.test.ts`, `Test/DropFileData.test.ts`, `Test/Runtime.test.ts`                          | Boundary markers, latency budgets, drop-file data, and runtime behavior                                |
 
 The smoke script exercises route smokes R1, R2, R3, R4, R5, R10, R30, R31, and
 R33 against the bundled `Main.js`.

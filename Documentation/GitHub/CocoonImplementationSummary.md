@@ -338,15 +338,16 @@ to bundle the self-contained Bootstrap entries.
 
 | Gate       | Command                                                   | What it covers                                                                                            |
 | ---------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Tests      | `pnpm test` (`vitest --run`)                              | 18 test files under `Test/`; sequential runner with 15 s timeouts in `vitest.config.ts`                   |
+| Tests      | `pnpm test` (`vitest --run`)                              | `Test/**/*.test.ts` suites; sequential runner with 15 s timeouts in `vitest.config.ts`                    |
 | Type check | `pnpm type-check` (`tsc --noEmit -p tsconfig.check.json`) | `Source`, `Test`, and `Configuration/Generated`                                                           |
 | Smoke      | `pnpm smoke` (`node Source/Smoke.mjs`)                    | Builds every content variant, load-checks outputs, runs route smokes, writes `Target/receipts/Build.json` |
 
-The test suite covers the MainContext table and classification, tile rows,
-reverse route tables and audit, Relay policy and local HTTP/2 integration,
-handshake and socket selection, InitData, route parity and state, variants,
-reverse defaults and lifecycle, boundary markers, observed shapes, latency
-budgets, drop-file data, and runtime behavior.
+The test suite covers the Maintain Codegen `MainThreadProtocol.ts` table and
+classification, the deterministic MainContext receipt, tile rows, reverse route
+tables and audit, Relay policy and local HTTP/2 integration, handshake and
+socket selection, InitData, route policy parity, variants, reverse defaults and
+lifecycle, boundary markers, latency budgets, drop-file data, and runtime
+behavior.
 
 > [!NOTE]
 >

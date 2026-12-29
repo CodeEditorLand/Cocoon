@@ -384,16 +384,19 @@ and then calls the native exit. A non-terminate exit bypasses the gate.
 
 | File                                                                                 | Owner                                           | Kind         | Change process                                                                            |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------- |
-| `Configuration/Generated/MainContext.ts`                                             | [Water][Water] 💧 Emit                          | Generated    | Regenerate from [Water][Water]; do not hand-edit                                          |
+| `Source/Protocol/Generated/MainThreadProtocol.ts`                                    | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Generated    | Regenerate from Rest protocol facts and the typed Maintain policy; do not hand-edit     |
+| `Source/Protocol/Generated/ReverseProtocol.ts`                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse         | Generated    | Regenerate from the Rest protocol facts; do not hand-edit                                 |
+| `Source/Protocol/Generated/ReverseAdapters.ts`                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse         | Generated    | Regenerate from the derived reverse route rows; do not hand-edit                          |
 | `Source/Protocol/Generated/ReversePolicy.ts`                                         | [Cocoon][Cocoon] 🦋                             | Authored     | Edit the policy, then run `Maintain Codegen Reverse`                                      |
 | `Source/Protocol/Generated/ReverseRoutes.ts`                                         | [Maintain][Maintain] 💪🏻 Codegen Reverse         | Generated    | Regenerate from the policy, [Rest][Rest] ⛱️ protocol facts, and Mountain/Vine sender scan |
 | `Configuration/Route.js`, `Configuration/Variants.js`, `Configuration/BundlePlan.js` | [Rest][Rest] ⛱️ Compile                         | Compiled     | Build from `Source/Configuration`; do not hand-edit                                       |
 | `Target/**`                                                                          | [Rest][Rest] ⛱️ Compile and [Rest][Rest] Bundle | Build output | Produced by `Source/prepublishOnly.sh`; not source                                        |
 
-`Configuration/Generated/MainContext.ts` reports 89 shapes, 565 methods, 565
-`Relay` rows, 0 `Upstream` rows, and a digest over the canonical method rows.
-`Source/Protocol/MainContext.ts` imports that table through `Generated.ts` and
-`Classify.ts`.
+`Source/Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
+`MainThreadProtocol`, the owner of the Cocoon table) reports 89 shapes, 565
+methods, 565 `Relay` rows, 0 `Upstream` rows, and a digest over the canonical
+method rows. `Source/Protocol/MainContext/Inventory.ts` derives the MainContext
+inventory from that table; `Classify.ts` reads it through `Find_Method`.
 
 `Source/Protocol/Generated/ReversePolicy.ts` holds the authored route key
 groups, bindings, kind overrides, and audit tables, plus the generated
@@ -421,10 +424,10 @@ by method name and carry the proxy targets.
 | Smoke      | `pnpm smoke` (`node Source/Smoke.mjs`)                    | Every content variant, load checks, route smokes R1/R2/R3/R4/R5/R10/R30/R31/R33, `Target/receipts/Build.json` |
 | Full gate  | `pnpm run gate`                                           | Tests, type check, and smoke in order                                                                         |
 
-The test suite is split by boundary: `MainContext`, `Tiles`, `Observed`, and
-`Reverse` cover protocol classification and dispatch; `Relay` and
+The test suite is split by boundary: `MainContext`, `MainContextReceipt`,
+`Tiles`, and `Reverse` cover protocol classification and dispatch; `Relay` and
 `RelayIntegration` cover transport; `Handshake` and `Socket` cover startup;
-`InitData`, `RouteParity`, `RouteState`, and `Variants` cover configuration;
+`InitData`, `RouteParity`, and `Variants` cover configuration;
 `ReverseDefaults` covers lifecycle and buffers; `Latency`, `DropFileData`,
 `Boundary`, `Markers`, and `Runtime` cover the remaining contracts.
 
