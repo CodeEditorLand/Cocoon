@@ -7,8 +7,8 @@
 import { readFileSync } from "node:fs";
 
 import {
-	ReadEnvironmentText,
 	ReadLandActivateEvent,
+	ReadLandDriveDelayMilliseconds,
 	ReadLandExtensionDeltaFile,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
@@ -22,6 +22,8 @@ import {
 	SystemClock,
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+
+import LatencyBudgets from "../../Latency/Value/LatencyBudgets.js";
 
 import SetExtensionSnapshot from "../../MainContext/Function/SetExtensionSnapshot.js";
 
@@ -39,16 +41,26 @@ export default async (
 
 	InitData: any,
 
-	Delay: number = Number(ReadEnvironmentText("LAND_DRIVE_DELAY_MS") ?? 300),
+	Delay: number =
+		ReadLandDriveDelayMilliseconds() ?? LatencyBudgets.DriveDefaultMs,
 
 	Clock: Clock = SystemClock,
+
+	Signal?: AbortSignal,
 ): Promise<void> => {
 	// Seed the `$getExtension` snapshot before the ext host starts activating
 	// extensions, so `ExtHostExtensionService.getExtension` resolves real
 	// descriptions even if Mountain sends `$getExtension` during startup.
 	SetExtensionSnapshot(InitData?.extensions);
 
-	await Sleep(Clock, Delay);
+	// Readiness is the `Initialized` handshake: `RunPort.StartRPC` only calls
+	// `StartHost`, which calls `Drive` after `MarkExtHostReady`. The default
+	// delay is therefore zero; an explicit `Delay` / `LAND_DRIVE_DELAY_MS`
+	// still waits through the injected `Clock`, and a cancelled wait skips the
+	// drive calls while an unavailable clock proceeds in order.
+	const Wait = await Sleep(Clock, Delay, Signal);
+
+	if (Wait === "Cancelled") return;
 
 	const Workspace = RPC.getProxy(ExtHostContext.ExtHostWorkspace);
 

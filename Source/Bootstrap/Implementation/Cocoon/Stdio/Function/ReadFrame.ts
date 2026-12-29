@@ -1,6 +1,6 @@
 /** Read one complete length-prefixed stdio frame from `Source`, or `undefined` when incomplete. */
 
-import { LENGTH_PREFIX_HEADER_BYTES } from "@codeeditorland/common/Generated/TransportPolicy.js";
+import { LENGTH_PREFIX_HEADER_BYTES } from "@codeeditorland/common/Generated/TransportPolicy/Constants.js";
 
 export interface Frame {
 	readonly Payload: Uint8Array;

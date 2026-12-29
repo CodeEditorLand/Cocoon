@@ -299,8 +299,9 @@ sequenceDiagram
 (`Source/Protocol/Drive.ts` `DriveCalls`: `$initializeWorkspace`,
 `$initializeConfiguration`, `$acceptConfigurationChanged`,
 `$startExtensionHost`, `$activateByEvent`; `DeltaCalls`: `$deltaExtensions`).
-`Drive` waits `LAND_DRIVE_DELAY_MS` or 300 ms, seeds the extension snapshot,
-starts with an empty workspace (`null`) and empty configuration scopes, and
+`Drive` seeds the extension snapshot, waits `LAND_DRIVE_DELAY_MS` (default `0`;
+readiness is the `Initialized` handshake), starts with an empty workspace
+(`null`) and empty configuration scopes, and
 keeps `autoStart` `false`. After activation it applies
 `LAND_EXTENSION_DELTA_FILE` when that file exists. Gates:
 `Test/MainContext.test.ts` (89 identifiers / 565 methods, route partition,

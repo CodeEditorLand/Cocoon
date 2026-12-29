@@ -1,6 +1,6 @@
 /** Encode one length-prefixed stdio frame. */
 
-import { LENGTH_PREFIX_HEADER_BYTES } from "@codeeditorland/common/Generated/TransportPolicy.js";
+import { LENGTH_PREFIX_HEADER_BYTES } from "@codeeditorland/common/Generated/TransportPolicy/Constants.js";
 
 export default (Payload: Uint8Array): Buffer => {
 	const Bytes = Buffer.from(Payload);

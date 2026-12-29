@@ -338,6 +338,15 @@
  *   `RunStdio`) are imported only on the branch that selects them, so the
  *   in-process path never evaluates the child/worker/stdio module graphs
  *   (including the stdio frame code's generated transport-policy table).
+ * - The Relay/Reverse/MainContext protocol modules (`Bridge/MainContext`,
+ *   `Protocol/Relay`, `Protocol/Reverse`, the telemetry hook and the
+ *   ownership-bearing `Protocol/Server` ext-host leaves) are imported
+ *   dynamically only when a transport starts a protocol session, so the
+ *   bootstrap graph never evaluates the generated `MainThreadProtocol.ts`,
+ *   `ReverseRoutes.ts`, `ReversePolicy.ts` or `ReverseAdapters.ts` tables
+ *   before `ResolveOut()`/`HostingPlan()` or before the vanilla
+ *   extension-host import. `StartHost` stays synchronous because the modules
+ *   are preloaded before `RunPort`/`RunWorker`/`RunStdio` invoke it.
  * - Transport is selected by `TransportPlan()`/`SocketSource()`
  *   (`Protocol/Socket`): `Pipe`/`Bridge` listen on
  *   `LAND_EXTHOST_SOCKET`/`PipePath()`; `InheritedSocket` wraps the inherited
@@ -363,41 +372,26 @@ import { ResolveOperationClass } from "@codeeditorland/common/Generated/Decision
 
 import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
-import RegisterBridge from "../../../Bridge/MainContext/Function/RegisterBridge.js";
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import RegisterDebug from "../../../Hooks/Debug/Function/Register.js";
 
 import StartDebug from "../../../Hooks/Debug/Function/Start.js";
 
-import TelemetryLogEvent from "../../../Hooks/Telemetry/Function/LogEvent.js";
-
-import Drive from "../../../Protocol/Drive/Function/Drive.js";
-
-import {
-	BuildInitData,
-	VerifyCommit,
-	VerifyPackaging,
-} from "../../../Protocol/InitData.js";
-
 import NewLedger from "../../../Protocol/MainContext/Function/NewLedger.js";
-
-import Snapshot from "../../../Protocol/MainContext/Function/Snapshot.js";
 
 import type Ledger from "../../../Protocol/MainContext/Interface/Ledger.js";
 
-import { CreateRelay, ResetRelayState } from "../../../Protocol/Relay.js";
+import ReplyRoutingSnapshot from "../../../Protocol/Reply/Function/ReplyRoutingSnapshot.js";
 
-import {
-	ReplyRoutingSnapshot,
-	type ReplyRoute,
-} from "../../../Protocol/Reply.js";
+import type { ReplyRoute } from "../../../Protocol/Reply/Interface/ReplyRoute.js";
 
 import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
 
-import {
-	CreateReverse,
-	type ReverseDispatcher,
-} from "../../../Protocol/Reverse.js";
+import type ReverseDispatcher from "../../../Protocol/Reverse/Contract/Interface/ReverseDispatcher.js";
 
 import {
 	ExtensionHostLifecycleSnapshot,
@@ -414,19 +408,17 @@ import {
 	PrepareRunLog,
 } from "../../../Protocol/RunLog.js";
 
-import {
-	AttachExtHost,
-	DecodeExtensionHostMessage,
-	DetachExtHost,
-	ExtensionHostMessageMethod,
-	gRPCError,
-	gRPCStatus,
-	MarkExtHostReady,
-	SendToExtHost,
-	SetMountainHandlers,
-	Start as StartServer,
-	Stop as StopServer,
-} from "../../../Protocol/Server.js";
+import ExtensionHostMessageMethod from "../../../Protocol/Server/Value/ExtensionHostMessageMethod.js";
+
+import gRPCError from "../../../Protocol/Server/Value/gRPCError.js";
+
+import gRPCStatus from "../../../Protocol/Server/Value/gRPCStatus.js";
+
+import SetMountainHandlers from "../../../Protocol/Server/Function/Handler/SetMountainHandlers.js";
+
+import StartServer from "../../../Protocol/Server/Function/Lifecycle/Start.js";
+
+import StopServer from "../../../Protocol/Server/Function/Lifecycle/Stop.js";
 
 import Inherited from "../../../Protocol/Socket/Function/Inherited.js";
 
@@ -440,14 +432,133 @@ import HostingPlan from "./Hosting/Function/HostingPlan.js";
 
 import RunPort from "./Port/Function/RunPort.js";
 
+/**
+ * Protocol modules loaded on first connection instead of at module evaluation.
+ *
+ * The Relay and Reverse barrels pull the generated `MainThreadProtocol.ts`
+ * (method, ownership, payload and wire tables), `ReverseRoutes.ts`,
+ * `ReversePolicy.ts` and `ReverseAdapters.ts`. Importing them dynamically only
+ * when a transport actually starts keeps those generated tables out of the
+ * bootstrap module graph (`ResolveOut`, `HostingPlan`, the External/None early
+ * returns and the vanilla extension-host import).
+ */
+type ProtocolModules = {
+	readonly RegisterBridge: typeof import("../../../Bridge/MainContext/Function/RegisterBridge.js").default;
+
+	readonly CreateRelay: typeof import("../../../Protocol/Relay/Function/Transport/CreateRelay.js").default;
+
+	readonly ResetRelayState: typeof import("../../../Protocol/Relay/Function/Queue/ResetRelayState.js").default;
+
+	readonly CreateReverse: typeof import("../../../Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js").default;
+
+	readonly Drive: typeof import("../../../Protocol/Drive/Function/Drive.js").default;
+
+	readonly TelemetryLogEvent: typeof import("../../../Hooks/Telemetry/Function/LogEvent.js").default;
+};
+
+/**
+ * Ext-host Server leaves that depend on the generated ownership contract
+ * (`ExtHostFrameOwnership` -> `MainThreadOwnership` -> `MainThreadProtocol`).
+ */
+type ServerExtHostModules = {
+	readonly AttachExtHost: typeof import("../../../Protocol/Server/Function/ExtHost/AttachExtHost.js").default;
+
+	readonly DetachExtHost: typeof import("../../../Protocol/Server/Function/ExtHost/DetachExtHost.js").default;
+
+	readonly SendToExtHost: typeof import("../../../Protocol/Server/Function/ExtHost/SendToExtHost.js").default;
+
+	readonly MarkExtHostReady: typeof import("../../../Protocol/Server/Function/ExtHost/MarkExtHostReady.js").default;
+
+	readonly DecodeExtensionHostMessage: typeof import("../../../Protocol/Server/Function/ExtHost/DecodeExtensionHostMessage.js").default;
+};
+
+let LoadedProtocol: ProtocolModules | undefined;
+
+let LoadedServerExtHost: ServerExtHostModules | undefined;
+
+/**
+ * Loads the Relay/Reverse/MainContext protocol modules once, on the first
+ * transport that needs them. The Reverse barrel is imported as a whole so its
+ * `RegisterShowTextDocumentResolver` side effect still runs before
+ * `CreateReverse`.
+ */
+async function LoadProtocolModules(): Promise<ProtocolModules> {
+	if (LoadedProtocol) return LoadedProtocol;
+
+	const [Bridge, Relay, Reverse, Telemetry, Drive] = await Promise.all([
+		import("../../../Bridge/MainContext/Function/RegisterBridge.js"),
+
+		import("../../../Protocol/Relay.js"),
+
+		import("../../../Protocol/Reverse.js"),
+
+		import("../../../Hooks/Telemetry/Function/LogEvent.js"),
+
+		import("../../../Protocol/Drive/Function/Drive.js"),
+	]);
+
+	LoadedProtocol = {
+		CreateRelay: Relay.CreateRelay,
+
+		CreateReverse: Reverse.CreateReverse,
+
+		Drive: Drive.default,
+
+		RegisterBridge: Bridge.default,
+
+		ResetRelayState: Relay.ResetRelayState,
+
+		TelemetryLogEvent: Telemetry.default,
+	};
+
+	return LoadedProtocol;
+}
+
+/**
+ * Loads the ext-host Server leaves that read the generated ownership contract.
+ * Called before `RunPort`/`RunWorker`/`RunStdio` start a protocol session, or on
+ * the first early `extensionHostMessage` notification.
+ */
+async function LoadServerExtHostModules(): Promise<ServerExtHostModules> {
+	if (LoadedServerExtHost) return LoadedServerExtHost;
+
+	const [Attach, Detach, Send, Mark, Decode] = await Promise.all([
+		import("../../../Protocol/Server/Function/ExtHost/AttachExtHost.js"),
+
+		import("../../../Protocol/Server/Function/ExtHost/DetachExtHost.js"),
+
+		import("../../../Protocol/Server/Function/ExtHost/SendToExtHost.js"),
+
+		import("../../../Protocol/Server/Function/ExtHost/MarkExtHostReady.js"),
+
+		import("../../../Protocol/Server/Function/ExtHost/DecodeExtensionHostMessage.js"),
+	]);
+
+	LoadedServerExtHost = {
+		AttachExtHost: Attach.default,
+
+		DecodeExtensionHostMessage: Decode.default,
+
+		DetachExtHost: Detach.default,
+
+		MarkExtHostReady: Mark.default,
+
+		SendToExtHost: Send.default,
+	};
+
+	return LoadedServerExtHost;
+}
+
 function RegisterMainHandlers(
 	RPC: any,
 
 	MainContext: any,
 
 	Ledger: Ledger,
+
+	Protocol: ProtocolModules,
 ): void {
-	const Relay = CreateRelay();
+	const Relay = Protocol.CreateRelay();
 
 	// Count in-flight storage RPCs so the exit gate can flush globalState /
 	// workspaceState before the ext host exits.
@@ -474,7 +585,7 @@ function RegisterMainHandlers(
 		return Result;
 	};
 
-	RegisterBridge(
+	Protocol.RegisterBridge(
 		RPC,
 
 		MainContext,
@@ -483,7 +594,8 @@ function RegisterMainHandlers(
 
 		TrackedRelay,
 
-		(Surface, Method, Args) => TelemetryLogEvent(Surface, Method, Args),
+		(Surface, Method, Args) =>
+			Protocol.TelemetryLogEvent(Surface, Method, Args),
 
 		undefined,
 
@@ -617,6 +729,10 @@ await (async (): Promise<void> => {
 		return;
 	}
 
+	const { BuildInitData, VerifyCommit, VerifyPackaging } = await import(
+		"../../../Protocol/InitData.js"
+	);
+
 	const InitData = BuildInitData(Out);
 
 	VerifyCommit(InitData, Out);
@@ -626,13 +742,22 @@ await (async (): Promise<void> => {
 	const Ledger = NewLedger();
 
 	RegisterDebug({
-		Health: () => ({
-			Lifecycle: ExtensionHostLifecycleSnapshot(),
+		Health: async () => {
+			// The ledger snapshot includes the derived MainContext inventory
+			// summary, which reads the generated MainThreadProtocol table. Load
+			// it on the first health request instead of at bootstrap.
+			const { default: Snapshot } = await import(
+				"../../../Protocol/MainContext/Function/Snapshot.js"
+			);
 
-			MainContext: Snapshot(Ledger),
+			return {
+				Lifecycle: ExtensionHostLifecycleSnapshot(),
 
-			ReplyRouting: ReplyRoutingSnapshot(),
-		}),
+				MainContext: Snapshot(Ledger),
+
+				ReplyRouting: ReplyRoutingSnapshot(),
+			};
+		},
 	});
 
 	StartDebug();
@@ -648,23 +773,31 @@ await (async (): Promise<void> => {
 
 		ExtHostContext: any,
 	): void => {
-		ResetRelayState();
+		const Protocol = LoadedProtocol;
+
+		const ServerExtHost = LoadedServerExtHost;
+
+		if (!Protocol || !ServerExtHost) {
+			throw new Error("Cocoon:Protocol:NotLoaded");
+		}
+
+		Protocol.ResetRelayState();
 
 		ResetExtensionHostLifecycle();
 
-		RegisterMainHandlers(RPC, MainContext, Ledger);
+		RegisterMainHandlers(RPC, MainContext, Ledger, Protocol);
 
 		try {
-			Reverse = CreateReverse(RPC, ExtHostContext);
+			Reverse = Protocol.CreateReverse(RPC, ExtHostContext);
 		} catch (Error) {
 			console.error("[cocoon] failed to install reverse bridge:", Error);
 		}
 
 		// The vanilla ext host sent Initialized and installed its RPCProtocol;
 		// flush the renderer frames queued during attach/handshake in order.
-		MarkExtHostReady();
+		ServerExtHost.MarkExtHostReady();
 
-		Drive(RPC, ExtHostContext, InitData).catch((Error) => {
+		Protocol.Drive(RPC, ExtHostContext, InitData).catch((Error) => {
 			console.error(
 				"[cocoon] failed to drive extension host:",
 
@@ -689,7 +822,7 @@ await (async (): Promise<void> => {
 		const ExitAfter = ReadEnvironmentText("LAND_SHIM_EXIT_AFTER_MS");
 
 		if (ExitAfter) {
-			setTimeout(() => {
+			ScheduleTimeout(SystemClock, () => {
 				Cleanup();
 
 				process.stdout.write("", () => process.exit(0));
@@ -704,6 +837,9 @@ await (async (): Promise<void> => {
 	SetMountainHandlers({
 		Notification: async (Method: string, Parameters: string) => {
 			if (Method === ExtensionHostMessageMethod) {
+				const { SendToExtHost, DecodeExtensionHostMessage } =
+					await LoadServerExtHostModules();
+
 				if (!SendToExtHost(DecodeExtensionHostMessage(Parameters))) {
 					throw new gRPCError(
 						gRPCStatus.Unavailable,
@@ -774,6 +910,12 @@ await (async (): Promise<void> => {
 			);
 		}
 
+		await Promise.all([
+			LoadProtocolModules(),
+
+			LoadServerExtHostModules(),
+		]);
+
 		const { default: RunWorker } = await import(
 			"./Worker/Function/RunWorker.js"
 		);
@@ -794,6 +936,12 @@ await (async (): Promise<void> => {
 	}
 
 	if (Transport.Mode === "Stdio") {
+		await Promise.all([
+			LoadProtocolModules(),
+
+			LoadServerExtHostModules(),
+		]);
+
 		const { default: RunStdio } = await import(
 			"./Stdio/Function/RunStdio.js"
 		);
@@ -822,6 +970,15 @@ await (async (): Promise<void> => {
 	const Source = SocketSource();
 
 	const HandleConnection = async (Socket: any): Promise<void> => {
+		// Load the Relay/Reverse protocol graph and the ownership-bearing
+		// Server leaves only now: the generated tables they read are first-use
+		// work for an actual extension-host connection, not bootstrap work.
+		const [, ServerExtHost] = await Promise.all([
+			LoadProtocolModules(),
+
+			LoadServerExtHostModules(),
+		]);
+
 		const { PersistentProtocol, BufferedEmitter } = await Load(
 			Out,
 
@@ -866,7 +1023,7 @@ await (async (): Promise<void> => {
 			},
 		};
 
-		AttachExtHost(Sink);
+		ServerExtHost.AttachExtHost(Sink);
 
 		await RunPort({
 			InitData,
@@ -877,7 +1034,7 @@ await (async (): Promise<void> => {
 
 			Port: {
 				Close: () => {
-					DetachExtHost(Sink);
+					ServerExtHost.DetachExtHost(Sink);
 
 					try {
 						Protocol.dispose?.();
@@ -968,7 +1125,7 @@ await (async (): Promise<void> => {
 	const ExitAfter = ReadEnvironmentText("LAND_SHIM_EXIT_AFTER_MS");
 
 	if (ExitAfter) {
-		setTimeout(() => {
+		ScheduleTimeout(SystemClock, () => {
 			Cleanup();
 
 			process.stdout.write("", () => process.exit(0));

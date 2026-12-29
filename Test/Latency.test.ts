@@ -6,10 +6,12 @@
  * ## Contract
  *
  * - `budgets are declared in one table`: `LatencyBudgets` equals
- *   `{ DispatchMs: 50, DriveDefaultMs: 300, RelayExecuteCommandMs: 5000,
+ *   `{ DispatchMs: 50, DriveDefaultMs: 0, RelayExecuteCommandMs: 5000,
  *   RelayProvideHoverMs: 5000, RelayProvideCompletionItemsMs: 5000 }`.
  * - `in-process MainContext dispatch stays within DispatchMs`: 200 calls to a
  *   registered `MainContext` handler measure p95 below `DispatchMs`.
+ * - `Measure` reports monotonic uptime from the injected clock and ignores
+ *   wall-clock jumps.
  * - `live HTTP/2 Relay calls stay within their budgets`: real `node:http2`
  *   server; `$executeCommand`, `$provideHover` and `$provideCompletionItems`
  *   each complete under their declared budget (one call each).
@@ -26,6 +28,8 @@
 import * as http2 from "node:http2";
 
 import { afterEach, describe, expect, it } from "vitest";
+
+import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import { LatencyBudgets, Measure } from "../Source/Protocol/Latency.js";
 
@@ -67,7 +71,7 @@ describe("Latency budget gate", () => {
 		expect(LatencyBudgets).toEqual({
 			DispatchMs: 50,
 
-			DriveDefaultMs: 300,
+			DriveDefaultMs: 0,
 
 			RelayExecuteCommandMs: 5000,
 
@@ -75,6 +79,22 @@ describe("Latency budget gate", () => {
 
 			RelayProvideHoverMs: 5000,
 		});
+	});
+
+	it("Measure reports monotonic uptime and ignores wall-clock jumps", async () => {
+		const Clock = CreateManualClock(0, 0);
+
+		const { Ms, Result } = await Measure(() => {
+			Clock.SetWallMillis(1_000_000);
+
+			Clock.Advance(25);
+
+			return "done";
+		}, Clock);
+
+		expect(Result).toBe("done");
+
+		expect(Ms).toBe(25);
 	});
 
 	it("in-process MainContext dispatch stays within DispatchMs", async () => {

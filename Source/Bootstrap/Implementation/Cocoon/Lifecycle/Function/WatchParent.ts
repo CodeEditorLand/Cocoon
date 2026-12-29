@@ -4,6 +4,12 @@
  * @module Bootstrap/Cocoon/Lifecycle/Function/WatchParent
  */
 
+import {
+	ScheduleInterval,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 /** Polls parent liveness and calls `OnGone` once when the parent disappears. */
 export default (
 	ParentPID: number,
@@ -26,23 +32,25 @@ export default (
 
 	let Stopped = false;
 
-	const Timer = setInterval(() => {
+	let Timer: Timer | undefined;
+
+	Timer = ScheduleInterval(SystemClock, () => {
 		if (Stopped) return;
 
 		if (!IsAlive(ParentPID)) {
 			Stopped = true;
 
-			clearInterval(Timer);
+			Timer?.Cancel();
 
 			OnGone();
 		}
 	}, IntervalMs);
 
-	Timer.unref?.();
+	Timer.Unreference();
 
 	return () => {
 		Stopped = true;
 
-		clearInterval(Timer);
+		Timer?.Cancel();
 	};
 };

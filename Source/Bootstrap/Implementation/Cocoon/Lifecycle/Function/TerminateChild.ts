@@ -4,6 +4,12 @@
  * @module Bootstrap/Cocoon/Lifecycle/Function/TerminateChild
  */
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import TerminationBudgetMs from "../Value/TerminationBudgetMs.js";
 
 /** Kills `Child` after the termination budget unless it exits first. */
@@ -16,16 +22,16 @@ export default (
 
 	BudgetMs: number = TerminationBudgetMs,
 ): (() => void) => {
-	const Timer = setTimeout(() => {
+	const Timer: Timer = ScheduleTimeout(SystemClock, () => {
 		try {
 			Child.kill("SIGKILL");
 		} catch {}
 	}, BudgetMs);
 
-	Timer.unref?.();
+	Timer.Unreference();
 
 	const Clear = (): void => {
-		clearTimeout(Timer);
+		Timer.Cancel();
 	};
 
 	Child.once("exit", Clear);

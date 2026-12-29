@@ -4,6 +4,8 @@
  * @module Protocol/ReverseDefaults/Function/AbortExtensionHostTermination
  */
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import State from "../Value/State.js";
 
 /** Reverts a shutdown/reload request whose terminate frame was not sent. */
@@ -18,7 +20,7 @@ export default (): void => {
 
 	State.LifecycleCell.TerminateSent = false;
 
-	State.LifecycleCell.Since = Date.now();
+	State.LifecycleCell.Since = SystemClock.WallMillis();
 
 	State.LifecycleCell.Transitions += 1;
 };

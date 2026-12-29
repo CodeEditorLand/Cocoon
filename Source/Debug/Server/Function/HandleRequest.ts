@@ -38,7 +38,7 @@ export default async (
 	// ---------- discovery -------------------------------------------------
 	if (Method === "GET" && Path === "/health") {
 		return SendJSON(OutgoingResponse, 200, {
-			bridge: State.Hooks.Health?.() ?? null,
+			bridge: (await State.Hooks.Health?.()) ?? null,
 
 			build: Compiled(),
 

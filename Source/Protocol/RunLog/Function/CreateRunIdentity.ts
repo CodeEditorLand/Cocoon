@@ -4,6 +4,8 @@
  * @module Protocol/RunLog/Function/CreateRunIdentity
  */
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import type RunIdentity from "../Interface/RunIdentity.js";
 
 /** Options accepted by CreateRunIdentity; tests pin every time/process input. */
@@ -36,7 +38,7 @@ export const FormatUTCStamp = (Value: Date): string =>
 
 /** Creates one run identity from a clock and process IDs. */
 export default (Options: CreateRunIdentityOptions = {}): RunIdentity => {
-	const Now = Options.Now ?? new Date();
+	const Now = Options.Now ?? new Date(SystemClock.WallMillis());
 
 	const ProcessID = Options.ProcessID ?? process.pid;
 

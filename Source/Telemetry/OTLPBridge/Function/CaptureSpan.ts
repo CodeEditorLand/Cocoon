@@ -14,6 +14,12 @@ import { ResolveOperationClass } from "@codeeditorland/common/Generated/Decision
 
 import { ResolveTelemetryEvent } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import type SpanAttributes from "../Type/SpanAttributes.js";
 
 import Configuration from "../Value/Configuration.js";
@@ -56,7 +62,7 @@ let InFlight = false;
 
 let Attempts = 0;
 
-let RetryTimer: ReturnType<typeof setTimeout> | undefined;
+let RetryTimer: Timer | undefined;
 
 /** Build the OTLP/HTTP JSON body for one batch of spans. */
 const BuildPayload = (Spans: PendingSpan[]): string => {
@@ -112,14 +118,20 @@ const BuildPayload = (Spans: PendingSpan[]): string => {
 const SchedulePump = (DelayMs: number): void => {
 	if (RetryTimer !== undefined) return;
 
-	RetryTimer = setTimeout(() => {
+	RetryTimer = ScheduleTimeout(SystemClock, () => {
 		RetryTimer = undefined;
 
 		Pump();
 	}, DelayMs);
 
+	if (!RetryTimer.IsActive()) {
+		RetryTimer = undefined;
+
+		return;
+	}
+
 	// Never keep the extension-host process alive just for telemetry.
-	(RetryTimer as unknown as { unref?: () => void }).unref?.();
+	RetryTimer.Unreference();
 };
 
 /** Requeue `Batch` and retry with backoff, or drop it once the attempt budget is spent. */

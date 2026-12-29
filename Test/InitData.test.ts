@@ -38,8 +38,11 @@
  *   records the five `DriveCalls` in order with exact arguments (including the
  *   initial `$acceptConfigurationChanged` with `ConfigurationData(InitData)`
  *   and an empty change, and an empty `$startExtensionHost` delta); empty
- *   `LAND_ACTIVATE_EVENT` skips `$activateByEvent`; `LAND_DRIVE_DELAY_MS`
- *   overrides the default delay.
+ *   `LAND_ACTIVATE_EVENT` skips `$activateByEvent`; the default delay is
+ *   `LatencyBudgets.DriveDefaultMs` (0) and schedules no clock timer, an
+ *   explicit `Delay` waits on the injected `Clock` after seeding the extension
+ *   snapshot, `LAND_DRIVE_DELAY_MS` overrides the default, a cancelled wait
+ *   skips every RPC call, and an unavailable clock proceeds in order.
  * - `Drive sends an empty extension delta so the seeded registry keeps 95
  *   unique extensions`: with 95 init-data extensions, the `$startExtensionHost`
  *   delta has empty `toAdd`/`myToAdd`/`toRemove`/`myToRemove`/
@@ -101,6 +104,8 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import {
 	ApplyConfigurationChange,
 	ApplyExtensionDelta,
@@ -124,6 +129,10 @@ import {
 	VerifyCommit,
 	VerifyPackaging,
 } from "../Source/Protocol/InitData.js";
+
+import { LatencyBudgets } from "../Source/Protocol/Latency.js";
+
+import { ExtensionDescriptionOf } from "../Source/Protocol/MainContext.js";
 
 import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
 
@@ -1209,20 +1218,155 @@ describe("Drive boundary", () => {
 		expect(Calls[2]![2][1]).toEqual({ keys: [], overrides: [] });
 	});
 
+	it("Drive default delay is LatencyBudgets.DriveDefaultMs and schedules no timer", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		const Clock = CreateManualClock(0, 0);
+
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
+
+		SetEnv("LAND_DRIVE_DELAY_MS", undefined);
+
+		expect(LatencyBudgets.DriveDefaultMs).toBe(0);
+
+		await Drive(RPC, ExtHostContext, InitData, undefined, Clock);
+
+		// Readiness is the `Initialized` handshake, not a settle timer: the
+		// default path must never schedule or wait on a clock timer.
+		expect(Clock.PendingTimers()).toBe(0);
+
+		expect(Clock.Uptime()).toBe(0);
+
+		expect(Calls.map(([Shape, Method]) => `${Shape}/${Method}`)).toEqual(
+			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`),
+		);
+	});
+
+	it("Drive waits for an explicit Delay on the injected Clock after seeding the snapshot", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		const Clock = CreateManualClock(0, 0);
+
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
+
+		SetEnv("LAND_DRIVE_DELAY_MS", undefined);
+
+		const Described = {
+			...InitData,
+
+			extensions: {
+				...InitData.extensions,
+
+				allExtensions: [
+					{
+						identifier: { value: "acme.alpha" },
+
+						name: "alpha",
+					},
+				],
+			},
+		};
+
+		const Driven = Drive(RPC, ExtHostContext, Described, 50, Clock);
+
+		// The `$getExtension` snapshot is seeded before the wait so the ext host
+		// can resolve descriptions while it starts.
+		expect(ExtensionDescriptionOf("acme.alpha")?.name).toBe("alpha");
+
+		expect(Calls).toEqual([]);
+
+		expect(Clock.PendingTimers()).toBe(1);
+
+		Clock.Advance(49);
+
+		await Promise.resolve();
+
+		expect(Calls).toEqual([]);
+
+		Clock.Advance(1);
+
+		await Driven;
+
+		expect(Clock.PendingTimers()).toBe(0);
+
+		expect(Calls.map(([Shape, Method]) => `${Shape}/${Method}`)).toEqual(
+			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`),
+		);
+	});
+
 	it("Drive uses LAND_DRIVE_DELAY_MS when Delay is omitted", async () => {
 		const { Calls, RPC } = FakeRPC();
 
-		SetEnv("LAND_DRIVE_DELAY_MS", "0");
+		const Clock = CreateManualClock(0, 0);
 
-		const Started = Date.now();
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
 
-		await Drive(RPC, ExtHostContext, InitData);
+		SetEnv("LAND_DRIVE_DELAY_MS", "25");
 
-		expect(Date.now() - Started).toBeLessThan(100);
+		const Driven = Drive(RPC, ExtHostContext, InitData, undefined, Clock);
 
-		expect(Calls.length).toBeGreaterThanOrEqual(3);
+		expect(Calls).toEqual([]);
+
+		expect(Clock.PendingTimers()).toBe(1);
+
+		Clock.Advance(25);
+
+		await Driven;
+
+		expect(Calls.map(([Shape, Method]) => `${Shape}/${Method}`)).toEqual(
+			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`),
+		);
+	});
+
+	it("Drive skips every RPC call when an explicit wait is cancelled", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		const Clock = CreateManualClock(0, 0);
+
+		const Controller = new AbortController();
+
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
 
 		SetEnv("LAND_DRIVE_DELAY_MS", undefined);
+
+		const Driven = Drive(
+			RPC,
+			ExtHostContext,
+			InitData,
+			50,
+			Clock,
+			Controller.Signal,
+		);
+
+		expect(Clock.PendingTimers()).toBe(1);
+
+		Controller.abort();
+
+		await Driven;
+
+		expect(Clock.PendingTimers()).toBe(0);
+
+		expect(Calls).toEqual([]);
+	});
+
+	it("Drive proceeds in order when the injected Clock cannot schedule timers", async () => {
+		const { Calls, RPC } = FakeRPC();
+
+		const Manual = CreateManualClock(0, 0);
+
+		const Clock = {
+			...Manual,
+
+			SupportsTimers: () => false,
+		};
+
+		SetEnv("LAND_ACTIVATE_EVENT", undefined);
+
+		await Drive(RPC, ExtHostContext, InitData, 300, Clock);
+
+		expect(Calls.map(([Shape, Method]) => `${Shape}/${Method}`)).toEqual(
+			DriveCalls.map(({ Shape, Method }) => `${Shape}/${Method}`),
+		);
 	});
 
 	it("VerifyCommit rejects a commit mismatch and accepts absent commits", () => {

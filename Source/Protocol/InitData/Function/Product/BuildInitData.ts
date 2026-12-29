@@ -33,6 +33,11 @@ import {
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
+import {
+	FormatUTCMillis,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import { MintSessionID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 import type InitDataLifecycle from "../../Interface/InitDataLifecycle.js";
@@ -194,7 +199,7 @@ export default (
 			telemetryInfo: {
 				devDeviceId: "land-dev-device",
 
-				firstSessionDate: new Date().toISOString(),
+				firstSessionDate: FormatUTCMillis(SystemClock.WallMillis()),
 
 				machineId: "land-machine",
 

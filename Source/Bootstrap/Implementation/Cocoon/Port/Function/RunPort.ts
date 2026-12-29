@@ -10,7 +10,7 @@ import type Handshake from "../../../../../Protocol/Handshake/Interface/Handshak
 
 import DefaultHandshakeTimeoutMs from "../../../../../Protocol/Handshake/Value/DefaultHandshakeTimeoutMs.js";
 
-import { ResetRelayState } from "../../../../../Protocol/Relay.js";
+import ResetRelayState from "../../../../../Protocol/Relay/Function/Queue/ResetRelayState.js";
 
 import ResetReplyRouting from "../../../../../Protocol/Reply/Function/ResetReplyRouting.js";
 

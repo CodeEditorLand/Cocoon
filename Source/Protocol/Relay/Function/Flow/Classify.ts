@@ -119,6 +119,18 @@ export default (
 				Retryable: true,
 			};
 
+		case "$scm:showValidationMessage":
+		case "$scm:setValidationProviderIsEnabled":
+		// Provider event snapshots are full latest-state values per provider.
+		case "$scm:onDidChangeArtifacts":
+		case "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs":
+		case "$scm:onDidChangeHistoryProviderHistoryItemRefs":
+			return {
+				Key: `scm:${WireMethod}:${IDOf(Args[0])}`,
+
+				Retryable: true,
+			};
+
 		case "$scm:updateSourceControl":
 			return {
 				Key: `scm:updateSourceControl:${IDOf(Args[0])}`,

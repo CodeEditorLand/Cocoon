@@ -4,6 +4,8 @@
  * @module Protocol/ReverseDefaults/Function/NewLifecycleCell
  */
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import type LifecycleCell from "../Interface/LifecycleCell.js";
 
 /** Builds a fresh `Running` lifecycle cell. */
@@ -15,7 +17,7 @@ export default (): LifecycleCell => {
 
 		SessionID: null,
 
-		Since: Date.now(),
+		Since: SystemClock.WallMillis(),
 
 		State: "Running",
 

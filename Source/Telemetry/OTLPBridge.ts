@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: queues one span and POSTs a `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`; timestamps are Unix-epoch nanoseconds (`Date.now() * 1_000_000`) and a `Pipe` path prefix (for example `http://host/otlp`) is preserved. When the exporter is idle the span is sent immediately; spans queued while a request is in flight or waiting for a retry are coalesced into one payload with multiple spans (bounded queue of 256, oldest dropped first). A `land:*` name must resolve to a generated `Common::Telemetry::Schema` event/mark row; an unknown `land:*` name is refused before queueing. Non-`land:` names (`maincontext.*` and other MainContext RPC diagnostics) are the external telemetry boundary and stay pass-through.
+ * - `CaptureSpan(Name, StartNano, EndNano, Attributes?) -> void`: queues one span and POSTs a `resourceSpans` payload to `<Pipe>/v1/traces` via `node:http` or `node:https`; timestamps are Unix-epoch nanoseconds (`NowNano()` = `SystemClock.WallMillis() * 1_000_000`) and a `Pipe` path prefix (for example `http://host/otlp`) is preserved. When the exporter is idle the span is sent immediately; spans queued while a request is in flight or waiting for a retry are coalesced into one payload with multiple spans (bounded queue of 256, oldest dropped first). A `land:*` name must resolve to a generated `Common::Telemetry::Schema` event/mark row; an unknown `land:*` name is refused before queueing. Non-`land:` names (`maincontext.*` and other MainContext RPC diagnostics) are the external telemetry boundary and stay pass-through.
  * - `WithSpan(Name, Body, Attributes?) -> Promise<Result>`: times `Body`, emits `<Name>` on success and `<Name>:error` (not doubled when `Name` already ends with `:error`) with an `error` attribute on throw, then rethrows.
  * - `TraceIdentifier() -> string`: lazily generates and caches one 32-hex-character trace ID per process.
  * - `MUST NOT` emit when `NODE_ENV === "production"` or the `Emit` configuration flag is false (mechanism: early return folded by esbuild `define`).
@@ -14,7 +14,7 @@
  *
  * ## Limits
  *
- * - Does not flush pending spans on exit; request timeout is 200 ms and failures are swallowed. Retry timers are unref'd so they never keep the process alive.
+ * - Does not flush pending spans on exit; request timeout is 200 ms and failures are swallowed. Retry timers are marked unreferenced through `Timer.Unreference()` so they never keep the process alive.
  * - Does not re-enable export once a non-retryable 4xx disabled it, and does not validate span IDs or timestamps.
  * - Does not guarantee delivery: the HTTP request is started and not awaited; a batch that exhausts its retry budget is dropped.
  * - `OTLPAvailable` starts from `Configuration.Emit`; there is no OTLP-specific enable flag.

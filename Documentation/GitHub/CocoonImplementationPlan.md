@@ -541,19 +541,26 @@ host at startup, and `Reverse` dispatches Mountain/Sky calls into the
 | `$activateByEvent`            | `ExtHostExtensionService` | Activates `LAND_ACTIVATE_EVENT` (default `*`) with kind `0`          |
 | `$deltaExtensions`            | `ExtHostExtensionService` | Applies `LAND_EXTENSION_DELTA_FILE` after activation when present    |
 
-`Drive(RPC, ExtHostContext, InitData, Delay?)` seeds the MainContext extension
-snapshot with `SetExtensionSnapshot`, waits `Delay` milliseconds (default
-`LAND_DRIVE_DELAY_MS` or 300), then initializes workspace and configuration,
-sends the initial configuration change, starts the extension host, and activates
-the event. `ConfigurationData`, `ConfigurationInspect`,
-`ApplyConfigurationChange`, `ExtensionDelta`, and `ApplyExtensionDelta` expose
-the same data shapes for runtime updates.
+`Drive(RPC, ExtHostContext, InitData, Delay?, Clock?, Signal?)` seeds the
+MainContext extension snapshot with `SetExtensionSnapshot`, waits `Delay`
+milliseconds (default `LAND_DRIVE_DELAY_MS` or
+`LatencyBudgets.DriveDefaultMs` = 0) through the injected `Clock`, then
+initializes workspace and configuration, sends the initial configuration
+change, starts the extension host, and activates the event. `ConfigurationData`,
+`ConfigurationInspect`, `ApplyConfigurationChange`, `ExtensionDelta`, and
+`ApplyExtensionDelta` expose the same data shapes for runtime updates.
 
 > [!NOTE]
 >
-> Activation kind is fixed at `0`, `autoStart` stays `false`, and the `Drive`
-> delay is a fixed wait for the ext host to attach its RPC proxy. There is no
-> readiness handshake beyond the `Initialized` message.
+> Activation kind is fixed at `0` and `autoStart` stays `false`. Readiness is
+> the `Initialized` handshake: `RunPort` creates `RPCProtocol` and calls
+> `StartHost` only after `Initialized`, and `StartHost` calls
+> `MarkExtHostReady` before `Drive`. The vanilla extension host sends
+> `Initialized` before constructing `ExtensionHostMain`/`RPCProtocol`, registers
+> its `ExtHost*` actors synchronously in the following microtask, and upstream
+> sends `$initializeConfiguration` immediately at that point with no settle
+> wait. `LAND_DRIVE_DELAY_MS` remains an explicit diagnostic override; an
+> aborted `Signal` cancels the wait before any RPC call.
 
 ### Reverse tables
 
@@ -715,7 +722,7 @@ allows loopback and allows non-loopback only for a `Remote` policy with
 | `LAND_EXTENSION_DIRS`                                                             | InitData                    | Comma-separated extension roots                                                         |
 | `LAND_STORAGE_HOME` / `LAND_LOGS_DIR`                                             | InitData                    | Storage and log roots; default under the OS temporary directory                         |
 | `LAND_ACTIVATE_EVENT`                                                             | Drive                       | Activation event; default `*`                                                           |
-| `LAND_DRIVE_DELAY_MS`                                                             | Drive                       | Delay before drive calls; default `300`                                                 |
+| `LAND_DRIVE_DELAY_MS`                                                             | Drive                       | Delay before drive calls; default `0` (`LatencyBudgets.DriveDefaultMs`)                 |
 | `LAND_EXTENSION_DELTA_FILE`                                                       | Drive                       | JSON extension delta applied after activation                                           |
 | `LAND_VSCODE_OUT`                                                                 | [Rest][Rest] ⛱️ resolution  | Explicit [Rest][Rest] output path; preferred over every derived candidate               |
 | `LAND_EXTHOST_SOCKET`                                                             | Socket                      | Explicit named pipe or Unix socket path                                                 |

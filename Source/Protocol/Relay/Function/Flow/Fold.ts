@@ -13,6 +13,64 @@
  * shape the merge understands (the caller never sees a silently merged
  * partial payload).
  */
+
+const IsPlainObject = (Value: any): boolean =>
+	Value !== null && typeof Value === "object" && !Array.isArray(Value);
+
+/**
+ * Whether every payload can be folded without losing state. Callers check this
+ * before folding so an unexpected shape stays its own frame instead of
+ * collapsing the earlier calls into the fallback `Last`.
+ */
+export const CanFold = (WireMethod: string, Parameters: any): boolean => {
+	const Args = Array.isArray(Parameters) ? Parameters : [];
+
+	switch (WireMethod) {
+		case "onDidChange": {
+			const Resources = Args[1];
+
+			return (
+				Resources === null ||
+				Resources === undefined ||
+				Array.isArray(Resources)
+			);
+		}
+
+		case "changeMany":
+			return (
+				Array.isArray(Args[1]) &&
+				Args[1].every((Entry: any) => Array.isArray(Entry))
+			);
+
+		case "change":
+			return true;
+
+		case "$scm:spliceResourceStates":
+			return Array.isArray(Args[1]);
+
+		case "$scm:updateGroup":
+			return IsPlainObject(Args[2]);
+
+		case "$scm:updateSourceControl":
+			return IsPlainObject(Args[1]);
+
+		case "$scm:updateGroupLabel":
+		case "$scm:setInputBoxValue":
+		case "$scm:setInputBoxPlaceholder":
+		case "$scm:setInputBoxEnablement":
+		case "$scm:setInputBoxVisibility":
+		case "$scm:showValidationMessage":
+		case "$scm:setValidationProviderIsEnabled":
+		case "$scm:onDidChangeArtifacts":
+		case "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs":
+		case "$scm:onDidChangeHistoryProviderHistoryItemRefs":
+			return true;
+
+		default:
+			return false;
+	}
+};
+
 export default (WireMethod: string, Base: any, Later: any[]): any => {
 	const All = [Base, ...Later];
 
@@ -157,6 +215,13 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 		case "$scm:setInputBoxPlaceholder":
 		case "$scm:setInputBoxEnablement":
 		case "$scm:setInputBoxVisibility":
+		case "$scm:showValidationMessage":
+		case "$scm:setValidationProviderIsEnabled":
+		// Provider event snapshots (artifacts, history item refs) carry the
+		// complete latest list/ref set; the last snapshot in the burst wins.
+		case "$scm:onDidChangeArtifacts":
+		case "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs":
+		case "$scm:onDidChangeHistoryProviderHistoryItemRefs":
 			return Last;
 
 		default:

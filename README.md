@@ -336,7 +336,8 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `$acceptConfigurationChanged` (initial configuration data + empty change,
     and runtime updates through `ApplyConfigurationChange`),
     `$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
-    (default `*`; delay `LAND_DRIVE_DELAY_MS` or 300 ms). `ExtensionDelta` /
+    (default `*`; optional settle delay `LAND_DRIVE_DELAY_MS`, default `0`
+    because the `Initialized` handshake is the readiness gate). `ExtensionDelta` /
     `ApplyExtensionDelta` compute and send the vanilla
     `IExtensionDescriptionDelta` through `$deltaExtensions`. `InitData`
     propagates `landConfiguration` (the normalized configuration data:
@@ -848,7 +849,7 @@ with 15 s timeouts in `vitest.config.ts`).
 | `LAND_STORAGE_HOME`                                                                                                 | Storage root for `globalStorage` / `workspaceStorage` (default temp directory)                                               |
 | `LAND_LOGS_DIR`                                                                                                     | Log directory for the extension host (default temp directory)                                                                |
 | `LAND_ACTIVATE_EVENT`                                                                                               | Activation event passed to `$activateByEvent` (default `*`)                                                                  |
-| `LAND_DRIVE_DELAY_MS`                                                                                               | Delay before `Drive` calls (default `300`)                                                                                   |
+| `LAND_DRIVE_DELAY_MS`                                                                                               | Optional delay before `Drive` calls (default `0`; the `Initialized` handshake already gates readiness)                       |
 | `LAND_EXTENSION_DELTA_FILE`                                                                                         | JSON extension delta applied after activation                                                                                |
 | `LAND_EXTHOST_CHILD`                                                                                                | `1` selects the `CocoonChild` hosting variant                                                                                |
 | `LAND_EXTHOST_TRANSPORT`                                                                                            | Explicit transport (`Pipe`, `Bridge`, `InheritedSocket`, `MessagePort`, `Stdio`)                                             |
@@ -869,13 +870,12 @@ with 15 s timeouts in `vitest.config.ts`).
 
 ### Key Dependencies 🧩
 
-| Package                                                                               | Purpose                                                                                 |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `@codeeditorland/rest` (0.0.1)                                                        | Compiled `VS Code` tree: `extensionHostProcess.js`, `product.json` and protocol modules |
-| `@codeeditorland/wind` (0.0.1)                                                        | `ResolveDefines` and shared build configuration helpers                                 |
-| `deepmerge-ts` (8.0.3)                                                                | Deep-merging configuration objects                                                      |
-| `@types/node` (26.6.12)                                                               | Node.js type definitions                                                                |
-| `cross-env` (10.1.0), `ulid` (3.0.2), `vitest` (5.1.2), `@vitest/coverage-v8` (5.1.2) | Development tooling                                                                     |
+| Package                        | Purpose                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------- |
+| `@codeeditorland/rest` (0.0.1) | Compiled `VS Code` tree: `extensionHostProcess.js`, `product.json` and protocol modules |
+| `@codeeditorland/wind` (0.0.1) | `ResolveDefines` and shared build configuration helpers                                 |
+| `@types/node` (26.6.12)        | Node.js type definitions                                                                |
+| `vitest` (5.1.2)               | Test runner for the Cocoon gates                                                        |
 
 Runtime code uses Node built-ins only; `@codeeditorland/rest` and
 `@codeeditorland/wind` are the two package dependencies.

@@ -8,7 +8,12 @@
 export default {
 	DispatchMs: 50,
 
-	DriveDefaultMs: 300,
+	// The vanilla extension host sends `Initialized`, then constructs
+	// `ExtensionHostMain`/`RPCProtocol` and registers its `ExtHost*` actors
+	// synchronously in the following microtask; upstream sends
+	// `$initializeConfiguration` at that same point with no settle wait.
+	// `LAND_DRIVE_DELAY_MS` remains the explicit diagnostic override.
+	DriveDefaultMs: 0,
 
 	RelayExecuteCommandMs: 5000,
 

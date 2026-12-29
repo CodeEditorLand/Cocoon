@@ -28,6 +28,13 @@ import {
 	ReadEnvironmentText,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
+import {
+	FormatLocalMillis,
+	FormatUTCMillis,
+	LocalOffsetMinutes,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 type LogLevel = "debug" | "info" | "warn" | "error";
 
 const ModeWord = (ReadEnvironmentText(Mend) ?? "short").trim().toLowerCase();
@@ -56,20 +63,12 @@ const AllowList: ReadonlySet<string> | undefined = (() => {
 	return Tags.length === 0 ? undefined : new Set(Tags);
 })();
 
-const PadTwo = (Value: number): string =>
-	Value < 10 ? `0${Value}` : String(Value);
-
-const PadThree = (Value: number): string =>
-	Value < 10 ? `00${Value}` : Value < 100 ? `0${Value}` : String(Value);
-
 const FormatTimestamp = (): string => {
-	const Now = new Date();
+	const Millis = SystemClock.WallMillis();
 
-	if (Long) return Now.toISOString();
+	if (Long) return FormatUTCMillis(Millis);
 
-	return `${PadTwo(Now.getHours())}:${PadTwo(Now.getMinutes())}:${PadTwo(
-		Now.getSeconds(),
-	)}.${PadThree(Now.getMilliseconds())}`;
+	return FormatLocalMillis(Millis, LocalOffsetMinutes(Millis)).slice(11, 23);
 };
 
 const SerializeContext = (

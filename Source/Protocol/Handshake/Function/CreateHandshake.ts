@@ -4,6 +4,12 @@
  * @module Protocol/Handshake/Function/CreateHandshake
  */
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import type Handshake from "../Interface/Handshake.js";
 
 import type HandshakeHooks from "../Interface/HandshakeHooks.js";
@@ -20,20 +26,18 @@ export default (
 ): Handshake => {
 	let Phase: Phase = "wait-ready";
 
-	let Timer: ReturnType<typeof setTimeout> | undefined;
+	let Timer: Timer | undefined;
 
 	const Clear = (): void => {
-		if (Timer !== undefined) {
-			clearTimeout(Timer);
+		Timer?.Cancel();
 
-			Timer = undefined;
-		}
+		Timer = undefined;
 	};
 
 	const TimeoutMs = Options.TimeoutMs ?? 0;
 
 	if (TimeoutMs > 0) {
-		Timer = setTimeout(() => {
+		Timer = ScheduleTimeout(SystemClock, () => {
 			Timer = undefined;
 
 			if (Phase === "rpc") return;
@@ -49,7 +53,7 @@ export default (
 			}
 		}, TimeoutMs);
 
-		Timer.unref?.();
+		Timer.Unreference();
 	}
 
 	return {

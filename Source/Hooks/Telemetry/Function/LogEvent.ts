@@ -8,6 +8,8 @@ import Active from "./Active.js";
 
 import Span from "./Span.js";
 
+import NowNano from "../../../Telemetry/OTLPBridge/Function/NowNano.js";
+
 /** Captures one MainContext telemetry event as a span when active. */
 export default (
 	Surface: string,
@@ -18,7 +20,7 @@ export default (
 ): void => {
 	if (!Active()) return;
 
-	const Now = BigInt(Date.now()) * 1_000_000n;
+	const Now = NowNano();
 
 	const EventName = typeof Arguments[0] === "string" ? Arguments[0] : Method;
 

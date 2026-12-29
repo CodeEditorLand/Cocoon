@@ -31,6 +31,11 @@ import {
 	ReadLandVSCodeOut,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
+import {
+	ScheduleInterval,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import EncodeFrame from "../Function/EncodeFrame.js";
 
 import ReadFrame from "../Function/ReadFrame.js";
@@ -78,13 +83,19 @@ process.stdin.resume();
 const ParentPID = Number(ReadEnvironmentText("VSCODE_PARENT_PID") ?? "0");
 
 if (ParentPID > 0) {
-	setInterval(() => {
-		try {
-			process.kill(ParentPID, 0);
-		} catch {
-			process.exit(0);
-		}
-	}, 1000).unref();
+	ScheduleInterval(
+		SystemClock,
+
+		() => {
+			try {
+				process.kill(ParentPID, 0);
+			} catch {
+				process.exit(0);
+			}
+		},
+
+		1000,
+	).Unreference();
 }
 
 const Port = {

@@ -4,6 +4,8 @@
  * @module Protocol/ReverseDefaults/Function/TransitionLifecycle
  */
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import type ExtensionHostLifecycleState from "../Type/ExtensionHostLifecycleState.js";
 
 import LifecycleTransitions from "../Value/LifecycleTransitions.js";
@@ -28,7 +30,7 @@ export default (Next: ExtensionHostLifecycleState): boolean => {
 
 	State.LifecycleCell.State = Next;
 
-	State.LifecycleCell.Since = Date.now();
+	State.LifecycleCell.Since = SystemClock.WallMillis();
 
 	State.LifecycleCell.Transitions += 1;
 

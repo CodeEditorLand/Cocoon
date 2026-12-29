@@ -4,5 +4,7 @@
  * @module Telemetry/OTLPBridge/Function/NowNano
  */
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 /** Returns the current Unix-epoch time in nanoseconds. */
-export default (): bigint => BigInt(Date.now()) * 1_000_000n;
+export default (): bigint => BigInt(SystemClock.WallMillis()) * 1_000_000n;

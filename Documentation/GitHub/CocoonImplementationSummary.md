@@ -312,7 +312,7 @@ to bundle the self-contained Bootstrap entries.
 | Limit                                 | Behavior                                                                                                                               |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | In-process crash                      | Exits the [Cocoon][Cocoon] 🦋 process; [Mountain][Mountain] ⛰️ restarts it                                                             |
-| `Drive` delay                         | Fixed wait, default `LAND_DRIVE_DELAY_MS` or 300 ms; no readiness handshake beyond `Initialized`                                       |
+| `Drive` delay                         | Default `0` (`LatencyBudgets.DriveDefaultMs`); optional `LAND_DRIVE_DELAY_MS` override waited on `Clock`; readiness is the `Initialized` handshake |
 | Activation                            | Kind fixed at `0`; `autoStart` stays `false`                                                                                           |
 | Unmapped MainContext Relay            | Records `Passthrough` and resolves `undefined`                                                                                         |
 | Unmapped reverse method               | Throws `gRPCError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")` or the notification equivalent                                 |

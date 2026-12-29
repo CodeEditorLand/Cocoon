@@ -17,8 +17,9 @@
  *   `folders`/`configurationScopes`). When `InitData.landConfiguration` is
  *   present it is normalized through `NormalizeConfigurationData` and returned
  *   with real scope contents; otherwise every scope is empty.
- * - `Drive(RPC, ExtHostContext, InitData, Delay?) -> Promise<void>`: waits
- *   `Delay` ms (default `LAND_DRIVE_DELAY_MS` or 300), gets the
+ * - `Drive(RPC, ExtHostContext, InitData, Delay?, Clock?, Signal?) ->
+ *   Promise<void>`: waits `Delay` ms (default `LAND_DRIVE_DELAY_MS` or
+ *   `LatencyBudgets.DriveDefaultMs` = 0), gets the
  *   `ExtHostWorkspace`, `ExtHostConfiguration` and `ExtHostExtensionService`
  *   proxies, initializes the workspace from `InitData.workspace` (`null` when
  *   absent) and the configuration from `ConfigurationData(InitData)`, sends
@@ -36,9 +37,12 @@
  *   `_startExtensionHost` idempotent for the session so the workbench's own
  *   upstream `$startExtensionHost` call (which also arrives in a mounted
  *   workbench) awaits the same start promise instead of rejecting.
- *   Before the delay it seeds `Protocol/MainContext` with
+ *   Before any wait or RPC call it seeds `Protocol/MainContext` with
  *   `SetExtensionSnapshot(InitData.extensions)` so `$getExtension` answers
  *   from the real normalized extension descriptions during activation.
+ *   An aborted `Signal` makes `Sleep` settle `"Cancelled"` and returns before
+ *   any RPC call; a `Clock` without timers settles `"Unavailable"` and the
+ *   calls proceed in order.
  * - `ExtensionDelta(Previous, Next) -> object`: vanilla
  *   `IExtensionDescriptionDelta` (`toAdd`/`toRemove`/`addActivationEvents`/
  *   `myToAdd`/`myToRemove`, incrementing `versionId`) keyed by extension id.
@@ -67,8 +71,22 @@
  *   routes (`Protocol/Reverse`), which call the same ext-host methods with the
  *   same data shape.
  * - Activation kind is fixed at `0`; `autoStart` stays `false` in `InitData`.
- * - `Delay` is a fixed wait for the ext host to attach its RPC proxy; no
- *   readiness handshake beyond the `Initialized` message.
+ * - Readiness is the `Initialized` handshake, not a timed settle wait:
+ *   `RunPort` creates `RPCProtocol` and calls `StartHost` only after
+ *   `Initialized`; `StartHost` calls `MarkExtHostReady` and then `Drive`. The
+ *   vanilla extension host sends `Initialized` before constructing
+ *   `ExtensionHostMain`/`RPCProtocol`, then registers
+ *   `ExtHostWorkspace`/`ExtHostConfiguration`/`ExtHostExtensionService`
+ *   synchronously in the following microtask, and upstream sends
+ *   `$initializeConfiguration` immediately at that point with no delay.
+ *   `Drive`'s call order remains the ordering contract: snapshot before any
+ *   call, `$initializeWorkspace` before `$startExtensionHost` (the ext host's
+ *   `initialize()` waits on `waitForInitializeCall()` before opening
+ *   `_readyToStartExtensionHost`), `$initializeConfiguration` before
+ *   `$acceptConfigurationChanged`, and `$startExtensionHost` before
+ *   `$activateByEvent`/`$deltaExtensions`. `LAND_DRIVE_DELAY_MS` / the
+ *   explicit `Delay` argument remains an override waited on the injected
+ *   `Clock`; `LatencyBudgets.DriveDefaultMs` is the single default owner.
  *
  * The implementation lives in `Protocol/Drive/`; this module is the
  * compatibility barrel re-exporting the values and functions.

@@ -330,8 +330,9 @@ tile table.
 - `DriveCalls` declares the five calls `Drive` makes (`$initializeWorkspace`,
   `$initializeConfiguration`, `$acceptConfigurationChanged`,
   `$startExtensionHost`, `$activateByEvent`); `DeltaCalls` declares
-  `$deltaExtensions`. `Drive` waits `LAND_DRIVE_DELAY_MS` or 300 ms, seeds the
-  extension snapshot, initializes the workspace from `InitData.workspace`
+  `$deltaExtensions`. `Drive` seeds the extension snapshot, waits
+  `LAND_DRIVE_DELAY_MS` (default `0`; readiness is the `Initialized`
+  handshake), initializes the workspace from `InitData.workspace`
   (`null` when absent) and configuration from `ConfigurationData(InitData)`,
   sends the initial `$acceptConfigurationChanged` with empty `keys`/`overrides`,
   starts the extension host with `InitData.extensions`, and activates

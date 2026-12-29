@@ -12,7 +12,7 @@ import {
 
 import Classify from "./Classify.js";
 
-import Fold from "./Fold.js";
+import Fold, { CanFold } from "./Fold.js";
 
 import type FlowRequest from "./Interface/FlowRequest.js";
 
@@ -32,6 +32,8 @@ interface Entry extends FlowRequest {
 	Key: string | undefined;
 
 	Retryable: boolean;
+
+	Foldable: boolean;
 
 	Later: any[];
 
@@ -223,8 +225,10 @@ export default (
 
 		if (
 			Plan.Key !== undefined &&
+			CanFold(Request.WireMethod, Request.Parameters) &&
 			Tail !== undefined &&
 			Tail.Key === Plan.Key &&
+			Tail.Foldable &&
 			Tail.WireMethod === Request.WireMethod
 		) {
 			if (QueuedBytes + Bytes > Bounds.MaxQueuedBytes) {
@@ -273,6 +277,10 @@ export default (
 			Bytes,
 
 			Key: Plan.Key,
+
+			Foldable:
+				Plan.Key !== undefined &&
+				CanFold(Request.WireMethod, Request.Parameters),
 
 			Later: [],
 
