@@ -42,7 +42,7 @@
  *
  * - Reads the sibling Vine/Common/Mountain Rust sources with regexes for the
  *   declared tables; it does not compile the Rust crates.
- * - Does not read the retired Water-generated `Generated/Water/Route.rs`
+ * - Does not read the retired generated `Route.rs` table
  *   combination grid; `Common::Domain::Route` presets/profiles/overlays and
  *   Mountain `Route/Resolution/Validate.rs` are the route owners.
  * - If the sibling files are absent (standalone Cocoon checkout), the tests
