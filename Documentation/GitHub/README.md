@@ -37,9 +37,10 @@ checklist.
   `Target/Microsoft/VSCode/out`, or the relative [Rest][Rest] ⛱️ and Static
   application candidates. [Cocoon][Cocoon] 🦋 classifies every `MainContext`
   method (`Source/Protocol/MainContext.ts`: 6 authored `Native` bootstrap
-  replies, then the [Water][Water] 💧 Emit generated
-  `Configuration/Generated/MainContext.ts` rows - 89 shapes / 565 methods, every
-  declared method is `Relay` by default and `Upstream` is reserved (0 rows);
+  replies, then the Maintain Codegen MainThreadProtocol generated
+  `Source/Protocol/Generated/MainThreadProtocol.ts` rows - 89 shapes / 565
+  methods, every declared method is `Relay` by default and `Upstream` is
+  reserved (0 rows);
   unmapped `-32601`/`Unimplemented` replies degrade to `undefined` with a
   `Passthrough` reason, and an undeclared method is an explicit `Discard` with a
   recorded reason), forwards `Relay` calls through `Source/Protocol/Relay.ts`
@@ -127,8 +128,7 @@ checklist.
 | `Source/Run.sh`                                       | Dev compile + watch entry (`pnpm Run`)                                                                                                                                                                                                             |
 | `Source/prepublishOnly.sh`                            | Builds configuration, source, and the content bundles                                                                                                                                                                                              |
 | `Source/Smoke.mjs`                                    | Variant load checks, route smokes, and `Target/receipts/Build.json`                                                                                                                                                                                |
-| `Configuration/Generated/MainContext.ts`              | [Water][Water] 💧 Emit generated table (89 shapes / 565 methods, 565 `Relay`, 0 `Upstream`)                                                                                                                                                        |
-| `Target/Knowledge.redb#DerivedWaterEmitState`         | Typed `Tree`/`File` emit-state rows for the generated table (no JSON manifest file)                                                                                                                                                                |
+| `Source/Protocol/Generated/MainThreadProtocol.ts`    | Maintain Codegen MainThreadProtocol table (565 method rows, 89 shape rows, canonical digest)                                                                                                                                                       |
 
 ---
 

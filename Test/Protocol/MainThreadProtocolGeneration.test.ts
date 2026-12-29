@@ -10,6 +10,12 @@
  *   the typed Rest protocol rows (`Target/Knowledge.redb#Upstream.VSCodeProtocol`)
  *   and the authored policy path; the Rust drift gate is
  *   `Maintain Codegen MainThreadProtocol --Check`.
+ * - `emits all 89 MainThread shapes and the canonical protocol digest`:
+ *   `MainThreadShapeRows` carries one row for every upstream `MainThread*`
+ *   shape (89 = 86 with methods + 3 method-less) with `Surface`,
+ *   `State: "ProductTile"`, `Corroborated`/`Product` true, and
+ *   `MainThreadProtocolDigest` equals SHA-256 over the canonical
+ *   `Surface\tMethod\tRelay\tRest:extHost.protocol:<Surface>/<Method>\n` rows.
  * - `every generated MainThread method has an explicit ownership contract, wire and parameter-shape row`:
  *   requires one generated row per upstream `MainThread*Shape` method with a
  *   valid owner, non-empty reason, matching wire name, matching parameter
@@ -50,6 +56,8 @@
  *   here.
  */
 
+import crypto from "node:crypto";
+
 import fs from "node:fs";
 
 import path from "node:path";
@@ -65,8 +73,10 @@ import {
 	MainThreadParameterShapes,
 	MainThreadPayloadByMethod,
 	MainThreadPayloadDriftMethods,
+	MainThreadProtocolDigest,
 	MainThreadProtocolProvenance,
 	MainThreadRawMethodContracts,
+	MainThreadShapeRows,
 } from "../../Source/Protocol/Generated/MainThreadProtocol.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -124,12 +134,14 @@ describe("MainThread protocol generation", () => {
 		);
 
 		expect(MainThreadProtocolProvenance.PolicyPath).toBe(
-			"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs",
+			"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs",
 		);
 
 		expect(MainThreadProtocolProvenance.MethodCount).toBe(565);
 
 		expect(MainThreadProtocolProvenance.ShapeCount).toBe(86);
+
+		expect(MainThreadProtocolProvenance.ShapeRowCount).toBe(89);
 
 		expect(MainThreadProtocolProvenance.LegacyWireRowCount).toBe(5);
 
@@ -158,6 +170,67 @@ describe("MainThread protocol generation", () => {
 		expect(MainThreadProtocolProvenance.RawMethodContractCount).toBe(542);
 
 		expect(MainThreadProtocolProvenance.AmbiguousRawMethodCount).toBe(15);
+	});
+
+	it("emits all 89 MainThread shapes and the canonical protocol digest", () => {
+		const Shapes = Object.values(MainThreadShapeRows);
+
+		expect(Shapes).toHaveLength(89);
+
+		expect(MainThreadProtocolProvenance.ShapeRowCount).toBe(89);
+
+		const Names = Shapes.map((Row) => Row.Shape);
+
+		expect(Names).toEqual([...Names].sort());
+
+		expect(new Set(Names).size).toBe(89);
+
+		const MethodShapes = new Set(
+			Object.keys(MainThreadMethodRows).map((Key) =>
+				Key.slice(0, Key.indexOf("/")),
+			),
+		);
+
+		expect(MethodShapes.size).toBe(86);
+
+		for (const Shape of [
+			"MainThreadInteractiveShape",
+
+			"MainThreadMeteredConnectionShape",
+
+			"MainThreadThemingShape",
+		]) {
+			expect(MainThreadShapeRows[Shape]).toBeDefined();
+
+			expect(MethodShapes.has(Shape)).toBe(false);
+		}
+
+		for (const Row of Shapes) {
+			expect(Row.Surface).toBe(`ExtHostRPC/${Row.Shape}`);
+
+			expect(Row.State).toBe("ProductTile");
+
+			expect(Row.Corroborated).toBe(true);
+
+			expect(Row.Product).toBe(true);
+
+			expect(MainThreadShapeRows[Row.Shape]).toEqual(Row);
+		}
+
+		const Canonical = Object.keys(MainThreadMethodRows)
+			.sort()
+			.map((Key) => {
+				const Row = MainThreadMethodRows[Key]!;
+
+				const Surface = `ExtHostRPC/${Row.Shape}`;
+
+				return `${Surface}\t${Row.Method}\tRelay\tRest:extHost.protocol:${Surface}/${Row.Method}\n`;
+			})
+			.join("");
+
+		expect(
+			crypto.createHash("sha256").update(Canonical).digest("hex"),
+		).toBe(MainThreadProtocolDigest);
 	});
 
 	it("every generated MainThread method has an explicit ownership contract, wire and parameter-shape row", () => {

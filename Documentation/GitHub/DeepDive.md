@@ -47,7 +47,7 @@ host.
 | **Single process (default)**           | The process that owns the pipe/socket imports `extensionHostProcess.js`; the default `CocoonInProcess` route has no child spawn or parent/child relay. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants.                         | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Source/Configuration/Variants.ts`                    |
 | **Vanilla host**                       | Extensions run against Microsoft's compiled extension host from [Rest][Rest] ⛱️, not a local API reimplementation                                                                                                                                   | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext`                                            |
 | **[Rest][Rest] ⛱️ owns compiled code** | [Rest][Rest] produces `Target/Microsoft/VSCode/out`; [Cocoon][Cocoon] 🦋 only resolves and imports it                                                                                                                                               | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                                                               |
-| **Minimal bridge**                     | [Cocoon][Cocoon] 🦋 classifies every `MainContext` method (6 authored `Native` bootstrap replies, [Water][Water] 💧 Emit generated `Relay` by default with `Upstream` reserved, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Source/Protocol/MainContext.ts`, `Source/Protocol/Drive.ts`                                            |
+| **Minimal bridge**                     | [Cocoon][Cocoon] 🦋 classifies every `MainContext` method (6 authored `Native` bootstrap replies, Maintain Codegen `MainThreadProtocol` generated `Relay` by default with `Upstream` reserved, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Source/Protocol/MainContext.ts`, `Source/Protocol/Drive.ts`                                            |
 | **Reverse bridge**                     | Mountain/Sky calls dispatch onto `ExtHostContext` proxies through generated route tables; the Cocoon-side `Vine.CocoonService` server exposes the inbound side                                                                                      | `Source/Protocol/Reverse.ts`, `Source/Protocol/Server.ts`, `Source/Protocol/Generated/ReverseRoutes.ts` |
 | **Dev-opt-in telemetry**               | OTLP spans only; disabled in production and by `Emit`/`Capture`; OTLP is the only telemetry pipe                                                                                                                                                    | `Source/Telemetry/OTLPBridge.ts`, `Source/Telemetry/Configuration.ts`                                   |
 | **[Cocoon][Cocoon] 🦋 scripts**        | [Cocoon][Cocoon] keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                                                                                                | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                                         |
@@ -99,7 +99,7 @@ Source/
 +-- Run.sh                 dev compile + watch (pnpm Run)
 +-- prepublishOnly.sh      configuration + source + content bundles
 +-- Smoke.mjs              variant/route smoke + Build.json receipt
-Configuration/Generated/MainContext.ts   Water Emit table
+Source/Protocol/Generated/MainThreadProtocol.ts  Maintain Codegen table
 Test/                                     vitest gates (20 files / 170 tests)
 vitest.config.ts                          sequential runner, 15 s timeouts
 tsconfig.check.json                       type-check project
@@ -178,14 +178,13 @@ and classifies each call through `Classify(Name, Method)`:
   extension snapshot seeded by `Drive` (`ExtensionDescriptionOf`), or `null`
   when the id is not installed; `$asBrowserUri` echoes its first argument;
   `$logExtensionHostMessage` prints `[exthost:console]`.
-- `Relay` (from the [Water][Water] 💧 Emit generated
-  `Configuration/Generated/MainContext.ts`; every declared method is `Relay` by
-  default and `Upstream` is reserved): 89 shapes / 565 methods, 565 `Relay`, 0
-  `Upstream`. Forwards through `Source/Protocol/Relay.ts` `CreateRelay()` to
-  [Mountain][Mountain] ⛰️'s loopback gRPC
+- `Relay` (from the Maintain Codegen MainThreadProtocol generated
+  `Source/Protocol/Generated/MainThreadProtocol.ts`; every declared method is
+  `Relay` by default and `Upstream` is reserved): 89 shapes / 565 methods, 565
+  `Relay`, 0 `Upstream`. Forwards through `Source/Protocol/Relay.ts`
+  `CreateRelay()` to [Mountain][Mountain] ⛰️'s loopback gRPC
   `Vine.CocoonService/ProcessMountainRequest` with the `x-vine-auth-token`
-  metadata; evidence is `observed:Harness/Events.json:<key>` when observed, else
-  `Rest:extHost.protocol:<key>`. A rejection records
+  metadata; evidence is `Rest:extHost.protocol:<key>`. A rejection records
   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagates,
   except [Mountain][Mountain] ⛰️'s
   `-32601`/`Unimplemented`/`Method ... not found` (records

@@ -215,16 +215,18 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     Every other method uses the derived
     `Source/Protocol/MainContext/Inventory.ts` inventory projected from the sole
     generated `Source/Protocol/Generated/MainThreadProtocol.ts`
-    `MainThreadMethodRows` (565 methods over 86 shapes with methods). Every
-    declared method is `Relay` by default; `Upstream` is reserved (0 derived
-    rows). Evidence is `observed:Harness/Events.json:<key>` when
-    [Water][Water] 💧 emits the key in the generated
-    `Configuration/Generated/MainContext.ts` `MAIN_CONTEXT_OBSERVED`, else
-    `Rest:extHost.protocol:<key>`. The inventory has `RELAY_COUNT` 565,
-    `UPSTREAM_COUNT` 0, and the six native overrides leave 6 `Native`, 559
-    `Relay`, 0 `Upstream`. The generated `MainContext.ts` keeps only the 89
-    Water-owned shape metadata rows (`MAIN_CONTEXT_SHAPE_ROWS`), observed keys
-    and `DIGEST`. An undeclared method gets an explicit `Discard` with a
+    `MainThreadMethodRows` (565 methods over 86 shapes with methods) and
+    `MainThreadShapeRows` (all 89 `MainThread*` shapes including the three
+    method-less shapes). Every declared method is `Relay` by default; `Upstream`
+    is reserved (0 derived rows). Evidence is
+    `Rest:extHost.protocol:<key>` (upstream protocol facts are the sole evidence
+    owner; no probe-observed keys are emitted). The inventory has `RELAY_COUNT`
+    565, `UPSTREAM_COUNT` 0, and the six native overrides leave 6 `Native`, 559
+    `Relay`, 0 `Upstream`. `DIGEST` is the generated
+    `MainThreadProtocolDigest` over the 565 canonical method rows; the generated
+    `MainThreadProtocol.ts` carries the shape metadata rows and digest, and
+    `Configuration/Generated` carries no generated table. An undeclared method
+    gets an explicit `Discard` with a
     `Cocoon:MainContext:Unknown:<surface>/$<method>` reason. Calls and per-kind
     counts are recorded in the `Ledger`.
 
@@ -513,8 +515,10 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `CocoonTierDefine` and the [Cocoon][Cocoon] 🦋
     build/hosting/transport/variant environment to write the bundle's define and
     target files. The build removes generated declaration artifacts from
-    `Configuration/Generated` (`clean_generated_declarations`) so the tree keeps
-    only `MainContext.ts`. `Source/Smoke.mjs` builds every content variant,
+    `Configuration/Generated` (`clean_generated_declarations`) so the tree stays
+    empty; the generated protocol table lives under
+    `Source/Protocol/Generated/MainThreadProtocol.ts`. `Source/Smoke.mjs` builds
+    every content variant,
     `node --check`s and loads each output, runs the route smokes against bundled
     `Main.js`, and writes `Target/receipts/Build.json`. Variant campaign routes:
     R33 Node headless, R3 sidecar, R5 IPC, R30 embedded, R31 minimal, R10
@@ -683,7 +687,7 @@ Element/Cocoon/
 │   ├── BundlePlan.js
 │   ├── Route.js
 │   ├── Variants.js
-│   └── Generated/                  # Water Emit output (MainContext.ts)
+│   └── Generated/                  # Empty; Maintain owns Source/Protocol/Generated/MainThreadProtocol.ts
 ├── Documentation/                  # GitHub docs (Architecture, DeepDive, plans) and Rust notes
 ├── Model/
 │   └── Changes.md                  # Generated change projection (do not edit)
@@ -809,9 +813,9 @@ development. `Source/prepublishOnly.sh` is the variant build: it compiles
 `Source/**/*.ts` into `Target/`, and produces the self-contained bootstrap
 bundle with `Rest Bundle` (Rolldown) through `Configuration/BundlePlan.js`
 (`BundleTarget`, `ResolveDefines`, `CocoonTierDefine`). The
-`Configuration/Generated` tree is Water-owned and must contain only
-`MainContext.ts` (the incremental emit state is typed `WaterEmitState` rows in
-`Target/Knowledge.redb`); the build removes generated declaration artifacts
+`Configuration/Generated` tree carries no generated table (Maintain Codegen
+MainThreadProtocol owns `Source/Protocol/Generated/MainThreadProtocol.ts`); the
+build removes generated declaration artifacts
 (`clean_generated_declarations`). `Source/prepublishOnly.sh` resolves
 `RestBinary` from the environment, [`Rest`][Rest] ⛱️ on `PATH`, or the workspace
 `Target/debug`/`Target/release` binaries through

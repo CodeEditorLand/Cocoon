@@ -813,7 +813,9 @@ describe("MainContext boundary", () => {
 		expect(DriveCalls).toHaveLength(5);
 
 		const Declared = new Map<string, readonly string[]>(
-			ReverseProtocolShapes.map((Row) => [Row.Name, Row.Methods]),
+			ReverseProtocolShapes.map(
+				(Row): [string, readonly string[]] => [Row.Name, Row.Methods],
+			),
 		);
 
 		for (const { Shape, Method } of [...DriveCalls, ...DeltaCalls]) {
