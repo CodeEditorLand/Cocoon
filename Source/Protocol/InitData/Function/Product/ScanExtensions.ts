@@ -127,7 +127,7 @@ export default (
 		if (!Explicit && Roots.length > 0) {
 			const Recorded = typeof Entry.path === "string" ? Entry.path : "";
 
-			const Matches = Roots.some((Root) => {
+			if (!Roots.some((Root) => {
 				const Base = path.basename(Root);
 
 				const Parts = Recorded.split(/[\\/]+/).filter(Boolean);
@@ -138,9 +138,7 @@ export default (
 					Recorded.startsWith(`${Root}\\`) ||
 					Parts.includes(Base)
 				);
-			});
-
-			if (!Matches) continue;
+			})) continue;
 		}
 
 		const Events: string[] = Array.isArray(Row.activationEvents)

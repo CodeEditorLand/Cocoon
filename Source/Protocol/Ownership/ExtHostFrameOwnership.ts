@@ -121,9 +121,7 @@ export default (Bytes: Uint8Array): boolean => {
 
 	const Shape = ShapeOfExtHostRPCID(Request.RPCID);
 
-	const Surface = Shape === undefined ? undefined : `ExtHostRPC/${Shape}`;
-
-	const Route: ReplyRoute = ResolveReplyRoute(Surface, Request.Method);
+	const Route: ReplyRoute = ResolveReplyRoute(Shape === undefined ? undefined : `ExtHostRPC/${Shape}`, Request.Method);
 
 	if (!Route.RawRelay) {
 		const Handle = HandleOf(Request.Arguments);

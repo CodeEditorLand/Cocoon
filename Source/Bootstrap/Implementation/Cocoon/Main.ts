@@ -566,13 +566,11 @@ function InstallExitGate(): void {
  * unhandled rejection.
  */
 async function InstallIdempotentExtensionHostStart(Out: string): Promise<void> {
-	const Module = await Load(
+	const Prototype = (await Load(
 		Out,
 
 		"vs/workbench/api/common/extHostExtensionService.js",
-	);
-
-	const Prototype = Module?.AbstractExtHostExtensionService?.prototype;
+	))?.AbstractExtHostExtensionService?.prototype;
 
 	if (
 		!Prototype ||
@@ -998,9 +996,7 @@ await (async (): Promise<void> => {
 	// `<logsLocation>/runs/<runID>/exthost.log` with rotation disabled and
 	// leave extension/output loggers on their existing shared paths.
 	try {
-		const RunLog = PrepareRunLog(InitData);
-
-		await InstallRunScopedExtensionHostLog(Out, RunLog, Load);
+		await InstallRunScopedExtensionHostLog(Out, PrepareRunLog(InitData), Load);
 	} catch (Error) {
 		console.error(
 			"[cocoon] run-scoped extension-host log unavailable; using shared log:",

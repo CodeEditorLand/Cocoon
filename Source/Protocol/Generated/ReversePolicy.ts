@@ -5099,7 +5099,7 @@ export const RouteKindOverrides: ReadonlyArray<{ readonly Reason: string; readon
 		]
 	},
 	{
-		"Reason": "The ext-host shape/method has no resolvable signature in schemas.json; the route kind is authored",
+		"Reason": "The ext-host shape/method has no resolvable signature in the Rest protocol schema facts; the route kind is authored",
 		"Routes": [
 			{ "Key": "$acceptDocumentAndEditorsDelta", "Kinds": ["Notification"] },
 			{ "Key": "$resolveDropEdit", "Kinds": ["Request"] },

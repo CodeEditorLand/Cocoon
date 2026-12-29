@@ -208,13 +208,11 @@ process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
 
 Scope._VSCODE_FILE_ROOT = Out;
 
-const Module = await import(
+const Host = (await import(
 	pathToFileURL(
 		path.join(Output, "vs/workbench/api/worker/extensionHostWorker.js"),
 	).href
-);
-
-const Host = Module.create();
+)).create();
 
 Scope.onmessage = (Event: { data?: unknown } | undefined) =>
 	Host.onmessage(Event?.data);

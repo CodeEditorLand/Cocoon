@@ -62,7 +62,7 @@ if (!Process.parentPort) {
 			if (Event !== "message") return;
 
 			parentPort?.on("message", (Port: WorkerPort) => {
-				const Wrapped = {
+				Fn({ ports: [{
 					on(Name: string, Callback: (Value: unknown) => void) {
 						if (Name === "message") {
 							Port.on("message", (Data: unknown) =>
@@ -80,9 +80,7 @@ if (!Process.parentPort) {
 					start() {
 						Port.start?.();
 					},
-				};
-
-				Fn({ ports: [Wrapped] });
+				}] });
 			});
 		},
 	};

@@ -21,13 +21,11 @@ export default (Configured?: unknown): string => {
 
 	const LcAll = ReadLCAll();
 
-	const Lang = ReadLanguage();
-
 	return ResolveLanguage(
 		Configured,
 
 		{
-			LANG: Lang,
+			LANG: ReadLanguage(),
 
 			LC_ALL: LcAll,
 

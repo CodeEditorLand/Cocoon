@@ -89,8 +89,6 @@ export default async (
 
 		if (Clock.Uptime() >= Deadline) return undefined;
 
-		const Slept = await Sleep(Clock, 25);
-
-		if (Slept !== "Elapsed") return undefined;
+		if ((await Sleep(Clock, 25)) !== "Elapsed") return undefined;
 	}
 };
