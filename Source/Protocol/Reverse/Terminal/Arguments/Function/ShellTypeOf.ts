@@ -4,7 +4,7 @@
  * @module Protocol/Reverse/Terminal/Arguments/Function/ShellTypeOf
  */
 
-import { TerminalShellTypeValues } from "@codeeditorland/common/Generated/TerminalRegistry.js";
+import { TerminalShellTypeValues } from "@codeeditorland/common/Generated/TerminalRegistry/Constants.js";
 
 /** Normalizes a shell type name or enum value to `TerminalShellType`. */
 

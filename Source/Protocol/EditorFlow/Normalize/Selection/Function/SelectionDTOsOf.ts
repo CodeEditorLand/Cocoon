@@ -6,7 +6,7 @@
 
 /** Converts Mountain's selection list into vanilla 1-based `Selection` DTOs. */
 
-import { SelectionFromUpstream } from "@codeeditorland/common/Generated/ValueConverters.js";
+import { SelectionFromUpstream } from "@codeeditorland/common/Generated/ValueConverters/Selection.js";
 
 export default (Value: any): any[] => {
 	const Out = (Array.isArray(Value) ? Value : Value ? [Value] : [])
