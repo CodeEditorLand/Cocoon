@@ -14,7 +14,7 @@
  *   requires one generated row per upstream `MainThread*Shape` method with a
  *   valid owner, non-empty reason, matching wire name, matching parameter
  *   shape and the explicit RawRelay/MountainForward/StockReply/MountainReply/
- *   RequiresReplyRouting/EventForwarding/Refresh/SideEffect/ProviderIdOwner/
+ *   RequiresReplyRouting/EventForwarding/Refresh/SideEffect/ProviderIDOwner/
  *   ObjectKey/Guard/Origin contract fields.
  * - `no implicit Split and no both-path row without explicit side-effect contract`:
  *   all 565 rows are StockRenderer (Mountain 0, explicit authored Split 0);
@@ -100,7 +100,7 @@ const ContractKeys = [
 
 	"SideEffect",
 
-	"ProviderIdOwner",
+	"ProviderIDOwner",
 
 	"ObjectKey",
 
@@ -281,15 +281,15 @@ describe("MainThread protocol generation", () => {
 				expect(Row.Refresh.MountainEffect.length).toBeGreaterThan(0);
 			}
 
-			expect(Row.Register).toBe(Row.ProviderIdOwner !== null);
+			expect(Row.Register).toBe(Row.ProviderIDOwner !== null);
 
-			if (Row.ProviderIdOwner) {
-				expect(Row.ProviderIdOwner.Namespace.length).toBeGreaterThan(0);
+			if (Row.ProviderIDOwner) {
+				expect(Row.ProviderIDOwner.Namespace.length).toBeGreaterThan(0);
 
-				expect(Row.ProviderIdOwner.Key).toBe(Key);
+				expect(Row.ProviderIDOwner.Key).toBe(Key);
 
 				expect(["Stock", "Mountain", "Sky"]).toContain(
-					Row.ProviderIdOwner.MintedBy,
+					Row.ProviderIDOwner.MintedBy,
 				);
 			}
 

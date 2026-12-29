@@ -30,7 +30,7 @@ export interface MainThreadRefreshRoute {
 	readonly MountainEffect: string;
 }
 
-export interface MainThreadProviderIdOwner {
+export interface MainThreadProviderIDOwner {
 	readonly Namespace: string;
 	readonly MintedBy: "Stock" | "Mountain" | "Sky";
 	readonly Key: string;
@@ -75,7 +75,7 @@ export interface MainThreadMethodRow {
 	readonly EventForwarding: MainThreadEventForwarding;
 	readonly Refresh: MainThreadRefreshRoute | null;
 	readonly SideEffect: MainThreadSideEffect;
-	readonly ProviderIdOwner: MainThreadProviderIdOwner | null;
+	readonly ProviderIDOwner: MainThreadProviderIDOwner | null;
 	readonly ObjectKey: string;
 	readonly Guard: MainThreadGuard | null;
 	readonly Origin: MainThreadOrigin;
@@ -170,7 +170,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadAiEmbeddingVectorShape/$registerAiEmbeddingVectorProvider",
 			"MintedBy": "Stock",
 			"Namespace": "ai.embedding.vector"
@@ -212,7 +212,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAiEmbeddingVector.ts#MainThreadAiEmbeddingVector implements $unregisterAiEmbeddingVectorProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -256,7 +256,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAiRelatedInformation.ts#MainThreadAiRelatedInformation implements $getAiRelatedInformation returning Promise<RelatedInformationResult[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -302,7 +302,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadAiRelatedInformationShape/$registerAiRelatedInformationProvider",
 			"MintedBy": "Stock",
 			"Namespace": "ai.related.information"
@@ -346,7 +346,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAiRelatedInformation.ts#MainThreadAiRelatedInformation implements $unregisterAiRelatedInformationProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -390,7 +390,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAiSettingsSearch.ts#MainThreadAiSettingsSearch implements $handleSearchResult with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -430,7 +430,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadAiSettingsSearchShape/$registerAiSettingsSearchProvider",
 			"MintedBy": "Stock",
 			"Namespace": "ai.settings.search"
@@ -472,7 +472,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAiSettingsSearch.ts#MainThreadAiSettingsSearch implements $unregisterAiSettingsSearchProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -510,7 +510,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $ensureProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -548,7 +548,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $getAccounts returning Promise<ReadonlyArray<Dto<AuthenticationSessionAccount>>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -610,7 +610,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $getSession returning Promise<Dto<AuthenticationSession> | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -658,7 +658,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $getSessionsForDynamicAuthProvider returning Promise<(IAuthorizationTokenResponse & { created_at: number })[] | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -696,7 +696,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $promptForClientRegistration returning Promise<{ clientId: string; clientSecret?: string } | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -740,7 +740,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $promptForResourceClientSecret returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -778,7 +778,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadAuthenticationShape/$registerAuthenticationProvider",
 			"MintedBy": "Stock",
 			"Namespace": "authentication"
@@ -822,7 +822,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadAuthenticationShape/$registerDynamicAuthenticationProvider",
 			"MintedBy": "Stock",
 			"Namespace": "authentication"
@@ -872,7 +872,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $removeSession returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -910,7 +910,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $sendDidChangeDynamicProviderInfo returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -956,7 +956,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $sendDidChangeSessions returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1009,7 +1009,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $setSessionsForDynamicAuthProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1049,7 +1049,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $showContinueNotification returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1093,7 +1093,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $showDeviceCodeModal returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1131,7 +1131,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $unregisterAuthenticationProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1169,7 +1169,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadAuthentication.ts#MainThreadAuthentication implements $waitForUriHandler returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1209,7 +1209,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy implements $closeNetworkConnection with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -1247,7 +1247,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy implements $endNetworkConnection returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1297,7 +1297,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy implements $openNetworkConnection returning Promise<number>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1335,7 +1335,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy implements $readNetworkConnection returning Promise<VSBuffer | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1379,7 +1379,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowserTunnelProxy.ts#MainThreadBrowserTunnelProxy implements $writeNetworkConnection returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1419,7 +1419,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers implements $closeBrowserTab returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1457,7 +1457,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers implements $closeCDPSession returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1507,7 +1507,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers implements $openBrowserTab returning Promise<BrowserTabDto>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1554,7 +1554,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers implements $sendCDPMessage returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1600,7 +1600,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBrowsers.ts#MainThreadBrowsers implements $startCDPSession returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1662,7 +1662,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBulkEdits.ts#MainThreadBulkEdits implements $tryApplyWorkspaceEdit returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1703,7 +1703,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadBulkEdits.ts#MainThreadBulkEdits implements $tryApplyWorkspaceEditSequence returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1744,7 +1744,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $onDidChangeCustomizations with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -1782,7 +1782,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $onDidChangePromptFiles with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -1820,7 +1820,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $provideCustomAgents returning Promise<ICustomAgentDto[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1860,7 +1860,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $provideHooks returning Promise<IHookDto[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1900,7 +1900,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $provideInstructions returning Promise<IInstructionDto[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1940,7 +1940,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $providePlugins returning Promise<IPluginDto[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -1980,7 +1980,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $provideSkills returning Promise<ISkillDto[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -2020,7 +2020,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $provideSlashCommands returning Promise<ISlashCommandDto[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -2084,7 +2084,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatAgentsShape2/$registerAgent",
 			"MintedBy": "Stock",
 			"Namespace": "chat.agents"
@@ -2142,7 +2142,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatAgentsShape2/$registerAgentCompletionsProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.agents"
@@ -2184,7 +2184,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatAgentsShape2/$registerChatParticipantDetectionProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.agents"
@@ -2244,7 +2244,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatAgentsShape2/$registerChatSessionCustomizationProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.agents"
@@ -2301,7 +2301,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatAgentsShape2/$registerPromptFileProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.agents"
@@ -2345,7 +2345,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $transferActiveChatSession returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -2385,7 +2385,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterAgent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2429,7 +2429,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterAgentCompletionsProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2467,7 +2467,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterChatParticipantDetectionProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2505,7 +2505,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterChatSessionCustomizationProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2543,7 +2543,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $unregisterPromptFileProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2587,7 +2587,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatAgents2.ts#MainThreadChatAgents2 implements $updateAgent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2645,7 +2645,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $disableAutomation returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -2689,7 +2689,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $onDidChangeDetails with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2735,7 +2735,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $onDidChangeIntegration with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2775,7 +2775,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $onDidChangeProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -2819,7 +2819,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $reconcileAutomationRun returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -2869,7 +2869,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatArtifactIntegrationsShape/$registerProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.artifact.integrations"
@@ -2919,7 +2919,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $runAutomation returning Promise<ChatArtifactRunDto>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -2959,7 +2959,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $unregisterProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3009,7 +3009,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatArtifactIntegrations.ts#MainThreadChatArtifactIntegrations implements $writeAutomationState returning Promise<ChatArtifactAutomationSnapshotDto>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -3047,7 +3047,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $executeChatContextItemCommand returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -3091,7 +3091,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatContextShape/$registerChatExplicitContextProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.context"
@@ -3145,7 +3145,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatContextShape/$registerChatResourceContextProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.context"
@@ -3195,7 +3195,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatContextShape/$registerChatWorkspaceContextProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.context"
@@ -3237,7 +3237,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $unregisterChatContextProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3281,7 +3281,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatContext.ts#MainThreadChatContext implements $updateWorkspaceContextItems with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3327,7 +3327,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $acceptChatDebugEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3367,7 +3367,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatDebugShape/$registerChatDebugLogProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.debug"
@@ -3402,7 +3402,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $subscribeToCoreDebugEvents with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3440,7 +3440,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $unregisterChatDebugLogProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3471,7 +3471,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatDebug.ts#MainThreadChatDebug implements $unsubscribeFromCoreDebugEvents with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3509,7 +3509,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatInputNotification.ts#MainThreadChatInputNotification implements $disposeNotification with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3547,7 +3547,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatInputNotification.ts#MainThreadChatInputNotification implements $setNotification with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3599,7 +3599,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatOutputRendererShape/$registerChatOutputRenderer",
 			"MintedBy": "Stock",
 			"Namespace": "chat.output.renderer"
@@ -3644,7 +3644,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatOutputRenderer.ts#MainThreadChatOutputRenderer implements $unregisterChatOutputRenderer with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3682,7 +3682,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatQuota.ts#MainThreadChatQuota implements $updateQuotas with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3728,7 +3728,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $addOrUpdateChatSessionItem returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -3793,7 +3793,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $handleAnchorResolve with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3853,7 +3853,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $handleProgressChunk returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -3906,7 +3906,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $handleProgressComplete with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -3958,7 +3958,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $onDidChangeChatSessionOptions with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4000,7 +4000,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $onDidChangeChatSessionProviderOptions with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4050,7 +4050,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $onDidCommitChatSessionItem with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4096,7 +4096,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatSessionsShape/$registerChatSessionContentProvider",
 			"MintedBy": "Stock",
 			"Namespace": "chat.sessions"
@@ -4150,7 +4150,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadChatSessionsShape/$registerChatSessionItemController",
 			"MintedBy": "Stock",
 			"Namespace": "chat.sessions"
@@ -4192,7 +4192,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $unregisterChatSessionContentProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4230,7 +4230,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $unregisterChatSessionItemController with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4280,7 +4280,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $updateChatSessionInputState with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4327,7 +4327,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $updateChatSessionItemControllerCapabilities with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4371,7 +4371,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatSessions.ts#MainThreadChatSessions implements $updateChatSessionItems returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -4411,7 +4411,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatStatus.ts#MainThreadChatStatus implements $disposeEntry with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4455,7 +4455,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatStatus.ts#MainThreadChatStatus implements $setEntry with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4488,7 +4488,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadClipboard.ts#MainThreadClipboard implements $readText returning Promise<string>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -4526,7 +4526,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadClipboard.ts#MainThreadClipboard implements $writeText returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -4570,7 +4570,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatCodeMapper.ts#MainThreadChatCodemapper implements $handleProgress returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -4616,7 +4616,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadCodeMapperShape/$registerCodeMapperProvider",
 			"MintedBy": "Stock",
 			"Namespace": "code.mapper"
@@ -4658,7 +4658,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadChatCodeMapper.ts#MainThreadChatCodemapper implements $unregisterCodeMapperProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4708,7 +4708,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands implements $executeCommand returning Promise<unknown | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -4748,7 +4748,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands implements $fireCommandActivationEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4780,7 +4780,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			"Fields": {},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands implements $getCommands returning Promise<string[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -4821,7 +4821,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadCommandsShape/$registerCommand",
 			"MintedBy": "Stock",
 			"Namespace": "commands"
@@ -4867,7 +4867,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommands.ts#MainThreadCommands implements $unregisterCommand with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -4917,7 +4917,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView implements $createCommentThread returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -4963,7 +4963,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView implements $createCommentThreadsView returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -5003,7 +5003,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView implements $disposeCommentThreadsView returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -5053,7 +5053,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCommentThreadsView.ts#MainThreadCommentThreadsView implements $runCommentThreadAction returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -5139,7 +5139,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $createCommentThread returning languages.CommentThread<IRange | ICellRange> | undefined; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -5189,7 +5189,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $deleteCommentThread with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5233,7 +5233,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $hideCommentThread with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5289,7 +5289,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadCommentsShape/$registerCommentController",
 			"MintedBy": "Stock",
 			"Namespace": "comments"
@@ -5349,7 +5349,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $revealCommentThread returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -5389,7 +5389,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $unregisterCommentController with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5433,7 +5433,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $updateCommentControllerFeatures with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5497,7 +5497,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $updateCommentThread with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5544,7 +5544,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadComments.ts#MainThreadComments implements $updateCommentingRanges with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5602,7 +5602,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadConfiguration.ts#MainThreadConfiguration implements $removeConfigurationOption returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -5667,7 +5667,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadConfiguration.ts#MainThreadConfiguration implements $updateConfigurationOption returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -5708,7 +5708,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadConsole.ts#MainThreadConsole implements $logExtensionHostMessage with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5754,7 +5754,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onContentChange with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5812,7 +5812,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onDidChangeCustomEditorOutline with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5859,7 +5859,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onDidChangeCustomTextEditorSelection with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5918,7 +5918,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $onDidEdit with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -5988,7 +5988,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadCustomEditorsShape/$registerCustomEditorProvider",
 			"MintedBy": "Stock",
 			"Namespace": "custom.editors"
@@ -6058,7 +6058,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadCustomEditorsShape/$registerTextEditorProvider",
 			"MintedBy": "Stock",
 			"Namespace": "custom.editors"
@@ -6104,7 +6104,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCustomEditors.ts#MainThreadCustomEditors implements $unregisterEditorProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6148,7 +6148,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $acceptLinkPresentationProviderData with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6204,7 +6204,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $createLinkPresentationWatcher with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6245,7 +6245,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $disposeLinkPresentationWatcher with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6295,7 +6295,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDataChannelsShape/$registerLinkPresentationProvider",
 			"MintedBy": "Stock",
 			"Namespace": "data.channels"
@@ -6337,7 +6337,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDataChannels.ts#MainThreadDataChannels implements $unregisterLinkPresentationProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6393,7 +6393,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $acceptDAError with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6443,7 +6443,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $acceptDAExit with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6487,7 +6487,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $acceptDAMessage with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6527,7 +6527,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $appendDebugConsole with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -6577,7 +6577,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $customDebugAdapterRequest returning Promise<any>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -6623,7 +6623,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $getDebugProtocolBreakpoint returning Promise<DebugProtocol.Breakpoint | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -6663,7 +6663,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDebugServiceShape/$registerBreakpoints",
 			"MintedBy": "Stock",
 			"Namespace": "debug.service"
@@ -6716,7 +6716,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDebugServiceShape/$registerDebugAdapterDescriptorFactory",
 			"MintedBy": "Stock",
 			"Namespace": "debug.service"
@@ -6794,7 +6794,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDebugServiceShape/$registerDebugConfigurationProvider",
 			"MintedBy": "Stock",
 			"Namespace": "debug.service"
@@ -6838,7 +6838,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDebugServiceShape/$registerDebugTypes",
 			"MintedBy": "Stock",
 			"Namespace": "debug.service"
@@ -6886,7 +6886,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDebugServiceShape/$registerDebugVisualizer",
 			"MintedBy": "Stock",
 			"Namespace": "debug.service"
@@ -6934,7 +6934,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDebugServiceShape/$registerDebugVisualizerTree",
 			"MintedBy": "Stock",
 			"Namespace": "debug.service"
@@ -6976,7 +6976,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $sessionCached with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7020,7 +7020,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $setDebugSessionName with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7072,7 +7072,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $startDebugging returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7114,7 +7114,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $stopDebugging returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7166,7 +7166,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterBreakpoints returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7204,7 +7204,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugAdapterDescriptorFactory with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7242,7 +7242,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugConfigurationProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7286,7 +7286,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugVisualizer with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7324,7 +7324,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDebugService.ts#MainThreadDebugService implements $unregisterDebugVisualizerTree with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7368,7 +7368,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDecorations.ts#MainThreadDecorations implements $onDidChange with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7414,7 +7414,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDecorationsShape/$registerDecorationProvider",
 			"MintedBy": "Stock",
 			"Namespace": "decorations"
@@ -7456,7 +7456,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDecorations.ts#MainThreadDecorations implements $unregisterDecorationProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7494,7 +7494,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDialogs.ts#MainThreadDialogs implements $showOpenDialog returning Promise<UriComponents[] | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7534,7 +7534,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDialogs.ts#MainThreadDialogs implements $showSaveDialog returning Promise<UriComponents | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7580,7 +7580,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDiagnostics.ts#MainThreadDiagnostics implements $changeMany with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7620,7 +7620,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDiagnostics.ts#MainThreadDiagnostics implements $clear with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7664,7 +7664,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDocumentContentProviders.ts#MainThreadDocumentContentProviders implements $onVirtualDocumentChange returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7710,7 +7710,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadDocumentContentProvidersShape/$registerTextContentProvider",
 			"MintedBy": "Stock",
 			"Namespace": "document.content.providers"
@@ -7752,7 +7752,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDocumentContentProviders.ts#MainThreadDocumentContentProviders implements $unregisterTextContentProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -7814,7 +7814,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDocumentDiff.ts#MainThreadDocumentDiff implements $computeDocumentDiff returning Promise<IDocumentDiffResultDto | null>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7854,7 +7854,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDocuments.ts#MainThreadDocuments implements $tryCreateDocument returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7898,7 +7898,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDocuments.ts#MainThreadDocuments implements $tryOpenDocument returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7938,7 +7938,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDocuments.ts#MainThreadDocuments implements $trySaveDocument returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -7984,7 +7984,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadDownloadService.ts#MainThreadDownloadService implements $download returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8066,7 +8066,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $createEditorInset returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8108,7 +8108,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $disposeEditorInset with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8152,7 +8152,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $postMessage returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8196,7 +8196,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $setHtml with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8240,7 +8240,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadCodeInsets.ts#MainThreadEditorInsets implements $setOptions with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8286,7 +8286,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditorTabs.ts#MainThreadEditorTabs implements $closeGroup returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8330,7 +8330,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditorTabs.ts#MainThreadEditorTabs implements $closeTab returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8386,7 +8386,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditorTabs.ts#MainThreadEditorTabs implements $moveTab with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8438,7 +8438,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEmbeddings.ts#MainThreadEmbeddings implements $computeEmbeddings returning Promise<({ values: number[] }[])>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8484,7 +8484,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadEmbeddingsShape/$registerEmbeddingProvider",
 			"MintedBy": "Stock",
 			"Namespace": "embeddings"
@@ -8526,7 +8526,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEmbeddings.ts#MainThreadEmbeddings implements $unregisterEmbeddingProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8564,7 +8564,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadErrors.ts#MainThreadErrors implements $onUnexpectedError with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8610,7 +8610,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $acquireExtensionLock returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8654,7 +8654,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $activateExtension returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8695,7 +8695,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $asBrowserUri returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8735,7 +8735,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $getExtension returning Promise<Dto<IExtensionDescription> | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8797,7 +8797,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $onDidActivateExtension with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8850,7 +8850,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $onExtensionActivationError returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8898,7 +8898,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $onExtensionRuntimeError with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -8939,7 +8939,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $onWillActivateExtension returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -8979,7 +8979,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $releaseExtensionLock returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9017,7 +9017,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadExtensionService.ts#MainThreadExtensionService implements $setPerformanceMarks returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9057,7 +9057,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystemEventService.ts#MainThreadFileSystemEventService implements $unwatch with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -9119,7 +9119,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystemEventService.ts#MainThreadFileSystemEventService implements $watch with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -9177,7 +9177,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $copy returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9229,7 +9229,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $delete returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9270,7 +9270,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $ensureActivation returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9313,7 +9313,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $mkdir returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9359,7 +9359,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $onFileSystemChange with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -9404,7 +9404,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $readFile returning Promise<VSBuffer>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9449,7 +9449,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $readdir returning Promise<[string, files.FileType][]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9507,7 +9507,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadFileSystemShape/$registerFileSystemProvider",
 			"MintedBy": "Stock",
 			"Namespace": "file.system"
@@ -9569,7 +9569,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $rename returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9615,7 +9615,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $stat returning Promise<files.IStat>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9655,7 +9655,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $unregisterProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -9705,7 +9705,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadFileSystem.ts#MainThreadFileSystem implements $writeFile returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9758,7 +9758,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $createGist returning Promise<GitHubResultDto<IGitHubGistDto>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9817,7 +9817,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $createGitHubPullRequest returning Promise<GitHubResultDto<PullRequestSummary>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9871,7 +9871,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $createGitHubRepository returning Promise<GitHubResultDto<Repository>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9924,7 +9924,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $forkGitHubRepository returning Promise<GitHubResultDto<Repository>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -9977,7 +9977,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $getAnonymousClient returning Promise<GitHubResultDto<void>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10035,7 +10035,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $getClient returning Promise<GitHubResultDto<void>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10087,7 +10087,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $getGist returning Promise<GitHubResultDto<IGitHubGistDto>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10145,7 +10145,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $getGitHubCommitAuthor returning Promise<GitHubResultDto<RepositoryCommitAuthor | null>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10198,7 +10198,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $getGitHubRepository returning Promise<GitHubResultDto<Repository>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10251,7 +10251,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $getGitHubRepositoryViewerInfo returning Promise<GitHubResultDto<RepositoryViewerInfo | null>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10298,7 +10298,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $getGitHubUser returning Promise<GitHubResultDto<User>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10350,7 +10350,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $listGitHubAssignableUsers returning Promise<GitHubResultDto<Connection<RepositoryAssignableUser> | null>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10409,7 +10409,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $listGitHubBranches returning Promise<GitHubResultDto<readonly Branch[]>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10469,7 +10469,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $listGitHubPullRequests returning Promise<GitHubResultDto<readonly PullRequestSummary[]>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10523,7 +10523,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $listGitHubRepositories returning Promise<GitHubResultDto<readonly Repository[]>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10588,7 +10588,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $listGitHubRulesetConnection returning Promise<GitHubResultDto<Connection<RepositoryRulesetNode> | null>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10629,7 +10629,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $releaseClient with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -10679,7 +10679,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadGitHub.ts#MainThreadGitHub implements $searchGitHubRepositories returning Promise<GitHubResultDto<readonly RepositorySearchItem[]>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -10725,7 +10725,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLabelServiceShape/$registerResourceLabelFormatter",
 			"MintedBy": "Stock",
 			"Namespace": "label.service"
@@ -10769,7 +10769,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLabelService.ts#MainThreadLabelService implements $unregisterResourceLabelFormatter with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -10813,7 +10813,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitCodeLensEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -10851,7 +10851,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitDocumentRangeSemanticTokensEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -10889,7 +10889,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitDocumentSemanticTokensEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -10933,7 +10933,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitFoldingRangeEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -10971,7 +10971,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlayHintsEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -11015,7 +11015,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineCompletionModelInfoChange with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -11061,7 +11061,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineCompletionProviderOptionsChange with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -11107,7 +11107,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineCompletionsChange with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -11153,7 +11153,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $emitInlineValuesEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -11197,7 +11197,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerCallHierarchyProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11271,7 +11271,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerCodeActionSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11328,7 +11328,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerCodeLensSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11396,7 +11396,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerCompletionsProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11447,7 +11447,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDeclarationSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11497,7 +11497,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDefinitionSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11547,7 +11547,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentColorProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11609,7 +11609,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentFormattingSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11660,7 +11660,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentHighlightProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11716,7 +11716,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentLinkProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11772,7 +11772,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentOnDropEditProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11835,7 +11835,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentRangeSemanticTokensProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11898,7 +11898,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentSemanticTokensProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -11955,7 +11955,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerDocumentSymbolProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12005,7 +12005,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerEvaluatableExpressionProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12067,7 +12067,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerFoldingRangeProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12118,7 +12118,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerHoverProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12168,7 +12168,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerImplementationSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12236,7 +12236,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerInlayHintsProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12376,7 +12376,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerInlineCompletionsSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12434,7 +12434,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerInlineValuesProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12484,7 +12484,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerLinkedEditingRangeProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12534,7 +12534,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerMultiDocumentHighlightProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12584,7 +12584,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerNavigateTypeSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12632,7 +12632,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerNewSymbolNamesProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12694,7 +12694,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerOnTypeFormattingSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12751,7 +12751,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerPasteEditProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12820,7 +12820,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerRangeFormattingSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12871,7 +12871,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerReferenceSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12927,7 +12927,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerRenameSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -12977,7 +12977,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerSelectionRangeProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -13033,7 +13033,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerSignatureHelpProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -13084,7 +13084,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerStructuralDiffProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -13134,7 +13134,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerTypeDefinitionSupport",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -13184,7 +13184,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageFeaturesShape/$registerTypeHierarchyProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.features"
@@ -13240,7 +13240,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $resolveDocumentOnDropFileData returning Promise<VSBuffer>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -13290,7 +13290,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $resolvePasteFileData returning Promise<VSBuffer>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -13340,7 +13340,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $setLanguageConfiguration with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -13380,7 +13380,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageFeatures.ts#MainThreadLanguageFeatures implements $unregister with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -13424,7 +13424,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $acceptToolProgress with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -13476,7 +13476,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $countTokensForInvocation returning Promise<number>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -13509,7 +13509,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $getTools returning Promise<Dto<IToolDataDto>[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -13553,7 +13553,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $invokeTool returning Promise<Dto<IToolResult> | SerializableObjectWithBuffers<Dto<IToolResult>>>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -13601,7 +13601,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageModelToolsShape/$registerTool",
 			"MintedBy": "Stock",
 			"Namespace": "language.model.tools"
@@ -13655,7 +13655,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageModelToolsShape/$registerToolWithDefinition",
 			"MintedBy": "Stock",
 			"Namespace": "language.model.tools"
@@ -13700,7 +13700,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModelTools.ts#MainThreadLanguageModelTools implements $unregisterTool with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -13738,7 +13738,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $cancelLanguageModelChatRequest with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -13788,7 +13788,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $countTokens returning Promise<number>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -13835,7 +13835,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $fileIsIgnored returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -13876,7 +13876,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $onLMProviderChange with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -13914,7 +13914,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageModelsShape/$registerFileIgnoreProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.models"
@@ -13956,7 +13956,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLanguageModelsShape/$registerLanguageModelProvider",
 			"MintedBy": "Stock",
 			"Namespace": "language.models"
@@ -14004,7 +14004,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $reportResponseDone returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14051,7 +14051,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			"ArgumentIndex": 1,
 			"Kind": "ChatBuffers"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $reportResponsePart returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14092,7 +14092,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $selectChatModels returning Promise<string[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14163,7 +14163,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			"ArgumentIndex": 3,
 			"Kind": "ChatBuffers"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $tryStartChatRequest returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14206,7 +14206,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $unregisterFileIgnoreProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14244,7 +14244,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguageModels.ts#MainThreadLanguageModels implements $unregisterProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14288,7 +14288,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages implements $changeLanguage returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14334,7 +14334,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages implements $computeFullSyntaxHighlighting returning Promise<ISyntaxHighlightingResultDto>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14372,7 +14372,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages implements $removeLanguageStatus with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14416,7 +14416,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages implements $setLanguageStatus with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14462,7 +14462,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLanguages.ts#MainThreadLanguages implements $tokensAtPosition returning Promise<undefined | { type: StandardTokenType; range: IRange }>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14509,7 +14509,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLocalization.ts#MainThreadLocalization implements $fetchBuiltInBundleUri returning Promise<UriComponents | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14547,7 +14547,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLocalization.ts#MainThreadLocalization implements $fetchBundleContents returning Promise<string>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14593,7 +14593,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService implements $createLogger returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14634,7 +14634,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService implements $deregisterLogger returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14674,7 +14674,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService implements $flush with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14720,7 +14720,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService implements $log with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14761,7 +14761,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadLoggerShape/$registerLogger",
 			"MintedBy": "Stock",
 			"Namespace": "logger"
@@ -14812,7 +14812,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadLogService.ts#MainThreadLoggerService implements $setVisibility returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -14858,7 +14858,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets implements $onDidManagedSocketClose with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14896,7 +14896,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets implements $onDidManagedSocketEnd with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14940,7 +14940,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets implements $onDidManagedSocketHaveData with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -14980,7 +14980,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadManagedSocketsShape/$registerSocketFactory",
 			"MintedBy": "Stock",
 			"Namespace": "managed.sockets"
@@ -15022,7 +15022,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadManagedSockets.ts#MainThreadManagedSockets implements $unregisterSocketFactory returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15066,7 +15066,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $checkMcpServerAllowed returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15104,7 +15104,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $deleteMcpCollection with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -15160,7 +15160,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $getTokenForProviderId returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15212,7 +15212,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $getTokenFromServerMetadata returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15253,7 +15253,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $logMcpAuthSetup with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -15299,7 +15299,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $onDidChangeState with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -15351,7 +15351,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $onDidPublishLog with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -15397,7 +15397,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $onDidReceiveMessage with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -15441,7 +15441,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMcp.ts#MainThreadMcp implements $upsertMcpCollection with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -15506,7 +15506,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadMessageService.ts#MainThreadMessageService implements $showMessage returning Promise<number | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15547,7 +15547,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookDocuments.ts#MainThreadNotebookDocuments implements $tryCreateNotebook returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15587,7 +15587,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookDocuments.ts#MainThreadNotebookDocuments implements $tryOpenNotebook returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15627,7 +15627,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookDocuments.ts#MainThreadNotebookDocuments implements $trySaveNotebook returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15679,7 +15679,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookEditors.ts#MainThreadNotebookEditors implements $tryRevealRange returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15726,7 +15726,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookEditors.ts#MainThreadNotebookEditors implements $trySetSelections with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -15778,7 +15778,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookEditors.ts#MainThreadNotebookEditors implements $tryShowNotebookDocument returning Promise<string>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15825,7 +15825,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $addKernel returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15871,7 +15871,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $addKernelDetectionTask returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15921,7 +15921,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $addKernelSourceActionProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -15959,7 +15959,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $beginNotebookExecution with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16003,7 +16003,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $completeExecution with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16044,7 +16044,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $completeNotebookExecution with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16100,7 +16100,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $createExecution with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16152,7 +16152,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $createNotebookExecution with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16192,7 +16192,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $emitNotebookKernelSourceActionsChangeEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16242,7 +16242,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $postMessage returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -16286,7 +16286,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $receiveVariable with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16326,7 +16326,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $removeKernel with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16364,7 +16364,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $removeKernelDetectionTask with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16408,7 +16408,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $removeKernelSourceActionProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16452,7 +16452,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $updateExecution with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16499,7 +16499,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $updateKernel with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16552,7 +16552,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $updateNotebookPriority with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16592,7 +16592,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookKernels.ts#MainThreadNotebookKernels implements $variablesUpdated with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16644,7 +16644,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebookRenderers.ts#MainThreadNotebookRenderers implements $postMessage returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -16682,7 +16682,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks implements $emitCellStatusBarEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16732,7 +16732,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadNotebookShape/$registerNotebookCellStatusBarItemProvider",
 			"MintedBy": "Stock",
 			"Namespace": "notebook"
@@ -16798,7 +16798,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadNotebookShape/$registerNotebookSerializer",
 			"MintedBy": "Stock",
 			"Namespace": "notebook"
@@ -16850,7 +16850,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks implements $unregisterNotebookCellStatusBarItemProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -16888,7 +16888,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadNotebook.ts#MainThreadNotebooks implements $unregisterNotebookSerializer with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -16926,7 +16926,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService implements $close returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -16964,7 +16964,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService implements $dispose returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17020,7 +17020,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadOutputServiceShape/$register",
 			"MintedBy": "Stock",
 			"Namespace": "output.service"
@@ -17070,7 +17070,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService implements $reveal returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17120,7 +17120,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadOutputService.ts#MainThreadOutputService implements $update returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17153,7 +17153,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadPower.ts#MainThreadPower implements $getCurrentThermalState returning Promise<PowerThermalState>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17191,7 +17191,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadPower.ts#MainThreadPower implements $getSystemIdleState returning Promise<PowerSystemIdleState>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17222,7 +17222,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadPower.ts#MainThreadPower implements $getSystemIdleTime returning Promise<number>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17253,7 +17253,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadPower.ts#MainThreadPower implements $isOnBatteryPower returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17291,7 +17291,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadPower.ts#MainThreadPower implements $isPowerSaveBlockerStarted returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17329,7 +17329,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadPower.ts#MainThreadPower implements $startPowerSaveBlocker returning Promise<number>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17369,7 +17369,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadPower.ts#MainThreadPower implements $stopPowerSaveBlocker returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17425,7 +17425,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadProfileContentHandlersShape/$registerProfileContentHandler",
 			"MintedBy": "Stock",
 			"Namespace": "profile.content.handlers"
@@ -17467,7 +17467,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadProfileContentHandlers.ts#MainThreadProfileContentHandlers implements $unregisterProfileContentHandler returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17505,7 +17505,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadProgress.ts#MainThreadProgress implements $progressEnd with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -17549,7 +17549,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadProgress.ts#MainThreadProgress implements $progressReport with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -17601,7 +17601,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadProgress.ts#MainThreadProgress implements $startProgress returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17653,7 +17653,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickDiff.ts#MainThreadQuickDiff implements $createSourceControlDiffInformation returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17693,7 +17693,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickDiff.ts#MainThreadQuickDiff implements $disposeSourceControlDiffInformation returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17755,7 +17755,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadQuickDiffShape/$registerQuickDiffProvider",
 			"MintedBy": "Stock",
 			"Namespace": "quick.diff"
@@ -17800,7 +17800,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickDiff.ts#MainThreadQuickDiff implements $unregisterQuickDiffProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17838,7 +17838,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen implements $createOrUpdate returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17878,7 +17878,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen implements $dispose returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17928,7 +17928,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen implements $input returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -17975,7 +17975,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen implements $setError returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18021,7 +18021,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen implements $setItems returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18073,7 +18073,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadQuickOpen.ts#MainThreadQuickOpen implements $show returning Promise<number | number[] | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18121,7 +18121,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadRemoteAgentHostsShape/$registerRemoteAgentHost",
 			"MintedBy": "Stock",
 			"Namespace": "remote.agent.hosts"
@@ -18165,7 +18165,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadRemoteAgentHosts.ts#MainThreadRemoteAgentHosts implements $unregisterRemoteAgentHost with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -18209,7 +18209,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $onDidChangeArtifacts returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18265,7 +18265,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $onDidChangeHistoryProviderCurrentHistoryItemRefs returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18311,7 +18311,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $onDidChangeHistoryProviderHistoryItemRefs returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18363,7 +18363,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadSCMShape/$registerGroups",
 			"MintedBy": "Stock",
 			"Namespace": "scm"
@@ -18444,7 +18444,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadSCMShape/$registerSourceControl",
 			"MintedBy": "Stock",
 			"Namespace": "scm"
@@ -18495,7 +18495,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $setInputBoxEnablement returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18539,7 +18539,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $setInputBoxPlaceholder returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18583,7 +18583,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $setInputBoxValue returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18627,7 +18627,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $setInputBoxVisibility returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18671,7 +18671,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $setValidationProviderIsEnabled returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18721,7 +18721,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $showValidationMessage returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18768,7 +18768,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $spliceResourceStates returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18814,7 +18814,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $unregisterGroup returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18852,7 +18852,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $unregisterSourceControl returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18902,7 +18902,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $updateGroup returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18954,7 +18954,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $updateGroupLabel returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -18998,7 +18998,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSCM.ts#MainThreadSCM implements $updateSourceControl returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -19050,7 +19050,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleFileMatch with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19102,7 +19102,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleKeywordResult with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19148,7 +19148,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleTelemetry with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19198,7 +19198,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $handleTextMatch with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19244,7 +19244,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadSearchShape/$registerAITextSearchProvider",
 			"MintedBy": "Stock",
 			"Namespace": "search"
@@ -19292,7 +19292,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadSearchShape/$registerFileSearchProvider",
 			"MintedBy": "Stock",
 			"Namespace": "search"
@@ -19340,7 +19340,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadSearchShape/$registerTextSearchProvider",
 			"MintedBy": "Stock",
 			"Namespace": "search"
@@ -19382,7 +19382,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSearch.ts#MainThreadSearch implements $unregisterProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19426,7 +19426,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState implements $deletePassword returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -19464,7 +19464,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState implements $getKeys returning Promise<string[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -19508,7 +19508,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState implements $getPassword returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -19558,7 +19558,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSecretState.ts#MainThreadSecretState implements $setPassword returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -19620,7 +19620,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadShareShape/$registerShareProvider",
 			"MintedBy": "Stock",
 			"Namespace": "share"
@@ -19664,7 +19664,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadShare.ts#MainThreadShare implements $unregisterShareProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19708,7 +19708,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $emitKeywordRecognitionEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19754,7 +19754,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $emitSpeechToTextEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19800,7 +19800,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $emitTextToSpeechEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19852,7 +19852,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadSpeechShape/$registerProvider",
 			"MintedBy": "Stock",
 			"Namespace": "speech"
@@ -19908,7 +19908,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadSpeechShape/$registerVoiceLiveSessionProvider",
 			"MintedBy": "Stock",
 			"Namespace": "speech"
@@ -19952,7 +19952,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadSpeech.ts#MainThreadSpeech implements $unregisterProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -19990,7 +19990,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadStatusBar.ts#MainThreadStatusBar implements $disposeEntry with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -20100,7 +20100,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadStatusBar.ts#MainThreadStatusBar implements $setEntry with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -20149,7 +20149,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadStorage.ts#MainThreadStorage implements $initializeExtensionStorage returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20193,7 +20193,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadStorageShape/$registerExtensionStorageKeysToSync",
 			"MintedBy": "Stock",
 			"Namespace": "storage"
@@ -20249,7 +20249,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadStorage.ts#MainThreadStorage implements $setValue returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20287,7 +20287,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $createTaskId returning Promise<string>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20333,7 +20333,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $customExecutionComplete returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20371,7 +20371,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $executeTask returning Promise<tasks.ITaskExecutionDTO>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20412,7 +20412,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $fetchTasks returning Promise<tasks.ITaskDTO[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20452,7 +20452,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $getTaskExecution returning Promise<tasks.ITaskExecutionDTO>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20505,7 +20505,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTaskShape/$registerSupportedExecutions",
 			"MintedBy": "Stock",
 			"Namespace": "task"
@@ -20553,7 +20553,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTaskShape/$registerTaskProvider",
 			"MintedBy": "Stock",
 			"Namespace": "task"
@@ -20601,7 +20601,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTaskShape/$registerTaskSystem",
 			"MintedBy": "Stock",
 			"Namespace": "task"
@@ -20645,7 +20645,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $terminateTask returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20683,7 +20683,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTask.ts#MainThreadTask implements $unregisterTaskProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20727,7 +20727,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTelemetry.ts#MainThreadTelemetry implements $publicLog with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -20771,7 +20771,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTelemetry.ts#MainThreadTelemetry implements $publicLog2 with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -20819,7 +20819,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $createTerminal returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -20859,7 +20859,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $dispose with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -20899,7 +20899,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $hide with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -20951,7 +20951,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTerminalServiceShape/$registerCompletionProvider",
 			"MintedBy": "Stock",
 			"Namespace": "terminal.service"
@@ -20993,7 +20993,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTerminalServiceShape/$registerProcessSupport",
 			"MintedBy": "Stock",
 			"Namespace": "terminal.service"
@@ -21045,7 +21045,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTerminalServiceShape/$registerProfileProvider",
 			"MintedBy": "Stock",
 			"Namespace": "terminal.service"
@@ -21093,7 +21093,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTerminalServiceShape/$registerQuickFixProvider",
 			"MintedBy": "Stock",
 			"Namespace": "terminal.service"
@@ -21141,7 +21141,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessData with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21185,7 +21185,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessExit with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21229,7 +21229,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessProperty with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21287,7 +21287,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendProcessReady with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21339,7 +21339,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $sendText with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21397,7 +21397,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $setEnvironmentVariableCollection with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21444,7 +21444,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $show with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21477,7 +21477,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $startLinkProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21508,7 +21508,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $startSendingCommandEvents with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21539,7 +21539,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $startSendingDataEvents with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21570,7 +21570,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $stopLinkProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21601,7 +21601,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $stopSendingCommandEvents with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21632,7 +21632,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $stopSendingDataEvents with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21670,7 +21670,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $unregisterCompletionProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21711,7 +21711,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $unregisterProfileProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21749,7 +21749,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalService.ts#MainThreadTerminalService implements $unregisterQuickFixProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21793,7 +21793,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTerminalShellIntegration.ts#MainThreadTerminalShellIntegration implements $executeCommand with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21843,7 +21843,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $addTestsToRun with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21895,7 +21895,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $appendCoverage with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -21959,7 +21959,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $appendOutputToRun with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22018,7 +22018,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $appendTestMessagesInRun with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22070,7 +22070,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $applyTestRunUpdates with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22111,7 +22111,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $finishedExtensionTestRun with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22155,7 +22155,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $finishedTestRunTask with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22211,7 +22211,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $getCoverageDetails returning Promise<CoverageDetails.Serialized[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -22252,7 +22252,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $markTestRetired with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22296,7 +22296,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $publishDiff with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22336,7 +22336,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $publishTestRunProfile with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22388,7 +22388,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTestingShape/$registerTestController",
 			"MintedBy": "Stock",
 			"Namespace": "testing"
@@ -22438,7 +22438,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $removeTestProfile with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22482,7 +22482,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $runTests returning Promise<string>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -22523,7 +22523,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $startedExtensionTestRun with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22569,7 +22569,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $startedTestRunTask with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22602,7 +22602,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $subscribeToDiffs with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22640,7 +22640,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $unregisterTestController with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22671,7 +22671,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $unsubscribeFromDiffs with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22715,7 +22715,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $updateController with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22767,7 +22767,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $updateTestRunConfig with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22832,7 +22832,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTesting.ts#MainThreadTesting implements $updateTestStateInRun with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -22872,7 +22872,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $getDiffInformation returning Promise<IChange[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -22922,7 +22922,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTextEditorsShape/$registerTextEditorDecorationType",
 			"MintedBy": "Stock",
 			"Namespace": "text.editors"
@@ -22967,7 +22967,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $removeTextEditorDecorationType with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -23023,7 +23023,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $tryApplyEdits returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23064,7 +23064,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $tryHideEditor returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23126,7 +23126,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $tryInsertSnippet returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23179,7 +23179,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $tryRevealRange returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23232,7 +23232,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $trySetDecorations returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23284,7 +23284,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $trySetDecorationsFast returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23328,7 +23328,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $trySetOptions returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23374,7 +23374,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $trySetSelections returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23420,7 +23420,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $tryShowEditor returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23466,7 +23466,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "ShowTextDocument"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadEditors.ts#MainThreadTextEditors implements $tryShowTextDocument returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23513,7 +23513,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $emitTimelineChangeEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -23553,7 +23553,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $emitWorkspaceTimelineChangeEvent with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -23591,7 +23591,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTimelineShape/$registerTimelineProvider",
 			"MintedBy": "Stock",
 			"Namespace": "timeline"
@@ -23635,7 +23635,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTimelineShape/$registerWorkspaceTimelineProvider",
 			"MintedBy": "Stock",
 			"Namespace": "timeline"
@@ -23679,7 +23679,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $unregisterTimelineProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -23717,7 +23717,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTimeline.ts#MainThreadTimeline implements $unregisterWorkspaceTimelineProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -23755,7 +23755,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $disposeTree returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23793,7 +23793,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $logResolveTreeNodeFailure with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -23837,7 +23837,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $refresh returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23881,7 +23881,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTreeViewsShape/$registerTreeViewDataProvider",
 			"MintedBy": "Stock",
 			"Namespace": "tree.views"
@@ -23935,7 +23935,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $resolveDropFileData returning Promise<VSBuffer>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -23985,7 +23985,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $reveal returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24032,7 +24032,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $setBadge with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -24078,7 +24078,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $setMessage with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -24130,7 +24130,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTreeViews.ts#MainThreadTreeViews implements $setTitle with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -24168,7 +24168,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $closeTunnel returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24199,7 +24199,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $getTunnels returning Promise<TunnelDescription[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24230,7 +24230,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $hasTunnelProvider returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24268,7 +24268,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $onFoundNewCandidates returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24314,7 +24314,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $openTunnel returning Promise<TunnelDto | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24360,7 +24360,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadTunnelServiceShape/$registerPortsAttributesProvider",
 			"MintedBy": "Stock",
 			"Namespace": "tunnel.service"
@@ -24397,7 +24397,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $setCandidateFilter returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24435,7 +24435,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $setCandidatePortSource returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24475,7 +24475,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $setRemoteTunnelService returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24519,7 +24519,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $setTunnelProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24559,7 +24559,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadTunnelService.ts#MainThreadTunnelService implements $unregisterPortsAttributesProvider returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24615,7 +24615,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadUriOpenersShape/$registerUriOpener",
 			"MintedBy": "Stock",
 			"Namespace": "uri.openers"
@@ -24659,7 +24659,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadUriOpeners.ts#MainThreadUriOpeners implements $unregisterUriOpener returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24697,7 +24697,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadUrls.ts#MainThreadUrls implements $createAppUri returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24749,7 +24749,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadUrlsShape/$registerUriHandler",
 			"MintedBy": "Stock",
 			"Namespace": "urls"
@@ -24793,7 +24793,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadUrls.ts#MainThreadUrls implements $unregisterUriHandler returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -24855,7 +24855,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $createWebviewPanel with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -24898,7 +24898,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $disposeWebview with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -24944,7 +24944,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadWebviewPanelsShape/$registerSerializer",
 			"MintedBy": "Stock",
 			"Namespace": "webview.panels"
@@ -24992,7 +24992,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $reveal with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25039,7 +25039,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $setIconPath with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25086,7 +25086,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $setTitle with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25126,7 +25126,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewPanels.ts#MainThreadWebviewPanels implements $unregisterSerializer with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25176,7 +25176,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadWebviewViewsShape/$registerWebviewViewProvider",
 			"MintedBy": "Stock",
 			"Namespace": "webview.views"
@@ -25226,7 +25226,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $setWebviewViewBadge with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25273,7 +25273,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $setWebviewViewDescription with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25319,7 +25319,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $setWebviewViewTitle with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25365,7 +25365,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $show with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25405,7 +25405,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviewViews.ts#MainThreadWebviewsViews implements $unregisterWebviewViewProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25455,7 +25455,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviews.ts#MainThreadWebviews implements $postMessage returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25502,7 +25502,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviews.ts#MainThreadWebviews implements $setHtml with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25548,7 +25548,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWebviews.ts#MainThreadWebviews implements $setOptions with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25595,7 +25595,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWindow.ts#MainThreadWindow implements $asExternalUri returning Promise<UriComponents>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25629,7 +25629,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWindow.ts#MainThreadWindow implements $getInitialState returning Promise<{ isFocused: boolean; isActive: boolean }>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25679,7 +25679,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWindow.ts#MainThreadWindow implements $openUri returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25732,7 +25732,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $checkExists returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25766,7 +25766,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $getWorkspaceFolderLocations with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -25804,7 +25804,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $isResourceTrusted returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25837,7 +25837,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $loadCertificates returning Promise<string[]>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25875,7 +25875,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $lookupAuthorization returning Promise<Credentials | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25915,7 +25915,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $lookupKerberosAuthorization returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -25959,7 +25959,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadWorkspaceShape/$registerCanonicalUriProvider",
 			"MintedBy": "Stock",
 			"Namespace": "workspace"
@@ -26007,7 +26007,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": {
+		"ProviderIDOwner": {
 			"Key": "MainThreadWorkspaceShape/$registerEditSessionIdentityProvider",
 			"MintedBy": "Stock",
 			"Namespace": "workspace"
@@ -26049,7 +26049,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $requestResourceTrust returning Promise<boolean | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26089,7 +26089,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $requestWorkspaceTrust returning Promise<boolean | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26135,7 +26135,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $resolveDecoding returning Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26181,7 +26181,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $resolveEncoding returning Promise<{ encoding: string; addBOM: boolean }>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26221,7 +26221,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $resolveProxy returning Promise<string | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26265,7 +26265,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $save returning Promise<UriComponents | undefined>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26308,7 +26308,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $saveAll returning Promise<boolean>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26364,7 +26364,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $startFileSearch returning Promise<UriComponents[] | null>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26435,7 +26435,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 			},
 			"Kind": "Object"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $startTextSearch returning Promise<ITextSearchComplete | null>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26478,7 +26478,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $unregisterCanonicalUriProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -26516,7 +26516,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $unregisterEditSessionIdentityProvider with synchronous void return; stock renderer owns the method; no Mountain forwarding",
 		"Refresh": null,
@@ -26572,7 +26572,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $updateWorkspaceFolders returning Promise<void>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,
@@ -26624,7 +26624,7 @@ export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>>
 		"Payload": {
 			"Kind": "Positional"
 		},
-		"ProviderIdOwner": null,
+		"ProviderIDOwner": null,
 		"RawRelay": true,
 		"Reason": "stock customer mainThreadWorkspace.ts#MainThreadWorkspace implements $validateDetectedEncoding returning Promise<string>; stock renderer owns the method; renderer-reply-only wait required (StockReply=AwaitRenderer), no Mountain forwarding",
 		"Refresh": null,

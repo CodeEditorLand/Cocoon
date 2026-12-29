@@ -1042,7 +1042,7 @@ describe("generated ownership contract invariants", () => {
 
 			expect(Row.ObjectKey.length, Key).toBeGreaterThan(0);
 
-			expect(Row.ProviderIdOwner !== null, Key).toBe(
+			expect(Row.ProviderIDOwner !== null, Key).toBe(
 				Row.Register === true,
 			);
 		}

@@ -12,7 +12,7 @@
  * - A known shape/method returns its generated `MainThreadMethodRows` row with
  *   `RawRelay`, `MountainForward`, `StockReply`, `MountainReply`,
  *   `RequiresReplyRouting`, `EventForwarding`, `Refresh`, `SideEffect`,
- *   `ProviderIdOwner`, `ObjectKey`, `Guard`, `Origin` and `Register`.
+ *   `ProviderIDOwner`, `ObjectKey`, `Guard`, `Origin` and `Register`.
  * - A generated row that lacks any explicit contract field is refused with an
  *   explicit error; no runtime default reconstructs ownership from `Owner` or
  *   `ReturnVoid`.
