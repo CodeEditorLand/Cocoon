@@ -21,13 +21,15 @@
  *   request ID); `QueueExtHostReply` quarantines invalid frames before calling
  *   this filter.
  * - Tracks numeric handles of withheld registration rows (generated
- *   `Register=true`, not a method-name guess) keyed per shape so the matching
+ *   `Register=true`, not a method-name guess) keyed per shape in one
+ *   `CreateSessionScope` session map so the matching
  *   `$unregister` or `$unregister*` call is withheld too even when that
  *   unregister row itself is `StockRenderer`. A shape-less registration is
  *   tracked under the wildcard shape and consumed by either a shape-aware or a
  *   shape-less unregister; a suppressed handle is consumed once.
- * - `ResetSuppressedExtHostHandles()`: clears the tracked handles; called by
- *   `AttachExtHost` and `DetachExtHost` when the ext-host session changes.
+ * - Withheld request IDs live in a `CreateSessionScope` session set for the
+ *   same session. `ResetSuppressedExtHostHandles()`: clears both scopes; called
+ *   by `AttachExtHost` and `DetachExtHost` when the ext-host session changes.
  * - `ShouldRelayValidatedExtHostFrame(Result) -> boolean`: the same decision
  *   over a frame the caller already validated with `ValidateExtHostFrame`, so
  *   the source handler validates and parses each frame once instead of twice.
@@ -49,6 +51,8 @@
  *   method-only generated lookup is used.
  */
 
+import { CreateSessionScope } from "@codeeditorland/common/Target/Function/SessionScope.js";
+
 import {
 	LookupMainThreadOwnership,
 	type MainThreadOwnershipDecision,
@@ -62,10 +66,10 @@ import ValidateExtHostFrame, {
 	type ValidateExtHostFrameResult,
 } from "../Validation/ValidateExtHostFrame.js";
 
-const SuppressedHandles = new Map<string, Set<number>>();
+const SuppressedHandles = CreateSessionScope<string, Set<number>>();
 
 /** Request IDs withheld from the stock renderer in this session. */
-const WithheldRequests = new Set<number>();
+const WithheldRequests = CreateSessionScope<number>();
 
 const MaxWithheldRequests = 4096;
 
@@ -73,21 +77,21 @@ const AnyShape = "*";
 
 /** Clears handles of withheld registrations suppressed on the previous connection. */
 export const ResetSuppressedExtHostHandles = (): void => {
-	SuppressedHandles.clear();
+	SuppressedHandles.Clear();
 
-	WithheldRequests.clear();
+	WithheldRequests.Clear();
 };
 
 const RememberWithheldRequest = (RequestID: number): void => {
-	if (WithheldRequests.has(RequestID)) return;
+	if (WithheldRequests.Contains(RequestID)) return;
 
-	if (WithheldRequests.size >= MaxWithheldRequests) {
-		const Oldest = WithheldRequests.values().next().value;
+	if (WithheldRequests.Size() >= MaxWithheldRequests) {
+		const Oldest = WithheldRequests.Entries()[0]?.[0];
 
-		if (Oldest !== undefined) WithheldRequests.delete(Oldest);
+		if (Oldest !== undefined) WithheldRequests.Remove(Oldest);
 	}
 
-	WithheldRequests.add(RequestID);
+	WithheldRequests.Add(RequestID);
 };
 
 const HandleOf = (Arguments: readonly unknown[]): number | undefined => {
@@ -106,12 +110,12 @@ const ShapeKey = (Shape: string | undefined): string => Shape ?? AnyShape;
 const Suppress = (Shape: string | undefined, Handle: number): void => {
 	const Key = ShapeKey(Shape);
 
-	let Handles = SuppressedHandles.get(Key);
+	let Handles = SuppressedHandles.Get(Key);
 
 	if (!Handles) {
 		Handles = new Set<number>();
 
-		SuppressedHandles.set(Key, Handles);
+		SuppressedHandles.Insert(Key, Handles);
 	}
 
 	Handles.add(Handle);
@@ -124,14 +128,14 @@ const TakeSuppressed = (
 ): boolean => {
 	const Keys =
 		Shape === undefined
-			? [...SuppressedHandles.keys()]
+			? SuppressedHandles.Entries().map(([Key]) => Key)
 			: [ShapeKey(Shape), AnyShape];
 
 	for (const Key of Keys) {
-		const Handles = SuppressedHandles.get(Key);
+		const Handles = SuppressedHandles.Get(Key);
 
 		if (Handles?.delete(Handle) === true) {
-			if (Handles.size === 0) SuppressedHandles.delete(Key);
+			if (Handles.size === 0) SuppressedHandles.Remove(Key);
 
 			return true;
 		}
@@ -151,7 +155,7 @@ export const ShouldRelayValidatedExtHostFrame = (
 	if (!Result.Accept) return true;
 
 	if (Result.Frame.Kind === "Cancel") {
-		return !WithheldRequests.delete(Result.Frame.RequestID);
+		return !WithheldRequests.Remove(Result.Frame.RequestID);
 	}
 
 	if (Result.Frame.Kind !== "Request") return true;
@@ -161,7 +165,7 @@ export const ShouldRelayValidatedExtHostFrame = (
 	const Name = Bare(Request.Method);
 
 	// A new request with a reused ID is no longer the earlier withheld one.
-	WithheldRequests.delete(Request.RequestID);
+	WithheldRequests.Remove(Request.RequestID);
 
 	const Shape = ShapeOfExtHostRPCID(Request.RPCID);
 

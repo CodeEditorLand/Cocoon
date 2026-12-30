@@ -45,4094 +45,1161 @@
  * policy drift is one edit instead of three.
  */
 
-export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "Notification" | "Request"; readonly Shape: string; readonly Proxy: string }> = [
-	{
-		"Key": "$acceptActiveColorTheme",
-		"Kind": "Notification",
-		"Shape": "ExtHostTheming",
-		"Proxy": "$onColorThemeChange"
-	},
-	{
-		"Key": "$acceptConfigurationChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostConfiguration",
-		"Proxy": "$acceptConfigurationChanged"
-	},
-	{
-		"Key": "$acceptDebugSessionNameChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionNameChanged"
-	},
-	{
-		"Key": "$acceptDefaultProfile",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptDefaultProfile"
-	},
-	{
-		"Key": "$acceptDiagnosticsChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDiagnostics",
-		"Proxy": "$acceptMarkersChange"
-	},
-	{
-		"Key": "$acceptDidCreateFiles",
-		"Kind": "Notification",
-		"Shape": "ExtHostFileSystemEventService",
-		"Proxy": "$onDidRunFileOperation"
-	},
-	{
-		"Key": "$acceptDidDeleteFiles",
-		"Kind": "Notification",
-		"Shape": "ExtHostFileSystemEventService",
-		"Proxy": "$onDidRunFileOperation"
-	},
-	{
-		"Key": "$acceptDidExecuteCommand",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptDidExecuteCommand"
-	},
-	{
-		"Key": "$acceptDidRenameFiles",
-		"Kind": "Notification",
-		"Shape": "ExtHostFileSystemEventService",
-		"Proxy": "$onDidRunFileOperation"
-	},
-	{
-		"Key": "$acceptDirtyStateChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptDirtyStateChanged"
-	},
-	{
-		"Key": "$acceptDocumentAndEditorsDelta",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$acceptDocumentAndEditorsDelta"
-	},
-	{
-		"Key": "$acceptEditorTabModel",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorTabs",
-		"Proxy": "$acceptEditorTabModel"
-	},
-	{
-		"Key": "$acceptEditorViewColumns",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookEditors",
-		"Proxy": "$acceptEditorViewColumns"
-	},
-	{
-		"Key": "$acceptEditorVisibleRangesChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPropertiesChanged"
-	},
-	{
-		"Key": "$acceptEmbeddingModels",
-		"Kind": "Notification",
-		"Shape": "ExtHostEmbeddings",
-		"Proxy": "$acceptEmbeddingModels"
-	},
-	{
-		"Key": "$acceptEncodingChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptEncodingChanged"
-	},
-	{
-		"Key": "$acceptExecutedTerminalCommand",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptDidExecuteCommand"
-	},
-	{
-		"Key": "$acceptInlineCompletionsUnificationState",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$acceptInlineCompletionsUnificationState"
-	},
-	{
-		"Key": "$acceptKernelMessageFromRenderer",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$acceptKernelMessageFromRenderer"
-	},
-	{
-		"Key": "$acceptLanguageIds",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguages",
-		"Proxy": "$acceptLanguageIds"
-	},
-	{
-		"Key": "$acceptLinkPresentation",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$acceptLinkPresentation"
-	},
-	{
-		"Key": "$acceptLinkPresentationRules",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$acceptLinkPresentationRules"
-	},
-	{
-		"Key": "$acceptMarkersChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostDiagnostics",
-		"Proxy": "$acceptMarkersChange"
-	},
-	{
-		"Key": "$acceptModelAdded",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocumentsAndEditors",
-		"Proxy": "$acceptDocumentsAndEditorsDelta"
-	},
-	{
-		"Key": "$acceptModelChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptModelChanged"
-	},
-	{
-		"Key": "$acceptModelLanguageChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptModelLanguageChanged"
-	},
-	{
-		"Key": "$acceptModelRemoved",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocumentsAndEditors",
-		"Proxy": "$acceptDocumentsAndEditorsDelta"
-	},
-	{
-		"Key": "$acceptModelSaved",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptModelSaved"
-	},
-	{
-		"Key": "$acceptNotebookAssociation",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$acceptNotebookAssociation"
-	},
-	{
-		"Key": "$acceptProcessAckDataEvent",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessAckDataEvent"
-	},
-	{
-		"Key": "$acceptProcessInput",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessInput"
-	},
-	{
-		"Key": "$acceptProcessRequestCwd",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessRequestCwd"
-	},
-	{
-		"Key": "$acceptProcessRequestInitialCwd",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessRequestInitialCwd"
-	},
-	{
-		"Key": "$acceptProcessRequestLatency",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessRequestLatency"
-	},
-	{
-		"Key": "$acceptProcessResize",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessResize"
-	},
-	{
-		"Key": "$acceptProcessShutdown",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessShutdown"
-	},
-	{
-		"Key": "$acceptReadonlyStateChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptReadonlyStateChanged"
-	},
-	{
-		"Key": "$acceptSourceControlDiffInformation",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickDiff",
-		"Proxy": "$acceptSourceControlDiffInformation"
-	},
-	{
-		"Key": "$acceptStaticEntries",
-		"Kind": "Notification",
-		"Shape": "ExtHostStatusBar",
-		"Proxy": "$acceptStaticEntries"
-	},
-	{
-		"Key": "$acceptSyntaxHighlightingThemeChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguages",
-		"Proxy": "$acceptSyntaxHighlightingThemeChanged"
-	},
-	{
-		"Key": "$acceptTabGroupUpdate",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorTabs",
-		"Proxy": "$acceptTabGroupUpdate"
-	},
-	{
-		"Key": "$acceptTabOperation",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorTabs",
-		"Proxy": "$acceptTabOperation"
-	},
-	{
-		"Key": "$acceptTabsChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorTabs",
-		"Proxy": "$acceptEditorTabModel"
-	},
-	{
-		"Key": "$acceptTerminalClosed",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalClosed"
-	},
-	{
-		"Key": "$acceptTerminalCwdChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$cwdChange"
-	},
-	{
-		"Key": "$acceptTerminalDimensions",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalDimensions"
-	},
-	{
-		"Key": "$acceptTerminalInteraction",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalInteraction"
-	},
-	{
-		"Key": "$acceptTerminalMaximumDimensions",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalMaximumDimensions"
-	},
-	{
-		"Key": "$acceptTerminalOpened",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalOpened"
-	},
-	{
-		"Key": "$acceptTerminalProcessData",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalProcessData"
-	},
-	{
-		"Key": "$acceptTerminalProcessExit",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalClosed"
-	},
-	{
-		"Key": "$acceptTerminalProcessId",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalProcessId"
-	},
-	{
-		"Key": "$acceptTerminalSelection",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalSelection"
-	},
-	{
-		"Key": "$acceptTerminalShellExecutionEnd",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionEnd"
-	},
-	{
-		"Key": "$acceptTerminalShellExecutionStart",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionStart"
-	},
-	{
-		"Key": "$acceptTerminalShellIntegrationActivated",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellIntegrationChange"
-	},
-	{
-		"Key": "$acceptTerminalStateChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalInteraction"
-	},
-	{
-		"Key": "$acceptTextEditorDiffInformationChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorDiffInformation"
-	},
-	{
-		"Key": "$acceptTextEditorOptionsChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPropertiesChanged"
-	},
-	{
-		"Key": "$acceptTextEditorViewColumnChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPositionData"
-	},
-	{
-		"Key": "$acceptValue",
-		"Kind": "Notification",
-		"Shape": "ExtHostStorage",
-		"Proxy": "$acceptValue"
-	},
-	{
-		"Key": "$acceptVisibleEditorsChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocumentsAndEditors",
-		"Proxy": "$acceptDocumentsAndEditorsDelta"
-	},
-	{
-		"Key": "$acceptVisibleRangesChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPropertiesChanged"
-	},
-	{
-		"Key": "$acceptWorkspaceData",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$acceptWorkspaceData"
-	},
-	{
-		"Key": "$acceptWorkspaceFolderLocations",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$acceptWorkspaceFolderLocations"
-	},
-	{
-		"Key": "$activate",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$activate"
-	},
-	{
-		"Key": "$activateByEvent",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$activateByEvent"
-	},
-	{
-		"Key": "$activateLink",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$activateLink"
-	},
-	{
-		"Key": "$canOpenUri",
-		"Kind": "Request",
-		"Shape": "ExtHostUriOpeners",
-		"Proxy": "$canOpenUri"
-	},
-	{
-		"Key": "$cancelCells",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$cancelCells"
-	},
-	{
-		"Key": "$captureCustomTextEditorViewState",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$captureCustomTextEditorViewState"
-	},
-	{
-		"Key": "$changeCheckboxState",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$changeCheckboxState"
-	},
-	{
-		"Key": "$clearCache",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$clearCache"
-	},
-	{
-		"Key": "$closeTerminal",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$closeTerminal"
-	},
-	{
-		"Key": "$closeTunnel",
-		"Kind": "Notification",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$closeTunnel"
-	},
-	{
-		"Key": "$createCommentThreadTemplate",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$createCommentThreadTemplate"
-	},
-	{
-		"Key": "$createContributedProfileTerminal",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$createContributedProfileTerminal"
-	},
-	{
-		"Key": "$createLinkPresentationWatcher",
-		"Kind": "Request",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$createLinkPresentationWatcher"
-	},
-	{
-		"Key": "$createSession",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$createSession"
-	},
-	{
-		"Key": "$createSessionFromChallenges",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$createSessionFromChallenges"
-	},
-	{
-		"Key": "$cwdChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$cwdChange"
-	},
-	{
-		"Key": "$deleteCommentThread",
-		"Kind": "Notification",
-		"Shape": "ExtHostComments",
-		"Proxy": "$deleteCommentThread"
-	},
-	{
-		"Key": "$deltaExtensions",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$deltaExtensions"
-	},
-	{
-		"Key": "$deltaWorkSpaceFolders",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$acceptWorkspaceData"
-	},
-	{
-		"Key": "$disposeCustomTextEditorNavigation",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$disposeCustomTextEditorNavigation"
-	},
-	{
-		"Key": "$disposeLinkPresentationWatcher",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$disposeLinkPresentationWatcher"
-	},
-	{
-		"Key": "$enableExtensionHostSearch",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$enableExtensionHostSearch"
-	},
-	{
-		"Key": "$executeCells",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$executeCells"
-	},
-	{
-		"Key": "$expandEnvironmentVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$expandEnvironmentVariables"
-	},
-	{
-		"Key": "$extensionTestsExecute",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$extensionTestsExecute"
-	},
-	{
-		"Key": "$fileWatcher:event",
-		"Kind": "Notification",
-		"Shape": "ExtHostFileSystemEventService",
-		"Proxy": "$onFileEvent"
-	},
-	{
-		"Key": "$findExecutable",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$findExecutable"
-	},
-	{
-		"Key": "$freeInlineCompletionsList",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$freeInlineCompletionsList"
-	},
-	{
-		"Key": "$getAIName",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$getAIName"
-	},
-	{
-		"Key": "$getChildren",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$getChildren"
-	},
-	{
-		"Key": "$getSessions",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$getSessions"
-	},
-	{
-		"Key": "$getSessionsFromChallenges",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$getSessionsFromChallenges"
-	},
-	{
-		"Key": "$handleInlineCompletionDidShow",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$handleInlineCompletionDidShow"
-	},
-	{
-		"Key": "$handleInlineCompletionEndOfLifetime",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$handleInlineCompletionEndOfLifetime"
-	},
-	{
-		"Key": "$handleInlineCompletionPartialAccept",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$handleInlineCompletionPartialAccept"
-	},
-	{
-		"Key": "$handleInlineCompletionRejection",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$handleInlineCompletionRejection"
-	},
-	{
-		"Key": "$handleInlineCompletionSetCurrentModelId",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$handleInlineCompletionSetCurrentModelId"
-	},
-	{
-		"Key": "$handleInlineCompletionSetProviderOption",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$handleInlineCompletionSetProviderOption"
-	},
-	{
-		"Key": "$handleTextSearchResult",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$handleTextSearchResult"
-	},
-	{
-		"Key": "$hasResolve",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$hasResolve"
-	},
-	{
-		"Key": "$initEnvironmentVariableCollections",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$initEnvironmentVariableCollections"
-	},
-	{
-		"Key": "$initializeConfiguration",
-		"Kind": "Notification",
-		"Shape": "ExtHostConfiguration",
-		"Proxy": "$initializeConfiguration"
-	},
-	{
-		"Key": "$initializeTelemetryLevel",
-		"Kind": "Notification",
-		"Shape": "ExtHostTelemetry",
-		"Proxy": "$initializeTelemetryLevel"
-	},
-	{
-		"Key": "$jsonTasksSupported",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$jsonTasksSupported"
-	},
-	{
-		"Key": "$onDidChangeActiveNativeWindowHandle",
-		"Kind": "Notification",
-		"Shape": "ExtHostWindow",
-		"Proxy": "$onDidChangeActiveNativeWindowHandle"
-	},
-	{
-		"Key": "$onDidChangeAuthenticationSessions",
-		"Kind": "Notification",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$onDidChangeAuthenticationSessions"
-	},
-	{
-		"Key": "$onDidChangeBreakpoints",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptBreakpointsDelta"
-	},
-	{
-		"Key": "$onDidChangeDynamicAuthProviderTokens",
-		"Kind": "Notification",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$onDidChangeDynamicAuthProviderTokens"
-	},
-	{
-		"Key": "$onDidChangeMcpServerDefinitions",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$onDidChangeMcpServerDefinitions"
-	},
-	{
-		"Key": "$onDidChangeOnBatteryPower",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidChangeOnBatteryPower"
-	},
-	{
-		"Key": "$onDidChangePassword",
-		"Kind": "Notification",
-		"Shape": "ExtHostSecretState",
-		"Proxy": "$onDidChangePassword"
-	},
-	{
-		"Key": "$onDidChangeSpeedLimit",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidChangeSpeedLimit"
-	},
-	{
-		"Key": "$onDidChangeTelemetryLevel",
-		"Kind": "Notification",
-		"Shape": "ExtHostTelemetry",
-		"Proxy": "$onDidChangeTelemetryLevel"
-	},
-	{
-		"Key": "$onDidChangeThermalState",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidChangeThermalState"
-	},
-	{
-		"Key": "$onDidChangeWindowActive",
-		"Kind": "Notification",
-		"Shape": "ExtHostWindow",
-		"Proxy": "$onDidChangeWindowActive"
-	},
-	{
-		"Key": "$onDidChangeWindowFocus",
-		"Kind": "Notification",
-		"Shape": "ExtHostWindow",
-		"Proxy": "$onDidChangeWindowFocus"
-	},
-	{
-		"Key": "$onDidChangeWorkspaceTrustedFolders",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidChangeWorkspaceTrustedFolders"
-	},
-	{
-		"Key": "$onDidDispose",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorInsets",
-		"Proxy": "$onDidDispose"
-	},
-	{
-		"Key": "$onDidEndTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProblemMatchers"
-	},
-	{
-		"Key": "$onDidGrantWorkspaceTrust",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidGrantWorkspaceTrust"
-	},
-	{
-		"Key": "$onDidLockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidLockScreen"
-	},
-	{
-		"Key": "$onDidReceiveData",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$onDidReceiveData"
-	},
-	{
-		"Key": "$onDidReceiveMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostWebviews",
-		"Proxy": "$onMessage"
-	},
-	{
-		"Key": "$onDidResume",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidResume"
-	},
-	{
-		"Key": "$onDidStartTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProblemMatchers"
-	},
-	{
-		"Key": "$onDidSuspend",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidSuspend"
-	},
-	{
-		"Key": "$onDidTunnelsChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$onDidTunnelsChange"
-	},
-	{
-		"Key": "$onDidUnlockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidUnlockScreen"
-	},
-	{
-		"Key": "$onDidUnregisterAuthenticationProvider",
-		"Kind": "Notification",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$onDidUnregisterAuthenticationProvider"
-	},
-	{
-		"Key": "$onFileEvent",
-		"Kind": "Notification",
-		"Shape": "ExtHostFileSystemEventService",
-		"Proxy": "$onFileEvent"
-	},
-	{
-		"Key": "$onMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostWebviews",
-		"Proxy": "$onMessage"
-	},
-	{
-		"Key": "$onMissingCsp",
-		"Kind": "Notification",
-		"Shape": "ExtHostWebviews",
-		"Proxy": "$onMissingCsp"
-	},
-	{
-		"Key": "$onWillRunFileOperation",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystemEventService",
-		"Proxy": "$onWillRunFileOperation"
-	},
-	{
-		"Key": "$onWillShutdown",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onWillShutdown"
-	},
-	{
-		"Key": "$openUri",
-		"Kind": "Request",
-		"Shape": "ExtHostUriOpeners",
-		"Proxy": "$openUri"
-	},
-	{
-		"Key": "$postRendererMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookRenderers",
-		"Proxy": "$postRendererMessage"
-	},
-	{
-		"Key": "$prepareCallHierarchy",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$prepareCallHierarchy"
-	},
-	{
-		"Key": "$prepareCallHierarchyItems",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$prepareCallHierarchy"
-	},
-	{
-		"Key": "$prepareDocumentPaste",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$prepareDocumentPaste"
-	},
-	{
-		"Key": "$prepareTypeHierarchy",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$prepareTypeHierarchy"
-	},
-	{
-		"Key": "$prepareTypeHierarchyItems",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$prepareTypeHierarchy"
-	},
-	{
-		"Key": "$provideAITextSearchResults",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$provideAITextSearchResults"
-	},
-	{
-		"Key": "$provideCallHierarchyIncomingCalls",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCallHierarchyIncomingCalls"
-	},
-	{
-		"Key": "$provideCallHierarchyOutgoingCalls",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCallHierarchyOutgoingCalls"
-	},
-	{
-		"Key": "$provideCanonicalUri",
-		"Kind": "Request",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$provideCanonicalUri"
-	},
-	{
-		"Key": "$provideCodeActions",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCodeActions"
-	},
-	{
-		"Key": "$provideCodeLenses",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCodeLenses"
-	},
-	{
-		"Key": "$provideColorPresentations",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideColorPresentations"
-	},
-	{
-		"Key": "$provideCommentingRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$provideCommentingRanges"
-	},
-	{
-		"Key": "$provideCompletionItems",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideCompletionItems"
-	},
-	{
-		"Key": "$provideDeclaration",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDeclaration"
-	},
-	{
-		"Key": "$provideDefinition",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDefinition"
-	},
-	{
-		"Key": "$provideDocumentColors",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentColors"
-	},
-	{
-		"Key": "$provideDocumentFormattingEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentFormattingEdits"
-	},
-	{
-		"Key": "$provideDocumentHighlights",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentHighlights"
-	},
-	{
-		"Key": "$provideDocumentLinks",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentLinks"
-	},
-	{
-		"Key": "$provideDocumentOnDropEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentOnDropEdits"
-	},
-	{
-		"Key": "$provideDocumentRangeFormattingEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentRangeFormattingEdits"
-	},
-	{
-		"Key": "$provideDocumentRangeSemanticTokens",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentRangeSemanticTokens"
-	},
-	{
-		"Key": "$provideDocumentRangesFormattingEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentRangesFormattingEdits"
-	},
-	{
-		"Key": "$provideDocumentSemanticTokens",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentSemanticTokens"
-	},
-	{
-		"Key": "$provideDocumentSymbols",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideDocumentSymbols"
-	},
-	{
-		"Key": "$provideEvaluatableExpression",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideEvaluatableExpression"
-	},
-	{
-		"Key": "$provideFileDecoration",
-		"Kind": "Request",
-		"Shape": "ExtHostDecorations",
-		"Proxy": "$provideDecorations"
-	},
-	{
-		"Key": "$provideFileSearchResults",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$provideFileSearchResults"
-	},
-	{
-		"Key": "$provideFoldingRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideFoldingRanges"
-	},
-	{
-		"Key": "$provideHover",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideHover"
-	},
-	{
-		"Key": "$provideImplementation",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideImplementation"
-	},
-	{
-		"Key": "$provideInlayHints",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideInlayHints"
-	},
-	{
-		"Key": "$provideInlineCompletions",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideInlineCompletions"
-	},
-	{
-		"Key": "$provideInlineValues",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideInlineValues"
-	},
-	{
-		"Key": "$provideKernelSourceActions",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$provideKernelSourceActions"
-	},
-	{
-		"Key": "$provideLinkedEditingRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideLinkedEditingRanges"
-	},
-	{
-		"Key": "$provideLinks",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideLinks"
-	},
-	{
-		"Key": "$provideMultiDocumentHighlights",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideMultiDocumentHighlights"
-	},
-	{
-		"Key": "$provideNewSymbolNames",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideNewSymbolNames"
-	},
-	{
-		"Key": "$provideOnTypeFormattingEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideOnTypeFormattingEdits"
-	},
-	{
-		"Key": "$providePasteEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$providePasteEdits"
-	},
-	{
-		"Key": "$provideReferences",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideReferences"
-	},
-	{
-		"Key": "$provideRenameEdits",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideRenameEdits"
-	},
-	{
-		"Key": "$provideSelectionRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideSelectionRanges"
-	},
-	{
-		"Key": "$provideShare",
-		"Kind": "Request",
-		"Shape": "ExtHostShare",
-		"Proxy": "$provideShare"
-	},
-	{
-		"Key": "$provideSignatureHelp",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideSignatureHelp"
-	},
-	{
-		"Key": "$provideStructuralDiff",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideStructuralDiff"
-	},
-	{
-		"Key": "$provideTerminalCompletions",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideTerminalCompletions"
-	},
-	{
-		"Key": "$provideTerminalQuickFixes",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideTerminalQuickFixes"
-	},
-	{
-		"Key": "$provideTextDocumentContent",
-		"Kind": "Request",
-		"Shape": "ExtHostDocumentContentProviders",
-		"Proxy": "$provideTextDocumentContent"
-	},
-	{
-		"Key": "$provideTextSearchResults",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$provideTextSearchResults"
-	},
-	{
-		"Key": "$provideTreeChildren",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$getChildren"
-	},
-	{
-		"Key": "$provideTypeDefinition",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideTypeDefinition"
-	},
-	{
-		"Key": "$provideTypeHierarchySubtypes",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideTypeHierarchySubtypes"
-	},
-	{
-		"Key": "$provideTypeHierarchySupertypes",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideTypeHierarchySupertypes"
-	},
-	{
-		"Key": "$provideVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$provideVariables"
-	},
-	{
-		"Key": "$provideWorkspaceSymbols",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$provideWorkspaceSymbols"
-	},
-	{
-		"Key": "$readProfile",
-		"Kind": "Request",
-		"Shape": "ExtHostProfileContentHandlers",
-		"Proxy": "$readProfile"
-	},
-	{
-		"Key": "$registerCandidateFinder",
-		"Kind": "Notification",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$registerCandidateFinder"
-	},
-	{
-		"Key": "$registerDynamicAuthProvider",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$registerDynamicAuthProvider"
-	},
-	{
-		"Key": "$registerXaaAuthProvider",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$registerXaaAuthProvider"
-	},
-	{
-		"Key": "$releaseCallHierarchy",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseCallHierarchy"
-	},
-	{
-		"Key": "$releaseCodeActions",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseCodeActions"
-	},
-	{
-		"Key": "$releaseCodeLenses",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseCodeLenses"
-	},
-	{
-		"Key": "$releaseCompletionItems",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseCompletionItems"
-	},
-	{
-		"Key": "$releaseCustomTextEditorViewState",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$releaseCustomTextEditorViewState"
-	},
-	{
-		"Key": "$releaseDocumentLinks",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseDocumentLinks"
-	},
-	{
-		"Key": "$releaseDocumentOnDropEdits",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseDocumentOnDropEdits"
-	},
-	{
-		"Key": "$releaseDocumentSemanticTokens",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseDocumentSemanticTokens"
-	},
-	{
-		"Key": "$releaseHover",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseHover"
-	},
-	{
-		"Key": "$releaseInlayHints",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseInlayHints"
-	},
-	{
-		"Key": "$releasePasteEdits",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releasePasteEdits"
-	},
-	{
-		"Key": "$releaseSignatureHelp",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseSignatureHelp"
-	},
-	{
-		"Key": "$releaseTypeHierarchy",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseTypeHierarchy"
-	},
-	{
-		"Key": "$releaseWorkspaceSymbols",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$releaseWorkspaceSymbols"
-	},
-	{
-		"Key": "$removeSession",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$removeSession"
-	},
-	{
-		"Key": "$resolveCodeAction",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveCodeAction"
-	},
-	{
-		"Key": "$resolveCodeLens",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveCodeLens"
-	},
-	{
-		"Key": "$resolveCompletionItem",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveCompletionItem"
-	},
-	{
-		"Key": "$resolveCustomTextEditorNavigation",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$resolveCustomTextEditorNavigation"
-	},
-	{
-		"Key": "$resolveDocumentLink",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveDocumentLink"
-	},
-	{
-		"Key": "$resolveDropEdit",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveDropEdit"
-	},
-	{
-		"Key": "$resolveInlayHint",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveInlayHint"
-	},
-	{
-		"Key": "$resolveMcpLaunch",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$resolveMcpLaunch"
-	},
-	{
-		"Key": "$resolveMcpPolicyVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$resolveMcpPolicyVariables"
-	},
-	{
-		"Key": "$resolvePasteEdit",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolvePasteEdit"
-	},
-	{
-		"Key": "$resolveRenameLocation",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveRenameLocation"
-	},
-	{
-		"Key": "$resolveTask",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$resolveTask"
-	},
-	{
-		"Key": "$resolveVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$resolveVariables"
-	},
-	{
-		"Key": "$resolveWorkspaceSymbol",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$resolveWorkspaceSymbol"
-	},
-	{
-		"Key": "$restoreCustomTextEditorViewState",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$restoreCustomTextEditorViewState"
-	},
-	{
-		"Key": "$revealCustomEditorOutlineSymbol",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$revealCustomEditorOutlineSymbol"
-	},
-	{
-		"Key": "$revealCustomTextEditorRange",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$revealCustomTextEditorRange"
-	},
-	{
-		"Key": "$saveNotebook",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$saveNotebook"
-	},
-	{
-		"Key": "$saveProfile",
-		"Kind": "Request",
-		"Shape": "ExtHostProfileContentHandlers",
-		"Proxy": "$saveProfile"
-	},
-	{
-		"Key": "$searchInNotebooks",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$searchInNotebooks"
-	},
-	{
-		"Key": "$sendMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$sendMessage"
-	},
-	{
-		"Key": "$setActiveComment",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$setActiveComment"
-	},
-	{
-		"Key": "$setLogLevel",
-		"Kind": "Notification",
-		"Shape": "ExtHostLogLevelServiceShape",
-		"Proxy": "$setLogLevel"
-	},
-	{
-		"Key": "$setVisibleChannel",
-		"Kind": "Notification",
-		"Shape": "ExtHostOutputService",
-		"Proxy": "$setVisibleChannel"
-	},
-	{
-		"Key": "$setWordDefinitions",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$setWordDefinitions"
-	},
-	{
-		"Key": "$shellEnvChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellEnvChange"
-	},
-	{
-		"Key": "$shellExecutionData",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionData"
-	},
-	{
-		"Key": "$shellExecutionEnd",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionEnd"
-	},
-	{
-		"Key": "$shellExecutionStart",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionStart"
-	},
-	{
-		"Key": "$shellIntegrationChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellIntegrationChange"
-	},
-	{
-		"Key": "$shutdown",
-		"Kind": "Notification",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$drainExtensionLocks"
-	},
-	{
-		"Key": "$startExtensionTerminal",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$startExtensionTerminal"
-	},
-	{
-		"Key": "$startMcp",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$startMcp"
-	},
-	{
-		"Key": "$startSearch",
-		"Kind": "Request",
-		"Shape": "ExtHostAiSettingsSearch",
-		"Proxy": "$startSearch"
-	},
-	{
-		"Key": "$stopMcp",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$stopMcp"
-	},
-	{
-		"Key": "$substituteVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$substituteVariables"
-	},
-	{
-		"Key": "$supportsAutomaticNewSymbolNamesTriggerKind",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$supportsAutomaticNewSymbolNamesTriggerKind"
-	},
-	{
-		"Key": "$test_down",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$test_down"
-	},
-	{
-		"Key": "$test_latency",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$test_latency"
-	},
-	{
-		"Key": "$test_up",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$test_up"
-	},
-	{
-		"Key": "$toggleReaction",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$toggleReaction"
-	},
-	{
-		"Key": "$treeView:checkboxChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$changeCheckboxState"
-	},
-	{
-		"Key": "$treeView:collapseElement",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$setExpanded"
-	},
-	{
-		"Key": "$treeView:expandElement",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$setExpanded"
-	},
-	{
-		"Key": "$treeView:selectionChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$setSelectionAndFocus"
-	},
-	{
-		"Key": "$treeView:visibilityChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$setVisible"
-	},
-	{
-		"Key": "$updateCommentThread",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$updateCommentThread"
-	},
-	{
-		"Key": "$updateCommentThreadTemplate",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$updateCommentThreadTemplate"
-	},
-	{
-		"Key": "$waitForInitialCollectionProviders",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$waitForInitialCollectionProviders"
-	},
-	{
-		"Key": "ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
-		"Kind": "Request",
-		"Shape": "ExtHostAiEmbeddingVector",
-		"Proxy": "$provideAiEmbeddingVector"
-	},
-	{
-		"Key": "ExtHostAiRelatedInformation$provideAiRelatedInformation",
-		"Kind": "Request",
-		"Shape": "ExtHostAiRelatedInformation",
-		"Proxy": "$provideAiRelatedInformation"
-	},
-	{
-		"Key": "ExtHostAiSettingsSearch$startSearch",
-		"Kind": "Request",
-		"Shape": "ExtHostAiSettingsSearch",
-		"Proxy": "$startSearch"
-	},
-	{
-		"Key": "ExtHostAuthentication$createSession",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$createSession"
-	},
-	{
-		"Key": "ExtHostAuthentication$createSessionFromChallenges",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$createSessionFromChallenges"
-	},
-	{
-		"Key": "ExtHostAuthentication$getAccounts",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$getSessions"
-	},
-	{
-		"Key": "ExtHostAuthentication$getSession",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$getSessions"
-	},
-	{
-		"Key": "ExtHostAuthentication$getSessions",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$getSessions"
-	},
-	{
-		"Key": "ExtHostAuthentication$getSessionsFromChallenges",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$getSessionsFromChallenges"
-	},
-	{
-		"Key": "ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
-		"Kind": "Notification",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$onDidChangeDynamicAuthProviderTokens"
-	},
-	{
-		"Key": "ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
-		"Kind": "Notification",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$onDidUnregisterAuthenticationProvider"
-	},
-	{
-		"Key": "ExtHostAuthentication$registerDynamicAuthProvider",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$registerDynamicAuthProvider"
-	},
-	{
-		"Key": "ExtHostAuthentication$registerXaaAuthProvider",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$registerXaaAuthProvider"
-	},
-	{
-		"Key": "ExtHostAuthentication$removeSession",
-		"Kind": "Request",
-		"Shape": "ExtHostAuthentication",
-		"Proxy": "$removeSession"
-	},
-	{
-		"Key": "ExtHostBrowsers$onCDPSessionClosed",
-		"Kind": "Notification",
-		"Shape": "ExtHostBrowsers",
-		"Proxy": "$onCDPSessionClosed"
-	},
-	{
-		"Key": "ExtHostBrowsers$onCDPSessionMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostBrowsers",
-		"Proxy": "$onCDPSessionMessage"
-	},
-	{
-		"Key": "ExtHostBrowsers$onDidChangeActiveBrowserTab",
-		"Kind": "Notification",
-		"Shape": "ExtHostBrowsers",
-		"Proxy": "$onDidChangeActiveBrowserTab"
-	},
-	{
-		"Key": "ExtHostBrowsers$onDidChangeBrowserTabState",
-		"Kind": "Notification",
-		"Shape": "ExtHostBrowsers",
-		"Proxy": "$onDidChangeBrowserTabState"
-	},
-	{
-		"Key": "ExtHostBrowsers$onDidCloseBrowserTab",
-		"Kind": "Notification",
-		"Shape": "ExtHostBrowsers",
-		"Proxy": "$onDidCloseBrowserTab"
-	},
-	{
-		"Key": "ExtHostBrowsers$onDidOpenBrowserTab",
-		"Kind": "Notification",
-		"Shape": "ExtHostBrowsers",
-		"Proxy": "$onDidOpenBrowserTab"
-	},
-	{
-		"Key": "ExtHostChatAgents2$invokeAgent",
-		"Kind": "Request",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$invokeAgent"
-	},
-	{
-		"Key": "ExtHostChatAgents2$onDidChangeCustomAgents",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$onDidChangeCustomAgents"
-	},
-	{
-		"Key": "ExtHostChatAgents2$onDidChangeHooks",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$onDidChangeHooks"
-	},
-	{
-		"Key": "ExtHostChatAgents2$onDidChangeInstructions",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$onDidChangeInstructions"
-	},
-	{
-		"Key": "ExtHostChatAgents2$onDidChangePlugins",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$onDidChangePlugins"
-	},
-	{
-		"Key": "ExtHostChatAgents2$onDidChangeSkills",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$onDidChangeSkills"
-	},
-	{
-		"Key": "ExtHostChatAgents2$onDidChangeSlashCommands",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$onDidChangeSlashCommands"
-	},
-	{
-		"Key": "ExtHostChatAgents2$provideChatSummary",
-		"Kind": "Request",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$provideChatSummary"
-	},
-	{
-		"Key": "ExtHostChatAgents2$provideChatTitle",
-		"Kind": "Request",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$provideChatTitle"
-	},
-	{
-		"Key": "ExtHostChatAgents2$provideFollowups",
-		"Kind": "Request",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$provideFollowups"
-	},
-	{
-		"Key": "ExtHostChatAgents2$providePromptFiles",
-		"Kind": "Request",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$providePromptFiles"
-	},
-	{
-		"Key": "ExtHostChatAgents2$setRequestTools",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$setRequestTools"
-	},
-	{
-		"Key": "ExtHostChatAgents2$setYieldRequested",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$setYieldRequested"
-	},
-	{
-		"Key": "ExtHostChatProvider$acceptResponseDone",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$acceptResponseDone"
-	},
-	{
-		"Key": "ExtHostChatProvider$acceptResponsePart",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$acceptResponsePart"
-	},
-	{
-		"Key": "ExtHostChatProvider$cancelLanguageModelChatRequest",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$cancelLanguageModelChatRequest"
-	},
-	{
-		"Key": "ExtHostChatProvider$isFileIgnored",
-		"Kind": "Request",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$isFileIgnored"
-	},
-	{
-		"Key": "ExtHostChatProvider$onChatModelsChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$onChatModelsChange"
-	},
-	{
-		"Key": "ExtHostChatProvider$provideLanguageModelChatInfo",
-		"Kind": "Request",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$provideLanguageModelChatInfo"
-	},
-	{
-		"Key": "ExtHostChatProvider$providePromptFiles",
-		"Kind": "Request",
-		"Shape": "ExtHostChatAgents2",
-		"Proxy": "$providePromptFiles"
-	},
-	{
-		"Key": "ExtHostChatProvider$provideTokenLength",
-		"Kind": "Request",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$provideTokenLength"
-	},
-	{
-		"Key": "ExtHostChatProvider$startChatRequest",
-		"Kind": "Request",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$startChatRequest"
-	},
-	{
-		"Key": "ExtHostChatProvider$updateModelAccesslist",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$updateModelAccesslist"
-	},
-	{
-		"Key": "ExtHostChatSkills$invokeTool",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$invokeTool"
-	},
-	{
-		"Key": "ExtHostCommands$ExecuteContributedCommand",
-		"Kind": "Request",
-		"Shape": "ExtHostCommands",
-		"Proxy": "$executeContributedCommand"
-	},
-	{
-		"Key": "ExtHostComments$createCommentThreadTemplate",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$createCommentThreadTemplate"
-	},
-	{
-		"Key": "ExtHostComments$deleteCommentThread",
-		"Kind": "Notification",
-		"Shape": "ExtHostComments",
-		"Proxy": "$deleteCommentThread"
-	},
-	{
-		"Key": "ExtHostComments$provideCommentingRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$provideCommentingRanges"
-	},
-	{
-		"Key": "ExtHostComments$setActiveComment",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$setActiveComment"
-	},
-	{
-		"Key": "ExtHostComments$toggleReaction",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$toggleReaction"
-	},
-	{
-		"Key": "ExtHostComments$updateCommentThread",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$updateCommentThread"
-	},
-	{
-		"Key": "ExtHostComments$updateCommentThreadTemplate",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$updateCommentThreadTemplate"
-	},
-	{
-		"Key": "ExtHostCustomEditors$backup",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$backup"
-	},
-	{
-		"Key": "ExtHostCustomEditors$captureCustomTextEditorViewState",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$captureCustomTextEditorViewState"
-	},
-	{
-		"Key": "ExtHostCustomEditors$createCustomDocument",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$createCustomDocument"
-	},
-	{
-		"Key": "ExtHostCustomEditors$disposeCustomDocument",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$disposeCustomDocument"
-	},
-	{
-		"Key": "ExtHostCustomEditors$disposeCustomTextEditorNavigation",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$disposeCustomTextEditorNavigation"
-	},
-	{
-		"Key": "ExtHostCustomEditors$disposeEdits",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$disposeEdits"
-	},
-	{
-		"Key": "ExtHostCustomEditors$onMoveCustomEditor",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$onMoveCustomEditor"
-	},
-	{
-		"Key": "ExtHostCustomEditors$onSave",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$onSave"
-	},
-	{
-		"Key": "ExtHostCustomEditors$onSaveAs",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$onSaveAs"
-	},
-	{
-		"Key": "ExtHostCustomEditors$onSaveCustomDocument",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$onSave"
-	},
-	{
-		"Key": "ExtHostCustomEditors$redo",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$redo"
-	},
-	{
-		"Key": "ExtHostCustomEditors$releaseCustomTextEditorViewState",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$releaseCustomTextEditorViewState"
-	},
-	{
-		"Key": "ExtHostCustomEditors$resolveCustomEditor",
-		"Kind": "Notification",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$resolveCustomEditor"
-	},
-	{
-		"Key": "ExtHostCustomEditors$resolveCustomEditorInlineDiff",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$resolveCustomEditorInlineDiff"
-	},
-	{
-		"Key": "ExtHostCustomEditors$resolveCustomEditorOutline",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$resolveCustomEditorOutline"
-	},
-	{
-		"Key": "ExtHostCustomEditors$resolveCustomEditorSideBySideDiff",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$resolveCustomEditorSideBySideDiff"
-	},
-	{
-		"Key": "ExtHostCustomEditors$resolveCustomTextEditorNavigation",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$resolveCustomTextEditorNavigation"
-	},
-	{
-		"Key": "ExtHostCustomEditors$restoreCustomTextEditorViewState",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$restoreCustomTextEditorViewState"
-	},
-	{
-		"Key": "ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$revealCustomEditorOutlineSymbol"
-	},
-	{
-		"Key": "ExtHostCustomEditors$revealCustomTextEditorRange",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$revealCustomTextEditorRange"
-	},
-	{
-		"Key": "ExtHostCustomEditors$revert",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$revert"
-	},
-	{
-		"Key": "ExtHostCustomEditors$undo",
-		"Kind": "Request",
-		"Shape": "ExtHostCustomEditors",
-		"Proxy": "$undo"
-	},
-	{
-		"Key": "ExtHostDataChannels$acceptLinkPresentation",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$acceptLinkPresentation"
-	},
-	{
-		"Key": "ExtHostDataChannels$acceptLinkPresentationRules",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$acceptLinkPresentationRules"
-	},
-	{
-		"Key": "ExtHostDataChannels$createLinkPresentationWatcher",
-		"Kind": "Request",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$createLinkPresentationWatcher"
-	},
-	{
-		"Key": "ExtHostDataChannels$disposeLinkPresentationWatcher",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$disposeLinkPresentationWatcher"
-	},
-	{
-		"Key": "ExtHostDataChannels$onDidReceiveData",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$onDidReceiveData"
-	},
-	{
-		"Key": "ExtHostDebug$createDebugAdapterDescriptor",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$provideDebugAdapter"
-	},
-	{
-		"Key": "ExtHostDebug$onDidChangeActiveDebugSession",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionActiveChanged"
-	},
-	{
-		"Key": "ExtHostDebug$onDidReceiveDebugSessionCustomEvent",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionCustomEvent"
-	},
-	{
-		"Key": "ExtHostDebug$onDidStartDebugSession",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionStarted"
-	},
-	{
-		"Key": "ExtHostDebug$onDidTerminateDebugSession",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionTerminated"
-	},
-	{
-		"Key": "ExtHostDebug$provideDebugConfigurations",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$provideDebugConfigurations"
-	},
-	{
-		"Key": "ExtHostDebug$resolveDebugConfiguration",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$resolveDebugConfiguration"
-	},
-	{
-		"Key": "ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$resolveDebugConfigurationWithSubstitutedVariables"
-	},
-	{
-		"Key": "ExtHostDebug$sendDAMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$sendDAMessage"
-	},
-	{
-		"Key": "ExtHostDebug$sendDAPRequest",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$sendDAMessage"
-	},
-	{
-		"Key": "ExtHostDebug$startDASession",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$startDASession"
-	},
-	{
-		"Key": "ExtHostDebug$stopDASession",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$stopDASession"
-	},
-	{
-		"Key": "ExtHostDebug$substituteVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$substituteVariables"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptBreakpointsDelta",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptBreakpointsDelta"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptDebugSessionActiveChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionActiveChanged"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptDebugSessionCustomEvent",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionCustomEvent"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptDebugSessionNameChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionNameChanged"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptDebugSessionStarted",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionStarted"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptDebugSessionStarted",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionStarted"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptDebugSessionTerminated",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionTerminated"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptDebugSessionTerminated",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptDebugSessionTerminated"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptStackFrameFocus",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptStackFrameFocus"
-	},
-	{
-		"Key": "ExtHostDebugService$acceptStackFrameFocus",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptStackFrameFocus"
-	},
-	{
-		"Key": "ExtHostDebugService$disposeDebugVisualizers",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$disposeDebugVisualizers"
-	},
-	{
-		"Key": "ExtHostDebugService$disposeVisualizedTree",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$disposeVisualizedTree"
-	},
-	{
-		"Key": "ExtHostDebugService$editVisualizerTreeItem",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$editVisualizerTreeItem"
-	},
-	{
-		"Key": "ExtHostDebugService$executeDebugVisualizerCommand",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$executeDebugVisualizerCommand"
-	},
-	{
-		"Key": "ExtHostDebugService$getVisualizerTreeItem",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$getVisualizerTreeItem"
-	},
-	{
-		"Key": "ExtHostDebugService$getVisualizerTreeItemChildren",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$getVisualizerTreeItemChildren"
-	},
-	{
-		"Key": "ExtHostDebugService$provideDebugVisualizers",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$provideDebugVisualizers"
-	},
-	{
-		"Key": "ExtHostDebugService$resolveDebugVisualizer",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$resolveDebugVisualizer"
-	},
-	{
-		"Key": "ExtHostDebugService$sendDAMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$sendDAMessage"
-	},
-	{
-		"Key": "ExtHostDebugService$sendDAMessage",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$sendDAMessage"
-	},
-	{
-		"Key": "ExtHostDocumentContentProviders$provideTextDocumentContent",
-		"Kind": "Request",
-		"Shape": "ExtHostDocumentContentProviders",
-		"Proxy": "$provideTextDocumentContent"
-	},
-	{
-		"Key": "ExtHostDocuments$acceptDirtyStateChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptDirtyStateChanged"
-	},
-	{
-		"Key": "ExtHostDocuments$acceptEncodingChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptEncodingChanged"
-	},
-	{
-		"Key": "ExtHostDocuments$acceptModelLanguageChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptModelLanguageChanged"
-	},
-	{
-		"Key": "ExtHostDocuments$acceptReadonlyStateChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocuments",
-		"Proxy": "$acceptReadonlyStateChanged"
-	},
-	{
-		"Key": "ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocumentsAndEditors",
-		"Proxy": "$acceptDocumentsAndEditorsDelta"
-	},
-	{
-		"Key": "ExtHostEditorInsets$onDidDispose",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorInsets",
-		"Proxy": "$onDidDispose"
-	},
-	{
-		"Key": "ExtHostEditorInsets$onDidReceiveMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorInsets",
-		"Proxy": "$onDidReceiveMessage"
-	},
-	{
-		"Key": "ExtHostEditorTabs$acceptEditorTabModel",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorTabs",
-		"Proxy": "$acceptEditorTabModel"
-	},
-	{
-		"Key": "ExtHostEditorTabs$acceptTabGroupUpdate",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorTabs",
-		"Proxy": "$acceptTabGroupUpdate"
-	},
-	{
-		"Key": "ExtHostEditorTabs$acceptTabOperation",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorTabs",
-		"Proxy": "$acceptTabOperation"
-	},
-	{
-		"Key": "ExtHostEditors$acceptEditorDiffInformation",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorDiffInformation"
-	},
-	{
-		"Key": "ExtHostEditors$acceptEditorPositionData",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPositionData"
-	},
-	{
-		"Key": "ExtHostEditors$acceptEditorPropertiesChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPropertiesChanged"
-	},
-	{
-		"Key": "ExtHostEditors$acceptEditorVisibleRangesChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPropertiesChanged"
-	},
-	{
-		"Key": "ExtHostEmbeddings$acceptEmbeddingModels",
-		"Kind": "Notification",
-		"Shape": "ExtHostEmbeddings",
-		"Proxy": "$acceptEmbeddingModels"
-	},
-	{
-		"Key": "ExtHostEmbeddings$provideEmbeddings",
-		"Kind": "Request",
-		"Shape": "ExtHostEmbeddings",
-		"Proxy": "$provideEmbeddings"
-	},
-	{
-		"Key": "ExtHostFileSystemEventService$onWillRunFileOperation",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystemEventService",
-		"Proxy": "$onWillRunFileOperation"
-	},
-	{
-		"Key": "ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$acceptInlineCompletionsUnificationState"
-	},
-	{
-		"Key": "ExtHostLanguageFeatures$setWordDefinitions",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$setWordDefinitions"
-	},
-	{
-		"Key": "ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageFeatures",
-		"Proxy": "$supportsAutomaticNewSymbolNamesTriggerKind"
-	},
-	{
-		"Key": "ExtHostLanguageModelTools$countTokensForInvocation",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$countTokensForInvocation"
-	},
-	{
-		"Key": "ExtHostLanguageModelTools$handleToolStream",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$handleToolStream"
-	},
-	{
-		"Key": "ExtHostLanguageModelTools$invokeTool",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$invokeTool"
-	},
-	{
-		"Key": "ExtHostLanguageModelTools$onDidChangeTools",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$onDidChangeTools"
-	},
-	{
-		"Key": "ExtHostLanguageModelTools$prepareToolInvocation",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$prepareToolInvocation"
-	},
-	{
-		"Key": "ExtHostLanguages$acceptLanguageIds",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguages",
-		"Proxy": "$acceptLanguageIds"
-	},
-	{
-		"Key": "ExtHostLanguages$acceptSyntaxHighlightingThemeChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostLanguages",
-		"Proxy": "$acceptSyntaxHighlightingThemeChanged"
-	},
-	{
-		"Key": "ExtHostLogLevelServiceShape$setLogLevel",
-		"Kind": "Notification",
-		"Shape": "ExtHostLogLevelServiceShape",
-		"Proxy": "$setLogLevel"
-	},
-	{
-		"Key": "ExtHostLoggerService$setLogLevel",
-		"Kind": "Notification",
-		"Shape": "ExtHostLogLevelServiceShape",
-		"Proxy": "$setLogLevel"
-	},
-	{
-		"Key": "ExtHostMcp$expandEnvironmentVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$expandEnvironmentVariables"
-	},
-	{
-		"Key": "ExtHostMcp$onDidChangeMcpServerDefinitions",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$onDidChangeMcpServerDefinitions"
-	},
-	{
-		"Key": "ExtHostMcp$resolveMcpLaunch",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$resolveMcpLaunch"
-	},
-	{
-		"Key": "ExtHostMcp$resolveMcpPolicyVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$resolveMcpPolicyVariables"
-	},
-	{
-		"Key": "ExtHostMcp$sendMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$sendMessage"
-	},
-	{
-		"Key": "ExtHostMcp$startMcp",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$startMcp"
-	},
-	{
-		"Key": "ExtHostMcp$stopMcp",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$stopMcp"
-	},
-	{
-		"Key": "ExtHostMcp$substituteVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$substituteVariables"
-	},
-	{
-		"Key": "ExtHostMcp$waitForInitialCollectionProviders",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$waitForInitialCollectionProviders"
-	},
-	{
-		"Key": "ExtHostNotebook$acceptDocumentAndEditorsDelta",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$acceptDocumentAndEditorsDelta"
-	},
-	{
-		"Key": "ExtHostNotebook$dataToNotebook",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$dataToNotebook"
-	},
-	{
-		"Key": "ExtHostNotebook$notebookToData",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$notebookToData"
-	},
-	{
-		"Key": "ExtHostNotebook$provideNotebookCellStatusBarItems",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$provideNotebookCellStatusBarItems"
-	},
-	{
-		"Key": "ExtHostNotebook$releaseNotebookCellStatusBarItems",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$releaseNotebookCellStatusBarItems"
-	},
-	{
-		"Key": "ExtHostNotebook$saveNotebook",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$saveNotebook"
-	},
-	{
-		"Key": "ExtHostNotebook$searchInNotebooks",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$searchInNotebooks"
-	},
-	{
-		"Key": "ExtHostNotebookDocuments$acceptDirtyStateChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookDocuments",
-		"Proxy": "$acceptDirtyStateChanged"
-	},
-	{
-		"Key": "ExtHostNotebookDocuments$acceptModelChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookDocuments",
-		"Proxy": "$acceptModelChanged"
-	},
-	{
-		"Key": "ExtHostNotebookDocuments$acceptModelSaved",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookDocuments",
-		"Proxy": "$acceptModelSaved"
-	},
-	{
-		"Key": "ExtHostNotebookEditors$acceptEditorPropertiesChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookEditors",
-		"Proxy": "$acceptEditorPropertiesChanged"
-	},
-	{
-		"Key": "ExtHostNotebookEditors$acceptEditorViewColumns",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookEditors",
-		"Proxy": "$acceptEditorViewColumns"
-	},
-	{
-		"Key": "ExtHostNotebookKernels$acceptKernelMessageFromRenderer",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$acceptKernelMessageFromRenderer"
-	},
-	{
-		"Key": "ExtHostNotebookKernels$acceptNotebookAssociation",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$acceptNotebookAssociation"
-	},
-	{
-		"Key": "ExtHostNotebookKernels$cancelCells",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$cancelCells"
-	},
-	{
-		"Key": "ExtHostNotebookKernels$executeCells",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$executeCells"
-	},
-	{
-		"Key": "ExtHostNotebookKernels$provideKernelSourceActions",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$provideKernelSourceActions"
-	},
-	{
-		"Key": "ExtHostNotebookKernels$provideVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$provideVariables"
-	},
-	{
-		"Key": "ExtHostNotebookRenderers$postRendererMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookRenderers",
-		"Proxy": "$postRendererMessage"
-	},
-	{
-		"Key": "ExtHostOutputService$setVisibleChannel",
-		"Kind": "Notification",
-		"Shape": "ExtHostOutputService",
-		"Proxy": "$setVisibleChannel"
-	},
-	{
-		"Key": "ExtHostPower$onDidChangeOnBatteryPower",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidChangeOnBatteryPower"
-	},
-	{
-		"Key": "ExtHostPower$onDidChangeSpeedLimit",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidChangeSpeedLimit"
-	},
-	{
-		"Key": "ExtHostPower$onDidChangeThermalState",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidChangeThermalState"
-	},
-	{
-		"Key": "ExtHostPower$onDidLockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidLockScreen"
-	},
-	{
-		"Key": "ExtHostPower$onDidResume",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidResume"
-	},
-	{
-		"Key": "ExtHostPower$onDidSuspend",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidSuspend"
-	},
-	{
-		"Key": "ExtHostPower$onDidUnlockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidUnlockScreen"
-	},
-	{
-		"Key": "ExtHostPower$onWillShutdown",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onWillShutdown"
-	},
-	{
-		"Key": "ExtHostProfileContentHandlers$readProfile",
-		"Kind": "Request",
-		"Shape": "ExtHostProfileContentHandlers",
-		"Proxy": "$readProfile"
-	},
-	{
-		"Key": "ExtHostProfileContentHandlers$saveProfile",
-		"Kind": "Request",
-		"Shape": "ExtHostProfileContentHandlers",
-		"Proxy": "$saveProfile"
-	},
-	{
-		"Key": "ExtHostQuickDiff$acceptSourceControlDiffInformation",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickDiff",
-		"Proxy": "$acceptSourceControlDiffInformation"
-	},
-	{
-		"Key": "ExtHostQuickDiff$provideOriginalResource",
-		"Kind": "Request",
-		"Shape": "ExtHostQuickDiff",
-		"Proxy": "$provideOriginalResource"
-	},
-	{
-		"Key": "ExtHostSCM$executeResourceCommand",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$executeResourceCommand"
-	},
-	{
-		"Key": "ExtHostSCM$onInputBoxValueChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$onInputBoxValueChange"
-	},
-	{
-		"Key": "ExtHostSCM$provideHistoryItemChanges",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemChanges"
-	},
-	{
-		"Key": "ExtHostSCM$provideHistoryItemRefs",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemRefs"
-	},
-	{
-		"Key": "ExtHostSCM$provideOriginalResource",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideOriginalResource"
-	},
-	{
-		"Key": "ExtHostSCM$provideSecondaryOriginalResource",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideSecondaryOriginalResource"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItem",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItem"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChangeRangeChatContext"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItemChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChatContext"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemRefsCommonAncestor"
-	},
-	{
-		"Key": "ExtHostSCM$setSelectedSourceControl",
-		"Kind": "Notification",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$setSelectedSourceControl"
-	},
-	{
-		"Key": "ExtHostSecretState$onDidChangePassword",
-		"Kind": "Notification",
-		"Shape": "ExtHostSecretState",
-		"Proxy": "$onDidChangePassword"
-	},
-	{
-		"Key": "ExtHostShare$provideShare",
-		"Kind": "Request",
-		"Shape": "ExtHostShare",
-		"Proxy": "$provideShare"
-	},
-	{
-		"Key": "ExtHostStatusBar$ProvideStatusbarTooltip",
-		"Kind": "Request",
-		"Shape": "ExtHostStatusBar",
-		"Proxy": "$provideTooltip"
-	},
-	{
-		"Key": "ExtHostStatusBar$acceptStaticEntries",
-		"Kind": "Notification",
-		"Shape": "ExtHostStatusBar",
-		"Proxy": "$acceptStaticEntries"
-	},
-	{
-		"Key": "ExtHostStorage$acceptValue",
-		"Kind": "Notification",
-		"Shape": "ExtHostStorage",
-		"Proxy": "$acceptValue"
-	},
-	{
-		"Key": "ExtHostTask$OnDidEndTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$OnDidEndTask"
-	},
-	{
-		"Key": "ExtHostTask$executeTask",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTask"
-	},
-	{
-		"Key": "ExtHostTask$fetchTasks",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$provideTasks"
-	},
-	{
-		"Key": "ExtHostTask$findExecutable",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$findExecutable"
-	},
-	{
-		"Key": "ExtHostTask$getTaskExecution",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$provideTasks"
-	},
-	{
-		"Key": "ExtHostTask$jsonTasksSupported",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$jsonTasksSupported"
-	},
-	{
-		"Key": "ExtHostTask$onDidEndTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$OnDidEndTask"
-	},
-	{
-		"Key": "ExtHostTask$onDidEndTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProblemMatchers"
-	},
-	{
-		"Key": "ExtHostTask$onDidEndTaskProcess",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProcess"
-	},
-	{
-		"Key": "ExtHostTask$onDidStartTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTask"
-	},
-	{
-		"Key": "ExtHostTask$onDidStartTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProblemMatchers"
-	},
-	{
-		"Key": "ExtHostTask$onDidStartTaskProcess",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProcess"
-	},
-	{
-		"Key": "ExtHostTask$onWillStartTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onWillStartTask"
-	},
-	{
-		"Key": "ExtHostTask$provideTasks",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$provideTasks"
-	},
-	{
-		"Key": "ExtHostTask$resolveTask",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$resolveTask"
-	},
-	{
-		"Key": "ExtHostTask$resolveVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$resolveVariables"
-	},
-	{
-		"Key": "ExtHostTask$terminateTask",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$OnDidEndTask"
-	},
-	{
-		"Key": "ExtHostTaskService$OnDidEndTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$OnDidEndTask"
-	},
-	{
-		"Key": "ExtHostTaskService$executeTask",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTask"
-	},
-	{
-		"Key": "ExtHostTaskService$fetchTasks",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$provideTasks"
-	},
-	{
-		"Key": "ExtHostTaskService$findExecutable",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$findExecutable"
-	},
-	{
-		"Key": "ExtHostTaskService$getTaskExecution",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$provideTasks"
-	},
-	{
-		"Key": "ExtHostTaskService$jsonTasksSupported",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$jsonTasksSupported"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidEndTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$OnDidEndTask"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidEndTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProblemMatchers"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidEndTaskProcess",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProcess"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidStartTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTask"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidStartTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProblemMatchers"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidStartTaskProcess",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProcess"
-	},
-	{
-		"Key": "ExtHostTaskService$onWillStartTask",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onWillStartTask"
-	},
-	{
-		"Key": "ExtHostTaskService$resolveTask",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$resolveTask"
-	},
-	{
-		"Key": "ExtHostTaskService$resolveVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$resolveVariables"
-	},
-	{
-		"Key": "ExtHostTaskService$terminateTask",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$OnDidEndTask"
-	},
-	{
-		"Key": "ExtHostTelemetry$initializeTelemetryLevel",
-		"Kind": "Notification",
-		"Shape": "ExtHostTelemetry",
-		"Proxy": "$initializeTelemetryLevel"
-	},
-	{
-		"Key": "ExtHostTelemetry$onDidChangeTelemetryLevel",
-		"Kind": "Notification",
-		"Shape": "ExtHostTelemetry",
-		"Proxy": "$onDidChangeTelemetryLevel"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptActiveTerminalChanged",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptActiveTerminalChanged"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptDefaultProfile",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptDefaultProfile"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptDidExecuteCommand",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptDidExecuteCommand"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptProcessAckDataEvent",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessAckDataEvent"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptProcessInput",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessInput"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptProcessRequestCwd",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessRequestCwd"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptProcessRequestInitialCwd",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessRequestInitialCwd"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptProcessRequestLatency",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessRequestLatency"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptProcessResize",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessResize"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptProcessShutdown",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptProcessShutdown"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalClosed",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalClosed"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalDimensions",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalDimensions"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalInteraction",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalInteraction"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalMaximumDimensions",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalMaximumDimensions"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalOpened",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalOpened"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalProcessData",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalProcessData"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalProcessId",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalProcessId"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalSelection",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalSelection"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalShellType",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalShellType"
-	},
-	{
-		"Key": "ExtHostTerminalService$acceptTerminalTitleChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$acceptTerminalTitleChange"
-	},
-	{
-		"Key": "ExtHostTerminalService$activateLink",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$activateLink"
-	},
-	{
-		"Key": "ExtHostTerminalService$createContributedProfileTerminal",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$createContributedProfileTerminal"
-	},
-	{
-		"Key": "ExtHostTerminalService$initEnvironmentVariableCollections",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$initEnvironmentVariableCollections"
-	},
-	{
-		"Key": "ExtHostTerminalService$provideLinks",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideLinks"
-	},
-	{
-		"Key": "ExtHostTerminalService$provideTerminalCompletions",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideTerminalCompletions"
-	},
-	{
-		"Key": "ExtHostTerminalService$provideTerminalQuickFixes",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$provideTerminalQuickFixes"
-	},
-	{
-		"Key": "ExtHostTerminalService$startExtensionTerminal",
-		"Kind": "Request",
-		"Shape": "ExtHostTerminalService",
-		"Proxy": "$startExtensionTerminal"
-	},
-	{
-		"Key": "ExtHostTerminalShellIntegration$closeTerminal",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$closeTerminal"
-	},
-	{
-		"Key": "ExtHostTerminalShellIntegration$cwdChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$cwdChange"
-	},
-	{
-		"Key": "ExtHostTerminalShellIntegration$shellEnvChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellEnvChange"
-	},
-	{
-		"Key": "ExtHostTerminalShellIntegration$shellExecutionData",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionData"
-	},
-	{
-		"Key": "ExtHostTerminalShellIntegration$shellExecutionEnd",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionEnd"
-	},
-	{
-		"Key": "ExtHostTerminalShellIntegration$shellExecutionStart",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellExecutionStart"
-	},
-	{
-		"Key": "ExtHostTerminalShellIntegration$shellIntegrationChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTerminalShellIntegration",
-		"Proxy": "$shellIntegrationChange"
-	},
-	{
-		"Key": "ExtHostTesting$acceptDiff",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$acceptDiff"
-	},
-	{
-		"Key": "ExtHostTesting$cancelExtensionTestRun",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$cancelExtensionTestRun"
-	},
-	{
-		"Key": "ExtHostTesting$disposeRun",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$disposeRun"
-	},
-	{
-		"Key": "ExtHostTesting$disposeTestFollowups",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$disposeTestFollowups"
-	},
-	{
-		"Key": "ExtHostTesting$executeTestFollowup",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$executeTestFollowup"
-	},
-	{
-		"Key": "ExtHostTesting$getCoverageDetails",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$getCoverageDetails"
-	},
-	{
-		"Key": "ExtHostTesting$getTestsRelatedToCode",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$getTestsRelatedToCode"
-	},
-	{
-		"Key": "ExtHostTesting$provideTestFollowups",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$provideTestFollowups"
-	},
-	{
-		"Key": "ExtHostTesting$publishTestResults",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$publishTestResults"
-	},
-	{
-		"Key": "ExtHostTesting$runControllerTests",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$runControllerTests"
-	},
-	{
-		"Key": "ExtHostTesting$runTests",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$runControllerTests"
-	},
-	{
-		"Key": "ExtHostTesting$setDefaultRunProfiles",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$setDefaultRunProfiles"
-	},
-	{
-		"Key": "ExtHostTreeView$getChildren",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$getChildren"
-	},
-	{
-		"Key": "ExtHostTreeView$getTreeItem",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$resolve"
-	},
-	{
-		"Key": "ExtHostTreeViews$changeCheckboxState",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$changeCheckboxState"
-	},
-	{
-		"Key": "ExtHostTreeViews$hasResolve",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$hasResolve"
-	},
-	{
-		"Key": "ExtHostTunnelService$applyCandidateFilter",
-		"Kind": "Request",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$applyCandidateFilter"
-	},
-	{
-		"Key": "ExtHostTunnelService$closeTunnel",
-		"Kind": "Notification",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$closeTunnel"
-	},
-	{
-		"Key": "ExtHostTunnelService$forwardPort",
-		"Kind": "Request",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$forwardPort"
-	},
-	{
-		"Key": "ExtHostTunnelService$onDidTunnelsChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$onDidTunnelsChange"
-	},
-	{
-		"Key": "ExtHostTunnelService$providePortAttributes",
-		"Kind": "Request",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$providePortAttributes"
-	},
-	{
-		"Key": "ExtHostTunnelService$registerCandidateFinder",
-		"Kind": "Notification",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$registerCandidateFinder"
-	},
-	{
-		"Key": "ExtHostUriOpeners$canOpenUri",
-		"Kind": "Request",
-		"Shape": "ExtHostUriOpeners",
-		"Proxy": "$canOpenUri"
-	},
-	{
-		"Key": "ExtHostUriOpeners$openUri",
-		"Kind": "Request",
-		"Shape": "ExtHostUriOpeners",
-		"Proxy": "$openUri"
-	},
-	{
-		"Key": "ExtHostWebviewPanels$deserializeWebviewPanel",
-		"Kind": "Request",
-		"Shape": "ExtHostWebviewPanels",
-		"Proxy": "$deserializeWebviewPanel"
-	},
-	{
-		"Key": "ExtHostWebviews$onMissingCsp",
-		"Kind": "Notification",
-		"Shape": "ExtHostWebviews",
-		"Proxy": "$onMissingCsp"
-	},
-	{
-		"Key": "ExtHostWindow$onDidChangeActiveNativeWindowHandle",
-		"Kind": "Notification",
-		"Shape": "ExtHostWindow",
-		"Proxy": "$onDidChangeActiveNativeWindowHandle"
-	},
-	{
-		"Key": "ExtHostWindow$onDidChangeWindowActive",
-		"Kind": "Notification",
-		"Shape": "ExtHostWindow",
-		"Proxy": "$onDidChangeWindowActive"
-	},
-	{
-		"Key": "ExtHostWindow$onDidChangeWindowFocus",
-		"Kind": "Notification",
-		"Shape": "ExtHostWindow",
-		"Proxy": "$onDidChangeWindowFocus"
-	},
-	{
-		"Key": "ExtHostWorkspace$acceptWorkspaceFolderLocations",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$acceptWorkspaceFolderLocations"
-	},
-	{
-		"Key": "ExtHostWorkspace$getEditSessionIdentifier",
-		"Kind": "Request",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$getEditSessionIdentifier"
-	},
-	{
-		"Key": "ExtHostWorkspace$handleTextSearchResult",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$handleTextSearchResult"
-	},
-	{
-		"Key": "ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidChangeWorkspaceTrustedFolders"
-	},
-	{
-		"Key": "ExtHostWorkspace$onDidGrantWorkspaceTrust",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidGrantWorkspaceTrust"
-	},
-	{
-		"Key": "ExtHostWorkspace$onWillCreateEditSessionIdentity",
-		"Kind": "Request",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onWillCreateEditSessionIdentity"
-	},
-	{
-		"Key": "ExtHostWorkspace$provideCanonicalUri",
-		"Kind": "Request",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$provideCanonicalUri"
-	},
-	{
-		"Key": "ExtHostWorkspace$provideEditSessionIdentityMatch",
-		"Kind": "Request",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$provideEditSessionIdentityMatch"
-	},
-	{
-		"Key": "comments.createCommentThreadTemplate",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$createCommentThreadTemplate"
-	},
-	{
-		"Key": "comments.deleteCommentThread",
-		"Kind": "Notification",
-		"Shape": "ExtHostComments",
-		"Proxy": "$deleteCommentThread"
-	},
-	{
-		"Key": "comments.provideCommentingRanges",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$provideCommentingRanges"
-	},
-	{
-		"Key": "comments.setActiveComment",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$setActiveComment"
-	},
-	{
-		"Key": "comments.toggleReaction",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$toggleReaction"
-	},
-	{
-		"Key": "comments.updateCommentThread",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$updateCommentThread"
-	},
-	{
-		"Key": "comments.updateCommentThreadTemplate",
-		"Kind": "Request",
-		"Shape": "ExtHostComments",
-		"Proxy": "$updateCommentThreadTemplate"
-	},
-	{
-		"Key": "configuration.change",
-		"Kind": "Notification",
-		"Shape": "ExtHostConfiguration",
-		"Proxy": "$acceptConfigurationChanged"
-	},
-	{
-		"Key": "configuration.changed",
-		"Kind": "Notification",
-		"Shape": "ExtHostConfiguration",
-		"Proxy": "$acceptConfigurationChanged"
-	},
-	{
-		"Key": "dataChannels.onDidReceiveData",
-		"Kind": "Notification",
-		"Shape": "ExtHostDataChannels",
-		"Proxy": "$onDidReceiveData"
-	},
-	{
-		"Key": "debug.focusStackFrame",
-		"Kind": "Request",
-		"Shape": "ExtHostDebugService",
-		"Proxy": "$acceptStackFrameFocus"
-	},
-	{
-		"Key": "decorations.provide",
-		"Kind": "Request",
-		"Shape": "ExtHostDecorations",
-		"Proxy": "$provideDecorations"
-	},
-	{
-		"Key": "document.willSave",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocumentSaveParticipant",
-		"Proxy": "$participateInSave"
-	},
-	{
-		"Key": "editorInsets.onDidDispose",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorInsets",
-		"Proxy": "$onDidDispose"
-	},
-	{
-		"Key": "editorInsets.onDidReceiveMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditorInsets",
-		"Proxy": "$onDidReceiveMessage"
-	},
-	{
-		"Key": "extensionHost.close",
-		"Kind": "Notification",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$drainExtensionLocks"
-	},
-	{
-		"Key": "extensionHost.reload",
-		"Kind": "Notification",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$drainExtensionLocks"
-	},
-	{
-		"Key": "fs.acceptProviderInfos",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystemInfo",
-		"Proxy": "$acceptProviderInfos"
-	},
-	{
-		"Key": "fs.close",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$close"
-	},
-	{
-		"Key": "fs.copy",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$copy"
-	},
-	{
-		"Key": "fs.delete",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$delete"
-	},
-	{
-		"Key": "fs.mkdir",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$mkdir"
-	},
-	{
-		"Key": "fs.open",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$open"
-	},
-	{
-		"Key": "fs.read",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$read"
-	},
-	{
-		"Key": "fs.readFile",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$readFile"
-	},
-	{
-		"Key": "fs.readdir",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$readdir"
-	},
-	{
-		"Key": "fs.rename",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$rename"
-	},
-	{
-		"Key": "fs.stat",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$stat"
-	},
-	{
-		"Key": "fs.unwatch",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$unwatch"
-	},
-	{
-		"Key": "fs.watch",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$watch"
-	},
-	{
-		"Key": "fs.write",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$write"
-	},
-	{
-		"Key": "fs.writeFile",
-		"Kind": "Request",
-		"Shape": "ExtHostFileSystem",
-		"Proxy": "$writeFile"
-	},
-	{
-		"Key": "notebook.cancelCells",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$cancelCells"
-	},
-	{
-		"Key": "notebook.dataToNotebook",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$dataToNotebook"
-	},
-	{
-		"Key": "notebook.executeCells",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$executeCells"
-	},
-	{
-		"Key": "notebook.notebookToData",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$notebookToData"
-	},
-	{
-		"Key": "notebook.postRendererMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebookRenderers",
-		"Proxy": "$postRendererMessage"
-	},
-	{
-		"Key": "notebook.provideKernelSourceActions",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$provideKernelSourceActions"
-	},
-	{
-		"Key": "notebook.provideNotebookCellStatusBarItems",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$provideNotebookCellStatusBarItems"
-	},
-	{
-		"Key": "notebook.provideVariables",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebookKernels",
-		"Proxy": "$provideVariables"
-	},
-	{
-		"Key": "notebook.releaseNotebookCellStatusBarItems",
-		"Kind": "Notification",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$releaseNotebookCellStatusBarItems"
-	},
-	{
-		"Key": "notebook.saveNotebook",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$saveNotebook"
-	},
-	{
-		"Key": "notebook.searchInNotebooks",
-		"Kind": "Request",
-		"Shape": "ExtHostNotebook",
-		"Proxy": "$searchInNotebooks"
-	},
-	{
-		"Key": "profileContent.readProfile",
-		"Kind": "Request",
-		"Shape": "ExtHostProfileContentHandlers",
-		"Proxy": "$readProfile"
-	},
-	{
-		"Key": "profileContent.saveProfile",
-		"Kind": "Request",
-		"Shape": "ExtHostProfileContentHandlers",
-		"Proxy": "$saveProfile"
-	},
-	{
-		"Key": "progress.cancel",
-		"Kind": "Notification",
-		"Shape": "ExtHostProgress",
-		"Proxy": "$acceptProgressCanceled"
-	},
-	{
-		"Key": "quickDiff.acceptSourceControlDiffInformation",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickDiff",
-		"Proxy": "$acceptSourceControlDiffInformation"
-	},
-	{
-		"Key": "quickDiff.provideOriginalResource",
-		"Kind": "Request",
-		"Shape": "ExtHostQuickDiff",
-		"Proxy": "$provideOriginalResource"
-	},
-	{
-		"Key": "quickInput.onDidAccept",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onDidAccept"
-	},
-	{
-		"Key": "quickInput.onDidChangeActive",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onDidChangeActive"
-	},
-	{
-		"Key": "quickInput.onDidChangeSelection",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onDidChangeSelection"
-	},
-	{
-		"Key": "quickInput.onDidChangeValue",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onDidChangeValue"
-	},
-	{
-		"Key": "quickInput.onDidHide",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onDidHide"
-	},
-	{
-		"Key": "quickInput.onDidTriggerButton",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onDidTriggerButton"
-	},
-	{
-		"Key": "quickInput.onDidTriggerItemButton",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onDidTriggerItemButton"
-	},
-	{
-		"Key": "quickInput.onItemSelected",
-		"Kind": "Notification",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$onItemSelected"
-	},
-	{
-		"Key": "quickInput.poll",
-		"Kind": "Request",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$pollQuickInput"
-	},
-	{
-		"Key": "quickInput.resolveInput",
-		"Kind": "Request",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$resolveInput"
-	},
-	{
-		"Key": "quickInput.resolveShow",
-		"Kind": "Request",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$resolveShow"
-	},
-	{
-		"Key": "quickInput.validate",
-		"Kind": "Request",
-		"Shape": "ExtHostQuickOpen",
-		"Proxy": "$validateInput"
-	},
-	{
-		"Key": "scm.provideArtifactGroups",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideArtifactGroups"
-	},
-	{
-		"Key": "scm.provideArtifacts",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideArtifacts"
-	},
-	{
-		"Key": "scm.provideHistoryItemChanges",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemChanges"
-	},
-	{
-		"Key": "scm.provideHistoryItemRefs",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemRefs"
-	},
-	{
-		"Key": "scm.provideHistoryItems",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItems"
-	},
-	{
-		"Key": "scm.provideOriginalResource",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideOriginalResource"
-	},
-	{
-		"Key": "scm.provideSecondaryOriginalResource",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideSecondaryOriginalResource"
-	},
-	{
-		"Key": "scm.resolveHistoryItem",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItem"
-	},
-	{
-		"Key": "scm.resolveHistoryItemChangeRangeChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChangeRangeChatContext"
-	},
-	{
-		"Key": "scm.resolveHistoryItemChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChatContext"
-	},
-	{
-		"Key": "scm.resolveHistoryItemRefsCommonAncestor",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemRefsCommonAncestor"
-	},
-	{
-		"Key": "scm.validateInput",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$validateInput"
-	},
-	{
-		"Key": "search.clearCache",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$clearCache"
-	},
-	{
-		"Key": "search.enableExtensionHostSearch",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$enableExtensionHostSearch"
-	},
-	{
-		"Key": "search.getAIName",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$getAIName"
-	},
-	{
-		"Key": "search.provideAITextSearchResults",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$provideAITextSearchResults"
-	},
-	{
-		"Key": "search.provideFileSearchResults",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$provideFileSearchResults"
-	},
-	{
-		"Key": "search.provideTextSearchResults",
-		"Kind": "Request",
-		"Shape": "ExtHostSearch",
-		"Proxy": "$provideTextSearchResults"
-	},
-	{
-		"Key": "test.acceptDiff",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$acceptDiff"
-	},
-	{
-		"Key": "test.cancelExtensionTestRun",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$cancelExtensionTestRun"
-	},
-	{
-		"Key": "test.configureRunProfile",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$configureRunProfile"
-	},
-	{
-		"Key": "test.disposeRun",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$disposeRun"
-	},
-	{
-		"Key": "test.disposeTestFollowups",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$disposeTestFollowups"
-	},
-	{
-		"Key": "test.executeTestFollowup",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$executeTestFollowup"
-	},
-	{
-		"Key": "test.expandTest",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$expandTest"
-	},
-	{
-		"Key": "test.getCoverageDetails",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$getCoverageDetails"
-	},
-	{
-		"Key": "test.getRelatedCode",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$getCodeRelatedToTest"
-	},
-	{
-		"Key": "test.getTestsRelatedToCode",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$getTestsRelatedToCode"
-	},
-	{
-		"Key": "test.poll",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$pollTests"
-	},
-	{
-		"Key": "test.provideTestFollowups",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$provideTestFollowups"
-	},
-	{
-		"Key": "test.publishTestResults",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$publishTestResults"
-	},
-	{
-		"Key": "test.refreshTests",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$refreshTests"
-	},
-	{
-		"Key": "test.runTests",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$runControllerTests"
-	},
-	{
-		"Key": "test.setDefaultRunProfiles",
-		"Kind": "Notification",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$setDefaultRunProfiles"
-	},
-	{
-		"Key": "test.startContinuousRun",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$startContinuousRun"
-	},
-	{
-		"Key": "test.syncTests",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$syncTests"
-	},
-	{
-		"Key": "tree.handleDrag",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$handleDrag"
-	},
-	{
-		"Key": "tree.handleDrop",
-		"Kind": "Request",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$handleDrop"
-	},
-	{
-		"Key": "tree.releaseDragOperation",
-		"Kind": "Notification",
-		"Shape": "ExtHostTreeViews",
-		"Proxy": "$releaseDragOperation"
-	},
-	{
-		"Key": "tunnel.forwardPort",
-		"Kind": "Request",
-		"Shape": "ExtHostTunnelService",
-		"Proxy": "$forwardPort"
-	},
-	{
-		"Key": "uri.handle",
-		"Kind": "Request",
-		"Shape": "ExtHostUrls",
-		"Proxy": "$handleExternalUri"
-	},
-	{
-		"Key": "url:openExternal",
-		"Kind": "Notification",
-		"Shape": "ExtHostUriOpeners",
-		"Proxy": "$openUri"
-	},
-	{
-		"Key": "webview.deserialize",
-		"Kind": "Request",
-		"Shape": "ExtHostWebviewPanels",
-		"Proxy": "$deserializeWebviewPanel"
-	},
-	{
-		"Key": "webview.dispose",
-		"Kind": "Notification",
-		"Shape": "ExtHostWebviewViews|ExtHostWebviewPanels",
-		"Proxy": "$disposeWebviewView|$onDidDisposeWebviewPanel"
-	},
-	{
-		"Key": "webview.message",
-		"Kind": "Notification",
-		"Shape": "ExtHostWebviews",
-		"Proxy": "$onMessage"
-	},
-	{
-		"Key": "webview.resolveView",
-		"Kind": "Request",
-		"Shape": "ExtHostWebviewViews",
-		"Proxy": "$resolveWebviewView"
-	},
-	{
-		"Key": "webview.viewState",
-		"Kind": "Notification",
-		"Shape": "ExtHostWebviewViews|ExtHostWebviewPanels",
-		"Proxy": "$onDidChangeWebviewViewVisibility|$onDidChangeWebviewPanelViewStates"
-	},
-	{
-		"Key": "window.didChangeActiveTextEditor",
-		"Kind": "Notification",
-		"Shape": "ExtHostDocumentsAndEditors",
-		"Proxy": "$acceptDocumentsAndEditorsDelta"
-	},
-	{
-		"Key": "window.didChangeTextEditorSelection",
-		"Kind": "Notification",
-		"Shape": "ExtHostEditors",
-		"Proxy": "$acceptEditorPropertiesChanged"
-	}
-];
+export const RouteFacts: ReadonlyArray<{ readonly Key: string; readonly Kind: "Notification" | "Request"; readonly Shape: string; readonly Proxy: string }> = ((Strings: readonly string[]) => ([
+	["$acceptActiveColorTheme", 0, 0, 1],
+	["$acceptConfigurationChanged", 0, 2, 3],
+	["$acceptDebugSessionNameChanged", 0, 4, 5],
+	["$acceptDefaultProfile", 0, 6, 7],
+	["$acceptDiagnosticsChanged", 0, 8, 9],
+	["$acceptDidCreateFiles", 0, 10, 11],
+	["$acceptDidDeleteFiles", 0, 10, 11],
+	["$acceptDidExecuteCommand", 0, 6, 12],
+	["$acceptDidRenameFiles", 0, 10, 11],
+	["$acceptDirtyStateChanged", 0, 13, 14],
+	["$acceptDocumentAndEditorsDelta", 0, 15, 16],
+	["$acceptEditorTabModel", 0, 17, 18],
+	["$acceptEditorViewColumns", 0, 19, 20],
+	["$acceptEditorVisibleRangesChanged", 0, 21, 22],
+	["$acceptEmbeddingModels", 0, 23, 24],
+	["$acceptEncodingChanged", 0, 13, 25],
+	["$acceptExecutedTerminalCommand", 0, 6, 12],
+	["$acceptInlineCompletionsUnificationState", 0, 26, 27],
+	["$acceptKernelMessageFromRenderer", 0, 28, 29],
+	["$acceptLanguageIds", 0, 30, 31],
+	["$acceptLinkPresentation", 0, 32, 33],
+	["$acceptLinkPresentationRules", 0, 32, 34],
+	["$acceptMarkersChange", 0, 8, 9],
+	["$acceptModelAdded", 0, 35, 36],
+	["$acceptModelChanged", 0, 13, 37],
+	["$acceptModelLanguageChanged", 0, 13, 38],
+	["$acceptModelRemoved", 0, 35, 36],
+	["$acceptModelSaved", 0, 13, 39],
+	["$acceptNotebookAssociation", 0, 28, 40],
+	["$acceptProcessAckDataEvent", 0, 6, 41],
+	["$acceptProcessInput", 0, 6, 42],
+	["$acceptProcessRequestCwd", 0, 6, 43],
+	["$acceptProcessRequestInitialCwd", 0, 6, 44],
+	["$acceptProcessRequestLatency", 1, 6, 45],
+	["$acceptProcessResize", 0, 6, 46],
+	["$acceptProcessShutdown", 0, 6, 47],
+	["$acceptReadonlyStateChanged", 0, 13, 48],
+	["$acceptSourceControlDiffInformation", 0, 49, 50],
+	["$acceptStaticEntries", 0, 51, 52],
+	["$acceptSyntaxHighlightingThemeChanged", 0, 30, 53],
+	["$acceptTabGroupUpdate", 0, 17, 54],
+	["$acceptTabOperation", 0, 17, 55],
+	["$acceptTabsChanged", 0, 17, 18],
+	["$acceptTerminalClosed", 0, 6, 56],
+	["$acceptTerminalCwdChange", 0, 57, 58],
+	["$acceptTerminalDimensions", 0, 6, 59],
+	["$acceptTerminalInteraction", 0, 6, 60],
+	["$acceptTerminalMaximumDimensions", 0, 6, 61],
+	["$acceptTerminalOpened", 0, 6, 62],
+	["$acceptTerminalProcessData", 0, 6, 63],
+	["$acceptTerminalProcessExit", 0, 6, 56],
+	["$acceptTerminalProcessId", 0, 6, 64],
+	["$acceptTerminalSelection", 0, 6, 65],
+	["$acceptTerminalShellExecutionEnd", 0, 57, 66],
+	["$acceptTerminalShellExecutionStart", 0, 57, 67],
+	["$acceptTerminalShellIntegrationActivated", 0, 57, 68],
+	["$acceptTerminalStateChanged", 0, 6, 60],
+	["$acceptTextEditorDiffInformationChanged", 0, 21, 69],
+	["$acceptTextEditorOptionsChanged", 0, 21, 22],
+	["$acceptTextEditorViewColumnChanged", 0, 21, 70],
+	["$acceptValue", 0, 71, 72],
+	["$acceptVisibleEditorsChanged", 0, 35, 36],
+	["$acceptVisibleRangesChanged", 0, 21, 22],
+	["$acceptWorkspaceData", 0, 73, 74],
+	["$acceptWorkspaceFolderLocations", 0, 73, 75],
+	["$activate", 1, 76, 77],
+	["$activateByEvent", 1, 76, 78],
+	["$activateLink", 0, 6, 79],
+	["$canOpenUri", 1, 80, 81],
+	["$cancelCells", 1, 28, 82],
+	["$captureCustomTextEditorViewState", 1, 83, 84],
+	["$changeCheckboxState", 0, 85, 86],
+	["$clearCache", 1, 87, 88],
+	["$closeTerminal", 0, 57, 89],
+	["$closeTunnel", 0, 90, 91],
+	["$createCommentThreadTemplate", 1, 92, 93],
+	["$createContributedProfileTerminal", 1, 6, 94],
+	["$createLinkPresentationWatcher", 1, 32, 95],
+	["$createSession", 1, 96, 97],
+	["$createSessionFromChallenges", 1, 96, 98],
+	["$cwdChange", 0, 57, 58],
+	["$deleteCommentThread", 0, 92, 99],
+	["$deltaExtensions", 1, 76, 100],
+	["$deltaWorkSpaceFolders", 0, 73, 74],
+	["$disposeCustomTextEditorNavigation", 0, 83, 101],
+	["$disposeLinkPresentationWatcher", 0, 32, 102],
+	["$enableExtensionHostSearch", 1, 87, 103],
+	["$executeCells", 1, 28, 104],
+	["$expandEnvironmentVariables", 1, 105, 106],
+	["$extensionTestsExecute", 1, 76, 107],
+	["$fileWatcher:event", 0, 10, 108],
+	["$findExecutable", 1, 109, 110],
+	["$freeInlineCompletionsList", 0, 26, 111],
+	["$getAIName", 1, 87, 112],
+	["$getChildren", 1, 85, 113],
+	["$getSessions", 1, 96, 114],
+	["$getSessionsFromChallenges", 1, 96, 115],
+	["$handleInlineCompletionDidShow", 0, 26, 116],
+	["$handleInlineCompletionEndOfLifetime", 0, 26, 117],
+	["$handleInlineCompletionPartialAccept", 0, 26, 118],
+	["$handleInlineCompletionRejection", 0, 26, 119],
+	["$handleInlineCompletionSetCurrentModelId", 0, 26, 120],
+	["$handleInlineCompletionSetProviderOption", 0, 26, 121],
+	["$handleTextSearchResult", 0, 73, 122],
+	["$hasResolve", 1, 85, 123],
+	["$initEnvironmentVariableCollections", 0, 6, 124],
+	["$initializeConfiguration", 0, 2, 125],
+	["$initializeTelemetryLevel", 0, 126, 127],
+	["$jsonTasksSupported", 1, 109, 128],
+	["$onDidChangeActiveNativeWindowHandle", 0, 129, 130],
+	["$onDidChangeAuthenticationSessions", 0, 96, 131],
+	["$onDidChangeBreakpoints", 0, 4, 132],
+	["$onDidChangeDynamicAuthProviderTokens", 0, 96, 133],
+	["$onDidChangeMcpServerDefinitions", 0, 105, 134],
+	["$onDidChangeOnBatteryPower", 0, 135, 136],
+	["$onDidChangePassword", 0, 137, 138],
+	["$onDidChangeSpeedLimit", 0, 135, 139],
+	["$onDidChangeTelemetryLevel", 0, 126, 140],
+	["$onDidChangeThermalState", 0, 135, 141],
+	["$onDidChangeWindowActive", 0, 129, 142],
+	["$onDidChangeWindowFocus", 0, 129, 143],
+	["$onDidChangeWorkspaceTrustedFolders", 0, 73, 144],
+	["$onDidDispose", 0, 145, 146],
+	["$onDidEndTaskProblemMatchers", 0, 109, 147],
+	["$onDidGrantWorkspaceTrust", 0, 73, 148],
+	["$onDidLockScreen", 0, 135, 149],
+	["$onDidReceiveData", 0, 32, 150],
+	["$onDidReceiveMessage", 0, 151, 152],
+	["$onDidResume", 0, 135, 153],
+	["$onDidStartTaskProblemMatchers", 0, 109, 154],
+	["$onDidSuspend", 0, 135, 155],
+	["$onDidTunnelsChange", 0, 90, 156],
+	["$onDidUnlockScreen", 0, 135, 157],
+	["$onDidUnregisterAuthenticationProvider", 0, 96, 158],
+	["$onFileEvent", 0, 10, 108],
+	["$onMessage", 0, 151, 152],
+	["$onMissingCsp", 0, 151, 159],
+	["$onWillRunFileOperation", 1, 10, 160],
+	["$onWillShutdown", 0, 135, 161],
+	["$openUri", 1, 80, 162],
+	["$postRendererMessage", 0, 163, 164],
+	["$prepareCallHierarchy", 1, 26, 165],
+	["$prepareCallHierarchyItems", 1, 26, 165],
+	["$prepareDocumentPaste", 1, 26, 166],
+	["$prepareTypeHierarchy", 1, 26, 167],
+	["$prepareTypeHierarchyItems", 1, 26, 167],
+	["$provideAITextSearchResults", 1, 87, 168],
+	["$provideCallHierarchyIncomingCalls", 1, 26, 169],
+	["$provideCallHierarchyOutgoingCalls", 1, 26, 170],
+	["$provideCanonicalUri", 1, 73, 171],
+	["$provideCodeActions", 1, 26, 172],
+	["$provideCodeLenses", 1, 26, 173],
+	["$provideColorPresentations", 1, 26, 174],
+	["$provideCommentingRanges", 1, 92, 175],
+	["$provideCompletionItems", 1, 26, 176],
+	["$provideDeclaration", 1, 26, 177],
+	["$provideDefinition", 1, 26, 178],
+	["$provideDocumentColors", 1, 26, 179],
+	["$provideDocumentFormattingEdits", 1, 26, 180],
+	["$provideDocumentHighlights", 1, 26, 181],
+	["$provideDocumentLinks", 1, 26, 182],
+	["$provideDocumentOnDropEdits", 1, 26, 183],
+	["$provideDocumentRangeFormattingEdits", 1, 26, 184],
+	["$provideDocumentRangeSemanticTokens", 1, 26, 185],
+	["$provideDocumentRangesFormattingEdits", 1, 26, 186],
+	["$provideDocumentSemanticTokens", 1, 26, 187],
+	["$provideDocumentSymbols", 1, 26, 188],
+	["$provideEvaluatableExpression", 1, 26, 189],
+	["$provideFileDecoration", 1, 190, 191],
+	["$provideFileSearchResults", 1, 87, 192],
+	["$provideFoldingRanges", 1, 26, 193],
+	["$provideHover", 1, 26, 194],
+	["$provideImplementation", 1, 26, 195],
+	["$provideInlayHints", 1, 26, 196],
+	["$provideInlineCompletions", 1, 26, 197],
+	["$provideInlineValues", 1, 26, 198],
+	["$provideKernelSourceActions", 1, 28, 199],
+	["$provideLinkedEditingRanges", 1, 26, 200],
+	["$provideLinks", 1, 6, 201],
+	["$provideMultiDocumentHighlights", 1, 26, 202],
+	["$provideNewSymbolNames", 1, 26, 203],
+	["$provideOnTypeFormattingEdits", 1, 26, 204],
+	["$providePasteEdits", 1, 26, 205],
+	["$provideReferences", 1, 26, 206],
+	["$provideRenameEdits", 1, 26, 207],
+	["$provideSelectionRanges", 1, 26, 208],
+	["$provideShare", 1, 209, 210],
+	["$provideSignatureHelp", 1, 26, 211],
+	["$provideStructuralDiff", 1, 26, 212],
+	["$provideTerminalCompletions", 1, 6, 213],
+	["$provideTerminalQuickFixes", 1, 6, 214],
+	["$provideTextDocumentContent", 1, 215, 216],
+	["$provideTextSearchResults", 1, 87, 217],
+	["$provideTreeChildren", 1, 85, 113],
+	["$provideTypeDefinition", 1, 26, 218],
+	["$provideTypeHierarchySubtypes", 1, 26, 219],
+	["$provideTypeHierarchySupertypes", 1, 26, 220],
+	["$provideVariables", 1, 28, 221],
+	["$provideWorkspaceSymbols", 1, 26, 222],
+	["$readProfile", 1, 223, 224],
+	["$registerCandidateFinder", 0, 90, 225],
+	["$registerDynamicAuthProvider", 1, 96, 226],
+	["$registerXaaAuthProvider", 1, 96, 227],
+	["$releaseCallHierarchy", 0, 26, 228],
+	["$releaseCodeActions", 0, 26, 229],
+	["$releaseCodeLenses", 0, 26, 230],
+	["$releaseCompletionItems", 0, 26, 231],
+	["$releaseCustomTextEditorViewState", 0, 83, 232],
+	["$releaseDocumentLinks", 0, 26, 233],
+	["$releaseDocumentOnDropEdits", 0, 26, 234],
+	["$releaseDocumentSemanticTokens", 0, 26, 235],
+	["$releaseHover", 0, 26, 236],
+	["$releaseInlayHints", 0, 26, 237],
+	["$releasePasteEdits", 0, 26, 238],
+	["$releaseSignatureHelp", 0, 26, 239],
+	["$releaseTypeHierarchy", 0, 26, 240],
+	["$releaseWorkspaceSymbols", 0, 26, 241],
+	["$removeSession", 1, 96, 242],
+	["$resolveCodeAction", 1, 26, 243],
+	["$resolveCodeLens", 1, 26, 244],
+	["$resolveCompletionItem", 1, 26, 245],
+	["$resolveCustomTextEditorNavigation", 1, 83, 246],
+	["$resolveDocumentLink", 1, 26, 247],
+	["$resolveDropEdit", 1, 26, 248],
+	["$resolveInlayHint", 1, 26, 249],
+	["$resolveMcpLaunch", 1, 105, 250],
+	["$resolveMcpPolicyVariables", 1, 105, 251],
+	["$resolvePasteEdit", 1, 26, 252],
+	["$resolveRenameLocation", 1, 26, 253],
+	["$resolveTask", 1, 109, 254],
+	["$resolveVariables", 1, 109, 255],
+	["$resolveWorkspaceSymbol", 1, 26, 256],
+	["$restoreCustomTextEditorViewState", 1, 83, 257],
+	["$revealCustomEditorOutlineSymbol", 1, 83, 258],
+	["$revealCustomTextEditorRange", 1, 83, 259],
+	["$saveNotebook", 1, 15, 260],
+	["$saveProfile", 1, 223, 261],
+	["$searchInNotebooks", 1, 15, 262],
+	["$sendMessage", 0, 105, 263],
+	["$setActiveComment", 1, 92, 264],
+	["$setLogLevel", 0, 265, 266],
+	["$setVisibleChannel", 0, 267, 268],
+	["$setWordDefinitions", 0, 26, 269],
+	["$shellEnvChange", 0, 57, 270],
+	["$shellExecutionData", 0, 57, 271],
+	["$shellExecutionEnd", 0, 57, 66],
+	["$shellExecutionStart", 0, 57, 67],
+	["$shellIntegrationChange", 0, 57, 68],
+	["$shutdown", 0, 76, 272],
+	["$startExtensionTerminal", 1, 6, 273],
+	["$startMcp", 0, 105, 274],
+	["$startSearch", 1, 275, 276],
+	["$stopMcp", 0, 105, 277],
+	["$substituteVariables", 1, 105, 278],
+	["$supportsAutomaticNewSymbolNamesTriggerKind", 1, 26, 279],
+	["$test_down", 1, 76, 280],
+	["$test_latency", 1, 76, 281],
+	["$test_up", 1, 76, 282],
+	["$toggleReaction", 1, 92, 283],
+	["$treeView:checkboxChanged", 0, 85, 86],
+	["$treeView:collapseElement", 0, 85, 284],
+	["$treeView:expandElement", 0, 85, 284],
+	["$treeView:selectionChanged", 0, 85, 285],
+	["$treeView:visibilityChanged", 0, 85, 286],
+	["$updateCommentThread", 1, 92, 287],
+	["$updateCommentThreadTemplate", 1, 92, 288],
+	["$waitForInitialCollectionProviders", 1, 105, 289],
+	["ExtHostAiEmbeddingVector$provideAiEmbeddingVector", 1, 290, 291],
+	["ExtHostAiRelatedInformation$provideAiRelatedInformation", 1, 292, 293],
+	["ExtHostAiSettingsSearch$startSearch", 1, 275, 276],
+	["ExtHostAuthentication$createSession", 1, 96, 97],
+	["ExtHostAuthentication$createSessionFromChallenges", 1, 96, 98],
+	["ExtHostAuthentication$getAccounts", 1, 96, 114],
+	["ExtHostAuthentication$getSession", 1, 96, 114],
+	["ExtHostAuthentication$getSessions", 1, 96, 114],
+	["ExtHostAuthentication$getSessionsFromChallenges", 1, 96, 115],
+	["ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens", 0, 96, 133],
+	["ExtHostAuthentication$onDidUnregisterAuthenticationProvider", 0, 96, 158],
+	["ExtHostAuthentication$registerDynamicAuthProvider", 1, 96, 226],
+	["ExtHostAuthentication$registerXaaAuthProvider", 1, 96, 227],
+	["ExtHostAuthentication$removeSession", 1, 96, 242],
+	["ExtHostBrowsers$onCDPSessionClosed", 0, 294, 295],
+	["ExtHostBrowsers$onCDPSessionMessage", 0, 294, 296],
+	["ExtHostBrowsers$onDidChangeActiveBrowserTab", 0, 294, 297],
+	["ExtHostBrowsers$onDidChangeBrowserTabState", 0, 294, 298],
+	["ExtHostBrowsers$onDidCloseBrowserTab", 0, 294, 299],
+	["ExtHostBrowsers$onDidOpenBrowserTab", 0, 294, 300],
+	["ExtHostChatAgents2$invokeAgent", 1, 301, 302],
+	["ExtHostChatAgents2$onDidChangeCustomAgents", 0, 301, 303],
+	["ExtHostChatAgents2$onDidChangeHooks", 0, 301, 304],
+	["ExtHostChatAgents2$onDidChangeInstructions", 0, 301, 305],
+	["ExtHostChatAgents2$onDidChangePlugins", 0, 301, 306],
+	["ExtHostChatAgents2$onDidChangeSkills", 0, 301, 307],
+	["ExtHostChatAgents2$onDidChangeSlashCommands", 0, 301, 308],
+	["ExtHostChatAgents2$provideChatSummary", 1, 301, 309],
+	["ExtHostChatAgents2$provideChatTitle", 1, 301, 310],
+	["ExtHostChatAgents2$provideFollowups", 1, 301, 311],
+	["ExtHostChatAgents2$providePromptFiles", 1, 301, 312],
+	["ExtHostChatAgents2$setRequestTools", 0, 301, 313],
+	["ExtHostChatAgents2$setYieldRequested", 0, 301, 314],
+	["ExtHostChatProvider$acceptResponseDone", 0, 315, 316],
+	["ExtHostChatProvider$acceptResponsePart", 0, 315, 317],
+	["ExtHostChatProvider$cancelLanguageModelChatRequest", 0, 315, 318],
+	["ExtHostChatProvider$isFileIgnored", 1, 315, 319],
+	["ExtHostChatProvider$onChatModelsChange", 0, 315, 320],
+	["ExtHostChatProvider$provideLanguageModelChatInfo", 1, 315, 321],
+	["ExtHostChatProvider$providePromptFiles", 1, 301, 312],
+	["ExtHostChatProvider$provideTokenLength", 1, 315, 322],
+	["ExtHostChatProvider$startChatRequest", 1, 315, 323],
+	["ExtHostChatProvider$updateModelAccesslist", 0, 315, 324],
+	["ExtHostChatSkills$invokeTool", 1, 325, 326],
+	["ExtHostCommands$ExecuteContributedCommand", 1, 327, 328],
+	["ExtHostComments$createCommentThreadTemplate", 1, 92, 93],
+	["ExtHostComments$deleteCommentThread", 0, 92, 99],
+	["ExtHostComments$provideCommentingRanges", 1, 92, 175],
+	["ExtHostComments$setActiveComment", 1, 92, 264],
+	["ExtHostComments$toggleReaction", 1, 92, 283],
+	["ExtHostComments$updateCommentThread", 1, 92, 287],
+	["ExtHostComments$updateCommentThreadTemplate", 1, 92, 288],
+	["ExtHostCustomEditors$backup", 1, 83, 329],
+	["ExtHostCustomEditors$captureCustomTextEditorViewState", 1, 83, 84],
+	["ExtHostCustomEditors$createCustomDocument", 1, 83, 330],
+	["ExtHostCustomEditors$disposeCustomDocument", 0, 83, 331],
+	["ExtHostCustomEditors$disposeCustomTextEditorNavigation", 0, 83, 101],
+	["ExtHostCustomEditors$disposeEdits", 0, 83, 332],
+	["ExtHostCustomEditors$onMoveCustomEditor", 0, 83, 333],
+	["ExtHostCustomEditors$onSave", 1, 83, 334],
+	["ExtHostCustomEditors$onSaveAs", 1, 83, 335],
+	["ExtHostCustomEditors$onSaveCustomDocument", 1, 83, 334],
+	["ExtHostCustomEditors$redo", 1, 83, 336],
+	["ExtHostCustomEditors$releaseCustomTextEditorViewState", 0, 83, 232],
+	["ExtHostCustomEditors$resolveCustomEditor", 0, 83, 337],
+	["ExtHostCustomEditors$resolveCustomEditorInlineDiff", 1, 83, 338],
+	["ExtHostCustomEditors$resolveCustomEditorOutline", 1, 83, 339],
+	["ExtHostCustomEditors$resolveCustomEditorSideBySideDiff", 1, 83, 340],
+	["ExtHostCustomEditors$resolveCustomTextEditorNavigation", 1, 83, 246],
+	["ExtHostCustomEditors$restoreCustomTextEditorViewState", 1, 83, 257],
+	["ExtHostCustomEditors$revealCustomEditorOutlineSymbol", 1, 83, 258],
+	["ExtHostCustomEditors$revealCustomTextEditorRange", 1, 83, 259],
+	["ExtHostCustomEditors$revert", 1, 83, 341],
+	["ExtHostCustomEditors$undo", 1, 83, 342],
+	["ExtHostDataChannels$acceptLinkPresentation", 0, 32, 33],
+	["ExtHostDataChannels$acceptLinkPresentationRules", 0, 32, 34],
+	["ExtHostDataChannels$createLinkPresentationWatcher", 1, 32, 95],
+	["ExtHostDataChannels$disposeLinkPresentationWatcher", 0, 32, 102],
+	["ExtHostDataChannels$onDidReceiveData", 0, 32, 150],
+	["ExtHostDebug$createDebugAdapterDescriptor", 1, 4, 343],
+	["ExtHostDebug$onDidChangeActiveDebugSession", 0, 4, 344],
+	["ExtHostDebug$onDidReceiveDebugSessionCustomEvent", 0, 4, 345],
+	["ExtHostDebug$onDidStartDebugSession", 0, 4, 346],
+	["ExtHostDebug$onDidTerminateDebugSession", 0, 4, 347],
+	["ExtHostDebug$provideDebugConfigurations", 1, 4, 348],
+	["ExtHostDebug$resolveDebugConfiguration", 1, 4, 349],
+	["ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables", 1, 4, 350],
+	["ExtHostDebug$sendDAMessage", 0, 4, 351],
+	["ExtHostDebug$sendDAPRequest", 0, 4, 351],
+	["ExtHostDebug$startDASession", 1, 4, 352],
+	["ExtHostDebug$stopDASession", 1, 4, 353],
+	["ExtHostDebug$substituteVariables", 1, 4, 278],
+	["ExtHostDebugService$acceptBreakpointsDelta", 0, 4, 132],
+	["ExtHostDebugService$acceptDebugSessionActiveChanged", 0, 4, 344],
+	["ExtHostDebugService$acceptDebugSessionCustomEvent", 0, 4, 345],
+	["ExtHostDebugService$acceptDebugSessionNameChanged", 0, 4, 5],
+	["ExtHostDebugService$acceptDebugSessionStarted", 0, 4, 346],
+	["ExtHostDebugService$acceptDebugSessionStarted", 1, 4, 346],
+	["ExtHostDebugService$acceptDebugSessionTerminated", 0, 4, 347],
+	["ExtHostDebugService$acceptDebugSessionTerminated", 1, 4, 347],
+	["ExtHostDebugService$acceptStackFrameFocus", 0, 4, 354],
+	["ExtHostDebugService$acceptStackFrameFocus", 1, 4, 354],
+	["ExtHostDebugService$disposeDebugVisualizers", 0, 4, 355],
+	["ExtHostDebugService$disposeVisualizedTree", 0, 4, 356],
+	["ExtHostDebugService$editVisualizerTreeItem", 1, 4, 357],
+	["ExtHostDebugService$executeDebugVisualizerCommand", 0, 4, 358],
+	["ExtHostDebugService$getVisualizerTreeItem", 1, 4, 359],
+	["ExtHostDebugService$getVisualizerTreeItemChildren", 1, 4, 360],
+	["ExtHostDebugService$provideDebugVisualizers", 1, 4, 361],
+	["ExtHostDebugService$resolveDebugVisualizer", 1, 4, 362],
+	["ExtHostDebugService$sendDAMessage", 0, 4, 351],
+	["ExtHostDebugService$sendDAMessage", 1, 4, 351],
+	["ExtHostDocumentContentProviders$provideTextDocumentContent", 1, 215, 216],
+	["ExtHostDocuments$acceptDirtyStateChanged", 0, 13, 14],
+	["ExtHostDocuments$acceptEncodingChanged", 0, 13, 25],
+	["ExtHostDocuments$acceptModelLanguageChanged", 0, 13, 38],
+	["ExtHostDocuments$acceptReadonlyStateChanged", 0, 13, 48],
+	["ExtHostDocumentsAndEditors$acceptDocumentsAndEditorsDelta", 0, 35, 36],
+	["ExtHostEditorInsets$onDidDispose", 0, 145, 146],
+	["ExtHostEditorInsets$onDidReceiveMessage", 0, 145, 363],
+	["ExtHostEditorTabs$acceptEditorTabModel", 0, 17, 18],
+	["ExtHostEditorTabs$acceptTabGroupUpdate", 0, 17, 54],
+	["ExtHostEditorTabs$acceptTabOperation", 0, 17, 55],
+	["ExtHostEditors$acceptEditorDiffInformation", 0, 21, 69],
+	["ExtHostEditors$acceptEditorPositionData", 0, 21, 70],
+	["ExtHostEditors$acceptEditorPropertiesChanged", 0, 21, 22],
+	["ExtHostEditors$acceptEditorVisibleRangesChanged", 0, 21, 22],
+	["ExtHostEmbeddings$acceptEmbeddingModels", 0, 23, 24],
+	["ExtHostEmbeddings$provideEmbeddings", 1, 23, 364],
+	["ExtHostFileSystemEventService$onWillRunFileOperation", 1, 10, 160],
+	["ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState", 0, 26, 27],
+	["ExtHostLanguageFeatures$setWordDefinitions", 0, 26, 269],
+	["ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind", 1, 26, 279],
+	["ExtHostLanguageModelTools$countTokensForInvocation", 1, 325, 365],
+	["ExtHostLanguageModelTools$handleToolStream", 1, 325, 366],
+	["ExtHostLanguageModelTools$invokeTool", 1, 325, 326],
+	["ExtHostLanguageModelTools$onDidChangeTools", 0, 325, 367],
+	["ExtHostLanguageModelTools$prepareToolInvocation", 1, 325, 368],
+	["ExtHostLanguages$acceptLanguageIds", 0, 30, 31],
+	["ExtHostLanguages$acceptSyntaxHighlightingThemeChanged", 0, 30, 53],
+	["ExtHostLogLevelServiceShape$setLogLevel", 0, 265, 266],
+	["ExtHostLoggerService$setLogLevel", 0, 265, 266],
+	["ExtHostMcp$expandEnvironmentVariables", 1, 105, 106],
+	["ExtHostMcp$onDidChangeMcpServerDefinitions", 0, 105, 134],
+	["ExtHostMcp$resolveMcpLaunch", 1, 105, 250],
+	["ExtHostMcp$resolveMcpPolicyVariables", 1, 105, 251],
+	["ExtHostMcp$sendMessage", 0, 105, 263],
+	["ExtHostMcp$startMcp", 0, 105, 274],
+	["ExtHostMcp$stopMcp", 0, 105, 277],
+	["ExtHostMcp$substituteVariables", 1, 105, 278],
+	["ExtHostMcp$waitForInitialCollectionProviders", 1, 105, 289],
+	["ExtHostNotebook$acceptDocumentAndEditorsDelta", 0, 15, 16],
+	["ExtHostNotebook$dataToNotebook", 1, 15, 369],
+	["ExtHostNotebook$notebookToData", 1, 15, 370],
+	["ExtHostNotebook$provideNotebookCellStatusBarItems", 1, 15, 371],
+	["ExtHostNotebook$releaseNotebookCellStatusBarItems", 0, 15, 372],
+	["ExtHostNotebook$saveNotebook", 1, 15, 260],
+	["ExtHostNotebook$searchInNotebooks", 1, 15, 262],
+	["ExtHostNotebookDocuments$acceptDirtyStateChanged", 0, 373, 14],
+	["ExtHostNotebookDocuments$acceptModelChanged", 0, 373, 37],
+	["ExtHostNotebookDocuments$acceptModelSaved", 0, 373, 39],
+	["ExtHostNotebookEditors$acceptEditorPropertiesChanged", 0, 19, 22],
+	["ExtHostNotebookEditors$acceptEditorViewColumns", 0, 19, 20],
+	["ExtHostNotebookKernels$acceptKernelMessageFromRenderer", 0, 28, 29],
+	["ExtHostNotebookKernels$acceptNotebookAssociation", 0, 28, 40],
+	["ExtHostNotebookKernels$cancelCells", 1, 28, 82],
+	["ExtHostNotebookKernels$executeCells", 1, 28, 104],
+	["ExtHostNotebookKernels$provideKernelSourceActions", 1, 28, 199],
+	["ExtHostNotebookKernels$provideVariables", 1, 28, 221],
+	["ExtHostNotebookRenderers$postRendererMessage", 0, 163, 164],
+	["ExtHostOutputService$setVisibleChannel", 0, 267, 268],
+	["ExtHostPower$onDidChangeOnBatteryPower", 0, 135, 136],
+	["ExtHostPower$onDidChangeSpeedLimit", 0, 135, 139],
+	["ExtHostPower$onDidChangeThermalState", 0, 135, 141],
+	["ExtHostPower$onDidLockScreen", 0, 135, 149],
+	["ExtHostPower$onDidResume", 0, 135, 153],
+	["ExtHostPower$onDidSuspend", 0, 135, 155],
+	["ExtHostPower$onDidUnlockScreen", 0, 135, 157],
+	["ExtHostPower$onWillShutdown", 0, 135, 161],
+	["ExtHostProfileContentHandlers$readProfile", 1, 223, 224],
+	["ExtHostProfileContentHandlers$saveProfile", 1, 223, 261],
+	["ExtHostQuickDiff$acceptSourceControlDiffInformation", 0, 49, 50],
+	["ExtHostQuickDiff$provideOriginalResource", 1, 49, 374],
+	["ExtHostSCM$executeResourceCommand", 1, 375, 376],
+	["ExtHostSCM$onInputBoxValueChange", 0, 375, 377],
+	["ExtHostSCM$provideHistoryItemChanges", 1, 375, 378],
+	["ExtHostSCM$provideHistoryItemRefs", 1, 375, 379],
+	["ExtHostSCM$provideOriginalResource", 1, 375, 374],
+	["ExtHostSCM$provideSecondaryOriginalResource", 1, 375, 380],
+	["ExtHostSCM$resolveHistoryItem", 1, 375, 381],
+	["ExtHostSCM$resolveHistoryItemChangeRangeChatContext", 1, 375, 382],
+	["ExtHostSCM$resolveHistoryItemChatContext", 1, 375, 383],
+	["ExtHostSCM$resolveHistoryItemRefsCommonAncestor", 1, 375, 384],
+	["ExtHostSCM$setSelectedSourceControl", 0, 375, 385],
+	["ExtHostSecretState$onDidChangePassword", 0, 137, 138],
+	["ExtHostShare$provideShare", 1, 209, 210],
+	["ExtHostStatusBar$ProvideStatusbarTooltip", 1, 51, 386],
+	["ExtHostStatusBar$acceptStaticEntries", 0, 51, 52],
+	["ExtHostStorage$acceptValue", 0, 71, 72],
+	["ExtHostTask$OnDidEndTask", 0, 109, 387],
+	["ExtHostTask$executeTask", 1, 109, 388],
+	["ExtHostTask$fetchTasks", 1, 109, 389],
+	["ExtHostTask$findExecutable", 1, 109, 110],
+	["ExtHostTask$getTaskExecution", 1, 109, 389],
+	["ExtHostTask$jsonTasksSupported", 1, 109, 128],
+	["ExtHostTask$onDidEndTask", 0, 109, 387],
+	["ExtHostTask$onDidEndTaskProblemMatchers", 0, 109, 147],
+	["ExtHostTask$onDidEndTaskProcess", 0, 109, 390],
+	["ExtHostTask$onDidStartTask", 0, 109, 388],
+	["ExtHostTask$onDidStartTaskProblemMatchers", 0, 109, 154],
+	["ExtHostTask$onDidStartTaskProcess", 0, 109, 391],
+	["ExtHostTask$onWillStartTask", 0, 109, 392],
+	["ExtHostTask$provideTasks", 1, 109, 389],
+	["ExtHostTask$resolveTask", 1, 109, 254],
+	["ExtHostTask$resolveVariables", 1, 109, 255],
+	["ExtHostTask$terminateTask", 1, 109, 387],
+	["ExtHostTaskService$OnDidEndTask", 0, 109, 387],
+	["ExtHostTaskService$executeTask", 1, 109, 388],
+	["ExtHostTaskService$fetchTasks", 1, 109, 389],
+	["ExtHostTaskService$findExecutable", 1, 109, 110],
+	["ExtHostTaskService$getTaskExecution", 1, 109, 389],
+	["ExtHostTaskService$jsonTasksSupported", 1, 109, 128],
+	["ExtHostTaskService$onDidEndTask", 0, 109, 387],
+	["ExtHostTaskService$onDidEndTaskProblemMatchers", 0, 109, 147],
+	["ExtHostTaskService$onDidEndTaskProcess", 0, 109, 390],
+	["ExtHostTaskService$onDidStartTask", 0, 109, 388],
+	["ExtHostTaskService$onDidStartTaskProblemMatchers", 0, 109, 154],
+	["ExtHostTaskService$onDidStartTaskProcess", 0, 109, 391],
+	["ExtHostTaskService$onWillStartTask", 0, 109, 392],
+	["ExtHostTaskService$resolveTask", 1, 109, 254],
+	["ExtHostTaskService$resolveVariables", 1, 109, 255],
+	["ExtHostTaskService$terminateTask", 1, 109, 387],
+	["ExtHostTelemetry$initializeTelemetryLevel", 0, 126, 127],
+	["ExtHostTelemetry$onDidChangeTelemetryLevel", 0, 126, 140],
+	["ExtHostTerminalService$acceptActiveTerminalChanged", 0, 6, 393],
+	["ExtHostTerminalService$acceptDefaultProfile", 0, 6, 7],
+	["ExtHostTerminalService$acceptDidExecuteCommand", 0, 6, 12],
+	["ExtHostTerminalService$acceptProcessAckDataEvent", 0, 6, 41],
+	["ExtHostTerminalService$acceptProcessInput", 0, 6, 42],
+	["ExtHostTerminalService$acceptProcessRequestCwd", 0, 6, 43],
+	["ExtHostTerminalService$acceptProcessRequestInitialCwd", 0, 6, 44],
+	["ExtHostTerminalService$acceptProcessRequestLatency", 1, 6, 45],
+	["ExtHostTerminalService$acceptProcessResize", 0, 6, 46],
+	["ExtHostTerminalService$acceptProcessShutdown", 0, 6, 47],
+	["ExtHostTerminalService$acceptTerminalClosed", 0, 6, 56],
+	["ExtHostTerminalService$acceptTerminalDimensions", 0, 6, 59],
+	["ExtHostTerminalService$acceptTerminalInteraction", 0, 6, 60],
+	["ExtHostTerminalService$acceptTerminalMaximumDimensions", 0, 6, 61],
+	["ExtHostTerminalService$acceptTerminalOpened", 0, 6, 62],
+	["ExtHostTerminalService$acceptTerminalProcessData", 0, 6, 63],
+	["ExtHostTerminalService$acceptTerminalProcessId", 0, 6, 64],
+	["ExtHostTerminalService$acceptTerminalSelection", 0, 6, 65],
+	["ExtHostTerminalService$acceptTerminalShellType", 0, 6, 394],
+	["ExtHostTerminalService$acceptTerminalTitleChange", 0, 6, 395],
+	["ExtHostTerminalService$activateLink", 0, 6, 79],
+	["ExtHostTerminalService$createContributedProfileTerminal", 1, 6, 94],
+	["ExtHostTerminalService$initEnvironmentVariableCollections", 0, 6, 124],
+	["ExtHostTerminalService$provideLinks", 1, 6, 201],
+	["ExtHostTerminalService$provideTerminalCompletions", 1, 6, 213],
+	["ExtHostTerminalService$provideTerminalQuickFixes", 1, 6, 214],
+	["ExtHostTerminalService$startExtensionTerminal", 1, 6, 273],
+	["ExtHostTerminalShellIntegration$closeTerminal", 0, 57, 89],
+	["ExtHostTerminalShellIntegration$cwdChange", 0, 57, 58],
+	["ExtHostTerminalShellIntegration$shellEnvChange", 0, 57, 270],
+	["ExtHostTerminalShellIntegration$shellExecutionData", 0, 57, 271],
+	["ExtHostTerminalShellIntegration$shellExecutionEnd", 0, 57, 66],
+	["ExtHostTerminalShellIntegration$shellExecutionStart", 0, 57, 67],
+	["ExtHostTerminalShellIntegration$shellIntegrationChange", 0, 57, 68],
+	["ExtHostTesting$acceptDiff", 0, 396, 397],
+	["ExtHostTesting$cancelExtensionTestRun", 0, 396, 398],
+	["ExtHostTesting$disposeRun", 0, 396, 399],
+	["ExtHostTesting$disposeTestFollowups", 0, 396, 400],
+	["ExtHostTesting$executeTestFollowup", 1, 396, 401],
+	["ExtHostTesting$getCoverageDetails", 1, 396, 402],
+	["ExtHostTesting$getTestsRelatedToCode", 1, 396, 403],
+	["ExtHostTesting$provideTestFollowups", 1, 396, 404],
+	["ExtHostTesting$publishTestResults", 0, 396, 405],
+	["ExtHostTesting$runControllerTests", 1, 396, 406],
+	["ExtHostTesting$runTests", 1, 396, 406],
+	["ExtHostTesting$setDefaultRunProfiles", 0, 396, 407],
+	["ExtHostTreeView$getChildren", 1, 85, 113],
+	["ExtHostTreeView$getTreeItem", 1, 85, 408],
+	["ExtHostTreeViews$changeCheckboxState", 0, 85, 86],
+	["ExtHostTreeViews$hasResolve", 1, 85, 123],
+	["ExtHostTunnelService$applyCandidateFilter", 1, 90, 409],
+	["ExtHostTunnelService$closeTunnel", 0, 90, 91],
+	["ExtHostTunnelService$forwardPort", 1, 90, 410],
+	["ExtHostTunnelService$onDidTunnelsChange", 0, 90, 156],
+	["ExtHostTunnelService$providePortAttributes", 1, 90, 411],
+	["ExtHostTunnelService$registerCandidateFinder", 0, 90, 225],
+	["ExtHostUriOpeners$canOpenUri", 1, 80, 81],
+	["ExtHostUriOpeners$openUri", 1, 80, 162],
+	["ExtHostWebviewPanels$deserializeWebviewPanel", 1, 412, 413],
+	["ExtHostWebviews$onMissingCsp", 0, 151, 159],
+	["ExtHostWindow$onDidChangeActiveNativeWindowHandle", 0, 129, 130],
+	["ExtHostWindow$onDidChangeWindowActive", 0, 129, 142],
+	["ExtHostWindow$onDidChangeWindowFocus", 0, 129, 143],
+	["ExtHostWorkspace$acceptWorkspaceFolderLocations", 0, 73, 75],
+	["ExtHostWorkspace$getEditSessionIdentifier", 1, 73, 414],
+	["ExtHostWorkspace$handleTextSearchResult", 0, 73, 122],
+	["ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders", 0, 73, 144],
+	["ExtHostWorkspace$onDidGrantWorkspaceTrust", 0, 73, 148],
+	["ExtHostWorkspace$onWillCreateEditSessionIdentity", 1, 73, 415],
+	["ExtHostWorkspace$provideCanonicalUri", 1, 73, 171],
+	["ExtHostWorkspace$provideEditSessionIdentityMatch", 1, 73, 416],
+	["comments.createCommentThreadTemplate", 1, 92, 93],
+	["comments.deleteCommentThread", 0, 92, 99],
+	["comments.provideCommentingRanges", 1, 92, 175],
+	["comments.setActiveComment", 1, 92, 264],
+	["comments.toggleReaction", 1, 92, 283],
+	["comments.updateCommentThread", 1, 92, 287],
+	["comments.updateCommentThreadTemplate", 1, 92, 288],
+	["configuration.change", 0, 2, 3],
+	["configuration.changed", 0, 2, 3],
+	["dataChannels.onDidReceiveData", 0, 32, 150],
+	["debug.focusStackFrame", 1, 4, 354],
+	["decorations.provide", 1, 190, 191],
+	["document.willSave", 0, 417, 418],
+	["editorInsets.onDidDispose", 0, 145, 146],
+	["editorInsets.onDidReceiveMessage", 0, 145, 363],
+	["extensionHost.close", 0, 76, 272],
+	["extensionHost.reload", 0, 76, 272],
+	["fs.acceptProviderInfos", 1, 419, 420],
+	["fs.close", 1, 421, 422],
+	["fs.copy", 1, 421, 423],
+	["fs.delete", 1, 421, 424],
+	["fs.mkdir", 1, 421, 425],
+	["fs.open", 1, 421, 426],
+	["fs.read", 1, 421, 427],
+	["fs.readFile", 1, 421, 428],
+	["fs.readdir", 1, 421, 429],
+	["fs.rename", 1, 421, 430],
+	["fs.stat", 1, 421, 431],
+	["fs.unwatch", 1, 421, 432],
+	["fs.watch", 1, 421, 433],
+	["fs.write", 1, 421, 434],
+	["fs.writeFile", 1, 421, 435],
+	["notebook.cancelCells", 1, 28, 82],
+	["notebook.dataToNotebook", 1, 15, 369],
+	["notebook.executeCells", 1, 28, 104],
+	["notebook.notebookToData", 1, 15, 370],
+	["notebook.postRendererMessage", 0, 163, 164],
+	["notebook.provideKernelSourceActions", 1, 28, 199],
+	["notebook.provideNotebookCellStatusBarItems", 1, 15, 371],
+	["notebook.provideVariables", 1, 28, 221],
+	["notebook.releaseNotebookCellStatusBarItems", 0, 15, 372],
+	["notebook.saveNotebook", 1, 15, 260],
+	["notebook.searchInNotebooks", 1, 15, 262],
+	["profileContent.readProfile", 1, 223, 224],
+	["profileContent.saveProfile", 1, 223, 261],
+	["progress.cancel", 0, 436, 437],
+	["quickDiff.acceptSourceControlDiffInformation", 0, 49, 50],
+	["quickDiff.provideOriginalResource", 1, 49, 374],
+	["quickInput.onDidAccept", 0, 438, 439],
+	["quickInput.onDidChangeActive", 0, 438, 440],
+	["quickInput.onDidChangeSelection", 0, 438, 441],
+	["quickInput.onDidChangeValue", 0, 438, 442],
+	["quickInput.onDidHide", 0, 438, 443],
+	["quickInput.onDidTriggerButton", 0, 438, 444],
+	["quickInput.onDidTriggerItemButton", 0, 438, 445],
+	["quickInput.onItemSelected", 0, 438, 446],
+	["quickInput.poll", 1, 438, 447],
+	["quickInput.resolveInput", 1, 438, 448],
+	["quickInput.resolveShow", 1, 438, 449],
+	["quickInput.validate", 1, 438, 450],
+	["scm.provideArtifactGroups", 1, 375, 451],
+	["scm.provideArtifacts", 1, 375, 452],
+	["scm.provideHistoryItemChanges", 1, 375, 378],
+	["scm.provideHistoryItemRefs", 1, 375, 379],
+	["scm.provideHistoryItems", 1, 375, 453],
+	["scm.provideOriginalResource", 1, 375, 374],
+	["scm.provideSecondaryOriginalResource", 1, 375, 380],
+	["scm.resolveHistoryItem", 1, 375, 381],
+	["scm.resolveHistoryItemChangeRangeChatContext", 1, 375, 382],
+	["scm.resolveHistoryItemChatContext", 1, 375, 383],
+	["scm.resolveHistoryItemRefsCommonAncestor", 1, 375, 384],
+	["scm.validateInput", 1, 375, 450],
+	["search.clearCache", 1, 87, 88],
+	["search.enableExtensionHostSearch", 1, 87, 103],
+	["search.getAIName", 1, 87, 112],
+	["search.provideAITextSearchResults", 1, 87, 168],
+	["search.provideFileSearchResults", 1, 87, 192],
+	["search.provideTextSearchResults", 1, 87, 217],
+	["test.acceptDiff", 0, 396, 397],
+	["test.cancelExtensionTestRun", 0, 396, 398],
+	["test.configureRunProfile", 1, 396, 454],
+	["test.disposeRun", 0, 396, 399],
+	["test.disposeTestFollowups", 0, 396, 400],
+	["test.executeTestFollowup", 1, 396, 401],
+	["test.expandTest", 1, 396, 455],
+	["test.getCoverageDetails", 1, 396, 402],
+	["test.getRelatedCode", 1, 396, 456],
+	["test.getTestsRelatedToCode", 1, 396, 403],
+	["test.poll", 1, 396, 457],
+	["test.provideTestFollowups", 1, 396, 404],
+	["test.publishTestResults", 0, 396, 405],
+	["test.refreshTests", 1, 396, 458],
+	["test.runTests", 1, 396, 406],
+	["test.setDefaultRunProfiles", 0, 396, 407],
+	["test.startContinuousRun", 1, 396, 459],
+	["test.syncTests", 1, 396, 460],
+	["tree.handleDrag", 1, 85, 461],
+	["tree.handleDrop", 1, 85, 462],
+	["tree.releaseDragOperation", 0, 85, 463],
+	["tunnel.forwardPort", 1, 90, 410],
+	["uri.handle", 1, 464, 465],
+	["url:openExternal", 0, 80, 162],
+	["webview.deserialize", 1, 412, 413],
+	["webview.dispose", 0, 466, 467],
+	["webview.message", 0, 151, 152],
+	["webview.resolveView", 1, 468, 469],
+	["webview.viewState", 0, 466, 470],
+	["window.didChangeActiveTextEditor", 0, 35, 36],
+	["window.didChangeTextEditorSelection", 0, 21, 22],
+] as const).map(([Key, Kind, Shape, Proxy]) => ({ Key, Kind: Kind === 0 ? "Notification" : "Request", Shape: Strings[Shape]!, Proxy: Strings[Proxy]! })))([
+	"ExtHostTheming",
+	"$onColorThemeChange",
+	"ExtHostConfiguration",
+	"$acceptConfigurationChanged",
+	"ExtHostDebugService",
+	"$acceptDebugSessionNameChanged",
+	"ExtHostTerminalService",
+	"$acceptDefaultProfile",
+	"ExtHostDiagnostics",
+	"$acceptMarkersChange",
+	"ExtHostFileSystemEventService",
+	"$onDidRunFileOperation",
+	"$acceptDidExecuteCommand",
+	"ExtHostDocuments",
+	"$acceptDirtyStateChanged",
+	"ExtHostNotebook",
+	"$acceptDocumentAndEditorsDelta",
+	"ExtHostEditorTabs",
+	"$acceptEditorTabModel",
+	"ExtHostNotebookEditors",
+	"$acceptEditorViewColumns",
+	"ExtHostEditors",
+	"$acceptEditorPropertiesChanged",
+	"ExtHostEmbeddings",
+	"$acceptEmbeddingModels",
+	"$acceptEncodingChanged",
+	"ExtHostLanguageFeatures",
+	"$acceptInlineCompletionsUnificationState",
+	"ExtHostNotebookKernels",
+	"$acceptKernelMessageFromRenderer",
+	"ExtHostLanguages",
+	"$acceptLanguageIds",
+	"ExtHostDataChannels",
+	"$acceptLinkPresentation",
+	"$acceptLinkPresentationRules",
+	"ExtHostDocumentsAndEditors",
+	"$acceptDocumentsAndEditorsDelta",
+	"$acceptModelChanged",
+	"$acceptModelLanguageChanged",
+	"$acceptModelSaved",
+	"$acceptNotebookAssociation",
+	"$acceptProcessAckDataEvent",
+	"$acceptProcessInput",
+	"$acceptProcessRequestCwd",
+	"$acceptProcessRequestInitialCwd",
+	"$acceptProcessRequestLatency",
+	"$acceptProcessResize",
+	"$acceptProcessShutdown",
+	"$acceptReadonlyStateChanged",
+	"ExtHostQuickDiff",
+	"$acceptSourceControlDiffInformation",
+	"ExtHostStatusBar",
+	"$acceptStaticEntries",
+	"$acceptSyntaxHighlightingThemeChanged",
+	"$acceptTabGroupUpdate",
+	"$acceptTabOperation",
+	"$acceptTerminalClosed",
+	"ExtHostTerminalShellIntegration",
+	"$cwdChange",
+	"$acceptTerminalDimensions",
+	"$acceptTerminalInteraction",
+	"$acceptTerminalMaximumDimensions",
+	"$acceptTerminalOpened",
+	"$acceptTerminalProcessData",
+	"$acceptTerminalProcessId",
+	"$acceptTerminalSelection",
+	"$shellExecutionEnd",
+	"$shellExecutionStart",
+	"$shellIntegrationChange",
+	"$acceptEditorDiffInformation",
+	"$acceptEditorPositionData",
+	"ExtHostStorage",
+	"$acceptValue",
+	"ExtHostWorkspace",
+	"$acceptWorkspaceData",
+	"$acceptWorkspaceFolderLocations",
+	"ExtHostExtensionService",
+	"$activate",
+	"$activateByEvent",
+	"$activateLink",
+	"ExtHostUriOpeners",
+	"$canOpenUri",
+	"$cancelCells",
+	"ExtHostCustomEditors",
+	"$captureCustomTextEditorViewState",
+	"ExtHostTreeViews",
+	"$changeCheckboxState",
+	"ExtHostSearch",
+	"$clearCache",
+	"$closeTerminal",
+	"ExtHostTunnelService",
+	"$closeTunnel",
+	"ExtHostComments",
+	"$createCommentThreadTemplate",
+	"$createContributedProfileTerminal",
+	"$createLinkPresentationWatcher",
+	"ExtHostAuthentication",
+	"$createSession",
+	"$createSessionFromChallenges",
+	"$deleteCommentThread",
+	"$deltaExtensions",
+	"$disposeCustomTextEditorNavigation",
+	"$disposeLinkPresentationWatcher",
+	"$enableExtensionHostSearch",
+	"$executeCells",
+	"ExtHostMcp",
+	"$expandEnvironmentVariables",
+	"$extensionTestsExecute",
+	"$onFileEvent",
+	"ExtHostTask",
+	"$findExecutable",
+	"$freeInlineCompletionsList",
+	"$getAIName",
+	"$getChildren",
+	"$getSessions",
+	"$getSessionsFromChallenges",
+	"$handleInlineCompletionDidShow",
+	"$handleInlineCompletionEndOfLifetime",
+	"$handleInlineCompletionPartialAccept",
+	"$handleInlineCompletionRejection",
+	"$handleInlineCompletionSetCurrentModelId",
+	"$handleInlineCompletionSetProviderOption",
+	"$handleTextSearchResult",
+	"$hasResolve",
+	"$initEnvironmentVariableCollections",
+	"$initializeConfiguration",
+	"ExtHostTelemetry",
+	"$initializeTelemetryLevel",
+	"$jsonTasksSupported",
+	"ExtHostWindow",
+	"$onDidChangeActiveNativeWindowHandle",
+	"$onDidChangeAuthenticationSessions",
+	"$acceptBreakpointsDelta",
+	"$onDidChangeDynamicAuthProviderTokens",
+	"$onDidChangeMcpServerDefinitions",
+	"ExtHostPower",
+	"$onDidChangeOnBatteryPower",
+	"ExtHostSecretState",
+	"$onDidChangePassword",
+	"$onDidChangeSpeedLimit",
+	"$onDidChangeTelemetryLevel",
+	"$onDidChangeThermalState",
+	"$onDidChangeWindowActive",
+	"$onDidChangeWindowFocus",
+	"$onDidChangeWorkspaceTrustedFolders",
+	"ExtHostEditorInsets",
+	"$onDidDispose",
+	"$onDidEndTaskProblemMatchers",
+	"$onDidGrantWorkspaceTrust",
+	"$onDidLockScreen",
+	"$onDidReceiveData",
+	"ExtHostWebviews",
+	"$onMessage",
+	"$onDidResume",
+	"$onDidStartTaskProblemMatchers",
+	"$onDidSuspend",
+	"$onDidTunnelsChange",
+	"$onDidUnlockScreen",
+	"$onDidUnregisterAuthenticationProvider",
+	"$onMissingCsp",
+	"$onWillRunFileOperation",
+	"$onWillShutdown",
+	"$openUri",
+	"ExtHostNotebookRenderers",
+	"$postRendererMessage",
+	"$prepareCallHierarchy",
+	"$prepareDocumentPaste",
+	"$prepareTypeHierarchy",
+	"$provideAITextSearchResults",
+	"$provideCallHierarchyIncomingCalls",
+	"$provideCallHierarchyOutgoingCalls",
+	"$provideCanonicalUri",
+	"$provideCodeActions",
+	"$provideCodeLenses",
+	"$provideColorPresentations",
+	"$provideCommentingRanges",
+	"$provideCompletionItems",
+	"$provideDeclaration",
+	"$provideDefinition",
+	"$provideDocumentColors",
+	"$provideDocumentFormattingEdits",
+	"$provideDocumentHighlights",
+	"$provideDocumentLinks",
+	"$provideDocumentOnDropEdits",
+	"$provideDocumentRangeFormattingEdits",
+	"$provideDocumentRangeSemanticTokens",
+	"$provideDocumentRangesFormattingEdits",
+	"$provideDocumentSemanticTokens",
+	"$provideDocumentSymbols",
+	"$provideEvaluatableExpression",
+	"ExtHostDecorations",
+	"$provideDecorations",
+	"$provideFileSearchResults",
+	"$provideFoldingRanges",
+	"$provideHover",
+	"$provideImplementation",
+	"$provideInlayHints",
+	"$provideInlineCompletions",
+	"$provideInlineValues",
+	"$provideKernelSourceActions",
+	"$provideLinkedEditingRanges",
+	"$provideLinks",
+	"$provideMultiDocumentHighlights",
+	"$provideNewSymbolNames",
+	"$provideOnTypeFormattingEdits",
+	"$providePasteEdits",
+	"$provideReferences",
+	"$provideRenameEdits",
+	"$provideSelectionRanges",
+	"ExtHostShare",
+	"$provideShare",
+	"$provideSignatureHelp",
+	"$provideStructuralDiff",
+	"$provideTerminalCompletions",
+	"$provideTerminalQuickFixes",
+	"ExtHostDocumentContentProviders",
+	"$provideTextDocumentContent",
+	"$provideTextSearchResults",
+	"$provideTypeDefinition",
+	"$provideTypeHierarchySubtypes",
+	"$provideTypeHierarchySupertypes",
+	"$provideVariables",
+	"$provideWorkspaceSymbols",
+	"ExtHostProfileContentHandlers",
+	"$readProfile",
+	"$registerCandidateFinder",
+	"$registerDynamicAuthProvider",
+	"$registerXaaAuthProvider",
+	"$releaseCallHierarchy",
+	"$releaseCodeActions",
+	"$releaseCodeLenses",
+	"$releaseCompletionItems",
+	"$releaseCustomTextEditorViewState",
+	"$releaseDocumentLinks",
+	"$releaseDocumentOnDropEdits",
+	"$releaseDocumentSemanticTokens",
+	"$releaseHover",
+	"$releaseInlayHints",
+	"$releasePasteEdits",
+	"$releaseSignatureHelp",
+	"$releaseTypeHierarchy",
+	"$releaseWorkspaceSymbols",
+	"$removeSession",
+	"$resolveCodeAction",
+	"$resolveCodeLens",
+	"$resolveCompletionItem",
+	"$resolveCustomTextEditorNavigation",
+	"$resolveDocumentLink",
+	"$resolveDropEdit",
+	"$resolveInlayHint",
+	"$resolveMcpLaunch",
+	"$resolveMcpPolicyVariables",
+	"$resolvePasteEdit",
+	"$resolveRenameLocation",
+	"$resolveTask",
+	"$resolveVariables",
+	"$resolveWorkspaceSymbol",
+	"$restoreCustomTextEditorViewState",
+	"$revealCustomEditorOutlineSymbol",
+	"$revealCustomTextEditorRange",
+	"$saveNotebook",
+	"$saveProfile",
+	"$searchInNotebooks",
+	"$sendMessage",
+	"$setActiveComment",
+	"ExtHostLogLevelServiceShape",
+	"$setLogLevel",
+	"ExtHostOutputService",
+	"$setVisibleChannel",
+	"$setWordDefinitions",
+	"$shellEnvChange",
+	"$shellExecutionData",
+	"$drainExtensionLocks",
+	"$startExtensionTerminal",
+	"$startMcp",
+	"ExtHostAiSettingsSearch",
+	"$startSearch",
+	"$stopMcp",
+	"$substituteVariables",
+	"$supportsAutomaticNewSymbolNamesTriggerKind",
+	"$test_down",
+	"$test_latency",
+	"$test_up",
+	"$toggleReaction",
+	"$setExpanded",
+	"$setSelectionAndFocus",
+	"$setVisible",
+	"$updateCommentThread",
+	"$updateCommentThreadTemplate",
+	"$waitForInitialCollectionProviders",
+	"ExtHostAiEmbeddingVector",
+	"$provideAiEmbeddingVector",
+	"ExtHostAiRelatedInformation",
+	"$provideAiRelatedInformation",
+	"ExtHostBrowsers",
+	"$onCDPSessionClosed",
+	"$onCDPSessionMessage",
+	"$onDidChangeActiveBrowserTab",
+	"$onDidChangeBrowserTabState",
+	"$onDidCloseBrowserTab",
+	"$onDidOpenBrowserTab",
+	"ExtHostChatAgents2",
+	"$invokeAgent",
+	"$onDidChangeCustomAgents",
+	"$onDidChangeHooks",
+	"$onDidChangeInstructions",
+	"$onDidChangePlugins",
+	"$onDidChangeSkills",
+	"$onDidChangeSlashCommands",
+	"$provideChatSummary",
+	"$provideChatTitle",
+	"$provideFollowups",
+	"$providePromptFiles",
+	"$setRequestTools",
+	"$setYieldRequested",
+	"ExtHostChatProvider",
+	"$acceptResponseDone",
+	"$acceptResponsePart",
+	"$cancelLanguageModelChatRequest",
+	"$isFileIgnored",
+	"$onChatModelsChange",
+	"$provideLanguageModelChatInfo",
+	"$provideTokenLength",
+	"$startChatRequest",
+	"$updateModelAccesslist",
+	"ExtHostLanguageModelTools",
+	"$invokeTool",
+	"ExtHostCommands",
+	"$executeContributedCommand",
+	"$backup",
+	"$createCustomDocument",
+	"$disposeCustomDocument",
+	"$disposeEdits",
+	"$onMoveCustomEditor",
+	"$onSave",
+	"$onSaveAs",
+	"$redo",
+	"$resolveCustomEditor",
+	"$resolveCustomEditorInlineDiff",
+	"$resolveCustomEditorOutline",
+	"$resolveCustomEditorSideBySideDiff",
+	"$revert",
+	"$undo",
+	"$provideDebugAdapter",
+	"$acceptDebugSessionActiveChanged",
+	"$acceptDebugSessionCustomEvent",
+	"$acceptDebugSessionStarted",
+	"$acceptDebugSessionTerminated",
+	"$provideDebugConfigurations",
+	"$resolveDebugConfiguration",
+	"$resolveDebugConfigurationWithSubstitutedVariables",
+	"$sendDAMessage",
+	"$startDASession",
+	"$stopDASession",
+	"$acceptStackFrameFocus",
+	"$disposeDebugVisualizers",
+	"$disposeVisualizedTree",
+	"$editVisualizerTreeItem",
+	"$executeDebugVisualizerCommand",
+	"$getVisualizerTreeItem",
+	"$getVisualizerTreeItemChildren",
+	"$provideDebugVisualizers",
+	"$resolveDebugVisualizer",
+	"$onDidReceiveMessage",
+	"$provideEmbeddings",
+	"$countTokensForInvocation",
+	"$handleToolStream",
+	"$onDidChangeTools",
+	"$prepareToolInvocation",
+	"$dataToNotebook",
+	"$notebookToData",
+	"$provideNotebookCellStatusBarItems",
+	"$releaseNotebookCellStatusBarItems",
+	"ExtHostNotebookDocuments",
+	"$provideOriginalResource",
+	"ExtHostSCM",
+	"$executeResourceCommand",
+	"$onInputBoxValueChange",
+	"$provideHistoryItemChanges",
+	"$provideHistoryItemRefs",
+	"$provideSecondaryOriginalResource",
+	"$resolveHistoryItem",
+	"$resolveHistoryItemChangeRangeChatContext",
+	"$resolveHistoryItemChatContext",
+	"$resolveHistoryItemRefsCommonAncestor",
+	"$setSelectedSourceControl",
+	"$provideTooltip",
+	"$OnDidEndTask",
+	"$onDidStartTask",
+	"$provideTasks",
+	"$onDidEndTaskProcess",
+	"$onDidStartTaskProcess",
+	"$onWillStartTask",
+	"$acceptActiveTerminalChanged",
+	"$acceptTerminalShellType",
+	"$acceptTerminalTitleChange",
+	"ExtHostTesting",
+	"$acceptDiff",
+	"$cancelExtensionTestRun",
+	"$disposeRun",
+	"$disposeTestFollowups",
+	"$executeTestFollowup",
+	"$getCoverageDetails",
+	"$getTestsRelatedToCode",
+	"$provideTestFollowups",
+	"$publishTestResults",
+	"$runControllerTests",
+	"$setDefaultRunProfiles",
+	"$resolve",
+	"$applyCandidateFilter",
+	"$forwardPort",
+	"$providePortAttributes",
+	"ExtHostWebviewPanels",
+	"$deserializeWebviewPanel",
+	"$getEditSessionIdentifier",
+	"$onWillCreateEditSessionIdentity",
+	"$provideEditSessionIdentityMatch",
+	"ExtHostDocumentSaveParticipant",
+	"$participateInSave",
+	"ExtHostFileSystemInfo",
+	"$acceptProviderInfos",
+	"ExtHostFileSystem",
+	"$close",
+	"$copy",
+	"$delete",
+	"$mkdir",
+	"$open",
+	"$read",
+	"$readFile",
+	"$readdir",
+	"$rename",
+	"$stat",
+	"$unwatch",
+	"$watch",
+	"$write",
+	"$writeFile",
+	"ExtHostProgress",
+	"$acceptProgressCanceled",
+	"ExtHostQuickOpen",
+	"$onDidAccept",
+	"$onDidChangeActive",
+	"$onDidChangeSelection",
+	"$onDidChangeValue",
+	"$onDidHide",
+	"$onDidTriggerButton",
+	"$onDidTriggerItemButton",
+	"$onItemSelected",
+	"$pollQuickInput",
+	"$resolveInput",
+	"$resolveShow",
+	"$validateInput",
+	"$provideArtifactGroups",
+	"$provideArtifacts",
+	"$provideHistoryItems",
+	"$configureRunProfile",
+	"$expandTest",
+	"$getCodeRelatedToTest",
+	"$pollTests",
+	"$refreshTests",
+	"$startContinuousRun",
+	"$syncTests",
+	"$handleDrag",
+	"$handleDrop",
+	"$releaseDragOperation",
+	"ExtHostUrls",
+	"$handleExternalUri",
+	"ExtHostWebviewViews|ExtHostWebviewPanels",
+	"$disposeWebviewView|$onDidDisposeWebviewPanel",
+	"ExtHostWebviewViews",
+	"$resolveWebviewView",
+	"$onDidChangeWebviewViewVisibility|$onDidChangeWebviewPanelViewStates",
+]);
 
 export const LegacyAliasGroups: ReadonlyArray<{ readonly Methods: readonly string[]; readonly Reason: string }> = [
 	{

@@ -672,14 +672,12 @@ describe("MainThread protocol generation", () => {
 				"utf8",
 			);
 
+			const ClassPattern =
+				/\bclass\s+([A-Za-z0-9_]+)(?:\s+extends\s+[^{]+?)?\s+implements\s+([^{]+)\{/g;
+
 			let Match: RegExpExecArray | null;
 
-			while (
-				(Match =
-					/\bclass\s+([A-Za-z0-9_]+)(?:\s+extends\s+[^{]+?)?\s+implements\s+([^{]+)\{/g.exec(
-						Text,
-					)) !== null
-			) {
+			while ((Match = ClassPattern.exec(Text)) !== null) {
 				const ClassName = Match[1]!;
 
 				const Shapes = Match[2]!
@@ -707,14 +705,12 @@ describe("MainThread protocol generation", () => {
 
 				const Methods = new Set<string>();
 
+				const MethodPattern =
+					/(?:^|\n)[ \t]*(?:(?:public|private|protected|static|async|override|readonly|get|set)\s+)*(\$[A-Za-z_][A-Za-z0-9_$]*)\s*(?:<[^\n]*>)?\s*\(/g;
+
 				let MethodMatch: RegExpExecArray | null;
 
-				while (
-					(MethodMatch =
-						/(?:^|\n)[ \t]*(?:(?:public|private|protected|static|async|override|readonly|get|set)\s+)*(\$[A-Za-z_][A-Za-z0-9_$]*)\s*(?:<[^\n]*>)?\s*\(/g.exec(
-							Body,
-						)) !== null
-				) {
+				while ((MethodMatch = MethodPattern.exec(Body)) !== null) {
 					Methods.add(MethodMatch[1]!);
 				}
 

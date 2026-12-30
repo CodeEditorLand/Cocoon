@@ -811,7 +811,7 @@ MainThreadProtocol owns `Source/Protocol/Generated/MainThreadProtocol.ts`); the
 build removes generated declaration artifacts (`clean_generated_declarations`).
 `Source/prepublishOnly.sh` resolves `RestBinary` from the environment,
 [`Rest`][Rest] ⛱️ on `PATH`, or the workspace `Target/debug`/`Target/release`
-binaries through `Element/Common/Source/RestBinary.sh`; `Source/Run.sh` checks
+binaries through `Element/Common/Source/RestBinary.source`; `Source/Run.sh` checks
 `RestBinary`, `../../Target/debug/Rest`, `../../Target/release/Rest` and
 [`Rest`][Rest] ⛱️ on `PATH`.
 

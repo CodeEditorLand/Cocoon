@@ -838,7 +838,10 @@ describe("CreateRelay ownership forwarding", () => {
 		try {
 			SetRendererRelayAvailable(true);
 
-			const Hook = CreateRelay({ Timeout: 1000 });
+			const Hook = CreateRelay({
+				Timeout: 1000,
+				Token: "session-secret",
+			});
 
 			await Hook(
 				"ExtHostRPC/MainThreadStatusBarShape",
@@ -1129,7 +1132,7 @@ describe("generated ownership contract invariants", () => {
 
 		expect(Frame).toContain("IsUnregisterMethod");
 
-		expect(Frame).toContain("Route.Register");
+		expect(Frame).toContain("Decision.Register");
 
 		expect(Frame).toContain("TakeSuppressed");
 	});

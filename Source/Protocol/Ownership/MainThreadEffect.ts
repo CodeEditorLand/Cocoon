@@ -138,7 +138,12 @@ const RowExpectation = (
 
 	Row: MainThreadMethodRow,
 ): MainThreadEffectExpectation | undefined => {
-	const Kinds = EffectKindsOfMainThreadWire(Row.Wire ?? Row.Method);
+	const WireKinds = EffectKindsOfMainThreadWire(Row.Wire ?? Row.Method);
+
+	const Kinds =
+		WireKinds.length > 0
+			? WireKinds
+			: EffectKindsOfMainThreadWire(Row.Method);
 
 	if (Kinds.length === 0) return undefined;
 

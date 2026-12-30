@@ -49,7 +49,7 @@ esac
 # tree and Rolldown bundles the self-contained Bootstrap entries.
 ScriptDir="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
 
-. "$ScriptDir/../../Common/Source/RestBinary.sh"
+. "$ScriptDir/../../Common/Source/RestBinary.source"
 
 RestBinary="$(Resolve_Rest "$ScriptDir")"
 
