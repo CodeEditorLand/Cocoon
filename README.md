@@ -866,15 +866,17 @@ timeouts in `vitest.config.ts`).
 
 ### Key Dependencies 🧩
 
-| Package                        | Purpose                                                                                 |
-| ------------------------------ | --------------------------------------------------------------------------------------- |
-| `@codeeditorland/rest` (0.0.1) | Compiled `VS Code` tree: `extensionHostProcess.js`, `product.json` and protocol modules |
-| `@codeeditorland/wind` (0.0.1) | `ResolveDefines` and shared build configuration helpers                                 |
-| `@types/node` (26.6.12)        | Node.js type definitions                                                                |
-| `vitest` (5.1.2)               | Test runner for the Cocoon gates                                                        |
+| `@codeeditorland/common` (0.0.6) | Shared contracts, DTOs, telemetry and transport helpers                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| Package                          | Purpose                                                                                 |
+| `@codeeditorland/rest` (0.0.1)   | Compiled `VS Code` tree: `extensionHostProcess.js`, `product.json` and protocol modules |
+| `@codeeditorland/wind` (0.0.1)   | `ResolveDefines` and shared build configuration helpers                                 |
+| `@types/node` (26.6.12)          | Node.js type definitions                                                                |
+| `vitest` (5.1.2)                 | Test runner for the Cocoon gates                                                        |
 
-Runtime code uses Node built-ins only; `@codeeditorland/rest` and
-`@codeeditorland/wind` are the two package dependencies.
+Runtime code uses Node built-ins only; `@codeeditorland/common`,
+`@codeeditorland/rest` and `@codeeditorland/wind` are the three package
+dependencies.
 
 ---
 

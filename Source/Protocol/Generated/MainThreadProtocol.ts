@@ -4,7 +4,7 @@
 //
 // Source facts: Target/Knowledge.redb#Upstream.VSCodeProtocol (parsed extHost.protocol.ts)
 // Ownership contract derived from stock MainThread customers under Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts plus explicit authored Ownership exceptions (no catch-all Split)
-// Authored policy: Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs (typed wire, payload and minimal non-inferable ownership exceptions)
+// Authored policy: Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Policy.rs (typed wire, payload and minimal non-inferable ownership exceptions)
 // Ownership counts: StockRenderer=565 Mountain=0 Split=0 AwaitRenderer=262 ReplyRoutingRequired=262 AuthoredOwnershipExceptions=0
 //
 // Every upstream MainThread*Shape method has one row here: wire name, explicit ownership
@@ -141,7 +141,7 @@ export const MainThreadProtocolProvenance: MainThreadProtocolProvenanceRecord = 
 	"MethodCount": 565,
 	"MountainOwnedRowCount": 0,
 	"PayloadRowCount": 545,
-	"PolicyPath": "Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs",
+	"PolicyPath": "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Policy.rs",
 	"RawMethodContractCount": 542,
 	"RefreshRouteCount": 0,
 	"ReplyRoutingRequiredCount": 262,
