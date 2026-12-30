@@ -28,9 +28,11 @@
  *   `./Hosting/**`, `./Port/**`, `./Worker/**`, `./Stdio/**` or
  *   `Debug/Server/**`.
  * - `environment gates have one declared owner`: scans `Source/**` for literal
- *   `process.env[...]`/`EnvValue("...")` reads and asserts the key set and
- *   owning module list equal the documented ownership table (feature-gating
- *   audit gate).
+ *   `process.env[...]`/`EnvValue("...")` reads plus the generated
+ *   `EnvironmentRegistry` accessor calls (`ReadEnvironmentText`,
+ *   `WriteEnvironmentText`, per-owner `Read*` symbols) and asserts the key set
+ *   and owning module list equal the documented ownership table
+ *   (feature-gating audit gate).
  * - `generated protocol table is Maintain-owned`: `Configuration/Generated`
  *   carries no generated table (no `MainContext.ts`, `.d.ts` or
  *   `.Water_Emit.json`); the sole generated protocol table is
@@ -406,6 +408,10 @@ describe("Cocoon product-plane boundary", () => {
 
 			LAND_DRIVE_DELAY_MS: ["Protocol/Drive/Function/Drive.ts"],
 
+			LAND_ENVIRONMENT_DESCRIPTOR: [
+				"Protocol/InitData/Function/Product/BuildInitData.ts",
+			],
+
 			LAND_EXTENSION_DELTA_FILE: ["Protocol/Drive/Function/Drive.ts"],
 
 			LAND_EXTENSION_DIRS: [
@@ -581,6 +587,40 @@ describe("Cocoon product-plane boundary", () => {
 
 		const Found: Record<string, Set<string>> = {};
 
+		const GeneratedRegistry = path.join(
+			Root,
+
+			"../Common/TypeScript/Generated/EnvironmentRegistry",
+		);
+
+		const KeyConstants: Record<string, string> = {};
+
+		const Accessors: Record<string, string> = {};
+
+		for (const File of Walk(GeneratedRegistry, [".ts"])) {
+			if (path.basename(File) === "Reader.ts") continue;
+
+			const Code = fs.readFileSync(File, "utf8");
+
+			const Constants: Record<string, string> = {};
+
+			for (const Match of Code.matchAll(
+				/export const ([A-Za-z0-9_]+) = "([^"]+)";/g,
+			)) {
+				Constants[Match[1]!] = Match[2]!;
+			}
+
+			for (const Match of Code.matchAll(
+				/export const (Read[A-Za-z0-9_]+) = \(\)[^\n]*=> (?:ReadRaw|ReadBoolean|ReadInteger|ReadEnum)\(([A-Za-z0-9_]+)/g,
+			)) {
+				const Key = Constants[Match[2]!];
+
+				if (Key) Accessors[Match[1]!] = Key;
+			}
+
+			Object.assign(KeyConstants, Constants);
+		}
+
 		const Files = Walk(path.join(Root, "Source"), [".ts"]);
 
 		const GlobalAliases: Record<string, string> = {};
@@ -653,6 +693,44 @@ describe("Cocoon product-plane boundary", () => {
 				/Read(?:Boolean|String)\(\s*"([A-Za-z0-9_]+)"/g,
 			)) {
 				Add(Match[1]!);
+			}
+
+			for (const Match of Code.matchAll(
+				/ReadEnvironmentText\(\s*"([A-Za-z0-9_]+)"/g,
+			)) {
+				Add(Match[1]!);
+			}
+
+			for (const Match of Code.matchAll(
+				/WriteEnvironmentText\(\s*"([A-Za-z0-9_]+)"/g,
+			)) {
+				Add(Match[1]!);
+			}
+
+			for (const Match of Code.matchAll(
+				/ReadEnvironmentText\(\s*([A-Za-z0-9_]+)\s*\)/g,
+			)) {
+				const Key =
+					Aliases[Match[1]!] ??
+					GlobalAliases[Match[1]!] ??
+					KeyConstants[Match[1]!];
+
+				if (Key) Add(Key);
+			}
+
+			for (const Match of Code.matchAll(
+				/WriteEnvironmentText\(\s*([A-Za-z0-9_]+)\s*,/g,
+			)) {
+				const Key =
+					Aliases[Match[1]!] ??
+					GlobalAliases[Match[1]!] ??
+					KeyConstants[Match[1]!];
+
+				if (Key) Add(Key);
+			}
+
+			for (const [Symbol, Key] of Object.entries(Accessors)) {
+				if (Code.includes(`${Symbol}(`)) Add(Key);
 			}
 		}
 
