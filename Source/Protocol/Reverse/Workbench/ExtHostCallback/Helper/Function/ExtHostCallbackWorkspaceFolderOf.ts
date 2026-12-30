@@ -5,6 +5,7 @@
  */
 
 import { NormalizeURI } from "../../../../../InitData.js";
+
 import ExtHostCallbackArgumentOf from "./ExtHostCallbackArgumentOf.js";
 
 /** Reads the workspace-folder URI argument for an edit-session route. */

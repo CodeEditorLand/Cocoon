@@ -220,7 +220,6 @@ describe("Cocoon tile rows", () => {
 			if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 			if (Value === undefined) delete process.env[Key];
-
 			else process.env[Key] = Value;
 		};
 
@@ -268,7 +267,6 @@ describe("Cocoon tile rows", () => {
 		} finally {
 			for (const [Key, Value] of Saved) {
 				if (Value === undefined) delete process.env[Key];
-
 				else process.env[Key] = Value;
 			}
 		}

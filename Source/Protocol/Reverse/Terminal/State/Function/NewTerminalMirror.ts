@@ -5,6 +5,7 @@
  */
 
 import type ReverseTerminalMirror from "../../../Contract/Interface/ReverseTerminalMirror.js";
+
 import type ReverseTerminalPhase from "../../../Contract/Type/ReverseTerminalPhase.js";
 
 /** Creates an empty per-dispatcher terminal mirror. */

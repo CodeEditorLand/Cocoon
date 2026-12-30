@@ -96,18 +96,15 @@ const Root = path.resolve(Here, "..");
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -161,7 +158,6 @@ const KeysToClear = [
 ];
 
 function ClearEnv(): void {
-
 	for (const Key of KeysToClear) SetEnv(Key, undefined);
 }
 
@@ -1403,7 +1399,6 @@ describe("Cocoon build variants", () => {
 						Kind: "Relay" as const,
 						Reason: `${ReasonRules.Relay}${Base.Surface}/$executeCommand`,
 					}
-
 				: Classify(Name, Method);
 
 		const Ledger = Bridge.RegisterBridge(

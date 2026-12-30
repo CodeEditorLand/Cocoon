@@ -33,7 +33,6 @@ import DocumentKeyOf from "../Source/Protocol/Reverse/Documents/Function/Documen
 import NormalizeWorkspaceURIValue from "../Source/Protocol/Reverse/Workspace/Accept/Function/NormalizeWorkspaceURIValue.js";
 
 interface Call {
-
 	Shape: string;
 
 	Method: string;
@@ -42,7 +41,6 @@ interface Call {
 }
 
 function FakeRPC(): { Calls: Call[]; getProxy(Identifier: any): any } {
-
 	const Calls: Call[] = [];
 
 	const ExtHostContext: Record<string, { nid: number; sid: string }> = {

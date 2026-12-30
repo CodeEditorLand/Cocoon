@@ -63,6 +63,14 @@ import { describe, expect, it } from "vitest";
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
 
 import {
+	MainThreadMethodRows,
+	MainThreadProtocolDigest,
+	MainThreadShapeRows,
+} from "../Source/Protocol/Generated/MainThreadProtocol.js";
+
+import { ReverseProtocolShapes } from "../Source/Protocol/Generated/ReverseProtocol.js";
+
+import {
 	Classify,
 	Generated,
 	NativeHandlers,
@@ -86,14 +94,6 @@ import {
 	UPSTREAM_COUNT,
 } from "../Source/Protocol/MainContext/Inventory.js";
 
-import {
-	MainThreadMethodRows,
-	MainThreadProtocolDigest,
-	MainThreadShapeRows,
-} from "../Source/Protocol/Generated/MainThreadProtocol.js";
-
-import { ReverseProtocolShapes } from "../Source/Protocol/Generated/ReverseProtocol.js";
-
 const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
 
 const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
@@ -101,7 +101,6 @@ const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 const Identifiers: string[] = MAIN_CONTEXT_ROWS.map((Row) => Row.Shape);
 
 function Methods(Shape: string): string[] {
-
 	return (MAIN_CONTEXT_ROWS.find((Row) => Row.Shape === Shape)?.Methods ??
 		[]) as string[];
 }
@@ -147,7 +146,6 @@ describe("MainContext boundary", () => {
 		const MethodCounts: Record<
 			string,
 			{ Relay: number; Upstream: number }
-
 		> = {};
 
 		const Keys = new Set<string>();
@@ -340,9 +338,7 @@ describe("MainContext boundary", () => {
 					Match[2]!,
 				)!.Kind === "Relay"
 			)
-
 				NativeRelay += 1;
-
 			else NativeUpstream += 1;
 		}
 

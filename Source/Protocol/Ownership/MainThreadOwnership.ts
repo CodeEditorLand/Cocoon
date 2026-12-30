@@ -73,7 +73,6 @@ export type MainThreadClassification =
 	"Row" | "RawMethodContract" | "NonMainThreadSurface" | "Unclassified";
 
 export interface MainThreadOwnershipDecision {
-
 	readonly Owner: MainThreadOwnershipOwner;
 
 	readonly Reason: string;
@@ -109,13 +108,10 @@ export interface MainThreadOwnershipDecision {
 
 /** Strips the `ExtHostRPC/` prefix from a Relay surface name, keeping the generated `*Shape` key. */
 const NormalizeSurface = (Surface: string | undefined): string | undefined => {
-
 	if (!Surface) return undefined;
 
 	return Surface.startsWith("ExtHostRPC/")
-
 		? Surface.slice("ExtHostRPC/".length)
-
 		: Surface;
 };
 
@@ -130,7 +126,6 @@ const RowDecision = (
 
 	Method: string,
 ): MainThreadOwnershipDecision => {
-
 	RequireExplicitRowContract(Row, `${Shape}/${Method}`);
 
 	return {
@@ -174,7 +169,6 @@ const RequireExplicitRowContract = (
 
 	Key: string,
 ): void => {
-
 	const StockReplyOk =
 		Row.StockReply === "None" || Row.StockReply === "AwaitRenderer";
 
@@ -223,7 +217,6 @@ const RequireExclusiveContract = (
 
 	Key: string,
 ): void => {
-
 	if (!RawRelay && !MountainForward) {
 		throw new Error(
 			`Ownership: ${Key} has neither RawRelay nor MountainForward; every generated row must declare one owner path`,
@@ -247,10 +240,8 @@ const RegisterOfRawContract = (
 
 	Wire: string,
 ): boolean => {
-
 	for (const Shape of Contract.Shapes) {
 		if (MainThreadMethodRows[`${Shape}/${Wire}`]?.Register === true)
-
 			return true;
 	}
 
@@ -262,7 +253,6 @@ const RawDecision = (
 
 	Wire: string,
 ): MainThreadOwnershipDecision => {
-
 	RequireExclusiveContract(
 		Contract.Owner,
 
@@ -375,7 +365,6 @@ const UnclassifiedDecision = (
 });
 
 const CountRows = (): Record<MainThreadOwner, number> => {
-
 	const Counts: Record<MainThreadOwner, number> = {
 		Mountain: 0,
 
@@ -385,14 +374,12 @@ const CountRows = (): Record<MainThreadOwner, number> => {
 	};
 
 	for (const Row of Object.values(MainThreadMethodRows))
-
 		Counts[Row.Owner] += 1;
 
 	return Counts;
 };
 
 const CountRawMethods = (): Record<MainThreadOwner, number> => {
-
 	const Counts: Record<MainThreadOwner, number> = {
 		Mountain: 0,
 
@@ -434,7 +421,6 @@ const RawRelayAndMountainForwardRawMethods = Object.values(
 
 /** Counts derived from the generated rows at module load. */
 export const MainThreadOwnershipCounts = {
-
 	AmbiguousRawMethods,
 
 	AwaitRendererRows,
@@ -467,7 +453,6 @@ export const LookupMainThreadOwnership = (
 
 	Method: string,
 ): MainThreadOwnershipDecision => {
-
 	const Shape = NormalizeSurface(Surface);
 
 	const Name = NormalizeMethod(Method);

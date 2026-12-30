@@ -10,7 +10,6 @@ import type VariantName from "../Type/VariantName.js";
 
 /** Every Cocoon build configuration, preserved as a mapping. */
 const Variants: Readonly<Record<VariantName, VariantRow>> = {
-
 	Bridge: {
 		Config: "Configuration/BundlePlan.js",
 

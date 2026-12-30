@@ -22,7 +22,6 @@ export default (
 
 	Clock: Clock = SystemClock,
 ): Promise<any[]> => {
-
 	if (Events.length > 0) {
 		return Promise.resolve(Events.splice(0));
 	}

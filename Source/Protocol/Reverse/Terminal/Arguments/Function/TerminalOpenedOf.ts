@@ -5,6 +5,7 @@
  */
 
 import TerminalIDOf from "./TerminalIDOf.js";
+
 import TerminalRecordOf from "./TerminalRecordOf.js";
 
 /** Extracts the `$acceptTerminalOpened` arguments from object or positional payloads. */

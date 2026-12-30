@@ -5,10 +5,15 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
+
 import type ReverseWorkspacePhase from "../../../Contract/Type/ReverseWorkspacePhase.js";
+
 import WorkspaceDataOf from "../../Function/WorkspaceDataOf.js";
+
 import WorkspaceMirrorOf from "../../Function/WorkspaceMirrorOf.js";
+
 import NormalizeAcceptedWorkspace from "./NormalizeAcceptedWorkspace.js";
+
 import WorkspaceModeOf from "./WorkspaceModeOf.js";
 
 /** Extracts the full workspace, mode and phase for `$deltaWorkSpaceFolders`. */

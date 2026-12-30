@@ -16,7 +16,6 @@ import { ResolveLanguage } from "@codeeditorland/common/Target/Function/ResolveL
 
 /** Resolves the UI language through the shared Common resolver; this host supplies the environment candidates. */
 export default (Configured?: unknown): string => {
-
 	const NLS = ReadVSCodeNLSConfiguration();
 
 	const Vslang = ReadVSLanguage();

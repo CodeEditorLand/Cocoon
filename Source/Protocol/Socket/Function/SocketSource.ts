@@ -7,7 +7,9 @@
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import type SocketSelection from "../Type/SocketSelection.js";
+
 import PipePath from "./PipePath.js";
+
 import TransportPlan from "./TransportPlan.js";
 
 /** Resolves the socket source for the selected transport. */

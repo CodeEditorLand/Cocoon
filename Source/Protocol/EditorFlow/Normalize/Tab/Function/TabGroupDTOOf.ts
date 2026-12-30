@@ -5,6 +5,7 @@
  */
 
 import type EditorFlowTabGroup from "../../../Contract/Interface/EditorFlowTabGroup.js";
+
 import TabDTOOf from "./TabDTOOf.js";
 
 /** Converts one internal tab group to the vanilla `IEditorTabGroupDto` wire shape. */

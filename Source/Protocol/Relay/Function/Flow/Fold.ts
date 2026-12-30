@@ -23,7 +23,6 @@ const IsPlainObject = (Value: any): boolean =>
  * collapsing the earlier calls into the fallback `Last`.
  */
 export const CanFold = (WireMethod: string, Parameters: any): boolean => {
-
 	const Args = Array.isArray(Parameters) ? Parameters : [];
 
 	switch (WireMethod) {
@@ -73,7 +72,6 @@ export const CanFold = (WireMethod: string, Parameters: any): boolean => {
 };
 
 export default (WireMethod: string, Base: any, Later: any[]): any => {
-
 	const All = [Base, ...Later];
 
 	const Last = All[All.length - 1];
@@ -121,7 +119,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Entries = Array.isArray(Parameters)
-
 					? Parameters[1]
 					: undefined;
 
@@ -155,7 +152,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Splices = Array.isArray(Parameters)
-
 					? Parameters[1]
 					: undefined;
 
@@ -178,7 +174,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Next = Array.isArray(Parameters)
-
 					? Parameters[2]
 					: undefined;
 
@@ -200,7 +195,6 @@ export default (WireMethod: string, Base: any, Later: any[]): any => {
 
 			for (const Parameters of All) {
 				const Next = Array.isArray(Parameters)
-
 					? Parameters[1]
 					: undefined;
 

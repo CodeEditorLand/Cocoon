@@ -8,7 +8,9 @@ import {
 	MainThreadPayloadByMethod,
 	type MainThreadPayloadMapping,
 } from "../../../Generated/MainThreadProtocol.js";
+
 import EncodeChatBuffers from "./EncodeChatBuffers.js";
+
 import ViewColumnFromPosition from "./ViewColumnFromPosition.js";
 
 /**

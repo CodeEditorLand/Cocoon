@@ -22,7 +22,6 @@ export default async <Result>(
 
 	Attributes: SpanAttributes = [],
 ): Promise<Result> => {
-
 	const StartNano = NowNano();
 
 	try {

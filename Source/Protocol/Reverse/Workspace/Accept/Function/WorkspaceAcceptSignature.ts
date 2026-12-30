@@ -5,6 +5,7 @@
  */
 
 import StableConfigurationJSON from "../../../Configuration/Function/StableConfigurationJSON.js";
+
 import WorkspaceURIKey from "./WorkspaceURIKey.js";
 
 /** Canonical key of the accepted workspace folders, configuration and mode. */

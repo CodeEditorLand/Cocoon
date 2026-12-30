@@ -23,7 +23,6 @@ export default async (
 
 	Method: string,
 ): Promise<void> => {
-
 	const URI = DocumentURIFromPayload(Payload, Method);
 
 	const Flow = EditorFlowStateOf(State);

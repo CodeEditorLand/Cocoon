@@ -6,7 +6,6 @@
 
 /** OTLP settings read from the environment. */
 type Type = {
-
 	readonly Pipe: string;
 
 	readonly Emit: boolean;

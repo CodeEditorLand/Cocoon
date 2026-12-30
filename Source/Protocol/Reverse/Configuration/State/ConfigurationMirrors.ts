@@ -5,6 +5,7 @@
  */
 
 import type ReverseConfigurationMirror from "../../Contract/Interface/ReverseConfigurationMirror.js";
+
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 const ConfigurationMirrors = new WeakMap<

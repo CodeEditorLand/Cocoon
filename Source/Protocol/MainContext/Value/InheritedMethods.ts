@@ -32,7 +32,6 @@
 
 /** Inherited methods per generated surface that classify as `Relay`. */
 const InheritedMethods: Record<string, string[]> = {
-
 	"ExtHostRPC/MainThreadChatAgentsShape2": [
 		"$handleAnchorResolve",
 

@@ -11,7 +11,6 @@ import {
 
 /** Extracts the first uncompressed message from a gRPC frame stream. */
 export default (Bytes: Buffer): Buffer | undefined => {
-
 	const Message = UnframeWithFlag(Bytes);
 
 	if (!Message) return undefined;

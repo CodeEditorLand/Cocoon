@@ -8,7 +8,6 @@ import type RelayPolicy from "../Interface/RelayPolicy.js";
 
 /** Bridge policy: generic envelope hop on loopback. */
 const BridgePolicy: RelayPolicy = {
-
 	LoopbackOnly: true,
 
 	RequireToken: true,

@@ -8,7 +8,6 @@ import type RelayPolicy from "../Interface/RelayPolicy.js";
 
 /** Disabled policy: Vine gRPC is not in the route path. */
 const DisabledPolicy: RelayPolicy = {
-
 	LoopbackOnly: true,
 
 	RequireToken: true,

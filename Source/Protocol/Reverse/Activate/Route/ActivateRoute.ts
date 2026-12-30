@@ -5,9 +5,13 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
+
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
+
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
+
 import ActivateExtensionIDOf from "../Function/ActivateExtensionIDOf.js";
+
 import ActivateReasonOf from "../Function/ActivateReasonOf.js";
 
 const ActivateRoute: ReverseRoute = {

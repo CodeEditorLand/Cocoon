@@ -13,6 +13,5 @@ import WaitForEvents from "./WaitForEvents.js";
  * them. Resolves with an empty array on timeout so Sky can long-poll.
  */
 export default (TimeoutMs: number): Promise<any[]> => {
-
 	return WaitForEvents(State.TestEvents, State.TestEventWaiters, TimeoutMs);
 };

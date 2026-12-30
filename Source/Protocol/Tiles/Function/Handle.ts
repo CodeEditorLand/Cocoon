@@ -5,6 +5,7 @@
  */
 
 import type Tile from "../Interface/Tile.js";
+
 import ByKey from "../Value/ByKey.js";
 
 /** Returns the tile row for a `Surface` + `Method` pair, or `undefined`. */

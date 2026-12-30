@@ -5,8 +5,11 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
+
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
+
 import ConfigurationMirrorOf from "./ConfigurationMirrorOf.js";
+
 import ConfigurationSignatureOf from "./ConfigurationSignatureOf.js";
 
 /** Applies `$initializeConfiguration` once per identical snapshot. */

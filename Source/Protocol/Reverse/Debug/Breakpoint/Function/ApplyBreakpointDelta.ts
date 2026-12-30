@@ -5,7 +5,9 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
+
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
+
 import BreakpointDeltaOf from "./BreakpointDeltaOf.js";
 
 /** Applies one normalized debug breakpoint delta to the ext host. */

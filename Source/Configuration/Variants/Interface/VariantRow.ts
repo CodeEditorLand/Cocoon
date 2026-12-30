@@ -8,7 +8,6 @@ import type VariantName from "../Type/VariantName.js";
 
 /** One Cocoon build configuration row. */
 export default interface VariantRow {
-
 	readonly Name: VariantName;
 
 	readonly Kind: "Content" | "Build";

@@ -26,7 +26,6 @@ import {
 const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";
 
 const MainContext = {
-
 	MainThreadDebugServiceShape: { nid: 7, sid: "MainThreadDebugServiceShape" },
 
 	MainThreadStatusBarShape: {
@@ -39,7 +38,6 @@ const MainContext = {
 };
 
 const ReplyOKJSONFrame = (RequestID: number, Value: unknown): Uint8Array => {
-
 	const Text = Buffer.from(JSON.stringify(Value), "utf8");
 
 	const Header = Buffer.alloc(9);

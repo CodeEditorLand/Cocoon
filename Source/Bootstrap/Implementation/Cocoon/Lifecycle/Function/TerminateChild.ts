@@ -22,7 +22,6 @@ export default (
 
 	BudgetMs: number = TerminationBudgetMs,
 ): (() => void) => {
-
 	const Timer: Timer = ScheduleTimeout(
 		SystemClock,
 

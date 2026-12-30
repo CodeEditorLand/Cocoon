@@ -5,7 +5,9 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../Server.js";
+
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
+
 import DocumentKeyOf from "./DocumentKeyOf.js";
 
 /** Resolves the mirrored document for a metadata notification. */

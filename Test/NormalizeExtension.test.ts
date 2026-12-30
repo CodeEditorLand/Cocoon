@@ -26,7 +26,6 @@ import NormalizeExtension from "../Source/Protocol/InitData/Function/Normalize/N
 
 /** One complete PascalCase DTO description. */
 const PascalCase = {
-
 	AIKey: "ai-key",
 
 	ActivationEvents: ["onStartupFinished"],

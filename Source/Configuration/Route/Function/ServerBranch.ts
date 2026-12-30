@@ -8,6 +8,5 @@ import type RouteRecord from "../Interface/RouteRecord.js";
 
 /** Whether the route launches the vanilla Node server (`Workbench=Server`). */
 export default (Record: RouteRecord): boolean => {
-
 	return Record.Workbench === "Server";
 };

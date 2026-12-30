@@ -5,6 +5,7 @@
  */
 
 import OwnedReplyRetentionMs from "../Value/OwnedReplyRetentionMs.js";
+
 import ReplyState from "../Value/ReplyState.js";
 
 const MaxOwnedRequests = 8192;

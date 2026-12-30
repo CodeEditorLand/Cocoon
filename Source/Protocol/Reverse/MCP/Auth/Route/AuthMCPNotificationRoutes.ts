@@ -5,8 +5,11 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
+
 import CallRoute from "../../../Core/Dispatch/Function/CallRoute.js";
+
 import AuthMCPArgumentOf from "../Function/AuthMCPArgumentOf.js";
+
 import AuthMCPStartOptionsOf from "../Function/AuthMCPStartOptionsOf.js";
 
 /** Authentication and MCP transport notification routes. */

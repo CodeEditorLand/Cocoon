@@ -10,7 +10,6 @@ import path from "node:path";
 
 /** `Out/extensions` when present, else `Out/../extensions`. */
 export default (Out: string): string => {
-
 	const Direct = path.join(Out, "extensions");
 
 	if (fs.existsSync(Direct)) return Direct;

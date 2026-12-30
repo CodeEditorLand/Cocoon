@@ -5,7 +5,9 @@
  */
 
 import type ReverseConfigurationMirror from "../../Contract/Interface/ReverseConfigurationMirror.js";
+
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
+
 import ConfigurationMirrors from "../State/ConfigurationMirrors.js";
 
 /** Returns (creating on first use) the configuration mirror for `State`. */

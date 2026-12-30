@@ -5,6 +5,7 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
+
 import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Extracts and normalizes the URI of a `$canOpenUri` payload. */

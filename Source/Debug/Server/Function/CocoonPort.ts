@@ -8,7 +8,6 @@ import { ReadEnvironmentText } from "@codeeditorland/common/Generated/Environmen
 
 /** Reads `DebugServerPortCocoon`, defaulting to 9934. */
 export default (): number => {
-
 	const V = ReadEnvironmentText("DebugServerPortCocoon");
 
 	const N = V ? Number.parseInt(V, 10) : Number.NaN;

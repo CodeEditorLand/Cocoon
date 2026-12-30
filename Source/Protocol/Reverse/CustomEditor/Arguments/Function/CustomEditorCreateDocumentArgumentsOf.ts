@@ -5,6 +5,7 @@
  */
 
 import CustomEditorResourceOf from "../../Function/CustomEditorResourceOf.js";
+
 import CustomEditorViewTypeOf from "../../Function/CustomEditorViewTypeOf.js";
 
 /** Extracts `$createCustomDocument` arguments. */

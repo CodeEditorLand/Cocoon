@@ -12,7 +12,9 @@ import {
 } from "@codeeditorland/wind/Target/Transport/Codec.js";
 
 import type ExtHostSink from "../Interface/ExtHostSink.js";
+
 import type MountainNotificationHandler from "../Type/MountainNotificationHandler.js";
+
 import type MountainRequestHandler from "../Type/MountainRequestHandler.js";
 
 /** Mutable module state shared by the Server leaves. */

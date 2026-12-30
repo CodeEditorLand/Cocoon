@@ -48,7 +48,6 @@ import type ReverseRoute from "../../Source/Protocol/Reverse/Contract/Interface/
 
 /** One generated reverse-route row, reduced to the audited fields. */
 interface Row {
-
 	readonly Key: string;
 
 	readonly Kind: "Notification" | "Request";

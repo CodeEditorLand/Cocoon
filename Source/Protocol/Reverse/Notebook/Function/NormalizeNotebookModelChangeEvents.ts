@@ -5,6 +5,7 @@
  */
 
 import NormalizeNotebookChangeEvents from "./NormalizeNotebookChangeEvents.js";
+
 import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 
 // ===== End notebook document-change buffer revival and editor-properties forwarding =====

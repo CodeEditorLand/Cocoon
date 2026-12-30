@@ -6,7 +6,6 @@
 
 /** Maps a vanilla extension-host exit code to a stable name. */
 export default (Code: number): string => {
-
 	if (Code === 55) return "VersionMismatch";
 
 	if (Code === 81) return "UnexpectedError";

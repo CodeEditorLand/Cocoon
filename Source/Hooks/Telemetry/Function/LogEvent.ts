@@ -4,11 +4,11 @@
  * @module Hooks/Telemetry/Function/LogEvent
  */
 
+import NowNano from "../../../Telemetry/OTLPBridge/Function/NowNano.js";
+
 import Active from "./Active.js";
 
 import Span from "./Span.js";
-
-import NowNano from "../../../Telemetry/OTLPBridge/Function/NowNano.js";
 
 /** Captures one MainContext telemetry event as a span when active. */
 export default (
@@ -18,7 +18,6 @@ export default (
 
 	Arguments: any[],
 ): void => {
-
 	if (!Active()) return;
 
 	const Now = NowNano();

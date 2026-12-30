@@ -26,7 +26,6 @@ const Markers = [
 
 /** Whether a Relay failure is transport backpressure an idempotent call may retry. */
 export default (Failure: unknown): boolean => {
-
 	const Message =
 		Failure instanceof Error ? Failure.message : String(Failure ?? "");
 

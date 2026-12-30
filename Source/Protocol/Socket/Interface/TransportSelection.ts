@@ -9,11 +9,7 @@ export default interface TransportSelection {
 	readonly Name: string;
 
 	readonly Mode:
-		| "Listen"
-		| "InheritedFd"
-		| "MessagePort"
-		| "Stdio"
-		| "Unsupported";
+		"Listen" | "InheritedFd" | "MessagePort" | "Stdio" | "Unsupported";
 
 	readonly Supported: boolean;
 

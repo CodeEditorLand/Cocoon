@@ -77,14 +77,12 @@ const AnyShape = "*";
 
 /** Clears handles of withheld registrations suppressed on the previous connection. */
 export const ResetSuppressedExtHostHandles = (): void => {
-
 	SuppressedHandles.Clear();
 
 	WithheldRequests.Clear();
 };
 
 const RememberWithheldRequest = (RequestID: number): void => {
-
 	if (WithheldRequests.Contains(RequestID)) return;
 
 	if (WithheldRequests.Size() >= MaxWithheldRequests) {
@@ -97,7 +95,6 @@ const RememberWithheldRequest = (RequestID: number): void => {
 };
 
 const HandleOf = (Arguments: readonly unknown[]): number | undefined => {
-
 	const Handle = Arguments[0];
 
 	return typeof Handle === "number" && Number.isFinite(Handle) && Handle > 0
@@ -111,7 +108,6 @@ const Bare = (Method: string): string =>
 const ShapeKey = (Shape: string | undefined): string => Shape ?? AnyShape;
 
 const Suppress = (Shape: string | undefined, Handle: number): void => {
-
 	const Key = ShapeKey(Shape);
 
 	let Handles = SuppressedHandles.Get(Key);
@@ -130,11 +126,9 @@ const TakeSuppressed = (
 
 	Handle: number,
 ): boolean => {
-
 	const Keys =
 		Shape === undefined
 			? SuppressedHandles.Entries().map(([Key]) => Key)
-
 			: [ShapeKey(Shape), AnyShape];
 
 	for (const Key of Keys) {
@@ -158,7 +152,6 @@ const IsUnregisterMethod = (Name: string): boolean =>
 export const ShouldRelayValidatedExtHostFrame = (
 	Result: ValidateExtHostFrameResult,
 ): boolean => {
-
 	if (!Result.Accept) return true;
 
 	if (Result.Frame.Kind === "Cancel") {
@@ -189,7 +182,6 @@ export const ShouldRelayValidatedExtHostFrame = (
 
 		if (Handle !== undefined) {
 			if (Decision.Register) Suppress(Shape, Handle);
-
 			else if (IsUnregisterMethod(Name)) TakeSuppressed(Shape, Handle);
 		}
 

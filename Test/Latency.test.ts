@@ -27,9 +27,9 @@
 
 import * as http2 from "node:http2";
 
-import { afterEach, describe, expect, it } from "vitest";
-
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { afterEach, describe, expect, it } from "vitest";
 
 import { LatencyBudgets, Measure } from "../Source/Protocol/Latency.js";
 
@@ -43,18 +43,15 @@ import { CreateRelay } from "../Source/Protocol/Relay.js";
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -62,7 +59,6 @@ afterEach(() => {
 });
 
 interface LiveServer {
-
 	readonly Port: number;
 
 	readonly Requests: number;

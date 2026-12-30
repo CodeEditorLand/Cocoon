@@ -10,6 +10,5 @@ import RoutePolicyMap from "../Value/RoutePolicyMap.js";
 
 /** Policy row for a named route, if the table declares one. */
 export default (Name: string): RelayPolicy | undefined => {
-
 	return RoutePolicyMap.get(Name);
 };

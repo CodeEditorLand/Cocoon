@@ -411,17 +411,17 @@ import {
 	PrepareRunLog,
 } from "../../../Protocol/RunLog.js";
 
-import ExtensionHostMessageMethod from "../../../Protocol/Server/Value/ExtensionHostMessageMethod.js";
-
-import gRPCError from "../../../Protocol/Server/Value/gRPCError.js";
-
-import gRPCStatus from "../../../Protocol/Server/Value/gRPCStatus.js";
-
 import SetMountainHandlers from "../../../Protocol/Server/Function/Handler/SetMountainHandlers.js";
 
 import StartServer from "../../../Protocol/Server/Function/Lifecycle/Start.js";
 
 import StopServer from "../../../Protocol/Server/Function/Lifecycle/Stop.js";
+
+import ExtensionHostMessageMethod from "../../../Protocol/Server/Value/ExtensionHostMessageMethod.js";
+
+import gRPCError from "../../../Protocol/Server/Value/gRPCError.js";
+
+import gRPCStatus from "../../../Protocol/Server/Value/gRPCStatus.js";
 
 import Inherited from "../../../Protocol/Socket/Function/Inherited.js";
 
@@ -446,7 +446,6 @@ import RunPort from "./Port/Function/RunPort.js";
  * returns and the vanilla extension-host import).
  */
 type ProtocolModules = {
-
 	readonly RegisterBridge: typeof import("../../../Bridge/MainContext/Function/RegisterBridge.js").default;
 
 	readonly CreateRelay: typeof import("../../../Protocol/Relay/Function/Transport/CreateRelay.js").default;
@@ -465,7 +464,6 @@ type ProtocolModules = {
  * (`ExtHostFrameOwnership` -> `MainThreadOwnership` -> `MainThreadProtocol`).
  */
 type ServerExtHostModules = {
-
 	readonly AttachExtHost: typeof import("../../../Protocol/Server/Function/ExtHost/AttachExtHost.js").default;
 
 	readonly DetachExtHost: typeof import("../../../Protocol/Server/Function/ExtHost/DetachExtHost.js").default;
@@ -488,7 +486,6 @@ let LoadedServerExtHost: ServerExtHostModules | undefined;
  * `CreateReverse`.
  */
 async function LoadProtocolModules(): Promise<ProtocolModules> {
-
 	if (LoadedProtocol) return LoadedProtocol;
 
 	const [Bridge, Relay, Reverse, Telemetry, Drive] = await Promise.all([
@@ -526,7 +523,6 @@ async function LoadProtocolModules(): Promise<ProtocolModules> {
  * the first early `extensionHostMessage` notification.
  */
 async function LoadServerExtHostModules(): Promise<ServerExtHostModules> {
-
 	if (LoadedServerExtHost) return LoadedServerExtHost;
 
 	const [Attach, Detach, Send, Mark, Decode] = await Promise.all([
@@ -565,7 +561,6 @@ function RegisterMainHandlers(
 
 	Protocol: ProtocolModules,
 ): void {
-
 	const Relay = Protocol.CreateRelay();
 
 	// Count in-flight storage RPCs so the exit gate can flush globalState /
@@ -636,7 +631,6 @@ const StorageFlushTimeoutMs =
  * the process still exits (Mountain owns the hard-kill timeout).
  */
 function InstallExitGate(): void {
-
 	const NativeExit = process.exit.bind(process);
 
 	let Draining = false;
@@ -690,7 +684,6 @@ function InstallExitGate(): void {
  * unhandled rejection.
  */
 async function InstallIdempotentExtensionHostStart(Out: string): Promise<void> {
-
 	const Prototype = (
 		await Load(
 			Out,
@@ -721,7 +714,6 @@ async function InstallIdempotentExtensionHostStart(Out: string): Promise<void> {
 }
 
 async function Load(Out: string, Relative: string): Promise<any> {
-
 	return import(pathToFileURL(path.join(Out, Relative)).href);
 }
 

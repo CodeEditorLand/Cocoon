@@ -12,7 +12,6 @@ export default (
 
 	ParentPID: number = process.pid,
 ): Record<string, string> => {
-
 	return {
 		LAND_VSCODE_OUT: Out,
 

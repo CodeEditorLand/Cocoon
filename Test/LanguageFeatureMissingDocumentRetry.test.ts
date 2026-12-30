@@ -51,7 +51,6 @@ function DocumentDeltaFrame(
 
 	Removed: any[] = [],
 ): Uint8Array {
-
 	const Encoder = new TextEncoder();
 
 	const MethodBytes = Encoder.encode("$acceptDocumentsAndEditorsDelta");
@@ -345,7 +344,6 @@ describe("language-feature reverse routes wait for the document delta", () => {
 						ProviderCalls++;
 
 						if (ProviderCalls < 2)
-
 							throw MissingDocumentError("file:///a.ts");
 
 						return [{ kind: 12, name: "symbol" }];
@@ -539,7 +537,6 @@ describe("language-feature reverse routes wait for the document delta", () => {
 						ProviderCalls++;
 
 						if (ProviderCalls < 3)
-
 							throw MissingDocumentError("file:///sample.json");
 
 						return [{ title: "Format Document" }];

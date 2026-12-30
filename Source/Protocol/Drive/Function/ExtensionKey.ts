@@ -6,7 +6,6 @@
 
 /** Key used to compare extension descriptions across snapshots. */
 export default (Extension: any): string => {
-
 	return String(
 		Extension?.identifier?.id ??
 			Extension?.id ??

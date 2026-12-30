@@ -52,7 +52,6 @@ const Output = Out ?? "";
 const Scope = globalThis as unknown as Record<string, any>;
 
 const Parent = parentPort as unknown as {
-
 	postMessage(Value: unknown, Transfer?: unknown[]): void;
 
 	on(Event: string, Callback: (Value: unknown) => void): void;
@@ -61,7 +60,6 @@ const Parent = parentPort as unknown as {
 Scope.self = Scope;
 
 Scope.close = () => {
-
 	try {
 		process.exit(0);
 	} catch {
@@ -73,22 +71,18 @@ Scope.postMessage = (Value: unknown, Transfer?: unknown[]) =>
 	Parent.postMessage(Value, Transfer ?? []);
 
 Scope.importScripts = () => {
-
 	throw new Error("'importScripts' has been blocked");
 };
 
 if (typeof Scope.addEventListener !== "function")
-
 	Scope.addEventListener = () => {};
 
 if (typeof Scope.removeEventListener !== "function")
-
 	Scope.removeEventListener = () => {};
 
 if (typeof Scope.dispatchEvent !== "function") Scope.dispatchEvent = () => true;
 
 class XMLHttpRequest {
-
 	readyState = 0;
 
 	status = 0;
@@ -134,7 +128,6 @@ class XMLHttpRequest {
 	getResponseHeader(Name: string): string | null {
 		return this._responseHeaders
 			? this._responseHeaders.get(Name.toLowerCase())
-
 			: null;
 	}
 
@@ -165,7 +158,6 @@ class XMLHttpRequest {
 			this._method !== "GET" &&
 			this._method !== "HEAD"
 		)
-
 			Init.body = Body as BodyInit;
 
 		fetch(this._url ?? "", Init)
@@ -209,7 +201,6 @@ class XMLHttpRequest {
 }
 
 if (typeof Scope.XMLHttpRequest !== "function") {
-
 	Scope.XMLHttpRequest = XMLHttpRequest;
 }
 

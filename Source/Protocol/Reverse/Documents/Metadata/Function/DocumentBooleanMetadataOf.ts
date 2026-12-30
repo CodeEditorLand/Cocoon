@@ -5,6 +5,7 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
+
 import DocumentMetadataValueOf from "./DocumentMetadataValueOf.js";
 
 /** Extracts a required boolean document-metadata argument. */

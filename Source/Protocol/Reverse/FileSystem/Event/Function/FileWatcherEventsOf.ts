@@ -5,7 +5,9 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
+
 import FileEventSessionOfHandle from "./FileEventSessionOfHandle.js";
+
 import FileEventURIOf from "./FileEventURIOf.js";
 
 /** Builds vanilla `$onFileEvent` arguments from Mountain's watcher event. */

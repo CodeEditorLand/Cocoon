@@ -5,9 +5,11 @@
  */
 
 import fs from "node:fs";
+
 import net from "node:net";
 
 import type Listener from "../Interface/Listener.js";
+
 import PipePath from "./PipePath.js";
 
 /** Listens on `Pipe` and returns a listener with cleanup. */

@@ -5,7 +5,9 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
+
 import LogLevelOf from "./LogLevelOf.js";
+
 import PowerArgumentOf from "./PowerArgumentOf.js";
 
 /** Builds `$setLogLevel(logLevel, resource?)` arguments. */

@@ -10,12 +10,9 @@ import NormalizeConfigurationModel from "./NormalizeConfigurationModel.js";
 
 /** Normalizes a vanilla `IConfigurationInitData` payload. */
 export default (Data: any): any => {
-
 	const Out: any =
 		Data && typeof Data === "object" && !Array.isArray(Data)
-
 			? { ...Data }
-
 			: {};
 
 	for (const Scope of [

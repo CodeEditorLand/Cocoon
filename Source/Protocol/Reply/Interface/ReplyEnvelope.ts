@@ -5,6 +5,7 @@
  */
 
 import type { ErrorWire } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
+
 import type { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
 
 import type { ReplyOwner } from "./ReplyRoute.js";

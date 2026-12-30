@@ -5,7 +5,9 @@
  */
 
 import os from "node:os";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

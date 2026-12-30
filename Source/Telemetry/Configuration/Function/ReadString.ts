@@ -8,7 +8,6 @@ import { ReadEnvironmentText } from "@codeeditorland/common/Generated/Environmen
 
 /** Reads an environment string, falling back when unset or empty. */
 export default (Key: string, Fallback: string): string => {
-
 	const Value = ReadEnvironmentText(Key);
 
 	return Value && Value.length > 0 ? Value : Fallback;

@@ -14,7 +14,6 @@ export default (
 
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): boolean => {
-
 	const Raw = Env["LAND_COCOON_HOOKS"]?.trim();
 
 	if (!Raw) return true;

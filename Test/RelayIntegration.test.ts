@@ -52,18 +52,15 @@ import { afterEach, describe, expect, it } from "vitest";
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
-
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
-
 	else process.env[Key] = Value;
 }
 
 afterEach(() => {
 	for (const [Key, Value] of Saved) {
 		if (Value === undefined) delete process.env[Key];
-
 		else process.env[Key] = Value;
 	}
 
@@ -71,7 +68,6 @@ afterEach(() => {
 });
 
 const ClearEnv = () => {
-
 	for (const Key of [
 		"LandRoute",
 
@@ -104,7 +100,6 @@ const ClearEnv = () => {
 };
 
 interface Captured {
-
 	readonly Headers: http2.IncomingHttpHeaders;
 
 	readonly Method: string;
@@ -115,7 +110,6 @@ interface Captured {
 }
 
 interface LiveServer {
-
 	readonly Port: number;
 
 	readonly Requests: Captured[];
@@ -129,7 +123,6 @@ async function StartServer(
 
 	Secure?: { Key: Buffer; Cert: Buffer },
 ): Promise<LiveServer> {
-
 	const Relay = await import("../Source/Protocol/Relay.js");
 
 	const Requests: Captured[] = [];
@@ -212,7 +205,6 @@ async function StartServer(
 
 	const Server = Secure
 		? http2.createSecureServer({ cert: Secure.Cert, key: Secure.Key })
-
 		: http2.createServer();
 
 	Server.on("stream", Handler);

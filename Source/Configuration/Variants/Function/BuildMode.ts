@@ -10,7 +10,6 @@ import type BuildModeName from "../Type/BuildModeName.js";
 
 /** Resolved build mode for the build environment. */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): BuildModeName => {
-
 	const Explicit = Env["LAND_COCOON_BUILD"]?.trim();
 
 	if (Explicit === "Bundle" || Explicit === "Source") return Explicit;

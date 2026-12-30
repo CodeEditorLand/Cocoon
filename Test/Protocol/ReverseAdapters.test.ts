@@ -141,7 +141,6 @@ const Migrated = [
 
 /** Builds a minimal reverse state whose proxy records each call as `[Method, ...Arguments]`. */
 function CreateState(Shape: string, Calls: unknown[][]): any {
-
 	return {
 		ExtHostContext: { [Shape]: 1 },
 

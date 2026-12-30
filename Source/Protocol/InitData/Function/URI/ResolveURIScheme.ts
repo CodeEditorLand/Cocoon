@@ -12,7 +12,6 @@ import NormalizeURIScheme from "./NormalizeURIScheme.js";
 
 /** Resolves the product URI scheme; mirrors Mountain's `ResolveURIScheme`. */
 export default (Product?: any): string => {
-
 	const FromEnv = ReadProductURLProtocol();
 
 	return NormalizeURIScheme(

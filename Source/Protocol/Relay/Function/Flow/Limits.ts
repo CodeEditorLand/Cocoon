@@ -26,7 +26,6 @@
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
 const Limits = {
-
 	MaxAttempts: 3,
 
 	MaxInFlight: 32,

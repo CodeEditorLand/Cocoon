@@ -8,7 +8,6 @@ import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentReg
 
 /** Reads the reconnection grace window from the environment (ms). */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): number => {
-
 	const Raw = Env["VSCODE_RECONNECTION_GRACE_TIME"]?.trim();
 
 	if (!Raw) return 0;

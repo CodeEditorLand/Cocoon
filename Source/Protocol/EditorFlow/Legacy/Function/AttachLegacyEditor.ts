@@ -33,7 +33,6 @@ export default async (
 
 	Position: number,
 ): Promise<EditorFlowEditor | undefined> => {
-
 	if (!Flow.Documents.has(KeyOf(URI))) return undefined;
 
 	const { Added, Editor } = AttachEditor(Flow, URI, Position);

@@ -8,12 +8,9 @@ import State from "../Value/State.js";
 
 /** Seeds the extension snapshot used by `$getExtension` (called by `Drive`). */
 export default (Extensions: any): void => {
-
 	State.ExtensionDescriptions = Array.isArray(Extensions)
-
 		? Extensions
 		: Array.isArray(Extensions?.allExtensions)
-
 			? Extensions.allExtensions
 			: [];
 };

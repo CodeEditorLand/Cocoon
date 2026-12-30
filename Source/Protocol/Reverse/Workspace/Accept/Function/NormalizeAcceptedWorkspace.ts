@@ -5,6 +5,7 @@
  */
 
 import NormalizeAcceptedWorkspaceFolder from "./NormalizeAcceptedWorkspaceFolder.js";
+
 import NormalizeWorkspaceConfiguration from "./NormalizeWorkspaceConfiguration.js";
 
 /** Normalizes a vanilla `IWorkspaceData` snapshot (`null` stays `null`). */

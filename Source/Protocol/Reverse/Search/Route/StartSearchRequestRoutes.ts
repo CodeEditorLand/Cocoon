@@ -5,6 +5,7 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
+
 import StartSearchRoute from "../Function/StartSearchRoute.js";
 
 /** AI settings-search request routes. */

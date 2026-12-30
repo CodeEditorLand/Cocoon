@@ -40,7 +40,6 @@ export default (
 		Pending: Promise<unknown>,
 	) => Promise<unknown>,
 ): Ledger => {
-
 	return RegisterMainContext(
 		RPC,
 

@@ -10,7 +10,6 @@ import type CommandHooks from "../Interface/CommandHooks.js";
 
 /** Mutable module state shared by the Debug server leaves. */
 const State: {
-
 	ServerInstance: HTTP.Server | null;
 
 	ReadyPromise: Promise<number> | null;
@@ -21,7 +20,6 @@ const State: {
 
 	Hooks: CommandHooks;
 } = {
-
 	Hooks: {},
 
 	ReadyPromise: null,

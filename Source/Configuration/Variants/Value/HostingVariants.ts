@@ -16,7 +16,6 @@ import type HostingRow from "../Interface/HostingRow.js";
  * second per-mode branch table.
  */
 const HostingVariants: Readonly<Record<string, HostingRow>> = {
-
 	CocoonChild: {
 		Entry: "NodeChild",
 

@@ -16,7 +16,6 @@ import type ContentVariantName from "../Type/ContentVariantName.js";
 export default (
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): ContentVariantName => {
-
 	const Explicit = Env["LAND_COCOON_VARIANT"]?.trim();
 
 	if (
