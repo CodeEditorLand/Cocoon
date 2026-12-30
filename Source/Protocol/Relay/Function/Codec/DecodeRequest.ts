@@ -10,6 +10,7 @@ import type DecodedRequest from "../../Interface/DecodedRequest.js";
 
 /** Decodes `Vine.GenericRequest` (used by tests and the wire contract). */
 export default (Bytes: Buffer): DecodedRequest => {
+
 	const Decoded = DecodeGenericRequest(Bytes);
 
 	return {

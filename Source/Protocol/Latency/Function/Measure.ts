@@ -15,6 +15,7 @@ export default async <T>(
 
 	Clock: Clock = SystemClock,
 ): Promise<{ Result: T; Ms: number }> => {
+
 	const Start = Clock.Uptime();
 
 	const Result = await Fn();

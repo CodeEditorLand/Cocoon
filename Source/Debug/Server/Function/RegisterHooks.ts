@@ -10,5 +10,6 @@ import State from "../Value/State.js";
 
 /** Late-binding registration. Call after the command service is constructed. */
 export default (Next: CommandHooks): void => {
+
 	State.Hooks = { ...State.Hooks, ...Next };
 };

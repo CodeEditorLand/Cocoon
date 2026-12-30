@@ -5,13 +5,9 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
 import DocumentMirrorOf from "../../Function/DocumentMirrorOf.js";
-
 import DocumentURIOf from "../../Function/DocumentURIOf.js";
-
 import DocumentStringMetadataOf from "./DocumentStringMetadataOf.js";
 
 /** Handles `$acceptEncodingChanged` and its ext-host alias. */

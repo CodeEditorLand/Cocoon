@@ -3,7 +3,15 @@ import { writeFileSync } from "node:fs";
 
 import { posix, relative } from "node:path";
 
+import { ReadEnvironment, ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
+
+import PolicyOf from "./Route/Function/PolicyOf.js";
+
+import RouteFromEnv from "./Route/Function/RouteFromEnv.js";
 
 import BuildMode from "./Variants/Function/BuildMode.js";
 
@@ -15,10 +23,6 @@ import HostingFor from "./Variants/Function/HostingFor.js";
 
 import TransportFor from "./Variants/Function/TransportFor.js";
 
-import PolicyOf from "./Route/Function/PolicyOf.js";
-
-import RouteFromEnv from "./Route/Function/RouteFromEnv.js";
-
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);
 
 if (!Variant || !DefineFile || !TargetFile) {
@@ -27,23 +31,25 @@ if (!Variant || !DefineFile || !TargetFile) {
 }
 
 const env = {
-	...process.env,
+	...ReadEnvironment(),
 
 	LAND_COCOON_VARIANT: Variant
 };
 
 const TierDefines = (() => {
-	const Raw = process.env.CocoonTierDefine;
+	const Raw = ReadEnvironmentText("CocoonTierDefine");
 
 	if (!Raw || Raw.trim().length === 0) return {};
 
 	let Parsed;
 
-	try {
-		Parsed = JSON.parse(Raw);
-	} catch (Failure) {
-		throw new Error(`BundlePlan:CocoonTierDefine:InvalidJSON:${Failure.message}`);
+	const Decoded = DecodeBoundaryJSON(Raw);
+
+	if (!Decoded.Accept) {
+		throw new Error(`BundlePlan:CocoonTierDefine:InvalidJSON:${Decoded.Diagnostic.Message}`);
 	}
+
+	Parsed = Decoded.Value;
 
 	if (typeof Parsed !== "object" || Parsed === null || Array.isArray(Parsed)) {
 		throw new Error("BundlePlan:CocoonTierDefine:NotObject");
@@ -65,7 +71,7 @@ writeFileSync(DefineFile, Object.entries({
 	__LAND_COCOON_VARIANT__: JSON.stringify(ContentVariant(env)),
 	__LAND_COCOON_ROUTE__: JSON.stringify(Route),
 	__LAND_COCOON_POLICY__: JSON.stringify(PolicyOf(Route)),
-	"process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || (On === "true" ? "development" : "production"))
+	"process.env.NODE_ENV": JSON.stringify(ReadEnvironmentText("NODE_ENV") || (On === "true" ? "development" : "production"))
 }).map(([Key, Value]) => `${Key}=${Value}`).join("\n") + "\n");
 
 const OutFile = posix.join(Target.Outdir, relative(Target.Outbase, Target.Entry).replaceAll("\\", "/").replace(/\.ts$/, ".js"));

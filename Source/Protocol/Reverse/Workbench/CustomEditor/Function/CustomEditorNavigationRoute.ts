@@ -5,19 +5,12 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
 import CancellationTokenStub from "../../../Core/Value/CancellationTokenStub.js";
-
 import CustomEditorArgumentOf from "../../../CustomEditor/Function/CustomEditorArgumentOf.js";
-
 import CustomEditorHandleOf from "../../../CustomEditor/Function/CustomEditorHandleOf.js";
-
 import CustomEditorResourceOf from "../../../CustomEditor/Function/CustomEditorResourceOf.js";
-
 import CustomEditorViewTypeOf from "../../../CustomEditor/Function/CustomEditorViewTypeOf.js";
 
 /** Custom-editor navigation route (request). */

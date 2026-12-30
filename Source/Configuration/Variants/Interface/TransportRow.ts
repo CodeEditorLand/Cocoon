@@ -6,6 +6,7 @@
 
 /** One extension-host transport variant row. */
 export default interface TransportRow {
+
 	readonly Name: string;
 
 	readonly Supported: boolean;

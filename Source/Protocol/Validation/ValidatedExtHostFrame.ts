@@ -18,6 +18,7 @@
  */
 
 export interface ValidatedRequestFrame {
+
 	readonly Kind: "Request";
 
 	readonly MessageType: 1 | 2 | 3 | 4;
@@ -32,6 +33,7 @@ export interface ValidatedRequestFrame {
 }
 
 export interface ValidatedEmptyFrame {
+
 	readonly Kind: "Acknowledged" | "Cancel" | "ReplyOKEmpty" | "ReplyErrEmpty";
 
 	readonly MessageType: 5 | 6 | 7 | 12;
@@ -40,6 +42,7 @@ export interface ValidatedEmptyFrame {
 }
 
 export interface ValidatedReplyOKVSBufferFrame {
+
 	readonly Kind: "ReplyOKVSBuffer";
 
 	readonly MessageType: 8;
@@ -50,6 +53,7 @@ export interface ValidatedReplyOKVSBufferFrame {
 }
 
 export interface ValidatedReplyOKJSONFrame {
+
 	readonly Kind: "ReplyOKJSON";
 
 	readonly MessageType: 9;
@@ -60,6 +64,7 @@ export interface ValidatedReplyOKJSONFrame {
 }
 
 export interface ValidatedReplyOKJSONWithBuffersFrame {
+
 	readonly Kind: "ReplyOKJSONWithBuffers";
 
 	readonly MessageType: 10;
@@ -72,6 +77,7 @@ export interface ValidatedReplyOKJSONWithBuffersFrame {
 }
 
 export interface ValidatedReplyErrErrorFrame {
+
 	readonly Kind: "ReplyErrError";
 
 	readonly MessageType: 11;

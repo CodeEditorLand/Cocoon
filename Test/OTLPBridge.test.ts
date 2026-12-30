@@ -20,6 +20,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const OriginalEnv = {
+
 	Capture: process.env["Capture"],
 
 	Emit: process.env["Emit"],
@@ -36,6 +37,7 @@ afterEach(() => {
 		const Value = OriginalEnv[Key];
 
 		if (Value === undefined) delete process.env[Key];
+
 		else process.env[Key] = Value;
 	}
 
@@ -54,6 +56,7 @@ const MockHTTP = (
 		Callback?: (Response: any) => void,
 	) => { Status?: number } | undefined,
 ): void => {
+
 	let Attempt = 0;
 
 	const FakeRequest = (Options: any, Callback?: (Response: any) => void) => {
@@ -99,6 +102,7 @@ const MockHTTP = (
 
 /** Import a fresh exporter module with telemetry enabled. */
 const LoadBridge = async () => {
+
 	process.env["NODE_ENV"] = "test";
 
 	process.env["Emit"] = "true";

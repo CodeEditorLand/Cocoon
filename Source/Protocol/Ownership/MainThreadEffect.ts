@@ -48,6 +48,7 @@ export type MainThreadEffectKind = (typeof MainThreadEffectKinds)[number];
 
 /** One effect expectation projected from a generated MainThread row. */
 export interface MainThreadEffectExpectation {
+
 	/** Generated row key (`Shape/$method`). */
 	readonly Key: string;
 
@@ -83,6 +84,7 @@ export interface MainThreadEffectExpectation {
 export const EffectKindsOfMainThreadWire = (
 	Wire: string,
 ): readonly MainThreadEffectKind[] => {
+
 	const Name = Wire.startsWith("$") ? Wire.slice(1) : Wire;
 
 	if (Name === "tryApplyEdits" || Name === "applyEdits") {
@@ -138,6 +140,7 @@ const RowExpectation = (
 
 	Row: MainThreadMethodRow,
 ): MainThreadEffectExpectation | undefined => {
+
 	const WireKinds = EffectKindsOfMainThreadWire(Row.Wire ?? Row.Method);
 
 	const Kinds =
@@ -181,6 +184,7 @@ const RawExpectation = (
 
 	Contract: MainThreadRawMethodContract,
 ): MainThreadEffectExpectation | undefined => {
+
 	const Kinds = EffectKindsOfMainThreadWire(Wire);
 
 	if (Kinds.length === 0) return undefined;
@@ -241,6 +245,7 @@ export const MainThreadEffectViolations: readonly MainThreadEffectExpectation[] 
 
 /** Counts derived from the generated rows at module load. */
 export const MainThreadEffectCounts = {
+
 	ByKind: ((): Record<MainThreadEffectKind, number> => {
 		const Counts: Record<MainThreadEffectKind, number> = {
 			CommandExecuted: 0,

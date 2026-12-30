@@ -99,6 +99,7 @@ vi.mock(
 		const Actual =
 			await ImportOriginal<
 				typeof import("../Source/Protocol/Validation/ValidateExtHostFrame.js")
+
 			>();
 
 		return { ...Actual, default: vi.fn(Actual.default) };
@@ -112,6 +113,7 @@ vi.mock(
 		const Actual =
 			await ImportOriginal<
 				typeof import("../Source/Protocol/Reply/Function/ResolveReplyRoute.js")
+
 			>();
 
 		return { ...Actual, default: vi.fn(Actual.default) };
@@ -125,13 +127,16 @@ const ResolveSpy = vi.mocked(ResolveReplyRouteModule);
 const SavedEnvironment = new Map<string, string | undefined>();
 
 const SetEnvironment = (Key: string, Value: string | undefined): void => {
+
 	if (!SavedEnvironment.has(Key)) SavedEnvironment.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
+
 	else process.env[Key] = Value;
 };
 
 const Flush = async (): Promise<void> => {
+
 	await State.ReplyQueue;
 
 	for (let Index = 0; Index < 8; Index++) await Promise.resolve();
@@ -147,6 +152,7 @@ function RequestFrame(
 
 	RequestID: number,
 ): Uint8Array {
+
 	const MethodBytes = new TextEncoder().encode(Method);
 
 	const ArgsBytes = new TextEncoder().encode(JSON.stringify(Arguments));
@@ -174,6 +180,7 @@ function RequestFrame(
 
 /** Builds one RPCProtocol `ReplyOKJSON` frame (type 9). */
 function ReplyOKJSONFrame(RequestID: number, Value: unknown): Uint8Array {
+
 	const Text = Buffer.from(JSON.stringify(Value), "utf8");
 
 	const Header = Buffer.alloc(9);
@@ -190,8 +197,10 @@ function ReplyOKJSONFrame(RequestID: number, Value: unknown): Uint8Array {
 /** Builds one renderer `$acceptDocumentsAndEditorsDelta` request frame. */
 function DocumentDeltaFrame(
 	Added: string[],
+
 	Removed: string[] = [],
 ): Uint8Array {
+
 	return RequestFrame(
 		"$acceptDocumentsAndEditorsDelta",
 
@@ -210,6 +219,7 @@ function DocumentDeltaFrame(
 }
 
 interface CapturedSink {
+
 	readonly Sink: {
 		OnData: (Next: (Bytes: Uint8Array) => void) => void;
 
@@ -222,6 +232,7 @@ interface CapturedSink {
 }
 
 function CreateSink(): CapturedSink {
+
 	const Frames: Uint8Array[] = [];
 
 	let Handler: ((Bytes: Uint8Array) => void) | undefined;
@@ -244,6 +255,7 @@ function CreateSink(): CapturedSink {
 }
 
 const SetForwardingEnvironment = (): void => {
+
 	SetEnvironment("VINE_AUTH_TOKEN", "session-secret");
 
 	SetEnvironment("MOUNTAIN_ENABLE_TLS", undefined);
@@ -282,6 +294,7 @@ beforeEach(() => {
 afterAll(() => {
 	for (const [Key, Value] of SavedEnvironment) {
 		if (Value === undefined) delete process.env[Key];
+
 		else process.env[Key] = Value;
 	}
 });
@@ -338,6 +351,7 @@ describe("ownership-routing measurement", () => {
 
 						Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
 					}
+
 				: Classify(Name, Method);
 
 		const Registered = new Map<number, any>();

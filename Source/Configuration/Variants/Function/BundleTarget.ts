@@ -12,12 +12,14 @@ import ContentVariant from "./ContentVariant.js";
 export default (
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): {
+
 	readonly Entry: string;
 
 	readonly Outbase: string;
 
 	readonly Outdir: string;
 } => {
+
 	const Content = ContentVariant(Env);
 
 	if (Content === "Bridge") {

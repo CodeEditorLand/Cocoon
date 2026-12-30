@@ -5,7 +5,6 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
-
 import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Normalizes a URI value and rejects a non-URI value. */

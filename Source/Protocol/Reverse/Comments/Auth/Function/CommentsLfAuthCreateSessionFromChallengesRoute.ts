@@ -5,15 +5,10 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../../Core/Dispatch/Function/ProxyOf.js";
-
 import CommentsLfAuthArgumentOf from "../../Helper/Function/CommentsLfAuthArgumentOf.js";
-
 import CommentsLfAuthOptionsOf from "../../Helper/Function/CommentsLfAuthOptionsOf.js";
-
 import CommentsLfAuthProviderOf from "../../Helper/Function/CommentsLfAuthProviderOf.js";
 
 /** Auth `$createSessionFromChallenges` route. */

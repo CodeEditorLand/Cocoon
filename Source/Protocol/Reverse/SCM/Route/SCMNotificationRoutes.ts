@@ -5,9 +5,7 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import SCMInputBoxValueRoute from "../Function/SCMInputBoxValueRoute.js";
-
 import SCMSelectedSourceControlRoute from "../Function/SCMSelectedSourceControlRoute.js";
 
 /** SCM workbench -> ext-host notification routes. */

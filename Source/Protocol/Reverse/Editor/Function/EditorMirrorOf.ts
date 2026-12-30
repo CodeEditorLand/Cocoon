@@ -5,9 +5,7 @@
  */
 
 import type ReverseEditorMirror from "../../Contract/Interface/ReverseEditorMirror.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import EditorMirrors from "../State/EditorMirrors.js";
 
 /** Returns (creating on first use) the synthetic editor mirror for `State`. */

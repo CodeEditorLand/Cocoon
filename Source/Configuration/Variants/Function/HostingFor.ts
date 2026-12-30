@@ -20,7 +20,9 @@ export default (
 
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): HostingRow => {
+
 	if (Env["LAND_EXTHOST_CHILD"] === "1")
+
 		return HostingVariants["CocoonChild"]!;
 
 	if (

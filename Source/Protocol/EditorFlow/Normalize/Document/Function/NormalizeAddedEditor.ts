@@ -37,6 +37,7 @@ export default (
 
 	NextDocuments: Map<string, EditorFlowDocument>,
 ): EditorFlowEditor => {
+
 	if (!Raw || typeof Raw !== "object" || Array.isArray(Raw)) {
 		throw new gRPCError(
 			gRPCStatus.InvalidArgument,
@@ -75,6 +76,7 @@ export default (
 		Raw.selections &&
 		!Array.isArray(Raw.selections) &&
 		Array.isArray(Raw.selections.selections)
+
 			? Raw.selections.selections
 			: Raw.selections;
 

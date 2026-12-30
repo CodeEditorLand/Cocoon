@@ -5,7 +5,6 @@
  */
 
 import NormalizeRequiredURI from "../../../../Reverse/Documents/Function/RequiredURIOf.js";
-
 import TabInputKind from "../../../State/Value/TabInputKind.js";
 
 /** Normalizes one vanilla tab input DTO. */

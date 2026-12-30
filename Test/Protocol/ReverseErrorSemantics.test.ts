@@ -60,6 +60,7 @@ function RegistryOf(
 
 	Requests: Record<string, ReverseRoute>,
 ): ReverseRegistry {
+
 	return CreateReverseRegistry(
 		[
 			...Object.keys(Notifications).map((Key) => ({
@@ -83,6 +84,7 @@ function RegistryOf(
 
 /** One notification route whose `Run` throws `Failure`. */
 function ThrowingNotification(Failure: unknown): ReverseRoute {
+
 	return {
 		Kind: "Notification",
 
@@ -98,6 +100,7 @@ function ThrowingNotification(Failure: unknown): ReverseRoute {
 
 /** One request route whose `Run` throws `Failure`. */
 function ThrowingRequest(Failure: unknown): ReverseRoute {
+
 	return {
 		Kind: "Request",
 

@@ -16,6 +16,7 @@ import NormalizeExtension from "./NormalizeExtension.js";
 
 /** Normalizes a Mountain init-data payload for the vanilla extension host. */
 export default (Data: any, Product?: any): any => {
+
 	if (!Data || typeof Data !== "object") return Data;
 
 	const Out: any = { ...Data };
@@ -60,7 +61,9 @@ export default (Data: any, Product?: any): any => {
 		const Extensions = Out.extensions;
 
 		const All = Array.isArray(Extensions.allExtensions)
+
 			? Extensions.allExtensions.map(NormalizeExtension)
+
 			: [];
 
 		const My = (
@@ -93,7 +96,9 @@ export default (Data: any, Product?: any): any => {
 			Extensions.activationEvents &&
 			typeof Extensions.activationEvents === "object" &&
 			!Array.isArray(Extensions.activationEvents)
+
 				? { ...Extensions.activationEvents }
+
 				: {};
 
 		for (const Extension of All) {

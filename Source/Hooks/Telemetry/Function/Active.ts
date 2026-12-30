@@ -10,6 +10,7 @@ import HooksEnabled from "../../Enabled/Function/HooksEnabled.js";
 
 /** Whether optional telemetry capture is active for this process. */
 export default (): boolean => {
+
 	if (!HooksEnabled("Telemetry")) return false;
 
 	return Configuration().Emit;

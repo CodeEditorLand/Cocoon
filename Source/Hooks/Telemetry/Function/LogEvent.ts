@@ -18,6 +18,7 @@ export default (
 
 	Arguments: any[],
 ): void => {
+
 	if (!Active()) return;
 
 	const Now = NowNano();

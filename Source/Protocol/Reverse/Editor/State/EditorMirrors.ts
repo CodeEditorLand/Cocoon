@@ -5,7 +5,6 @@
  */
 
 import type ReverseEditorMirror from "../../Contract/Interface/ReverseEditorMirror.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 const EditorMirrors = new WeakMap<ReverseState, ReverseEditorMirror>();

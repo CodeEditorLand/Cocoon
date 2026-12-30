@@ -6,6 +6,7 @@
 
 /** Declared latency budgets in milliseconds. */
 export default {
+
 	DispatchMs: 50,
 
 	// The vanilla extension host sends `Initialized`, then constructs

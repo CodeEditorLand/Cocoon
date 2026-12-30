@@ -445,6 +445,7 @@ describe("MainThread protocol generation", () => {
 			const Bucket = RowsByName.get(Name);
 
 			if (Bucket) Bucket.push(Row);
+
 			else RowsByName.set(Name, [Row]);
 		}
 
@@ -655,6 +656,7 @@ describe("MainThread protocol generation", () => {
 
 			for (let Index = Start; Index < Text.length; Index += 1) {
 				if (Text[Index] === "{") Depth += 1;
+
 				else if (Text[Index] === "}") {
 					Depth -= 1;
 
@@ -688,6 +690,7 @@ describe("MainThread protocol generation", () => {
 						const Token = Trimmed.split(".").pop() ?? Trimmed;
 
 						return /^MainThread\w+Shape\d*$/.test(Token)
+
 							? Token
 							: undefined;
 					})

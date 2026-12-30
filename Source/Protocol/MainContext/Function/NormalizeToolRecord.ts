@@ -11,6 +11,7 @@
  * `name`/`description`).
  */
 export default (Tool: any): any => {
+
 	if (!Tool || typeof Tool !== "object") return Tool;
 
 	const ID = Tool.id ?? Tool.name ?? Tool.Name ?? "";
@@ -18,6 +19,7 @@ export default (Tool: any): any => {
 	const Source: any =
 		Tool.source && typeof Tool.source === "object"
 			? { ...Tool.source }
+
 			: { label: "", type: "extension" };
 
 	if (Source.type === "extension" && !Source.extensionId) {

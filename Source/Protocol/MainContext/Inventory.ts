@@ -39,6 +39,7 @@ import {
 
 /** One derived MainContext shape row. */
 export interface MainContextShapeRow {
+
 	readonly Corroborated: boolean;
 
 	readonly Methods: readonly string[];
@@ -58,6 +59,7 @@ export interface MainContextShapeRow {
 
 /** One derived MainContext method row. */
 export interface MainContextMethodRow {
+
 	readonly Evidence: string;
 
 	readonly Kind: "Relay" | "Upstream";
@@ -149,6 +151,7 @@ export const MAIN_CONTEXT_BY_SURFACE: Readonly<
 > = Object.fromEntries(MAIN_CONTEXT_ROWS.map((Row) => [Row.Surface, Row]));
 
 export function Find_Shape(Surface: string): MainContextShapeRow | undefined {
+
 	return MAIN_CONTEXT_BY_SURFACE[Surface];
 }
 
@@ -163,6 +166,7 @@ export function Find_Method(
 
 	Method: string,
 ): MainContextMethodRow | undefined {
+
 	return MAIN_CONTEXT_METHOD_BY_KEY[`${Surface}/${Method}`];
 }
 

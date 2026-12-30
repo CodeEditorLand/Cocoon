@@ -28,6 +28,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CreateHandshake } from "../Source/Protocol/Handshake.js";
 
 function Recorder(): {
+
 	Calls: string[];
 
 	Hooks: {
@@ -40,6 +41,7 @@ function Recorder(): {
 		StartRPC(): void;
 	};
 } {
+
 	const Calls: string[] = [];
 
 	return {

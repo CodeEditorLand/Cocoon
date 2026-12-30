@@ -55,6 +55,7 @@ import type WorkerRunOptions from "../Interface/WorkerRunOptions.js";
 
 /** Hosts the upstream browser DOM extension-host worker over MessagePort. */
 export default async (Options: WorkerRunOptions): Promise<() => void> => {
+
 	const CloseListeners = new Set<() => void>();
 
 	let PortClosed = false;

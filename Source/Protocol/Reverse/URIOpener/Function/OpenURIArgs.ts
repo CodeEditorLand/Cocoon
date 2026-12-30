@@ -5,11 +5,8 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
-
 import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
-
 import URIOpenerIDOf from "./URIOpenerIDOf.js";
 
 /** Builds the `$openUri` argument list (`{ resolvedUri, sourceUri, viewColumn }`). */

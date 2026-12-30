@@ -5,31 +5,18 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
-
 import DefaultProfilesOf from "../Arguments/Function/DefaultProfilesOf.js";
-
 import ShellTypeOf from "../Arguments/Function/ShellTypeOf.js";
-
 import TerminalAliasNotification from "../Arguments/Function/TerminalAliasNotification.js";
-
 import TerminalAliasOf from "../Arguments/Function/TerminalAliasOf.js";
-
 import TerminalArgumentOf from "../Arguments/Function/TerminalArgumentOf.js";
-
 import TerminalIDOf from "../Arguments/Function/TerminalIDOf.js";
-
 import TerminalNumberOf from "../Arguments/Function/TerminalNumberOf.js";
-
 import TerminalStringOf from "../Arguments/Function/TerminalStringOf.js";
-
 import NoteTerminalPhase from "../State/Function/NoteTerminalPhase.js";
-
 import RequireLiveTerminal from "../State/Function/RequireLiveTerminal.js";
-
 import TerminalMirrorOf from "../State/Function/TerminalMirrorOf.js";
 
 /** Builds the terminal reverse notification routes (canonical and aliases). */

@@ -5,11 +5,8 @@
  */
 
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import type ReverseTerminalMirror from "../../../Contract/Interface/ReverseTerminalMirror.js";
-
 import TerminalMirrors from "../TerminalMirrors.js";
-
 import NewTerminalMirror from "./NewTerminalMirror.js";
 
 /** Returns (creating on first use) the terminal mirror for `State`. */

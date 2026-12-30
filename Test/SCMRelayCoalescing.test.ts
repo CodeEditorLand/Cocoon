@@ -92,6 +92,7 @@ const WriteUInt32BE = (
 
 	Value: number,
 ): void => {
+
 	Bytes[Offset] = (Value >>> 24) & 0xff;
 
 	Bytes[Offset + 1] = (Value >>> 16) & 0xff;
@@ -115,6 +116,7 @@ const RequestFrame = (
 
 	RPCID = SCMRPCID,
 ): Uint8Array => {
+
 	const Frame = EncodeExtHostRequestFrame(
 		RequestID,
 
@@ -137,6 +139,7 @@ const MixedFrame = (
 
 	Arguments: unknown[],
 ): Uint8Array => {
+
 	const MethodBytes = Buffer.from(Method, "utf8");
 
 	const Header = Buffer.alloc(7 + MethodBytes.length);
@@ -167,6 +170,7 @@ const MixedFrame = (
 };
 
 const ControlFrame = (Type: number, RequestID: number): Uint8Array => {
+
 	const Frame = new Uint8Array(5);
 
 	Frame[0] = Type;
@@ -183,6 +187,7 @@ const ReplyJSONFrame = (
 
 	Value: unknown,
 ): Uint8Array => {
+
 	const Text = Buffer.from(JSON.stringify(Value), "utf8");
 
 	const Header = Buffer.alloc(9);
@@ -197,6 +202,7 @@ const ReplyJSONFrame = (
 };
 
 const FrameMethod = (Bytes: Uint8Array): string => {
+
 	const Validated = ValidateExtHostFrame(Bytes);
 
 	if (!Validated.Accept || Validated.Frame.Kind !== "Request") {
@@ -207,6 +213,7 @@ const FrameMethod = (Bytes: Uint8Array): string => {
 };
 
 const FrameArguments = (Bytes: Uint8Array): unknown[] => {
+
 	const Validated = ValidateExtHostFrame(Bytes);
 
 	if (!Validated.Accept || Validated.Frame.Kind !== "Request") {
@@ -224,12 +231,14 @@ const RelayedFrames = (): Uint8Array[] =>
 	);
 
 const FlushRelay = async (): Promise<void> => {
+
 	await State.ReplyQueue;
 
 	for (let Index = 0; Index < 8; Index += 1) await Promise.resolve();
 };
 
 const InstallSink = (): void => {
+
 	Delivered.length = 0;
 
 	State.ExtHost = {
@@ -254,6 +263,7 @@ const BeginPending = (
 
 	Arguments: unknown[] = [0, 1, {}],
 ): Promise<unknown> => {
+
 	const Context = BeginExtHostRequest(
 		RequestID,
 

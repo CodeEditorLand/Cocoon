@@ -5,11 +5,8 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import AcceptLanguageIDsRoute from "../Function/AcceptLanguageIDsRoute.js";
-
 import SyntaxHighlightingThemeChangedRoute from "../Function/SyntaxHighlightingThemeChangedRoute.js";
-
 import SecretChangedRoute from "./SecretChangedRoute.js";
 
 /** Reverse notifications for languages, syntax highlighting and secrets. */

@@ -101,6 +101,7 @@ const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 const Identifiers: string[] = MAIN_CONTEXT_ROWS.map((Row) => Row.Shape);
 
 function Methods(Shape: string): string[] {
+
 	return (MAIN_CONTEXT_ROWS.find((Row) => Row.Shape === Shape)?.Methods ??
 		[]) as string[];
 }
@@ -146,6 +147,7 @@ describe("MainContext boundary", () => {
 		const MethodCounts: Record<
 			string,
 			{ Relay: number; Upstream: number }
+
 		> = {};
 
 		const Keys = new Set<string>();
@@ -338,7 +340,9 @@ describe("MainContext boundary", () => {
 					Match[2]!,
 				)!.Kind === "Relay"
 			)
+
 				NativeRelay += 1;
+
 			else NativeUpstream += 1;
 		}
 
@@ -817,6 +821,7 @@ describe("MainContext boundary", () => {
 		const Declared = new Map<string, readonly string[]>(
 			ReverseProtocolShapes.map((Row): [string, readonly string[]] => [
 				Row.Name,
+
 				Row.Methods,
 			]),
 		);

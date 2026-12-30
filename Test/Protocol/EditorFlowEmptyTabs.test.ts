@@ -22,6 +22,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const Group = {
+
 	groupId: "g1",
 
 	isActive: true,
@@ -52,6 +53,7 @@ const Group = {
 const MakeState = (
 	Accept: (Groups: any[]) => Promise<void> | void,
 ): { Calls: any[][]; Flow: any; State: any } => {
+
 	const Calls: any[][] = [];
 
 	const State: any = {
@@ -72,6 +74,7 @@ const MakeState = (
 };
 
 const Load = async () => {
+
 	vi.resetModules();
 
 	const [Handler, StateModule] = await Promise.all([

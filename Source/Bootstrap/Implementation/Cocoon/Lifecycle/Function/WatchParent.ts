@@ -28,6 +28,7 @@ export default (
 
 	OnGone: () => void = () => process.exit(0),
 ): (() => void) => {
+
 	if (!Number.isInteger(ParentPID) || ParentPID <= 0) return () => {};
 
 	let Stopped = false;
@@ -36,6 +37,7 @@ export default (
 
 	Timer = ScheduleInterval(
 		SystemClock,
+
 		() => {
 			if (Stopped) return;
 
@@ -47,6 +49,7 @@ export default (
 				OnGone();
 			}
 		},
+
 		IntervalMs,
 	);
 

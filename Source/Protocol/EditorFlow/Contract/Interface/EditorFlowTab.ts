@@ -7,6 +7,7 @@
 /** One mirrored tab. */
 
 export default interface EditorFlowTab {
+
 	ID: string;
 
 	Label: string;

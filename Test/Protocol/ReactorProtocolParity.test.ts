@@ -73,6 +73,7 @@ import {
 
 /** One generated reverse-route row, reduced to the audited fields. */
 interface Row {
+
 	readonly Family: string;
 
 	readonly HandlerID: string;
@@ -90,6 +91,7 @@ interface Row {
 
 /** One `Reverse/...` entry parsed from the Rust transport manifest. */
 interface ManifestEntry {
+
 	readonly ID: string;
 
 	readonly Kind: "Notification" | "Request";
@@ -127,6 +129,7 @@ const SenderScanRequests = ["ExtHostDebug$sendDAPRequest"];
 
 /** Extracts every `Reverse/...` entry from the generated Rust manifest. */
 function ReadManifestReverseEntries(): ManifestEntry[] {
+
 	const Lines = fs.readFileSync(MountainManifest, "utf8").split(/\r?\n/);
 
 	const Entries: ManifestEntry[] = [];
@@ -153,6 +156,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 		let Wire = "";
 
 		const Kind: "Notification" | "Request" = Value.endsWith("/Request")
+
 			? "Request"
 			: "Notification";
 
@@ -175,6 +179,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 				const Match = /ShapeRef::New\("([^"]+)"/.exec(Line);
 
 				if (Match) Shape = Match[1]!.split("#").pop()!;
+
 				else if (/ShapeRef::New\(\s*$/.test(Line)) {
 					const Arg = /^\s*"([^"]+)"/.exec(Lines[Next + 1] ?? "");
 
@@ -186,6 +191,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 				const Match = /HandlerRef::New\("([^"]+)"/.exec(Line);
 
 				if (Match) Wire = Match[1]!;
+
 				else if (/HandlerRef::New\(\s*$/.test(Line)) {
 					const Arg = /^\s*"([^"]+)"/.exec(Lines[Next + 1] ?? "");
 
@@ -212,6 +218,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 
 /** Finds the generated rows that declare one manifest entry's wire. */
 function RowsFor(Entry: ManifestEntry): Row[] {
+
 	return EffectiveRows.filter(
 		(Row) => Row.Key === Entry.Wire && Row.Shape === Entry.Shape,
 	);

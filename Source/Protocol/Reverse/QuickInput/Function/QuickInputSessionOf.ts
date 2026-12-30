@@ -5,7 +5,6 @@
  */
 
 import type ReverseQuickInputSession from "../../Contract/Interface/ReverseQuickInputSession.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 /** Returns (creating on first use) a quick-input session mirror entry. */

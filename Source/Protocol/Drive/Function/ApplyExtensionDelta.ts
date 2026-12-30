@@ -16,6 +16,7 @@ export default async (
 
 	Next: any,
 ): Promise<void> => {
+
 	await RPC.getProxy(ExtHostContext.ExtHostExtensionService).$deltaExtensions(
 		ExtensionDelta(Previous, Next),
 	);

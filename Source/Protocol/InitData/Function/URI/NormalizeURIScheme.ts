@@ -14,6 +14,7 @@ export default (
 
 	Fallback: string = ProductURLProtocol,
 ): string => {
+
 	const Candidate =
 		typeof Value === "string" ? Value.trim().toLowerCase() : "";
 

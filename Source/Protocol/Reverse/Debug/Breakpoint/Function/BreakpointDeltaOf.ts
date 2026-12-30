@@ -5,9 +5,7 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import BreakpointDTOsOf from "./BreakpointDTOsOf.js";
-
 import BreakpointIDOf from "./BreakpointIDOf.js";
 
 /** Builds the vanilla `IBreakpointsDelta` for `$acceptBreakpointsDelta`. */

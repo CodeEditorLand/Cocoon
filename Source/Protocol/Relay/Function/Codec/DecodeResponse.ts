@@ -10,6 +10,7 @@ import type DecodedResponse from "../../Interface/DecodedResponse.js";
 
 /** Decodes `Vine.GenericResponse`. */
 export default (Bytes: Buffer): DecodedResponse => {
+
 	const Decoded = DecodeGenericResponse(Bytes);
 
 	const Result = Buffer.from(Decoded.Result);

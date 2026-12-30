@@ -21,6 +21,7 @@ export default (
 
 	Method: string,
 ): void => {
+
 	const From = Editor.Phase;
 
 	if (From === To) return;

@@ -8,6 +8,7 @@ import type WorkerEntryKind from "../Type/WorkerEntryKind.js";
 
 /** Resolved upstream worker entry for one Rest output tree. */
 export default interface WorkerEntrySelection {
+
 	/** Browser DOM worker original or the Node extension-host process. */
 	readonly Kind: WorkerEntryKind;
 

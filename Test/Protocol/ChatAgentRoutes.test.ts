@@ -37,6 +37,7 @@ import CancellationTokenStub from "../../Source/Protocol/Reverse/Core/Value/Canc
 
 /** Builds one recording ext-host proxy state. */
 const CreateState = () => {
+
 	const Proxy: Record<string, any> = {
 		$invokeAgent: vi.fn(async (...Args: any[]) => ({ Args })),
 
@@ -66,6 +67,7 @@ const CreateState = () => {
 };
 
 const Request = {
+
 	agentId: "test.participant",
 
 	message: "hello",

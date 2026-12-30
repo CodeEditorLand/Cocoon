@@ -6,6 +6,7 @@
 
 /** VS Code MessagePort environment keys shared by the Worker/Stdio sources. */
 export default {
+
 	Enabled: "1",
 
 	WillSendMessagePort: "VSCODE_WILL_SEND_MESSAGE_PORT",

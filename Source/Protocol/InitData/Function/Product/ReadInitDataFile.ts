@@ -14,6 +14,7 @@ import ReadJSON from "./ReadJSON.js";
 
 /** Reads and normalizes `LAND_INIT_DATA_FILE` when it is set and readable. */
 export default (Product?: any): any => {
+
 	const File = ReadLandInitDataFile();
 
 	if (!File || !fs.existsSync(File)) return undefined;

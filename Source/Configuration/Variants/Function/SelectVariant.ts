@@ -18,10 +18,12 @@ import ContentVariant from "./ContentVariant.js";
 export default (
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): {
+
 	readonly Content: VariantRow;
 
 	readonly Build: VariantRow;
 } => {
+
 	return {
 		Build: Variants[BuildMode(Env)],
 

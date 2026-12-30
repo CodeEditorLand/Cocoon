@@ -5,9 +5,7 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
 /** Builds one `ExtHostChatAgents2.$onDidChange*` cache-clearing notification. */

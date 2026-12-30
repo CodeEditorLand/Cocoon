@@ -89,6 +89,7 @@ function RequestFrame(
 
 	RequestID: number = 1,
 ): Uint8Array {
+
 	const MethodBytes = new TextEncoder().encode(Method);
 
 	const ArgsBytes = new TextEncoder().encode(JSON.stringify(Arguments));
@@ -115,12 +116,14 @@ function RequestFrame(
 }
 
 function RelayedMethod(Parameter: Buffer): string {
+
 	const Bytes = Uint8Array.from(JSON.parse(Parameter.toString("utf8")).data);
 
 	return new TextDecoder().decode(Bytes.subarray(7, 7 + (Bytes[6] ?? 0)));
 }
 
 const Flush = async (): Promise<void> => {
+
 	await State.ReplyQueue;
 
 	for (let Index = 0; Index < 8; Index++) await Promise.resolve();
@@ -201,9 +204,11 @@ const LanguageRegistrations = [
 const SavedEnvironment = new Map<string, string | undefined>();
 
 const SetEnvironment = (Key: string, Value: string | undefined): void => {
+
 	if (!SavedEnvironment.has(Key)) SavedEnvironment.set(Key, process.env[Key]);
 
 	if (Value === undefined) delete process.env[Key];
+
 	else process.env[Key] = Value;
 };
 
@@ -222,6 +227,7 @@ beforeEach(() => {
 afterAll(() => {
 	for (const [Key, Value] of SavedEnvironment) {
 		if (Value === undefined) delete process.env[Key];
+
 		else process.env[Key] = Value;
 	}
 });

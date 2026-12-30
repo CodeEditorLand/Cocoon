@@ -5,10 +5,8 @@
  */
 
 import { CocoongRPC_DefaultPort } from "@codeeditorland/common/Generated/Endpoint/Constants.js";
-
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import { COCOON_GRPC_PORT } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Parses the configured listen port or throws on an invalid value. */
 export default (): number => {

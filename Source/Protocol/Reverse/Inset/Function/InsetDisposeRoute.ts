@@ -5,13 +5,9 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
-
 import CallbackFirstOf from "../../Workbench/Helper/Function/CallbackFirstOf.js";
-
 import CallbackHandleOf from "../../Workbench/Helper/Function/CallbackHandleOf.js";
 
 /** Builds the `ExtHostEditorInsets.$onDidDispose(handle)` route. */

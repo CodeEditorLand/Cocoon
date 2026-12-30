@@ -10,7 +10,6 @@
  */
 
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
-
 import LooksBase64 from "@codeeditorland/common/Target/Function/LooksBase64.js";
 
 const Fn = (Value: any): Uint8Array | undefined => {

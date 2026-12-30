@@ -6,6 +6,7 @@
 
 /** Splits `host:port` or `http(s)://host:port` into host and port. */
 export default (Address: string): { Host: string; Port: number } => {
+
 	const Clean = Address.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 	const Match = /^\[([^\]]+)\]:(\d+)$/.exec(Clean);

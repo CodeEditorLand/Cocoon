@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import EnsureWebviewRecord from "./EnsureWebviewRecord.js";
 
 /** Records a view-state/visibility update for a panel or view. */

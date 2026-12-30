@@ -61,6 +61,7 @@ import ScanExtensions from "./ScanExtensions.js";
 /** Reads the typed host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR`, if any. */
 const ReadHostEnvironmentDescriptor = ():
 	LandEnvironmentDescriptor | undefined => {
+
 	const Raw = ReadLandEnvironmentDescriptor();
 
 	if (!Raw) return undefined;
@@ -98,6 +99,7 @@ export default (
 
 	Lifecycle: InitDataLifecycle = CreateInitDataLifecycle(),
 ): any => {
+
 	const File = ReadLandInitDataFile();
 
 	if (File && fs.existsSync(File)) {

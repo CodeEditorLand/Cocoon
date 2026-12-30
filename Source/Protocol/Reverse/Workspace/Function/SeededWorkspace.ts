@@ -5,9 +5,7 @@
  */
 
 import { ReadInitDataFile } from "../../../InitData.js";
-
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import NormalizeWorkspaceData from "./NormalizeWorkspaceData.js";
 
 /** Returns the workspace cached on `State`, seeding it once from init data. */

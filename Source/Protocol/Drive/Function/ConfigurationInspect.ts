@@ -12,6 +12,7 @@ export default (
 
 	Data: Record<string, any> = ConfigurationData(),
 ): {
+
 	value: unknown;
 
 	defaultValue: unknown;
@@ -24,6 +25,7 @@ export default (
 
 	memoryValue: unknown;
 } => {
+
 	const Read = (Section: string): unknown => {
 		const Contents = Data?.[Section]?.contents;
 

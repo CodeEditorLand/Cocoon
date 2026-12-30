@@ -5,7 +5,6 @@
  */
 
 import type ExtensionHostLifecycleSnapshotShape from "../Interface/ExtensionHostLifecycleSnapshotShape.js";
-
 import State from "../Value/State.js";
 
 /** Returns the plain JSON lifecycle view (for the debug health snapshot). */

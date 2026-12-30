@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import type TaskFlowProviderRef from "../../Contract/Interface/TaskFlowProviderRef.js";
 
 /** Records one task provider learned from a payload or Relay capture. */

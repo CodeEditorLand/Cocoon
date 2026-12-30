@@ -19,19 +19,13 @@ import {
 	ScheduleTimeout,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import type { ExtHostRequestContext } from "../Interface/ExtHostRequestContext.js";
-
 import type { PendingRendererReply } from "../Interface/PendingRendererReply.js";
-
 import type { ReplyEnvelope } from "../Interface/ReplyEnvelope.js";
-
 import type { ReplyRoute } from "../Interface/ReplyRoute.js";
-
 import ReplyState from "../Value/ReplyState.js";
-
 import CreateReplyError from "./CreateReplyError.js";
 
 interface CancellationTokenLike {
@@ -226,7 +220,8 @@ export default (
 		}
 
 		const Token = Arguments[Arguments.length - 1] as
-			CancellationTokenLike | undefined;
+			| CancellationTokenLike
+			| undefined;
 
 		if (Token && typeof Token.onCancellationRequested === "function") {
 			const Cancel = (): void => {
