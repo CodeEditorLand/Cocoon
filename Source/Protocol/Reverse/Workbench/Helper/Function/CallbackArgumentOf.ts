@@ -55,7 +55,7 @@
 // - `$cancelExtensionTestRun` (`ExtHostTesting$cancelExtensionTestRun` /
 //   `test.cancelExtensionTestRun`): Mountain now has a standalone
 //   `cancelExtensionTestRun` Track effect (`MainThreadTesting`, claimed in
-//   `Generated/Rest/EffectClaims.rs`) reachable through
+//   generated SurfaceDescriptor Effect rows from `Store::Upstream::EffectClaim`) reachable through
 //   `DispatchFrontendCommand`. It sends this route and finalizes the matching
 //   Mountain run record as `cancelled` (or every non-terminal run when no run
 //   id is given): `phase: "Cancelled"`, `finishedAt`/`cancelledAt`,
