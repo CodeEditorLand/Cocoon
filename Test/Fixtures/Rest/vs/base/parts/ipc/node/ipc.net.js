@@ -1,6 +1,5 @@
 // Minimal NodeSocket fixture wrapping a net.Socket.
 export class NodeSocket {
-
 	constructor(socket, name) {
 		this.socket = socket;
 
