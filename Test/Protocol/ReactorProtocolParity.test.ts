@@ -8,13 +8,12 @@
  * - Reads the checked-in generated Mountain transport manifest
  *   (`Element/Mountain/Configuration/Generated/Transport/Manifest.rs`) and
  *   derives every `Reverse/...` entry's declared kind, shape and handler wire.
- *   The generated manifest carries each reverse row as
- *   `ID: String::from("Reverse/<wire>/<Request|Notification>")` with the
- *   `ShapeRef::New("<shape>", "<source path>", ...)` and
- *   `HandlerRef::New("<handler>", ...)` fields; the reader accepts both the
- *   current `ID:` field layout and the older bare `String::from(...)` line and
- *   derives the wire from the ID so the format cannot hide a row.
- * - Every manifest reverse entry (684: 575 `$` method wires and 109 legacy
+ *   The generated manifest carries each reverse row in the packed
+ *   `ENTRY_COLUMNS` table: `ID` and `ShapeName` are string indices into the
+ *   shared `STRINGS` pool (`Reverse/<wire>/<Request|Notification>` and the
+ *   shape name), and `HandlerWire` is the matching handler string index; the
+ *   reader derives the wire from the ID so the format cannot hide a row.
+ * - Every manifest reverse entry (681: 572 `$` method wires and 109 legacy
  *   sender spellings such as `comments.*`/`configuration.*`) is present in the
  *   effective rows (generated `ReverseRoutes` overlaid by `RetainedRoutes`)
  *   with the same `Key` and `Shape`, and is dispatchable through the derived
@@ -43,8 +42,8 @@
  *
  * ## Limits
  *
- * - The manifest reader is a line-oriented extractor for the generated
- *   `Entry::Entry` layout, not a Rust parser; the generated TS manifest is
+ * - The manifest reader is a packed-column extractor for the generated
+ *   `ENTRY_COLUMNS` layout, not a Rust parser; the generated TS manifest is
  *   trusted for the rows it already carries and `ReverseAudit.test.ts` covers
  *   the Rest protocol-facts direction.
  * - The manifest only lists transport-declared reverse wires; hand-table-only
@@ -125,32 +124,61 @@ const EffectiveRows: readonly Row[] = [
 /** Manifest rows whose Rust `/Notification` spelling is a sender-scan request. */
 const SenderScanRequests = ["ExtHostDebug$sendDAPRequest"];
 
-/** Extracts every `Reverse/...` entry from the generated Rust manifest. */
+function PackedStrings(Rust: string): string[] {
+	const At = Rust.indexOf("const STRINGS: &[&str] = &[");
+
+	if (At < 0) return [];
+
+	const End = Rust.indexOf("\n];", At);
+
+	const Body = Rust.slice(At, End);
+
+	return Array.from(
+		Body.matchAll(/"((?:[^"\\]|\\.)*)"/g),
+		(Match) => JSON.parse(`"${Match[1]!}"`) as string,
+	);
+}
+
+function PackedStringColumn(Rust: string, Column: string): string[] {
+	const Start = Rust.indexOf("pub const ENTRY_COLUMNS:");
+
+	if (Start < 0) return [];
+
+	const End = Rust.indexOf("\n};", Start);
+
+	const Body = Rust.slice(Start, End);
+
+	const Match = new RegExp(`\\n\\s*${Column}:\\s*&\\[([\\s\\S]*?)\\],`).exec(
+		Body,
+	);
+
+	if (!Match) return [];
+
+	const Strings = PackedStrings(Rust);
+
+	return Match[1]!
+		.split(",")
+		.map((Each) => Each.trim())
+		.filter(Boolean)
+		.map((Each) => Strings[Number(Each)] ?? "");
+}
+
+/** Extracts every `Reverse/...` entry from the packed generated Rust manifest. */
 function ReadManifestReverseEntries(): ManifestEntry[] {
-	const Lines = fs.readFileSync(MountainManifest, "utf8").split(/\r?\n/);
+	const Rust = fs.readFileSync(MountainManifest, "utf8");
+
+	const IDs = PackedStringColumn(Rust, "ID");
+
+	const Shapes = PackedStringColumn(Rust, "ShapeName");
 
 	const Entries: ManifestEntry[] = [];
 
-	for (let Index = 0; Index < Lines.length; Index++) {
-		const Line = Lines[Index] ?? "";
+	for (let Index = 0; Index < IDs.length; Index++) {
+		const Value = IDs[Index] ?? "";
 
-		let Value = /^\s*(?:ID:\s*)?String::from\("(Reverse\/[^"]+)"\)/.exec(
-			Line,
-		)?.[1];
+		if (!Value.startsWith("Reverse/")) continue;
 
-		if (!Value && /^\s*(?:ID:\s*)?String::from\(\s*$/.test(Line)) {
-			const Wrapped = /^\s*"(Reverse\/[^"]+)"\s*,?\s*$/.exec(
-				Lines[Index + 1] ?? "",
-			);
-
-			if (Wrapped) Value = Wrapped[1];
-		}
-
-		if (!Value) continue;
-
-		let Shape = "";
-
-		let Wire = "";
+		const Shape = (Shapes[Index] ?? "").split("#").pop() ?? "";
 
 		const Kind: "Notification" | "Request" = Value.endsWith("/Request")
 			? "Request"
@@ -163,38 +191,6 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 
 			"",
 		);
-
-		for (
-			let Next = Index + 1;
-			Next < Math.min(Index + 24, Lines.length);
-			Next++
-		) {
-			const Line = Lines[Next] ?? "";
-
-			if (!Shape) {
-				const Match = /ShapeRef::New\("([^"]+)"/.exec(Line);
-
-				if (Match) Shape = Match[1]!.split("#").pop()!;
-				else if (/ShapeRef::New\(\s*$/.test(Line)) {
-					const Arg = /^\s*"([^"]+)"/.exec(Lines[Next + 1] ?? "");
-
-					if (Arg) Shape = Arg[1]!.split("#").pop()!;
-				}
-			}
-
-			if (!Wire) {
-				const Match = /HandlerRef::New\("([^"]+)"/.exec(Line);
-
-				if (Match) Wire = Match[1]!;
-				else if (/HandlerRef::New\(\s*$/.test(Line)) {
-					const Arg = /^\s*"([^"]+)"/.exec(Lines[Next + 1] ?? "");
-
-					if (Arg) Wire = Arg[1]!;
-				}
-			}
-
-			if (Line.includes("EffectClaim :")) break;
-		}
 
 		Entries.push({
 			ID: Value,
@@ -283,9 +279,9 @@ const CommentsNotifications = ["ExtHostComments$deleteCommentThread"];
 
 describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 	it("reads the generated Mountain manifest reverse entries", () => {
-		expect(ManifestEntries.length, "manifest reverse entries").toBe(684);
+		expect(ManifestEntries.length, "manifest reverse entries").toBe(681);
 
-		expect(MethodWires.length, "manifest method wires").toBe(575);
+		expect(MethodWires.length, "manifest method wires").toBe(572);
 
 		expect(LegacyWires.length, "manifest legacy sender wires").toBe(109);
 

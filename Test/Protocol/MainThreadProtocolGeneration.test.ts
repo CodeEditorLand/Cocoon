@@ -134,7 +134,7 @@ describe("MainThread protocol generation", () => {
 		);
 
 		expect(MainThreadProtocolProvenance.PolicyPath).toBe(
-			"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs",
+			"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Policy.rs",
 		);
 
 		expect(MainThreadProtocolProvenance.MethodCount).toBe(565);
