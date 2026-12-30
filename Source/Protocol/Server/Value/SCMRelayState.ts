@@ -78,15 +78,15 @@ export interface SCMRelaySnapshot {
 
 /** Static bounds for one ext-host session's SCM raw-relay coalescing. */
 export const SCMRelayLimits = {
-	WindowMilliseconds: 8,
+	MaxBatchBytes: 2 * 1024 * 1024,
 
 	MaxBatchFrames: 256,
 
-	MaxBatchBytes: 2 * 1024 * 1024,
+	MaxPendingRelayBytes: 16 * 1024 * 1024,
 
 	MaxPendingRelayFrames: 4096,
 
-	MaxPendingRelayBytes: 16 * 1024 * 1024,
+	WindowMilliseconds: 8,
 } as const;
 
 /** Mutable module state owned by the SCM raw-relay coalescer. */

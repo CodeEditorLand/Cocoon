@@ -102,8 +102,7 @@ const WriteUInt32BE = (
 };
 
 const FrameRequestID = (Bytes: Uint8Array): number =>
-	Bytes[1]! * 0x1000000 +
-	((Bytes[2]! << 16) | (Bytes[3]! << 8) | Bytes[4]!);
+	Bytes[1]! * 0x1000000 + ((Bytes[2]! << 16) | (Bytes[3]! << 8) | Bytes[4]!);
 
 const RequestFrame = (
 	RequestID: number,
@@ -316,16 +315,19 @@ describe("SCM raw-relay burst coalescing", () => {
 	it("coalesces a burst of consecutive SCM resource splices into one merged frame", async () => {
 		const First = RequestFrame(10, "$scm:spliceResourceStates", [
 			0,
+
 			[[0, 1]],
 		]);
 
 		const Second = RequestFrame(11, "$scm:spliceResourceStates", [
 			0,
+
 			[[1, 0, { resourceUri: "file:///a" }]],
 		]);
 
 		const Third = RequestFrame(12, "$scm:spliceResourceStates", [
 			0,
+
 			[[2, 0, { resourceUri: "file:///b" }]],
 		]);
 
@@ -398,13 +400,17 @@ describe("SCM raw-relay burst coalescing", () => {
 		for (const Frame of [
 			RequestFrame(20, "$scm:updateGroup", [
 				0,
+
 				1,
+
 				{ hideWhenEmpty: false, label: "Changes" },
 			]),
 
 			RequestFrame(21, "$scm:updateGroup", [
 				0,
+
 				1,
+
 				{ hideWhenEmpty: true },
 			]),
 
@@ -414,6 +420,7 @@ describe("SCM raw-relay burst coalescing", () => {
 
 			RequestFrame(24, "$scm:updateSourceControl", [
 				0,
+
 				{ contextValue: "scm", count: 1 },
 			]),
 
@@ -468,6 +475,7 @@ describe("SCM raw-relay burst coalescing", () => {
 	it("relays a single-frame SCM batch with its original bytes unchanged", async () => {
 		const Frame = RequestFrame(30, "$scm:setInputBoxPlaceholder", [
 			0,
+
 			"Commit message",
 		]);
 
@@ -502,6 +510,7 @@ describe("SCM raw-relay burst coalescing", () => {
 		await new Promise((Resolve) =>
 			setTimeout(
 				Resolve,
+
 				SCMRelayLimits.WindowMilliseconds + 20,
 			),
 		);
@@ -524,11 +533,13 @@ describe("SCM raw-relay burst coalescing", () => {
 	it("preserves source order across intervening registration, non-SCM frames and distinct keys", async () => {
 		const First = RequestFrame(50, "$scm:spliceResourceStates", [
 			0,
+
 			[[0, 1]],
 		]);
 
 		const Second = RequestFrame(51, "$scm:spliceResourceStates", [
 			0,
+
 			[[1, 0]],
 		]);
 
@@ -546,6 +557,7 @@ describe("SCM raw-relay burst coalescing", () => {
 
 		const Third = RequestFrame(53, "$scm:spliceResourceStates", [
 			0,
+
 			[[2, 0]],
 		]);
 
@@ -559,11 +571,13 @@ describe("SCM raw-relay burst coalescing", () => {
 
 		const Fourth = RequestFrame(55, "$scm:spliceResourceStates", [
 			0,
+
 			[[3, 0]],
 		]);
 
 		const OtherProvider = RequestFrame(56, "$scm:spliceResourceStates", [
 			1,
+
 			[[0, 0]],
 		]);
 
@@ -701,6 +715,7 @@ describe("SCM raw-relay burst coalescing", () => {
 	it("never folds cancellation-bearing, mixed-argument, or Cancel frames and flushes first", async () => {
 		const First = RequestFrame(60, "$scm:spliceResourceStates", [
 			0,
+
 			[[0, 1]],
 		]);
 
@@ -716,16 +731,19 @@ describe("SCM raw-relay burst coalescing", () => {
 
 		const Second = RequestFrame(62, "$scm:spliceResourceStates", [
 			0,
+
 			[[2, 0]],
 		]);
 
 		const Mixed = MixedFrame(63, "$scm:spliceResourceStates", [
 			0,
+
 			[[3, 0]],
 		]);
 
 		const Third = RequestFrame(64, "$scm:spliceResourceStates", [
 			0,
+
 			[[4, 0]],
 		]);
 
@@ -805,38 +823,44 @@ describe("SCM raw-relay reply fan-out", () => {
 	it("fans a renderer reply out to every folded request and settles each pending wait", async () => {
 		const Base = BeginPending(700, "$scm:updateGroup", [
 			0,
+
 			1,
+
 			{ hideWhenEmpty: false },
 		]);
 
 		const FoldedA = BeginPending(701, "$scm:updateGroup", [
 			0,
+
 			1,
+
 			{ label: "Changes" },
 		]);
 
 		const FoldedB = BeginPending(702, "$scm:updateGroup", [
 			0,
+
 			1,
+
 			{ hideWhenEmpty: true },
 		]);
 
 		for (const Frame of [
 			RequestFrame(700, "$scm:updateGroup", [
 				0,
+
 				1,
+
 				{ hideWhenEmpty: false },
 			]),
 
-			RequestFrame(701, "$scm:updateGroup", [
-				0,
-				1,
-				{ label: "Changes" },
-			]),
+			RequestFrame(701, "$scm:updateGroup", [0, 1, { label: "Changes" }]),
 
 			RequestFrame(702, "$scm:updateGroup", [
 				0,
+
 				1,
+
 				{ hideWhenEmpty: true },
 			]),
 		]) {
@@ -882,13 +906,13 @@ describe("SCM raw-relay reply fan-out", () => {
 		expect(SCMRelaySnapshot().FannedOutReplies).toBe(2);
 
 		for (const RequestID of [700, 701, 702]) {
-			expect(
-				ShouldSuppressCocoonReply(ControlFrame(7, RequestID)),
-			).toBe(true);
+			expect(ShouldSuppressCocoonReply(ControlFrame(7, RequestID))).toBe(
+				true,
+			);
 
-			expect(
-				ShouldSuppressCocoonReply(ControlFrame(7, RequestID)),
-			).toBe(false);
+			expect(ShouldSuppressCocoonReply(ControlFrame(7, RequestID))).toBe(
+				false,
+			);
 		}
 
 		expect(ReplyState.Pending.size).toBe(0);
@@ -947,13 +971,17 @@ describe("SCM raw-relay reply fan-out", () => {
 	it("drops a duplicate base reply while still fanning out to folded waits", async () => {
 		const Base = BeginPending(720, "$scm:updateGroup", [
 			0,
+
 			1,
+
 			{ label: "a" },
 		]);
 
 		const Folded = BeginPending(721, "$scm:updateGroup", [
 			0,
+
 			1,
+
 			{ label: "b" },
 		]);
 
@@ -1075,7 +1103,9 @@ describe("SCM raw-relay backpressure", () => {
 
 		const Pending = BeginPending(800, "$scm:updateGroup", [
 			0,
+
 			1,
+
 			{ label: "x" },
 		]);
 

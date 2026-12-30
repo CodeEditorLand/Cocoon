@@ -39,31 +39,22 @@ import Classify from "../Source/Protocol/MainContext/Function/Classify.js";
 
 import {
 	NewLedger,
-
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
 
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
-
 	ShouldRelayValidatedExtHostFrame,
 } from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
 
 import {
 	BeginExtHostRequest,
-
 	RegisterExtHostShape,
-
 	ReplyRoutingSnapshot,
-
 	ResetReplyRouting,
-
 	ResolveReplyRoute,
-
 	RouteRendererFrame,
-
 	SetRendererRelayAvailable,
-
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
 
@@ -105,9 +96,10 @@ vi.mock(
 	"../Source/Protocol/Validation/ValidateExtHostFrame.js",
 
 	async (ImportOriginal) => {
-		const Actual = await ImportOriginal<
-			typeof import("../Source/Protocol/Validation/ValidateExtHostFrame.js")
-		>();
+		const Actual =
+			await ImportOriginal<
+				typeof import("../Source/Protocol/Validation/ValidateExtHostFrame.js")
+			>();
 
 		return { ...Actual, default: vi.fn(Actual.default) };
 	},
@@ -117,9 +109,10 @@ vi.mock(
 	"../Source/Protocol/Reply/Function/ResolveReplyRoute.js",
 
 	async (ImportOriginal) => {
-		const Actual = await ImportOriginal<
-			typeof import("../Source/Protocol/Reply/Function/ResolveReplyRoute.js")
-		>();
+		const Actual =
+			await ImportOriginal<
+				typeof import("../Source/Protocol/Reply/Function/ResolveReplyRoute.js")
+			>();
 
 		return { ...Actual, default: vi.fn(Actual.default) };
 	},
@@ -195,7 +188,10 @@ function ReplyOKJSONFrame(RequestID: number, Value: unknown): Uint8Array {
 }
 
 /** Builds one renderer `$acceptDocumentsAndEditorsDelta` request frame. */
-function DocumentDeltaFrame(Added: string[], Removed: string[] = []): Uint8Array {
+function DocumentDeltaFrame(
+	Added: string[],
+	Removed: string[] = [],
+): Uint8Array {
 	return RequestFrame(
 		"$acceptDocumentsAndEditorsDelta",
 
@@ -389,9 +385,7 @@ describe("ownership-routing measurement", () => {
 
 			OnData(RequestFrame("$changeMany", ["css", []], 14, 21));
 
-			OnData(
-				RequestFrame("$setEntry", [{ id: "a" }, "a", 0], 11, 22),
-			);
+			OnData(RequestFrame("$setEntry", [{ id: "a" }, "a", 0], 11, 22));
 
 			OnData(RequestFrame("$provideHover", [1, {}], 13, 23));
 
@@ -431,7 +425,9 @@ describe("ownership-routing measurement", () => {
 
 			await expect(Pending).resolves.toBe(true);
 
-			await expect(Registered.get(13).$provideHover(1, {})).resolves.toEqual({
+			await expect(
+				Registered.get(13).$provideHover(1, {}),
+			).resolves.toEqual({
 				ok: true,
 			});
 
@@ -660,13 +656,15 @@ describe("ownership-routing measurement", () => {
 		MarkExtHostReady();
 
 		try {
-			expect(SendToExtHost(RequestFrame("$acceptModelAdded", [1], 1, 70))).toBe(
-				true,
-			);
+			expect(
+				SendToExtHost(RequestFrame("$acceptModelAdded", [1], 1, 70)),
+			).toBe(true);
 
 			expect(ValidateSpy).not.toHaveBeenCalled();
 
-			expect(SendToExtHost(DocumentDeltaFrame(["file:///a.ts"]))).toBe(true);
+			expect(SendToExtHost(DocumentDeltaFrame(["file:///a.ts"]))).toBe(
+				true,
+			);
 
 			expect(ValidateSpy).toHaveBeenCalledTimes(1);
 

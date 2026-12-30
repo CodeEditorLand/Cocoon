@@ -149,9 +149,9 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
   Rest-compiled).
 - **Owner:** [Cocoon][Cocoon] 🦋; protocol bridge boundaries under
   `Source/Protocol/`.
-- **May read:** the Maintain Codegen `Source/Protocol/Generated/MainThreadProtocol.ts`
-  and `ReverseProtocol.ts` generated tables, the derived `MainContext`
-  inventory, and receipts.
+- **May read:** the Maintain Codegen
+  `Source/Protocol/Generated/MainThreadProtocol.ts` and `ReverseProtocol.ts`
+  generated tables, the derived `MainContext` inventory, and receipts.
 - **May write:** `Source/**`, `Test/**`, authored `Configuration/**` build
   config.
 - **Never:** research `Keys`/driver artifacts, `Research/**`, [Water][Water] 💧
@@ -216,15 +216,14 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `MainThreadMethodRows` (565 methods over 86 shapes with methods) and
     `MainThreadShapeRows` (all 89 `MainThread*` shapes including the three
     method-less shapes). Every declared method is `Relay` by default; `Upstream`
-    is reserved (0 derived rows). Evidence is
-    `Rest:extHost.protocol:<key>` (upstream protocol facts are the sole evidence
-    owner; no probe-observed keys are emitted). The inventory has `RELAY_COUNT`
-    565, `UPSTREAM_COUNT` 0, and the six native overrides leave 6 `Native`, 559
-    `Relay`, 0 `Upstream`. `DIGEST` is the generated
-    `MainThreadProtocolDigest` over the 565 canonical method rows; the generated
-    `MainThreadProtocol.ts` carries the shape metadata rows and digest, and
-    `Configuration/Generated` carries no generated table. An undeclared method
-    gets an explicit `Discard` with a
+    is reserved (0 derived rows). Evidence is `Rest:extHost.protocol:<key>`
+    (upstream protocol facts are the sole evidence owner; no probe-observed keys
+    are emitted). The inventory has `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, and
+    the six native overrides leave 6 `Native`, 559 `Relay`, 0 `Upstream`.
+    `DIGEST` is the generated `MainThreadProtocolDigest` over the 565 canonical
+    method rows; the generated `MainThreadProtocol.ts` carries the shape
+    metadata rows and digest, and `Configuration/Generated` carries no generated
+    table. An undeclared method gets an explicit `Discard` with a
     `Cocoon:MainContext:Unknown:<surface>/$<method>` reason. Calls and per-kind
     counts are recorded in the `Ledger`.
 
@@ -337,8 +336,8 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     and runtime updates through `ApplyConfigurationChange`),
     `$startExtensionHost` and `$activateByEvent` using `LAND_ACTIVATE_EVENT`
     (default `*`; optional settle delay `LAND_DRIVE_DELAY_MS`, default `0`
-    because the `Initialized` handshake is the readiness gate). `ExtensionDelta` /
-    `ApplyExtensionDelta` compute and send the vanilla
+    because the `Initialized` handshake is the readiness gate). `ExtensionDelta`
+    / `ApplyExtensionDelta` compute and send the vanilla
     `IExtensionDescriptionDelta` through `$deltaExtensions`. `InitData`
     propagates `landConfiguration` (the normalized configuration data:
     `defaults`, `policy`, `application`, `userLocal`, `userRemote`, `workspace`,
@@ -516,16 +515,15 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Configuration/Generated` (`clean_generated_declarations`) so the tree stays
     empty; the generated protocol table lives under
     `Source/Protocol/Generated/MainThreadProtocol.ts`. `Source/Smoke.mjs` builds
-    every content variant,
-    `node --check`s and loads each output, runs the route smokes against bundled
-    `Main.js`, and writes `Target/receipts/Build.json`. Variant campaign routes:
-    R33 Node headless, R3 sidecar, R5 IPC, R30 embedded, R31 minimal, R10
-    worker. The route smokes use the fixture [Rest][Rest] ⛱️ tree
-    `Test/Fixtures/Rest` and assert the `$activateByEvent` activation marker,
-    `vanilla extension host started`, and sidecar parity markers:
-    `$acceptConfigurationChanged`, `$startExtensionHost`, `$activateByEvent`,
-    `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`) and InitData
-    `commit=dev` / `version=1.118.0` / numeric `parentPid`.
+    every content variant, `node --check`s and loads each output, runs the route
+    smokes against bundled `Main.js`, and writes `Target/receipts/Build.json`.
+    Variant campaign routes: R33 Node headless, R3 sidecar, R5 IPC, R30
+    embedded, R31 minimal, R10 worker. The route smokes use the fixture
+    [Rest][Rest] ⛱️ tree `Test/Fixtures/Rest` and assert the `$activateByEvent`
+    activation marker, `vanilla extension host started`, and sidecar parity
+    markers: `$acceptConfigurationChanged`, `$startExtensionHost`,
+    `$activateByEvent`, `$deltaExtensions` (with `LAND_EXTENSION_DELTA_FILE`)
+    and InitData `commit=dev` / `version=1.118.0` / numeric `parentPid`.
 
 - **Test Gates.**
 
@@ -544,13 +542,12 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 565,
     `UPSTREAM_COUNT` 0; classification 6 `Native`, 559 `Relay`, 0 `Upstream`, 0
     `Discard`) against the Maintain Codegen `MainThreadProtocol.ts` tables and
-    digest, the 12 [Cocoon][Cocoon] 🦋 tile rows (5
-    `DriveCalls` + 1 `DeltaCalls` + 6 `Native` bootstrap replies), the 12
-    `InitDataDefaults`, and the deterministic receipt output
-    (`Target/receipts/MainContext.json` computed from the generated tables).
-    The gates read the Maintain-owned generated tables and no Water ledger;
-    no silent skip. Standards `Cocoon-Bridge` and
-    `Cocoon-Tile-Convention`.
+    digest, the 12 [Cocoon][Cocoon] 🦋 tile rows (5 `DriveCalls` + 1
+    `DeltaCalls` + 6 `Native` bootstrap replies), the 12 `InitDataDefaults`, and
+    the deterministic receipt output (`Target/receipts/MainContext.json`
+    computed from the generated tables). The gates read the Maintain-owned
+    generated tables and no Water ledger; no silent skip. Standards
+    `Cocoon-Bridge` and `Cocoon-Tile-Convention`.
 
 ---
 
@@ -811,13 +808,12 @@ bundle with `Rest Bundle` (Rolldown) through `Configuration/BundlePlan.js`
 (`BundleTarget`, `ResolveDefines`, `CocoonTierDefine`). The
 `Configuration/Generated` tree carries no generated table (Maintain Codegen
 MainThreadProtocol owns `Source/Protocol/Generated/MainThreadProtocol.ts`); the
-build removes generated declaration artifacts
-(`clean_generated_declarations`). `Source/prepublishOnly.sh` resolves
-`RestBinary` from the environment, [`Rest`][Rest] ⛱️ on `PATH`, or the workspace
-`Target/debug`/`Target/release` binaries through
-`Element/Common/Source/RestBinary.sh`; `Source/Run.sh` checks `RestBinary`,
-`../../Target/debug/Rest`, `../../Target/release/Rest` and [`Rest`][Rest] ⛱️ on
-`PATH`.
+build removes generated declaration artifacts (`clean_generated_declarations`).
+`Source/prepublishOnly.sh` resolves `RestBinary` from the environment,
+[`Rest`][Rest] ⛱️ on `PATH`, or the workspace `Target/debug`/`Target/release`
+binaries through `Element/Common/Source/RestBinary.sh`; `Source/Run.sh` checks
+`RestBinary`, `../../Target/debug/Rest`, `../../Target/release/Rest` and
+[`Rest`][Rest] ⛱️ on `PATH`.
 
 ### Test 🧪
 

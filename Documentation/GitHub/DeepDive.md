@@ -42,15 +42,15 @@ host.
 
 ## Core Architecture Principles 🧭
 
-| Principle                              | Description                                                                                                                                                                                                                                         | Key Components                                                                                          |
-| :------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
-| **Single process (default)**           | The process that owns the pipe/socket imports `extensionHostProcess.js`; the default `CocoonInProcess` route has no child spawn or parent/child relay. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants.                         | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Source/Configuration/Variants.ts`                    |
-| **Vanilla host**                       | Extensions run against Microsoft's compiled extension host from [Rest][Rest] ⛱️, not a local API reimplementation                                                                                                                                   | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext`                                            |
-| **[Rest][Rest] ⛱️ owns compiled code** | [Rest][Rest] produces `Target/Microsoft/VSCode/out`; [Cocoon][Cocoon] 🦋 only resolves and imports it                                                                                                                                               | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                                                               |
+| Principle                              | Description                                                                                                                                                                                                                                                        | Key Components                                                                                          |
+| :------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| **Single process (default)**           | The process that owns the pipe/socket imports `extensionHostProcess.js`; the default `CocoonInProcess` route has no child spawn or parent/child relay. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants.                                        | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Source/Configuration/Variants.ts`                    |
+| **Vanilla host**                       | Extensions run against Microsoft's compiled extension host from [Rest][Rest] ⛱️, not a local API reimplementation                                                                                                                                                  | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext`                                            |
+| **[Rest][Rest] ⛱️ owns compiled code** | [Rest][Rest] produces `Target/Microsoft/VSCode/out`; [Cocoon][Cocoon] 🦋 only resolves and imports it                                                                                                                                                              | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                                                               |
 | **Minimal bridge**                     | [Cocoon][Cocoon] 🦋 classifies every `MainContext` method (6 authored `Native` bootstrap replies, Maintain Codegen `MainThreadProtocol` generated `Relay` by default with `Upstream` reserved, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Source/Protocol/MainContext.ts`, `Source/Protocol/Drive.ts`                                            |
-| **Reverse bridge**                     | Mountain/Sky calls dispatch onto `ExtHostContext` proxies through generated route tables; the Cocoon-side `Vine.CocoonService` server exposes the inbound side                                                                                      | `Source/Protocol/Reverse.ts`, `Source/Protocol/Server.ts`, `Source/Protocol/Generated/ReverseRoutes.ts` |
-| **Dev-opt-in telemetry**               | OTLP spans only; disabled in production and by `Emit`/`Capture`; OTLP is the only telemetry pipe                                                                                                                                                    | `Source/Telemetry/OTLPBridge.ts`, `Source/Telemetry/Configuration.ts`                                   |
-| **[Cocoon][Cocoon] 🦋 scripts**        | [Cocoon][Cocoon] keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                                                                                                | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                                         |
+| **Reverse bridge**                     | Mountain/Sky calls dispatch onto `ExtHostContext` proxies through generated route tables; the Cocoon-side `Vine.CocoonService` server exposes the inbound side                                                                                                     | `Source/Protocol/Reverse.ts`, `Source/Protocol/Server.ts`, `Source/Protocol/Generated/ReverseRoutes.ts` |
+| **Dev-opt-in telemetry**               | OTLP spans only; disabled in production and by `Emit`/`Capture`; OTLP is the only telemetry pipe                                                                                                                                                                   | `Source/Telemetry/OTLPBridge.ts`, `Source/Telemetry/Configuration.ts`                                   |
+| **[Cocoon][Cocoon] 🦋 scripts**        | [Cocoon][Cocoon] keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                                                                                                               | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                                         |
 
 ---
 
@@ -329,12 +329,12 @@ generated tables; `Test/Tiles.test.ts` proves the tile table.
   `$initializeConfiguration`, `$acceptConfigurationChanged`,
   `$startExtensionHost`, `$activateByEvent`); `DeltaCalls` declares
   `$deltaExtensions`. `Drive` seeds the extension snapshot, waits
-  `LAND_DRIVE_DELAY_MS` (default `0`; readiness is the `Initialized`
-  handshake), initializes the workspace from `InitData.workspace`
-  (`null` when absent) and configuration from `ConfigurationData(InitData)`,
-  sends the initial `$acceptConfigurationChanged` with empty `keys`/`overrides`,
-  starts the extension host with `InitData.extensions`, and activates
-  `LAND_ACTIVATE_EVENT` (default `*`) with kind `0`. After activation it applies
+  `LAND_DRIVE_DELAY_MS` (default `0`; readiness is the `Initialized` handshake),
+  initializes the workspace from `InitData.workspace` (`null` when absent) and
+  configuration from `ConfigurationData(InitData)`, sends the initial
+  `$acceptConfigurationChanged` with empty `keys`/`overrides`, starts the
+  extension host with `InitData.extensions`, and activates `LAND_ACTIVATE_EVENT`
+  (default `*`) with kind `0`. After activation it applies
   `LAND_EXTENSION_DELTA_FILE` when that file exists.
 - `Source/Protocol/InitData.ts` reads, parses, and normalizes
   `LAND_INIT_DATA_FILE` when set and present; otherwise `BuildInitData` resolves

@@ -445,12 +445,12 @@ identifier and method set: 89 shapes, 565 methods, 565 `Relay` rows, and 0
 top of that table, so runtime classification yields 6 `Native` methods and 559
 `Relay` methods.
 
-| Kind       | Source                                                         | Behavior                                                                                                                                                                                                                                                                                                                                   |
-| ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Native`   | `NativeHandlers` authored override (6 entries)                 | Runs the [Cocoon][Cocoon] 🦋 handler. `$getCommands`, `$getTools`, and `$getInitialState` forward through the active Relay hook to [Mountain][Mountain] ⛰️; `$getExtension` answers from the Drive snapshot; `$asBrowserUri` echoes its argument; `$logExtensionHostMessage` logs                                                          |
+| Kind       | Source                                                                  | Behavior                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Native`   | `NativeHandlers` authored override (6 entries)                          | Runs the [Cocoon][Cocoon] 🦋 handler. `$getCommands`, `$getTools`, and `$getInitialState` forward through the active Relay hook to [Mountain][Mountain] ⛰️; `$getExtension` answers from the Drive snapshot; `$asBrowserUri` echoes its argument; `$logExtensionHostMessage` logs                                                          |
 | `Relay`    | Generated row kind in `Source/Protocol/Generated/MainThreadProtocol.ts` | Calls the Relay hook and returns the result unchanged. An unmapped `-32601`, `Unimplemented`, or `Method ... not found` rejection records `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and resolves `undefined`; other failures record `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagate |
-| `Upstream` | Reserved; 0 rows                                               | Records `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                         |
-| `Discard`  | Undeclared method                                              | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                          |
+| `Upstream` | Reserved; 0 rows                                                        | Records `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                         |
+| `Discard`  | Undeclared method                                                       | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                          |
 
 ### Native bootstrap replies
 
@@ -545,24 +545,24 @@ host at startup, and `Reverse` dispatches Mountain/Sky calls into the
 
 `Drive(RPC, ExtHostContext, InitData, Delay?, Clock?, Signal?)` seeds the
 MainContext extension snapshot with `SetExtensionSnapshot`, waits `Delay`
-milliseconds (default `LAND_DRIVE_DELAY_MS` or
-`LatencyBudgets.DriveDefaultMs` = 0) through the injected `Clock`, then
-initializes workspace and configuration, sends the initial configuration
-change, starts the extension host, and activates the event. `ConfigurationData`,
-`ConfigurationInspect`, `ApplyConfigurationChange`, `ExtensionDelta`, and
-`ApplyExtensionDelta` expose the same data shapes for runtime updates.
+milliseconds (default `LAND_DRIVE_DELAY_MS` or `LatencyBudgets.DriveDefaultMs`
+= 0) through the injected `Clock`, then initializes workspace and configuration,
+sends the initial configuration change, starts the extension host, and activates
+the event. `ConfigurationData`, `ConfigurationInspect`,
+`ApplyConfigurationChange`, `ExtensionDelta`, and `ApplyExtensionDelta` expose
+the same data shapes for runtime updates.
 
 > [!NOTE]
 >
 > Activation kind is fixed at `0` and `autoStart` stays `false`. Readiness is
 > the `Initialized` handshake: `RunPort` creates `RPCProtocol` and calls
-> `StartHost` only after `Initialized`, and `StartHost` calls
-> `MarkExtHostReady` before `Drive`. The vanilla extension host sends
-> `Initialized` before constructing `ExtensionHostMain`/`RPCProtocol`, registers
-> its `ExtHost*` actors synchronously in the following microtask, and upstream
-> sends `$initializeConfiguration` immediately at that point with no settle
-> wait. `LAND_DRIVE_DELAY_MS` remains an explicit diagnostic override; an
-> aborted `Signal` cancels the wait before any RPC call.
+> `StartHost` only after `Initialized`, and `StartHost` calls `MarkExtHostReady`
+> before `Drive`. The vanilla extension host sends `Initialized` before
+> constructing `ExtensionHostMain`/`RPCProtocol`, registers its `ExtHost*`
+> actors synchronously in the following microtask, and upstream sends
+> `$initializeConfiguration` immediately at that point with no settle wait.
+> `LAND_DRIVE_DELAY_MS` remains an explicit diagnostic override; an aborted
+> `Signal` cancels the wait before any RPC call.
 
 ### Reverse tables
 
@@ -834,17 +834,17 @@ gate.
 | Type check | `pnpm type-check` (`tsc --noEmit -p tsconfig.check.json`) | `Source`, `Test`, and `Configuration/Generated`                                                               |
 | Smoke      | `pnpm smoke` (`node Source/Smoke.mjs`)                    | Builds every content variant, load-checks outputs, runs route smokes, and writes `Target/receipts/Build.json` |
 
-| Test family                                                                                                                                           | Proves                                                                                                 |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `Test/MainContext.test.ts`, `Test/MainContextReceipt.test.ts`                                                                                         | Generated `MainThreadProtocol.ts` table consistency, 89 identifiers / 565 methods, classification, deterministic receipt, DriveCalls |
-| `Test/Tiles.test.ts`                                                                                                                                  | Tile rows, evidence, and unique ids                                                                    |
-| `Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts`                                                   | Reverse table mappings, route facts, and audit coverage                                                |
-| `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`                                                                                                 | Relay policy, codec, and local HTTP/2 integration                                                      |
-| `Test/Handshake.test.ts`, `Test/Socket.test.ts`                                                                                                       | Handshake phases and transport selection                                                               |
-| `Test/InitData.test.ts`                                                                                                                               | InitData normalization and defaults                                                                    |
-| `Test/RouteParity.test.ts`, `Test/Variants.test.ts`                                                                                                   | Route policy parity and variant selection                                                              |
-| `Test/ReverseDefaults.test.ts`                                                                                                                        | Lifecycle transitions, buffer conversion, and storage tracking                                         |
-| `Test/Boundary.test.ts`, `Test/Markers.test.ts`, `Test/Latency.test.ts`, `Test/DropFileData.test.ts`, `Test/Runtime.test.ts`                          | Boundary markers, latency budgets, drop-file data, and runtime behavior                                |
+| Test family                                                                                                                  | Proves                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Test/MainContext.test.ts`, `Test/MainContextReceipt.test.ts`                                                                | Generated `MainThreadProtocol.ts` table consistency, 89 identifiers / 565 methods, classification, deterministic receipt, DriveCalls |
+| `Test/Tiles.test.ts`                                                                                                         | Tile rows, evidence, and unique ids                                                                                                  |
+| `Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts`                          | Reverse table mappings, route facts, and audit coverage                                                                              |
+| `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`                                                                        | Relay policy, codec, and local HTTP/2 integration                                                                                    |
+| `Test/Handshake.test.ts`, `Test/Socket.test.ts`                                                                              | Handshake phases and transport selection                                                                                             |
+| `Test/InitData.test.ts`                                                                                                      | InitData normalization and defaults                                                                                                  |
+| `Test/RouteParity.test.ts`, `Test/Variants.test.ts`                                                                          | Route policy parity and variant selection                                                                                            |
+| `Test/ReverseDefaults.test.ts`                                                                                               | Lifecycle transitions, buffer conversion, and storage tracking                                                                       |
+| `Test/Boundary.test.ts`, `Test/Markers.test.ts`, `Test/Latency.test.ts`, `Test/DropFileData.test.ts`, `Test/Runtime.test.ts` | Boundary markers, latency budgets, drop-file data, and runtime behavior                                                              |
 
 The smoke script exercises route smokes R1, R2, R3, R4, R5, R10, R30, R31, and
 R33 against the bundled `Main.js`.

@@ -22,11 +22,15 @@ export default (
 
 	BudgetMs: number = TerminationBudgetMs,
 ): (() => void) => {
-	const Timer: Timer = ScheduleTimeout(SystemClock, () => {
-		try {
-			Child.kill("SIGKILL");
-		} catch {}
-	}, BudgetMs);
+	const Timer: Timer = ScheduleTimeout(
+		SystemClock,
+		() => {
+			try {
+				Child.kill("SIGKILL");
+			} catch {}
+		},
+		BudgetMs,
+	);
 
 	Timer.Unreference();
 

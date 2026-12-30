@@ -95,8 +95,11 @@ export default (Options: RelayOptions = {}): RelayHook => {
 
 	return (
 		Surface: string,
+
 		Method: string,
+
 		Arguments: any[],
+
 		ProvidedRoute?: ReplyRoute,
 	) => {
 		// Reply-routing policy: the explicit generated contract decides. The

@@ -1331,10 +1331,15 @@ describe("Drive boundary", () => {
 
 		const Driven = Drive(
 			RPC,
+
 			ExtHostContext,
+
 			InitData,
+
 			50,
+
 			Clock,
+
 			Controller.Signal,
 		);
 

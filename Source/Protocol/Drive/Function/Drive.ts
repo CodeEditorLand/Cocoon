@@ -41,8 +41,8 @@ export default async (
 
 	InitData: any,
 
-	Delay: number =
-		ReadLandDriveDelayMilliseconds() ?? LatencyBudgets.DriveDefaultMs,
+	Delay: number = ReadLandDriveDelayMilliseconds() ??
+		LatencyBudgets.DriveDefaultMs,
 
 	Clock: Clock = SystemClock,
 

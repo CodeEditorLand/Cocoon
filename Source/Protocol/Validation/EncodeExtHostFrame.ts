@@ -29,7 +29,9 @@ const TextEncoderInstance = new TextEncoder();
 
 const WriteUInt32BE = (
 	Output: Uint8Array,
+
 	Offset: number,
+
 	Value: number,
 ): void => {
 	Output[Offset] = (Value >>> 24) & 0xff;
@@ -110,6 +112,7 @@ export const EncodeExtHostErrorReplyFrame = (
 /** Returns a copy of `Bytes` with the header request ID replaced. */
 export const PatchExtHostFrameRequestID = (
 	Bytes: Uint8Array,
+
 	RequestID: number,
 ): Uint8Array => {
 	const Output = Uint8Array.from(Bytes);

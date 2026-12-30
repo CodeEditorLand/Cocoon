@@ -204,6 +204,7 @@ export const MarkRelayedDocumentRemoved = (Value: any): void => {
 /** Observes a frame before it is written/queued. */
 export const NoteQueuedRelayedFrame = (
 	Bytes: Uint8Array,
+
 	Inspected?: RelayedDocumentDelta,
 ): void => {
 	const Delta = Inspected ?? InspectRelayedDocumentFrame(Bytes);
@@ -224,6 +225,7 @@ export const NoteQueuedRelayedFrame = (
 /** Marks a frame's added documents delivered after it was written to the socket. */
 export const ConfirmDeliveredRelayedFrame = (
 	Bytes: Uint8Array,
+
 	Inspected?: RelayedDocumentDelta,
 ): void => {
 	const Delta = Inspected ?? InspectRelayedDocumentFrame(Bytes);

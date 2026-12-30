@@ -37,21 +37,25 @@ export default (
 	const TimeoutMs = Options.TimeoutMs ?? 0;
 
 	if (TimeoutMs > 0) {
-		Timer = ScheduleTimeout(SystemClock, () => {
-			Timer = undefined;
+		Timer = ScheduleTimeout(
+			SystemClock,
+			() => {
+				Timer = undefined;
 
-			if (Phase === "rpc") return;
+				if (Phase === "rpc") return;
 
-			try {
-				Options.OnTimeout?.();
-			} catch (Error) {
-				console.error(
-					"[cocoon] handshake timeout handler failed:",
+				try {
+					Options.OnTimeout?.();
+				} catch (Error) {
+					console.error(
+						"[cocoon] handshake timeout handler failed:",
 
-					Error,
-				);
-			}
-		}, TimeoutMs);
+						Error,
+					);
+				}
+			},
+			TimeoutMs,
+		);
 
 		Timer.Unreference();
 	}

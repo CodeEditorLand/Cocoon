@@ -119,7 +119,9 @@ describe("MainContext boundary", () => {
 
 		expect(UPSTREAM_COUNT).toBe(0);
 
-		expect(MAIN_CONTEXT_COUNT).toBe(Object.keys(MainThreadShapeRows).length);
+		expect(MAIN_CONTEXT_COUNT).toBe(
+			Object.keys(MainThreadShapeRows).length,
+		);
 
 		expect(METHOD_COUNT).toBe(Object.keys(MainThreadMethodRows).length);
 
@@ -564,13 +566,14 @@ describe("MainContext boundary", () => {
 
 			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
 
-			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
-
 			Shape: "ExtHostLanguageFeaturesShape",
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
 		};
 
 		const RelayClassifier = (Name: string, Method: string) =>
-			Name === "ExtHostLanguageFeaturesShape" && Method === "$provideHover"
+			Name === "ExtHostLanguageFeaturesShape" &&
+			Method === "$provideHover"
 				? RelayRow
 				: Classify(Name, Method);
 
@@ -624,13 +627,14 @@ describe("MainContext boundary", () => {
 
 			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
 
-			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
-
 			Shape: "ExtHostLanguageFeaturesShape",
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
 		};
 
 		const RelayClassifier = (Name: string, Method: string) =>
-			Name === "ExtHostLanguageFeaturesShape" && Method === "$provideHover"
+			Name === "ExtHostLanguageFeaturesShape" &&
+			Method === "$provideHover"
 				? RelayRow
 				: Classify(Name, Method);
 
@@ -674,9 +678,9 @@ describe("MainContext boundary", () => {
 
 			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
 
-			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
-
 			Shape: "ExtHostLanguageFeaturesShape",
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
 		};
 
 		const Key = `${RelayRow.Surface}/${RelayRow.Method}`;
@@ -730,9 +734,9 @@ describe("MainContext boundary", () => {
 
 			Reason: `${ReasonRules.Relay}ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover`,
 
-			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
-
 			Shape: "ExtHostLanguageFeaturesShape",
+
+			Surface: "ExtHostRPC/ExtHostLanguageFeaturesShape",
 		};
 
 		const Key = `${RelayRow.Surface}/${RelayRow.Method}`;
@@ -800,9 +804,7 @@ describe("MainContext boundary", () => {
 
 		await expect(
 			Other.get(RelayRow.Shape)[RelayRow.Method](),
-		).rejects.toThrow(
-			"Relay:Remote:-32000:Command 'x' not found",
-		);
+		).rejects.toThrow("Relay:Remote:-32000:Command 'x' not found");
 
 		expect(OtherLedger.Reasons[Key]).toBe(
 			`${ReasonRules.RelayFailed}${Key}:Relay:Remote:-32000:Command 'x' not found`,
@@ -813,9 +815,10 @@ describe("MainContext boundary", () => {
 		expect(DriveCalls).toHaveLength(5);
 
 		const Declared = new Map<string, readonly string[]>(
-			ReverseProtocolShapes.map(
-				(Row): [string, readonly string[]] => [Row.Name, Row.Methods],
-			),
+			ReverseProtocolShapes.map((Row): [string, readonly string[]] => [
+				Row.Name,
+				Row.Methods,
+			]),
 		);
 
 		for (const { Shape, Method } of [...DriveCalls, ...DeltaCalls]) {

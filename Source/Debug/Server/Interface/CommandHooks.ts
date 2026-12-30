@@ -20,7 +20,5 @@ export default interface CommandHooks {
 	ListExtensions?(): string[];
 
 	/** Returns bridge health data merged into `/health` as `bridge`. */
-	Health?():
-		| Record<string, unknown>
-		| Promise<Record<string, unknown>>;
+	Health?(): Record<string, unknown> | Promise<Record<string, unknown>>;
 }

@@ -52,9 +52,7 @@ const Root = path.resolve(Here, "..");
 const NativeRelay = Object.keys(NativeHandlers).filter((Key) => {
 	const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
-	return (
-		Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Kind === "Relay"
-	);
+	return Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Kind === "Relay";
 }).length;
 
 const NativeUpstream = Object.keys(NativeHandlers).length - NativeRelay;
@@ -169,7 +167,10 @@ describe("MainContext receipt", () => {
 		});
 
 		expect(Receipt.digest).toBe(
-			crypto.createHash("sha256").update(JSON.stringify(Payload)).digest("hex"),
+			crypto
+				.createHash("sha256")
+				.update(JSON.stringify(Payload))
+				.digest("hex"),
 		);
 	});
 });

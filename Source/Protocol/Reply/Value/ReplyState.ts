@@ -71,14 +71,6 @@ const State: ReplyRoutingState = {
 
 	Owned: new Map(),
 
-	Pending: new Map(),
-
-	RendererRelayAvailable: false,
-
-	ShapeByRPCID: new Map(),
-
-	TimeoutMs: DefaultRendererReplyTimeoutMs,
-
 	Ownership: {
 		MountainForwardedCalls: 0,
 
@@ -88,6 +80,14 @@ const State: ReplyRoutingState = {
 
 		WithheldFrames: 0,
 	},
+
+	Pending: new Map(),
+
+	RendererRelayAvailable: false,
+
+	ShapeByRPCID: new Map(),
+
+	TimeoutMs: DefaultRendererReplyTimeoutMs,
 };
 
 export default State;

@@ -44,7 +44,6 @@ import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/
 
 import {
 	ScheduleTimeout,
-
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 

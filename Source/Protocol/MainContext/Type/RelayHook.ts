@@ -13,8 +13,11 @@ import type { ReplyRoute } from "../../Reply/Interface/ReplyRoute.js";
  */
 type Type = (
 	Surface: string,
+
 	Method: string,
+
 	Arguments: any[],
+
 	Route?: ReplyRoute,
 ) => any;
 

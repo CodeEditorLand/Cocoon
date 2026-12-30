@@ -511,9 +511,9 @@ describe("raw ext-host frame ownership filter", () => {
 
 			Uint8Array.from({ length: 256 }, (_, Index) => Index),
 		]) {
-			expect(
-				EncodeExtHostMessagePayload(Bytes).toString("utf8"),
-			).toBe(JSON.stringify({ data: Array.from(Bytes) }));
+			expect(EncodeExtHostMessagePayload(Bytes).toString("utf8")).toBe(
+				JSON.stringify({ data: Array.from(Bytes) }),
+			);
 		}
 	});
 
@@ -869,7 +869,8 @@ describe("CreateRelay ownership forwarding", () => {
 			const After = (ReplyRoutingSnapshot() as any).Ownership;
 
 			expect(
-				After.StockShortCircuitedCalls - Before.StockShortCircuitedCalls,
+				After.StockShortCircuitedCalls -
+					Before.StockShortCircuitedCalls,
 			).toBe(2);
 
 			expect(

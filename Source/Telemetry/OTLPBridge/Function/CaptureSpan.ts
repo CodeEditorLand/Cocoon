@@ -118,11 +118,15 @@ const BuildPayload = (Spans: PendingSpan[]): string => {
 const SchedulePump = (DelayMs: number): void => {
 	if (RetryTimer !== undefined) return;
 
-	RetryTimer = ScheduleTimeout(SystemClock, () => {
-		RetryTimer = undefined;
+	RetryTimer = ScheduleTimeout(
+		SystemClock,
+		() => {
+			RetryTimer = undefined;
 
-		Pump();
-	}, DelayMs);
+			Pump();
+		},
+		DelayMs,
+	);
 
 	if (!RetryTimer.IsActive()) {
 		RetryTimer = undefined;
@@ -163,6 +167,8 @@ const Pump = (): void => {
 		return;
 	}
 
+	// Build-define fold: the same static dot access the RecordSpan gate below
+	// relies on; keep raw until the define-pass owner offers a folded accessor.
 	if (process.env.NODE_ENV === "production") return;
 
 	if (!State.OTLPAvailable) {

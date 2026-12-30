@@ -732,9 +732,8 @@ await (async (): Promise<void> => {
 		return;
 	}
 
-	const { BuildInitData, VerifyCommit, VerifyPackaging } = await import(
-		"../../../Protocol/InitData.js"
-	);
+	const { BuildInitData, VerifyCommit, VerifyPackaging } =
+		await import("../../../Protocol/InitData.js");
 
 	const InitData = BuildInitData(Out);
 
@@ -749,9 +748,8 @@ await (async (): Promise<void> => {
 			// The ledger snapshot includes the derived MainContext inventory
 			// summary, which reads the generated MainThreadProtocol table. Load
 			// it on the first health request instead of at bootstrap.
-			const { default: Snapshot } = await import(
-				"../../../Protocol/MainContext/Function/Snapshot.js"
-			);
+			const { default: Snapshot } =
+				await import("../../../Protocol/MainContext/Function/Snapshot.js");
 
 			return {
 				Lifecycle: ExtensionHostLifecycleSnapshot(),
@@ -825,11 +823,15 @@ await (async (): Promise<void> => {
 		const ExitAfter = ReadEnvironmentText("LAND_SHIM_EXIT_AFTER_MS");
 
 		if (ExitAfter) {
-			ScheduleTimeout(SystemClock, () => {
-				Cleanup();
+			ScheduleTimeout(
+				SystemClock,
+				() => {
+					Cleanup();
 
-				process.stdout.write("", () => process.exit(0));
-			}, Number(ExitAfter));
+					process.stdout.write("", () => process.exit(0));
+				},
+				Number(ExitAfter),
+			);
 		}
 	};
 
@@ -895,9 +897,8 @@ await (async (): Promise<void> => {
 	});
 
 	if (Hosting.Mode === "Child" && Transport.Mode !== "Stdio") {
-		const { default: RunChild } = await import(
-			"./Child/Function/RunChild.js"
-		);
+		const { default: RunChild } =
+			await import("./Child/Function/RunChild.js");
 
 		await RunChild(Out);
 
@@ -913,15 +914,10 @@ await (async (): Promise<void> => {
 			);
 		}
 
-		await Promise.all([
-			LoadProtocolModules(),
+		await Promise.all([LoadProtocolModules(), LoadServerExtHostModules()]);
 
-			LoadServerExtHostModules(),
-		]);
-
-		const { default: RunWorker } = await import(
-			"./Worker/Function/RunWorker.js"
-		);
+		const { default: RunWorker } =
+			await import("./Worker/Function/RunWorker.js");
 
 		WireExit(
 			await RunWorker({
@@ -939,15 +935,10 @@ await (async (): Promise<void> => {
 	}
 
 	if (Transport.Mode === "Stdio") {
-		await Promise.all([
-			LoadProtocolModules(),
+		await Promise.all([LoadProtocolModules(), LoadServerExtHostModules()]);
 
-			LoadServerExtHostModules(),
-		]);
-
-		const { default: RunStdio } = await import(
-			"./Stdio/Function/RunStdio.js"
-		);
+		const { default: RunStdio } =
+			await import("./Stdio/Function/RunStdio.js");
 
 		WireExit(
 			await RunStdio({
@@ -1128,11 +1119,15 @@ await (async (): Promise<void> => {
 	const ExitAfter = ReadEnvironmentText("LAND_SHIM_EXIT_AFTER_MS");
 
 	if (ExitAfter) {
-		ScheduleTimeout(SystemClock, () => {
-			Cleanup();
+		ScheduleTimeout(
+			SystemClock,
+			() => {
+				Cleanup();
 
-			process.stdout.write("", () => process.exit(0));
-		}, Number(ExitAfter));
+				process.stdout.write("", () => process.exit(0));
+			},
+			Number(ExitAfter),
+		);
 	}
 
 	// Single-process host: the same process that owns the IPC listener imports

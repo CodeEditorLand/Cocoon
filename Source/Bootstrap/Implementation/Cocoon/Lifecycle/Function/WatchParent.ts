@@ -34,17 +34,21 @@ export default (
 
 	let Timer: Timer | undefined;
 
-	Timer = ScheduleInterval(SystemClock, () => {
-		if (Stopped) return;
+	Timer = ScheduleInterval(
+		SystemClock,
+		() => {
+			if (Stopped) return;
 
-		if (!IsAlive(ParentPID)) {
-			Stopped = true;
+			if (!IsAlive(ParentPID)) {
+				Stopped = true;
 
-			Timer?.Cancel();
+				Timer?.Cancel();
 
-			OnGone();
-		}
-	}, IntervalMs);
+				OnGone();
+			}
+		},
+		IntervalMs,
+	);
 
 	Timer.Unreference();
 

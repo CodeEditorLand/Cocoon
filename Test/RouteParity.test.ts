@@ -550,6 +550,7 @@ describe("Route policy parity", () => {
 
 				"../Mountain/Configuration/Source/Route/Dimension/Transport/As_Str.rs",
 			),
+
 			"utf8",
 		);
 
@@ -559,15 +560,21 @@ describe("Route policy parity", () => {
 
 				"../Mountain/Configuration/Source/Route/Resolution/Validate.rs",
 			),
+
 			"utf8",
 		);
 
 		for (const Transport of [
 			"ServerWS",
+
 			"TauriIPC",
+
 			"WebSocketDirect",
+
 			"VinegRPC",
+
 			"VinegRPCWeb",
+
 			"ElectronIPC",
 		]) {
 			expect(TransportAsStr, Transport).toContain(`"${Transport}"`);

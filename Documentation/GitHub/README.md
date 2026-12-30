@@ -40,11 +40,10 @@ checklist.
   replies, then the Maintain Codegen MainThreadProtocol generated
   `Source/Protocol/Generated/MainThreadProtocol.ts` rows - 89 shapes / 565
   methods, every declared method is `Relay` by default and `Upstream` is
-  reserved (0 rows);
-  unmapped `-32601`/`Unimplemented` replies degrade to `undefined` with a
-  `Passthrough` reason, and an undeclared method is an explicit `Discard` with a
-  recorded reason), forwards `Relay` calls through `Source/Protocol/Relay.ts`
-  `CreateRelay()` over route-aware gRPC
+  reserved (0 rows); unmapped `-32601`/`Unimplemented` replies degrade to
+  `undefined` with a `Passthrough` reason, and an undeclared method is an
+  explicit `Discard` with a recorded reason), forwards `Relay` calls through
+  `Source/Protocol/Relay.ts` `CreateRelay()` over route-aware gRPC
   `Vine.CocoonService/ProcessMountainRequest` with policy from
   `LandRoute*`/`LandTransport`, and dispatches reverse
   `cocoon:notify`/`cocoon:request` calls from Mountain/Sky onto `ExtHostContext`
@@ -128,7 +127,7 @@ checklist.
 | `Source/Run.sh`                                       | Dev compile + watch entry (`pnpm Run`)                                                                                                                                                                                                             |
 | `Source/prepublishOnly.sh`                            | Builds configuration, source, and the content bundles                                                                                                                                                                                              |
 | `Source/Smoke.mjs`                                    | Variant load checks, route smokes, and `Target/receipts/Build.json`                                                                                                                                                                                |
-| `Source/Protocol/Generated/MainThreadProtocol.ts`    | Maintain Codegen MainThreadProtocol table (565 method rows, 89 shape rows, canonical digest)                                                                                                                                                       |
+| `Source/Protocol/Generated/MainThreadProtocol.ts`     | Maintain Codegen MainThreadProtocol table (565 method rows, 89 shape rows, canonical digest)                                                                                                                                                       |
 
 ---
 
