@@ -28,13 +28,15 @@ import { pathToFileURL } from "node:url";
 
 import { parentPort, workerData } from "node:worker_threads";
 
+import { WriteEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+
 const { Out } = (workerData ?? {}) as { Out?: string };
 
 const Output = Out ?? "";
 
-process.env["LAND_VSCODE_OUT"] = Output;
+WriteEnvironmentText("LAND_VSCODE_OUT", Output);
 
-process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
+WriteEnvironmentText("VSCODE_WILL_SEND_MESSAGE_PORT", "1");
 
 (globalThis as Record<string, unknown>)["_VSCODE_FILE_ROOT"] = Out;
 

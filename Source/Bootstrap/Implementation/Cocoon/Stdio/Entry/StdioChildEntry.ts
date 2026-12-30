@@ -26,7 +26,10 @@ import path from "node:path";
 
 import { pathToFileURL } from "node:url";
 
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+import {
+	ReadEnvironmentText,
+	WriteEnvironmentText,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import { ReadLandVSCodeOut } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
@@ -41,7 +44,7 @@ import ReadFrame from "../Function/ReadFrame.js";
 
 const Out = ReadLandVSCodeOut();
 
-process.env["VSCODE_WILL_SEND_MESSAGE_PORT"] = "1";
+WriteEnvironmentText("VSCODE_WILL_SEND_MESSAGE_PORT", "1");
 
 (globalThis as Record<string, unknown>)["_VSCODE_FILE_ROOT"] = Out;
 

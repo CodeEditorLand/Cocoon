@@ -355,7 +355,7 @@
  *   MessagePort:IncompatibleHosting:CocoonInProcess` otherwise); `Stdio` runs
  *   the stdio-framed child (`RunStdio`).
  * - Initializes an empty workspace (`null`) and empty configuration scopes; `autoStart` is false.
- * - Does not sandbox the extension host: it inherits `process.env` plus `LAND_*`/`VSCODE_*` values.
+ * - Does not sandbox the extension host: it inherits the process environment plus `LAND_*`/`VSCODE_*` values.
  * - In-process hosting segments the extension-host log per run:
  *   `PrepareRunLog(InitData)` creates `<logsLocation>/runs/<runID>/exthost.log`
  *   with a `[land-run]` header plus `<logsLocation>/exthost-run.json`, and
@@ -370,7 +370,10 @@ import { pathToFileURL } from "node:url";
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+import {
+	ReadEnvironmentText,
+	WriteEnvironmentText,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import {
 	ScheduleTimeout,
@@ -1135,11 +1138,11 @@ await (async (): Promise<void> => {
 	// Single-process host: the same process that owns the IPC listener imports
 	// the vanilla extension host, which connects back to `Pipe`. No child spawn
 	// and no parent/child relay.
-	process.env["LAND_VSCODE_OUT"] = Out;
+	WriteEnvironmentText("LAND_VSCODE_OUT", Out);
 
-	if (Pipe) process.env["VSCODE_EXTHOST_IPC_HOOK"] = Pipe;
+	if (Pipe) WriteEnvironmentText("VSCODE_EXTHOST_IPC_HOOK", Pipe);
 
-	process.env["VSCODE_PARENT_PID"] = String(process.pid);
+	WriteEnvironmentText("VSCODE_PARENT_PID", String(process.pid));
 
 	(globalThis as any)._VSCODE_FILE_ROOT = Out;
 

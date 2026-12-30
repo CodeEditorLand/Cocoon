@@ -20,7 +20,7 @@
  *
  * - Imports the compiled extension host from the Rest output; it does not
  *   verify the entry exists before importing (the import error is explicit).
- * - Inherits the current `process.env` plus the child keys; no sandboxing.
+ * - Inherits the current process environment plus the child keys; no sandboxing.
  *
  * The implementation lives in `Bootstrap/Implementation/Cocoon/Child/`; this
  * module is the compatibility barrel and bundle entry re-exporting the

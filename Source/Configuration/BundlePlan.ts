@@ -23,6 +23,11 @@ import { writeFileSync } from "node:fs";
 
 import { posix, relative } from "node:path";
 
+import {
+	ReadEnvironment,
+	ReadEnvironmentText,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
+
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
@@ -49,10 +54,10 @@ if (!Variant || !DefineFile || !TargetFile) {
 	);
 }
 
-const env = { ...process.env, LAND_COCOON_VARIANT: Variant };
+const env = { ...ReadEnvironment(), LAND_COCOON_VARIANT: Variant };
 
 const TierDefines = (() => {
-	const Raw = process.env.CocoonTierDefine;
+	const Raw = ReadEnvironmentText("CocoonTierDefine");
 
 	if (!Raw || Raw.trim().length === 0) return {};
 
@@ -108,7 +113,7 @@ writeFileSync(
 		__LAND_COCOON_POLICY__: JSON.stringify(PolicyOf(Route)),
 
 		"process.env.NODE_ENV": JSON.stringify(
-			process.env.NODE_ENV ||
+			ReadEnvironmentText("NODE_ENV") ||
 				(On === "true" ? "development" : "production"),
 		),
 	} satisfies Record<string, string>)
