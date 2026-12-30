@@ -19,700 +19,185 @@ export interface ReverseAdapterRow {
 	readonly Mode: "Arguments" | "Single" | "Codec";
 }
 
-export const ReverseAdapters: readonly ReverseAdapterRow[] = [
-	{
-		"Key": "$extensionTestsExecute",
-		"Kind": "Request",
-		"Shape": "ExtHostExtensionService",
-		"Proxy": "$extensionTestsExecute",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$findExecutable",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$findExecutable",
-		"Parameters": [
-			"command",
-			"cwd",
-			"paths"
-		],
-		"Codecs": [
-			"Value",
-			"Value",
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$jsonTasksSupported",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$jsonTasksSupported",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$onDidChangeWorkspaceTrustedFolders",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidChangeWorkspaceTrustedFolders",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$onDidEndTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProblemMatchers",
-		"Parameters": [
-			"status"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "$onDidGrantWorkspaceTrust",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidGrantWorkspaceTrust",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$onDidLockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidLockScreen",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$onDidResume",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidResume",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$onDidStartTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProblemMatchers",
-		"Parameters": [
-			"status"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "$onDidSuspend",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidSuspend",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$onDidUnlockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidUnlockScreen",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$onWillShutdown",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onWillShutdown",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$resolveMcpLaunch",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$resolveMcpLaunch",
-		"Parameters": [
-			"collectionId",
-			"label"
-		],
-		"Codecs": [
-			"Value",
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$sendMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$sendMessage",
-		"Parameters": [
-			"id",
-			"message"
-		],
-		"Codecs": [
-			"Value",
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$stopMcp",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$stopMcp",
-		"Parameters": [
-			"id"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "$waitForInitialCollectionProviders",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$waitForInitialCollectionProviders",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostChatProvider$onChatModelsChange",
-		"Kind": "Notification",
-		"Shape": "ExtHostChatProvider",
-		"Proxy": "$onChatModelsChange",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostChatSkills$invokeTool",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$invokeTool",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "ExtHostLanguageModelTools$invokeTool",
-		"Kind": "Request",
-		"Shape": "ExtHostLanguageModelTools",
-		"Proxy": "$invokeTool",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "ExtHostMcp$resolveMcpLaunch",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$resolveMcpLaunch",
-		"Parameters": [
-			"collectionId",
-			"label"
-		],
-		"Codecs": [
-			"Value",
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostMcp$sendMessage",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$sendMessage",
-		"Parameters": [
-			"id",
-			"message"
-		],
-		"Codecs": [
-			"Value",
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostMcp$stopMcp",
-		"Kind": "Notification",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$stopMcp",
-		"Parameters": [
-			"id"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostMcp$waitForInitialCollectionProviders",
-		"Kind": "Request",
-		"Shape": "ExtHostMcp",
-		"Proxy": "$waitForInitialCollectionProviders",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostPower$onDidLockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidLockScreen",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostPower$onDidResume",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidResume",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostPower$onDidSuspend",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidSuspend",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostPower$onDidUnlockScreen",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onDidUnlockScreen",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostPower$onWillShutdown",
-		"Kind": "Notification",
-		"Shape": "ExtHostPower",
-		"Proxy": "$onWillShutdown",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostSCM$provideHistoryItemChanges",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemChanges",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"historyItemParentId",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"SCMHistoryParentID",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "ExtHostSCM$provideHistoryItemRefs",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemRefs",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemRefs",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryRefs",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItem",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItem",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChangeRangeChatContext",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"historyItemParentId",
-			"path",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"SCMHistoryParentID",
-			"RequiredPath",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItemChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChatContext",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemRefsCommonAncestor",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemRefs",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryRefs",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "ExtHostTask$findExecutable",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$findExecutable",
-		"Parameters": [
-			"command",
-			"cwd",
-			"paths"
-		],
-		"Codecs": [
-			"Value",
-			"Value",
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostTask$jsonTasksSupported",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$jsonTasksSupported",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostTask$onDidEndTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProblemMatchers",
-		"Parameters": [
-			"status"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "ExtHostTask$onDidStartTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProblemMatchers",
-		"Parameters": [
-			"status"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "ExtHostTaskService$findExecutable",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$findExecutable",
-		"Parameters": [
-			"command",
-			"cwd",
-			"paths"
-		],
-		"Codecs": [
-			"Value",
-			"Value",
-			"Value"
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostTaskService$jsonTasksSupported",
-		"Kind": "Request",
-		"Shape": "ExtHostTask",
-		"Proxy": "$jsonTasksSupported",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidEndTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidEndTaskProblemMatchers",
-		"Parameters": [
-			"status"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "ExtHostTaskService$onDidStartTaskProblemMatchers",
-		"Kind": "Notification",
-		"Shape": "ExtHostTask",
-		"Proxy": "$onDidStartTaskProblemMatchers",
-		"Parameters": [
-			"status"
-		],
-		"Codecs": [
-			"Value"
-		],
-		"Mode": "Single"
-	},
-	{
-		"Key": "ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidChangeWorkspaceTrustedFolders",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "ExtHostWorkspace$onDidGrantWorkspaceTrust",
-		"Kind": "Notification",
-		"Shape": "ExtHostWorkspace",
-		"Proxy": "$onDidGrantWorkspaceTrust",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-	{
-		"Key": "scm.provideHistoryItemChanges",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemChanges",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"historyItemParentId",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"SCMHistoryParentID",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "scm.provideHistoryItemRefs",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$provideHistoryItemRefs",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemRefs",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryRefs",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "scm.resolveHistoryItem",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItem",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "scm.resolveHistoryItemChangeRangeChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChangeRangeChatContext",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"historyItemParentId",
-			"path",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"SCMHistoryParentID",
-			"RequiredPath",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "scm.resolveHistoryItemChatContext",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemChatContext",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemId",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryItemID",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "scm.resolveHistoryItemRefsCommonAncestor",
-		"Kind": "Request",
-		"Shape": "ExtHostSCM",
-		"Proxy": "$resolveHistoryItemRefsCommonAncestor",
-		"Parameters": [
-			"sourceControlHandle",
-			"historyItemRefs",
-			"token"
-		],
-		"Codecs": [
-			"SCMHandle",
-			"SCMHistoryRefs",
-			"Token"
-		],
-		"Mode": "Codec"
-	},
-	{
-		"Key": "test.syncTests",
-		"Kind": "Request",
-		"Shape": "ExtHostTesting",
-		"Proxy": "$syncTests",
-		"Parameters": [
-		],
-		"Codecs": [
-		],
-		"Mode": "Arguments"
-	},
-] as const;
+// Shared string pool for the Key, Shape, Proxy, Parameter and Codec columns.
+const ReverseAdapterStrings: readonly string[] = [
+	"$extensionTestsExecute",
+	"ExtHostExtensionService",
+	"$findExecutable",
+	"ExtHostTask",
+	"command",
+	"cwd",
+	"paths",
+	"Value",
+	"$jsonTasksSupported",
+	"$onDidChangeWorkspaceTrustedFolders",
+	"ExtHostWorkspace",
+	"$onDidEndTaskProblemMatchers",
+	"status",
+	"$onDidGrantWorkspaceTrust",
+	"$onDidLockScreen",
+	"ExtHostPower",
+	"$onDidResume",
+	"$onDidStartTaskProblemMatchers",
+	"$onDidSuspend",
+	"$onDidUnlockScreen",
+	"$onWillShutdown",
+	"$resolveMcpLaunch",
+	"ExtHostMcp",
+	"collectionId",
+	"label",
+	"$sendMessage",
+	"id",
+	"message",
+	"$stopMcp",
+	"$waitForInitialCollectionProviders",
+	"ExtHostChatProvider$onChatModelsChange",
+	"ExtHostChatProvider",
+	"$onChatModelsChange",
+	"ExtHostChatSkills$invokeTool",
+	"ExtHostLanguageModelTools",
+	"$invokeTool",
+	"dto",
+	"token",
+	"Token",
+	"ExtHostLanguageModelTools$invokeTool",
+	"ExtHostMcp$resolveMcpLaunch",
+	"ExtHostMcp$sendMessage",
+	"ExtHostMcp$stopMcp",
+	"ExtHostMcp$waitForInitialCollectionProviders",
+	"ExtHostPower$onDidLockScreen",
+	"ExtHostPower$onDidResume",
+	"ExtHostPower$onDidSuspend",
+	"ExtHostPower$onDidUnlockScreen",
+	"ExtHostPower$onWillShutdown",
+	"ExtHostSCM$provideHistoryItemChanges",
+	"ExtHostSCM",
+	"$provideHistoryItemChanges",
+	"sourceControlHandle",
+	"historyItemId",
+	"historyItemParentId",
+	"SCMHandle",
+	"SCMHistoryItemID",
+	"SCMHistoryParentID",
+	"ExtHostSCM$provideHistoryItemRefs",
+	"$provideHistoryItemRefs",
+	"historyItemRefs",
+	"SCMHistoryRefs",
+	"ExtHostSCM$resolveHistoryItem",
+	"$resolveHistoryItem",
+	"ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
+	"$resolveHistoryItemChangeRangeChatContext",
+	"path",
+	"RequiredPath",
+	"ExtHostSCM$resolveHistoryItemChatContext",
+	"$resolveHistoryItemChatContext",
+	"ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
+	"$resolveHistoryItemRefsCommonAncestor",
+	"ExtHostTask$findExecutable",
+	"ExtHostTask$jsonTasksSupported",
+	"ExtHostTask$onDidEndTaskProblemMatchers",
+	"ExtHostTask$onDidStartTaskProblemMatchers",
+	"ExtHostTaskService$findExecutable",
+	"ExtHostTaskService$jsonTasksSupported",
+	"ExtHostTaskService$onDidEndTaskProblemMatchers",
+	"ExtHostTaskService$onDidStartTaskProblemMatchers",
+	"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
+	"ExtHostWorkspace$onDidGrantWorkspaceTrust",
+	"scm.provideHistoryItemChanges",
+	"scm.provideHistoryItemRefs",
+	"scm.resolveHistoryItem",
+	"scm.resolveHistoryItemChangeRangeChatContext",
+	"scm.resolveHistoryItemChatContext",
+	"scm.resolveHistoryItemRefsCommonAncestor",
+	"test.syncTests",
+	"ExtHostTesting",
+	"$syncTests",
+];
+
+// Positional rows: [Key index, Kind (0 Notification, 1 Request), Shape index, Proxy index, Parameters start, Parameters count, Codecs start, Codecs count, Mode (0 Arguments, 1 Single, 2 Codec)].
+const ReverseAdapterValues: readonly (readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2])[] = [
+	[0, 1, 1, 0, 0, 0, 0, 0, 0],
+	[2, 1, 3, 2, 0, 3, 0, 3, 0],
+	[8, 1, 3, 8, 3, 0, 3, 0, 0],
+	[9, 0, 10, 9, 3, 0, 3, 0, 0],
+	[11, 0, 3, 11, 3, 1, 3, 1, 1],
+	[13, 0, 10, 13, 4, 0, 4, 0, 0],
+	[14, 0, 15, 14, 4, 0, 4, 0, 0],
+	[16, 0, 15, 16, 4, 0, 4, 0, 0],
+	[17, 0, 3, 17, 4, 1, 4, 1, 1],
+	[18, 0, 15, 18, 5, 0, 5, 0, 0],
+	[19, 0, 15, 19, 5, 0, 5, 0, 0],
+	[20, 0, 15, 20, 5, 0, 5, 0, 0],
+	[21, 1, 22, 21, 5, 2, 5, 2, 0],
+	[25, 0, 22, 25, 7, 2, 7, 2, 0],
+	[28, 0, 22, 28, 9, 1, 9, 1, 0],
+	[29, 1, 22, 29, 10, 0, 10, 0, 0],
+	[30, 0, 31, 32, 10, 0, 10, 0, 0],
+	[33, 1, 34, 35, 10, 2, 10, 2, 1],
+	[39, 1, 34, 35, 12, 2, 12, 2, 1],
+	[40, 1, 22, 21, 14, 2, 14, 2, 0],
+	[41, 0, 22, 25, 16, 2, 16, 2, 0],
+	[42, 0, 22, 28, 18, 1, 18, 1, 0],
+	[43, 1, 22, 29, 19, 0, 19, 0, 0],
+	[44, 0, 15, 14, 19, 0, 19, 0, 0],
+	[45, 0, 15, 16, 19, 0, 19, 0, 0],
+	[46, 0, 15, 18, 19, 0, 19, 0, 0],
+	[47, 0, 15, 19, 19, 0, 19, 0, 0],
+	[48, 0, 15, 20, 19, 0, 19, 0, 0],
+	[49, 1, 50, 51, 19, 4, 19, 4, 2],
+	[58, 1, 50, 59, 23, 3, 23, 3, 2],
+	[62, 1, 50, 63, 26, 3, 26, 3, 2],
+	[64, 1, 50, 65, 29, 5, 29, 5, 2],
+	[68, 1, 50, 69, 34, 3, 34, 3, 2],
+	[70, 1, 50, 71, 37, 3, 37, 3, 2],
+	[72, 1, 3, 2, 40, 3, 40, 3, 0],
+	[73, 1, 3, 8, 43, 0, 43, 0, 0],
+	[74, 0, 3, 11, 43, 1, 43, 1, 1],
+	[75, 0, 3, 17, 44, 1, 44, 1, 1],
+	[76, 1, 3, 2, 45, 3, 45, 3, 0],
+	[77, 1, 3, 8, 48, 0, 48, 0, 0],
+	[78, 0, 3, 11, 48, 1, 48, 1, 1],
+	[79, 0, 3, 17, 49, 1, 49, 1, 1],
+	[80, 0, 10, 9, 50, 0, 50, 0, 0],
+	[81, 0, 10, 13, 50, 0, 50, 0, 0],
+	[82, 1, 50, 51, 50, 4, 50, 4, 2],
+	[83, 1, 50, 59, 54, 3, 54, 3, 2],
+	[84, 1, 50, 63, 57, 3, 57, 3, 2],
+	[85, 1, 50, 65, 60, 5, 60, 5, 2],
+	[86, 1, 50, 69, 65, 3, 65, 3, 2],
+	[87, 1, 50, 71, 68, 3, 68, 3, 2],
+	[88, 1, 89, 90, 71, 0, 71, 0, 0],
+];
+
+// Flat string-pool indexes for the Parameters and Codecs columns.
+const ReverseAdapterParameters: readonly number[] = [
+	4, 5, 6, 12, 12, 23, 24, 26, 27, 26, 36, 37, 36, 37, 23, 24,
+	26, 27, 26, 52, 53, 54, 37, 52, 60, 37, 52, 53, 37, 52, 53, 54,
+	66, 37, 52, 53, 37, 52, 60, 37, 4, 5, 6, 12, 12, 4, 5, 6,
+	12, 12, 52, 53, 54, 37, 52, 60, 37, 52, 53, 37, 52, 53, 54, 66,
+	37, 52, 53, 37, 52, 60, 37,
+];
+
+const ReverseAdapterCodecs: readonly number[] = [
+	7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 38, 7, 38, 7, 7,
+	7, 7, 7, 55, 56, 57, 38, 55, 61, 38, 55, 56, 38, 55, 56, 57,
+	67, 38, 55, 56, 38, 55, 61, 38, 7, 7, 7, 7, 7, 7, 7, 7,
+	7, 7, 55, 56, 57, 38, 55, 61, 38, 55, 56, 38, 55, 56, 57, 67,
+	38, 55, 56, 38, 55, 61, 38,
+];
+
+const DecodeReverseAdapterRow = (Values: readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2]): ReverseAdapterRow => {
+	const [Key, Kind, Shape, Proxy, ParametersStart, ParametersCount, CodecsStart, CodecsCount, Mode] = Values;
+
+	return {
+		Key: ReverseAdapterStrings[Key]!,
+		Kind: Kind === 0 ? "Notification" : "Request",
+		Shape: ReverseAdapterStrings[Shape]!,
+		Proxy: ReverseAdapterStrings[Proxy]!,
+		Parameters: ReverseAdapterParameters.slice(ParametersStart, ParametersStart + ParametersCount).map((Each) => ReverseAdapterStrings[Each]!),
+		Codecs: ReverseAdapterCodecs.slice(CodecsStart, CodecsStart + CodecsCount).map((Each) => ReverseAdapterStrings[Each]!),
+		Mode: Mode === 0 ? "Arguments" : Mode === 1 ? "Single" : "Codec",
+	};
+};
+
+export const ReverseAdapters: readonly ReverseAdapterRow[] = ReverseAdapterValues.map(DecodeReverseAdapterRow);
