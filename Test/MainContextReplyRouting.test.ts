@@ -25,11 +25,11 @@ import {
 	DecodeRendererReply,
 	ReplyRoutingSnapshot,
 	ResetReplyRouting,
+	ResolveReplyDisposition,
 	ResolveReplyRoute,
 	RouteExtHostFrame,
 	RouteRendererFrame,
 	SetRendererRelayAvailable,
-	ResolveReplyDisposition,
 	ShouldSuppressCocoonReply,
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";

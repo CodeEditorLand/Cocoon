@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts: creates the Relay hook that forwards `MainThread*Shape` calls to Mountain.
+ * # Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts: creates the Relay hook for the generated reply disposition (Answer, RefuseNoRenderer, or ForwardMountain).
  *
  * @module Protocol/Relay/Function/Transport/CreateRelay
  */

@@ -31,8 +31,10 @@
  * - `RegisterMainContext records native and relay calls`: registers
  *   all 89 identifiers against a fake RPC and invokes all 565 methods; every
  *   call is counted in the ledger (`Native` 6, `Relay` 559, `Upstream` 0,
- *   `Discard` 0), non-native calls record their reason, native replies match,
- *   and an undeclared method answers `undefined` with its `Discard` reason.
+ *   `Discard` 0), non-native calls record their reason (stock-owned
+ *   `AwaitRenderer` rows without a renderer relay sink reject with a typed
+ *   `NoRendererSink` error and record that reason), native replies match, and
+ *   an undeclared method answers `undefined` with its `Discard` reason.
  * - `Relay hook receives relay calls`: with a `Relay` hook, a `Relay` method
  *   forwards `(Surface, Method, Arguments)` to the hook and returns its value.
  * - `Relay hook failure records a reason and propagates`: a rejected `Relay`
@@ -460,6 +462,18 @@ describe("MainContext boundary", () => {
 
 		let Calls = 0;
 
+		let Refusals = 0;
+
+		const NativeKeys = new Set(Object.keys(NativeHandlers));
+
+		const ExpectedRefusals = Object.values(MainThreadMethodRows).filter(
+			(Row) =>
+				Row.StockReply === "AwaitRenderer" &&
+				!NativeKeys.has(
+					`ExtHostRPC/${Row.Shape}/${Row.Method}`,
+				),
+		).length;
+
 		for (const Shape of Identifiers) {
 			const Handler = Registered.get(Shape);
 
@@ -471,7 +485,22 @@ describe("MainContext boundary", () => {
 				const Result = Handler[Method]();
 
 				if (Result && typeof Result.then === "function") {
-					await Result;
+					try {
+						await Result;
+					} catch (Failure: any) {
+						if (
+							Failure?.code ===
+								"common.transport.unavailable" &&
+							typeof Failure?.message === "string" &&
+							Failure.message.startsWith(
+								"Cocoon:ReplyRouting:NoRendererSink:",
+							)
+						) {
+							Refusals += 1;
+						} else {
+							throw Failure;
+						}
+					}
 				}
 
 				Calls += 1;
@@ -479,6 +508,8 @@ describe("MainContext boundary", () => {
 		}
 
 		expect(Calls).toBe(565);
+
+		expect(Refusals).toBe(ExpectedRefusals);
 
 		expect(Ledger.Native).toBe(6);
 
@@ -515,7 +546,8 @@ describe("MainContext boundary", () => {
 		for (const Reason of Object.values(Ledger.Reasons)) {
 			expect(
 				Reason.startsWith(ReasonRules.Relay) ||
-					Reason.startsWith(ReasonRules.Upstream),
+					Reason.startsWith(ReasonRules.Upstream) ||
+					Reason.startsWith("Cocoon:ReplyRouting:NoRendererSink:"),
 			).toBe(true);
 		}
 

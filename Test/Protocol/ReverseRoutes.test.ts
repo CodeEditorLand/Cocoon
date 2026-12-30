@@ -18,7 +18,7 @@
  *   `$acceptDebugSessionStarted`, `$acceptDebugSessionTerminated`,
  *   `$acceptStackFrameFocus`) stay one row per table entry.
  * - `counts stay pinned`: the generated manifest has 347 notification rows,
- *   337 request rows, 680 distinct keys and 684 rows (including the six
+ *   341 request rows, 684 distinct keys and 688 rows (including the six
  *   chat-agent rows the stock renderer's `MainThreadChatAgents2` sends, now derived by
  *   `Maintain Codegen Reverse`); after the retained overlay the effective rows
  *   have 349 notification rows, 345 request rows, 690 distinct keys and 694
@@ -149,17 +149,17 @@ function Compare(
 
 describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 	it("keeps the pinned counts and distinct keys", () => {
-		expect(Rows.length, "generated rows").toBe(684);
+		expect(Rows.length, "generated rows").toBe(688);
 
-		expect(ReverseRowCount, "generated row count").toBe(684);
+		expect(ReverseRowCount, "generated row count").toBe(688);
 
 		expect(ReverseNotificationCount, "generated notification count").toBe(
 			347,
 		);
 
-		expect(ReverseRequestCount, "generated request count").toBe(337);
+		expect(ReverseRequestCount, "generated request count").toBe(341);
 
-		expect(ReverseRouteCount, "generated distinct key count").toBe(680);
+		expect(ReverseRouteCount, "generated distinct key count").toBe(684);
 
 		expect(
 			Rows.filter((Each) => Each.Kind === "Notification").length,
@@ -171,13 +171,13 @@ describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 			Rows.filter((Each) => Each.Kind === "Request").length,
 
 			"generated request rows",
-		).toBe(337);
+		).toBe(341);
 
 		expect(
 			new Set(Rows.map((Each) => Each.Key)).size,
 
 			"generated distinct keys",
-		).toBe(680);
+		).toBe(684);
 
 		expect(EffectiveRows.length, "effective rows").toBe(694);
 

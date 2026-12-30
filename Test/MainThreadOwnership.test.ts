@@ -51,6 +51,8 @@ import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay
 
 import {
 	ReplyRoutingSnapshot,
+	ResolveReplyDisposition,
+	ResolveReplyRoute,
 	SetRendererRelayAvailable,
 } from "../Source/Protocol/Reply.js";
 
@@ -1186,3 +1188,59 @@ describe("generated ownership contract invariants", () => {
 		expect(Frame).toContain("TakeSuppressed");
 	});
 });
+
+describe("reply disposition negative controls", () => {
+	it("refuses every stock-owned AwaitRenderer row without a renderer sink and never forwards a MountainForward=false row", () => {
+		const Previous = (ReplyRoutingSnapshot() as any).RendererRelayAvailable;
+
+		try {
+			SetRendererRelayAvailable(false);
+
+			let Refused = 0;
+
+			for (const Row of Object.values(MainThreadMethodRows)) {
+				expect(Row.MountainForward, `${Row.Shape}/${Row.Method}`).toBe(
+					false,
+				);
+
+				const Route = ResolveReplyRoute(
+					`ExtHostRPC/${Row.Shape}`,
+					Row.Method,
+				);
+
+				const Disposition = ResolveReplyDisposition(Route);
+
+				if (Row.StockReply === "AwaitRenderer") {
+					expect(Disposition, `${Row.Shape}/${Row.Method}`).toBe(
+						"RefuseNoRenderer",
+					);
+
+					Refused += 1;
+				} else {
+					expect(Disposition, `${Row.Shape}/${Row.Method}`).toBe(
+						"Answer",
+					);
+				}
+			}
+
+			expect(Refused).toBe(MainThreadOwnershipCounts.AwaitRendererRows);
+
+			SetRendererRelayAvailable(true);
+
+			for (const Row of Object.values(MainThreadMethodRows)) {
+				const Route = ResolveReplyRoute(
+					`ExtHostRPC/${Row.Shape}`,
+					Row.Method,
+				);
+
+				expect(
+					ResolveReplyDisposition(Route),
+					`${Row.Shape}/${Row.Method}`,
+				).toBe("Answer");
+			}
+		} finally {
+			SetRendererRelayAvailable(Previous);
+		}
+	});
+});
+

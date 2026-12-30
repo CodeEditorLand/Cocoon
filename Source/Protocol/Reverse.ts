@@ -535,7 +535,9 @@
  *   `ExtHostWebviewPanels$serializeAllWebviewPanels` (no ext-host serialize
  *   method), and Wind's Node-tier channel methods
  *   (`commands:execute`, `localPty:start`, `url:openExternal`, `scm:*`,
- *   `debug:*`, `tasks:*`, `auth:*`).
+ *   `debug:*`, `tasks:*`, `auth:*`; `auth:*` is served natively by Mountain
+ *   through `Authentication::Trait` by default and only reaches Cocoon
+ *   unmapped under an explicit `TierAuth=Node` override).
  * - `fs.stat` / `fs.readdir` / `fs.readFile` / `fs.writeFile` / `fs.mkdir` /
  *   `fs.delete` / `fs.rename` / `fs.copy` (Mountain's remote file-system
  *   provider bridge) -> `ExtHostFileSystem.$stat`/`$readdir`/`$readFile`/

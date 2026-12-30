@@ -2256,7 +2256,7 @@ export const TierChannelPrefixes: ReadonlyArray<readonly [string, string]> = [
 	],
 	[
 		"auth:",
-		"Wind Node-tier auth channel family; handled by Wind/Track (Reverse Limits)"
+		"legacy Wind Node-tier auth channel family; Mountain serves auth:* natively by default (Authentication::Trait), a Node override reaches Cocoon unmapped (Reverse Limits)"
 	]
 ];
 

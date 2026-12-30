@@ -38,10 +38,11 @@
  *   returns `null` when disabled; `Hooks/Telemetry` `Active` follows the
  *   Telemetry configuration; `Hooks/DevLog` `Log` is silent when disabled.
  * - `RegisterBridge forwards Relay calls and ChildEnvironment is explicit`:
- *   `RegisterBridge` registers handlers through `MainContext` and forwards a
- *   `Relay` method to the supplied hook; `ChildEnvironment` carries
- *   `LAND_VSCODE_OUT`, `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID` and
- *   `_VSCODE_FILE_ROOT`.
+ *   `RegisterBridge` registers handlers through `MainContext`, forwards a
+ *   non-MainThread `Relay` method to the supplied hook, and refuses a
+ *   stock-owned `AwaitRenderer` row without a renderer sink with a typed
+ *   `NoRendererSink` error; `ChildEnvironment` carries `LAND_VSCODE_OUT`,
+ *   `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID` and `_VSCODE_FILE_ROOT`.
  * - `worker and stdio entries are real modules with MessagePort shims`: the
  *   compiled worker and stdio entry modules mention `process.parentPort`,
  *   `VSCODE_WILL_SEND_MESSAGE_PORT` and `extensionHostProcess.js`; stdio

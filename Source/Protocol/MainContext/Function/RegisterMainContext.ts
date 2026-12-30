@@ -239,6 +239,8 @@ export default (
 								}
 
 								if (Disposition === "Answer") {
+									if (!Relay) Ledger.Reasons[Key] = Row.Reason;
+
 									return Promise.resolve(undefined);
 								}
 
