@@ -17,11 +17,12 @@
  *   `MainThreadChatAgents2` (`ChatAgentResponseStream` progress stream and
  *   inline-reference anchor resolution). The generated table lists them only
  *   under `MainThreadChatSessionsShape`, so without this fallback they
- *   classify as `Discard` and Mountain's `MainThreadChat` effect never emits
- *   `sky://chat/progress`/`anchor-resolve`.
+ *   classify as `Discard`; both rows are stock-renderer-owned and raw-relayed
+ *   to the stock `MainThreadChatAgents2` customer, which owns the progress
+ *   stream and anchor resolution.
  * - `MUST` list only methods declared on the shape's TypeScript interface
  *   (directly or through `extends`) and handled by a Mountain MainThread
- *   effect.
+ *   protocol customer (stock renderer or Mountain).
  *
  * ## Limits
  *

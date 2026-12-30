@@ -53,8 +53,8 @@
  *   `$acceptEditorTabModel` aliases are mapped notification routes;
  *   `$resolveAuthority`, `$getCanonicalURI`, `$startExtensionHost`,
  *   `$setRemoteEnvironment` and `$updateRemoteConnectionData` stay
- *   workbench-only callbacks with explicit reasons. Sky's `InstallChatAgents`
- *   bridge adds six `ExtHostChatAgents2` chat-agent routes (requests
+ *   workbench-only callbacks with explicit reasons. The stock renderer's
+ *   `MainThreadChatAgents2` calls six `ExtHostChatAgents2` chat-agent routes (requests
  *   `$invokeAgent`, `$provideChatSummary`, `$provideChatTitle`,
  *   `$provideFollowups`; notifications `$setRequestTools`,
  *   `$setYieldRequested`), so the live tables hold 690 distinct reverse keys.

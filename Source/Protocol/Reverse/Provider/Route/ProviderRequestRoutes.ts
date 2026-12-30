@@ -97,9 +97,10 @@ const ProviderRequestRoutes: Record<string, ReverseRoute> = {
 		Shape: "ExtHostAiRelatedInformation",
 	},
 
-	// Chat agent invocation (`ExtHostChatAgents2.$invokeAgent`): Sky's
-	// `InstallChatAgents` bridge sends the renderer's `IChatAgentRequest` DTO
-	// and history to the registered ext-host agent. The request-scoped
+	// Chat agent invocation (`ExtHostChatAgents2.$invokeAgent`): the stock
+	// renderer's `MainThreadChatAgents2` sends the `IChatAgentRequest` DTO
+	// and history over the raw renderer-to-ext-host route to the registered
+	// ext-host agent. The request-scoped
 	// `CancellationTokenStub` becomes the ext-host token, so a correlated
 	// `cocoon:request` cancel reaches `agent.invoke(..., token)`.
 	ExtHostChatAgents2$invokeAgent: {

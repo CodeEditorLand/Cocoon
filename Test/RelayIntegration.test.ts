@@ -16,8 +16,10 @@
  *   missing token rejects `Relay:Policy:Token:missing:<route>` before any
  *   request reaches the server.
  * - `Bridge route R24 handshakes over loopback with token`: real server, R24
- *   resolves the explicit generated `AwaitRenderer` row `$executeCommand`
- *   (no renderer sink attached) through the transport; non-loopback `192.168.1.9` rejects
+ *   refuses the explicit generated `AwaitRenderer` row `$executeCommand`
+ *   (no renderer sink attached) with typed `NoRendererSink` before the
+ *   transport, resolves an explicit Mountain route through the loopback
+ *   transport, and non-loopback `192.168.1.9` rejects
  *   `Relay:Address:non_loopback` before any request.
  * - `Remote route R12 handshakes over TLS with CA and token`: generates a
  *   self-signed cert (SAN `IP:127.0.0.1`) with `openssl`, starts a real
@@ -116,6 +118,25 @@ interface LiveServer {
 
 	Close(): Promise<void>;
 }
+
+/** Explicit Mountain route fixture for transport tests (production MainThread rows are stock-owned). */
+const MountainRoute = {
+	Deferred: false,
+
+	MountainForward: true,
+
+	MountainReply: "RelayResult",
+
+	Owner: "Mountain",
+
+	RawRelay: false,
+
+	Reason: "test: explicit Mountain route for Relay transport",
+
+	Register: false,
+
+	StockReply: "None",
+} as const;
 
 /** Starts a minimal real gRPC-over-HTTP/2 responder. */
 async function StartServer(
@@ -301,7 +322,14 @@ describe("Relay live HTTP/2 handshake", () => {
 
 				SetEnv("VINE_AUTH_TOKEN", "session-secret");
 
-				const Hook = Relay.CreateRelay({ Timeout: 10000 });
+				const RawHook = Relay.CreateRelay({ Timeout: 10000 });
+
+				const Hook = (
+					Surface: string,
+					Method: string,
+					Arguments: any[],
+				): Promise<unknown> =>
+					RawHook(Surface, Method, Arguments, MountainRoute);
 
 				expect(
 					await Hook(
@@ -414,6 +442,23 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			const Relay = await import("../Source/Protocol/Relay.js");
 
+			await expect(
+				Relay.CreateRelay({ Timeout: 10000 })(
+					"ExtHostRPC/MainThreadCommandsShape",
+
+					"$executeCommand",
+
+					["land.bridge"],
+				),
+			).rejects.toMatchObject({
+				code: "common.transport.unavailable",
+
+				message:
+					"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+			});
+
+			expect(Server.Requests).toHaveLength(0);
+
 			expect(
 				await Relay.CreateRelay({ Timeout: 10000 })(
 					"ExtHostRPC/MainThreadCommandsShape",
@@ -421,6 +466,8 @@ describe("Relay live HTTP/2 handshake", () => {
 					"$executeCommand",
 
 					["land.bridge"],
+
+					MountainRoute,
 				),
 			).toEqual({
 				args: ["land.bridge"],
@@ -445,6 +492,8 @@ describe("Relay live HTTP/2 handshake", () => {
 					"$executeCommand",
 
 					[],
+
+					MountainRoute,
 				),
 			).rejects.toThrow("Relay:Address:non_loopback:192.168.1.9");
 
@@ -512,11 +561,18 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			SetEnv("MOUNTAIN_TLS_CA", undefined);
 
-			const Hook = (
+			const RawHook = (
 				await import("../Source/Protocol/Relay.js")
 			).CreateRelay({
 				Timeout: 10000,
 			});
+
+			const Hook = (
+				Surface: string,
+				Method: string,
+				Arguments: any[],
+			): Promise<unknown> =>
+				RawHook(Surface, Method, Arguments, MountainRoute);
 
 			await expect(
 				Hook(
@@ -602,11 +658,18 @@ describe("Relay live HTTP/2 handshake", () => {
 
 			SetEnv("VINE_AUTH_TOKEN", "session-secret");
 
-			const Hook = (
+			const RawHook = (
 				await import("../Source/Protocol/Relay.js")
 			).CreateRelay({
 				Timeout: 10000,
 			});
+
+			const Hook = (
+				Surface: string,
+				Method: string,
+				Arguments: any[],
+			): Promise<unknown> =>
+				RawHook(Surface, Method, Arguments, MountainRoute);
 
 			const Methods: Array<[string, string, any[]]> = [
 				[
@@ -670,6 +733,8 @@ describe("Relay live HTTP/2 handshake", () => {
 						"$executeCommand",
 
 						[],
+
+						MountainRoute,
 					),
 
 					RouteName,

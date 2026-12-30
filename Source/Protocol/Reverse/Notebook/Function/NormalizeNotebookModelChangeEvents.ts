@@ -65,11 +65,15 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   `NormalizeNotebookChangeEvents`; the event value is wrapped in
 //   `SerializableObjectWithBuffers` exactly like the document-change route, and the trailing
 //   `newMetadata` argument is passed through unchanged.
-// - Sky's `InstallNotebooks` workbench-model listeners send `[uri, { value:
-//   { rawEvents, versionId } }, dirty, metadata?]` through `cocoon:notify`
-//   for kinds 1, 2, 5, 7, 10, 12 and 13, with kind 11 mapped to the
-//   `newMetadata` argument; kinds 8/9 remain Mountain's
-//   `sky://notebook/document-changed` projection.
+// - Sky's `InstallNotebooks` non-native fallback forwards workbench model
+//   edits as `[uri, { value: { rawEvents, versionId } }, dirty, metadata?]`
+//   through `cocoon:notify` for kinds 1, 2, 5, 7, 8, 9, 10 and 12 (kind 11
+//   mapped to the `newMetadata` argument; kinds 6, 13 and 100 skipped),
+//   matching stock `MainThreadNotebookDocuments`. The
+//   `sky://notebook/document-changed` and
+//   `sky://notebook/editor-properties-changed` channels were dead and removed;
+//   Cocoon's kind 8/9 normalization and kind 1 output-buffer revival stay
+//   required for the forwarded raw events.
 // - The unprefixed `$acceptModelChanged` and `ExtHostDocuments$acceptModelChanged`
 //   keys stay owned by the text-document routes; only the prefixed notebook
 //   name is overridden.

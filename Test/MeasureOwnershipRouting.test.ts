@@ -11,6 +11,8 @@
  *   stock-owned frames relay raw (`RawRelayedFrames`), withheld frames are not
  *   relayed (`WithheldFrames`), stock-owned calls with a renderer sink answer
  *   without Mountain (`StockShortCircuitedCalls`, never
+ *   `MountainForwardedCalls`), stock-owned AwaitRenderer calls without a
+ *   renderer sink are refused (`NoRendererRefusals`, never
  *   `MountainForwardedCalls`), and Mountain-owned/non-MainThread calls forward
  *   to Mountain (`MountainForwardedCalls`).
  * - Each ext-host frame is validated once by `QueueExtHostReply`; the ownership
@@ -437,6 +439,8 @@ describe("ownership-routing measurement", () => {
 			expect((ReplyRoutingSnapshot() as any).Ownership).toEqual({
 				MountainForwardedCalls: 1,
 
+				NoRendererRefusals: 0,
+
 				RawRelayedFrames: 3,
 
 				StockShortCircuitedCalls: 2,
@@ -444,8 +448,8 @@ describe("ownership-routing measurement", () => {
 				WithheldFrames: 1,
 			});
 
-			// Without a renderer sink the same stock AwaitRenderer row keeps the
-			// Mountain forwarding fallback and increments MountainForwardedCalls.
+			// Without a renderer sink the same stock AwaitRenderer row is refused
+			// with a typed NoRendererSink error and never forwarded to Mountain.
 			SetRendererRelayAvailable(false);
 
 			await expect(
@@ -464,12 +468,19 @@ describe("ownership-routing measurement", () => {
 
 					() => Registered.get(12).$executeCommand("cmd"),
 				),
-			).resolves.toEqual({ ok: true });
+			).rejects.toMatchObject({
+				code: "common.transport.unavailable",
 
-			expect(Submit).toHaveBeenCalledTimes(2);
+				message:
+					"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+			});
+
+			expect(Submit).toHaveBeenCalledTimes(1);
 
 			expect((ReplyRoutingSnapshot() as any).Ownership).toEqual({
-				MountainForwardedCalls: 2,
+				MountainForwardedCalls: 1,
+
+				NoRendererRefusals: 1,
 
 				RawRelayedFrames: 3,
 
@@ -625,25 +636,41 @@ describe("ownership-routing measurement", () => {
 
 					() => Registered.get(12).$executeCommand("cmd"),
 				),
-			).resolves.toEqual({ ok: true });
+			).rejects.toMatchObject({
+				code: "common.transport.unavailable",
+
+				message:
+					"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+			});
 
 			expect(ResolveSpy).toHaveBeenCalledTimes(1);
 
-			expect(Submit).toHaveBeenCalledTimes(1);
+			expect(Submit).not.toHaveBeenCalled();
 
 			ResolveSpy.mockClear();
 
-			await Hook(
-				"ExtHostRPC/MainThreadCommandsShape",
+			await expect(
+				Hook(
+					"ExtHostRPC/MainThreadCommandsShape",
 
-				"$executeCommand",
+					"$executeCommand",
 
-				["cmd"],
-			);
+					["cmd"],
+				),
+			).rejects.toMatchObject({
+				code: "common.transport.unavailable",
+
+				message:
+					"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+			});
 
 			expect(ResolveSpy).toHaveBeenCalledTimes(1);
 
-			expect(Submit).toHaveBeenCalledTimes(2);
+			expect(Submit).not.toHaveBeenCalled();
+
+			expect(
+				(ReplyRoutingSnapshot() as any).Ownership.NoRendererRefusals,
+			).toBe(2);
 		} finally {
 			DetachExtHost(Capture.Sink);
 		}

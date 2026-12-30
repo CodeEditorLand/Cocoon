@@ -19,7 +19,7 @@
  *   `$acceptStackFrameFocus`) stay one row per table entry.
  * - `counts stay pinned`: the generated manifest has 347 notification rows,
  *   337 request rows, 680 distinct keys and 684 rows (including the six
- *   chat-agent rows Sky's `InstallChatAgents` bridge sends, now derived by
+ *   chat-agent rows the stock renderer's `MainThreadChatAgents2` sends, now derived by
  *   `Maintain Codegen Reverse`); after the retained overlay the effective rows
  *   have 349 notification rows, 345 request rows, 690 distinct keys and 694
  *   rows, matching the live hand tables.

@@ -81,6 +81,24 @@ afterEach(() => {
 	vi.doUnmock("node:http2");
 });
 
+const MountainRoute = {
+	Deferred: false,
+
+	MountainForward: true,
+
+	MountainReply: "RelayResult",
+
+	Owner: "Mountain",
+
+	RawRelay: false,
+
+	Reason: "test: explicit Mountain route for Relay transport",
+
+	Register: false,
+
+	StockReply: "None",
+} as const;
+
 describe("Relay transport", () => {
 	it("RelayAddress and RelayMethod map the transport contract", async () => {
 		SetEnv("LAND_MOUNTAIN_GRPC", undefined);
@@ -717,6 +735,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				["workbench.action.files.save"],
+
+				MountainRoute,
 			),
 		).toEqual({
 			echo: "/Vine.CocoonService/ProcessMountainRequest",
@@ -844,6 +864,8 @@ describe("Relay transport", () => {
 				"$tryShowTextDocument",
 
 				["file:///a", {}],
+
+				MountainRoute,
 			),
 		).toBe("land-editor-7");
 
@@ -862,6 +884,8 @@ describe("Relay transport", () => {
 				"$tryShowTextDocument",
 
 				["file:///a", {}],
+
+				MountainRoute,
 			),
 		).toBeUndefined();
 	});
@@ -886,6 +910,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Address:non_loopback:10.0.0.5");
 
@@ -965,6 +991,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Remote:-32601:Method 'x' not found");
 
@@ -993,6 +1021,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Status:16:invalid session token");
 
@@ -1011,6 +1041,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Connect:ECONNREFUSED");
 
@@ -1029,6 +1061,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow(
 			"Relay:Timeout:ExtHostRPC/MainThreadCommandsShape/$executeCommand:20ms",
@@ -1205,6 +1239,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Address:non_loopback:10.0.0.5");
 
@@ -1219,6 +1255,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Policy:Token:missing:R3");
 
@@ -1235,6 +1273,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Address:non_loopback:192.168.1.9");
 
@@ -1249,6 +1289,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Policy:Token:missing:R24");
 
@@ -1275,6 +1317,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Policy:Disabled:R1");
 
@@ -1362,6 +1406,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).toEqual({ bridge: true });
 
@@ -1396,6 +1442,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Policy:TLSRequired:R12");
 
@@ -1410,6 +1458,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Policy:CaMissing:R12");
 
@@ -1424,6 +1474,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Policy:CaUnreadable:/nonexistent/ca.pem");
 
@@ -1454,6 +1506,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).rejects.toThrow("Relay:Policy:Token:missing:R12");
 
@@ -1529,6 +1583,8 @@ describe("Relay transport", () => {
 				"$executeCommand",
 
 				[],
+
+				MountainRoute,
 			),
 		).toEqual({ remote: true });
 

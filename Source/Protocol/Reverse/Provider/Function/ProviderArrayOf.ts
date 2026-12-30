@@ -8,8 +8,9 @@
 // Chat/LM/testing/notebook provider pulls and callbacks.
 //
 // Chat resource pulls:
-//   Mountain `MainThreadChat` (registerPromptFileProvider/onDidChangePromptFiles
-//   and the `provide*` getters) sends
+//   The stock renderer's `MainThreadChatAgents2`
+//   (registerPromptFileProvider/onDidChangePromptFiles and the `provide*`
+//   getters) sends
 //   `ExtHostChatProvider$providePromptFiles` (alias
 //   `ExtHostChatAgents2$providePromptFiles`) -> `ExtHostChatAgents2.
 //   $providePromptFiles(handle, type, context, token)`, which invokes the

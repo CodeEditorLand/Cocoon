@@ -186,8 +186,8 @@
  *   `$provideCanonicalUri`/`$getEditSessionIdentifier`/
  *   `$provideEditSessionIdentityMatch`/`$onWillCreateEditSessionIdentity`
  *   routes, and `ReverseAudit` narrows the remaining workbench-only families
- *   per method (`WorkbenchOnlyReasons` empty; 15 files / 71 methods). Sky's
- *   `InstallChatAgents` bridge adds the six `ExtHostChatAgents2` agent routes
+ *   per method (`WorkbenchOnlyReasons` empty; 15 files / 71 methods). The
+ *   stock renderer's `MainThreadChatAgents2` calls the six `ExtHostChatAgents2` agent routes
  *   (requests `$invokeAgent`, `$provideChatSummary`, `$provideChatTitle`,
  *   `$provideFollowups`; notifications `$setRequestTools`,
  *   `$setYieldRequested`). The tables stay at 349 notifications and 345

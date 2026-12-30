@@ -1390,21 +1390,25 @@ describe("Cocoon build variants", () => {
 
 		const Calls: Array<[string, string, any[]]> = [];
 
-		const Base = Classify("MainThreadCommandsShape", "$executeCommand");
+		const Base = Classify("ExtHostLanguageFeaturesShape", "$provideHover");
 
 		const RelayClassifier = (Name: string, Method: string) =>
-			Name === "MainThreadCommandsShape" && Method === "$executeCommand"
+			Name === "ExtHostLanguageFeaturesShape" && Method === "$provideHover"
 				? {
 						...Base,
 						Kind: "Relay" as const,
-						Reason: `${ReasonRules.Relay}${Base.Surface}/$executeCommand`,
+						Reason: `${ReasonRules.Relay}${Base.Surface}/$provideHover`,
 					}
 				: Classify(Name, Method);
 
 		const Ledger = Bridge.RegisterBridge(
 			RPC,
 
-			{ MainThreadCommandsShape: "MainThreadCommandsShape" },
+			{
+				ExtHostLanguageFeaturesShape: "ExtHostLanguageFeaturesShape",
+
+				MainThreadCommandsShape: "MainThreadCommandsShape",
+			},
 
 			NewLedger(),
 
@@ -1420,14 +1424,41 @@ describe("Cocoon build variants", () => {
 		);
 
 		await expect(
-			Registered.get("MainThreadCommandsShape").$executeCommand("cmd"),
+			Registered.get("ExtHostLanguageFeaturesShape").$provideHover(1, {}),
 		).resolves.toBe("bridged");
 
 		expect(Calls).toEqual([
-			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
+			[
+				"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+				"$provideHover",
+
+				[1, {}],
+			],
 		]);
 
-		expect(Ledger.Relay).toBe(1);
+		// Negative control: a stock-owned AwaitRenderer row is refused without
+		// a renderer relay sink and never invokes the Relay hook.
+		await expect(
+			Registered.get("MainThreadCommandsShape").$executeCommand("cmd"),
+		).rejects.toMatchObject({
+			code: "common.transport.unavailable",
+
+			message:
+				"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+		});
+
+		expect(Calls).toEqual([
+			[
+				"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+				"$provideHover",
+
+				[1, {}],
+			],
+		]);
+
+		expect(Ledger.Relay).toBe(2);
 
 		const Child =
 			await import("../Source/Bootstrap/Implementation/Cocoon/Child.js");

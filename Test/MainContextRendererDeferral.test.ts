@@ -2,8 +2,9 @@
  * # Cocoon/Test/MainContextRendererDeferral.test.ts: renderer-owned main-thread shapes are not answered by Cocoon.
  *
  * Verifies that a surface listed in the deferral set is registered as a pending
- * actor (never settling, never calling the Mountain relay), that the default
- * registration still relays it, and that other surfaces keep relaying.
+ * actor (never settling, never calling the Mountain relay), that a stock-owned
+ * AwaitRenderer row with no renderer relay sink is refused with a typed
+ * NoRendererSink error, and that other surfaces keep relaying.
  */
 
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
@@ -195,7 +196,9 @@ describe("MainContext renderer deferral", () => {
 		SetRendererRelayAvailable(false);
 	});
 
-	it("relays the debug service shape by default", async () => {
+	it("refuses the debug service shape with a typed NoRendererSink error when no renderer relay is attached", async () => {
+		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 500 });
+
 		SetRendererRelayAvailable(false);
 
 		const Locals: Record<number, any> = {};
@@ -227,11 +230,16 @@ describe("MainContext renderer deferral", () => {
 			},
 		);
 
-		expect(
-			await Locals[7].$startDebugging(undefined, { type: "node" }, {}),
-		).toBe(true);
+		await expect(
+			Locals[7].$startDebugging(undefined, { type: "node" }, {}),
+		).rejects.toMatchObject({
+			code: "common.transport.unavailable",
 
-		expect(Relayed).toBe(1);
+			message:
+				"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadDebugServiceShape/$startDebugging",
+		});
+
+		expect(Relayed).toBe(0);
 
 		expect(Ledger.Relay).toBe(1);
 	});

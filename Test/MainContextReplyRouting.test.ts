@@ -29,7 +29,7 @@ import {
 	RouteExtHostFrame,
 	RouteRendererFrame,
 	SetRendererRelayAvailable,
-	ShouldAnswerWithoutMountain,
+	ResolveReplyDisposition,
 	ShouldSuppressCocoonReply,
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
@@ -643,7 +643,7 @@ describe("MainContext typed reply routing", () => {
 		}
 	});
 
-	it("falls back to Mountain forwarding for generated AwaitRenderer rows when no renderer relay is attached", async () => {
+	it("refuses generated AwaitRenderer rows with a typed NoRendererSink error when no renderer relay is attached", async () => {
 		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 1000 });
 
 		SetRendererRelayAvailable(false);
@@ -693,11 +693,26 @@ describe("MainContext typed reply routing", () => {
 
 				() => Registered.get(8).$openUri(),
 			),
-		).resolves.toBe("mountain");
+		).rejects.toMatchObject({
+			code: "common.transport.unavailable",
 
-		expect(Calls).toHaveLength(1);
+			details: {
+				Method: "$openUri",
+
+				Surface: "ExtHostRPC/MainThreadWindowShape",
+			},
+
+			message:
+				"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadWindowShape/$openUri",
+		});
+
+		expect(Calls).toHaveLength(0);
 
 		expect(ReplyRoutingSnapshot()["Pending"]).toHaveLength(0);
+
+		expect(
+			(ReplyRoutingSnapshot() as any).Ownership.NoRendererRefusals,
+		).toBe(1);
 
 		SetRendererRelayAvailable(true);
 
@@ -723,7 +738,7 @@ describe("MainContext typed reply routing", () => {
 
 		await expect(Pending).resolves.toBeNull();
 
-		expect(Calls).toHaveLength(1);
+		expect(Calls).toHaveLength(0);
 
 		SetRendererRelayAvailable(false);
 	});
@@ -871,58 +886,99 @@ describe("MainContext typed reply routing", () => {
 		}
 	});
 
-	it("decides stock-owned answers without Mountain from the generated route", () => {
+	it("decides stock-owned answers, no-renderer refusals, and Mountain forwarding from the generated route", () => {
 		try {
 			SetRendererRelayAvailable(false);
 
 			expect(
-				ShouldAnswerWithoutMountain(
+				ResolveReplyDisposition(
 					ResolveReplyRoute(
 						"ExtHostRPC/MainThreadStatusBarShape",
 
 						"$setEntry",
 					),
 				),
-			).toBe(true);
+			).toBe("Answer");
 
 			expect(
-				ShouldAnswerWithoutMountain(
+				ResolveReplyDisposition(
 					ResolveReplyRoute(
 						"ExtHostRPC/MainThreadCommandsShape",
 
 						"$executeCommand",
 					),
 				),
-			).toBe(false);
-
-			SetRendererRelayAvailable(true);
+			).toBe("RefuseNoRenderer");
 
 			expect(
-				ShouldAnswerWithoutMountain(
-					ResolveReplyRoute(
-						"ExtHostRPC/MainThreadCommandsShape",
-
-						"$executeCommand",
-					),
-				),
-			).toBe(true);
-
-			expect(
-				ShouldAnswerWithoutMountain(
+				ResolveReplyDisposition(
 					ResolveReplyRoute(
 						"ExtHostRPC/ExtHostLanguageFeaturesShape",
 
 						"$provideHover",
 					),
 				),
-			).toBe(false);
+			).toBe("ForwardMountain");
+
+			SetRendererRelayAvailable(true);
+
+			expect(
+				ResolveReplyDisposition(
+					ResolveReplyRoute(
+						"ExtHostRPC/MainThreadCommandsShape",
+
+						"$executeCommand",
+					),
+				),
+			).toBe("Answer");
+
+			expect(
+				ResolveReplyDisposition(
+					ResolveReplyRoute(
+						"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
+						"$provideHover",
+					),
+				),
+			).toBe("ForwardMountain");
 		} finally {
 			SetRendererRelayAvailable(false);
 		}
 	});
 
 	it("passes the source-resolved ownership route to the Relay hook", async () => {
+		const Row = MainThreadMethodRows[
+			"MainThreadCommandsShape/$executeCommand"
+		]! as unknown as Record<string, unknown>;
+
+		const Saved = new Map<string, unknown>();
+
+		for (const Field of [
+			"Owner",
+			"RawRelay",
+			"MountainForward",
+			"StockReply",
+			"MountainReply",
+			"RequiresReplyRouting",
+		]) {
+			Saved.set(Field, Row[Field]);
+
+			if (Field in Row) delete Row[Field];
+		}
+
 		try {
+			Row["Owner"] = "Mountain";
+
+			Row["RawRelay"] = false;
+
+			Row["MountainForward"] = true;
+
+			Row["StockReply"] = "None";
+
+			Row["MountainReply"] = "RelayResult";
+
+			Row["RequiresReplyRouting"] = true;
+
 			SetRendererRelayAvailable(false);
 
 			const Registered = new Map<number, any>();
@@ -976,15 +1032,20 @@ describe("MainContext typed reply routing", () => {
 			expect(Routes).toHaveLength(1);
 
 			expect(Routes[0]).toMatchObject({
-				MountainForward: false,
+				MountainForward: true,
 
-				Owner: "StockRenderer",
+				Owner: "Mountain",
 
-				RawRelay: true,
+				RawRelay: false,
 
-				StockReply: "AwaitRenderer",
+				StockReply: "None",
 			});
 		} finally {
+			for (const [Field, Value] of Saved) {
+				if (Value === undefined) delete Row[Field];
+				else Row[Field] = Value;
+			}
+
 			SetRendererRelayAvailable(false);
 		}
 	});

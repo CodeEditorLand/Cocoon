@@ -254,19 +254,21 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   `NormalizeNotebookItem` helper), then the event value is wrapped in
 //   `SerializableObjectWithBuffers` and passed to
 //   `ExtHostNotebookDocuments.$acceptModelChanged(uri, wrapped, isDirty,
-//   newMetadata)`. Sky's `InstallNotebooks` sends `[uri, { value: { rawEvents,
-//   versionId } }, dirty, metadata]` through `cocoon:notify`; Mountain's
-//   `updateExecution` emits the same kind 8/9 raw events on
-//   `sky://notebook/document-changed`.
+//   newMetadata)`. Sky's `InstallNotebooks` non-native fallback sends `[uri,
+//   { value: { rawEvents, versionId } }, dirty, metadata]` through
+//   `cocoon:notify` for kinds 1, 2, 5, 7, 8, 9, 10 and 12 (kind 11 ->
+//   `newMetadata`; kinds 6, 13 and 100 skipped), matching stock
+//   `MainThreadNotebookDocuments`; the `sky://notebook/document-changed`
+//   channel was dead and removed.
 // - Editor properties need no new route: the existing
 //   `ExtHostNotebookEditors$acceptEditorPropertiesChanged` route forwards
 //   `[editorId, { selections: { selections }, visibleRanges: { ranges } }]`
-//   to `ExtHostNotebookEditors.$acceptEditorPropertiesChanged`; Sky's
-//   `InstallNotebooks` sends it through `cocoon:notify` for
-//   `sky://notebook/editor-properties-changed` and for workbench
+//   to `ExtHostNotebookEditors.$acceptEditorPropertiesChanged`. The dead
+//   `sky://notebook/editor-properties-changed` channel was removed; Sky's
+//   non-native `InstallNotebooks` fallback forwards workbench
 //   `INotebookEditor.onDidChangeSelection`/`onDidChangeVisibleRanges`
-//   listeners. State machine: NotebookEditorOpened -> PropertiesChanged ->
-//   Notified.
+//   listeners through `cocoon:notify`. State machine: NotebookEditorOpened ->
+//   PropertiesChanged -> Notified.
 // - The unprefixed `$acceptModelChanged` and `ExtHostDocuments$acceptModelChanged`
 //   keys stay owned by the text-document routes; only the prefixed notebook
 //   name is overridden.
@@ -275,8 +277,11 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //
 // - Raw events of kinds other than 8/9 are forwarded untouched (they carry no
 //   output buffers). Cell DTOs in `ModelChange` (`kind: 1`) splices are not
-//   rebuilt here; Sky does not forward workbench model edits (see
-//   `InstallNotebooks` Limits).
+//   rebuilt here; Sky's non-native `InstallNotebooks` fallback forwards kinds
+//   1, 2, 5, 7, 8, 9, 10 and 12 exactly like stock
+//   `MainThreadNotebookDocuments` (kind 11 -> `newMetadata`; kinds 6, 13 and
+//   100 skipped), and the `sky://notebook/document-changed` /
+//   `sky://notebook/editor-properties-changed` channels were dead and removed.
 // - When the Rest `VSBuffer`/`SerializableObjectWithBuffers` classes cannot be
 //   loaded, output items keep plain `valueBytes` records and the event uses a
 //   plain `{ value }` envelope (same degradation as the LM binary-buffer routes).

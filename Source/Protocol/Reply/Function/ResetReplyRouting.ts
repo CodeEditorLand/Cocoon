@@ -57,6 +57,8 @@ export default (Options: ReplyRoutingOptions = {}): void => {
 
 	ReplyState.Ownership.MountainForwardedCalls = 0;
 
+	ReplyState.Ownership.NoRendererRefusals = 0;
+
 	ReplyState.Ownership.RawRelayedFrames = 0;
 
 	ReplyState.Ownership.StockShortCircuitedCalls = 0;

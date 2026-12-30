@@ -13,8 +13,9 @@
  *   (including CSS document symbols) and withhold Mountain-owned frames.
  * - `CreateRelay` uses the shared reply route: non-AwaitRenderer StockRenderer
  *   rows return resolved `undefined` without contacting Mountain; AwaitRenderer
- *   rows use the renderer reply path with an attached ext-host sink and keep
- *   the Mountain forwarding fallback when no renderer relay sink is attached.
+ *   rows use the renderer reply path with an attached ext-host sink and are
+ *   refused with a typed `NoRendererSink` error when no renderer relay sink is
+ *   attached (never forwarded to Mountain).
  */
 
 import fs from "node:fs";
@@ -829,11 +830,29 @@ describe("CreateRelay ownership forwarding", () => {
 		expect(Submit).not.toHaveBeenCalled();
 	});
 
-	it("reports stock short-circuits and Mountain forwards in the ownership counters", async () => {
+	it("reports stock short-circuits, no-renderer refusals, and Mountain forwards in the ownership counters", async () => {
 		const Before = (ReplyRoutingSnapshot() as any).Ownership;
 
 		const PreviousAvailable = (ReplyRoutingSnapshot() as any)
 			.RendererRelayAvailable;
+
+		const MountainRoute = {
+			Deferred: false,
+
+			MountainForward: true,
+
+			MountainReply: "RelayResult",
+
+			Owner: "Mountain",
+
+			RawRelay: false,
+
+			Reason: "test: explicit Mountain route for Relay transport",
+
+			Register: false,
+
+			StockReply: "None",
+		} as const;
 
 		try {
 			SetRendererRelayAvailable(true);
@@ -861,12 +880,29 @@ describe("CreateRelay ownership forwarding", () => {
 
 			SetRendererRelayAvailable(false);
 
+			await expect(
+				Hook(
+					"ExtHostRPC/MainThreadCommandsShape",
+
+					"$executeCommand",
+
+					["cmd"],
+				),
+			).rejects.toMatchObject({
+				code: "common.transport.unavailable",
+
+				message:
+					"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+			});
+
 			await Hook(
-				"ExtHostRPC/MainThreadCommandsShape",
+				"ExtHostRPC/ExtHostLanguageFeaturesShape",
 
-				"$executeCommand",
+				"$provideHover",
 
-				["cmd"],
+				[1],
+
+				MountainRoute,
 			);
 
 			const After = (ReplyRoutingSnapshot() as any).Ownership;
@@ -877,6 +913,10 @@ describe("CreateRelay ownership forwarding", () => {
 			).toBe(2);
 
 			expect(
+				After.NoRendererRefusals - Before.NoRendererRefusals,
+			).toBe(1);
+
+			expect(
 				After.MountainForwardedCalls - Before.MountainForwardedCalls,
 			).toBe(1);
 		} finally {
@@ -884,7 +924,7 @@ describe("CreateRelay ownership forwarding", () => {
 		}
 	});
 
-	it("forwards pending and non-MainThread calls to Mountain without a renderer sink and uses the renderer reply path with a sink", async () => {
+	it("refuses stock AwaitRenderer rows without a renderer sink, forwards non-MainThread calls, and uses the renderer reply path with a sink", async () => {
 		SetEnvironment("VINE_AUTH_TOKEN", "session-secret");
 
 		SetEnvironment("MOUNTAIN_ENABLE_TLS", undefined);
@@ -901,30 +941,39 @@ describe("CreateRelay ownership forwarding", () => {
 
 		const Hook = CreateRelay({ Timeout: 1000 });
 
-		const Cases: Array<[string, string, any[]]> = [
+		// No ext-host sink is attached: stock-owned AwaitRenderer rows are
+		// refused explicitly and never forwarded to Mountain's unconditional
+		// stock-renderer refusal gate.
+		for (const [Surface, Method, Arguments] of [
 			["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
 
 			[
 				"ExtHostRPC/MainThreadOutputServiceShape",
+
 				"$register",
+
 				["Output"],
 			],
-
-			["ExtHostRPC/ExtHostLanguageFeaturesShape", "$provideHover", [1]],
-		];
-
-		// No ext-host sink is attached, so AwaitRenderer rows keep the safe
-		// Mountain forwarding fallback instead of waiting for a renderer reply
-		// that cannot arrive.
-		for (const [Surface, Method, Arguments] of Cases) {
+		] as Array<[string, string, any[]]>) {
 			await expect(
 				Hook(Surface, Method, Arguments),
 
 				`${Surface} ${Method}`,
-			).resolves.toEqual({ ok: true });
+			).rejects.toMatchObject({
+				code: "common.transport.unavailable",
+
+				message: `Cocoon:ReplyRouting:NoRendererSink:${Surface}/${Method}`,
+			});
 		}
 
-		expect(Submit).toHaveBeenCalledTimes(Cases.length);
+		expect(Submit).not.toHaveBeenCalled();
+
+		// Non-MainThread surfaces keep the Mountain Relay transport.
+		await expect(
+			Hook("ExtHostRPC/ExtHostLanguageFeaturesShape", "$provideHover", [1]),
+		).resolves.toEqual({ ok: true });
+
+		expect(Submit).toHaveBeenCalledTimes(1);
 
 		// Unknown MainThread methods are explicit stock-only raw relay rows:
 		// they never fall back to Mountain forwarding.
@@ -938,7 +987,7 @@ describe("CreateRelay ownership forwarding", () => {
 			),
 		).resolves.toBeUndefined();
 
-		expect(Submit).toHaveBeenCalledTimes(Cases.length);
+		expect(Submit).toHaveBeenCalledTimes(1);
 
 		// With a renderer sink attached, explicit StockRenderer rows with
 		// StockReply AwaitRenderer are settled by the renderer reply; Cocoon

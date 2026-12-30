@@ -55,6 +55,9 @@ export interface ReplyRoutingState {
 
 		/** Stock-owned calls answered without entering the Mountain Relay transport. */
 		StockShortCircuitedCalls: number;
+
+		/** Stock-owned AwaitRenderer calls refused because no renderer relay sink is attached. */
+		NoRendererRefusals: number;
 	};
 }
 
@@ -73,6 +76,8 @@ const State: ReplyRoutingState = {
 
 	Ownership: {
 		MountainForwardedCalls: 0,
+
+		NoRendererRefusals: 0,
 
 		RawRelayedFrames: 0,
 

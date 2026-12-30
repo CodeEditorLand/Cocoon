@@ -10,9 +10,10 @@
  *   of the supplied `VSBuffer` class with the original bytes; `null` passes
  *   through.
  * - `CreateRelay converts $tree:resolveDropFileData to a VSBuffer`: with
- *   `node:http2` mocked and `_VSCODE_FILE_ROOT` pointing at the Rest fixture,
- *   the Relay hook returns an instance of the fixture's `VSBuffer` whose
- *   `.buffer` holds the decoded bytes.
+ *   `node:http2` mocked, an explicit Mountain route fixture, and
+ *   `_VSCODE_FILE_ROOT` pointing at the Rest fixture, the Relay hook returns
+ *   an instance of the fixture's `VSBuffer` whose `.buffer` holds the decoded
+ *   bytes.
  * - `MUST` restore `process.env` and `globalThis._VSCODE_FILE_ROOT` after every
  *   test.
  *
@@ -33,6 +34,25 @@ const Here = path.dirname(fileURLToPath(import.meta.url));
 const FixtureRoot = path.resolve(Here, "Fixtures/Rest");
 
 const OriginalRoot = (globalThis as any)._VSCODE_FILE_ROOT;
+
+/** Explicit Mountain route fixture for the Relay drop-file codec test. */
+const MountainRoute = {
+	Deferred: false,
+
+	MountainForward: true,
+
+	MountainReply: "RelayResult",
+
+	Owner: "Mountain",
+
+	RawRelay: false,
+
+	Reason: "test: explicit Mountain route for Relay transport",
+
+	Register: false,
+
+	StockReply: "None",
+} as const;
 
 const Saved = new Map<string, string | undefined>();
 
@@ -186,6 +206,8 @@ describe("tree drop-file reply revival", () => {
 			"$resolveDropFileData",
 
 			["land.view", 1, "file-1"],
+
+			MountainRoute,
 		);
 
 		const { VSBuffer } = await import(

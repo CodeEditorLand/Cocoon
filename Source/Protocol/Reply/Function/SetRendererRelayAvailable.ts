@@ -9,8 +9,9 @@ import ReplyState from "../Value/ReplyState.js";
 /**
  * Records whether an ext-host sink is attached (`AttachExtHost`/`DetachExtHost`).
  * Without an attached sink no raw frame can reach the stock renderer, so
- * generated `AwaitRenderer` rows fall back to Mountain forwarding instead of
- * waiting for a reply that cannot arrive.
+ * generated `AwaitRenderer` rows are refused with a typed `NoRendererSink`
+ * error instead of being forwarded to Mountain, which unconditionally refuses
+ * `MountainForward=false` MainThread rows.
  */
 export default (Available: boolean): void => {
 	ReplyState.RendererRelayAvailable = Available === true;

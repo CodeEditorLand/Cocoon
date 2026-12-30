@@ -10,6 +10,8 @@ import AwaitRendererReply from "../../Reply/Function/AwaitRendererReply.js";
 
 import CreateReplyError from "../../Reply/Function/CreateReplyError.js";
 
+import CreateNoRendererError from "../../Reply/Function/CreateNoRendererError.js";
+
 import CurrentExtHostRequest from "../../Reply/Function/CurrentExtHostRequest.js";
 
 import IsRendererRelayAvailable from "../../Reply/Function/IsRendererRelayAvailable.js";
@@ -18,7 +20,9 @@ import RegisterExtHostShape from "../../Reply/Function/RegisterExtHostShape.js";
 
 import ResolveReplyRoute from "../../Reply/Function/ResolveReplyRoute.js";
 
-import ShouldAnswerWithoutMountain from "../../Reply/Function/ShouldAnswerWithoutMountain.js";
+import ResolveReplyDisposition from "../../Reply/Function/ResolveReplyDisposition.js";
+
+import ReplyState from "../../Reply/Value/ReplyState.js";
 
 import type Ledger from "../Interface/Ledger.js";
 
@@ -56,10 +60,13 @@ import NewLedger from "./NewLedger.js";
  * instead of hanging. No per-surface deferral override exists; the generated
  * `StockReply` field is the only decision. Returns the ledger for inspection.
  * Stock-owned rows that the stock renderer can answer
- * (`ShouldAnswerWithoutMountain`) resolve immediately at this source handler
- * without invoking the optional `Relay` hook; Mountain-owned rows and
- * `AwaitRenderer` rows without a renderer relay sink invoke the hook with the
- * already-resolved generated ownership route.
+ * (`ResolveReplyDisposition` -> `Answer`) resolve immediately at this source
+ * handler without invoking the optional `Relay` hook; Mountain-owned rows
+ * (`ForwardMountain`) invoke the hook with the already-resolved generated
+ * ownership route. An `AwaitRenderer` row without a renderer relay sink is
+ * refused with a typed `NoRendererSink` error instead of being forwarded to
+ * Mountain, which unconditionally refuses `MountainForward=false` MainThread
+ * rows.
  */
 export default (
 	RPC: any,
@@ -202,7 +209,7 @@ export default (
 								);
 							}
 
-							if (Row.Kind === "Relay" && Relay) {
+							if (Row.Kind === "Relay") {
 								Count.Relay += 1;
 
 								Ledger.Relay += 1;
@@ -212,64 +219,82 @@ export default (
 								// the stock renderer through the raw relay, so
 								// they never enter the Mountain Relay transport
 								// (or its translation/Sky fallback) at all.
-								if (ShouldAnswerWithoutMountain(Route)) {
+								const Disposition =
+									ResolveReplyDisposition(Route);
+
+								if (Disposition === "RefuseNoRenderer") {
+									ReplyState.Ownership.NoRendererRefusals +=
+										1;
+
+									Ledger.Reasons[Key] =
+										`Cocoon:ReplyRouting:NoRendererSink:${Key}`;
+
+									return Promise.reject(
+										CreateNoRendererError(
+											Row.Surface,
+
+											Property,
+										),
+									);
+								}
+
+								if (Disposition === "Answer") {
 									return Promise.resolve(undefined);
 								}
 
-								const Record = (Failure: any) => {
-									if (IsUnmapped(Failure)) {
+								if (Relay) {
+									const Record = (Failure: any) => {
+										if (IsUnmapped(Failure)) {
+											Ledger.Reasons[Key] =
+												`${ReasonRules.RelayPassthrough}${Key}:${FailureMessage(Failure)}`;
+
+											return undefined;
+										}
+
 										Ledger.Reasons[Key] =
-											`${ReasonRules.RelayPassthrough}${Key}:${FailureMessage(Failure)}`;
+											`${ReasonRules.RelayFailed}${Key}:${FailureMessage(Failure)}`;
 
-										return undefined;
+										throw Failure;
+									};
+
+									try {
+										const Result = Relay(
+											Row.Surface,
+
+											Property,
+
+											Arguments,
+
+											Route,
+										);
+
+										if (
+											Result &&
+											typeof Result.then === "function"
+										) {
+											return Result.catch(Record);
+										}
+
+										// The RPC protocol always awaits a
+										// Promise from a proxy method; normalize
+										// a synchronous hook value so callers
+										// cannot observe a bare value.
+										return Promise.resolve(Result);
+									} catch (Failure: any) {
+										// A synchronous hook throw follows the
+										// same contract as a rejected hook:
+										// unmapped failures record passthrough
+										// and resolve `undefined`, other
+										// failures reject. Never return
+										// `undefined` synchronously (that made
+										// `await expect(call()).resolves` fail)
+										// and never throw synchronously out of a
+										// proxy.
+										return Promise.resolve().then(() =>
+											Record(Failure),
+										);
 									}
-
-									Ledger.Reasons[Key] =
-										`${ReasonRules.RelayFailed}${Key}:${FailureMessage(Failure)}`;
-
-									throw Failure;
-								};
-
-								try {
-									const Result = Relay(
-										Row.Surface,
-
-										Property,
-
-										Arguments,
-
-										Route,
-									);
-
-									if (
-										Result &&
-										typeof Result.then === "function"
-									) {
-										return Result.catch(Record);
-									}
-
-									// The RPC protocol always awaits a Promise from a
-									// proxy method; normalize a synchronous hook
-									// value so callers cannot observe a bare value.
-									return Promise.resolve(Result);
-								} catch (Failure: any) {
-									// A synchronous hook throw follows the same
-									// contract as a rejected hook: unmapped
-									// failures record passthrough and resolve
-									// `undefined`, other failures reject. Never
-									// return `undefined` synchronously (that made
-									// `await expect(call()).resolves` fail) and
-									// never throw synchronously out of a proxy.
-									return Promise.resolve().then(() =>
-										Record(Failure),
-									);
 								}
-							}
-
-							if (Row.Kind === "Relay") {
-								Count.Relay += 1;
-
-								Ledger.Relay += 1;
 							} else if (Row.Kind === "Upstream") {
 								Count.Upstream += 1;
 

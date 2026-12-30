@@ -12,6 +12,8 @@ export { default as CancelExtHostRequest } from "./Reply/Function/CancelExtHostR
 
 export { default as CreateReplyError } from "./Reply/Function/CreateReplyError.js";
 
+export { default as CreateNoRendererError } from "./Reply/Function/CreateNoRendererError.js";
+
 export { default as CurrentExtHostRequest } from "./Reply/Function/CurrentExtHostRequest.js";
 
 export { default as DecodeRendererReply } from "./Reply/Function/DecodeRendererReply.js";
@@ -30,6 +32,8 @@ export { default as ResetReplyRouting } from "./Reply/Function/ResetReplyRouting
 
 export { default as ResolveReplyRoute } from "./Reply/Function/ResolveReplyRoute.js";
 
+export { default as ResolveReplyDisposition } from "./Reply/Function/ResolveReplyDisposition.js";
+
 export { default as RouteExtHostFrame } from "./Reply/Function/RouteExtHostFrame.js";
 
 export { default as RouteRendererFrame } from "./Reply/Function/RouteRendererFrame.js";
@@ -37,8 +41,6 @@ export { default as RouteRendererFrame } from "./Reply/Function/RouteRendererFra
 export { default as SetRendererRelayAvailable } from "./Reply/Function/SetRendererRelayAvailable.js";
 
 export { default as ShapeOfExtHostRPCID } from "./Reply/Function/ShapeOfExtHostRPCID.js";
-
-export { default as ShouldAnswerWithoutMountain } from "./Reply/Function/ShouldAnswerWithoutMountain.js";
 
 export { default as ShouldSuppressCocoonReply } from "./Reply/Function/ShouldSuppressCocoonReply.js";
 
@@ -61,6 +63,8 @@ export type {
 } from "./Reply/Interface/ReplyRoute.js";
 
 export type { ReplyRoutingError } from "./Reply/Function/CreateReplyError.js";
+
+export type { ReplyDisposition } from "./Reply/Function/ResolveReplyDisposition.js";
 
 export type {
 	RendererFrameDecision,

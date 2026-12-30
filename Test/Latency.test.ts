@@ -13,8 +13,9 @@
  * - `Measure` reports monotonic uptime from the injected clock and ignores
  *   wall-clock jumps.
  * - `live HTTP/2 Relay calls stay within their budgets`: real `node:http2`
- *   server; `$executeCommand`, `$provideHover` and `$provideCompletionItems`
- *   each complete under their declared budget (one call each).
+ *   server; `$executeCommand` (explicit Mountain route fixture),
+ *   `$provideHover` and `$provideCompletionItems` each complete under their
+ *   declared budget (one call each).
  * - `MUST` close every server and restore `process.env` after each test.
  *
  * ## Limits
@@ -39,6 +40,25 @@ import {
 } from "../Source/Protocol/MainContext.js";
 
 import { CreateRelay } from "../Source/Protocol/Relay.js";
+
+/** Explicit Mountain route fixture for transport latency measurement. */
+const MountainRoute = {
+	Deferred: false,
+
+	MountainForward: true,
+
+	MountainReply: "RelayResult",
+
+	Owner: "Mountain",
+
+	RawRelay: false,
+
+	Reason: "test: explicit Mountain route for Relay transport",
+
+	Register: false,
+
+	StockReply: "None",
+} as const;
 
 const Saved = new Map<string, string | undefined>();
 
@@ -271,7 +291,7 @@ describe("Latency budget gate", () => {
 
 			for (const [Shape, Method, Args, Budget] of Cases) {
 				const { Ms, Result } = await Measure(() =>
-					Hook(Shape, Method, Args),
+					Hook(Shape, Method, Args, MountainRoute),
 				);
 
 				expect((Result as any).method, Method).toBe(

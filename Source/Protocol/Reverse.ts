@@ -841,31 +841,46 @@
  *   `shellLaunchConfigDto` fields (`executable`, `args`, `cwd`, `env`,
  *   `hideFromUser`, `titleTemplate`) when present, so an extension-owned
  *   `ExtHostTerminal` resolves its numeric id instead of being duplicated.
- *   Mountain now injects `extHostTerminalId` from the ext host's
+ *   Under native RPC the stock renderer's `MainThreadTerminalService` is the
+ *   single owner of terminal lifecycle announcements and sends
+ *   `$acceptTerminalOpened(instanceId, extHostTerminalId, ...)`. Mountain's
+ *   `TerminalProvider` injects `extHostTerminalId` from the ext host's
  *   `[extHostTerminalId, launchConfig]` payload
- *   (`Track::Effect::CreateEffectForRequest::Terminal`) and `TerminalProvider`
- *   emits it in `$acceptTerminalOpened`; a `localPty:createProcess` follow-up
- *   for the same ext host terminal reuses the existing host id.
+ *   (`Track::Effect::CreateEffectForRequest::Terminal`) and emits the fallback
+ *   announcement only: the single ownership signal
+ *   `Cocoon::NativeExtensionHostRPC::IsActive()` (set by the
+ *   `cocoon:extensionHostMessage` relay when Wind installed the native
+ *   extension-host port) suppresses Mountain's `$acceptTerminalOpened`,
+ *   `$acceptTerminalClosed`, `$acceptTerminalProcessExit`,
+ *   `$acceptTerminalProcessData`, extension-PTY `$acceptProcess*`/
+ *   `$acceptTerminalDimensions` and shell-collection notifications so they are
+ *   not duplicated; a `localPty:createProcess` follow-up for the same ext host
+ *   terminal reuses the existing host id.
  * - `$acceptDefaultProfile` stores the last accepted default and automation
  *   profiles on the mirror and forwards them; ordering (profile before terminal
  *   creation) remains the sender's responsibility because the ext host has no
  *   event to replay an earlier terminal creation.
  * - Extension pseudoterminal input/resize/shutdown stay on Mountain's
  *   extension-terminal registry inside `TerminalProvider` (no native PTY is
- *   spawned): `localPty:input`/`localPty:resize`/`localPty:dispose` reach
- *   `$acceptProcessInput`/`$acceptProcessResize` + `$acceptTerminalDimensions`/
- *   `$acceptProcessShutdown` + `$acceptTerminalClosed` + `$closeTerminal`.
- *   Native PTYs keep the native path. Selection is sent by the Sky bridge
- *   (`onAnyInstanceSelectionChange`); title/shell-type by `TerminalRouter`
- *   (`localPty:updateProperty`) and the Sky bridge for custom-PTY instances.
- *   Workbench instances using a `customPtyImplementation` get input/resize from
- *   the Sky bridge and output written directly to `instance.xterm.raw` (with a
- *   pre-ready output buffer); `localPty`-backed instances use the existing
- *   channel path. The Sky bridge also creates the workbench instance for an
- *   extension terminal announced on `sky://terminal/create`
- *   (`__CEL_SERVICES__.Terminal.createTerminal` with `extHostTerminalId` and a
- *   `customPtyImplementation` for extension PTYs) because the workbench
- *   `MainThreadTerminalService` is an ext-host shim with dead RPC.
+ *   spawned): in the non-native fallback `localPty:input`/`localPty:resize`/
+ *   `localPty:dispose` reach `$acceptProcessInput`/`$acceptProcessResize` +
+ *   `$acceptTerminalDimensions`/`$acceptProcessShutdown` + `$acceptTerminalClosed`
+ *   + `$closeTerminal`; under the native extension-host RPC relay those
+ *   Mountain-origin sends are suppressed and stock `MainThreadTerminalService`
+ *   owns them. Native PTYs keep the native path. Under native RPC the stock
+ *   `MainThreadTerminalService` forwards selection, title, shell-type,
+ *   dimensions and input for every terminal instance; the Sky bridge's
+ *   `onAnyInstanceSelectionChange`/instance-event relays, `localPty:setActive`
+ *   relay and provider registration are non-native fallback only. In the
+ *   fallback, selection is sent by the Sky bridge; title/shell-type by
+ *   `TerminalRouter` (`localPty:updateProperty`) and the Sky bridge for
+ *   custom-PTY instances. Fallback workbench instances using a
+ *   `customPtyImplementation` get input/resize from the Sky bridge and output
+ *   written directly to `instance.xterm.raw` (with a pre-ready output buffer);
+ *   `localPty`-backed instances use the existing channel path. The Sky bridge
+ *   also creates the workbench instance for an extension terminal announced on
+ *   `sky://terminal/create` (`__CEL_SERVICES__.Terminal.createTerminal` with
+ *   `extHostTerminalId` and a `customPtyImplementation` for extension PTYs).
  * - Additional terminal senders: the Sky bridge sends
  *   `$shellExecutionData` for data between OSC 633 `C` and `D`,
  *   `$shellEnvChange` from `EnvJson`/`EnvSingle*` sequences (Sky sets
@@ -874,15 +889,18 @@
  *   `false`; the nonce is stripped from the env pairs),
  *   `$acceptProcessShutdown`, and
  *   `$acceptProcessRequestCwd`/`$acceptProcessRequestInitialCwd` from the
- *   custom-PTY child process. Mountain sends `$initEnvironmentVariableCollections`
- *   from its `TerminalEnvironmentCollection` snapshot before
- *   `$acceptDefaultProfile`, and `$setEnvironmentVariableCollection` mirrors
- *   ext-host collections into that registry. `$provideLinks`, `$activateLink`,
- *   `$provideTerminalCompletions`, `$provideTerminalQuickFixes`,
- *   `$createContributedProfileTerminal`, `$acceptProcessAckDataEvent` and
- *   `$acceptProcessRequestLatency` have no Land sender yet: the workbench
- *   link/completion/quick-fix/profile services are not exposed on
- *   `__CEL_SERVICES__`, and the last two have no workbench caller at all.
+ *   custom-PTY child process. In the non-native fallback Mountain sends
+ *   `$initEnvironmentVariableCollections` from its `TerminalEnvironmentCollection`
+ *   snapshot before `$acceptDefaultProfile`, and
+ *   `$setEnvironmentVariableCollection` mirrors ext-host collections into that
+ *   registry (suppressed under the native relay). Under native RPC the stock
+ *   `MainThreadTerminalService` sends `$provideLinks`, `$activateLink`,
+ *   `$provideTerminalCompletions`, `$provideTerminalQuickFixes` and
+ *   `$createContributedProfileTerminal` directly; the Sky bridge sends the same
+ *   routes from its non-native fallback when the workbench services are
+ *   exposed on `__CEL_SERVICES__`. `$acceptProcessAckDataEvent` is sent by the
+ *   fallback custom-PTY child process and `$acceptProcessRequestLatency` has no
+ *   workbench caller at all.
  * - Provider-scheme `$watch`/`$unwatch` are routed by Mountain through
  *   `Environment::FileSystemProvider::Bridge::Watch`/`Unwatch` (`fs.watch` /
  *   `fs.unwatch`) with a stable numeric session mapped from the ext-host f64

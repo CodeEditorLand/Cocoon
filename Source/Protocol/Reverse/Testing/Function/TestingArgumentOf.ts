@@ -99,7 +99,11 @@
 //     `completed` -> `$publishTestResults` (runs Sky created from
 //     `sky://tests/run-started` are skipped because Mountain publishes them),
 //     `removed` -> `$disposeRun`, and `ITestProfileService.onDidChange` ->
-//     `$setDefaultRunProfiles`.
+//     `$setDefaultRunProfiles`. These Sky paths are the non-native fallback:
+//     under native extension-host RPC stock `MainThreadTesting` registers the
+//     ext-host controller, cancel listener, result/profile forwarders and
+//     controller/profile/diff ownership itself (`SkyTestingAdapter.NativeExtensionHostOwns()`),
+//     so Sky does not register a second copy.
 //
 // State machine: `RunStarted` (run record with real per-test results/tasks) ->
 // `ResultsPublished` (`$publishTestResults` sent from those results, firing
@@ -116,10 +120,11 @@
 //   - `$acceptDiff` replays the last stored `publishDiff` batch per controller
 //     (Mountain keeps only the latest batch), not a full workbench reviver
 //     diff.
-//   - `$cancelExtensionTestRun` is sent directly from Sky to Cocoon (workbench
-//     `onDidCancelTestRun`) and from Mountain's
-//     `MainThreadTesting.unregisterTestController` for non-terminal runs;
-//     Mountain has no standalone cancel command, so its run record is
+//   - `$cancelExtensionTestRun` from the workbench `onDidCancelTestRun` goes
+//     through Mountain's standalone `cancelExtensionTestRun` Track effect
+//     (Sky `InstallTests` non-native fallback; stock `MainThreadTesting` owns
+//     the native listener), which sends this route and finalizes the matching
+//     Mountain run record; a direct Cocoon cancel leaves the run record to be
 //     finalized when the ext host reports `$finishedExtensionTestRun`.
 // =========================================================================
 
