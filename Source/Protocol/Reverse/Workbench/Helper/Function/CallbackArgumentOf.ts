@@ -62,8 +62,9 @@
 //   `sky://tests/run-ended`, `ActiveRuns` removal, then
 //   `PublishTestRunResults` (`ResultsPublished`). State machine:
 //   `RunStarted -> Cancelled -> ResultsPublished`. Sky `InstallTests` forwards
-//   the workbench `onDidCancelTestRun` event through that effect first and
-//   falls back to a direct `cocoon:notify` when the effect route is absent.
+//   the workbench `onDidCancelTestRun` event through that effect first (only
+//   in non-native shells: stock `MainThreadTesting` owns the native listener)
+//   and falls back to a direct `cocoon:notify` when the effect route is absent.
 // - `$publishTestResults` (`ExtHostTesting$publishTestResults`): Mountain
 //   `SerializeTestRun` now fills each serialized task state's `messages` from
 //   stored `$appendTestMessagesInRun` entries, attaches each task's stored
