@@ -14,9 +14,11 @@ import PolicyOf from "../../../../Configuration/Route/Function/PolicyOf.js";
 
 import RouteFromEnv from "../../../../Configuration/Route/Function/RouteFromEnv.js";
 
-import ResolveReplyRoute from "../../../Reply/Function/ResolveReplyRoute.js";
+import CreateNoRendererError from "../../../Reply/Function/CreateNoRendererError.js";
 
-import ShouldAnswerWithoutMountain from "../../../Reply/Function/ShouldAnswerWithoutMountain.js";
+import ResolveReplyDisposition from "../../../Reply/Function/ResolveReplyDisposition.js";
+
+import ResolveReplyRoute from "../../../Reply/Function/ResolveReplyRoute.js";
 
 import type { ReplyRoute } from "../../../Reply/Interface/ReplyRoute.js";
 
@@ -104,21 +106,22 @@ export default (Options: RelayOptions = {}): RelayHook => {
 	) => {
 		// Reply-routing policy: the explicit generated contract decides. The
 		// source handler passes the route it already resolved; direct callers
-		// still resolve it here from the same generated contract. Rows with
-		// MountainForward=false are answered by the stock renderer through the
-		// raw relay; return a resolved undefined here so Cocoon's RPCProtocol
-		// still replies to the ext host for void registration/unregistration/
-		// change calls, and do not forward them to Mountain. Only rows whose
-		// generated MountainForward=true (Mountain-owned or explicit
-		// non-overlapping Split) keep the Intercept + Mountain forwarding path.
+		// still resolve it here from the same generated contract. The single
+		// disposition owner decides between answering without Mountain,
+		// refusing a stock-owned AwaitRenderer row with no renderer relay sink,
+		// and forwarding only rows whose generated MountainForward=true
+		// (Mountain-owned or explicit non-overlapping Split).
 		const Route = ProvidedRoute ?? ResolveReplyRoute(Surface, Method);
 
-		// A generated AwaitRenderer row is answered by the stock renderer
-		// through the raw relay. When no ext-host sink is attached (Worker /
-		// Stdio hosting) no raw frame can reach the renderer, so keep the
-		// legacy Mountain forwarding fallback instead of waiting for a reply
-		// that cannot arrive.
-		if (ShouldAnswerWithoutMountain(Route)) {
+		const Disposition = ResolveReplyDisposition(Route);
+
+		if (Disposition === "RefuseNoRenderer") {
+			ReplyState.Ownership.NoRendererRefusals += 1;
+
+			return Promise.reject(CreateNoRendererError(Surface, Method));
+		}
+
+		if (Disposition === "Answer") {
 			ReplyState.Ownership.StockShortCircuitedCalls += 1;
 
 			return Promise.resolve(undefined);
