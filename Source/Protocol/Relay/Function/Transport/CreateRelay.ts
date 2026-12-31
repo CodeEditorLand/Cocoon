@@ -18,7 +18,7 @@ import CreateNoRendererError from "../../../Reply/Function/CreateNoRendererError
 
 import ResolveReplyDisposition from "../../../Reply/Function/ResolveReplyDisposition.js";
 
-import ResolveReplyRoute from "../../../Reply/Function/ResolveReplyRoute.js";
+import ResolveReplyRoute from "../../../Reply/Function/ResolveSurfaceReplyRoute.js";
 
 import type { ReplyRoute } from "../../../Reply/Interface/ReplyRoute.js";
 

@@ -18,7 +18,7 @@ import IsRendererRelayAvailable from "../../Reply/Function/IsRendererRelayAvaila
 
 import RegisterExtHostShape from "../../Reply/Function/RegisterExtHostShape.js";
 
-import ResolveReplyRoute from "../../Reply/Function/ResolveReplyRoute.js";
+import ResolveReplyRoute from "../../Reply/Function/ResolveSurfaceReplyRoute.js";
 
 import ResolveReplyDisposition from "../../Reply/Function/ResolveReplyDisposition.js";
 

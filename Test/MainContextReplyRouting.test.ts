@@ -8,6 +8,8 @@ import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { SurfaceDescriptorRows } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
+
 import { MainThreadMethodRows } from "../Source/Protocol/Generated/MainThreadProtocol.js";
 
 import {
@@ -529,23 +531,16 @@ describe("MainContext typed reply routing", () => {
 		}
 	});
 
-	it("prefers explicit generated contract fields when the generator emits them", () => {
-		const Row = MainThreadMethodRows[
-			"MainThreadCommandsShape/$executeCommand"
-		]! as unknown as Record<string, unknown>;
+	it("prefers explicit descriptor contract fields when the generator emits them", () => {
+		const Row = SurfaceDescriptorRows.find(
+			(Each) =>
+				Each.Shape === "MainThreadCommandsShape" &&
+				Each.Member === "$executeCommand",
+		)! as unknown as Record<string, unknown>;
 
 		const Saved = new Map<string, unknown>();
 
-		const Fields = [
-			"Owner",
-			"RawRelay",
-			"MountainForward",
-			"StockReply",
-			"MountainReply",
-			"RequiresReplyRouting",
-		];
-
-		for (const Field of Fields) {
+		for (const Field of ["Owner", "ReplyPolicy", "Guard", "EffectPolicy"]) {
 			Saved.set(Field, Row[Field]);
 
 			if (Field in Row) delete Row[Field];
@@ -554,15 +549,11 @@ describe("MainContext typed reply routing", () => {
 		try {
 			Row["Owner"] = "StockRenderer";
 
-			Row["RawRelay"] = true;
+			Row["ReplyPolicy"] = "AwaitRenderer";
 
-			Row["MountainForward"] = false;
+			Row["Guard"] = "NativeExtensionHostRPC|Stock";
 
-			Row["StockReply"] = "AwaitRenderer";
-
-			Row["MountainReply"] = "None";
-
-			Row["RequiresReplyRouting"] = true;
+			Row["EffectPolicy"] = "StockOnly";
 
 			expect(
 				ResolveReplyRoute(
@@ -586,13 +577,7 @@ describe("MainContext typed reply routing", () => {
 
 			Row["Owner"] = "Mountain";
 
-			Row["RawRelay"] = false;
-
-			Row["MountainForward"] = true;
-
-			Row["StockReply"] = "None";
-
-			Row["MountainReply"] = "RelayResult";
+			Row["ReplyPolicy"] = "NoReply";
 
 			expect(
 				ResolveReplyRoute(
@@ -621,14 +606,16 @@ describe("MainContext typed reply routing", () => {
 		}
 	});
 
-	it("refuses a generated row missing explicit contract fields instead of deriving from Owner and ReturnVoid", () => {
-		const Row = MainThreadMethodRows[
-			"MainThreadCommandsShape/$executeCommand"
-		]! as unknown as Record<string, unknown>;
+	it("refuses a descriptor row missing explicit contract fields instead of defaulting ownership", () => {
+		const Row = SurfaceDescriptorRows.find(
+			(Each) =>
+				Each.Shape === "MainThreadCommandsShape" &&
+				Each.Member === "$executeCommand",
+		)! as unknown as Record<string, unknown>;
 
-		const Saved = Row["RawRelay"];
+		const Saved = Row["Owner"];
 
-		delete Row["RawRelay"];
+		delete Row["Owner"];
 
 		try {
 			expect(() =>
@@ -639,7 +626,7 @@ describe("MainContext typed reply routing", () => {
 				),
 			).toThrow(/lacks explicit contract fields/);
 		} finally {
-			Row["RawRelay"] = Saved;
+			Row["Owner"] = Saved;
 		}
 	});
 
@@ -812,22 +799,15 @@ describe("MainContext typed reply routing", () => {
 	});
 
 	it("withholds the raw frame for a Mountain-owned row and relays a stock-owned row", () => {
-		const Row = MainThreadMethodRows[
-			"MainThreadCommandsShape/$executeCommand"
-		]! as unknown as Record<string, unknown>;
+		const Row = SurfaceDescriptorRows.find(
+			(Each) =>
+				Each.Shape === "MainThreadCommandsShape" &&
+				Each.Member === "$executeCommand",
+		)! as unknown as Record<string, unknown>;
 
 		const Saved = new Map<string, unknown>();
 
-		const Fields = [
-			"Owner",
-			"RawRelay",
-			"MountainForward",
-			"StockReply",
-			"MountainReply",
-			"RequiresReplyRouting",
-		];
-
-		for (const Field of Fields) {
+		for (const Field of ["Owner", "ReplyPolicy"]) {
 			Saved.set(Field, Row[Field]);
 
 			if (Field in Row) delete Row[Field];
@@ -855,27 +835,13 @@ describe("MainContext typed reply routing", () => {
 		try {
 			Row["Owner"] = "Mountain";
 
-			Row["RawRelay"] = false;
-
-			Row["MountainForward"] = true;
-
-			Row["StockReply"] = "None";
-
-			Row["MountainReply"] = "RelayResult";
-
-			Row["RequiresReplyRouting"] = true;
+			Row["ReplyPolicy"] = "NoReply";
 
 			expect(ShouldRelayExtHostFrame(Frame)).toBe(false);
 
 			Row["Owner"] = "StockRenderer";
 
-			Row["RawRelay"] = true;
-
-			Row["MountainForward"] = false;
-
-			Row["StockReply"] = "AwaitRenderer";
-
-			Row["MountainReply"] = "None";
+			Row["ReplyPolicy"] = "AwaitRenderer";
 
 			expect(ShouldRelayExtHostFrame(Frame)).toBe(true);
 		} finally {
@@ -947,20 +913,15 @@ describe("MainContext typed reply routing", () => {
 	});
 
 	it("passes the source-resolved ownership route to the Relay hook", async () => {
-		const Row = MainThreadMethodRows[
-			"MainThreadCommandsShape/$executeCommand"
-		]! as unknown as Record<string, unknown>;
+		const Row = SurfaceDescriptorRows.find(
+			(Each) =>
+				Each.Shape === "MainThreadCommandsShape" &&
+				Each.Member === "$executeCommand",
+		)! as unknown as Record<string, unknown>;
 
 		const Saved = new Map<string, unknown>();
 
-		for (const Field of [
-			"Owner",
-			"RawRelay",
-			"MountainForward",
-			"StockReply",
-			"MountainReply",
-			"RequiresReplyRouting",
-		]) {
+		for (const Field of ["Owner", "ReplyPolicy"]) {
 			Saved.set(Field, Row[Field]);
 
 			if (Field in Row) delete Row[Field];
@@ -969,15 +930,7 @@ describe("MainContext typed reply routing", () => {
 		try {
 			Row["Owner"] = "Mountain";
 
-			Row["RawRelay"] = false;
-
-			Row["MountainForward"] = true;
-
-			Row["StockReply"] = "None";
-
-			Row["MountainReply"] = "RelayResult";
-
-			Row["RequiresReplyRouting"] = true;
+			Row["ReplyPolicy"] = "NoReply";
 
 			SetRendererRelayAvailable(false);
 

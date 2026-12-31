@@ -40,7 +40,7 @@ import {
 	MainThreadOwnershipCounts,
 	ShouldForwardToMountain,
 	ShouldRelayToRenderer,
-} from "../Source/Protocol/Ownership/MainThreadOwnership.js";
+} from "../Source/Protocol/Ownership/SurfaceDescriptorOwnership.js";
 
 import {
 	DecorationProviderEntries,
@@ -1136,7 +1136,7 @@ describe("generated ownership contract invariants", () => {
 
 			"Function",
 
-			"ResolveReplyRoute.ts",
+			"ResolveSurfaceReplyRoute.ts",
 		);
 
 		expect(Resolve).not.toContain("Derive(");
@@ -1146,6 +1146,8 @@ describe("generated ownership contract invariants", () => {
 		expect(Resolve).not.toContain("DeferredShapes");
 
 		expect(Resolve).not.toContain("MainThreadMethodRows");
+
+		expect(Resolve).toContain("SurfaceDescriptorOwnership");
 
 		const RegisterMain = ReadSource(
 			"Protocol",
@@ -1161,15 +1163,19 @@ describe("generated ownership contract invariants", () => {
 
 		expect(RegisterMain).not.toContain("DeferredShapes");
 
-		expect(
-			ReadSource(
-				"Protocol",
+		const Ownership = ReadSource(
+			"Protocol",
 
-				"Ownership",
+			"Ownership",
 
-				"MainThreadOwnership.ts",
-			),
-		).toContain("RequireExplicitRowContract");
+			"SurfaceDescriptorOwnership.ts",
+		);
+
+		expect(Ownership).toContain("SurfaceDescriptorRows");
+
+		expect(Ownership).toContain("lacks explicit contract fields");
+
+		expect(Ownership).toContain("ResolveDescriptorReplyDisposition");
 
 		const Frame = ReadSource(
 			"Protocol",

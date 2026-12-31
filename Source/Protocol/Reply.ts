@@ -30,7 +30,7 @@ export { default as ReplyRoutingSnapshot } from "./Reply/Function/ReplyRoutingSn
 
 export { default as ResetReplyRouting } from "./Reply/Function/ResetReplyRouting.js";
 
-export { default as ResolveReplyRoute } from "./Reply/Function/ResolveReplyRoute.js";
+export { default as ResolveReplyRoute } from "./Reply/Function/ResolveSurfaceReplyRoute.js";
 
 export { default as ResolveReplyDisposition } from "./Reply/Function/ResolveReplyDisposition.js";
 

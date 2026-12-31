@@ -1,8 +1,29 @@
 /**
- * # Cocoon/Source/Protocol/Reverse/Workbench/State/WorkbenchCallbackAliases.ts: WorkbenchCallbackAliases.
+ * # Cocoon/Source/Protocol/Reverse/Workbench/State/WorkbenchCallbackAliases.ts: derive workbench callback aliases from generated reverse route rows.
  *
  * @module Protocol/Reverse/Workbench/State/WorkbenchCallbackAliases
+ *
+ * ## Contract
+ *
+ * - Installs the alias keys for the workbench callback route tables from the
+ *   generated `ReverseRoutes` manifest (`Protocol/Generated/ReverseRoutes.ts`,
+ *   Maintain Codegen Reverse from the Rest protocol facts + authored policy):
+ *   when a generated row's `Key` differs from its canonical `Shape + Proxy`
+ *   route key and that canonical key is registered in the matching
+ *   `WorkbenchCallbackNotificationRoutes` / `WorkbenchCallbackRequestRoutes`
+ *   table, the alias key is bound to the same handler. No hand alias table is
+ *   maintained here.
+ * - Runs on module load; `ReverseRequests`/`ReverseNotifications` import this
+ *   module before spreading the workbench callback tables.
+ *
+ * ## Limits
+ *
+ * - Derives only from the checked-in generated manifest; regenerating
+ *   `ReverseRoutes` updates aliases automatically. Only keys whose canonical
+ *   route is present in the workbench callback tables are aliased.
  */
+
+import { ReverseRoutes } from "../../../Generated/ReverseRoutes.js";
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
@@ -10,224 +31,26 @@ import WorkbenchCallbackNotificationRoutes from "../Route/WorkbenchCallbackNotif
 
 import WorkbenchCallbackRequestRoutes from "../Route/WorkbenchCallbackRequestRoutes.js";
 
-// Workbench `mainThread*.js` caller spellings, Sky aliases and bare `$` names.
+type CallbackTable = Record<string, ReverseRoute>;
 
-const WorkbenchCallbackAliases: Array<
-	[Record<string, ReverseRoute>, string, string]
-> = [
-	[
-		WorkbenchCallbackNotificationRoutes,
+const Tables: ReadonlyArray<[CallbackTable, "Notification" | "Request"]> = [
+	[WorkbenchCallbackNotificationRoutes, "Notification"],
 
-		"$changeCheckboxState",
-
-		"ExtHostTreeViews$changeCheckboxState",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$acceptSourceControlDiffInformation",
-
-		"ExtHostQuickDiff$acceptSourceControlDiffInformation",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"quickDiff.acceptSourceControlDiffInformation",
-
-		"ExtHostQuickDiff$acceptSourceControlDiffInformation",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$onDidReceiveData",
-
-		"ExtHostDataChannels$onDidReceiveData",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"dataChannels.onDidReceiveData",
-
-		"ExtHostDataChannels$onDidReceiveData",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$acceptLinkPresentationRules",
-
-		"ExtHostDataChannels$acceptLinkPresentationRules",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$acceptLinkPresentation",
-
-		"ExtHostDataChannels$acceptLinkPresentation",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$disposeLinkPresentationWatcher",
-
-		"ExtHostDataChannels$disposeLinkPresentationWatcher",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$disposeCustomTextEditorNavigation",
-
-		"ExtHostCustomEditors$disposeCustomTextEditorNavigation",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$releaseCustomTextEditorViewState",
-
-		"ExtHostCustomEditors$releaseCustomTextEditorViewState",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$setWordDefinitions",
-
-		"ExtHostLanguageFeatures$setWordDefinitions",
-	],
-
-	[
-		WorkbenchCallbackNotificationRoutes,
-
-		"$acceptInlineCompletionsUnificationState",
-
-		"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$hasResolve",
-
-		"ExtHostTreeViews$hasResolve",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$updateCommentThread",
-
-		"ExtHostComments$updateCommentThread",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"comments.updateCommentThread",
-
-		"ExtHostComments$updateCommentThread",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$createLinkPresentationWatcher",
-
-		"ExtHostDataChannels$createLinkPresentationWatcher",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$readProfile",
-
-		"ExtHostProfileContentHandlers$readProfile",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"profileContent.readProfile",
-
-		"ExtHostProfileContentHandlers$readProfile",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$saveProfile",
-
-		"ExtHostProfileContentHandlers$saveProfile",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"profileContent.saveProfile",
-
-		"ExtHostProfileContentHandlers$saveProfile",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$resolveCustomTextEditorNavigation",
-
-		"ExtHostCustomEditors$resolveCustomTextEditorNavigation",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$revealCustomTextEditorRange",
-
-		"ExtHostCustomEditors$revealCustomTextEditorRange",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$captureCustomTextEditorViewState",
-
-		"ExtHostCustomEditors$captureCustomTextEditorViewState",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$restoreCustomTextEditorViewState",
-
-		"ExtHostCustomEditors$restoreCustomTextEditorViewState",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$revealCustomEditorOutlineSymbol",
-
-		"ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
-	],
-
-	[
-		WorkbenchCallbackRequestRoutes,
-
-		"$supportsAutomaticNewSymbolNamesTriggerKind",
-
-		"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind",
-	],
+	[WorkbenchCallbackRequestRoutes, "Request"],
 ];
 
-for (const [Table, Alias, Canonical] of WorkbenchCallbackAliases) {
-	const Route = Table[Canonical];
+for (const [Table, Kind] of Tables) {
+	for (const Row of ReverseRoutes) {
+		if (Row.Kind !== Kind) continue;
 
-	if (Route) Table[Alias] = Route;
+		const Canonical = `${Row.Shape}${Row.Proxy}`;
+
+		if (Row.Key === Canonical || Table[Row.Key] !== undefined) continue;
+
+		const Route = Table[Canonical];
+
+		if (Route !== undefined) Table[Row.Key] = Route;
+	}
 }
 
-export default WorkbenchCallbackAliases;
+export default Tables;

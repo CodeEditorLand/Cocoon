@@ -56,7 +56,7 @@ import { CreateSessionScope } from "@codeeditorland/common/Target/Function/Sessi
 import {
 	LookupMainThreadOwnership,
 	type MainThreadOwnershipDecision,
-} from "./MainThreadOwnership.js";
+} from "./SurfaceDescriptorOwnership.js";
 
 import ShapeOfExtHostRPCID from "../Reply/Function/ShapeOfExtHostRPCID.js";
 

@@ -461,7 +461,7 @@ type ProtocolModules = {
 
 /**
  * Ext-host Server leaves that depend on the generated ownership contract
- * (`ExtHostFrameOwnership` -> `MainThreadOwnership` -> `MainThreadProtocol`).
+ * (`ExtHostFrameOwnership` -> `SurfaceDescriptorOwnership` -> `SurfaceDescriptor.ts`).
  */
 type ServerExtHostModules = {
 	readonly AttachExtHost: typeof import("../../../Protocol/Server/Function/ExtHost/AttachExtHost.js").default;

@@ -185,7 +185,7 @@
  *   in `Protocol/Relay`; `Protocol/Reverse` keeps a per-dispatcher
  *   `ReverseState.QuickInput` mirror of sessions and resolved requests.
  *   Provider registrations and other MainThread calls follow the shared
- *   ownership policy (`Protocol/Ownership/MainThreadOwnership.ts`):
+ *   ownership policy (`Protocol/Ownership/SurfaceDescriptorOwnership.ts` over the generated SurfaceDescriptor projection):
  *   `StockRenderer` methods (language-feature registrations/unregister,
  *   diagnostics change/clear, decoration register/unregister/onDidChange)
  *   return resolved `undefined` without forwarding to Mountain; `Mountain`

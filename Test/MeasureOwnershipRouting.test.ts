@@ -62,7 +62,7 @@ import {
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
 
-import ResolveReplyRouteModule from "../Source/Protocol/Reply/Function/ResolveReplyRoute.js";
+import ResolveReplyRouteModule from "../Source/Protocol/Reply/Function/ResolveSurfaceReplyRoute.js";
 
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
 
@@ -108,12 +108,12 @@ vi.mock(
 );
 
 vi.mock(
-	"../Source/Protocol/Reply/Function/ResolveReplyRoute.js",
+	"../Source/Protocol/Reply/Function/ResolveSurfaceReplyRoute.js",
 
 	async (ImportOriginal) => {
 		const Actual =
 			await ImportOriginal<
-				typeof import("../Source/Protocol/Reply/Function/ResolveReplyRoute.js")
+				typeof import("../Source/Protocol/Reply/Function/ResolveSurfaceReplyRoute.js")
 			>();
 
 		return { ...Actual, default: vi.fn(Actual.default) };

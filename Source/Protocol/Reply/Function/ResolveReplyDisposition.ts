@@ -27,17 +27,16 @@ import type { ReplyRoute } from "../Interface/ReplyRoute.js";
 
 import IsRendererRelayAvailable from "./IsRendererRelayAvailable.js";
 
+import { ResolveDescriptorReplyDisposition } from "../../Ownership/SurfaceDescriptorOwnership.js";
+
 /** How Cocoon settles one resolved reply route without/with Mountain. */
 export type ReplyDisposition =
 	"Answer" | "RefuseNoRenderer" | "ForwardMountain";
 
 /** Resolves the single ownership disposition for one reply route. */
 export default (Route: ReplyRoute): ReplyDisposition => {
-	if (Route.MountainForward) return "ForwardMountain";
-
-	if (Route.StockReply === "AwaitRenderer" && !IsRendererRelayAvailable()) {
-		return "RefuseNoRenderer";
-	}
-
-	return "Answer";
+	return ResolveDescriptorReplyDisposition(
+		Route,
+		IsRendererRelayAvailable(),
+	);
 };
