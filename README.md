@@ -867,7 +867,7 @@ timeouts in `vitest.config.ts`).
 
 ### Key Dependencies 🧩
 
-| `@codeeditorland/common` (0.0.6) | Shared contracts, DTOs, telemetry and transport helpers                                 |
+| `@codeeditorland/common` (0.0.1) | Shared contracts, DTOs, telemetry and transport helpers                                 |
 | -------------------------------- | --------------------------------------------------------------------------------------- |
 | Package                          | Purpose                                                                                 |
 | `@codeeditorland/rest` (0.0.1)   | Compiled `VS Code` tree: `extensionHostProcess.js`, `product.json` and protocol modules |
