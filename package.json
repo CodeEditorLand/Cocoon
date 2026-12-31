@@ -30,9 +30,9 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"Run": "sh Source/Run.sh",
+		"Run": "bash Source/Run.sh",
 		"gate": "pnpm run test && pnpm run type-check && pnpm run smoke",
-		"prepublishOnly": "sh Source/prepublishOnly.sh",
+		"prepublishOnly": "bash Source/prepublishOnly.sh",
 		"smoke": "node Source/Smoke.mjs",
 		"test": "vitest --run",
 		"test:protocol": "vitest --run Test/Protocol",
