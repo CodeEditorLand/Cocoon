@@ -701,6 +701,22 @@ describe("MainContext typed reply routing", () => {
 			(ReplyRoutingSnapshot() as any).Ownership.NoRendererRefusals,
 		).toBe(1);
 
+		expect(
+			(ReplyRoutingSnapshot() as any).SurfaceMeasurements,
+		).toHaveLength(1);
+
+		expect(
+			(ReplyRoutingSnapshot() as any).SurfaceMeasurements[0],
+		).toMatchObject({
+			Count: 1,
+
+			Kind: "MainThreadProtocol",
+
+			Owner: "StockRenderer",
+
+			ReplyPolicy: "AwaitRenderer",
+		});
+
 		SetRendererRelayAvailable(true);
 
 		const Pending = WithExtHostRequest(

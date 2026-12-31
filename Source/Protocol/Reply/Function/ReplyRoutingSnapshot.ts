@@ -6,6 +6,8 @@
 
 import ReplyState from "../Value/ReplyState.js";
 
+import { SnapshotSurfaceMeasurements } from "../../Ownership/SurfaceDescriptorOwnership.js";
+
 /** Plain JSON-safe view for tests and the debug health snapshot. */
 export default (): Record<string, unknown> => ({
 	Forwarded: [...ReplyState.Forwarded],
@@ -29,6 +31,8 @@ export default (): Record<string, unknown> => ({
 	RendererRelayAvailable: ReplyState.RendererRelayAvailable,
 
 	Shapes: ReplyState.ShapeByRPCID.size,
+
+	SurfaceMeasurements: SnapshotSurfaceMeasurements(),
 
 	TimeoutMs: ReplyState.TimeoutMs,
 });

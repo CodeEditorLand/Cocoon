@@ -10,6 +10,8 @@ import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/
 
 import ReplyState from "../Value/ReplyState.js";
 
+import { ClearSurfaceMeasurements } from "../../Ownership/SurfaceDescriptorOwnership.js";
+
 import CreateReplyError from "./CreateReplyError.js";
 
 /** Options injected at a session boundary (tests use a manual clock and short timeout). */
@@ -58,6 +60,8 @@ export default (Options: ReplyRoutingOptions = {}): void => {
 	ReplyState.Ownership.MountainForwardedCalls = 0;
 
 	ReplyState.Ownership.NoRendererRefusals = 0;
+
+	ClearSurfaceMeasurements();
 
 	ReplyState.Ownership.RawRelayedFrames = 0;
 

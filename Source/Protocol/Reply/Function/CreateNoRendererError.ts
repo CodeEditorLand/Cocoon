@@ -8,9 +8,13 @@ import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/
 
 import CreateReplyError, { type ReplyRoutingError } from "./CreateReplyError.js";
 
+import { RecordSurfaceRefusal } from "../../Ownership/SurfaceDescriptorOwnership.js";
+
 /** Creates the typed refusal for a stock-owned call with no renderer relay sink. */
-export default (Surface: string, Method: string): ReplyRoutingError =>
-	CreateReplyError(
+export default (Surface: string, Method: string): ReplyRoutingError => {
+	RecordSurfaceRefusal(Surface, Method);
+
+	return CreateReplyError(
 		ErrorCode.Unavailable,
 
 		`Cocoon:ReplyRouting:NoRendererSink:${Surface}/${Method}`,
@@ -23,3 +27,4 @@ export default (Surface: string, Method: string): ReplyRoutingError =>
 
 		"Unavailable",
 	);
+};

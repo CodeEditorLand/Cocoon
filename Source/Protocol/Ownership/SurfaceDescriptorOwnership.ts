@@ -310,6 +310,120 @@ const RowsByKey = new Map<string, SurfaceDescriptorRow>();
 
 const RowsByBareMethod = new Map<string, SurfaceDescriptorRow[]>();
 
+/** One descriptor-derived measurement row for a reply refusal. */
+export interface SurfaceDescriptorMeasurementRow {
+	readonly ID: string;
+
+	readonly Kind: string;
+
+	readonly Pattern: string;
+
+	readonly Owner: string;
+
+	readonly ReplyPolicy: string;
+
+	readonly EffectPolicy: string;
+
+	readonly Guard: string;
+
+	readonly Codec: string;
+
+	readonly Weight: number;
+
+	readonly Count: number;
+}
+
+const SurfaceMeasurements = new Map<
+	string,
+	Omit<SurfaceDescriptorMeasurementRow, "Count">
+>();
+
+const RefusalCounts = new Map<string, number>();
+
+const MeasurementRowOf = (
+	Row: SurfaceDescriptorRow,
+): Omit<SurfaceDescriptorMeasurementRow, "Count"> => ({
+	Codec: Row.Codec,
+
+	EffectPolicy: Row.EffectPolicy,
+
+	Guard: Row.Guard,
+
+	ID: Row.ID,
+
+	Kind: Row.Kind,
+
+	Owner: Row.Owner,
+
+	Pattern: Row.Pattern,
+
+	ReplyPolicy: Row.ReplyPolicy,
+
+	Weight: Row.Weight,
+});
+
+/** Descriptor-derived measurement row for one MainThread call, if generated. */
+export const SurfaceDescriptorMeasurement = (
+	Surface: string | undefined,
+
+	Method: string,
+): SurfaceDescriptorMeasurementRow | undefined => {
+	const Shape = NormalizeSurface(Surface);
+
+	if (!Shape) return undefined;
+
+	const Wire = Method.startsWith("$") ? Method : `$${Method}`;
+
+	const Row = RowsByKey.get(`${Shape}/${Wire}`);
+
+	if (!Row) return undefined;
+
+	const Base = MeasurementRowOf(Row);
+
+	return { ...Base, Count: RefusalCounts.get(Base.ID) ?? 0 };
+};
+
+/** Records one descriptor-keyed refusal measurement row (EffectLedger row). */
+export const RecordSurfaceRefusal = (
+	Surface: string | undefined,
+
+	Method: string,
+): SurfaceDescriptorMeasurementRow | undefined => {
+	const Shape = NormalizeSurface(Surface);
+
+	if (!Shape) return undefined;
+
+	const Wire = Method.startsWith("$") ? Method : `$${Method}`;
+
+	const Row = RowsByKey.get(`${Shape}/${Wire}`);
+
+	if (!Row) return undefined;
+
+	const Base = MeasurementRowOf(Row);
+
+	SurfaceMeasurements.set(Base.ID, Base);
+
+	const Count = (RefusalCounts.get(Base.ID) ?? 0) + 1;
+
+	RefusalCounts.set(Base.ID, Count);
+
+	return { ...Base, Count };
+};
+
+/** Descriptor-derived refusal measurement rows for the current session. */
+export const SnapshotSurfaceMeasurements = (): readonly SurfaceDescriptorMeasurementRow[] =>
+	[...SurfaceMeasurements.values()].map((Row) => ({
+		...Row,
+		Count: RefusalCounts.get(Row.ID) ?? 0,
+	}));
+
+/** Clears the descriptor-derived refusal measurement rows. */
+export const ClearSurfaceMeasurements = (): void => {
+	SurfaceMeasurements.clear();
+
+	RefusalCounts.clear();
+};
+
 for (const Row of SurfaceDescriptorMainThreadRows) {
 	RowsByKey.set(`${Row.Shape}/${Row.Member}`, Row);
 

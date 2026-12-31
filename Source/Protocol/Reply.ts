@@ -66,6 +66,13 @@ export type { ReplyRoutingError } from "./Reply/Function/CreateReplyError.js";
 
 export type { ReplyDisposition } from "./Reply/Function/ResolveReplyDisposition.js";
 
+export {
+	ClearSurfaceMeasurements,
+	RecordSurfaceRefusal,
+	SnapshotSurfaceMeasurements,
+	SurfaceDescriptorMeasurement,
+} from "./Ownership/SurfaceDescriptorOwnership.js";
+
 export type {
 	RendererFrameDecision,
 	RendererFrameExtra,
