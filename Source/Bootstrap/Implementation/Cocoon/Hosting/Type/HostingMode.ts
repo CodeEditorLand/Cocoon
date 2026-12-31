@@ -5,7 +5,7 @@
  */
 
 /** Runtime hosting mode. */
-type Type =
+type TypeHostingMode =
 	"InProcess" | "Child" | "Worker" | "External" | "None" | "Unsupported";
 
-export type { Type as default };
+export type { TypeHostingMode as default };

@@ -4,8 +4,16 @@
  * @module Protocol/Reply/Function/ReadExtHostFrameHeader
  */
 
-/** Header fields of one serialized RPCProtocol frame. */
-export interface ExtHostFrameHeader {
+import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+/** Typed body of one serialized RPCProtocol frame header Container row. */
+export interface ExtHostFrameHeaderBody {
 	readonly Type: number;
 
 	readonly RequestID: number;
@@ -14,6 +22,26 @@ export interface ExtHostFrameHeader {
 
 	readonly Method?: string;
 }
+
+export interface ExtHostFrameHeaderKind extends Kind {
+	readonly Body: ExtHostFrameHeaderBody;
+
+	readonly Name: "ExtHostFrameHeader";
+
+	readonly Facets: NoFacets;
+}
+
+/** Header fields of one serialized RPCProtocol frame Container row. */
+export type ExtHostFrameHeader = Container<ExtHostFrameHeaderKind>;
+
+const CreateExtHostFrameHeader = (
+	Body: ExtHostFrameHeaderBody,
+): ExtHostFrameHeader =>
+	CreateContainer<ExtHostFrameHeaderKind>(
+		`ExtHostFrameHeader:${Body.Type}:${Body.RequestID}`,
+
+		Body,
+	);
 
 const Decoder = new TextDecoder();
 
@@ -63,7 +91,7 @@ export default (Input: unknown): ExtHostFrameHeader | undefined => {
 			}
 		}
 
-		return {
+		return CreateExtHostFrameHeader({
 			...(Method === undefined ? {} : { Method }),
 
 			...(RPCID === undefined ? {} : { RPCID }),
@@ -71,8 +99,8 @@ export default (Input: unknown): ExtHostFrameHeader | undefined => {
 			RequestID,
 
 			Type,
-		};
+		});
 	}
 
-	return { RequestID, Type };
+	return CreateExtHostFrameHeader({ RequestID, Type });
 };

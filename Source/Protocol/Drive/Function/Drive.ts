@@ -121,9 +121,9 @@ export default async (
 			return FailBoundary(
 				"$",
 
-				DecodedDelta.Diagnostic.Message,
+				DecodedDelta.Diagnostic.Body.Message,
 
-				DecodedDelta.Diagnostic.Code,
+				DecodedDelta.Diagnostic.Body.Code,
 			);
 		}
 

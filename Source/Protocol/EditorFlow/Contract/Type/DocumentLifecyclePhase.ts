@@ -6,6 +6,6 @@
 
 /** Lifecycle phases of one mirrored document. */
 
-type Type = "DocumentOpened" | "DocumentRemoved";
+type TypeDocumentLifecyclePhase = "DocumentOpened" | "DocumentRemoved";
 
-export type { Type as default };
+export type { TypeDocumentLifecyclePhase as default };

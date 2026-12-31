@@ -54,7 +54,7 @@ export default (
 
 	Arguments: readonly unknown[],
 ): Promise<unknown> => {
-	const Generation = Context.Generation;
+	const Generation = Context.Body.Generation;
 
 	return new Promise<unknown>((Resolve, Reject) => {
 		let Settled = false;
@@ -78,8 +78,8 @@ export default (
 
 			Unsubscribe = undefined;
 
-			if (ReplyState.Pending.get(Context.RequestID) === Entry) {
-				ReplyState.Pending.delete(Context.RequestID);
+			if (ReplyState.Pending.get(Context.Body.RequestID) === Entry) {
+				ReplyState.Pending.delete(Context.Body.RequestID);
 			}
 		};
 
@@ -110,35 +110,35 @@ export default (
 
 			Method,
 
-			RequestID: Context.RequestID,
+			RequestID: Context.Body.RequestID,
 
 			Route,
 
 			Settle: (Envelope: ReplyEnvelope) => {
-				if (Envelope.Kind === "Result") {
-					SettleResult(Envelope.Value);
+				if (Envelope.Body.Kind === "Result") {
+					SettleResult(Envelope.Body.Value);
 
 					return;
 				}
 
-				const Error = Envelope.Error;
+				const Error = Envelope.Body.Error;
 
 				SettleFailure(
 					CreateReplyError(
-						(Error?.code as ErrorCode | undefined) ??
+						(Error?.Body.code as ErrorCode | undefined) ??
 							ErrorCode.HandlerFailed,
 
-						Error?.message ??
+						Error?.Body.message ??
 							`Cocoon:ReplyRouting:RendererError:${Surface}/${Method}`,
 
 						{
 							Method,
 
-							RequestID: String(Context.RequestID),
+							RequestID: String(Context.Body.RequestID),
 
 							Surface,
 
-							...(Error?.details ?? {}),
+							...(Error?.Body.details ?? {}),
 						},
 					),
 				);
@@ -146,10 +146,10 @@ export default (
 
 			Surface,
 
-			Wire: Route.Method ?? Method,
+			Wire: Route.Body.Method ?? Method,
 		};
 
-		const Existing = ReplyState.Pending.get(Context.RequestID);
+		const Existing = ReplyState.Pending.get(Context.Body.RequestID);
 
 		if (Existing) {
 			Existing.Cancel(
@@ -161,7 +161,7 @@ export default (
 					{
 						Method,
 
-						RequestID: String(Context.RequestID),
+						RequestID: String(Context.Body.RequestID),
 
 						Surface,
 					},
@@ -171,7 +171,7 @@ export default (
 			);
 		}
 
-		ReplyState.Pending.set(Context.RequestID, Entry);
+		ReplyState.Pending.set(Context.Body.RequestID, Entry);
 
 		const TimeoutMs = ReplyState.TimeoutMs;
 
@@ -188,7 +188,7 @@ export default (
 						{
 							Method,
 
-							RequestID: String(Context.RequestID),
+							RequestID: String(Context.Body.RequestID),
 
 							Surface,
 
@@ -213,7 +213,7 @@ export default (
 					{
 						Method,
 
-						RequestID: String(Context.RequestID),
+						RequestID: String(Context.Body.RequestID),
 
 						Surface,
 					},
@@ -239,7 +239,7 @@ export default (
 						{
 							Method,
 
-							RequestID: String(Context.RequestID),
+							RequestID: String(Context.Body.RequestID),
 
 							Surface,
 						},

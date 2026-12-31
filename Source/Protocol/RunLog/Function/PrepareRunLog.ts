@@ -8,6 +8,8 @@ import fs from "node:fs";
 
 import path from "node:path";
 
+import { CreateRunLogRecordRow } from "../Interface/RunLogRecord.js";
+
 import type RunLogRecord from "../Interface/RunLogRecord.js";
 
 import BuildRunHeader from "./BuildRunHeader.js";
@@ -33,7 +35,7 @@ export default (
 
 		"runs",
 
-		Identity.RunID,
+		Identity.Body.RunID,
 	);
 
 	const LogPath = path.join(Directory, "exthost.log");
@@ -51,9 +53,10 @@ export default (
 		fs.writeFileSync(LogPath, Header, { encoding: "utf8", flag: "a" });
 	}
 
-	const Record: RunLogRecord = {
+	const Record: RunLogRecord = CreateRunLogRecordRow({
 		Schema: "land.exthost-run/1",
-		...Identity,
+
+		...Identity.Body,
 
 		BaseLogsDirectory,
 
@@ -66,9 +69,9 @@ export default (
 		PointerPath,
 
 		Header,
-	};
+	});
 
-	const Serialized = `${JSON.stringify(Record, null, 2)}\n`;
+	const Serialized = `${JSON.stringify(Record.Body, null, 2)}\n`;
 
 	fs.writeFileSync(MetadataPath, Serialized, "utf8");
 

@@ -5,11 +5,22 @@
  *
  * ## Contract
  *
- * - Every rejected frame carries at least one `FrameDiagnostic`.
+ * - Every rejected frame carries at least one `FrameDiagnostic` Container row
+ *   (`Container<FrameDiagnosticKind>`) whose typed fields live in `.Body`.
  * - `Code` is a stable machine-readable token, `Offset` is a non-negative byte
  *   offset into the rejected frame (or `-1` when no offset applies), and
  *   `Message` is a human-readable explanation without payload contents.
+ * - `CreateFrameDiagnostic` is the one constructor; identity is
+ *   `FrameDiagnostic:<Code>:<Offset>`.
  */
+
+import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
 
 export type FrameDiagnosticCode =
 	| "EmptyFrame"
@@ -39,7 +50,8 @@ export type FrameDiagnosticCode =
 	| "TrailingBytes"
 	| "UnexpectedFailure";
 
-export interface FrameDiagnostic {
+/** Typed body of one rejected-frame diagnostic Container row. */
+export interface FrameDiagnosticBody {
 	readonly Code: FrameDiagnosticCode;
 
 	readonly Severity: "Error";
@@ -48,3 +60,29 @@ export interface FrameDiagnostic {
 
 	readonly Message: string;
 }
+
+/** Kind schema of one rejected-frame diagnostic Container row. */
+export interface FrameDiagnosticKind extends Kind {
+	readonly Body: FrameDiagnosticBody;
+
+	readonly Name: "FrameDiagnostic";
+
+	readonly Facets: NoFacets;
+}
+
+/** Structured diagnostic Container row for one rejected ext-host frame. */
+export type FrameDiagnostic = Container<FrameDiagnosticKind>;
+
+/** Build one diagnostic Container row with deterministic identity. */
+export const CreateFrameDiagnostic = (
+	Code: FrameDiagnosticCode,
+
+	Offset: number,
+
+	Message: string,
+): FrameDiagnostic =>
+	CreateContainer<FrameDiagnosticKind>(
+		`FrameDiagnostic:${Code}:${Offset}`,
+
+		{ Code, Message, Offset, Severity: "Error" },
+	);

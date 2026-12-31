@@ -60,7 +60,10 @@ import {
 	EncodeExtHostRequestFrame,
 } from "../../../Validation/EncodeExtHostFrame.js";
 
-import type { ValidatedRequestFrame } from "../../../Validation/ValidatedExtHostFrame.js";
+import type {
+	ValidatedExtHostFrame,
+	ValidatedRequestFrame,
+} from "../../../Validation/ValidatedExtHostFrame.js";
 
 import ExtensionHostMessageMethod from "../../Value/ExtensionHostMessageMethod.js";
 
@@ -86,30 +89,26 @@ interface SCMFramePlan {
 }
 
 /** Whether a validated frame is an SCM request row on the raw relay. */
-export const IsSCMFrame = (Frame: {
-	readonly Kind: string;
-
-	readonly Method?: string;
-}): boolean =>
-	Frame.Kind === "Request" &&
-	typeof Frame.Method === "string" &&
-	Frame.Method.startsWith("$scm:");
+export const IsSCMFrame = (Frame: ValidatedExtHostFrame): boolean =>
+	Frame.Body.Kind === "Request" &&
+	typeof Frame.Body.Method === "string" &&
+	Frame.Body.Method.startsWith("$scm:");
 
 /** Classifies one SCM request frame for coalescing; undefined keeps it separate. */
 export const PlanSCMFrame = (
 	Frame: ValidatedRequestFrame,
 ): SCMFramePlan | undefined => {
-	if (Frame.MessageType !== 1) return undefined;
+	if (Frame.Body.MessageType !== 1) return undefined;
 
-	if (!Frame.Method.startsWith("$scm:")) return undefined;
+	if (!Frame.Body.Method.startsWith("$scm:")) return undefined;
 
-	if (!CanFold(Frame.Method, Frame.Arguments)) return undefined;
+	if (!CanFold(Frame.Body.Method, Frame.Body.Arguments)) return undefined;
 
-	const Plan = Classify(Frame.Method, SCMSurface, Frame.Arguments);
+	const Plan = Classify(Frame.Body.Method, SCMSurface, Frame.Body.Arguments);
 
 	if (Plan.Key === undefined) return undefined;
 
-	return { Key: Plan.Key, WireMethod: Frame.Method };
+	return { Key: Plan.Key, WireMethod: Frame.Body.Method };
 };
 
 /** Appends one frame to the ordered relay queue and tracks pending relay load. */
@@ -202,14 +201,14 @@ const RefuseSCMFrame = (
 
 	Reason: string,
 ): false => {
-	const Message = `Cocoon:SCMRelay:Backpressure:${Reason}:${Frame.Method}`;
+	const Message = `Cocoon:SCMRelay:Backpressure:${Reason}:${Frame.Body.Method}`;
 
 	SCMRelayState.Refused += 1;
 
-	const Pending = ReplyState.Pending.get(Frame.RequestID);
+	const Pending = ReplyState.Pending.get(Frame.Body.RequestID);
 
 	if (Pending) {
-		ReplyState.Pending.delete(Frame.RequestID);
+		ReplyState.Pending.delete(Frame.Body.RequestID);
 
 		Pending.Cancel(
 			CreateReplyError(
@@ -218,9 +217,9 @@ const RefuseSCMFrame = (
 				Message,
 
 				{
-					Method: Frame.Method,
+					Method: Frame.Body.Method,
 
-					RequestID: String(Frame.RequestID),
+					RequestID: String(Frame.Body.RequestID),
 				},
 
 				"Unavailable",
@@ -228,7 +227,7 @@ const RefuseSCMFrame = (
 		);
 	} else {
 		WriteExtHostFrame(
-			EncodeExtHostErrorReplyFrame(Frame.RequestID, Message),
+			EncodeExtHostErrorReplyFrame(Frame.Body.RequestID, Message),
 		);
 	}
 
@@ -272,7 +271,7 @@ const StartBatch = (
 	Plan: SCMFramePlan,
 ): void => {
 	const Batch: SCMRelayBatch = {
-		Arguments: [...Frame.Arguments],
+		Arguments: [...Frame.Body.Arguments],
 
 		BaseBytes: Bytes,
 
@@ -282,9 +281,9 @@ const StartBatch = (
 
 		Key: Plan.Key,
 
-		RPCID: Frame.RPCID,
+		RPCID: Frame.Body.RPCID,
 
-		RequestID: Frame.RequestID,
+		RequestID: Frame.Body.RequestID,
 
 		WireMethod: Plan.WireMethod,
 	};
@@ -345,18 +344,18 @@ export const QueueSCMFrame = (
 		Batch &&
 		Batch.Key === Plan.Key &&
 		Batch.WireMethod === Plan.WireMethod &&
-		Batch.RPCID === Frame.RPCID &&
+		Batch.RPCID === Frame.Body.RPCID &&
 		Batch.Folded.length + 1 < SCMRelayLimits.MaxBatchFrames &&
 		Batch.Bytes + Bytes.byteLength <= SCMRelayLimits.MaxBatchBytes
 	) {
 		Batch.Arguments = Fold(Batch.WireMethod, Batch.Arguments, [
-			Frame.Arguments,
+			Frame.Body.Arguments,
 		]);
 
 		Batch.Folded.push({
-			Arguments: Frame.Arguments,
+			Arguments: Frame.Body.Arguments,
 
-			RequestID: Frame.RequestID,
+			RequestID: Frame.Body.RequestID,
 		});
 
 		Batch.Bytes += Bytes.byteLength;

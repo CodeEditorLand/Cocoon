@@ -5,6 +5,6 @@
  */
 
 /** Parsed `DebugServer` layer mode. */
-type Type = "off" | "mountain" | "cocoon" | "both";
+type TypeLayerMode = "off" | "mountain" | "cocoon" | "both";
 
-export type { Type as default };
+export type { TypeLayerMode as default };

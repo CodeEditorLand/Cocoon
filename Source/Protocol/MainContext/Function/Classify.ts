@@ -39,10 +39,10 @@ export default (Name: string, Method: string): Classification => {
 	const GeneratedRow = Find_Method(Surface, Method);
 
 	if (GeneratedRow) {
-		const Kind = GeneratedRow.Kind;
+		const Kind = GeneratedRow.Body.Kind;
 
 		return {
-			Evidence: GeneratedRow.Evidence,
+			Evidence: GeneratedRow.Body.Evidence,
 
 			Kind,
 

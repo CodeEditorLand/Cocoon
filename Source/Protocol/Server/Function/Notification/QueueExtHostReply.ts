@@ -65,9 +65,9 @@ export default (Bytes: Uint8Array): boolean => {
 			"[cocoon] quarantined malformed ext-host frame:",
 
 			JSON.stringify({
-				ByteLength: Record.ByteLength,
-				Diagnostics: Record.Diagnostics,
-				Fingerprint: Record.Fingerprint,
+				ByteLength: Record.Body.ByteLength,
+				Diagnostics: Record.Body.Diagnostics,
+				Fingerprint: Record.Body.Fingerprint,
 			}),
 		);
 
@@ -84,7 +84,7 @@ export default (Bytes: Uint8Array): boolean => {
 	// Raw-relayed SCM updates are coalesced at this source before they enter
 	// the Mountain/extensionHostMessage relay; the coalescer preserves source
 	// order, settles folded reply correlations and bounds the pending batch.
-	if (IsSCMFrame(Frame) && Frame.Kind === "Request") {
+	if (IsSCMFrame(Frame) && Frame.Body.Kind === "Request") {
 		return QueueSCMFrame(Frame, Bytes);
 	}
 

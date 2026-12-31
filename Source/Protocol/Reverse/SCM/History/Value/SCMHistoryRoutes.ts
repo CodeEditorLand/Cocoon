@@ -21,9 +21,9 @@ for (const Entry of SCMHistoryMethodTable) {
 		SCMHistoryRoutes,
 
 		CreateGeneratedRoutes("Request", [
-			Entry.Wire,
+			Entry.Body.Wire,
 
-			`ExtHostSCM$${Entry.Proxy.slice(1)}`,
+			`ExtHostSCM$${Entry.Body.Proxy.slice(1)}`,
 		]),
 	);
 }

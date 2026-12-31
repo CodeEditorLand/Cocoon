@@ -5,6 +5,6 @@
  */
 
 /** Upstream worker entry kind: the browser DOM worker or the Node process. */
-type Type = "Browser" | "Node";
+type TypeWorkerEntryKind = "Browser" | "Node";
 
-export type { Type as default };
+export type { TypeWorkerEntryKind as default };

@@ -29,6 +29,20 @@ import {
 	type SurfaceDescriptorRow,
 } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
+import {
+	CreateContainer,
+	ToContainerCount,
+	ToContainerWeight,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	ContainerCount,
+	ContainerWeight,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
 export type MainThreadOwner = "StockRenderer" | "Mountain" | "Split";
 
 export type MainThreadOwnershipOwner = MainThreadOwner | "Unclassified";
@@ -90,8 +104,8 @@ export interface MainThreadOwnershipDecision {
 export const SurfaceDescriptorMainThreadRows: readonly SurfaceDescriptorRow[] =
 	SurfaceDescriptorRows.filter(
 		(Row) =>
-			Row.Kind === "MainThreadProtocol" &&
-			Row.Family === "MainThreadProtocol",
+			Row.Body.Kind === "MainThreadProtocol" &&
+			Row.Body.Family === "MainThreadProtocol",
 	);
 
 const NormalizeSurface = (Surface: string | undefined): string | undefined => {
@@ -116,20 +130,20 @@ const GuardOf = (Text: string): MainThreadGuard | null => {
 };
 
 const RegisterOf = (Row: SurfaceDescriptorRow): boolean =>
-	/^\$register/i.test(Row.Member);
+	/^\$register/i.test(Row.Body.Member);
 
 const RawRelayOf = (Row: SurfaceDescriptorRow): boolean =>
-	Row.Owner === "StockRenderer";
+	Row.Body.Owner === "StockRenderer";
 
 const StockReplyOf = (Row: SurfaceDescriptorRow): MainThreadStockReply =>
-	Row.ReplyPolicy === "AwaitRenderer" ? "AwaitRenderer" : "None";
+	Row.Body.ReplyPolicy === "AwaitRenderer" ? "AwaitRenderer" : "None";
 
 const MountainReplyOf = (Row: SurfaceDescriptorRow): MainThreadMountainReply =>
 	RawRelayOf(Row) ? "None" : "RelayResult";
 
 const SideEffectOf = (Row: SurfaceDescriptorRow): string =>
-	Row.EffectPolicy && Row.EffectPolicy !== "None"
-		? Row.EffectPolicy
+	Row.Body.EffectPolicy && Row.Body.EffectPolicy !== "None"
+		? Row.Body.EffectPolicy
 		: "StockOnly";
 
 const RowDecision = (
@@ -138,13 +152,13 @@ const RowDecision = (
 	Method: string,
 ): MainThreadOwnershipDecision => {
 	if (
-		typeof Row.Owner !== "string" ||
-		!["StockRenderer", "Mountain", "Split"].includes(Row.Owner) ||
-		typeof Row.ReplyPolicy !== "string" ||
-		!["AwaitRenderer", "NoReply"].includes(Row.ReplyPolicy)
+		typeof Row.Body.Owner !== "string" ||
+		!["StockRenderer", "Mountain", "Split"].includes(Row.Body.Owner) ||
+		typeof Row.Body.ReplyPolicy !== "string" ||
+		!["AwaitRenderer", "NoReply"].includes(Row.Body.ReplyPolicy)
 	) {
 		throw new Error(
-			`Ownership: descriptor row ${Row.ID ?? "${Shape}/${Method}"} lacks explicit contract fields; regenerate SurfaceDescriptor.ts instead of defaulting ownership`,
+			`Ownership: descriptor row ${Row.NoticeID ?? "${Shape}/${Method}"} lacks explicit contract fields; regenerate SurfaceDescriptor.ts instead of defaulting ownership`,
 		);
 	}
 
@@ -153,7 +167,7 @@ const RowDecision = (
 
 	EventForwarding: "None",
 
-	Guard: GuardOf(Row.Guard),
+	Guard: GuardOf(Row.Body.Guard),
 
 	Method,
 
@@ -161,15 +175,15 @@ const RowDecision = (
 
 	MountainReply: MountainReplyOf(Row),
 
-	ObjectKey: Row.Key || "string",
+	ObjectKey: Row.Body.Key || "string",
 
 	Origin: "ExtHost",
 
-	Owner: Row.Owner as MainThreadOwner,
+	Owner: Row.Body.Owner as MainThreadOwner,
 
 	RawRelay: RawRelayOf(Row),
 
-	Reason: `${Row.ID} owner=${Row.Owner} reply=${Row.ReplyPolicy} guard=${Row.Guard}`,
+	Reason: `${Row.NoticeID} owner=${Row.Body.Owner} reply=${Row.Body.ReplyPolicy} guard=${Row.Body.Guard}`,
 
 	Register: RegisterOf(Row),
 
@@ -192,11 +206,11 @@ const RawDecision = (
 
 	const Uniform = Rows.every(
 		(Row) =>
-			Row.Owner === First.Owner &&
+			Row.Body.Owner === First.Body.Owner &&
 			RawRelayOf(Row) === RawRelayOf(First) &&
 			StockReplyOf(Row) === StockReplyOf(First) &&
 			SideEffectOf(Row) === SideEffectOf(First) &&
-			Row.Guard === First.Guard,
+			Row.Body.Guard === First.Body.Guard,
 	);
 
 	if (!Uniform) {
@@ -207,7 +221,7 @@ const RawDecision = (
 		);
 	}
 
-	const Base = RowDecision(First, First.Shape, Wire);
+	const Base = RowDecision(First, First.Body.Shape, Wire);
 
 	return {
 		Classification: "RawMethodContract",
@@ -310,8 +324,8 @@ const RowsByKey = new Map<string, SurfaceDescriptorRow>();
 
 const RowsByBareMethod = new Map<string, SurfaceDescriptorRow[]>();
 
-/** One descriptor-derived measurement row for a reply refusal. */
-export interface SurfaceDescriptorMeasurementRow {
+/** Typed body of one descriptor-derived refusal measurement Container row. */
+export interface SurfaceDescriptorMeasurementRowBody {
 	readonly ID: string;
 
 	readonly Kind: string;
@@ -328,39 +342,59 @@ export interface SurfaceDescriptorMeasurementRow {
 
 	readonly Codec: string;
 
-	readonly Weight: number;
+	readonly Weight: ContainerWeight;
 
-	readonly Count: number;
+	readonly Count: ContainerCount;
 }
 
-const SurfaceMeasurements = new Map<
-	string,
-	Omit<SurfaceDescriptorMeasurementRow, "Count">
->();
+export interface SurfaceDescriptorMeasurementRowKind extends Kind {
+	readonly Body: SurfaceDescriptorMeasurementRowBody;
+
+	readonly Name: "SurfaceDescriptorMeasurementRow";
+
+	readonly Facets: NoFacets;
+}
+
+/** One descriptor-derived measurement row for a reply refusal. */
+export type SurfaceDescriptorMeasurementRow =
+	Container<SurfaceDescriptorMeasurementRowKind>;
+
+const SurfaceMeasurements = new Map<string, SurfaceDescriptorMeasurementRowBody>();
 
 const RefusalCounts = new Map<string, number>();
 
 const MeasurementRowOf = (
 	Row: SurfaceDescriptorRow,
-): Omit<SurfaceDescriptorMeasurementRow, "Count"> => ({
-	Codec: Row.Codec,
+): SurfaceDescriptorMeasurementRowBody => ({
+	Codec: Row.Body.Codec,
 
-	EffectPolicy: Row.EffectPolicy,
+	Count: ToContainerCount(0),
 
-	Guard: Row.Guard,
+	EffectPolicy: Row.Body.EffectPolicy,
 
-	ID: Row.ID,
+	Guard: Row.Body.Guard,
 
-	Kind: Row.Kind,
+	ID: Row.NoticeID,
 
-	Owner: Row.Owner,
+	Kind: Row.Body.Kind,
 
-	Pattern: Row.Pattern,
+	Owner: Row.Body.Owner,
 
-	ReplyPolicy: Row.ReplyPolicy,
+	Pattern: Row.Body.Pattern,
 
-	Weight: Row.Weight,
+	ReplyPolicy: Row.Body.ReplyPolicy,
+
+	Weight: ToContainerWeight(Row.Body.Weight),
 });
+
+const MeasurementContainerOf = (
+	Body: SurfaceDescriptorMeasurementRowBody,
+): SurfaceDescriptorMeasurementRow =>
+	CreateContainer<SurfaceDescriptorMeasurementRowKind>(
+		`SurfaceDescriptorMeasurement:${Body.ID}`,
+
+		Body,
+	);
 
 /** Descriptor-derived measurement row for one MainThread call, if generated. */
 export const SurfaceDescriptorMeasurement = (
@@ -380,7 +414,11 @@ export const SurfaceDescriptorMeasurement = (
 
 	const Base = MeasurementRowOf(Row);
 
-	return { ...Base, Count: RefusalCounts.get(Base.ID) ?? 0 };
+	return MeasurementContainerOf({
+		...Base,
+
+		Count: ToContainerCount(RefusalCounts.get(Base.ID) ?? 0),
+	});
 };
 
 /** Records one descriptor-keyed refusal measurement row (EffectLedger row). */
@@ -401,21 +439,26 @@ export const RecordSurfaceRefusal = (
 
 	const Base = MeasurementRowOf(Row);
 
-	SurfaceMeasurements.set(Base.ID, Base);
-
 	const Count = (RefusalCounts.get(Base.ID) ?? 0) + 1;
 
 	RefusalCounts.set(Base.ID, Count);
 
-	return { ...Base, Count };
+	const Body = { ...Base, Count: ToContainerCount(Count) };
+
+	SurfaceMeasurements.set(Base.ID, Body);
+
+	return MeasurementContainerOf(Body);
 };
 
 /** Descriptor-derived refusal measurement rows for the current session. */
 export const SnapshotSurfaceMeasurements = (): readonly SurfaceDescriptorMeasurementRow[] =>
-	[...SurfaceMeasurements.values()].map((Row) => ({
-		...Row,
-		Count: RefusalCounts.get(Row.ID) ?? 0,
-	}));
+	[...SurfaceMeasurements.values()].map((Body) =>
+		MeasurementContainerOf({
+			...Body,
+
+			Count: ToContainerCount(RefusalCounts.get(Body.ID) ?? 0),
+		}),
+	);
 
 /** Clears the descriptor-derived refusal measurement rows. */
 export const ClearSurfaceMeasurements = (): void => {
@@ -425,9 +468,9 @@ export const ClearSurfaceMeasurements = (): void => {
 };
 
 for (const Row of SurfaceDescriptorMainThreadRows) {
-	RowsByKey.set(`${Row.Shape}/${Row.Member}`, Row);
+	RowsByKey.set(`${Row.Body.Shape}/${Row.Body.Member}`, Row);
 
-	const Bare = NormalizeMethod(Row.Member);
+	const Bare = NormalizeMethod(Row.Body.Member);
 
 	const Group = RowsByBareMethod.get(Bare);
 
@@ -447,7 +490,7 @@ const CountOwners = (
 	};
 
 	for (const Row of Rows) {
-		const Owner = Row.Owner as MainThreadOwner;
+		const Owner = Row.Body.Owner as MainThreadOwner;
 
 		if (Owner in Counts) Counts[Owner] += 1;
 	}
@@ -465,7 +508,7 @@ const RawOwnerCounts = (): Record<MainThreadOwner, number> => {
 	};
 
 	for (const Rows of RowsByBareMethod.values()) {
-		const Owner = Rows[0]!.Owner as MainThreadOwner;
+		const Owner = Rows[0]!.Body.Owner as MainThreadOwner;
 
 		if (Owner in Counts) Counts[Owner] += 1;
 	}
@@ -511,7 +554,7 @@ export const MainThreadOwnershipCounts = {
 
 	Rows: CountOwners(SurfaceDescriptorMainThreadRows),
 
-	ShapeCount: new Set(SurfaceDescriptorMainThreadRows.map((Row) => Row.Shape))
+	ShapeCount: new Set(SurfaceDescriptorMainThreadRows.map((Row) => Row.Body.Shape))
 		.size,
 } as const;
 

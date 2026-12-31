@@ -199,21 +199,21 @@ const ReplyJSONFrame = (
 const FrameMethod = (Bytes: Uint8Array): string => {
 	const Validated = ValidateExtHostFrame(Bytes);
 
-	if (!Validated.Accept || Validated.Frame.Kind !== "Request") {
+	if (!Validated.Accept || Validated.Frame.Body.Kind !== "Request") {
 		throw new Error("expected a validated request frame");
 	}
 
-	return Validated.Frame.Method;
+	return Validated.Frame.Body.Method;
 };
 
 const FrameArguments = (Bytes: Uint8Array): unknown[] => {
 	const Validated = ValidateExtHostFrame(Bytes);
 
-	if (!Validated.Accept || Validated.Frame.Kind !== "Request") {
+	if (!Validated.Accept || Validated.Frame.Body.Kind !== "Request") {
 		throw new Error("expected a validated request frame");
 	}
 
-	return [...Validated.Frame.Arguments];
+	return [...Validated.Frame.Body.Arguments];
 };
 
 const RelayedFrames = (): Uint8Array[] =>
@@ -340,13 +340,15 @@ describe("SCM raw-relay burst coalescing", () => {
 		expect(Relay).not.toHaveBeenCalled();
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			BatchFrames: 3,
+			Body: {
+				BatchFrames: 3,
 
-			Batches: 0,
+				Batches: 0,
 
-			Coalesced: 2,
+				Coalesced: 2,
 
-			PendingRelayFrames: 0,
+				PendingRelayFrames: 0,
+			},
 		});
 
 		FlushSCMRelayBatch();
@@ -361,7 +363,7 @@ describe("SCM raw-relay burst coalescing", () => {
 
 		expect(Validated.Accept).toBe(true);
 
-		if (!Validated.Accept || Validated.Frame.Kind !== "Request") return;
+		if (!Validated.Accept || Validated.Frame.Body.Kind !== "Request") return;
 
 		expect(Validated.Frame).toMatchObject({
 			Kind: "Request",
@@ -375,7 +377,7 @@ describe("SCM raw-relay burst coalescing", () => {
 			RequestID: 10,
 		});
 
-		expect(Validated.Frame.Arguments).toEqual([
+		expect(Validated.Frame.Body.Arguments).toEqual([
 			0,
 
 			[
@@ -388,11 +390,13 @@ describe("SCM raw-relay burst coalescing", () => {
 		]);
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			BatchFrames: 0,
+			Body: {
+				BatchFrames: 0,
 
-			Batches: 1,
+				Batches: 1,
 
-			Coalesced: 2,
+				Coalesced: 2,
+			},
 		});
 	});
 
@@ -469,7 +473,7 @@ describe("SCM raw-relay burst coalescing", () => {
 
 		expect(FrameArguments(Relayed[3]!)).toEqual([0, ["new"]]);
 
-		expect(SCMRelaySnapshot().Coalesced).toBe(4);
+		expect(SCMRelaySnapshot().Body.Coalesced).toBe(4);
 	});
 
 	it("relays a single-frame SCM batch with its original bytes unchanged", async () => {
@@ -492,9 +496,11 @@ describe("SCM raw-relay burst coalescing", () => {
 		expect(Relayed[0]).toEqual(Frame);
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			Batches: 1,
+			Body: {
+				Batches: 1,
 
-			Coalesced: 0,
+				Coalesced: 0,
+			},
 		});
 	});
 
@@ -524,9 +530,11 @@ describe("SCM raw-relay burst coalescing", () => {
 		expect(FrameMethod(Relayed[0]!)).toBe("$scm:updateGroupLabel");
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			BatchFrames: 0,
+			Body: {
+				BatchFrames: 0,
 
-			Batches: 1,
+				Batches: 1,
+			},
 		});
 	});
 
@@ -676,11 +684,13 @@ describe("SCM raw-relay burst coalescing", () => {
 		}
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			BatchFrames: 1,
+			Body: {
+				BatchFrames: 1,
 
-			Batches: 1,
+				Batches: 1,
 
-			Coalesced: SCMRelayLimits.MaxBatchFrames - 1,
+				Coalesced: SCMRelayLimits.MaxBatchFrames - 1,
+			},
 		});
 
 		FlushSCMRelayBatch();
@@ -706,9 +716,11 @@ describe("SCM raw-relay burst coalescing", () => {
 		expect(SecondSplices).toHaveLength(1);
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			Batches: 2,
+			Body: {
+				Batches: 2,
 
-			Coalesced: SCMRelayLimits.MaxBatchFrames - 1,
+				Coalesced: SCMRelayLimits.MaxBatchFrames - 1,
+			},
 		});
 	});
 
@@ -783,7 +795,7 @@ describe("SCM raw-relay burst coalescing", () => {
 
 		expect(Relayed[5]).toEqual(Cancel);
 
-		expect(SCMRelaySnapshot().Coalesced).toBe(0);
+		expect(SCMRelaySnapshot().Body.Coalesced).toBe(0);
 	});
 
 	it("resets the pending batch and counters at an ext-host session boundary", () => {
@@ -797,20 +809,22 @@ describe("SCM raw-relay burst coalescing", () => {
 			),
 		).toBe(true);
 
-		expect(SCMRelaySnapshot().BatchFrames).toBe(1);
+		expect(SCMRelaySnapshot().Body.BatchFrames).toBe(1);
 
 		DetachExtHost(Sink);
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			BatchFrames: 0,
+			Body: {
+				BatchFrames: 0,
 
-			Batches: 0,
+				Batches: 0,
 
-			Coalesced: 0,
+				Coalesced: 0,
 
-			PendingRelayFrames: 0,
+				PendingRelayFrames: 0,
 
-			Refused: 0,
+				Refused: 0,
+			},
 		});
 
 		FlushSCMRelayBatch();
@@ -903,7 +917,7 @@ describe("SCM raw-relay reply fan-out", () => {
 
 		await expect(FoldedB).resolves.toBeUndefined();
 
-		expect(SCMRelaySnapshot().FannedOutReplies).toBe(2);
+		expect(SCMRelaySnapshot().Body.FannedOutReplies).toBe(2);
 
 		for (const RequestID of [700, 701, 702]) {
 			expect(ShouldSuppressCocoonReply(ControlFrame(7, RequestID))).toBe(
@@ -965,7 +979,7 @@ describe("SCM raw-relay reply fan-out", () => {
 			message: "scm boom",
 		});
 
-		expect(SCMRelaySnapshot().FannedOutReplies).toBe(1);
+		expect(SCMRelaySnapshot().Body.FannedOutReplies).toBe(1);
 	});
 
 	it("drops a duplicate base reply while still fanning out to folded waits", async () => {
@@ -1019,7 +1033,7 @@ describe("SCM raw-relay reply fan-out", () => {
 
 		await expect(Folded).resolves.toBeUndefined();
 
-		expect(SCMRelaySnapshot().FannedOutReplies).toBe(1);
+		expect(SCMRelaySnapshot().Body.FannedOutReplies).toBe(1);
 	});
 
 	it("cancels a stale-generation folded wait instead of fanning out", () => {
@@ -1097,7 +1111,7 @@ describe("SCM raw-relay backpressure", () => {
 			expect(QueueExtHostReply(Filler)).toBe(true);
 		}
 
-		expect(SCMRelaySnapshot().PendingRelayFrames).toBe(
+		expect(SCMRelaySnapshot().Body.PendingRelayFrames).toBe(
 			SCMRelayLimits.MaxPendingRelayFrames,
 		);
 
@@ -1124,11 +1138,13 @@ describe("SCM raw-relay backpressure", () => {
 		});
 
 		expect(SCMRelaySnapshot()).toMatchObject({
-			BatchFrames: 0,
+			Body: {
+				BatchFrames: 0,
 
-			Coalesced: 0,
+				Coalesced: 0,
 
-			Refused: 1,
+				Refused: 1,
+			},
 		});
 
 		Release();
@@ -1141,7 +1157,7 @@ describe("SCM raw-relay backpressure", () => {
 			SCMRelayLimits.MaxPendingRelayFrames,
 		);
 
-		expect(SCMRelaySnapshot().PendingRelayFrames).toBe(0);
+		expect(SCMRelaySnapshot().Body.PendingRelayFrames).toBe(0);
 
 		expect(Log).toHaveBeenCalledWith(
 			"[cocoon] refused SCM ext-host frame:",
@@ -1189,7 +1205,7 @@ describe("SCM raw-relay backpressure", () => {
 
 		expect(Validated.Accept).toBe(true);
 
-		if (Validated.Accept && Validated.Frame.Kind === "ReplyErrError") {
+		if (Validated.Accept && Validated.Frame.Body.Kind === "ReplyErrError") {
 			expect(Validated.Frame).toMatchObject({
 				Kind: "ReplyErrError",
 
@@ -1198,7 +1214,7 @@ describe("SCM raw-relay backpressure", () => {
 				RequestID: 810,
 			});
 
-			expect(Validated.Frame.Value).toMatchObject({
+			expect(Validated.Frame.Body.Value).toMatchObject({
 				$isError: true,
 
 				message: expect.stringContaining(
@@ -1207,7 +1223,7 @@ describe("SCM raw-relay backpressure", () => {
 			});
 		}
 
-		expect(SCMRelaySnapshot().Refused).toBe(1);
+		expect(SCMRelaySnapshot().Body.Refused).toBe(1);
 
 		expect(Log).toHaveBeenCalledWith(
 			"[cocoon] refused SCM ext-host frame:",

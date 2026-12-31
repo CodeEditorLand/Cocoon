@@ -138,8 +138,8 @@ to count in-flight storage RPCs for the exit gate and passes a telemetry hook.
 ### Configuration
 
 `Source/Configuration/Route.ts` mirrors [Vine][Vine] 🌿's route record and
-policy table: 80 route policies, 39 build profiles, 13 overlays, and 23
-[Mountain][Mountain] ⛰️ presets. `Source/Configuration/Variants.ts` defines
+policy table: 80 route policies, 48 build profiles, 17 overlays, and 25
+[Mountain][Mountain] ⛰️ presets (23 named + 2 extra). `Source/Configuration/Variants.ts` defines
 content variants, hosting rows, transport rows, and the selection functions.
 `Source/Configuration/BundlePlan.ts` writes the define and target files that
 `Rest Bundle` reads.

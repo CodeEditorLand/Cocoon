@@ -11,7 +11,7 @@ import type { ReplyRoute } from "../../Reply/Interface/ReplyRoute.js";
  * The source handler passes the already-resolved generated ownership route so
  * the transport does not resolve or translate it a second time.
  */
-type Type = (
+type TypeRelayHookType = (
 	Surface: string,
 
 	Method: string,
@@ -21,4 +21,4 @@ type Type = (
 	Route?: ReplyRoute,
 ) => any;
 
-export type { Type as default };
+export type { TypeRelayHookType as default };

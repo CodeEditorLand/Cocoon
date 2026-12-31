@@ -16,7 +16,10 @@ import type { ValidatedExtHostFrame } from "../../Validation/ValidatedExtHostFra
 
 import type { PendingRendererReply } from "../Interface/PendingRendererReply.js";
 
-import type { ReplyEnvelope } from "../Interface/ReplyEnvelope.js";
+import {
+	CreateReplyEnvelope,
+	type ReplyEnvelope,
+} from "../Interface/ReplyEnvelope.js";
 
 import CreateReplyError from "./CreateReplyError.js";
 
@@ -24,25 +27,26 @@ const ExceptionEnvelope = (
 	Pending: PendingRendererReply,
 
 	Error: ErrorWire,
-): ReplyEnvelope => ({
-	Error,
+): ReplyEnvelope =>
+	CreateReplyEnvelope({
+		Error,
 
-	Generation: Pending.Generation,
+		Generation: Pending.Generation,
 
-	Kind: "Exception",
+		Kind: "Exception",
 
-	Method: Pending.Method,
+		Method: Pending.Method,
 
-	ReplySource: "StockRenderer",
+		ReplySource: "StockRenderer",
 
-	RequestID: Pending.RequestID,
+		RequestID: Pending.RequestID,
 
-	RequestOrigin: Origin.ExtHost,
+		RequestOrigin: Origin.ExtHost,
 
-	Route: Pending.Route.Owner,
+		Route: Pending.Route.Body.Owner,
 
-	Surface: Pending.Surface,
-});
+		Surface: Pending.Surface,
+	});
 
 /** Decodes one validated reply frame into the pending request's typed envelope. */
 export default (
@@ -61,36 +65,36 @@ export default (
 
 		RequestOrigin: Origin.ExtHost,
 
-		Route: Pending.Route.Owner,
+		Route: Pending.Route.Body.Owner,
 
 		Surface: Pending.Surface,
 	};
 
-	if (Frame.Kind === "ReplyOKEmpty") {
-		return { ...Base, Kind: "Result", Value: undefined };
+	if (Frame.Body.Kind === "ReplyOKEmpty") {
+		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: undefined });
 	}
 
-	if (Frame.Kind === "ReplyOKVSBuffer") {
-		return { ...Base, Kind: "Result", Value: Frame.Value };
+	if (Frame.Body.Kind === "ReplyOKVSBuffer") {
+		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: Frame.Body.Value });
 	}
 
-	if (Frame.Kind === "ReplyOKJSON") {
-		return { ...Base, Kind: "Result", Value: Frame.Value };
+	if (Frame.Body.Kind === "ReplyOKJSON") {
+		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: Frame.Body.Value });
 	}
 
-	if (Frame.Kind === "ReplyOKJSONWithBuffers") {
-		return { ...Base, Kind: "Result", Value: Frame.Value };
+	if (Frame.Body.Kind === "ReplyOKJSONWithBuffers") {
+		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: Frame.Body.Value });
 	}
 
-	if (Frame.Kind === "ReplyErrError") {
+	if (Frame.Body.Kind === "ReplyErrError") {
 		return ExceptionEnvelope(
 			Pending,
 
-			SerializeError(Frame.Value, ErrorCode.HandlerFailed),
+			SerializeError(Frame.Body.Value, ErrorCode.HandlerFailed),
 		);
 	}
 
-	if (Frame.Kind === "ReplyErrEmpty") {
+	if (Frame.Body.Kind === "ReplyErrEmpty") {
 		return ExceptionEnvelope(
 			Pending,
 
@@ -109,7 +113,7 @@ export default (
 			CreateReplyError(
 				ErrorCode.InvalidFrame,
 
-				`Cocoon:ReplyRouting:UnexpectedRendererFrame:${Frame.Kind}`,
+				`Cocoon:ReplyRouting:UnexpectedRendererFrame:${Frame.Body.Kind}`,
 
 				{
 					Method: Pending.Method,

@@ -443,10 +443,11 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
 
     `Source/Configuration/Route.ts` owns the route record and Vine/Mountain
     policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
-    `TLSEnabled`). It mirrors 80 route rows, **39 build profiles** (including
-    `oxc-bundle` / `swc-bundle`) and 13 `.env.Land.*` overlays onto the **23
-    canonical [Mountain][Mountain] ⛰️ presets** (`ProfilePresets`, `Overlays`,
-    `MountainPresets`). `Source/Configuration/Variants.ts` preserves every
+    `TLSEnabled`). It mirrors 80 route rows, **48 build profiles** (including
+    `oxc-bundle` / `swc-bundle`) and 17 `.env.Land.*` overlays onto the **25
+    canonical [Mountain][Mountain] ⛰️ presets** (23 named + 2 extra Legacy/Offline)
+    (`ProfilePresets`, `Overlays`, `MountainPresets`), generated from
+    `Common::Domain::Route::{Profiles,Overlays,Routes}` + `RouteShell::Table`. `Source/Configuration/Variants.ts` preserves every
     [Cocoon][Cocoon] 🦋 build configuration as a mapping: `Main` (full sidecar
     composition root), `Child` (`LAND_EXTHOST_CHILD=1`,
     `Source/Bootstrap/Implementation/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +

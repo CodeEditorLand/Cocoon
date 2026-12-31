@@ -7,6 +7,6 @@
 import type Classification from "../Interface/Classification.js";
 
 /** Optional classifier override (defaults to generated `Classify`). */
-type Type = (Name: string, Method: string) => Classification;
+type TypeClassifier = (Name: string, Method: string) => Classification;
 
-export type { Type as default };
+export type { TypeClassifier as default };

@@ -52,7 +52,7 @@ const Root = path.resolve(Here, "..");
 const NativeRelay = Object.keys(NativeHandlers).filter((Key) => {
 	const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
-	return Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Kind === "Relay";
+	return Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Body.Kind === "Relay";
 }).length;
 
 const NativeUpstream = Object.keys(NativeHandlers).length - NativeRelay;
@@ -75,8 +75,8 @@ describe("MainContext receipt", () => {
 		};
 
 		for (const Shape of MAIN_CONTEXT_ROWS) {
-			for (const Method of Shape.Methods) {
-				const Row = Classify(Shape.Shape, Method);
+			for (const Method of Shape.Body.Methods) {
+				const Row = Classify(Shape.Body.Shape, Method);
 
 				Total += 1;
 

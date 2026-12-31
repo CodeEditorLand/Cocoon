@@ -12,7 +12,7 @@ import ReadExtHostFrameHeader from "./ReadExtHostFrameHeader.js";
 export default (Value: unknown): boolean => {
 	const Header = ReadExtHostFrameHeader(Value);
 
-	if (!Header || Header.Type < 7 || Header.Type > 12) return false;
+	if (!Header || Header.Body.Type < 7 || Header.Body.Type > 12) return false;
 
-	return ReplyState.Forwarded.delete(Header.RequestID);
+	return ReplyState.Forwarded.delete(Header.Body.RequestID);
 };

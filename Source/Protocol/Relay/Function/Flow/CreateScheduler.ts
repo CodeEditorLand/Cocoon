@@ -10,6 +10,18 @@ import {
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import {
+	CreateContainer,
+	ToContainerCount,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	ContainerCount,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
 import Classify from "./Classify.js";
 
 import Fold, { CanFold } from "./Fold.js";
@@ -44,24 +56,35 @@ interface Entry extends FlowRequest {
 	Bytes: number;
 }
 
-/** Counters exposed for diagnostics and tests. */
-export interface SchedulerSnapshot {
-	InFlight: number;
+/** Typed body of the Relay scheduler diagnostics snapshot Container row. */
+export interface SchedulerSnapshotBody {
+	InFlight: ContainerCount;
 
-	Queued: number;
+	Queued: ContainerCount;
 
-	QueuedBytes: number;
+	QueuedBytes: ContainerCount;
 
-	Coalesced: number;
+	Coalesced: ContainerCount;
 
-	Retried: number;
+	Retried: ContainerCount;
 
-	Rejected: number;
+	Rejected: ContainerCount;
 
-	Delivered: number;
+	Delivered: ContainerCount;
 
-	Failed: number;
+	Failed: ContainerCount;
 }
+
+export interface SchedulerSnapshotKind extends Kind {
+	readonly Body: SchedulerSnapshotBody;
+
+	readonly Name: "SchedulerSnapshot";
+
+	readonly Facets: NoFacets;
+}
+
+/** Counters exposed for diagnostics and tests as one Container row. */
+export type SchedulerSnapshot = Container<SchedulerSnapshotKind>;
 
 /**
  * Create one flow controller over `Send`.
@@ -302,23 +325,24 @@ export default (
 		return Promise_;
 	};
 
-	const Snapshot = (): SchedulerSnapshot => ({
-		Coalesced,
+	const Snapshot = (): SchedulerSnapshot =>
+		CreateContainer<SchedulerSnapshotKind>("SchedulerSnapshot", {
+			Coalesced: ToContainerCount(Coalesced),
 
-		Delivered,
+			Delivered: ToContainerCount(Delivered),
 
-		Failed,
+			Failed: ToContainerCount(Failed),
 
-		InFlight,
+			InFlight: ToContainerCount(InFlight),
 
-		Queued: Pending.length - Head,
+			Queued: ToContainerCount(Pending.length - Head),
 
-		QueuedBytes,
+			QueuedBytes: ToContainerCount(QueuedBytes),
 
-		Rejected,
+			Rejected: ToContainerCount(Rejected),
 
-		Retried,
-	});
+			Retried: ToContainerCount(Retried),
+		});
 
 	return { Snapshot, Submit };
 };

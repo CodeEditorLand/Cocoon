@@ -9,7 +9,10 @@ import {
 	type MainThreadOwnershipDecision,
 } from "../../Ownership/SurfaceDescriptorOwnership.js";
 
-import type { ReplyRoute } from "../Interface/ReplyRoute.js";
+import {
+	CreateReplyRoute,
+	type ReplyRoute,
+} from "../Interface/ReplyRoute.js";
 
 const WireOf = (Method: string): string =>
 	Method.startsWith("$") ? Method : `$${Method}`;
@@ -22,7 +25,7 @@ export default (Surface: string | undefined, Method: string): ReplyRoute => {
 		Method,
 	);
 
-	return {
+	return CreateReplyRoute({
 		Deferred: Decision.StockReply === "AwaitRenderer",
 
 		MountainForward: Decision.MountainForward,
@@ -42,5 +45,5 @@ export default (Surface: string | undefined, Method: string): ReplyRoute => {
 		...(Decision.Shape === undefined ? {} : { Shape: Decision.Shape }),
 
 		StockReply: Decision.StockReply,
-	};
+	});
 };

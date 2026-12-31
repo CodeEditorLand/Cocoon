@@ -6,7 +6,10 @@
 
 import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
-import type { ExtHostRequestContext } from "../Interface/ExtHostRequestContext.js";
+import {
+	CreateExtHostRequestContext,
+	type ExtHostRequestContext,
+} from "../Interface/ExtHostRequestContext.js";
 
 import ReplyState from "../Value/ReplyState.js";
 
@@ -56,7 +59,7 @@ export default (
 
 	ReplyState.Forwarded.delete(RequestID);
 
-	return {
+	return CreateExtHostRequestContext({
 		Generation: ReplyState.Generation,
 
 		MessageType,
@@ -68,5 +71,5 @@ export default (
 		...(RPCID === undefined ? {} : { RPCID }),
 
 		...(Shape === undefined ? {} : { Shape }),
-	};
+	});
 };

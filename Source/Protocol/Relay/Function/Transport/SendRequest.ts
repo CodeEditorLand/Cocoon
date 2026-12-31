@@ -284,11 +284,11 @@ export default (Request: FlowRequest): Promise<any> => {
 
 					if (!Decoded.Accept) {
 						FailBoundary(
-							Decoded.Diagnostic.Path,
+							Decoded.Diagnostic.Body.Path,
 
-							Decoded.Diagnostic.Message,
+							Decoded.Diagnostic.Body.Message,
 
-							Decoded.Diagnostic.Code,
+							Decoded.Diagnostic.Body.Code,
 						);
 					}
 

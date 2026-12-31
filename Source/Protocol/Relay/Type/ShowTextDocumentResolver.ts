@@ -10,7 +10,7 @@
  * `Protocol/EditorFlow`, so this module does not import the reverse state (or
  * the `Server` module that imports this one).
  */
-type Type = (
+type TypeShowTextDocumentResolver = (
 	URI: unknown,
 
 	Position: number,
@@ -18,4 +18,4 @@ type Type = (
 	TimeoutMs?: number,
 ) => Promise<string | undefined>;
 
-export type { Type as default };
+export type { TypeShowTextDocumentResolver as default };

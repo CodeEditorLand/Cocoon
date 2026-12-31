@@ -7,6 +7,6 @@
 import HookNames from "../Value/HookNames.js";
 
 /** Optional hook name. */
-type Type = (typeof HookNames)[number];
+type TypeHookName = (typeof HookNames)[number];
 
-export type { Type as default };
+export type { TypeHookName as default };

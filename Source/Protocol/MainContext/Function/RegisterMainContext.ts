@@ -149,7 +149,7 @@ export default (
 							const Context = CurrentExtHostRequest();
 
 							const AwaitRenderer =
-								Route.StockReply === "AwaitRenderer" &&
+								Route.Body.StockReply === "AwaitRenderer" &&
 								IsRendererRelayAvailable();
 
 							if (AwaitRenderer && Context) {
@@ -158,7 +158,7 @@ export default (
 								Ledger.Deferred += 1;
 
 								Ledger.Reasons[Key] =
-									Row.Reason || Route.Reason;
+									Row.Reason || Route.Body.Reason;
 
 								const Pending = AwaitRendererReply(
 									Context,

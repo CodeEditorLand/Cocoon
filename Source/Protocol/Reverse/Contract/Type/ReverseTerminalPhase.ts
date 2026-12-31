@@ -39,7 +39,7 @@
 
 /** Lifecycle phase of one extension-owned pseudoterminal. */
 
-type Type =
+type TypeReverseTerminalPhase =
 	| "PTYTerminalCreated"
 	| "Input"
 	| "Resize"
@@ -48,4 +48,4 @@ type Type =
 	| "Shutdown"
 	| "Closed";
 
-export type { Type as default };
+export type { TypeReverseTerminalPhase as default };

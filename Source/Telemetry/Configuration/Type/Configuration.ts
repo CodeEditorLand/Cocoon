@@ -5,10 +5,10 @@
  */
 
 /** OTLP settings read from the environment. */
-type Type = {
+type TypeConfigurationType = {
 	readonly Pipe: string;
 
 	readonly Emit: boolean;
 };
 
-export type { Type as default };
+export type { TypeConfigurationType as default };

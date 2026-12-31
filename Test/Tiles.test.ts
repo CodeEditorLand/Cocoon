@@ -76,7 +76,7 @@ import {
 
 const Declared = new Map<string, readonly string[]>();
 
-for (const Row of MAIN_CONTEXT_ROWS) Declared.set(Row.Shape, Row.Methods);
+for (const Row of MAIN_CONTEXT_ROWS) Declared.set(Row.Body.Shape, Row.Body.Methods);
 
 for (const Row of ReverseProtocolShapes) Declared.set(Row.Name, Row.Methods);
 
@@ -192,13 +192,13 @@ describe("Cocoon tile rows", () => {
 			if (Tile.Kind === "Native") {
 				expect(MainRow, Tile.ID).toBeDefined();
 
-				expect(MainRow!.State, Tile.ID).toBe("ProductTile");
+				expect(MainRow!.Body.State, Tile.ID).toBe("ProductTile");
 
-				expect(MainRow!.Corroborated, Tile.ID).toBe(true);
+				expect(MainRow!.Body.Corroborated, Tile.ID).toBe(true);
 
-				expect(MainRow!.Product, Tile.ID).toBe(true);
+				expect(MainRow!.Body.Product, Tile.ID).toBe(true);
 
-				expect(MainRow!.Methods, Tile.ID).toContain(Tile.Method);
+				expect(MainRow!.Body.Methods, Tile.ID).toContain(Tile.Method);
 			} else {
 				expect(MainRow, Tile.ID).toBeUndefined();
 

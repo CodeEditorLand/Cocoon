@@ -78,11 +78,11 @@
 
 /** Lifecycle phases of the per-dispatcher workspace mirror. */
 
-type Type =
+type TypeReverseWorkspacePhase =
 	| "Unloaded"
 	| "WorkspaceLoaded"
 	| "FolderAdded"
 	| "FolderRemoved"
 	| "WorkspaceDataAccepted";
 
-export type { Type as default };
+export type { TypeReverseWorkspacePhase as default };

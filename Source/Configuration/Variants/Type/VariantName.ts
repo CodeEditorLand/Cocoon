@@ -9,6 +9,6 @@ import type BuildModeName from "./BuildModeName.js";
 import type ContentVariantName from "./ContentVariantName.js";
 
 /** Every Cocoon variant name. */
-type Type = ContentVariantName | BuildModeName;
+type TypeVariantName = ContentVariantName | BuildModeName;
 
-export type { Type as default };
+export type { TypeVariantName as default };

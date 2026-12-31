@@ -30,6 +30,18 @@
 
 import type { Timer } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import {
+	CreateContainer,
+	ToContainerCount,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	ContainerCount,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
 /** One SCM request frame folded into a pending batch. */
 export interface SCMRelayFoldedCall {
 	readonly RequestID: number;
@@ -57,24 +69,35 @@ export interface SCMRelayBatch {
 	Bytes: number;
 }
 
-/** Counters and depth exposed for diagnostics and tests. */
-export interface SCMRelaySnapshot {
-	readonly BatchFrames: number;
+/** Typed body of the SCM raw-relay diagnostics snapshot Container row. */
+export interface SCMRelaySnapshotBody {
+	readonly BatchFrames: ContainerCount;
 
-	readonly BatchBytes: number;
+	readonly BatchBytes: ContainerCount;
 
-	readonly Batches: number;
+	readonly Batches: ContainerCount;
 
-	readonly Coalesced: number;
+	readonly Coalesced: ContainerCount;
 
-	readonly FannedOutReplies: number;
+	readonly FannedOutReplies: ContainerCount;
 
-	readonly PendingRelayBytes: number;
+	readonly PendingRelayBytes: ContainerCount;
 
-	readonly PendingRelayFrames: number;
+	readonly PendingRelayFrames: ContainerCount;
 
-	readonly Refused: number;
+	readonly Refused: ContainerCount;
 }
+
+export interface SCMRelaySnapshotKind extends Kind {
+	readonly Body: SCMRelaySnapshotBody;
+
+	readonly Name: "SCMRelaySnapshot";
+
+	readonly Facets: NoFacets;
+}
+
+/** Counters and depth exposed for diagnostics and tests as one Container row. */
+export type SCMRelaySnapshot = Container<SCMRelaySnapshotKind>;
 
 /** Static bounds for one ext-host session's SCM raw-relay coalescing. */
 export const SCMRelayLimits = {
@@ -134,24 +157,27 @@ const State: SCMRelayStateShape = {
 	Timer: undefined,
 };
 
-/** Current coalescing counters and pending depth. */
-export const SCMRelaySnapshot = (): SCMRelaySnapshot => ({
-	BatchBytes: State.Batch?.Bytes ?? 0,
+/** Current coalescing counters and pending depth as one Container row. */
+export const SCMRelaySnapshot = (): SCMRelaySnapshot =>
+	CreateContainer<SCMRelaySnapshotKind>("SCMRelaySnapshot", {
+		BatchBytes: ToContainerCount(State.Batch?.Bytes ?? 0),
 
-	BatchFrames: State.Batch ? 1 + State.Batch.Folded.length : 0,
+		BatchFrames: ToContainerCount(
+			State.Batch ? 1 + State.Batch.Folded.length : 0,
+		),
 
-	Batches: State.Batches,
+		Batches: ToContainerCount(State.Batches),
 
-	Coalesced: State.Coalesced,
+		Coalesced: ToContainerCount(State.Coalesced),
 
-	FannedOutReplies: State.FannedOutReplies,
+		FannedOutReplies: ToContainerCount(State.FannedOutReplies),
 
-	PendingRelayBytes: State.PendingRelayBytes,
+		PendingRelayBytes: ToContainerCount(State.PendingRelayBytes),
 
-	PendingRelayFrames: State.PendingRelayFrames,
+		PendingRelayFrames: ToContainerCount(State.PendingRelayFrames),
 
-	Refused: State.Refused,
-});
+		Refused: ToContainerCount(State.Refused),
+	});
 
 /** Clears the pending batch and counters for a new ext-host session. */
 export const ResetSCMRelayState = (): void => {

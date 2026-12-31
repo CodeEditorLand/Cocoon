@@ -67,7 +67,7 @@ const TierDefines = (() => {
 
 	if (!Decoded.Accept) {
 		throw new Error(
-			`BundlePlan:CocoonTierDefine:InvalidJSON:${Decoded.Diagnostic.Message}`,
+			`BundlePlan:CocoonTierDefine:InvalidJSON:${Decoded.Diagnostic.Body.Message}`,
 		);
 	}
 

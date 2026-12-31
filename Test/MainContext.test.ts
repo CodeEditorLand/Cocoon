@@ -100,10 +100,10 @@ const ShapeRows = MAIN_CONTEXT_ROWS as readonly any[];
 
 const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 
-const Identifiers: string[] = MAIN_CONTEXT_ROWS.map((Row) => Row.Shape);
+const Identifiers: string[] = MAIN_CONTEXT_ROWS.map((Row) => Row.Body.Shape);
 
 function Methods(Shape: string): string[] {
-	return (MAIN_CONTEXT_ROWS.find((Row) => Row.Shape === Shape)?.Methods ??
+	return (MAIN_CONTEXT_ROWS.find((Row) => Row.Body.Shape === Shape)?.Body.Methods ??
 		[]) as string[];
 }
 
@@ -128,16 +128,16 @@ describe("MainContext boundary", () => {
 		expect(METHOD_COUNT).toBe(Object.keys(MainThreadMethodRows).length);
 
 		expect(RELAY_COUNT).toBe(
-			MethodRows.filter((Row) => Row.Kind === "Relay").length,
+			MethodRows.filter((Row) => Row.Body.Kind === "Relay").length,
 		);
 
 		expect(UPSTREAM_COUNT).toBe(
-			MethodRows.filter((Row) => Row.Kind === "Upstream").length,
+			MethodRows.filter((Row) => Row.Body.Kind === "Upstream").length,
 		);
 
 		expect(RELAY_COUNT + UPSTREAM_COUNT).toBe(METHOD_COUNT);
 
-		const Shapes = ShapeRows.map((Row) => Row.Shape);
+		const Shapes = ShapeRows.map((Row) => Row.Body.Shape);
 
 		expect(Shapes).toEqual([...Shapes].sort());
 
@@ -155,17 +155,17 @@ describe("MainContext boundary", () => {
 		let Previous = "";
 
 		for (const Row of MethodRows) {
-			expect(Row.Kind).toBe("Relay");
+			expect(Row.Body.Kind).toBe("Relay");
 
-			expect(Row.Evidence.length).toBeGreaterThan(0);
+			expect(Row.Body.Evidence.length).toBeGreaterThan(0);
 
-			expect(Row.Surface).toBe(SurfaceOf(Row.Shape));
+			expect(Row.Body.Surface).toBe(SurfaceOf(Row.Body.Shape));
 
-			expect(Identifiers).toContain(Row.Shape);
+			expect(Identifiers).toContain(Row.Body.Shape);
 
-			expect(Methods(Row.Shape)).toContain(Row.Method);
+			expect(Methods(Row.Body.Shape)).toContain(Row.Body.Method);
 
-			const Key = `${Row.Surface}/${Row.Method}`;
+			const Key = `${Row.Body.Surface}/${Row.Body.Method}`;
 
 			expect(Keys.has(Key), Key).toBe(false);
 
@@ -175,51 +175,51 @@ describe("MainContext boundary", () => {
 
 			Previous = Key;
 
-			expect(Row.Evidence).toBe(`Rest:extHost.protocol:${Key}`);
+			expect(Row.Body.Evidence).toBe(`Rest:extHost.protocol:${Key}`);
 
-			(MethodCounts[Row.Surface] ??= {
+			(MethodCounts[Row.Body.Surface] ??= {
 				Relay: 0,
 
 				Upstream: 0,
-			})[Row.Kind as "Relay" | "Upstream"] += 1;
+			})[Row.Body.Kind as "Relay" | "Upstream"] += 1;
 		}
 
 		for (const Row of ShapeRows) {
-			expect(Row.Surface).toBe(SurfaceOf(Row.Shape));
+			expect(Row.Body.Surface).toBe(SurfaceOf(Row.Body.Shape));
 
-			expect(Row.Methods).toEqual([...Methods(Row.Shape)].sort());
+			expect(Row.Body.Methods).toEqual([...Methods(Row.Body.Shape)].sort());
 
-			expect(Row.State).toBe("ProductTile");
+			expect(Row.Body.State).toBe("ProductTile");
 
-			expect(Row.Corroborated).toBe(true);
+			expect(Row.Body.Corroborated).toBe(true);
 
-			expect(Row.Product).toBe(true);
+			expect(Row.Body.Product).toBe(true);
 
-			expect(MainThreadShapeRows[Row.Shape]).toMatchObject({
-				Corroborated: Row.Corroborated,
+			expect(MainThreadShapeRows[Row.Body.Shape]).toMatchObject({
+				Corroborated: Row.Body.Corroborated,
 
-				Product: Row.Product,
+				Product: Row.Body.Product,
 
-				Shape: Row.Shape,
+				Shape: Row.Body.Shape,
 
-				State: Row.State,
+				State: Row.Body.State,
 
-				Surface: Row.Surface,
+				Surface: Row.Body.Surface,
 			});
 
-			const Count = MethodCounts[Row.Surface] ?? {
+			const Count = MethodCounts[Row.Body.Surface] ?? {
 				Relay: 0,
 
 				Upstream: 0,
 			};
 
-			expect(Row.Relay).toBe(Count.Relay);
+			expect(Row.Body.Relay).toBe(Count.Relay);
 
-			expect(Row.Upstream).toBe(Count.Upstream);
+			expect(Row.Body.Upstream).toBe(Count.Upstream);
 
-			expect(Row.Relay + Row.Upstream).toBe(Row.Methods.length);
+			expect(Row.Body.Relay + Row.Body.Upstream).toBe(Row.Body.Methods.length);
 
-			expect(Find_Shape(Row.Surface)).toEqual(Row);
+			expect(Find_Shape(Row.Body.Surface)).toEqual(Row);
 		}
 
 		expect(Find_Shape("ExtHostRPC/MainThreadMissingShape")).toBeUndefined();
@@ -229,12 +229,12 @@ describe("MainContext boundary", () => {
 		).toBeUndefined();
 
 		for (const Row of MethodRows.slice(0, 20)) {
-			expect(Find_Method(Row.Surface, Row.Method)).toEqual(Row);
+			expect(Find_Method(Row.Body.Surface, Row.Body.Method)).toEqual(Row);
 		}
 
 		const Canonical = MethodRows.map(
 			(Row) =>
-				`${Row.Surface}\t${Row.Method}\t${Row.Kind}\t${Row.Evidence}\n`,
+				`${Row.Body.Surface}\t${Row.Body.Method}\t${Row.Body.Kind}\t${Row.Body.Evidence}\n`,
 		).join("");
 
 		expect(
@@ -305,9 +305,9 @@ describe("MainContext boundary", () => {
 
 					expect(GeneratedRow, Key).toBeDefined();
 
-					expect(Row.Kind).toBe(GeneratedRow!.Kind);
+					expect(Row.Kind).toBe(GeneratedRow!.Body.Kind);
 
-					expect(Row.Evidence).toBe(GeneratedRow!.Evidence);
+					expect(Row.Evidence).toBe(GeneratedRow!.Body.Evidence);
 
 					expect(Row.Reason).toBe(
 						`${ReasonRules[Row.Kind as "Relay" | "Upstream"]}${Key}`,
@@ -338,7 +338,7 @@ describe("MainContext boundary", () => {
 					`ExtHostRPC/${Match[1]}`,
 
 					Match[2]!,
-				)!.Kind === "Relay"
+				)!.Body.Kind === "Relay"
 			)
 				NativeRelay += 1;
 			else NativeUpstream += 1;
@@ -520,7 +520,7 @@ describe("MainContext boundary", () => {
 
 					return (
 						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
-							.Kind === "Relay"
+							.Body.Kind === "Relay"
 					);
 				}).length,
 		);
@@ -532,7 +532,7 @@ describe("MainContext boundary", () => {
 
 					return (
 						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
-							.Kind === "Upstream"
+							.Body.Kind === "Upstream"
 					);
 				}).length,
 		);

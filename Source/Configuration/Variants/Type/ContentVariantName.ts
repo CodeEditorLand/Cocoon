@@ -5,6 +5,6 @@
  */
 
 /** Content variant name (what code the entry includes). */
-type Type = "Main" | "Child" | "Bridge" | "Hooks";
+type TypeContentVariantName = "Main" | "Child" | "Bridge" | "Hooks";
 
-export type { Type as default };
+export type { TypeContentVariantName as default };

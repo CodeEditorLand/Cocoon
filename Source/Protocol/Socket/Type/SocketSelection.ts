@@ -5,8 +5,8 @@
  */
 
 /** Socket source for the selected transport (listener path or inherited fd). */
-type Type =
+type TypeSocketSelection =
 	| { readonly Mode: "Listen"; readonly Pipe: string }
 	| { readonly Mode: "InheritedFd"; readonly Fd: number };
 
-export type { Type as default };
+export type { TypeSocketSelection as default };

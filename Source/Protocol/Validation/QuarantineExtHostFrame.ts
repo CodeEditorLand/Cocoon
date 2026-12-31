@@ -19,9 +19,10 @@ import { DigestFNV1a32 } from "@codeeditorland/common/Target/Function/Digest.js"
 
 import type { FrameDiagnostic } from "./FrameDiagnostic.js";
 
-import type {
-	FrameQuarantineOption,
-	FrameQuarantineRecord,
+import {
+	CreateFrameQuarantineRecord,
+	type FrameQuarantineOption,
+	type FrameQuarantineRecord,
 } from "./FrameQuarantineRecord.js";
 
 const NormalizeByteCount = (
@@ -68,17 +69,21 @@ export const QuarantineExtHostFrame = (
 			Source[Index]!.toString(16).padStart(2, "0");
 	}
 
-	return {
+	return CreateFrameQuarantineRecord({
 		ByteLength: Source.length,
 
-		Diagnostics: Diagnostics.map((Diagnostic) => ({ ...Diagnostic })),
+		Diagnostics: Diagnostics.map((Diagnostic) => ({
+			...Diagnostic,
+
+			Body: { ...Diagnostic.Body },
+		})),
 
 		Disposition: "Quarantine",
 
 		Fingerprint: FingerprintFrameBytes(Source, FingerprintBytes),
 
 		Preview,
-	};
+	});
 };
 
 export default QuarantineExtHostFrame;

@@ -5,6 +5,6 @@
  */
 
 /** Transport mode of one route policy (mirrors Vine `Route::Transport`). */
-type Type = "Disabled" | "Loopback" | "Bridge" | "Remote";
+type TypeRelayTransport = "Disabled" | "Loopback" | "Bridge" | "Remote";
 
-export type { Type as default };
+export type { TypeRelayTransport as default };

@@ -24,12 +24,31 @@ import { ReverseAdapters } from "../../../../Generated/ReverseAdapters.js";
 
 import { RouteFacts } from "../../../../Generated/ReversePolicy.js";
 
-/** One SCM history reverse route derived from generated facts. */
-export interface SCMHistoryMethodRow {
+import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+/** Typed body of one SCM history reverse route Container row. */
+export interface SCMHistoryMethodRowBody {
 	readonly Wire: string;
 
 	readonly Proxy: string;
 }
+
+export interface SCMHistoryMethodRowKind extends Kind {
+	readonly Body: SCMHistoryMethodRowBody;
+
+	readonly Name: "SCMHistoryMethodRow";
+
+	readonly Facets: NoFacets;
+}
+
+/** One SCM history reverse route derived from generated facts. */
+export type SCMHistoryMethodRow = Container<SCMHistoryMethodRowKind>;
 
 /**
  * Derive the six SCM history reverse rows from generated `RouteFacts` and the
@@ -64,7 +83,11 @@ export const DeriveSCMHistoryMethodTable = (
 			);
 		}
 
-		return { Proxy: Fact.Proxy, Wire: Fact.Key };
+		return CreateContainer<SCMHistoryMethodRowKind>(
+			`SCMHistoryMethod:${Fact.Key}`,
+
+			{ Proxy: Fact.Proxy, Wire: Fact.Key },
+		);
 	});
 
 const SCMHistoryMethodTable: ReadonlyArray<SCMHistoryMethodRow> =

@@ -7,7 +7,7 @@
 import type MountainRequestCancellationToken from "../Interface/MountainRequestCancellationToken.js";
 
 /** Handler boundary for `ProcessMountainRequest` (returns `Result` JSON text). */
-type Type = (
+type TypeMountainRequestHandler = (
 	Method: string,
 
 	Parameters: string,
@@ -15,4 +15,4 @@ type Type = (
 	Token?: MountainRequestCancellationToken,
 ) => Promise<string>;
 
-export type { Type as default };
+export type { TypeMountainRequestHandler as default };

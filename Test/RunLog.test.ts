@@ -80,21 +80,21 @@ describe("RunLog", () => {
 			ProcessID: 66164,
 		});
 
-		expect(Identity.RunID).toBe(`${FormatUTCStamp(Now)}-66164`);
+		expect(Identity.Body.RunID).toBe(`${FormatUTCStamp(Now)}-66164`);
 
-		expect(Identity.RunID).toMatch(/^\d{8}T\d{9}Z-66164$/);
+		expect(Identity.Body.RunID).toMatch(/^\d{8}T\d{9}Z-66164$/);
 
-		expect(Identity.StartedAt).toBe(Now.toISOString());
+		expect(Identity.Body.StartedAt).toBe(Now.toISOString());
 
-		expect(Identity.LocalTimestamp).toBe(FormatLocalTimestamp(Now));
+		expect(Identity.Body.LocalTimestamp).toBe(FormatLocalTimestamp(Now));
 
-		expect(Identity.LocalTimestamp).toMatch(
+		expect(Identity.Body.LocalTimestamp).toMatch(
 			/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/,
 		);
 
-		expect(Identity.ProcessID).toBe(66164);
+		expect(Identity.Body.ProcessID).toBe(66164);
 
-		expect(Identity.ParentProcessID).toBe(65500);
+		expect(Identity.Body.ParentProcessID).toBe(65500);
 	});
 
 	it("ResolveLogsDirectory accepts URI records, URLs, plain paths and fallback", () => {
@@ -146,35 +146,35 @@ describe("RunLog", () => {
 			FirstOptions,
 		);
 
-		expect(First.Directory).toBe(path.join(Root, "runs", First.RunID));
+		expect(First.Body.Directory).toBe(path.join(Root, "runs", First.Body.RunID));
 
-		expect(First.LogPath).toBe(path.join(First.Directory, "exthost.log"));
+		expect(First.Body.LogPath).toBe(path.join(First.Body.Directory, "exthost.log"));
 
-		expect(First.PointerPath).toBe(path.join(Root, "exthost-run.json"));
+		expect(First.Body.PointerPath).toBe(path.join(Root, "exthost-run.json"));
 
-		expect(fs.readFileSync(First.LogPath, "utf8")).toBe(First.Header);
+		expect(fs.readFileSync(First.Body.LogPath, "utf8")).toBe(First.Body.Header);
 
-		expect(First.Header).toBe(BuildRunHeader(First, First.LogPath));
+		expect(First.Body.Header).toBe(BuildRunHeader(First, First.Body.LogPath));
 
-		expect(First.Header).toContain(
-			`[info] [land-run] runID=${First.RunID} pid=66164 parentPID=65500`,
+		expect(First.Body.Header).toContain(
+			`[info] [land-run] runID=${First.Body.RunID} pid=66164 parentPID=65500`,
 		);
 
-		expect(First.Header.endsWith("\n")).toBe(true);
+		expect(First.Body.Header.endsWith("\n")).toBe(true);
 
-		expect(JSON.parse(fs.readFileSync(First.PointerPath, "utf8"))).toEqual(
-			First,
+		expect(JSON.parse(fs.readFileSync(First.Body.PointerPath, "utf8"))).toEqual(
+			First.Body,
 		);
 
-		expect(JSON.parse(fs.readFileSync(First.MetadataPath, "utf8"))).toEqual(
-			First,
+		expect(JSON.parse(fs.readFileSync(First.Body.MetadataPath, "utf8"))).toEqual(
+			First.Body,
 		);
 
 		// Re-preparing the same run appends no duplicate header.
 		PrepareRunLog({ logsLocation: { path: Root } }, FirstOptions);
 
 		expect(
-			fs.readFileSync(First.LogPath, "utf8").split("[land-run]").length -
+			fs.readFileSync(First.Body.LogPath, "utf8").split("[land-run]").length -
 				1,
 		).toBe(1);
 
@@ -188,14 +188,14 @@ describe("RunLog", () => {
 			},
 		);
 
-		expect(Second.RunID).not.toBe(First.RunID);
+		expect(Second.Body.RunID).not.toBe(First.Body.RunID);
 
-		expect(fs.readFileSync(First.LogPath, "utf8")).toBe(First.Header);
+		expect(fs.readFileSync(First.Body.LogPath, "utf8")).toBe(First.Body.Header);
 
-		expect(fs.readFileSync(Second.LogPath, "utf8")).toBe(Second.Header);
+		expect(fs.readFileSync(Second.Body.LogPath, "utf8")).toBe(Second.Body.Header);
 
-		expect(JSON.parse(fs.readFileSync(First.PointerPath, "utf8"))).toEqual(
-			Second,
+		expect(JSON.parse(fs.readFileSync(First.Body.PointerPath, "utf8"))).toEqual(
+			Second.Body,
 		);
 	});
 
@@ -227,13 +227,13 @@ describe("RunLog", () => {
 				Run,
 			);
 
-			expect(Outcome.Rewritten).toBe(true);
+			expect(Outcome.Body.Rewritten).toBe(true);
 
-			expect(Outcome.Resource.fsPath).toBe(
-				path.join(Run.Directory, Name),
+			expect(Outcome.Body.Resource.fsPath).toBe(
+				path.join(Run.Body.Directory, Name),
 			);
 
-			expect(Outcome.Resource.scheme).toBe("file");
+			expect(Outcome.Body.Resource.scheme).toBe("file");
 		}
 
 		const ExtensionLog = path.join(
@@ -250,13 +250,13 @@ describe("RunLog", () => {
 			Run,
 		);
 
-		expect(Unchanged.Rewritten).toBe(false);
+		expect(Unchanged.Body.Rewritten).toBe(false);
 
-		expect(Unchanged.Resource.fsPath).toBe(ExtensionLog);
+		expect(Unchanged.Body.Resource.fsPath).toBe(ExtensionLog);
 
 		expect(
 			RewriteExthostLoggerResource(
-				{ fsPath: Run.LogPath, path: Run.LogPath, scheme: "file" },
+				{ fsPath: Run.Body.LogPath, path: Run.Body.LogPath, scheme: "file" },
 
 				Run,
 			).Rewritten,
@@ -318,7 +318,7 @@ describe("RunLog", () => {
 			{ name: "Extension Host" },
 		);
 
-		expect(Calls[0].Resource.fsPath).toBe(Run.LogPath);
+		expect(Calls[0].Resource.fsPath).toBe(Run.Body.LogPath);
 
 		expect(Calls[0].Options).toEqual({
 			donotRotate: true,

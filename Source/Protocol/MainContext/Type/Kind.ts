@@ -5,6 +5,6 @@
  */
 
 /** Classification kind of one `MainContext` method. */
-type Type = "Native" | "Relay" | "Discard" | "Upstream";
+type TypeKindTypeType = "Native" | "Relay" | "Discard" | "Upstream";
 
-export type { Type as default };
+export type { TypeKindTypeType as default };

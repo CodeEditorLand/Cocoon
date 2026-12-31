@@ -6,7 +6,7 @@
 
 /** Lifecycle phases of one mirrored editor. */
 
-type Type =
+type TypeEditorLifecyclePhase =
 	"EditorAttached" | "Active" | "PropertiesChanged" | "EditorDetached";
 
-export type { Type as default };
+export type { TypeEditorLifecyclePhase as default };

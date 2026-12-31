@@ -117,9 +117,9 @@ describe("Relay flow controller", () => {
 
 		expect(Peak).toBe(2);
 
-		expect(Scheduler.Snapshot().InFlight).toBe(2);
+		expect(Scheduler.Snapshot().Body.InFlight).toBe(2);
 
-		expect(Scheduler.Snapshot().Queued).toBe(3);
+		expect(Scheduler.Snapshot().Body.Queued).toBe(3);
 
 		for (let Index = 0; Index < 5; Index += 1) {
 			Release.shift()?.();
@@ -131,9 +131,9 @@ describe("Relay flow controller", () => {
 
 		expect(Peak).toBe(2);
 
-		expect(Scheduler.Snapshot().Delivered).toBe(5);
+		expect(Scheduler.Snapshot().Body.Delivered).toBe(5);
 
-		expect(Scheduler.Snapshot().Queued).toBe(0);
+		expect(Scheduler.Snapshot().Body.Queued).toBe(0);
 	});
 
 	it("folds consecutive SCM splices for one provider into one request", async () => {
@@ -182,11 +182,11 @@ describe("Relay flow controller", () => {
 			),
 		);
 
-		expect(Scheduler.Snapshot().Coalesced).toBe(2);
+		expect(Scheduler.Snapshot().Body.Coalesced).toBe(2);
 
-		expect(Scheduler.Snapshot().InFlight).toBe(1);
+		expect(Scheduler.Snapshot().Body.InFlight).toBe(1);
 
-		expect(Scheduler.Snapshot().Queued).toBe(1);
+		expect(Scheduler.Snapshot().Body.Queued).toBe(1);
 
 		Release();
 
@@ -314,7 +314,7 @@ describe("Relay flow controller", () => {
 
 		expect(Attempts).toBe(3);
 
-		expect(Scheduler.Snapshot().Retried).toBe(2);
+		expect(Scheduler.Snapshot().Body.Retried).toBe(2);
 	});
 
 	it("does not replay a non-idempotent SCM splice after a reset", async () => {
@@ -338,7 +338,7 @@ describe("Relay flow controller", () => {
 
 		expect(Attempts).toBe(1);
 
-		expect(Scheduler.Snapshot().Retried).toBe(0);
+		expect(Scheduler.Snapshot().Body.Retried).toBe(0);
 	});
 
 	it("refuses queue overflow explicitly instead of dropping silently", async () => {
@@ -389,9 +389,9 @@ describe("Relay flow controller", () => {
 
 		await Queued;
 
-		expect(Scheduler.Snapshot().Rejected).toBe(1);
+		expect(Scheduler.Snapshot().Body.Rejected).toBe(1);
 
-		expect(Scheduler.Snapshot().Delivered).toBe(2);
+		expect(Scheduler.Snapshot().Body.Delivered).toBe(2);
 	});
 
 	it("classifies transport resets as transient and remote errors as not", () => {

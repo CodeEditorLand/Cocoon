@@ -106,23 +106,24 @@ export const InspectRelayedDocumentFrame = (
 	// frame validation and JSON argument parse.
 	const Header = ReadExtHostFrameHeader(Bytes);
 
-	if (!Header || Header.Method !== "$acceptDocumentsAndEditorsDelta") {
+	if (!Header || Header.Body.Method !== "$acceptDocumentsAndEditorsDelta") {
 		return undefined;
 	}
 
 	const Result = ValidateExtHostFrame(Bytes);
 
-	if (!Result.Accept || Result.Frame.Kind !== "Request") return undefined;
+	if (!Result.Accept || Result.Frame.Body.Kind !== "Request") return undefined;
+
+	const Frame = Result.Frame.Body;
 
 	// Document deltas are JSON-argument frames (types 1/2).
-	if (Result.Frame.MessageType !== 1 && Result.Frame.MessageType !== 2) {
+	if (Frame.MessageType !== 1 && Frame.MessageType !== 2) {
 		return undefined;
 	}
 
-	if (Result.Frame.Method !== "$acceptDocumentsAndEditorsDelta")
-		return undefined;
+	if (Frame.Method !== "$acceptDocumentsAndEditorsDelta") return undefined;
 
-	const Delta = Result.Frame.Arguments[0];
+	const Delta = Frame.Arguments[0];
 
 	if (!Delta || typeof Delta !== "object") return undefined;
 

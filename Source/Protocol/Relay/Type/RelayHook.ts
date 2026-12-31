@@ -11,6 +11,6 @@ import type RelayHook from "../../MainContext/Type/RelayHook.js";
  * the already-resolved generated ownership route so the transport does not
  * resolve or translate it a second time.
  */
-type Type = RelayHook;
+type TypeRelayHookTypeType = RelayHook;
 
-export type { Type as default };
+export type { TypeRelayHookTypeType as default };

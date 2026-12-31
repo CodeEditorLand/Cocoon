@@ -5,7 +5,7 @@
  */
 
 /** Extension-host lifecycle states (Cocoon side of shutdown/reload). */
-type Type =
+type TypeExtensionHostLifecycleState =
 	| "Running"
 	| "ShutdownRequested"
 	| "Deactivating"
@@ -14,4 +14,4 @@ type Type =
 	| "Reloading"
 	| "Reattached";
 
-export type { Type as default };
+export type { TypeExtensionHostLifecycleState as default };

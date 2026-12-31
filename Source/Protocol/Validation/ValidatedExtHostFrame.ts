@@ -5,6 +5,8 @@
  *
  * ## Contract
  *
+ * - Every accepted frame is one canonical Container row; typed fields live in
+ *   `.Body`, and the `Body.Kind` discriminant selects the row variant.
  * - `Kind: "Request"` covers message types 1-4 (JSON arguments with or without
  *   cancellation, mixed arguments with or without cancellation). `Arguments`
  *   are decoded: JSON strings are parsed, `VSBuffer` arguments are
@@ -17,7 +19,16 @@
  *   (10) carries the parsed JSON value and the raw buffers.
  */
 
-export interface ValidatedRequestFrame {
+import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+/** Typed body of one decoded ext-host request frame Container row. */
+export interface ValidatedRequestFrameBody {
 	readonly Kind: "Request";
 
 	readonly MessageType: 1 | 2 | 3 | 4;
@@ -31,7 +42,18 @@ export interface ValidatedRequestFrame {
 	readonly Arguments: readonly unknown[];
 }
 
-export interface ValidatedEmptyFrame {
+export interface ValidatedRequestFrameKind extends Kind {
+	readonly Body: ValidatedRequestFrameBody;
+
+	readonly Name: "ValidatedRequestFrame";
+
+	readonly Facets: NoFacets;
+}
+
+export type ValidatedRequestFrame = Container<ValidatedRequestFrameKind>;
+
+/** Typed body of one decoded empty control/reply frame Container row. */
+export interface ValidatedEmptyFrameBody {
 	readonly Kind: "Acknowledged" | "Cancel" | "ReplyOKEmpty" | "ReplyErrEmpty";
 
 	readonly MessageType: 5 | 6 | 7 | 12;
@@ -39,7 +61,17 @@ export interface ValidatedEmptyFrame {
 	readonly RequestID: number;
 }
 
-export interface ValidatedReplyOKVSBufferFrame {
+export interface ValidatedEmptyFrameKind extends Kind {
+	readonly Body: ValidatedEmptyFrameBody;
+
+	readonly Name: "ValidatedEmptyFrame";
+
+	readonly Facets: NoFacets;
+}
+
+export type ValidatedEmptyFrame = Container<ValidatedEmptyFrameKind>;
+
+export interface ValidatedReplyOKVSBufferFrameBody {
 	readonly Kind: "ReplyOKVSBuffer";
 
 	readonly MessageType: 8;
@@ -49,7 +81,18 @@ export interface ValidatedReplyOKVSBufferFrame {
 	readonly Value: Uint8Array;
 }
 
-export interface ValidatedReplyOKJSONFrame {
+export interface ValidatedReplyOKVSBufferFrameKind extends Kind {
+	readonly Body: ValidatedReplyOKVSBufferFrameBody;
+
+	readonly Name: "ValidatedReplyOKVSBufferFrame";
+
+	readonly Facets: NoFacets;
+}
+
+export type ValidatedReplyOKVSBufferFrame =
+	Container<ValidatedReplyOKVSBufferFrameKind>;
+
+export interface ValidatedReplyOKJSONFrameBody {
 	readonly Kind: "ReplyOKJSON";
 
 	readonly MessageType: 9;
@@ -59,7 +102,17 @@ export interface ValidatedReplyOKJSONFrame {
 	readonly Value: unknown;
 }
 
-export interface ValidatedReplyOKJSONWithBuffersFrame {
+export interface ValidatedReplyOKJSONFrameKind extends Kind {
+	readonly Body: ValidatedReplyOKJSONFrameBody;
+
+	readonly Name: "ValidatedReplyOKJSONFrame";
+
+	readonly Facets: NoFacets;
+}
+
+export type ValidatedReplyOKJSONFrame = Container<ValidatedReplyOKJSONFrameKind>;
+
+export interface ValidatedReplyOKJSONWithBuffersFrameBody {
 	readonly Kind: "ReplyOKJSONWithBuffers";
 
 	readonly MessageType: 10;
@@ -71,7 +124,18 @@ export interface ValidatedReplyOKJSONWithBuffersFrame {
 	readonly Buffers: readonly Uint8Array[];
 }
 
-export interface ValidatedReplyErrErrorFrame {
+export interface ValidatedReplyOKJSONWithBuffersFrameKind extends Kind {
+	readonly Body: ValidatedReplyOKJSONWithBuffersFrameBody;
+
+	readonly Name: "ValidatedReplyOKJSONWithBuffersFrame";
+
+	readonly Facets: NoFacets;
+}
+
+export type ValidatedReplyOKJSONWithBuffersFrame =
+	Container<ValidatedReplyOKJSONWithBuffersFrameKind>;
+
+export interface ValidatedReplyErrorErrorFrameBody {
 	readonly Kind: "ReplyErrError";
 
 	readonly MessageType: 11;
@@ -81,10 +145,63 @@ export interface ValidatedReplyErrErrorFrame {
 	readonly Value: unknown;
 }
 
+export interface ValidatedReplyErrorErrorFrameKind extends Kind {
+	readonly Body: ValidatedReplyErrorErrorFrameBody;
+
+	readonly Name: "ValidatedReplyErrorErrorFrame";
+
+	readonly Facets: NoFacets;
+}
+
+export type ValidatedReplyErrorErrorFrame =
+	Container<ValidatedReplyErrorErrorFrameKind>;
+
+export type ValidatedExtHostFrameBody =
+	| ValidatedRequestFrameBody
+	| ValidatedEmptyFrameBody
+	| ValidatedReplyOKVSBufferFrameBody
+	| ValidatedReplyOKJSONFrameBody
+	| ValidatedReplyOKJSONWithBuffersFrameBody
+	| ValidatedReplyErrorErrorFrameBody;
+
 export type ValidatedExtHostFrame =
 	| ValidatedRequestFrame
 	| ValidatedEmptyFrame
 	| ValidatedReplyOKVSBufferFrame
 	| ValidatedReplyOKJSONFrame
 	| ValidatedReplyOKJSONWithBuffersFrame
-	| ValidatedReplyErrErrorFrame;
+	| ValidatedReplyErrorErrorFrame;
+
+/** Build the canonical Container row for one decoded frame body. */
+export const CreateValidatedExtHostFrame = (
+	Body: ValidatedExtHostFrameBody,
+): ValidatedExtHostFrame => {
+	const NoticeID = `ValidatedExtHostFrame:${Body.Kind}:${Body.MessageType}:${Body.RequestID}`;
+
+	switch (Body.Kind) {
+		case "Request":
+			return CreateContainer<ValidatedRequestFrameKind>(NoticeID, Body);
+
+		case "Acknowledged":
+		case "Cancel":
+		case "ReplyOKEmpty":
+		case "ReplyErrEmpty":
+			return CreateContainer<ValidatedEmptyFrameKind>(NoticeID, Body);
+
+		case "ReplyOKVSBuffer":
+			return CreateContainer<ValidatedReplyOKVSBufferFrameKind>(NoticeID, Body);
+
+		case "ReplyOKJSON":
+			return CreateContainer<ValidatedReplyOKJSONFrameKind>(NoticeID, Body);
+
+		case "ReplyOKJSONWithBuffers":
+			return CreateContainer<ValidatedReplyOKJSONWithBuffersFrameKind>(
+				NoticeID,
+
+				Body,
+			);
+
+		case "ReplyErrError":
+			return CreateContainer<ValidatedReplyErrorErrorFrameKind>(NoticeID, Body);
+	}
+};

@@ -5,7 +5,7 @@
  */
 
 /** Ordered phases of one init-data resolution. */
-type Type =
+type TypeInitDataPhase =
 	"InitDataBuilt" | "LanguageResolved" | "URISchemeResolved" | "Delivered";
 
-export type { Type as default };
+export type { TypeInitDataPhase as default };

@@ -31,21 +31,21 @@ export default (
 		return;
 	}
 
-	if (Header.Type >= 1 && Header.Type <= 4) {
+	if (Header.Body.Type >= 1 && Header.Body.Type <= 4) {
 		const Shape =
-			Header.RPCID !== undefined
-				? ShapeOfExtHostRPCID(Header.RPCID)
+			Header.Body.RPCID !== undefined
+				? ShapeOfExtHostRPCID(Header.Body.RPCID)
 				: undefined;
 
 		WithExtHostRequest(
 			BeginExtHostRequest(
-				Header.RequestID,
+				Header.Body.RequestID,
 
-				Header.Type,
+				Header.Body.Type,
 
-				Header.Method ?? "",
+				Header.Body.Method ?? "",
 
-				Header.RPCID,
+				Header.Body.RPCID,
 
 				Shape,
 			),
@@ -56,8 +56,8 @@ export default (
 		return;
 	}
 
-	if (Header.Type === 6) {
-		CancelExtHostRequest(Header.RequestID);
+	if (Header.Body.Type === 6) {
+		CancelExtHostRequest(Header.Body.RequestID);
 	}
 
 	Listener(Message);

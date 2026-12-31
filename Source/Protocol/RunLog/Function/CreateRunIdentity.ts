@@ -6,6 +6,8 @@
 
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import { CreateRunIdentityRow } from "../Interface/RunIdentity.js";
+
 import type RunIdentity from "../Interface/RunIdentity.js";
 
 /** Options accepted by CreateRunIdentity; tests pin every time/process input. */
@@ -44,7 +46,7 @@ export default (Options: CreateRunIdentityOptions = {}): RunIdentity => {
 
 	const ParentProcessID = Options.ParentProcessID ?? process.ppid;
 
-	return {
+	return CreateRunIdentityRow({
 		LocalTimestamp: FormatLocalTimestamp(Now),
 
 		ParentProcessID,
@@ -54,5 +56,5 @@ export default (Options: CreateRunIdentityOptions = {}): RunIdentity => {
 		RunID: `${FormatUTCStamp(Now)}-${ProcessID}`,
 
 		StartedAt: Now.toISOString(),
-	};
+	});
 };

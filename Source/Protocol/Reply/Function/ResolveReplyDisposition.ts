@@ -36,7 +36,7 @@ export type ReplyDisposition =
 /** Resolves the single ownership disposition for one reply route. */
 export default (Route: ReplyRoute): ReplyDisposition => {
 	return ResolveDescriptorReplyDisposition(
-		Route,
+		Route.Body,
 		IsRendererRelayAvailable(),
 	);
 };

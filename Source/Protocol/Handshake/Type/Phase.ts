@@ -5,6 +5,6 @@
  */
 
 /** One-way handshake phase. */
-type Type = "wait-ready" | "wait-initialized" | "rpc";
+type TypePhaseType = "wait-ready" | "wait-initialized" | "rpc";
 
-export type { Type as default };
+export type { TypePhaseType as default };

@@ -5,6 +5,6 @@
  */
 
 /** TLS requirement of one route policy (mirrors Vine `Route::TLS`). */
-type Type = "Optional" | "Required";
+type TypeRelayTLS = "Optional" | "Required";
 
-export type { Type as default };
+export type { TypeRelayTLS as default };

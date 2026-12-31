@@ -5,6 +5,6 @@
  */
 
 /** Build mode name (how the code is emitted). */
-type Type = "Bundle" | "Source";
+type TypeBuildModeName = "Bundle" | "Source";
 
-export type { Type as default };
+export type { TypeBuildModeName as default };

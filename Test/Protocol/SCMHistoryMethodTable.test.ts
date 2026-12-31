@@ -52,7 +52,7 @@ const ExpectedRows = [
 describe("SCM history method table", () => {
 	it("derives six rows from generated ExtHostSCM request route facts", () => {
 		expect(
-			SCMHistoryMethodTable.map((Row) => [Row.Proxy, Row.Wire]),
+			SCMHistoryMethodTable.map((Row) => [Row.Body.Proxy, Row.Body.Wire]),
 		).toEqual(ExpectedRows);
 
 		expect(SCMHistoryMethodTable).toHaveLength(6);
@@ -61,17 +61,17 @@ describe("SCM history method table", () => {
 			expect(
 				RouteFacts.filter(
 					(Fact) =>
-						Fact.Key === Row.Wire &&
+						Fact.Key === Row.Body.Wire &&
 						Fact.Shape === "ExtHostSCM" &&
 						Fact.Kind === "Request" &&
-						Fact.Proxy === Row.Proxy,
+						Fact.Proxy === Row.Body.Proxy,
 				),
 
-				`${Row.Wire} must have one generated ExtHostSCM request route fact`,
+				`${Row.Body.Wire} must have one generated ExtHostSCM request route fact`,
 			).toHaveLength(1);
 
-			expect(Row.Wire).toBe(
-				`scm.${Row.Proxy.startsWith("$") ? Row.Proxy.slice(1) : Row.Proxy}`,
+			expect(Row.Body.Wire).toBe(
+				`scm.${Row.Body.Proxy.startsWith("$") ? Row.Body.Proxy.slice(1) : Row.Body.Proxy}`,
 			);
 		}
 	});

@@ -503,30 +503,30 @@ describe("MainContext typed reply routing", () => {
 				Row.Method,
 			);
 
-			expect(Route.RawRelay || Route.MountainForward).toBe(true);
+			expect(Route.Body.RawRelay || Route.Body.MountainForward).toBe(true);
 
-			expect(Route.RawRelay && Route.MountainForward).toBe(false);
+			expect(Route.Body.RawRelay && Route.Body.MountainForward).toBe(false);
 
-			expect(Route.Register).toBe(Row.Register === true);
+			expect(Route.Body.Register).toBe(Row.Register === true);
 
-			if (Route.StockReply === "AwaitRenderer") {
-				expect(Route.RawRelay).toBe(true);
+			if (Route.Body.StockReply === "AwaitRenderer") {
+				expect(Route.Body.RawRelay).toBe(true);
 
-				expect(Route.MountainForward).toBe(false);
+				expect(Route.Body.MountainForward).toBe(false);
 
-				expect(Route.MountainReply).toBe("None");
+				expect(Route.Body.MountainReply).toBe("None");
 
-				expect(Route.Deferred).toBe(true);
+				expect(Route.Body.Deferred).toBe(true);
 			}
 
-			if (Route.Owner === "Mountain") {
-				expect(Route.RawRelay).toBe(false);
+			if (Route.Body.Owner === "Mountain") {
+				expect(Route.Body.RawRelay).toBe(false);
 
-				expect(Route.MountainForward).toBe(true);
+				expect(Route.Body.MountainForward).toBe(true);
 
-				expect(Route.MountainReply).toBe("RelayResult");
+				expect(Route.Body.MountainReply).toBe("RelayResult");
 
-				expect(Route.StockReply).toBe("None");
+				expect(Route.Body.StockReply).toBe("None");
 			}
 		}
 	});
@@ -534,26 +534,26 @@ describe("MainContext typed reply routing", () => {
 	it("prefers explicit descriptor contract fields when the generator emits them", () => {
 		const Row = SurfaceDescriptorRows.find(
 			(Each) =>
-				Each.Shape === "MainThreadCommandsShape" &&
-				Each.Member === "$executeCommand",
-		)! as unknown as Record<string, unknown>;
+				Each.Body.Shape === "MainThreadCommandsShape" &&
+				Each.Body.Member === "$executeCommand",
+		)! as unknown as { readonly Body: Record<string, unknown> };
 
 		const Saved = new Map<string, unknown>();
 
 		for (const Field of ["Owner", "ReplyPolicy", "Guard", "EffectPolicy"]) {
-			Saved.set(Field, Row[Field]);
+			Saved.set(Field, Row.Body[Field]);
 
-			if (Field in Row) delete Row[Field];
+			if (Field in Row.Body) delete Row.Body[Field];
 		}
 
 		try {
-			Row["Owner"] = "StockRenderer";
+			Row.Body["Owner"] = "StockRenderer";
 
-			Row["ReplyPolicy"] = "AwaitRenderer";
+			Row.Body["ReplyPolicy"] = "AwaitRenderer";
 
-			Row["Guard"] = "NativeExtensionHostRPC|Stock";
+			Row.Body["Guard"] = "NativeExtensionHostRPC|Stock";
 
-			Row["EffectPolicy"] = "StockOnly";
+			Row.Body["EffectPolicy"] = "StockOnly";
 
 			expect(
 				ResolveReplyRoute(
@@ -562,22 +562,24 @@ describe("MainContext typed reply routing", () => {
 					"$executeCommand",
 				),
 			).toMatchObject({
-				Deferred: true,
+				Body: {
+					Deferred: true,
 
-				MountainForward: false,
+					MountainForward: false,
 
-				MountainReply: "None",
+					MountainReply: "None",
 
-				Owner: "StockRenderer",
+					Owner: "StockRenderer",
 
-				RawRelay: true,
+					RawRelay: true,
 
-				StockReply: "AwaitRenderer",
+					StockReply: "AwaitRenderer",
+				},
 			});
 
-			Row["Owner"] = "Mountain";
+			Row.Body["Owner"] = "Mountain";
 
-			Row["ReplyPolicy"] = "NoReply";
+			Row.Body["ReplyPolicy"] = "NoReply";
 
 			expect(
 				ResolveReplyRoute(
@@ -586,22 +588,24 @@ describe("MainContext typed reply routing", () => {
 					"$executeCommand",
 				),
 			).toMatchObject({
-				Deferred: false,
+				Body: {
+					Deferred: false,
 
-				MountainForward: true,
+					MountainForward: true,
 
-				MountainReply: "RelayResult",
+					MountainReply: "RelayResult",
 
-				Owner: "Mountain",
+					Owner: "Mountain",
 
-				RawRelay: false,
+					RawRelay: false,
 
-				StockReply: "None",
+					StockReply: "None",
+				},
 			});
 		} finally {
 			for (const [Field, Value] of Saved) {
-				if (Value === undefined) delete Row[Field];
-				else Row[Field] = Value;
+				if (Value === undefined) delete Row.Body[Field];
+				else Row.Body[Field] = Value;
 			}
 		}
 	});
@@ -609,13 +613,13 @@ describe("MainContext typed reply routing", () => {
 	it("refuses a descriptor row missing explicit contract fields instead of defaulting ownership", () => {
 		const Row = SurfaceDescriptorRows.find(
 			(Each) =>
-				Each.Shape === "MainThreadCommandsShape" &&
-				Each.Member === "$executeCommand",
-		)! as unknown as Record<string, unknown>;
+				Each.Body.Shape === "MainThreadCommandsShape" &&
+				Each.Body.Member === "$executeCommand",
+		)! as unknown as { readonly Body: Record<string, unknown> };
 
-		const Saved = Row["Owner"];
+		const Saved = Row.Body["Owner"];
 
-		delete Row["Owner"];
+		delete Row.Body["Owner"];
 
 		try {
 			expect(() =>
@@ -626,7 +630,7 @@ describe("MainContext typed reply routing", () => {
 				),
 			).toThrow(/lacks explicit contract fields/);
 		} finally {
-			Row["Owner"] = Saved;
+			Row.Body["Owner"] = Saved;
 		}
 	});
 
@@ -708,13 +712,15 @@ describe("MainContext typed reply routing", () => {
 		expect(
 			(ReplyRoutingSnapshot() as any).SurfaceMeasurements[0],
 		).toMatchObject({
-			Count: 1,
+			Body: {
+				Count: 1,
 
-			Kind: "MainThreadProtocol",
+				Kind: "MainThreadProtocol",
 
-			Owner: "StockRenderer",
+				Owner: "StockRenderer",
 
-			ReplyPolicy: "AwaitRenderer",
+				ReplyPolicy: "AwaitRenderer",
+			},
 		});
 
 		SetRendererRelayAvailable(true);
@@ -817,16 +823,16 @@ describe("MainContext typed reply routing", () => {
 	it("withholds the raw frame for a Mountain-owned row and relays a stock-owned row", () => {
 		const Row = SurfaceDescriptorRows.find(
 			(Each) =>
-				Each.Shape === "MainThreadCommandsShape" &&
-				Each.Member === "$executeCommand",
-		)! as unknown as Record<string, unknown>;
+				Each.Body.Shape === "MainThreadCommandsShape" &&
+				Each.Body.Member === "$executeCommand",
+		)! as unknown as { readonly Body: Record<string, unknown> };
 
 		const Saved = new Map<string, unknown>();
 
 		for (const Field of ["Owner", "ReplyPolicy"]) {
-			Saved.set(Field, Row[Field]);
+			Saved.set(Field, Row.Body[Field]);
 
-			if (Field in Row) delete Row[Field];
+			if (Field in Row.Body) delete Row.Body[Field];
 		}
 
 		RegisterMainContext(
@@ -849,21 +855,21 @@ describe("MainContext typed reply routing", () => {
 		const Frame = RequestFrame(400, 7, "$executeCommand", ["cmd"]);
 
 		try {
-			Row["Owner"] = "Mountain";
+			Row.Body["Owner"] = "Mountain";
 
-			Row["ReplyPolicy"] = "NoReply";
+			Row.Body["ReplyPolicy"] = "NoReply";
 
 			expect(ShouldRelayExtHostFrame(Frame)).toBe(false);
 
-			Row["Owner"] = "StockRenderer";
+			Row.Body["Owner"] = "StockRenderer";
 
-			Row["ReplyPolicy"] = "AwaitRenderer";
+			Row.Body["ReplyPolicy"] = "AwaitRenderer";
 
 			expect(ShouldRelayExtHostFrame(Frame)).toBe(true);
 		} finally {
 			for (const [Field, Value] of Saved) {
-				if (Value === undefined) delete Row[Field];
-				else Row[Field] = Value;
+				if (Value === undefined) delete Row.Body[Field];
+				else Row.Body[Field] = Value;
 			}
 		}
 	});
@@ -931,22 +937,22 @@ describe("MainContext typed reply routing", () => {
 	it("passes the source-resolved ownership route to the Relay hook", async () => {
 		const Row = SurfaceDescriptorRows.find(
 			(Each) =>
-				Each.Shape === "MainThreadCommandsShape" &&
-				Each.Member === "$executeCommand",
-		)! as unknown as Record<string, unknown>;
+				Each.Body.Shape === "MainThreadCommandsShape" &&
+				Each.Body.Member === "$executeCommand",
+		)! as unknown as { readonly Body: Record<string, unknown> };
 
 		const Saved = new Map<string, unknown>();
 
 		for (const Field of ["Owner", "ReplyPolicy"]) {
-			Saved.set(Field, Row[Field]);
+			Saved.set(Field, Row.Body[Field]);
 
-			if (Field in Row) delete Row[Field];
+			if (Field in Row.Body) delete Row.Body[Field];
 		}
 
 		try {
-			Row["Owner"] = "Mountain";
+			Row.Body["Owner"] = "Mountain";
 
-			Row["ReplyPolicy"] = "NoReply";
+			Row.Body["ReplyPolicy"] = "NoReply";
 
 			SetRendererRelayAvailable(false);
 
@@ -1001,18 +1007,20 @@ describe("MainContext typed reply routing", () => {
 			expect(Routes).toHaveLength(1);
 
 			expect(Routes[0]).toMatchObject({
-				MountainForward: true,
+				Body: {
+					MountainForward: true,
 
-				Owner: "Mountain",
+					Owner: "Mountain",
 
-				RawRelay: false,
+					RawRelay: false,
 
-				StockReply: "None",
+					StockReply: "None",
+				},
 			});
 		} finally {
 			for (const [Field, Value] of Saved) {
-				if (Value === undefined) delete Row[Field];
-				else Row[Field] = Value;
+				if (Value === undefined) delete Row.Body[Field];
+				else Row.Body[Field] = Value;
 			}
 
 			SetRendererRelayAvailable(false);

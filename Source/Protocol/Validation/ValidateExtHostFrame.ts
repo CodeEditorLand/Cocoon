@@ -38,14 +38,18 @@
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
-import type {
-	FrameDiagnostic,
-	FrameDiagnosticCode,
+import {
+	CreateFrameDiagnostic,
+	type FrameDiagnostic,
+	type FrameDiagnosticCode,
 } from "./FrameDiagnostic.js";
 
 import { ResolveFrameLimit, type FrameLimit } from "./FrameLimit.js";
 
-import type { ValidatedExtHostFrame } from "./ValidatedExtHostFrame.js";
+import {
+	CreateValidatedExtHostFrame,
+	type ValidatedExtHostFrame,
+} from "./ValidatedExtHostFrame.js";
 
 export type ValidateExtHostFrameResult =
 	| {
@@ -69,7 +73,7 @@ const ErrorAt = (
 	Offset: number,
 
 	Message: string,
-): FrameDiagnostic => ({ Code, Message, Offset, Severity: "Error" });
+): FrameDiagnostic => CreateFrameDiagnostic(Code, Offset, Message);
 
 const Reject = (
 	...Diagnostics: FrameDiagnostic[]
@@ -122,7 +126,7 @@ const ParseJSONText = (
 
 	const Diagnostic = Decoded.Diagnostic;
 
-	if (Diagnostic.Code === "MalformedJSON") {
+	if (Diagnostic.Body.Code === "MalformedJSON") {
 		return {
 			Diagnostic: ErrorAt(
 				MalformedCode,
@@ -134,7 +138,7 @@ const ParseJSONText = (
 		};
 	}
 
-	if (Diagnostic.Code === "DepthExceeded") {
+	if (Diagnostic.Body.Code === "DepthExceeded") {
 		return {
 			Diagnostic: ErrorAt(
 				"JSONDepthExceeded",
@@ -146,19 +150,19 @@ const ParseJSONText = (
 		};
 	}
 
-	if (Diagnostic.Code === "ForbiddenKey") {
+	if (Diagnostic.Body.Code === "ForbiddenKey") {
 		return {
 			Diagnostic: ErrorAt(
 				"ForbiddenJSONKey",
 
 				Offset,
 
-				`JSON payload contains forbidden key "${Diagnostic.Path.slice(Diagnostic.Path.lastIndexOf(".") + 1)}"`,
+				`JSON payload contains forbidden key "${Diagnostic.Body.Path.slice(Diagnostic.Body.Path.lastIndexOf(".") + 1)}"`,
 			),
 		};
 	}
 
-	if (Diagnostic.Code === "SizeExceeded") {
+	if (Diagnostic.Body.Code === "SizeExceeded") {
 		return {
 			Diagnostic: ErrorAt(
 				"ArgumentTooLong",
@@ -583,7 +587,7 @@ const DecodeRequest = (
 
 			Diagnostics: [],
 
-			Frame: {
+			Frame: CreateValidatedExtHostFrame({
 				Arguments: Parsed.Value,
 
 				Kind: "Request",
@@ -595,7 +599,7 @@ const DecodeRequest = (
 				RPCID,
 
 				RequestID,
-			},
+			}),
 		};
 	}
 
@@ -852,7 +856,7 @@ const DecodeRequest = (
 
 		Diagnostics: [],
 
-		Frame: {
+		Frame: CreateValidatedExtHostFrame({
 			Arguments,
 
 			Kind: "Request",
@@ -864,7 +868,7 @@ const DecodeRequest = (
 			RPCID,
 
 			RequestID,
-		},
+		}),
 	};
 };
 
@@ -901,7 +905,11 @@ const DecodeReply = (
 
 				Diagnostics: [],
 
-				Frame: { Kind: "Acknowledged", MessageType: 5, RequestID },
+				Frame: CreateValidatedExtHostFrame({
+					Kind: "Acknowledged",
+					MessageType: 5,
+					RequestID,
+				}),
 			};
 		}
 
@@ -911,7 +919,11 @@ const DecodeReply = (
 
 				Diagnostics: [],
 
-				Frame: { Kind: "Cancel", MessageType: 6, RequestID },
+				Frame: CreateValidatedExtHostFrame({
+					Kind: "Cancel",
+					MessageType: 6,
+					RequestID,
+				}),
 			};
 		}
 
@@ -921,7 +933,11 @@ const DecodeReply = (
 
 				Diagnostics: [],
 
-				Frame: { Kind: "ReplyOKEmpty", MessageType: 7, RequestID },
+				Frame: CreateValidatedExtHostFrame({
+					Kind: "ReplyOKEmpty",
+					MessageType: 7,
+					RequestID,
+				}),
 			};
 		}
 
@@ -930,7 +946,11 @@ const DecodeReply = (
 
 			Diagnostics: [],
 
-			Frame: { Kind: "ReplyErrEmpty", MessageType: 12, RequestID },
+			Frame: CreateValidatedExtHostFrame({
+				Kind: "ReplyErrEmpty",
+				MessageType: 12,
+				RequestID,
+			}),
 		};
 	}
 
@@ -961,7 +981,7 @@ const DecodeReply = (
 
 			Diagnostics: [],
 
-			Frame: {
+			Frame: CreateValidatedExtHostFrame({
 				Kind: "ReplyOKVSBuffer",
 
 				MessageType: 8,
@@ -969,7 +989,7 @@ const DecodeReply = (
 				RequestID,
 
 				Value: BufferResult.Value,
-			},
+			}),
 		};
 	}
 
@@ -1023,7 +1043,7 @@ const DecodeReply = (
 
 				Diagnostics: [],
 
-				Frame: {
+				Frame: CreateValidatedExtHostFrame({
 					Kind: "ReplyOKJSON",
 
 					MessageType: 9,
@@ -1031,7 +1051,7 @@ const DecodeReply = (
 					RequestID,
 
 					Value: Parsed.Value,
-				},
+				}),
 			};
 		}
 
@@ -1040,7 +1060,7 @@ const DecodeReply = (
 
 			Diagnostics: [],
 
-			Frame: {
+			Frame: CreateValidatedExtHostFrame({
 				Kind: "ReplyErrError",
 
 				MessageType: 11,
@@ -1048,7 +1068,7 @@ const DecodeReply = (
 				RequestID,
 
 				Value: Parsed.Value,
-			},
+			}),
 		};
 	}
 
@@ -1159,7 +1179,7 @@ const DecodeReply = (
 
 		Diagnostics: [],
 
-		Frame: {
+		Frame: CreateValidatedExtHostFrame({
 			Buffers,
 
 			Kind: "ReplyOKJSONWithBuffers",
@@ -1169,7 +1189,7 @@ const DecodeReply = (
 			RequestID,
 
 			Value: Parsed.Value,
-		},
+		}),
 	};
 };
 

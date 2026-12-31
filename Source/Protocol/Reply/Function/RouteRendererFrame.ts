@@ -42,7 +42,10 @@ import ValidateExtHostFrame from "../../Validation/ValidateExtHostFrame.js";
 
 import type { PendingRendererReply } from "../Interface/PendingRendererReply.js";
 
-import type { ReplyEnvelope } from "../Interface/ReplyEnvelope.js";
+import {
+	CreateReplyEnvelope,
+	type ReplyEnvelope,
+} from "../Interface/ReplyEnvelope.js";
 
 import ReplyState from "../Value/ReplyState.js";
 
@@ -84,25 +87,26 @@ const ExceptionEnvelope = (
 	Pending: PendingRendererReply,
 
 	Error: ErrorWire,
-): ReplyEnvelope => ({
-	Error,
+): ReplyEnvelope =>
+	CreateReplyEnvelope({
+		Error,
 
-	Generation: Pending.Generation,
+		Generation: Pending.Generation,
 
-	Kind: "Exception",
+		Kind: "Exception",
 
-	Method: Pending.Method,
+		Method: Pending.Method,
 
-	ReplySource: "StockRenderer",
+		ReplySource: "StockRenderer",
 
-	RequestID: Pending.RequestID,
+		RequestID: Pending.RequestID,
 
-	RequestOrigin: Origin.ExtHost,
+		RequestOrigin: Origin.ExtHost,
 
-	Route: Pending.Route.Owner,
+		Route: Pending.Route.Body.Owner,
 
-	Surface: Pending.Surface,
-});
+		Surface: Pending.Surface,
+	});
 
 const StaleError = (Pending: PendingRendererReply): Error =>
 	CreateReplyError(
@@ -254,25 +258,25 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 		return { Consumed: "None", Forward: true };
 	}
 
-	if (Header.Type === 5) {
-		if (ReplyState.Owned.has(Header.RequestID)) {
+	if (Header.Body.Type === 5) {
+		if (ReplyState.Owned.has(Header.Body.RequestID)) {
 			return { Consumed: "Duplicate", Forward: false };
 		}
 
 		return { Consumed: "None", Forward: true };
 	}
 
-	if (Header.Type < 7 || Header.Type > 12) {
+	if (Header.Body.Type < 7 || Header.Body.Type > 12) {
 		return { Consumed: "None", Forward: true };
 	}
 
-	const FoldedIDs = TakeFoldedIDs(Header.RequestID);
+	const FoldedIDs = TakeFoldedIDs(Header.Body.RequestID);
 
-	const Pending = ReplyState.Pending.get(Header.RequestID);
+	const Pending = ReplyState.Pending.get(Header.Body.RequestID);
 
 	if (Pending) {
 		if (Pending.Generation !== ReplyState.Generation) {
-			ReplyState.Pending.delete(Header.RequestID);
+			ReplyState.Pending.delete(Header.Body.RequestID);
 
 			Pending.Cancel(StaleError(Pending));
 
@@ -281,16 +285,16 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 			return { Consumed: "Stale", Forward: false };
 		}
 
-		ReplyState.Pending.delete(Header.RequestID);
+		ReplyState.Pending.delete(Header.Body.RequestID);
 
-		ReplyState.Forwarded.add(Header.RequestID);
+		ReplyState.Forwarded.add(Header.Body.RequestID);
 
 		const Validated = ValidateExtHostFrame(Bytes);
 
 		if (!Validated.Accept) {
 			const Error = InvalidReplyError(Pending);
 
-			ReplyState.Forwarded.delete(Header.RequestID);
+			ReplyState.Forwarded.delete(Header.Body.RequestID);
 
 			return {
 				Complete: () => {
@@ -311,7 +315,7 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 
 		return {
 			Abort: () => {
-				ReplyState.Forwarded.delete(Header.RequestID);
+				ReplyState.Forwarded.delete(Header.Body.RequestID);
 
 				Pending.Cancel(UndeliverableError(Pending));
 			},
@@ -326,7 +330,7 @@ export default (Bytes: Uint8Array): RendererFrameDecision => {
 		};
 	}
 
-	if (ReplyState.Owned.has(Header.RequestID)) {
+	if (ReplyState.Owned.has(Header.Body.RequestID)) {
 		if (FoldedIDs.length === 0) {
 			return { Consumed: "Duplicate", Forward: false };
 		}

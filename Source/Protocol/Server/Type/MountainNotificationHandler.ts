@@ -5,10 +5,10 @@
  */
 
 /** Handler boundary for `SendMountainNotification`. */
-type Type = (
+type TypeMountainNotificationHandler = (
 	Method: string,
 
 	Parameters: string,
 ) => Promise<void> | void;
 
-export type { Type as default };
+export type { TypeMountainNotificationHandler as default };

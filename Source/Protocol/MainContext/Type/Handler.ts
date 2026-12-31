@@ -5,6 +5,6 @@
  */
 
 /** One native handler. */
-type Type = (...Arguments: any[]) => any;
+type TypeHandlerType = (...Arguments: any[]) => any;
 
-export type { Type as default };
+export type { TypeHandlerType as default };

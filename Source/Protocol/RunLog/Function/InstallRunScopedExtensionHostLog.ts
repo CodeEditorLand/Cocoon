@@ -56,11 +56,11 @@ export default async (
 	): any {
 		const Outcome = RewriteExthostLoggerResource(Resource, Run);
 
-		if (!Outcome.Rewritten) {
+		if (!Outcome.Body.Rewritten) {
 			return Original.call(this, Resource, LogLevel, Options);
 		}
 
-		return Original.call(this, Outcome.Resource, LogLevel, {
+		return Original.call(this, Outcome.Body.Resource, LogLevel, {
 			...(Options ?? {}),
 			donotRotate: true,
 		});

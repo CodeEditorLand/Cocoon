@@ -5,6 +5,6 @@
  */
 
 /** Optional observer for vanilla telemetry calls (`$publicLog`/`$publicLog2`). */
-type Type = (Surface: string, Method: string, Arguments: any[]) => void;
+type TypeTelemetryHook = (Surface: string, Method: string, Arguments: any[]) => void;
 
-export type { Type as default };
+export type { TypeTelemetryHook as default };

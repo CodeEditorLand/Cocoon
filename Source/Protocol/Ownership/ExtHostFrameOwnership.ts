@@ -154,13 +154,13 @@ export const ShouldRelayValidatedExtHostFrame = (
 ): boolean => {
 	if (!Result.Accept) return true;
 
-	if (Result.Frame.Kind === "Cancel") {
-		return !WithheldRequests.Remove(Result.Frame.RequestID);
+	if (Result.Frame.Body.Kind === "Cancel") {
+		return !WithheldRequests.Remove(Result.Frame.Body.RequestID);
 	}
 
-	if (Result.Frame.Kind !== "Request") return true;
+	if (Result.Frame.Body.Kind !== "Request") return true;
 
-	const Request = Result.Frame;
+	const Request = Result.Frame.Body;
 
 	const Name = Bare(Request.Method);
 

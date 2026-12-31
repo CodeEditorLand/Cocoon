@@ -5,6 +5,6 @@
  */
 
 /** String key-value pairs attached to a captured span. */
-type Type = ReadonlyArray<readonly [string, string]>;
+type TypeSpanAttributes = ReadonlyArray<readonly [string, string]>;
 
-export type { Type as default };
+export type { TypeSpanAttributes as default };

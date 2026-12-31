@@ -8,4 +8,4 @@ import type RunIdentity from "../Interface/RunIdentity.js";
 
 /** Builds the structured `[land-run]` header line for one run's log. */
 export default (Run: RunIdentity, LogPath: string): string =>
-	`${Run.LocalTimestamp} [info] [land-run] runID=${Run.RunID} pid=${Run.ProcessID} parentPID=${Run.ParentProcessID} startedAt=${Run.StartedAt} logPath=${LogPath}\n`;
+	`${Run.Body.LocalTimestamp} [info] [land-run] runID=${Run.Body.RunID} pid=${Run.Body.ProcessID} parentPID=${Run.Body.ParentProcessID} startedAt=${Run.Body.StartedAt} logPath=${LogPath}\n`;
