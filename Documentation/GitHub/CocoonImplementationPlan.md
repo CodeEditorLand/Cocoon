@@ -1,4 +1,4 @@
-# [Cocoon][Cocoon] 🦋 Integration Reference - [`Wind`][Wind] 🍃 and [`Mountain`][Mountain] ⛰️
+# [Cocoon][Cocoon] 🦋 Integration Reference - [Wind][Wind] 🍃 and [Mountain][Mountain] ⛰️
 
 [`Cocoon`][Cocoon] 🦋 is the Node.js extension-host Element of Land. It hosts the
 vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️ in a single process
@@ -325,7 +325,7 @@ if (File && fs.existsSync(File)) {
 
 ---
 
-## [`Vine`][Vine] 🌿 gRPC Contract 🔌
+## [Vine][Vine] 🌿 gRPC Contract 🔌
 
 The [`Vine`][Vine] 🌿 contract has two independent HTTP/2 links.
 [`Cocoon`][Cocoon] 🦋's `Source/Protocol/Relay.ts` dials [`Mountain`][Mountain] ⛰️
@@ -343,7 +343,7 @@ outgoing notification path apply the route policy from
 | [`Cocoon`][Cocoon] 🦋 -> [`Mountain`][Mountain] ⛰️ | `/Vine.CocoonService/ProcessMountainRequest`   | HTTP/2 POST                                 | MainContext `Relay` calls                                              |
 | [`Cocoon`][Cocoon] 🦋 -> [`Mountain`][Mountain] ⛰️ | `/Vine.MountainService/SendCocoonNotification` | HTTP/2 POST                                 | Ext-host frames as `extensionHostMessage`                              |
 
-### [Cocoon][Cocoon] 🦋 [`Vine`][Vine] 🌿 server
+### [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 server
 
 `Source/Protocol/Server.ts` starts a cleartext HTTP/2 server bound to
 `127.0.0.1:${COCOON_GRPC_PORT || 50052}`. Calling `Start()` while a server is

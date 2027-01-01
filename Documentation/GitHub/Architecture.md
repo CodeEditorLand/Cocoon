@@ -352,7 +352,7 @@ rows and digest, `DriveCalls`), `Test/Tiles.test.ts`,
 
 ---
 
-## Reverse Bridge and [`Vine`][Vine] 🌿 Server 🔁
+## Reverse Bridge and [Vine][Vine] 🌿 Server 🔁
 
 `Source/Protocol/Server.ts` exposes the inbound side of the [`Vine`][Vine] 🌿
 contract:
@@ -436,7 +436,7 @@ flowchart LR
 
 ---
 
-## [`Rest`][Rest] ⛱️ Output Resolution 📦
+## [Rest][Rest] ⛱️ Output Resolution 📦
 
 [`Rest`][Rest] ⛱️ owns the compiled VS Code tree. [`Cocoon`][Cocoon] 🦋 only locates
 it and imports the extension-host entry
