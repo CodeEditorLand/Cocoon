@@ -191,12 +191,14 @@ export const CreateValidatedExtHostFrame = (
 		case "ReplyOKVSBuffer":
 			return CreateContainer<ValidatedReplyOKVSBufferFrameKind>(
 				NoticeID,
+
 				Body,
 			);
 
 		case "ReplyOKJSON":
 			return CreateContainer<ValidatedReplyOKJSONFrameKind>(
 				NoticeID,
+
 				Body,
 			);
 
@@ -210,6 +212,7 @@ export const CreateValidatedExtHostFrame = (
 		case "ReplyErrError":
 			return CreateContainer<ValidatedReplyErrorErrorFrameKind>(
 				NoticeID,
+
 				Body,
 			);
 	}

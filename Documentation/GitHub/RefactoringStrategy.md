@@ -35,9 +35,9 @@ files under `Source/` across 10 top-level directories plus `Export.ts`,
 
 The authority order for a change is:
 
-1. **[`Rest`][Rest] ⛱️'s compiled tree and protocol facts.** The `MainContext` and
-   `ExtHostContext` method sets come from [`Rest`][Rest] ⛱️'s output published as
-   `Target/Knowledge.redb#Upstream.VSCodeProtocol`.
+1. **[`Rest`][Rest] ⛱️'s compiled tree and protocol facts.** The `MainContext`
+   and `ExtHostContext` method sets come from [`Rest`][Rest] ⛱️'s output
+   published as `Target/Knowledge.redb#Upstream.VSCodeProtocol`.
 2. **Maintain Codegen `MainThreadProtocol` output.**
    `Source/Protocol/Generated/MainThreadProtocol.ts` is the generated table for
    MainContext identifiers, methods, ownership, kinds, and evidence; Maintain
@@ -47,8 +47,8 @@ The authority order for a change is:
    regenerated `RouteFacts` parity section), `Source/Configuration/Route.ts`,
    and `Source/Configuration/Variants.ts` hold the policy [`Cocoon`][Cocoon] 🦋
    applies.
-4. **[`Cocoon`][Cocoon] 🦋 implementation and tests.** Module headers, source, and
-   `Test/` gates prove the current behavior.
+4. **[`Cocoon`][Cocoon] 🦋 implementation and tests.** Module headers, source,
+   and `Test/` gates prove the current behavior.
 
 > [!IMPORTANT]
 >
@@ -198,12 +198,12 @@ Two directories are deliberate exceptions:
 
 ### Environment variables
 
-| Family                                      | Examples                                                                                                                                                                           |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Land-owned                                  | `LAND_COCOON_VARIANT`, `LAND_COCOON_BUILD`, `LAND_EXTHOST_CHILD`, `LAND_EXTHOST_TRANSPORT`, `LAND_VSCODE_OUT`, `LAND_INIT_DATA_FILE`, `LAND_ACTIVATE_EVENT`, `LAND_DRIVE_DELAY_MS` |
-| Upstream compatibility                      | `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_EXTHOST_FD`, `VSCODE_PARENT_PID`, `VSCODE_RECONNECTION_GRACE_TIME`, `VSCODE_NLS_CONFIG`                                                         |
+| Family                                          | Examples                                                                                                                                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Land-owned                                      | `LAND_COCOON_VARIANT`, `LAND_COCOON_BUILD`, `LAND_EXTHOST_CHILD`, `LAND_EXTHOST_TRANSPORT`, `LAND_VSCODE_OUT`, `LAND_INIT_DATA_FILE`, `LAND_ACTIVATE_EVENT`, `LAND_DRIVE_DELAY_MS` |
+| Upstream compatibility                          | `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_EXTHOST_FD`, `VSCODE_PARENT_PID`, `VSCODE_RECONNECTION_GRACE_TIME`, `VSCODE_NLS_CONFIG`                                                         |
 | [`Mountain`][Mountain] ⛰️ and [`Vine`][Vine] 🌿 | `MOUNTAIN_GRPC_HOST`, `MOUNTAIN_GRPC_PORT`, `MOUNTAIN_ENABLE_TLS`, `MOUNTAIN_TLS_CA`, `VINE_AUTH_TOKEN`, `LAND_MOUNTAIN_GRPC`                                                      |
-| Diagnostics                                 | `DebugServer`, `DebugServerPortCocoon`, `Trace`, `Mend`, `Emit`, `Capture`, `Pipe`, `Record`                                                                                       |
+| Diagnostics                                     | `DebugServer`, `DebugServerPortCocoon`, `Trace`, `Mend`, `Emit`, `Capture`, `Pipe`, `Record`                                                                                       |
 
 Keep the exact casing. Environment names are part of the contract and are read
 at process start or module load, so a spelling change is a behavior change.
@@ -333,33 +333,33 @@ header, and `Source/Export.ts` uses a `//` header.
 
 ### Cross-Element ownership
 
-| Area                                                                      | Owner                                              | [`Cocoon`][Cocoon] 🦋's role                                | Change rule                                                                                             |
-| ------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Compiled VS Code tree                                                     | [`Rest`][Rest] ⛱️                                    | Consumer and host                                         | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it                               |
-| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [`Rest`][Rest] ⛱️                                    | Hosted code                                               | Do not reimplement the `vscode` API in [`Cocoon`][Cocoon] 🦋                                              |
-| MainContext generated table                                               | [`Maintain`][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer                                                  | Regenerate; do not hand-edit `Source/Protocol/Generated/MainThreadProtocol.ts`                          |
-| Reverse route facts                                                       | [`Maintain`][Maintain] 💪🏻 Codegen Reverse            | Policy author                                             | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                        |
-| Route record and policy                                                   | [`Vine`][Vine] 🌿 and [`Mountain`][Mountain] ⛰️        | Mirror in `Source/Configuration/Route.ts`                 | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                         |
-| Policy, state, health, restart                                            | [`Mountain`][Mountain] ⛰️                            | Client and server boundary                                | Do not move policy or health ownership into [`Cocoon`][Cocoon] 🦋                                         |
-| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                  | Do not render UI in [`Cocoon`][Cocoon] 🦋; window and dialog calls travel through [`Mountain`][Mountain] ⛰️ |
-| Rust/WASM extension host                                                  | [`Grove`][Grove] 🌳                                  | Separate Element                                          | Do not fold [`Grove`][Grove] into [`Cocoon`][Cocoon] 🦋's Node host                                         |
-| Build, update, and format CLI                                             | [`Maintain`][Maintain] 💪🏻                            | [`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                 |
+| Area                                                                      | Owner                                                | [`Cocoon`][Cocoon] 🦋's role                                | Change rule                                                                                                 |
+| ------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Compiled VS Code tree                                                     | [`Rest`][Rest] ⛱️                                    | Consumer and host                                           | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it                                   |
+| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [`Rest`][Rest] ⛱️                                    | Hosted code                                                 | Do not reimplement the `vscode` API in [`Cocoon`][Cocoon] 🦋                                                |
+| MainContext generated table                                               | [`Maintain`][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer                                                    | Regenerate; do not hand-edit `Source/Protocol/Generated/MainThreadProtocol.ts`                              |
+| Reverse route facts                                                       | [`Maintain`][Maintain] 💪🏻 Codegen Reverse            | Policy author                                               | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                            |
+| Route record and policy                                                   | [`Vine`][Vine] 🌿 and [`Mountain`][Mountain] ⛰️      | Mirror in `Source/Configuration/Route.ts`                   | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                             |
+| Policy, state, health, restart                                            | [`Mountain`][Mountain] ⛰️                            | Client and server boundary                                  | Do not move policy or health ownership into [`Cocoon`][Cocoon] 🦋                                           |
+| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                    | Do not render UI in [`Cocoon`][Cocoon] 🦋; window and dialog calls travel through [`Mountain`][Mountain] ⛰️ |
+| Rust/WASM extension host                                                  | [`Grove`][Grove] 🌳                                  | Separate Element                                            | Do not fold [`Grove`][Grove] into [`Cocoon`][Cocoon] 🦋's Node host                                         |
+| Build, update, and format CLI                                             | [`Maintain`][Maintain] 💪🏻                            | [`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                     |
 
 ### Cocoon-internal ownership
 
-| Area                      | Owns                                                                                                                                  | Does not own                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `Source/Configuration`    | Route mirror, variants, hosting/transport selection, bundle plan                                                                      | Runtime protocol state or transport                        |
-| `Source/Bootstrap`        | Process entry, hosting selection, handshake port, child/worker/stdio entries, lifecycle helpers                                       | MainContext classification or reverse dispatch             |
+| Area                      | Owns                                                                                                                                    | Does not own                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `Source/Configuration`    | Route mirror, variants, hosting/transport selection, bundle plan                                                                        | Runtime protocol state or transport                        |
+| `Source/Bootstrap`        | Process entry, hosting selection, handshake port, child/worker/stdio entries, lifecycle helpers                                         | MainContext classification or reverse dispatch             |
 | `Source/Protocol`         | MainContext, Relay, Reverse, Drive, InitData, Handshake, Socket, Server, [`Rest`][Rest] ⛱️, Tiles, Latency, EditorFlow, ReverseDefaults | Process entry policy or build scripts                      |
-| `Source/Bridge`           | `RegisterBridge` handler wiring                                                                                                       | Classification, transport, or state                        |
-| `Source/Debug`            | Loopback inspection server and command hooks                                                                                          | Production gating or extension-host control                |
-| `Source/Telemetry`        | OTLP configuration and span export                                                                                                    | Batching, retry, or exit flush                             |
-| `Source/Hooks`            | Optional hook gating and forwarding                                                                                                   | The underlying telemetry, debug, or logging implementation |
-| `Source/Services/Dev`     | `[DEV:<TAG>]` logger                                                                                                                  | Structured LandFix logging                                 |
-| `Source/Utility/Land/Fix` | `[LandFix:<Tag>]` logger                                                                                                              | DevLog tag filtering                                       |
-| `Source/Export.ts`        | Export dialect and payload contracts                                                                                                  | Runtime registry behavior                                  |
-| `Test`                    | Gates, fixtures, and audit support                                                                                                    | Runtime implementation                                     |
+| `Source/Bridge`           | `RegisterBridge` handler wiring                                                                                                         | Classification, transport, or state                        |
+| `Source/Debug`            | Loopback inspection server and command hooks                                                                                            | Production gating or extension-host control                |
+| `Source/Telemetry`        | OTLP configuration and span export                                                                                                      | Batching, retry, or exit flush                             |
+| `Source/Hooks`            | Optional hook gating and forwarding                                                                                                     | The underlying telemetry, debug, or logging implementation |
+| `Source/Services/Dev`     | `[DEV:<TAG>]` logger                                                                                                                    | Structured LandFix logging                                 |
+| `Source/Utility/Land/Fix` | `[LandFix:<Tag>]` logger                                                                                                                | DevLog tag filtering                                       |
+| `Source/Export.ts`        | Export dialect and payload contracts                                                                                                    | Runtime registry behavior                                  |
+| `Test`                    | Gates, fixtures, and audit support                                                                                                      | Runtime implementation                                     |
 
 > [!NOTE]
 >
@@ -417,8 +417,8 @@ route.
   `MainThreadStorageShape` RPCs; the exit gate waits up to 1500 ms for them to
   settle before `process.exit`.
 - **Buffers:** base64 crosses the JSON boundary; `ReverseDefaults` revives it
-  into [`Rest`][Rest] ⛱️'s `VSBuffer`, and `SerializableObjectWithBuffers` carries
-  binary entries to the ext host.
+  into [`Rest`][Rest] ⛱️'s `VSBuffer`, and `SerializableObjectWithBuffers`
+  carries binary entries to the ext host.
 
 > [!WARNING]
 >
@@ -474,10 +474,10 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
 > [!NOTE]
 >
 > `Test/MainContext.test.ts` proves the Maintain Codegen `MainThreadProtocol`
-> generated table (89 shape rows over 86 shapes / 565 methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT`
-> 0, `DIGEST`) and the generated digest. It also proves the runtime split: 6
-> `Native` methods, 559 `Relay` methods, 0 `Upstream`, and 0 `Discard` for
-> declared methods.
+> generated table (89 shape rows over 86 shapes / 565 methods, `RELAY_COUNT`
+> 565, `UPSTREAM_COUNT` 0, `DIGEST`) and the generated digest. It also proves
+> the runtime split: 6 `Native` methods, 559 `Relay` methods, 0 `Upstream`, and
+> 0 `Discard` for declared methods.
 
 ---
 
@@ -499,8 +499,8 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
   the route smokes, and writes `Target/receipts/Build.json`.
 - `Target/**` and `Configuration/**` are build outputs. Do not edit them by
   hand.
-- [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI. [`Cocoon`][Cocoon] 🦋
-  keeps its own build and smoke scripts: `Source/Run.sh`,
+- [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI.
+  [`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts: `Source/Run.sh`,
   `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`.
 
 ### Formatting
@@ -524,8 +524,8 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
 ## Change Checklist ✅
 
 - [ ] The change is in the owning area; cross-Element changes were coordinated
-      with [`Rest`][Rest] ⛱️, [`Mountain`][Mountain] ⛰️, [`Vine`][Vine] 🌿, Wind/Sky,
-      or [`Grove`][Grove] 🌳 as needed.
+      with [`Rest`][Rest] ⛱️, [`Mountain`][Mountain] ⛰️, [`Vine`][Vine] 🌿,
+      Wind/Sky, or [`Grove`][Grove] 🌳 as needed.
 - [ ] An implementation file has one default export; a new public symbol is
       added to the module barrel.
 - [ ] The module header `## Contract` and `## Limits` match the behavior.

@@ -207,6 +207,7 @@ describe("generated reverse adapters", () => {
 		expect(
 			await ReverseRegistry.Requests["$jsonTasksSupported"]?.Run(
 				{},
+
 				State,
 			),
 		).toBe(true);
@@ -273,6 +274,7 @@ describe("generated reverse adapters", () => {
 
 		await ReverseRegistry.Notifications["ExtHostMcp$stopMcp"]?.Run(
 			[9],
+
 			State,
 		);
 

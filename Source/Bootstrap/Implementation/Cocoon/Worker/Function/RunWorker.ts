@@ -135,6 +135,7 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 		} catch (Error) {
 			console.error(
 				"[cocoon] worker ext-host sink detach failed:",
+
 				Error,
 			);
 		}

@@ -275,7 +275,9 @@ export default function CreateModelEndpointProvider(
 					? { messages: Mapped, model: Model.id }
 					: {
 							maxTokens: MaxTokens,
+
 							messages: Mapped,
+
 							model: Model.id,
 						};
 

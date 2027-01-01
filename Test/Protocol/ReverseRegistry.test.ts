@@ -136,6 +136,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 		expect(
 			ReverseRegistry.DuplicateDescriptors,
+
 			"duplicate descriptors",
 		).toEqual([]);
 

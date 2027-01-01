@@ -15,6 +15,7 @@ import { RoutePolicyRows } from "./RoutePolicies.js";
 const RoutePolicyMap: ReadonlyMap<string, RelayPolicy> = new Map(
 	RoutePolicyRows.map((Row): [string, RelayPolicy] => [
 		Row.Body.Name,
+
 		Row.Body.Policy,
 	]),
 );

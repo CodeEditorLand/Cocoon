@@ -1597,7 +1597,9 @@ describe("QuarantineExtHostFrame", () => {
 		const Diagnostics: FrameDiagnostic[] = [
 			CreateFrameDiagnostic(
 				"MalformedJSON",
+
 				12,
+
 				"payload is not valid JSON",
 			),
 		];
@@ -1632,6 +1634,7 @@ describe("QuarantineExtHostFrame", () => {
 
 		const Hostile = QuarantineExtHostFrame(
 			"not bytes",
+
 			First.Body.Diagnostics,
 		);
 

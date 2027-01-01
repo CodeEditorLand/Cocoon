@@ -1,12 +1,13 @@
 # [Cocoon][Cocoon] 🦋 Integration Reference - [Wind][Wind] 🍃 and [Mountain][Mountain] ⛰️
 
-[`Cocoon`][Cocoon] 🦋 is the Node.js extension-host Element of Land. It hosts the
-vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️ in a single process
-and connects that host to [`Mountain`][Mountain] ⛰️ through the [`Vine`][Vine] 🌿
-gRPC contract. This reference describes the integration boundary: process and
-hosting selection, the extension-host handshake and InitData, the
-[`Vine`][Vine] 🌿 routes in both directions, MainContext relay and ExtHostContext
-reverse dispatch, configuration and variants, and failure and restart behavior.
+[`Cocoon`][Cocoon] 🦋 is the Node.js extension-host Element of Land. It hosts
+the vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️ in a single
+process and connects that host to [`Mountain`][Mountain] ⛰️ through the
+[`Vine`][Vine] 🌿 gRPC contract. This reference describes the integration
+boundary: process and hosting selection, the extension-host handshake and
+InitData, the [`Vine`][Vine] 🌿 routes in both directions, MainContext relay and
+ExtHostContext reverse dispatch, configuration and variants, and failure and
+restart behavior.
 
 > [!IMPORTANT]
 >
@@ -37,26 +38,26 @@ reverse dispatch, configuration and variants, and failure and restart behavior.
 
 ## Integration Overview 🧭
 
-[`Cocoon`][Cocoon] 🦋 is the process that turns a compiled VS Code extension host
-into a Land Element. [`Mountain`][Mountain] ⛰️ owns policy, state, the health
-monitor, and process restart; [`Rest`][Rest] ⛱️ owns the compiled VS Code tree;
-[`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌 own the UI and the channel bridge;
+[`Cocoon`][Cocoon] 🦋 is the process that turns a compiled VS Code extension
+host into a Land Element. [`Mountain`][Mountain] ⛰️ owns policy, state, the
+health monitor, and process restart; [`Rest`][Rest] ⛱️ owns the compiled VS Code
+tree; [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌 own the UI and the channel bridge;
 [`Cocoon`][Cocoon] 🦋 owns the hosting boundary and the two protocol directions
 between them.
 
-| Attribute               | Value                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| Language                | `TypeScript` on Node.js                                                           |
-| Role                    | Node.js extension-host Element of Land                                            |
-| Default process model   | Single Node process hosting `extensionHostProcess.js` in-process                  |
+| Attribute               | Value                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Language                | `TypeScript` on Node.js                                                             |
+| Role                    | Node.js extension-host Element of Land                                              |
+| Default process model   | Single Node process hosting `extensionHostProcess.js` in-process                    |
 | Hosted code             | [`Rest`][Rest] ⛱️'s compiled VS Code tree (`@codeeditorland/rest` or a local build) |
-| Extension-host RPC      | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                            |
+| Extension-host RPC      | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                              |
 | Native link             | [`Vine`][Vine] 🌿 gRPC, loopback only, token-authenticated, optionally TLS-wrapped  |
 | Policy owner            | [`Mountain`][Mountain] ⛰️ owns policy, state, health, and restart                   |
-| Telemetry               | OTLP only, dev-opt-in                                                             |
-| Diagnostics             | Loopback debug server on `DebugServerPortCocoon`                                  |
-| Build and smoke scripts | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                   |
-| Gates                   | `pnpm run gate` = test + type-check + smoke                                       |
+| Telemetry               | OTLP only, dev-opt-in                                                               |
+| Diagnostics             | Loopback debug server on `DebugServerPortCocoon`                                    |
+| Build and smoke scripts | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                     |
+| Gates                   | `pnpm run gate` = test + type-check + smoke                                         |
 
 ```mermaid
 graph LR
@@ -69,10 +70,10 @@ graph LR
 > [!IMPORTANT]
 >
 > [`Cocoon`][Cocoon] 🦋 does not implement or translate the `vscode` API. The
-> extension host implementation comes from [`Rest`][Rest] ⛱️; [`Cocoon`][Cocoon] 🦋
-> supplies process startup, handshake, InitData, MainContext handlers,
-> ExtHostContext proxies, transport, telemetry, diagnostics, and build
-> configuration.
+> extension host implementation comes from [`Rest`][Rest] ⛱️;
+> [`Cocoon`][Cocoon] 🦋 supplies process startup, handshake, InitData,
+> MainContext handlers, ExtHostContext proxies, transport, telemetry,
+> diagnostics, and build configuration.
 
 ### Boundaries
 
@@ -86,8 +87,8 @@ graph LR
   TLS-wrapped. [`Cocoon`][Cocoon] 🦋's own gRPC server is cleartext HTTP/2; TLS
   termination is [`Mountain`][Mountain] ⛰️'s responsibility.
 - **[`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌** own the UI and the channel bridge.
-  [`Cocoon`][Cocoon] 🦋 does not render UI; window and dialog calls travel through
-  [`Mountain`][Mountain] ⛰️.
+  [`Cocoon`][Cocoon] 🦋 does not render UI; window and dialog calls travel
+  through [`Mountain`][Mountain] ⛰️.
 - [**Grove**][Grove] 🌳 is the separate Rust/WASM extension host
   (`Provides: ["extension-host"]`, Wasmtime sandbox). It does not replace
   [`Cocoon`][Cocoon] 🦋's Node host for npm extensions.
@@ -99,11 +100,12 @@ graph LR
 `Source/Bootstrap/Implementation/Cocoon/Main.ts` is the composition root. It
 resolves the [`Rest`][Rest] ⛱️ output, builds InitData, verifies the product and
 packaging, starts the debug hook, selects hosting and transport, starts the
-[`Cocoon`][Cocoon] 🦋 [`Vine`][Vine] 🌿 gRPC server on the listener path, listens on
-a named pipe or Unix socket (or wraps an inherited socket), runs the handshake,
-and imports [`Rest`][Rest] ⛱️'s `extensionHostProcess.js` in the same process.
-There is no default child spawn; the in-process path is the default, and the
-Child, Worker, and Stdio variants remain available for explicit selection.
+[`Cocoon`][Cocoon] 🦋 [`Vine`][Vine] 🌿 gRPC server on the listener path,
+listens on a named pipe or Unix socket (or wraps an inherited socket), runs the
+handshake, and imports [`Rest`][Rest] ⛱️'s `extensionHostProcess.js` in the same
+process. There is no default child spawn; the in-process path is the default,
+and the Child, Worker, and Stdio variants remain available for explicit
+selection.
 
 ### Hosting selection
 
@@ -115,8 +117,8 @@ Child, Worker, and Stdio variants remain available for explicit selection.
 | `CocoonInProcess` | `InProcess`           | Default; `R9`/`R32`/`InProcess` and `CocoonNode` routes | `Main.ts` imports `extensionHostProcess.js` in-process                                                                                                                                     |
 | `CocoonChild`     | `Child`               | `LAND_EXTHOST_CHILD=1`                                  | `RunChild` sets the child environment and imports `extensionHostProcess.js`; no listener or RPC handlers                                                                                   |
 | `WebWorker`       | [`Worker`][Worker] 🍩 | `WebWorker` route                                       | `RunWorker` hosts the upstream extension host in a `worker_threads` Worker over a MessagePort: browser `extensionHostWorker.js` original when present, else Node `extensionHostProcess.js` |
-| `ServerChild`     | `External`            | `ServerNode` route                                      | The vanilla server owns the extension-host child; [`Cocoon`][Cocoon] 🦋 logs and returns                                                                                                     |
-| `None`            | `None`                | `None` route                                            | No extension host on the route; [`Cocoon`][Cocoon] 🦋 logs and returns                                                                                                                       |
+| `ServerChild`     | `External`            | `ServerNode` route                                      | The vanilla server owns the extension-host child; [`Cocoon`][Cocoon] 🦋 logs and returns                                                                                                   |
+| `None`            | `None`                | `None` route                                            | No extension host on the route; [`Cocoon`][Cocoon] 🦋 logs and returns                                                                                                                     |
 | `WASM`            | `Unsupported`         | `GroveWASM` route                                       | Refused with `Cocoon:Hosting:WASM:Unsupported`                                                                                                                                             |
 
 > [!NOTE]
@@ -155,9 +157,9 @@ Child, Worker, and Stdio variants remain available for explicit selection.
 2. `ResolveOut()` locates the [`Rest`][Rest] ⛱️ output and requires
    [`Rest`][Rest] ⛱️'s `extensionHostProcess.js` entry. A missing output throws
    `Rest output not found; set LAND_VSCODE_OUT`.
-3. `BuildInitData(Out)` reads `LAND_INIT_DATA_FILE` when [`Mountain`][Mountain] ⛰️
-   supplies it, otherwise synthesizes the payload. `VerifyCommit` and
-   `VerifyPackaging` run before any extension code.
+3. `BuildInitData(Out)` reads `LAND_INIT_DATA_FILE` when
+   [`Mountain`][Mountain] ⛰️ supplies it, otherwise synthesizes the payload.
+   `VerifyCommit` and `VerifyPackaging` run before any extension code.
 4. `NewLedger()` creates the MainContext ledger, the debug health hook is
    registered, and `StartDebug()` starts the loopback inspection server when
    `DebugServer` selects the [`Cocoon`][Cocoon] 🦋 layer.
@@ -169,7 +171,8 @@ Child, Worker, and Stdio variants remain available for explicit selection.
    server start failure is logged.
 7. The listener accepts the extension-host connection. `HandleConnection` builds
    a `PersistentProtocol` and `NodeSocket`, attaches the ext-host sink, installs
-   [`Mountain`][Mountain] ⛰️ handlers once, and runs `RunPort` for the handshake.
+   [`Mountain`][Mountain] ⛰️ handlers once, and runs `RunPort` for the
+   handshake.
 8. After the handshake, `StartHost` resets Relay state and the lifecycle cell,
    registers MainContext handlers through `RegisterBridge`, creates the reverse
    dispatcher with `CreateReverse`, and starts `Drive`.
@@ -264,29 +267,29 @@ sequenceDiagram
 `ScanExtensions`, `ReadInitDataFile`, `VerifyCommit`, `VerifyPackaging`, and the
 normalizers. `BuildInitData(Out)` is the entry point.
 
-| Source                | Behavior                                                                                                                                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LAND_INIT_DATA_FILE` | When set and the file exists, `ReadInitDataFile` parses and normalizes it; `BuildInitData` returns it through `ResolveInitDataEnvironment`                                                                                   |
-| Synthesized payload   | Otherwise `ResolveProduct(Out)`, `ScanExtensions(Out)`, and the storage/log roots build the payload                                                                                                                          |
+| Source                | Behavior                                                                                                                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LAND_INIT_DATA_FILE` | When set and the file exists, `ReadInitDataFile` parses and normalizes it; `BuildInitData` returns it through `ResolveInitDataEnvironment`                                                                                     |
+| Synthesized payload   | Otherwise `ResolveProduct(Out)`, `ScanExtensions(Out)`, and the storage/log roots build the payload                                                                                                                            |
 | Extensions            | `LAND_EXTENSION_DIRS` (comma-separated) or the [`Rest`][Rest] ⛱️ output's extensions directory or the parent directory's extensions directory; manifests need `name`, `publisher`, and `version`; ids are `<publisher>.<name>` |
-| Storage               | `LAND_STORAGE_HOME` defaults to `os.tmpdir()/land-exthost-storage`; creates `globalStorage` and `workspaceStorage`                                                                                                           |
-| Logs                  | `LAND_LOGS_DIR` defaults to `os.tmpdir()/land-exthost-logs`; creates the directory                                                                                                                                           |
-| Language              | `ResolveLanguage` checks configured locale, `VSCODE_NLS_CONFIG`, `VSLANG`, `LC_ALL`, `LANG`, then defaults to `en`                                                                                                           |
-| URI scheme            | `ResolveURIScheme` checks `ProductURLProtocol`, product `urlProtocol`, then defaults to `fiddee`                                                                                                                             |
-| Workspace             | `InitData.workspace` defaults to `null`; `Drive` initializes the ext host from it                                                                                                                                            |
+| Storage               | `LAND_STORAGE_HOME` defaults to `os.tmpdir()/land-exthost-storage`; creates `globalStorage` and `workspaceStorage`                                                                                                             |
+| Logs                  | `LAND_LOGS_DIR` defaults to `os.tmpdir()/land-exthost-logs`; creates the directory                                                                                                                                             |
+| Language              | `ResolveLanguage` checks configured locale, `VSCODE_NLS_CONFIG`, `VSLANG`, `LC_ALL`, `LANG`, then defaults to `en`                                                                                                             |
+| URI scheme            | `ResolveURIScheme` checks `ProductURLProtocol`, product `urlProtocol`, then defaults to `fiddee`                                                                                                                               |
+| Workspace             | `InitData.workspace` defaults to `null`; `Drive` initializes the ext host from it                                                                                                                                              |
 | Configuration         | `InitData.landConfiguration` is normalized; scopes are empty when [`Mountain`][Mountain] ⛰️ does not supply it                                                                                                                 |
-| Activation            | `LAND_ACTIVATE_EVENT` defaults to `*`; `autoStart` is false so `Drive` owns the single start call                                                                                                                            |
+| Activation            | `LAND_ACTIVATE_EVENT` defaults to `*`; `autoStart` is false so `Drive` owns the single start call                                                                                                                              |
 
-| Default field              | Value                                        | Reason                                                      |
-| -------------------------- | -------------------------------------------- | ----------------------------------------------------------- |
-| `autoStart`                | `false`                                      | `Drive` owns the single start call                          |
-| `uiKind`                   | `1`                                          | Desktop UI                                                  |
+| Default field              | Value                                        | Reason                                                        |
+| -------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
+| `autoStart`                | `false`                                      | `Drive` owns the single start call                            |
+| `uiKind`                   | `1`                                          | Desktop UI                                                    |
 | `workspace`                | `null`                                       | Empty workspace unless [`Mountain`][Mountain] ⛰️ supplies one |
-| `remote.isRemote`          | `false`                                      | Local extension host                                        |
+| `remote.isRemote`          | `false`                                      | Local extension host                                          |
 | `version`                  | product / `ProductVersion` / `1.118.0`       | [`Rest`][Rest] ⛱️ product identity                            |
 | `commit`                   | product / `ProductCommit` / `dev`            | [`Rest`][Rest] ⛱️ product identity                            |
 | `quality`                  | product / `ProductQuality` / `stable`        | [`Rest`][Rest] ⛱️ product identity                            |
-| `appName`                  | `nameLong` / `nameShort` / [`Land`][Land] 🏞️ | Product display name                                        |
+| `appName`                  | `nameLong` / `nameShort` / [`Land`][Land] 🏞️ | Product display name                                          |
 | `environment.appLanguage`  | `ResolveLanguage()`                          | Matches [`Mountain`][Mountain] ⛰️'s language resolution       |
 | `environment.appUriScheme` | `ResolveURIScheme(Product)`                  | Matches [`Mountain`][Mountain] ⛰️'s scheme resolution         |
 
@@ -328,14 +331,15 @@ if (File && fs.existsSync(File)) {
 ## [Vine][Vine] 🌿 gRPC Contract 🔌
 
 The [`Vine`][Vine] 🌿 contract has two independent HTTP/2 links.
-[`Cocoon`][Cocoon] 🦋's `Source/Protocol/Relay.ts` dials [`Mountain`][Mountain] ⛰️
-for MainContext calls; [`Cocoon`][Cocoon] 🦋's `Source/Protocol/Server.ts` listens
-for [`Mountain`][Mountain] ⛰️'s reverse calls. The Relay client and the server's
-outgoing notification path apply the route policy from
-`Source/Configuration/Route.ts`; the server validates the token.
+[`Cocoon`][Cocoon] 🦋's `Source/Protocol/Relay.ts` dials
+[`Mountain`][Mountain] ⛰️ for MainContext calls; [`Cocoon`][Cocoon] 🦋's
+`Source/Protocol/Server.ts` listens for [`Mountain`][Mountain] ⛰️'s reverse
+calls. The Relay client and the server's outgoing notification path apply the
+route policy from `Source/Configuration/Route.ts`; the server validates the
+token.
 
-| Direction                                      | Route                                          | Shape                                       | Purpose                                                                |
-| ---------------------------------------------- | ---------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
+| Direction                                          | Route                                          | Shape                                       | Purpose                                                                |
+| -------------------------------------------------- | ---------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
 | [`Mountain`][Mountain] ⛰️ -> [`Cocoon`][Cocoon] 🦋 | `/Vine.CocoonService/ProcessMountainRequest`   | Unary `GenericRequest` -> `GenericResponse` | Reverse request to ExtHostContext or lifecycle                         |
 | [`Mountain`][Mountain] ⛰️ -> [`Cocoon`][Cocoon] 🦋 | `/Vine.CocoonService/SendMountainNotification` | Unary `GenericNotification` -> `Empty`      | Reverse notification                                                   |
 | [`Mountain`][Mountain] ⛰️ -> [`Cocoon`][Cocoon] 🦋 | `/Vine.CocoonService/CancelOperation`          | Unary `CancelOperationRequest` -> `Empty`   | Cancel a pending request with CANCELED                                 |
@@ -370,8 +374,8 @@ variable is unset or empty, the loopback listener accepts any caller.
 > [!WARNING]
 >
 > [`Cocoon`][Cocoon] 🦋's gRPC server is cleartext HTTP/2. TLS termination is
-> [`Mountain`][Mountain] ⛰️'s responsibility, and when `VINE_AUTH_TOKEN` is unset
-> the loopback transport is the only boundary.
+> [`Mountain`][Mountain] ⛰️'s responsibility, and when `VINE_AUTH_TOKEN` is
+> unset the loopback transport is the only boundary.
 
 `Main.ts` installs handlers once per ext-host connection:
 
@@ -465,21 +469,21 @@ classification yields 6 `Native` methods and 559 `Relay` methods.
 
 | Kind       | Source                                                                  | Behavior                                                                                                                                                                                                                                                                                                                                   |
 | ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Native`   | `NativeHandlers` authored override (6 entries)                          | Runs the [`Cocoon`][Cocoon] 🦋 handler. `$getCommands`, `$getTools`, and `$getInitialState` forward through the active Relay hook to [`Mountain`][Mountain] ⛰️; `$getExtension` answers from the Drive snapshot; `$asBrowserUri` echoes its argument; `$logExtensionHostMessage` logs                                                          |
+| `Native`   | `NativeHandlers` authored override (6 entries)                          | Runs the [`Cocoon`][Cocoon] 🦋 handler. `$getCommands`, `$getTools`, and `$getInitialState` forward through the active Relay hook to [`Mountain`][Mountain] ⛰️; `$getExtension` answers from the Drive snapshot; `$asBrowserUri` echoes its argument; `$logExtensionHostMessage` logs                                                      |
 | `Relay`    | Generated row kind in `Source/Protocol/Generated/MainThreadProtocol.ts` | Calls the Relay hook and returns the result unchanged. An unmapped `-32601`, `Unimplemented`, or `Method ... not found` rejection records `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and resolves `undefined`; other failures record `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and propagate |
 | `Upstream` | Reserved; 0 rows                                                        | Records `Cocoon:MainContext:Upstream:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                         |
 | `Discard`  | Undeclared method                                                       | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` and resolves `undefined`                                                                                                                                                                                                                                                          |
 
 ### Native bootstrap replies
 
-| Key                                                          | Behavior                                                                                                                                                                                                                 |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Key                                                          | Behavior                                                                                                                                                                                                                   |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ExtHostRPC/MainThreadCommandsShape/$getCommands`            | Forwards to [`Mountain`][Mountain] ⛰️'s `getCommands` route; answers `[]` when no Relay hook is registered, the route is unmapped, or the reply is not an array                                                            |
 | `ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools`     | Forwards to [`Mountain`][Mountain] ⛰️'s `getTools` route and normalizes tool records; answers `[]` without a hook, when unmapped, or when the reply has no tool list                                                       |
 | `ExtHostRPC/MainThreadWindowShape/$getInitialState`          | Forwards to [`Mountain`][Mountain] ⛰️'s `getInitialState` route and normalizes `{ isActive, isFocused }`; falls back to `{ isActive: true, isFocused: true }` only without a hook, when unmapped, or on a non-object reply |
-| `ExtHostRPC/MainThreadExtensionServiceShape/$getExtension`   | Answers from the extension snapshot seeded by `Drive`; `null` for an unknown id or before seeding                                                                                                                        |
-| `ExtHostRPC/MainThreadExtensionServiceShape/$asBrowserUri`   | Echoes its argument                                                                                                                                                                                                      |
-| `ExtHostRPC/MainThreadConsoleShape/$logExtensionHostMessage` | Prints the message to the console                                                                                                                                                                                        |
+| `ExtHostRPC/MainThreadExtensionServiceShape/$getExtension`   | Answers from the extension snapshot seeded by `Drive`; `null` for an unknown id or before seeding                                                                                                                          |
+| `ExtHostRPC/MainThreadExtensionServiceShape/$asBrowserUri`   | Echoes its argument                                                                                                                                                                                                        |
+| `ExtHostRPC/MainThreadConsoleShape/$logExtensionHostMessage` | Prints the message to the console                                                                                                                                                                                          |
 
 ```ts
 const NativeHandlers = {
@@ -531,8 +535,8 @@ The `Ledger` keeps per-kind call counts, per-surface rows, and recorded reasons.
 - `RelayParameters` normalizes positional argument arrays into the object
   payloads [`Mountain`][Mountain] ⛰️'s request atoms expect.
 - `DecodeDropFileData` revives base64, byte-array, or buffer-shaped replies into
-  [`Rest`][Rest] ⛱️'s `VSBuffer` for tree drop data and language-feature file-data
-  resolvers.
+  [`Rest`][Rest] ⛱️'s `VSBuffer` for tree drop data and language-feature
+  file-data resolvers.
 - `EncodeWebviewPostMessage` base64-encodes trailing `VSBuffer` arguments for
   `webview.postMessage`; `EncodeChatBuffers` does the same for chat request and
   response payloads.
@@ -672,8 +676,8 @@ by `Main.ts`.
 > vanilla `MessageType.Terminate` frame through the Cocoon-side RPC protocol, so
 > `extensionHostProcess` runs `ExtensionHostMain.terminate` and deactivates each
 > extension once. A duplicate notification while the host is terminating returns
-> without a second frame. [`Mountain`][Mountain] ⛰️ owns the hard-kill timeout and
-> any relaunch after `extensionHost.reload`.
+> without a second frame. [`Mountain`][Mountain] ⛰️ owns the hard-kill timeout
+> and any relaunch after `extensionHost.reload`.
 
 ---
 
@@ -687,12 +691,12 @@ policy table.
 
 ### Content variants and build modes
 
-| Variant  | Entry                                             | Output                                                  | Role                                                                             |
-| -------- | ------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `Main`   | `Source/Bootstrap/Implementation/Cocoon/Main.ts`  | `Target/Bootstrap/Implementation/Cocoon/Main.js`        | Full sidecar composition root                                                    |
-| `Child`  | `Source/Bootstrap/Implementation/Cocoon/Child.ts` | `Target/Bootstrap/Implementation/Cocoon/Child/Child.js` | Extension-host child only (`LAND_EXTHOST_CHILD=1`)                               |
+| Variant  | Entry                                             | Output                                                  | Role                                                                               |
+| -------- | ------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `Main`   | `Source/Bootstrap/Implementation/Cocoon/Main.ts`  | `Target/Bootstrap/Implementation/Cocoon/Main.js`        | Full sidecar composition root                                                      |
+| `Child`  | `Source/Bootstrap/Implementation/Cocoon/Child.ts` | `Target/Bootstrap/Implementation/Cocoon/Child/Child.js` | Extension-host child only (`LAND_EXTHOST_CHILD=1`)                                 |
 | `Bridge` | `Source/Bridge/MainContext.ts`                    | `Target/Bridge/MainContext.js`                          | Generated MainContext handlers forwarding Relay calls to [`Mountain`][Mountain] ⛰️ |
-| `Hooks`  | `Source/Hooks/Telemetry.ts`                       | `Target/Hooks/Telemetry.js`                             | Optional Telemetry, Debug, and DevLog hooks                                      |
+| `Hooks`  | `Source/Hooks/Telemetry.ts`                       | `Target/Hooks/Telemetry.js`                             | Optional Telemetry, Debug, and DevLog hooks                                        |
 
 | Build mode | Output                                                   |
 | ---------- | -------------------------------------------------------- |
@@ -720,7 +724,7 @@ otherwise `Main`. `BuildMode(Env?)` selects `LAND_COCOON_BUILD` when it names
 | `RoutePolicies`   | 80   | Every named route and its `Disabled`, `Loopback`, `Bridge`, or `Remote` policy |
 | `ProfilePresets`  | 39   | Build profile to route preset mapping                                          |
 | `Overlays`        | 13   | `.env.Land.*` overlay to implied preset mapping                                |
-| `MountainPresets` | 23   | Canonical [`Mountain`][Mountain] ⛰️ route preset rows                            |
+| `MountainPresets` | 23   | Canonical [`Mountain`][Mountain] ⛰️ route preset rows                          |
 
 `PolicyOf(Record)` uses the named row first, then infers from dimensions:
 `Workbench=Server` or `ExtensionHost=None|WebWorker|GroveWASM` selects
@@ -732,40 +736,40 @@ allows loopback and allows non-loopback only for a `Remote` policy with
 
 ### Environment reference
 
-| Variable                                                                          | Used by                     | Meaning                                                                                 |
-| --------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------- |
-| `LAND_COCOON_VARIANT`                                                             | build and content selection | `Main` (default), `Child`, `Bridge`, or `Hooks`; the build script also accepts `All`    |
-| `LAND_COCOON_BUILD`                                                               | build mode                  | `Source`, `Bundle`, or `Both` (default; `BuildMode` reads `Source`/`Bundle`)            |
-| `LAND_EXTHOST_CHILD`                                                              | hosting selection           | `1` selects `CocoonChild`                                                               |
-| `LAND_EXTHOST_TRANSPORT`                                                          | transport selection         | Explicit transport name; otherwise `TransportFor` maps the route transport              |
-| `LandRoute` / `LandProfile`                                                       | route record                | Named route or build profile; `Sidecar` is the fallback                                 |
-| `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | route dimensions            | Route record fields mirrored from [`Vine`][Vine] 🌿                                       |
-| `LAND_MOUNTAIN_GRPC`                                                              | Relay client                | Full [`Mountain`][Mountain] ⛰️ `host:port` or URL; overrides host and port                |
-| `MOUNTAIN_GRPC_HOST` / `MOUNTAIN_GRPC_PORT`                                       | Relay client                | Defaults `127.0.0.1` and `50051`                                                        |
-| `COCOON_GRPC_PORT`                                                                | [`Vine`][Vine] 🌿 server      | [`Cocoon`][Cocoon] 🦋 listener port; default `50052` on `127.0.0.1`                       |
-| `VINE_AUTH_TOKEN`                                                                 | Relay and server            | Per-request `x-vine-auth-token`; when unset the server accepts loopback callers         |
-| `MOUNTAIN_ENABLE_TLS` / `MOUNTAIN_TLS_CA`                                         | Relay client                | Enable HTTPS and supply the CA for `Remote` routes                                      |
-| `LAND_INIT_DATA_FILE`                                                             | InitData                    | Mountain-supplied init payload; used when the file exists                               |
-| `LAND_EXTENSION_DIRS`                                                             | InitData                    | Comma-separated extension roots                                                         |
-| `LAND_STORAGE_HOME` / `LAND_LOGS_DIR`                                             | InitData                    | Storage and log roots; default under the OS temporary directory                         |
-| `LAND_ACTIVATE_EVENT`                                                             | Drive                       | Activation event; default `*`                                                           |
-| `LAND_DRIVE_DELAY_MS`                                                             | Drive                       | Delay before drive calls; default `0` (`LatencyBudgets.DriveDefaultMs`)                 |
-| `LAND_EXTENSION_DELTA_FILE`                                                       | Drive                       | JSON extension delta applied after activation                                           |
-| `LAND_VSCODE_OUT`                                                                 | [`Rest`][Rest] ⛱️ resolution  | Explicit [`Rest`][Rest] output path; preferred over every derived candidate               |
-| `LAND_EXTHOST_SOCKET`                                                             | Socket                      | Explicit named pipe or Unix socket path                                                 |
-| `LAND_EXTHOST_FD` / `VSCODE_EXTHOST_FD`                                           | Inherited socket            | Inherited socket descriptor                                                             |
-| `DebugServer` / `DebugServerPortCocoon`                                           | Debug server                | Select `cocoon` or `both`; port default `9934`, `0` = ephemeral                         |
-| `Trace` / `Mend`                                                                  | Logging                     | `[DEV:<TAG>]` tag filter and `[LandFix:<Tag>]` mode or tag allowlist                    |
-| `Emit`, `Capture`, `Pipe`, `Record`                                               | Telemetry and logging       | OTLP gate, collector URL, and [`Mountain`][Mountain] ⛰️ dev-log file sink gate            |
-| `LAND_COCOON_HOOKS`                                                               | Hooks                       | `none` or a comma-separated subset of `Telemetry`, `Debug`, `DevLog`; unset enables all |
+| Variable                                                                          | Used by                      | Meaning                                                                                 |
+| --------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
+| `LAND_COCOON_VARIANT`                                                             | build and content selection  | `Main` (default), `Child`, `Bridge`, or `Hooks`; the build script also accepts `All`    |
+| `LAND_COCOON_BUILD`                                                               | build mode                   | `Source`, `Bundle`, or `Both` (default; `BuildMode` reads `Source`/`Bundle`)            |
+| `LAND_EXTHOST_CHILD`                                                              | hosting selection            | `1` selects `CocoonChild`                                                               |
+| `LAND_EXTHOST_TRANSPORT`                                                          | transport selection          | Explicit transport name; otherwise `TransportFor` maps the route transport              |
+| `LandRoute` / `LandProfile`                                                       | route record                 | Named route or build profile; `Sidecar` is the fallback                                 |
+| `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | route dimensions             | Route record fields mirrored from [`Vine`][Vine] 🌿                                     |
+| `LAND_MOUNTAIN_GRPC`                                                              | Relay client                 | Full [`Mountain`][Mountain] ⛰️ `host:port` or URL; overrides host and port              |
+| `MOUNTAIN_GRPC_HOST` / `MOUNTAIN_GRPC_PORT`                                       | Relay client                 | Defaults `127.0.0.1` and `50051`                                                        |
+| `COCOON_GRPC_PORT`                                                                | [`Vine`][Vine] 🌿 server     | [`Cocoon`][Cocoon] 🦋 listener port; default `50052` on `127.0.0.1`                     |
+| `VINE_AUTH_TOKEN`                                                                 | Relay and server             | Per-request `x-vine-auth-token`; when unset the server accepts loopback callers         |
+| `MOUNTAIN_ENABLE_TLS` / `MOUNTAIN_TLS_CA`                                         | Relay client                 | Enable HTTPS and supply the CA for `Remote` routes                                      |
+| `LAND_INIT_DATA_FILE`                                                             | InitData                     | Mountain-supplied init payload; used when the file exists                               |
+| `LAND_EXTENSION_DIRS`                                                             | InitData                     | Comma-separated extension roots                                                         |
+| `LAND_STORAGE_HOME` / `LAND_LOGS_DIR`                                             | InitData                     | Storage and log roots; default under the OS temporary directory                         |
+| `LAND_ACTIVATE_EVENT`                                                             | Drive                        | Activation event; default `*`                                                           |
+| `LAND_DRIVE_DELAY_MS`                                                             | Drive                        | Delay before drive calls; default `0` (`LatencyBudgets.DriveDefaultMs`)                 |
+| `LAND_EXTENSION_DELTA_FILE`                                                       | Drive                        | JSON extension delta applied after activation                                           |
+| `LAND_VSCODE_OUT`                                                                 | [`Rest`][Rest] ⛱️ resolution | Explicit [`Rest`][Rest] output path; preferred over every derived candidate             |
+| `LAND_EXTHOST_SOCKET`                                                             | Socket                       | Explicit named pipe or Unix socket path                                                 |
+| `LAND_EXTHOST_FD` / `VSCODE_EXTHOST_FD`                                           | Inherited socket             | Inherited socket descriptor                                                             |
+| `DebugServer` / `DebugServerPortCocoon`                                           | Debug server                 | Select `cocoon` or `both`; port default `9934`, `0` = ephemeral                         |
+| `Trace` / `Mend`                                                                  | Logging                      | `[DEV:<TAG>]` tag filter and `[LandFix:<Tag>]` mode or tag allowlist                    |
+| `Emit`, `Capture`, `Pipe`, `Record`                                               | Telemetry and logging        | OTLP gate, collector URL, and [`Mountain`][Mountain] ⛰️ dev-log file sink gate          |
+| `LAND_COCOON_HOOKS`                                                               | Hooks                        | `none` or a comma-separated subset of `Telemetry`, `Debug`, `DevLog`; unset enables all |
 
 > [!NOTE]
 >
 > `.env.Land.Telemetry` is the sample telemetry overlay. It sets
 > `Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=`, and
-> `Record=0`. `Record` gates [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an
-> OTLP payload mirror. The OTLP exporter is active only when `Emit && Capture`
-> and `NODE_ENV !== "production"`.
+> `Record=0`. `Record` gates [`Mountain`][Mountain] ⛰️'s dev-log file sink, not
+> an OTLP payload mirror. The OTLP exporter is active only when
+> `Emit && Capture` and `NODE_ENV !== "production"`.
 
 ---
 
@@ -788,14 +792,14 @@ exits.
 
 ### Graceful shutdown
 
-| Route or signal           | Behavior                                                                                                                |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `$shutdown`               | Moves `Running` to `ShutdownRequested`, sends `MessageType.Terminate`, and lets the ext host deactivate once            |
-| `extensionHost.close`     | Same graceful terminate path as `$shutdown`                                                                             |
+| Route or signal           | Behavior                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `$shutdown`               | Moves `Running` to `ShutdownRequested`, sends `MessageType.Terminate`, and lets the ext host deactivate once              |
+| `extensionHost.close`     | Same graceful terminate path as `$shutdown`                                                                               |
 | `extensionHost.reload`    | Moves `Running` to `Reloading`, sends `MessageType.Terminate`, and lets [`Mountain`][Mountain] ⛰️ relaunch after exit     |
-| Duplicate terminate route | Returns without a second terminate frame while the host is already terminating                                          |
+| Duplicate terminate route | Returns without a second terminate frame while the host is already terminating                                            |
 | `SIGINT` / `SIGTERM`      | Calls transport cleanup (stops the [`Vine`][Vine] 🌿 server and removes the socket file on the listener path) and exits 0 |
-| `LAND_SHIM_EXIT_AFTER_MS` | Test hook: schedules cleanup and a clean exit after the configured delay                                                |
+| `LAND_SHIM_EXIT_AFTER_MS` | Test hook: schedules cleanup and a clean exit after the configured delay                                                  |
 
 The lifecycle cell in `Source/Protocol/ReverseDefaults.ts` records
 `Running -> ShutdownRequested|Reloading -> Deactivating -> Flushed -> Exited`,
@@ -837,12 +841,12 @@ gate.
 
 | Failure                                     | Surface                                          | Result                                                                       |
 | ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [`Mountain`][Mountain] ⛰️ route unmapped      | MainContext `Relay`                              | Records `Passthrough` and resolves `undefined`                               |
+| [`Mountain`][Mountain] ⛰️ route unmapped    | MainContext `Relay`                              | Records `Passthrough` and resolves `undefined`                               |
 | Relay policy violation                      | MainContext `Relay`                              | Rejects with `Relay:Policy:*` or `Relay:Address:*`                           |
 | Reverse method unmapped                     | `Source/Protocol/Reverse.ts`                     | `Cocoon:Reverse:UnmappedRequest:<method>` or `UnmappedNotification:<method>` |
 | Request before handshake                    | `Source/Protocol/Server.ts`                      | `Cocoon:Server:UnmappedRequest:<method>` or `UnmappedNotification:<method>`  |
 | Handshake timeout                           | `Source/Bootstrap/Implementation/Cocoon/Port.ts` | Logs `[cocoon] Cocoon:Handshake:Timeout:<ms>ms` and closes the port          |
-| Missing [`Rest`][Rest] ⛱️ output              | `Source/Protocol/Rest.ts`                        | Throws `Rest output not found; set LAND_VSCODE_OUT`                          |
+| Missing [`Rest`][Rest] ⛱️ output            | `Source/Protocol/Rest.ts`                        | Throws `Rest output not found; set LAND_VSCODE_OUT`                          |
 | Missing token when `VINE_AUTH_TOKEN` is set | `Source/Protocol/Server.ts`                      | `UNAUTHENTICATED` (grpc-status 16)                                           |
 | Token unset                                 | `Source/Protocol/Server.ts`                      | Loopback listener accepts the caller                                         |
 

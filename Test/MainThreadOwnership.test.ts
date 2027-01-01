@@ -209,11 +209,13 @@ describe("MainThread ownership policy", () => {
 		for (const Row of Object.values(MainThreadMethodRows)) {
 			const Resolution = ResolveReplyRoute(
 				`ExtHostRPC/${Row.Shape}`,
+
 				Row.Method,
 			);
 
 			const Decision = LookupMainThreadOwnership(
 				`ExtHostRPC/${Row.Shape}`,
+
 				Row.Method,
 			);
 
@@ -234,6 +236,7 @@ describe("MainThread ownership policy", () => {
 			ResolveReplyDisposition(
 				ResolveReplyRoute(
 					"ExtHostRPC/MainThreadStatusBarShape",
+
 					"$setEntry",
 				),
 			),
@@ -243,6 +246,7 @@ describe("MainThread ownership policy", () => {
 			ResolveReplyDisposition(
 				ResolveReplyRoute(
 					"ExtHostRPC/MainThreadCommandsShape",
+
 					"$executeCommand",
 				),
 			),
@@ -252,6 +256,7 @@ describe("MainThread ownership policy", () => {
 			ResolveReplyDisposition(
 				ResolveReplyRoute(
 					"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
 					"$provideHover",
 				),
 			),
@@ -263,6 +268,7 @@ describe("MainThread ownership policy", () => {
 			ResolveReplyDisposition(
 				ResolveReplyRoute(
 					"ExtHostRPC/MainThreadCommandsShape",
+
 					"$executeCommand",
 				),
 			),
@@ -289,6 +295,7 @@ describe("MainThread ownership policy", () => {
 
 			const ArgumentBytes = Buffer.from(
 				JSON.stringify(Arguments),
+
 				"utf8",
 			);
 

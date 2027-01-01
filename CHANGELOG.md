@@ -165,7 +165,8 @@ lines landed.
 - **`TypeConverter` layer**: `TypeConverter/Command.ts`, `Main/Range.ts`,
   `Main/TextEdit.ts`, `Main/URI.ts`, `Dialog/OpenDialogOption.ts`,
   `Dialog/SaveDialogOption.ts`, `Task.ts`.
-- **[`Mountain`][Mountain] ⛰️ handshake** - our first gRPC integration end-to-end.
+- **[`Mountain`][Mountain] ⛰️ handshake** - our first gRPC integration
+  end-to-end.
 - **`Skeleton/L1.ts`** (166 lines) for Layer-1 init.
 
 ### First-release dependencies

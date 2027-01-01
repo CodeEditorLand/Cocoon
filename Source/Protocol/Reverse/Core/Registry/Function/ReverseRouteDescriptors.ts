@@ -36,6 +36,7 @@ import type ReverseRouteDescriptor from "../../../Contract/Interface/ReverseRout
 
 export const ReverseRouteDescriptorID = (
 	Key: string,
+
 	Kind: "Notification" | "Request",
 ): string => `ExternalProtocol:Reverse/${Key}.${Kind}`;
 

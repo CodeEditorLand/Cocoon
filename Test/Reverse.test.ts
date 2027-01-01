@@ -1824,6 +1824,7 @@ describe("Cocoon reverse bridge", () => {
 
 		expect(
 			Object.keys(ReverseRegistry.Requests).length,
+
 			"request keys",
 		).toBe(345);
 

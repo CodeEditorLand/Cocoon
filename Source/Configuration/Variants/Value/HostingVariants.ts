@@ -109,6 +109,7 @@ const Row = (
 
 const RowsFor = (
 	ExtensionHost: string,
+
 	Profiles: readonly string[],
 ): HostingRow[] => {
 	const Evidence = Profiles.slice(0, 8).join(", ");

@@ -119,6 +119,7 @@ describe("RelayIntegration live loopback handshake", () => {
 				const Body = Frame(
 					EncodeResponse(
 						1,
+
 						Buffer.from(JSON.stringify({ ok: true }), "utf8"),
 					),
 				);

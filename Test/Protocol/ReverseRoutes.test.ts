@@ -92,6 +92,7 @@ function Compare(
 	const Generated = new Map(
 		Rows.filter((Each) => Each.Kind === Kind).map((Each): [string, Row] => [
 			Each.Key,
+
 			Each,
 		]),
 	);
