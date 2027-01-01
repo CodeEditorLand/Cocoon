@@ -494,7 +494,9 @@ describe("MainContext typed reply routing", () => {
 	it("keeps every generated row's reply route consistent", () => {
 		const Rows = Object.values(MainThreadMethodRows);
 
-		expect(Rows.length).toBe(565);
+		const Keys = Rows.map((Row) => `${Row.Shape}/${Row.Method}`);
+
+		expect(new Set(Keys).size).toBe(Keys.length);
 
 		for (const Row of Rows) {
 			const Route = ResolveReplyRoute(

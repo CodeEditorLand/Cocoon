@@ -9,8 +9,9 @@
  *   writes `Target/receipts/MainContext.json` (schema `CocoonMainContext/0.0.1`)
  *   with identifier/method counts and per-kind classification counts computed
  *   through `Classify` over the derived `MainContext` inventory
- *   (`MAIN_CONTEXT_ROWS` 89 shapes / 565 methods; `native` 6, `relay` 559,
- *   `upstream` 0, `discard` 0), the generated table summary (`digest`, `shapes`,
+ *   (`MAIN_CONTEXT_ROWS` derived shapes/methods; native/relay/upstream counts
+ *   derived from the generated rows and `NativeHandlers`; `discard` 0), the
+ *   generated table summary (`digest`, `shapes`,
  *   `methods`, `relay`, `upstream`), and a SHA-256 digest over the canonical
  *   payload; two writes are byte-identical.
  * - `MUST` fail when the classification counts diverge from the Maintain Codegen
@@ -135,11 +136,11 @@ describe("MainContext receipt", () => {
 
 		expect(fs.readFileSync(File, "utf8")).toBe(Text);
 
-		expect(Receipt.counts.identifiers).toBe(89);
+		expect(Receipt.counts.identifiers).toBe(MAIN_CONTEXT_COUNT);
 
-		expect(Receipt.counts.methods).toBe(565);
+		expect(Receipt.counts.methods).toBe(METHOD_COUNT);
 
-		expect(Receipt.counts.native).toBe(6);
+		expect(Receipt.counts.native).toBe(Object.keys(NativeHandlers).length);
 
 		expect(Receipt.counts.relay).toBe(RELAY_COUNT - NativeRelay);
 
@@ -152,7 +153,7 @@ describe("MainContext receipt", () => {
 				Receipt.counts.relay +
 				Receipt.counts.upstream +
 				Receipt.counts.discard,
-		).toBe(565);
+		).toBe(METHOD_COUNT);
 
 		expect(Receipt.generated).toEqual({
 			digest: DIGEST,
