@@ -30,23 +30,19 @@
  */
 
 import {
-	SurfaceDescriptorRows,
-	type SurfaceDescriptor,
-} from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
-
-import {
 	CreateContainer,
 	ToContainerCount,
 	ToContainerWeight,
+	type Container,
+	type ContainerCount,
+	type ContainerWeight,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	ContainerCount,
-	ContainerWeight,
-	Kind,
-	NoFacets,
-} from "@codeeditorland/common/Target/Function/Container.js";
+import {
+	SurfaceDescriptorRows,
+	type SurfaceDescriptor,
+} from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
 export type MainThreadOwner = "StockRenderer" | "Mountain" | "Split";
 
@@ -59,11 +55,7 @@ export type MainThreadStockReply = "None" | "AwaitRenderer";
 
 /** Closed `Surface::Mapping::ReplyPolicy` label of one MainThread descriptor row. */
 export type MainThreadReplyPolicy =
-	| "AwaitRenderer"
-	| "Reply"
-	| "NoReply"
-	| "RefuseNoRenderer"
-	| "None";
+	"AwaitRenderer" | "Reply" | "NoReply" | "RefuseNoRenderer" | "None";
 
 export type MainThreadMountainReply = "None" | "RelayResult";
 
@@ -172,7 +164,9 @@ const SideEffectOf = (Row: SurfaceDescriptor): string =>
 
 const RowDecision = (
 	Row: SurfaceDescriptor,
+
 	Shape: string,
+
 	Method: string,
 ): MainThreadOwnershipDecision => {
 	if (
@@ -181,9 +175,13 @@ const RowDecision = (
 		typeof Row.Body.ReplyPolicy !== "string" ||
 		![
 			"AwaitRenderer",
+
 			"Reply",
+
 			"NoReply",
+
 			"RefuseNoRenderer",
+
 			"None",
 		].includes(Row.Body.ReplyPolicy)
 	) {
@@ -193,47 +191,46 @@ const RowDecision = (
 	}
 
 	return {
-	Classification: "Row",
+		Classification: "Row",
 
-	EventForwarding: "None",
+		EventForwarding: "None",
 
-	Guard: GuardOf(Row.Body.Guard),
+		Guard: GuardOf(Row.Body.Guard),
 
-	Method,
+		Method,
 
-	MountainForward: !RawRelayOf(Row),
+		MountainForward: !RawRelayOf(Row),
 
-	MountainReply: MountainReplyOf(Row),
+		MountainReply: MountainReplyOf(Row),
 
-	ObjectKey: Row.Body.Key || "string",
+		ObjectKey: Row.Body.Key || "string",
 
-	Origin: "ExtHost",
+		Origin: "ExtHost",
 
-	Owner: Row.Body.Owner as MainThreadOwner,
+		Owner: Row.Body.Owner as MainThreadOwner,
 
-	RawRelay: RawRelayOf(Row),
+		RawRelay: RawRelayOf(Row),
 
-	Reason: `${Row.NoticeID} owner=${Row.Body.Owner} reply=${Row.Body.ReplyPolicy} guard=${Row.Body.Guard}`,
+		Reason: `${Row.NoticeID} owner=${Row.Body.Owner} reply=${Row.Body.ReplyPolicy} guard=${Row.Body.Guard}`,
 
-	Register: RegisterOf(Row),
+		Register: RegisterOf(Row),
 
-	ReplyPolicy: Row.Body.ReplyPolicy as MainThreadReplyPolicy,
+		ReplyPolicy: Row.Body.ReplyPolicy as MainThreadReplyPolicy,
 
-	RequiresReplyRouting:
-		StockReplyOf(Row) === "AwaitRenderer" || !RawRelayOf(Row),
+		RequiresReplyRouting:
+			StockReplyOf(Row) === "AwaitRenderer" || !RawRelayOf(Row),
 
-	Shape,
+		Shape,
 
-	SideEffect: SideEffectOf(Row),
+		SideEffect: SideEffectOf(Row),
 
-	StockReply: StockReplyOf(Row),
-
+		StockReply: StockReplyOf(Row),
 	};
-
 };
 
 const RawDecision = (
 	Rows: readonly SurfaceDescriptor[],
+
 	Wire: string,
 ): MainThreadOwnershipDecision => {
 	const First = Rows[0]!;
@@ -250,7 +247,9 @@ const RawDecision = (
 	if (!Uniform) {
 		return UnclassifiedDecision(
 			undefined,
+
 			Wire,
+
 			`ambiguous raw method ${Wire}: descriptor rows disagree on ownership; explicit Unclassified stock-only raw relay`,
 		);
 	}
@@ -272,15 +271,15 @@ const RawDecision = (
 
 		Origin: Base.Origin,
 
-	Owner: Base.Owner,
+		Owner: Base.Owner,
 
-	RawRelay: Base.RawRelay,
+		RawRelay: Base.RawRelay,
 
-	Reason: Base.Reason,
+		Reason: Base.Reason,
 
-	Register: Rows.some(RegisterOf),
+		Register: Rows.some(RegisterOf),
 
-	ReplyPolicy: Base.ReplyPolicy,
+		ReplyPolicy: Base.ReplyPolicy,
 
 		RequiresReplyRouting: Base.RequiresReplyRouting,
 
@@ -324,7 +323,9 @@ const NonMainThreadDecision = (Shape: string): MainThreadOwnershipDecision => ({
 
 const UnclassifiedDecision = (
 	Shape: string | undefined,
+
 	Wire: string,
+
 	Reason: string,
 ): MainThreadOwnershipDecision => ({
 	Classification: "Unclassified",
@@ -399,7 +400,10 @@ export interface SurfaceDescriptorMeasurementRowKind extends Kind {
 export type SurfaceDescriptorMeasurementRow =
 	Container<SurfaceDescriptorMeasurementRowKind>;
 
-const SurfaceMeasurements = new Map<string, SurfaceDescriptorMeasurementRowBody>();
+const SurfaceMeasurements = new Map<
+	string,
+	SurfaceDescriptorMeasurementRowBody
+>();
 
 const RefusalCounts = new Map<string, number>();
 
@@ -491,14 +495,15 @@ export const RecordSurfaceRefusal = (
 };
 
 /** Descriptor-derived refusal measurement rows for the current session. */
-export const SnapshotSurfaceMeasurements = (): readonly SurfaceDescriptorMeasurementRow[] =>
-	[...SurfaceMeasurements.values()].map((Body) =>
-		MeasurementContainerOf({
-			...Body,
+export const SnapshotSurfaceMeasurements =
+	(): readonly SurfaceDescriptorMeasurementRow[] =>
+		[...SurfaceMeasurements.values()].map((Body) =>
+			MeasurementContainerOf({
+				...Body,
 
-			Count: ToContainerCount(RefusalCounts.get(Body.ID) ?? 0),
-		}),
-	);
+				Count: ToContainerCount(RefusalCounts.get(Body.ID) ?? 0),
+			}),
+		);
 
 /** Clears the descriptor-derived refusal measurement rows. */
 export const ClearSurfaceMeasurements = (): void => {
@@ -594,8 +599,9 @@ export const MainThreadOwnershipCounts = {
 
 	Rows: CountOwners(SurfaceDescriptorMainThreadRows),
 
-	ShapeCount: new Set(SurfaceDescriptorMainThreadRows.map((Row) => Row.Body.Shape))
-		.size,
+	ShapeCount: new Set(
+		SurfaceDescriptorMainThreadRows.map((Row) => Row.Body.Shape),
+	).size,
 } as const;
 
 /** Looks up the descriptor-derived ownership contract for one ext-host MainThread call. */
@@ -615,13 +621,17 @@ export const LookupMainThreadOwnership = (
 			return NonMainThreadDecision(Shape);
 		}
 
-		const Row = RowsByKey.get(`${Shape}/${Wire}`) ?? RowsByKey.get(`${Shape}/${Name}`);
+		const Row =
+			RowsByKey.get(`${Shape}/${Wire}`) ??
+			RowsByKey.get(`${Shape}/${Name}`);
 
 		if (Row) return RowDecision(Row, Shape, Wire);
 
 		return UnclassifiedDecision(
 			Shape,
+
 			Wire,
+
 			`unclassified ${Shape} method ${Wire}: no MainThreadProtocol descriptor row; explicit Unclassified stock-only raw relay`,
 		);
 	}
@@ -632,7 +642,9 @@ export const LookupMainThreadOwnership = (
 
 	return UnclassifiedDecision(
 		undefined,
+
 		Wire,
+
 		`unclassified ext-host method ${Wire}: no MainThreadProtocol descriptor row; explicit Unclassified stock-only raw relay`,
 	);
 };
@@ -649,16 +661,16 @@ export const ShouldForwardToMountain = (
 
 /** Descriptor-derived reply policy for one MainThread decision (OwnerGate / ReplyPolicy). */
 export const ResolveDescriptorReplyDisposition = (
-	DecisionValue: Pick<MainThreadOwnershipDecision, "MountainForward" | "StockReply">,
+	DecisionValue: Pick<
+		MainThreadOwnershipDecision,
+		"MountainForward" | "StockReply"
+	>,
 
 	RendererAvailable: boolean,
 ): "Answer" | "RefuseNoRenderer" | "ForwardMountain" => {
 	if (DecisionValue.MountainForward) return "ForwardMountain";
 
-	if (
-		DecisionValue.StockReply === "AwaitRenderer" &&
-		!RendererAvailable
-	) {
+	if (DecisionValue.StockReply === "AwaitRenderer" && !RendererAvailable) {
 		return "RefuseNoRenderer";
 	}
 

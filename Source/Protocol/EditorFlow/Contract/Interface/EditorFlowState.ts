@@ -5,9 +5,7 @@
  */
 
 import type EditorFlowDocument from "./EditorFlowDocument.js";
-
 import type EditorFlowEditor from "./EditorFlowEditor.js";
-
 import type EditorFlowTabGroup from "./EditorFlowTabGroup.js";
 
 /** Complete editor/tab state for one reverse dispatcher. */

@@ -17,7 +17,6 @@
  */
 
 import type { FrameLimit } from "./FrameLimit.js";
-
 import {
 	CreateFrameQuarantineRecord,
 	CreateFrameQuarantineSnapshot,
@@ -26,9 +25,7 @@ import {
 	type FrameQuarantineRecord,
 	type FrameQuarantineSnapshot,
 } from "./FrameQuarantineRecord.js";
-
 import QuarantineExtHostFrame from "./QuarantineExtHostFrame.js";
-
 import ValidateExtHostFrame from "./ValidateExtHostFrame.js";
 
 export interface FrameQuarantineCollectorOption extends FrameQuarantineOption {
@@ -49,9 +46,7 @@ const NormalizeCount = (
 		: Math.max(0, Math.floor(Value));
 
 const RetainedBytesOf = (Record: FrameQuarantineRecord): number =>
-	Record.Body.Preview.length === 0
-		? 0
-		: (Record.Body.Preview.length + 1) / 3;
+	Record.Body.Preview.length === 0 ? 0 : (Record.Body.Preview.length + 1) / 3;
 
 /** Creates a bounded synchronous quarantine collector. */
 export const CreateFrameQuarantine = (

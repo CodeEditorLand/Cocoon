@@ -41,16 +41,12 @@ import {
 	NewLedger,
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
-
 import Classify from "../Source/Protocol/MainContext/Function/Classify.js";
-
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
 	ShouldRelayValidatedExtHostFrame,
 } from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import { CreateRelay } from "../Source/Protocol/Relay.js";
-
 import {
 	BeginExtHostRequest,
 	RegisterExtHostShape,
@@ -61,21 +57,13 @@ import {
 	SetRendererRelayAvailable,
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
-
 import ResolveReplyRouteModule from "../Source/Protocol/Reply/Function/ResolveSurfaceReplyRoute.js";
-
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
-
 import DetachExtHost from "../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
-
 import MarkExtHostReady from "../Source/Protocol/Server/Function/ExtHost/MarkExtHostReady.js";
-
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
-
 import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
-
 import State from "../Source/Protocol/Server/Value/State.js";
-
 import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
 
 const { Relay, Submit } = vi.hoisted(() => ({

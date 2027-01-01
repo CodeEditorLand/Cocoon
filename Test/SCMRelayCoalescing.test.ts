@@ -32,7 +32,6 @@
  */
 
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -45,9 +44,7 @@ import {
 	RouteRendererFrame,
 	ShouldSuppressCocoonReply,
 } from "../Source/Protocol/Reply.js";
-
 import ReplyState from "../Source/Protocol/Reply/Value/ReplyState.js";
-
 import {
 	AttachExtHost,
 	DetachExtHost,
@@ -57,16 +54,12 @@ import {
 	SCMRelaySnapshot,
 	SendToExtHost,
 } from "../Source/Protocol/Server.js";
-
 import QueueExtHostReply from "../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js";
-
 import State from "../Source/Protocol/Server/Value/State.js";
-
 import {
 	EncodeExtHostRequestFrame,
 	PatchExtHostFrameRequestID,
 } from "../Source/Protocol/Validation/EncodeExtHostFrame.js";
-
 import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
 
 const { Relay } = vi.hoisted(() => ({
@@ -363,7 +356,8 @@ describe("SCM raw-relay burst coalescing", () => {
 
 		expect(Validated.Accept).toBe(true);
 
-		if (!Validated.Accept || Validated.Frame.Body.Kind !== "Request") return;
+		if (!Validated.Accept || Validated.Frame.Body.Kind !== "Request")
+			return;
 
 		expect(Validated.Frame).toMatchObject({
 			Kind: "Request",

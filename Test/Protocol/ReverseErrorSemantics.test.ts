@@ -46,17 +46,11 @@ import {
 	CreateReverseRegistry,
 	DispatchNotification,
 	DispatchRequest,
+	type ReverseHandlerRow,
+	type ReverseRouteDescriptor,
 } from "../../Source/Protocol/Reverse.js";
-
-import type {
-	ReverseHandlerRow,
-	ReverseRouteDescriptor,
-} from "../../Source/Protocol/Reverse.js";
-
 import type ReverseRegistry from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRegistry.js";
-
 import type ReverseRoute from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRoute.js";
-
 import { gRPCError, gRPCStatus } from "../../Source/Protocol/Server.js";
 
 /** Builds one derived registry from synthetic hand routes and their descriptor projection. */
@@ -78,33 +72,34 @@ function RegistryOf(
 			const Proxy = typeof Route.Proxy === "string" ? Route.Proxy : "";
 
 			const Descriptor: ReverseRouteDescriptor = {
-				NoticeID: `ExternalProtocol:Reverse/${Key}.${Kind}`,
+				Codec: "Hosted::Boundary",
 
-				Key,
-
-				Kind,
-
-				SurfaceKind: "ExternalProtocol",
-
-				Pattern: Kind === "Request" ? "RequestResponse" : "Notification",
-
-				Shape,
-
-				Proxy,
+				EffectPolicy: "None",
 
 				Family: "ExtHostTest",
 
 				HandlerID: `Reverse.ts#${Key}`,
 
-				Source: "Test",
+				Key,
 
-				Router: `ExternalProtocol/Reverse/${Key}`,
+				Kind,
 
-				Codec: "Hosted::Boundary",
+				NoticeID: `ExternalProtocol:Reverse/${Key}.${Kind}`,
 
 				OwnerGate: "OwnerGate",
 
-				EffectPolicy: "None",
+				Pattern:
+					Kind === "Request" ? "RequestResponse" : "Notification",
+
+				Proxy,
+
+				Router: `ExternalProtocol/Reverse/${Key}`,
+
+				Shape,
+
+				Source: "Test",
+
+				SurfaceKind: "ExternalProtocol",
 			};
 
 			Descriptors.push(Descriptor);

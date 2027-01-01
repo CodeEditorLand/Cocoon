@@ -5,13 +5,9 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import type ReverseState from "../../../Contract/Interface/ReverseState.js";
-
 import TerminalIDOf from "../../Arguments/Function/TerminalIDOf.js";
-
 import TerminalKeyOf from "./TerminalKeyOf.js";
-
 import TerminalMirrorOf from "./TerminalMirrorOf.js";
 
 /** Extracts a terminal id and rejects ids never opened or already closed. */

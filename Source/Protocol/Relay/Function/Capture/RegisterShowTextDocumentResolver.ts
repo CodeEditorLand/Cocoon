@@ -5,7 +5,6 @@
  */
 
 import type ShowTextDocumentResolver from "../../Type/ShowTextDocumentResolver.js";
-
 import State from "../../Value/State.js";
 
 /** Registers the editor-id resolver used for `showTextDocument` replies. */

@@ -9,7 +9,6 @@ import fs from "node:fs";
 import { ReadLandInitDataFile } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import NormalizeInitData from "../Normalize/NormalizeInitData.js";
-
 import ReadJSON from "./ReadJSON.js";
 
 /** Reads and normalizes `LAND_INIT_DATA_FILE` when it is set and readable. */

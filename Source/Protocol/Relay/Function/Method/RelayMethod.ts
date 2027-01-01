@@ -9,9 +9,7 @@ import {
 	MainThreadMethodTable,
 	MainThreadSCMSurfaces,
 } from "../../../Generated/MainThreadProtocol.js";
-
 import BareMethod from "./BareMethod.js";
-
 import SurfaceName from "./SurfaceName.js";
 
 /** Wire method name for one `MainThread*Shape/$method` Relay call. */

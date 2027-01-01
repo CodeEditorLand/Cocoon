@@ -14,15 +14,11 @@
  *   row table exists here.
  */
 
-import type VariantRow from "../Interface/VariantRow.js";
-
-import type VariantName from "../Type/VariantName.js";
-
-import type ContentVariantName from "../Type/ContentVariantName.js";
-
-import type BuildModeName from "../Type/BuildModeName.js";
-
 import BundleTarget from "../Function/BundleTarget.js";
+import type VariantRow from "../Interface/VariantRow.js";
+import type BuildModeName from "../Type/BuildModeName.js";
+import type ContentVariantName from "../Type/ContentVariantName.js";
+import type VariantName from "../Type/VariantName.js";
 
 const ConfigPath = "Configuration/BundlePlan.js";
 
@@ -77,7 +73,9 @@ const RowOf = (
 });
 
 const ContentRows: readonly VariantRow[] = ContentNames.map((Name) => {
-	const Target = BundleTarget({ LAND_COCOON_VARIANT: Name } as NodeJS.ProcessEnv);
+	const Target = BundleTarget({
+		LAND_COCOON_VARIANT: Name,
+	} as NodeJS.ProcessEnv);
 
 	return RowOf(Name, "Content", Target.Entry, OutputOf(Target));
 });
@@ -89,8 +87,11 @@ const MainTarget = BundleTarget({
 const BuildRows: readonly VariantRow[] = BuildNames.map((Name) =>
 	RowOf(
 		Name,
+
 		"Build",
+
 		MainTarget.Entry,
+
 		Name === "Bundle" ? OutputOf(MainTarget) : "Target/**",
 	),
 );
@@ -99,6 +100,7 @@ const BuildRows: readonly VariantRow[] = BuildNames.map((Name) =>
 const Variants: Readonly<Record<VariantName, VariantRow>> = Object.fromEntries(
 	[...ContentRows, ...BuildRows].map((Row): [VariantName, VariantRow] => [
 		Row.Name,
+
 		Row,
 	]),
 ) as Readonly<Record<VariantName, VariantRow>>;

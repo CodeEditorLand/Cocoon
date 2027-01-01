@@ -5,19 +5,12 @@
  */
 
 import type LocalCallResult from "../../Interface/LocalCallResult.js";
-
 import State from "../../Value/State.js";
-
 import PushEvent from "../Capture/PushEvent.js";
-
 import BareMethod from "../Method/BareMethod.js";
-
 import NormalizeShape from "../Method/NormalizeShape.js";
-
 import CreatePendingPromise from "./CreatePendingPromise.js";
-
 import ResolveQuickInputInput from "./ResolveQuickInputInput.js";
-
 import ResolveQuickInputShow from "./ResolveQuickInputShow.js";
 
 /**

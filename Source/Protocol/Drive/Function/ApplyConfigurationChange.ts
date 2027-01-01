@@ -5,7 +5,6 @@
  */
 
 import EmptyConfigurationChange from "../Value/EmptyConfigurationChange.js";
-
 import ConfigurationData from "./ConfigurationData.js";
 
 /** Sends a runtime configuration update through `$acceptConfigurationChanged`. */

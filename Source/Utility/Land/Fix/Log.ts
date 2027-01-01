@@ -24,9 +24,7 @@
  */
 
 import { Mend } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
-
 import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import {
 	FormatLocalMillis,
 	FormatUTCMillis,

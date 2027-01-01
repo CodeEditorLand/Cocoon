@@ -5,7 +5,6 @@
  */
 
 import type Ledger from "../Interface/Ledger.js";
-
 import Generated from "../Value/Generated.js";
 
 /** Plain JSON view of a ledger for the debug server and gates. */

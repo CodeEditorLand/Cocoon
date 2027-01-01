@@ -7,13 +7,9 @@
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import RouteFromEnv from "../../Route/Function/RouteFromEnv.js";
-
 import type RouteRecord from "../../Route/Interface/RouteRecord.js";
-
 import type TransportRow from "../Interface/TransportRow.js";
-
 import TransportVariants from "../Value/TransportVariants.js";
-
 import HostingOrTransport from "./HostingOrTransport.js";
 
 /** Transport variant row for the route record. */

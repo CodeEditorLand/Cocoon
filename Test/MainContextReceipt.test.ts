@@ -25,17 +25,13 @@
  */
 
 import crypto from "node:crypto";
-
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { Classify, NativeHandlers } from "../Source/Protocol/MainContext.js";
-
 import {
 	DIGEST,
 	Find_Method,
@@ -53,7 +49,9 @@ const Root = path.resolve(Here, "..");
 const NativeRelay = Object.keys(NativeHandlers).filter((Key) => {
 	const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
-	return Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Body.Kind === "Relay";
+	return (
+		Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Body.Kind === "Relay"
+	);
 }).length;
 
 const NativeUpstream = Object.keys(NativeHandlers).length - NativeRelay;

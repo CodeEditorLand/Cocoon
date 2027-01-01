@@ -17,29 +17,24 @@
 import { describe, expect, it } from "vitest";
 
 import { CreateFrameQuarantine } from "../../Source/Protocol/Validation/CreateFrameQuarantine.js";
-
 import {
 	CreateFrameDiagnostic,
 	type FrameDiagnostic,
 	type FrameDiagnosticBody,
 } from "../../Source/Protocol/Validation/FrameDiagnostic.js";
-
 import {
 	DefaultFrameLimit,
 	ResolveFrameLimit,
 	type FrameLimit,
 } from "../../Source/Protocol/Validation/FrameLimit.js";
-
 import {
 	FingerprintFrameBytes,
 	QuarantineExtHostFrame,
 } from "../../Source/Protocol/Validation/QuarantineExtHostFrame.js";
-
 import type {
 	ValidatedExtHostFrame,
 	ValidatedRequestFrame,
 } from "../../Source/Protocol/Validation/ValidatedExtHostFrame.js";
-
 import ValidateExtHostFrame, {
 	type ValidateExtHostFrameResult,
 } from "../../Source/Protocol/Validation/ValidateExtHostFrame.js";
@@ -571,7 +566,10 @@ describe("ValidateExtHostFrame request decoding", () => {
 
 			expect(Frame.Body.Arguments.length).toBe(4);
 
-			expect(Frame.Body.Arguments[0]).toEqual({ handle: 7, name: "mixed" });
+			expect(Frame.Body.Arguments[0]).toEqual({
+				handle: 7,
+				name: "mixed",
+			});
 
 			expect(Frame.Body.Arguments[1]).toBeInstanceOf(Uint8Array);
 
@@ -627,7 +625,8 @@ describe("ValidateExtHostFrame reply decoding", () => {
 
 		expect(BufferFrame.Body.Kind).toBe("ReplyOKVSBuffer");
 
-		if (BufferFrame.Body.Kind !== "ReplyOKVSBuffer") throw new Error("kind");
+		if (BufferFrame.Body.Kind !== "ReplyOKVSBuffer")
+			throw new Error("kind");
 
 		expect(BufferFrame.Body.RequestID).toBe(8);
 
@@ -657,7 +656,10 @@ describe("ValidateExtHostFrame reply decoding", () => {
 
 		if (ErrorFrame.Body.Kind !== "ReplyErrError") throw new Error("kind");
 
-		expect(ErrorFrame.Body.Value).toEqual({ message: "boom", name: "Error" });
+		expect(ErrorFrame.Body.Value).toEqual({
+			message: "boom",
+			name: "Error",
+		});
 
 		const BuffersFrame = ExpectAccept(
 			ValidateExtHostFrame(
@@ -760,15 +762,15 @@ describe("ValidateExtHostFrame malformed input", () => {
 
 	it("rejects trailing bytes after every valid frame type", () => {
 		for (const { Name, Bytes } of ValidFrames) {
-				expect(
-					ExpectCode(
-						Concat(Bytes, new Uint8Array([0])),
+			expect(
+				ExpectCode(
+					Concat(Bytes, new Uint8Array([0])),
 
-						"TrailingBytes",
-					)[0]!.Body.Code,
+					"TrailingBytes",
+				)[0]!.Body.Code,
 
-					Name,
-				).toBe("TrailingBytes");
+				Name,
+			).toBe("TrailingBytes");
 		}
 	});
 
@@ -1505,9 +1507,12 @@ describe("ValidateExtHostFrame property and fuzz tests", () => {
 
 			expect(BufferFrame.Body.Kind).toBe("ReplyOKVSBuffer");
 
-			if (BufferFrame.Body.Kind !== "ReplyOKVSBuffer") throw new Error("kind");
+			if (BufferFrame.Body.Kind !== "ReplyOKVSBuffer")
+				throw new Error("kind");
 
-			expect(Array.from(BufferFrame.Body.Value)).toEqual(Array.from(Buffer));
+			expect(Array.from(BufferFrame.Body.Value)).toEqual(
+				Array.from(Buffer),
+			);
 
 			for (const Type of [9, 11] as const) {
 				const Value = RandomJSONValue(Random, 3);
@@ -1529,7 +1534,9 @@ describe("ValidateExtHostFrame property and fuzz tests", () => {
 					throw new Error("kind");
 				}
 
-				expect(Frame.Body.Value).toEqual(JSON.parse(JSON.stringify(Value)));
+				expect(Frame.Body.Value).toEqual(
+					JSON.parse(JSON.stringify(Value)),
+				);
 			}
 
 			const ReplyValue = RandomJSONValue(Random, 2);
@@ -1588,7 +1595,11 @@ describe("QuarantineExtHostFrame", () => {
 		}
 
 		const Diagnostics: FrameDiagnostic[] = [
-			CreateFrameDiagnostic("MalformedJSON", 12, "payload is not valid JSON"),
+			CreateFrameDiagnostic(
+				"MalformedJSON",
+				12,
+				"payload is not valid JSON",
+			),
 		];
 
 		const First = QuarantineExtHostFrame(Bytes, Diagnostics, {
@@ -1608,7 +1619,9 @@ describe("QuarantineExtHostFrame", () => {
 
 		Diagnostics[0]!.Body.Message = "mutated";
 
-		expect(First.Body.Diagnostics[0]!.Body.Message).toBe("payload is not valid JSON");
+		expect(First.Body.Diagnostics[0]!.Body.Message).toBe(
+			"payload is not valid JSON",
+		);
 
 		expect(
 			QuarantineExtHostFrame(Bytes, First.Body.Diagnostics, {
@@ -1617,7 +1630,10 @@ describe("QuarantineExtHostFrame", () => {
 			}),
 		).toEqual(First);
 
-		const Hostile = QuarantineExtHostFrame("not bytes", First.Body.Diagnostics);
+		const Hostile = QuarantineExtHostFrame(
+			"not bytes",
+			First.Body.Diagnostics,
+		);
 
 		expect(Hostile.Body.ByteLength).toBe(0);
 
@@ -1678,7 +1694,9 @@ describe("CreateFrameQuarantine", () => {
 
 		expect(Snapshot.Body.Records[0]!.Body.ByteLength).toBe(11);
 
-		expect(Snapshot.Body.Records[0]!.Body.Preview).toBe("01 01 02 03 04 05 06 07");
+		expect(Snapshot.Body.Records[0]!.Body.Preview).toBe(
+			"01 01 02 03 04 05 06 07",
+		);
 
 		Quarantine.Admit(Malformed(3));
 
@@ -1688,17 +1706,23 @@ describe("CreateFrameQuarantine", () => {
 
 		expect(Snapshot.Body.DroppedCount).toBe(1);
 
-		expect(Snapshot.Body.Records[0]!.Body.Preview.startsWith("02 ")).toBe(true);
+		expect(Snapshot.Body.Records[0]!.Body.Preview.startsWith("02 ")).toBe(
+			true,
+		);
 
-		expect(Snapshot.Body.Records[1]!.Body.Preview.startsWith("03 ")).toBe(true);
+		expect(Snapshot.Body.Records[1]!.Body.Preview.startsWith("03 ")).toBe(
+			true,
+		);
 
 		expect(Snapshot.Body.RetainedBytes).toBe(16);
 
-		expect(Quarantine.Snapshot().Body.Records[0]).not.toBe(Snapshot.Body.Records[0]);
-
-		expect(Quarantine.Snapshot().Body.Records[0]!.Body.Diagnostics).not.toBe(
-			Snapshot.Body.Records[0]!.Body.Diagnostics,
+		expect(Quarantine.Snapshot().Body.Records[0]).not.toBe(
+			Snapshot.Body.Records[0],
 		);
+
+		expect(
+			Quarantine.Snapshot().Body.Records[0]!.Body.Diagnostics,
+		).not.toBe(Snapshot.Body.Records[0]!.Body.Diagnostics);
 
 		Quarantine.Clear();
 

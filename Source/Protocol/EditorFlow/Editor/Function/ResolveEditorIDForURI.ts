@@ -5,7 +5,6 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-
 import {
 	Sleep,
 	SystemClock,
@@ -13,15 +12,10 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import { NormalizeURI } from "../../../InitData.js";
-
 import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
-
 import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
-
 import LiveEditorFlows from "../../State/Value/LiveEditorFlows.js";
-
 import AttachEditor from "./AttachEditor.js";
-
 import SendDocumentsDelta from "./SendDocumentsDelta.js";
 
 /**

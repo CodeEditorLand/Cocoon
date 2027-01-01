@@ -73,11 +73,9 @@ import {
 	type Clock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
 
 import ReadExtHostFrameHeader from "../../../Reply/Function/ReadExtHostFrameHeader.js";
-
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
 
 /** Time a Removed document is given to be re-added before provider calls skip. */
@@ -112,7 +110,8 @@ export const InspectRelayedDocumentFrame = (
 
 	const Result = ValidateExtHostFrame(Bytes);
 
-	if (!Result.Accept || Result.Frame.Body.Kind !== "Request") return undefined;
+	if (!Result.Accept || Result.Frame.Body.Kind !== "Request")
+		return undefined;
 
 	const Frame = Result.Frame.Body;
 

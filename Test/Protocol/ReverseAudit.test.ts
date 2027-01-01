@@ -141,9 +141,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -161,12 +159,10 @@ import {
 	WorkbenchOnlyFileMethods,
 	WorkbenchOnlyReasons,
 } from "../../Source/Protocol/Generated/ReversePolicy.js";
-
 import {
 	ReverseProtocolProxies,
 	ReverseProtocolShapes,
 } from "../../Source/Protocol/Generated/ReverseProtocol.js";
-
 import { ReverseRegistry } from "../../Source/Protocol/Reverse.js";
 
 /** Flattens the shared legacy-alias groups into method -> reason. */

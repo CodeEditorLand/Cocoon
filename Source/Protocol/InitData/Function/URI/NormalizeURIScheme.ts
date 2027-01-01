@@ -5,7 +5,6 @@
  */
 
 import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity/Constants.js";
-
 import { IsURISchemeSyntax } from "@codeeditorland/common/Generated/URISchemeRegistry/Constants.js";
 
 /** Normalizes one URI scheme, falling back to `Fallback` when invalid. */

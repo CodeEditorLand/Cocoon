@@ -5,7 +5,6 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
 /** One generated route row reduced to the identity a typed disabled route keeps. */
@@ -28,8 +27,6 @@ export default (Row: DisabledRow): ReverseRoute => ({
 
 	Proxy: "",
 
-	Shape: "",
-
 	Run: () => {
 		throw new gRPCError(
 			gRPCStatus.Unimplemented,
@@ -37,4 +34,6 @@ export default (Row: DisabledRow): ReverseRoute => ({
 			`Cocoon:Reverse:UnboundRoute:${Row.Key}`,
 		);
 	},
+
+	Shape: "",
 });

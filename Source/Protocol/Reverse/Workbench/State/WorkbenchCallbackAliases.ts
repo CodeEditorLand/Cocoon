@@ -24,11 +24,8 @@
  */
 
 import { ReverseRoutes } from "../../../Generated/ReverseRoutes.js";
-
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import WorkbenchCallbackNotificationRoutes from "../Route/WorkbenchCallbackNotificationRoutes.js";
-
 import WorkbenchCallbackRequestRoutes from "../Route/WorkbenchCallbackRequestRoutes.js";
 
 type CallbackTable = Record<string, ReverseRoute>;

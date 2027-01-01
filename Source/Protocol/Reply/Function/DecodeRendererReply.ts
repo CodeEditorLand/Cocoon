@@ -9,18 +9,14 @@ import {
 	SerializeError,
 	type ErrorWire,
 } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
-
 import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
 
 import type { ValidatedExtHostFrame } from "../../Validation/ValidatedExtHostFrame.js";
-
 import type { PendingRendererReply } from "../Interface/PendingRendererReply.js";
-
 import {
 	CreateReplyEnvelope,
 	type ReplyEnvelope,
 } from "../Interface/ReplyEnvelope.js";
-
 import CreateReplyError from "./CreateReplyError.js";
 
 const ExceptionEnvelope = (
@@ -71,19 +67,35 @@ export default (
 	};
 
 	if (Frame.Body.Kind === "ReplyOKEmpty") {
-		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: undefined });
+		return CreateReplyEnvelope({
+			...Base,
+			Kind: "Result",
+			Value: undefined,
+		});
 	}
 
 	if (Frame.Body.Kind === "ReplyOKVSBuffer") {
-		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: Frame.Body.Value });
+		return CreateReplyEnvelope({
+			...Base,
+			Kind: "Result",
+			Value: Frame.Body.Value,
+		});
 	}
 
 	if (Frame.Body.Kind === "ReplyOKJSON") {
-		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: Frame.Body.Value });
+		return CreateReplyEnvelope({
+			...Base,
+			Kind: "Result",
+			Value: Frame.Body.Value,
+		});
 	}
 
 	if (Frame.Body.Kind === "ReplyOKJSONWithBuffers") {
-		return CreateReplyEnvelope({ ...Base, Kind: "Result", Value: Frame.Body.Value });
+		return CreateReplyEnvelope({
+			...Base,
+			Kind: "Result",
+			Value: Frame.Body.Value,
+		});
 	}
 
 	if (Frame.Body.Kind === "ReplyErrError") {

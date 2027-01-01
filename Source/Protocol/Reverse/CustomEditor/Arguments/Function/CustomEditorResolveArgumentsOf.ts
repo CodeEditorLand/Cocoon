@@ -5,15 +5,10 @@
  */
 
 import CustomEditorHandleOf from "../../Function/CustomEditorHandleOf.js";
-
 import CustomEditorPanelInitDataOf from "../../Function/CustomEditorPanelInitDataOf.js";
-
 import CustomEditorPositionOf from "../../Function/CustomEditorPositionOf.js";
-
 import CustomEditorResourceOf from "../../Function/CustomEditorResourceOf.js";
-
 import CustomEditorViewTypeOf from "../../Function/CustomEditorViewTypeOf.js";
-
 import LooksLikeCustomEditorHandle from "../../Function/LooksLikeCustomEditorHandle.js";
 
 /** Extracts resolve arguments from either the legacy or the vanilla order. */

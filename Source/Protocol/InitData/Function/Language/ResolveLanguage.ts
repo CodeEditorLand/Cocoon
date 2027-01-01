@@ -4,14 +4,12 @@
  * @module Protocol/InitData/Function/Language/ResolveLanguage
  */
 
+import { ReadVSCodeNLSConfiguration } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 import {
 	ReadLanguage,
 	ReadLCAll,
 	ReadVSLanguage,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry/OS.js";
-
-import { ReadVSCodeNLSConfiguration } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
-
 import { ResolveLanguage } from "@codeeditorland/common/Target/Function/ResolveLanguage.js";
 
 /** Resolves the UI language through the shared Common resolver; this host supplies the environment candidates. */

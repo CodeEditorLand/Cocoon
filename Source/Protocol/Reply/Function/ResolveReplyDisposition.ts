@@ -27,15 +27,11 @@
  *   command route policy row (`Command/Function/ResolveCommandRoutePolicy`).
  */
 
-import type { ReplyRoute } from "../Interface/ReplyRoute.js";
-
-import RouteFromEnv from "../../../Configuration/Route/Function/RouteFromEnv.js";
-
 import HasNoRendererSinkPolicy from "../../../Command/Function/HasNoRendererSinkPolicy.js";
-
-import IsRendererRelayAvailable from "./IsRendererRelayAvailable.js";
-
+import RouteFromEnv from "../../../Configuration/Route/Function/RouteFromEnv.js";
 import { ResolveDescriptorReplyDisposition } from "../../Ownership/SurfaceDescriptorOwnership.js";
+import type { ReplyRoute } from "../Interface/ReplyRoute.js";
+import IsRendererRelayAvailable from "./IsRendererRelayAvailable.js";
 
 /** How Cocoon settles one resolved reply route without/with Mountain. */
 export type ReplyDisposition =
@@ -47,6 +43,7 @@ export default (Route: ReplyRoute, RouteName?: string): ReplyDisposition => {
 
 	return ResolveDescriptorReplyDisposition(
 		Route.Body,
+
 		IsRendererRelayAvailable() && !HasNoRendererSinkPolicy(Name),
 	);
 };

@@ -4,9 +4,8 @@
  * @module Protocol/Reply/Function/ReplyRoutingSnapshot
  */
 
-import ReplyState from "../Value/ReplyState.js";
-
 import { SnapshotSurfaceMeasurements } from "../../Ownership/SurfaceDescriptorOwnership.js";
+import ReplyState from "../Value/ReplyState.js";
 
 /** Plain JSON-safe view for tests and the debug health snapshot. */
 export default (): Record<string, unknown> => ({

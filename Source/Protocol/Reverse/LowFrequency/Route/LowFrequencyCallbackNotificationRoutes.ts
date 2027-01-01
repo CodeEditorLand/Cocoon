@@ -5,19 +5,12 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
-
 import ActiveWindowHandleOf from "../Function/ActiveWindowHandleOf.js";
-
 import FolderLocationsOf from "../Function/FolderLocationsOf.js";
-
 import LowFrequencyArgumentOf from "../Function/LowFrequencyArgumentOf.js";
-
 import StaticEntriesOf from "../Function/StaticEntriesOf.js";
-
 import TextSearchResultOf from "../Function/TextSearchResultOf.js";
-
 import VisibleChannelOf from "../Function/VisibleChannelOf.js";
 
 /** Low-frequency ext-host notification routes. */

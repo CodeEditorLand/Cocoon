@@ -5,7 +5,6 @@
  */
 
 import NormalizeURIScheme from "./NormalizeURIScheme.js";
-
 import ResolveURIScheme from "./ResolveURIScheme.js";
 
 /** Resolves one `appUriScheme` value, falling back to the product scheme. */

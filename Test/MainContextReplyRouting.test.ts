@@ -3,22 +3,21 @@
  */
 
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
-
+import { SurfaceDescriptorRows } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { SurfaceDescriptorRows } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
-
+import {
+	HasNoRendererSinkPolicy,
+	NoRendererSinkRouteOf,
+	ResolveCommandRoutePolicy,
+} from "../Source/Command.js";
 import { MainThreadMethodRows } from "../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import {
 	NewLedger,
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
-
 import ShouldRelayExtHostFrame from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import {
 	BeginExtHostRequest,
 	CancelExtHostRequest,
@@ -35,17 +34,8 @@ import {
 	ShouldSuppressCocoonReply,
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
-
-import {
-	HasNoRendererSinkPolicy,
-	NoRendererSinkRouteOf,
-	ResolveCommandRoutePolicy,
-} from "../Source/Command.js";
-
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
-
 import ServerState from "../Source/Protocol/Server/Value/State.js";
-
 import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
 
 const DebugSurface = "ExtHostRPC/MainThreadDebugServiceShape";
@@ -511,9 +501,13 @@ describe("MainContext typed reply routing", () => {
 				Row.Method,
 			);
 
-			expect(Route.Body.RawRelay || Route.Body.MountainForward).toBe(true);
+			expect(Route.Body.RawRelay || Route.Body.MountainForward).toBe(
+				true,
+			);
 
-			expect(Route.Body.RawRelay && Route.Body.MountainForward).toBe(false);
+			expect(Route.Body.RawRelay && Route.Body.MountainForward).toBe(
+				false,
+			);
 
 			expect(Route.Body.Register).toBe(Row.Register === true);
 

@@ -97,13 +97,10 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -116,7 +113,6 @@ import {
 	DriveCalls,
 	ExtensionDelta,
 } from "../Source/Protocol/Drive.js";
-
 import {
 	BuildInitData,
 	CreateInitDataLifecycle,
@@ -129,11 +125,8 @@ import {
 	VerifyCommit,
 	VerifyPackaging,
 } from "../Source/Protocol/InitData.js";
-
 import { LatencyBudgets } from "../Source/Protocol/Latency.js";
-
 import { ExtensionDescriptionOf } from "../Source/Protocol/MainContext.js";
-
 import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
 
 const Saved = new Map<string, string | undefined>();

@@ -30,26 +30,23 @@
  *   execute commands or mutate reply state.
  */
 
-import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+import {
+	CreateContainer,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 import RouteFromEnv from "../../Configuration/Route/Function/RouteFromEnv.js";
-
 import ResolveReplyDisposition, {
 	type ReplyDisposition,
 } from "../../Protocol/Reply/Function/ResolveReplyDisposition.js";
-
 import type { ReplyRoute } from "../../Protocol/Reply/Interface/ReplyRoute.js";
-
 import NoRendererSinkRouteOf from "./NoRendererSinkRouteOf.js";
 
 /** Policy source that decided one command route outcome. */
-export type CommandRoutePolicySource = "NoRendererSink" | "RendererRelay" | "Mountain";
+export type CommandRoutePolicySource =
+	"NoRendererSink" | "RendererRelay" | "Mountain";
 
 /** Typed body of one command route policy Container row. */
 export interface CommandRoutePolicyBody {

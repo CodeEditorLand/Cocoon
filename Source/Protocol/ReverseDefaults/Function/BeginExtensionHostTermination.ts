@@ -5,11 +5,8 @@
  */
 
 import type ExtensionHostLifecycleState from "../Type/ExtensionHostLifecycleState.js";
-
 import State from "../Value/State.js";
-
 import IsExtensionHostTerminating from "./IsExtensionHostTerminating.js";
-
 import TransitionLifecycle from "./TransitionLifecycle.js";
 
 /**

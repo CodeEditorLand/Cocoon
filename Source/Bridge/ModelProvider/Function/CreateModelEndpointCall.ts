@@ -62,26 +62,6 @@ export default function CreateModelEndpointCall(
 	Invoke: ModelEndpointInvoke,
 ): LanguageModelEndpointCall {
 	return {
-		Describe: async (): Promise<LanguageModelEndpointDescription> => {
-			const Answer = await Invoke(DescribeCommand, {
-				method: DescribeCommand,
-
-				params: [],
-			});
-
-			if (
-				!Answer ||
-				typeof Answer !== "object" ||
-				typeof (Answer as { configured?: unknown }).configured !== "boolean"
-			) {
-				throw new Error(
-					"languageModelEndpoint:describe returned no configured row",
-				);
-			}
-
-			return Answer as LanguageModelEndpointDescription;
-		},
-
 		Complete: async (
 			Request: LanguageModelEndpointRequest,
 		): Promise<LanguageModelEndpointAnswer> => {
@@ -102,6 +82,27 @@ export default function CreateModelEndpointCall(
 			}
 
 			return Answer as LanguageModelEndpointAnswer;
+		},
+
+		Describe: async (): Promise<LanguageModelEndpointDescription> => {
+			const Answer = await Invoke(DescribeCommand, {
+				method: DescribeCommand,
+
+				params: [],
+			});
+
+			if (
+				!Answer ||
+				typeof Answer !== "object" ||
+				typeof (Answer as { configured?: unknown }).configured !==
+					"boolean"
+			) {
+				throw new Error(
+					"languageModelEndpoint:describe returned no configured row",
+				);
+			}
+
+			return Answer as LanguageModelEndpointDescription;
 		},
 	};
 }

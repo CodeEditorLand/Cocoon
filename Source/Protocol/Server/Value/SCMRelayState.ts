@@ -29,17 +29,13 @@
  */
 
 import type { Timer } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import {
 	CreateContainer,
 	ToContainerCount,
-} from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	ContainerCount,
-	Kind,
-	NoFacets,
+	type Container,
+	type ContainerCount,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 /** One SCM request frame folded into a pending batch. */

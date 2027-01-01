@@ -30,13 +30,14 @@ import {
 } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
 import { ReverseRoutes } from "../../../../Generated/ReverseRoutes.js";
-
 import type ReverseRouteDescriptor from "../../../Contract/Interface/ReverseRouteDescriptor.js";
 
 /** Canonical NoticeID of one reverse-route SurfaceDescriptor row. */
 
-export const ReverseRouteDescriptorID = (Key: string, Kind: "Notification" | "Request"): string =>
-	`ExternalProtocol:Reverse/${Key}.${Kind}`;
+export const ReverseRouteDescriptorID = (
+	Key: string,
+	Kind: "Notification" | "Request",
+): string => `ExternalProtocol:Reverse/${Key}.${Kind}`;
 
 /** Projection diagnostics for the generated reverse-route descriptors. */
 
@@ -46,7 +47,7 @@ export const ReverseRouteDescriptorErrors: {
 	readonly Missing: string[];
 
 	readonly Invalid: string[];
-} = { Duplicate: [], Missing: [], Invalid: [] };
+} = { Duplicate: [], Invalid: [], Missing: [] };
 
 const Descriptors = new Map<string, ReverseRouteDescriptor>();
 
@@ -71,22 +72,33 @@ for (const Row of ReverseRoutes) {
 
 	const SurfaceKind = Surface.Body.Kind;
 
-	if (SurfaceKind !== "ExternalProtocol" && SurfaceKind !== "MainThreadProtocol") {
+	if (
+		SurfaceKind !== "ExternalProtocol" &&
+		SurfaceKind !== "MainThreadProtocol"
+	) {
 		ReverseRouteDescriptorErrors.Invalid.push(`${ID}:kind=${SurfaceKind}`);
 
 		continue;
 	}
 
-	const Expected = Row.Kind === "Request" ? "RequestResponse" : "Notification";
+	const Expected =
+		Row.Kind === "Request" ? "RequestResponse" : "Notification";
 
-	if (Surface.Body.Pattern !== "RequestResponse" && Surface.Body.Pattern !== "Notification") {
-		ReverseRouteDescriptorErrors.Invalid.push(`${ID}:pattern=${Surface.Body.Pattern}`);
+	if (
+		Surface.Body.Pattern !== "RequestResponse" &&
+		Surface.Body.Pattern !== "Notification"
+	) {
+		ReverseRouteDescriptorErrors.Invalid.push(
+			`${ID}:pattern=${Surface.Body.Pattern}`,
+		);
 
 		continue;
 	}
 
 	if (Surface.Body.Pattern !== Expected) {
-		ReverseRouteDescriptorErrors.Invalid.push(`${ID}:pattern=${Surface.Body.Pattern}!=${Expected}`);
+		ReverseRouteDescriptorErrors.Invalid.push(
+			`${ID}:pattern=${Surface.Body.Pattern}!=${Expected}`,
+		);
 
 		continue;
 	}
@@ -99,46 +111,55 @@ for (const Row of ReverseRoutes) {
 
 	const OwnerGate = Surface.Body.Guard;
 
-	if (!Router || !Codec || !EffectPolicy || !OwnerGate || !Row.Shape || !Row.Proxy) {
+	if (
+		!Router ||
+		!Codec ||
+		!EffectPolicy ||
+		!OwnerGate ||
+		!Row.Shape ||
+		!Row.Proxy
+	) {
 		ReverseRouteDescriptorErrors.Invalid.push(`${ID}:lookup`);
 
 		continue;
 	}
 
 	Descriptors.set(ID, {
-		NoticeID,
+		Codec,
 
-		Key: Row.Key,
-
-		Kind: Row.Kind,
-
-		SurfaceKind,
-
-		Pattern: Surface.Body.Pattern,
-
-		Shape: Row.Shape,
-
-		Proxy: Row.Proxy,
+		EffectPolicy,
 
 		Family: Row.Family,
 
 		HandlerID: Row.HandlerID,
 
-		Source: Row.Source,
+		Key: Row.Key,
 
-		Router,
+		Kind: Row.Kind,
 
-		Codec,
+		NoticeID,
 
 		OwnerGate,
 
-		EffectPolicy,
+		Pattern: Surface.Body.Pattern,
+
+		Proxy: Row.Proxy,
+
+		Router,
+
+		Shape: Row.Shape,
+
+		Source: Row.Source,
+
+		SurfaceKind,
 	});
 }
 
 /** Generated reverse-route descriptors keyed by `Kind|Key`. */
 
-export const ReverseRouteDescriptorTable: Readonly<Map<string, ReverseRouteDescriptor>> = Descriptors;
+export const ReverseRouteDescriptorTable: Readonly<
+	Map<string, ReverseRouteDescriptor>
+> = Descriptors;
 
 /** Every generated reverse-route descriptor row. */
 

@@ -40,24 +40,17 @@
  */
 
 import { execFileSync } from "node:child_process";
-
 import fs from "node:fs";
-
 import * as http2 from "node:http2";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
-
 import EncodeResponse from "../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
+import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
 
 const Saved = new Map<string, string | undefined>();
 
@@ -84,11 +77,11 @@ afterEach(() => {
 const ForwardRoute = CreateReplyRoute({
 	Deferred: false,
 
+	Method: "$executeCommand",
+
 	MountainForward: true,
 
 	MountainReply: "RelayResult",
-
-	Method: "$executeCommand",
 
 	Owner: "Mountain",
 
@@ -124,7 +117,10 @@ describe("RelayIntegration live loopback handshake", () => {
 				});
 
 				const Body = Frame(
-					EncodeResponse(1, Buffer.from(JSON.stringify({ ok: true }), "utf8")),
+					EncodeResponse(
+						1,
+						Buffer.from(JSON.stringify({ ok: true }), "utf8"),
+					),
 				);
 
 				Stream.respond({
@@ -139,7 +135,9 @@ describe("RelayIntegration live loopback handshake", () => {
 			});
 		});
 
-		await new Promise<void>((Resolve) => Server.listen(0, "127.0.0.1", Resolve));
+		await new Promise<void>((Resolve) =>
+			Server.listen(0, "127.0.0.1", Resolve),
+		);
 
 		const Address = Server.address();
 
@@ -172,7 +170,9 @@ describe("RelayIntegration live loopback handshake", () => {
 
 			expect(Requests).toHaveLength(1);
 
-			expect(Requests[0]!.Path).toBe("/Vine.CocoonService/ProcessMountainRequest");
+			expect(Requests[0]!.Path).toBe(
+				"/Vine.CocoonService/ProcessMountainRequest",
+			);
 
 			expect(Requests[0]!.Token).toBe("test-token");
 		} finally {
@@ -185,7 +185,10 @@ describe("RelayIntegration live loopback handshake", () => {
 	it("R1 refuses a disabled route before any socket opens", async () => {
 		SetEnv("LandRoute", "R1");
 
-		const Relay = CreateRelay({ Address: "127.0.0.1:1", Token: "test-token" });
+		const Relay = CreateRelay({
+			Address: "127.0.0.1:1",
+			Token: "test-token",
+		});
 
 		await expect(
 			Relay(

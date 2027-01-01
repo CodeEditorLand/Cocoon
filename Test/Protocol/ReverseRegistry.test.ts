@@ -38,32 +38,24 @@
 import { describe, expect, it } from "vitest";
 
 import { ReverseAdapters } from "../../Source/Protocol/Generated/ReverseAdapters.js";
-
 import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js";
-
 import {
 	CreateReverseRegistry,
 	DispatchNotification,
 	DispatchRequest,
-	ReverseRouteDescriptorErrors,
 	ReverseNotificationHandlers,
 	ReverseNotifications,
 	ReverseRegistry,
 	ReverseRequestHandlers,
 	ReverseRequests,
+	ReverseRouteDescriptorErrors,
 	ReverseRouteDescriptorRows,
+	type ReverseHandlerRow,
+	type ReverseRouteDescriptor,
 } from "../../Source/Protocol/Reverse.js";
-
-import CreateGeneratedRoutes from "../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateGeneratedRoutes.js";
-
-import CreateReverseHandlerRows from "../../Source/Protocol/Reverse/Core/Registry/Function/CreateReverseHandlerRows.js";
-
-import type {
-	ReverseHandlerRow,
-	ReverseRouteDescriptor,
-} from "../../Source/Protocol/Reverse.js";
-
 import type ReverseRoute from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRoute.js";
+import CreateGeneratedRoutes from "../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateGeneratedRoutes.js";
+import CreateReverseHandlerRows from "../../Source/Protocol/Reverse/Core/Registry/Function/CreateReverseHandlerRows.js";
 
 /** One generated reverse-route row, reduced to the audited fields. */
 interface Row {
@@ -94,33 +86,33 @@ function DescriptorOf(
 	Proxy: string,
 ): ReverseRouteDescriptor {
 	return {
-		NoticeID: `ExternalProtocol:Reverse/${Key}.${Kind}`,
+		Codec: "Hosted::Boundary",
 
-		Key,
-
-		Kind,
-
-		SurfaceKind: "ExternalProtocol",
-
-		Pattern: Kind === "Request" ? "RequestResponse" : "Notification",
-
-		Shape,
-
-		Proxy,
+		EffectPolicy: "None",
 
 		Family: "ExtHostTest",
 
 		HandlerID: `Reverse.ts#${Key}`,
 
-		Source: "Test",
+		Key,
 
-		Router: `ExternalProtocol/Reverse/${Key}`,
+		Kind,
 
-		Codec: "Hosted::Boundary",
+		NoticeID: `ExternalProtocol:Reverse/${Key}.${Kind}`,
 
 		OwnerGate: "OwnerGate",
 
-		EffectPolicy: "None",
+		Pattern: Kind === "Request" ? "RequestResponse" : "Notification",
+
+		Proxy,
+
+		Router: `ExternalProtocol/Reverse/${Key}`,
+
+		Shape,
+
+		Source: "Test",
+
+		SurfaceKind: "ExternalProtocol",
 	};
 }
 
@@ -138,11 +130,14 @@ describe("Cocoon derived reverse dispatch registry", () => {
 	it("derives the default dispatch tables from generated rows and bound handlers", () => {
 		expect(ReverseRegistry.Unbound, "unbound generated rows").toEqual([]);
 
-		expect(ReverseRegistry.Undeclared, "undeclared hand routes").toEqual([]);
-
-		expect(ReverseRegistry.DuplicateDescriptors, "duplicate descriptors").toEqual(
+		expect(ReverseRegistry.Undeclared, "undeclared hand routes").toEqual(
 			[],
 		);
+
+		expect(
+			ReverseRegistry.DuplicateDescriptors,
+			"duplicate descriptors",
+		).toEqual([]);
 
 		expect(ReverseRegistry.DuplicateHandlers, "duplicate handlers").toEqual(
 			[],
@@ -261,13 +256,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 		for (const Row of ReverseAdapters) {
 			expect(
-				[
-					"Arguments",
-					"Single",
-					"Codec",
-					"Dynamic",
-					"Unresolved",
-				],
+				["Arguments", "Single", "Codec", "Dynamic", "Unresolved"],
 
 				`${Row.Key} marshalling mode`,
 			).toContain(Row.Mode);
@@ -549,9 +538,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 		await expect(
 			DispatchNotification({} as any, "$missingHandler", "[]", Unbound),
-		).rejects.toThrow(
-			"Cocoon:Reverse:UnboundRoute:$missingHandler",
-		);
+		).rejects.toThrow("Cocoon:Reverse:UnboundRoute:$missingHandler");
 	});
 
 	it("dispatches a row bound only to its generated adapter", async () => {
@@ -660,7 +647,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 		const Projected = CreateReverseHandlerRows(
 			"Notification",
 
-			{ $known: Known, $unknown: Unknown, $mismatched: Mismatched },
+			{ $known: Known, $mismatched: Mismatched, $unknown: Unknown },
 
 			new Map([
 				["Notification|$known", KnownDescriptor],
@@ -675,13 +662,9 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 		expect(Projected.Rows[0]?.Route).toBe(Known);
 
-		expect(Projected.MissingDescriptors).toEqual([
-			"Notification|$unknown",
-		]);
+		expect(Projected.MissingDescriptors).toEqual(["Notification|$unknown"]);
 
-		expect(Projected.TargetMismatch).toEqual([
-			"Notification|$mismatched",
-		]);
+		expect(Projected.TargetMismatch).toEqual(["Notification|$mismatched"]);
 	});
 
 	it("resolves dynamic selector targets through the generated policy union", () => {
@@ -706,7 +689,9 @@ describe("Cocoon derived reverse dispatch registry", () => {
 			Run: () => undefined,
 
 			Shape: (Payload: any) =>
-				Payload?.viewId ? "ExtHostWebviewViews" : "ExtHostWebviewPanels",
+				Payload?.viewId
+					? "ExtHostWebviewViews"
+					: "ExtHostWebviewPanels",
 		};
 
 		const Projected = CreateReverseHandlerRows(
@@ -873,7 +858,8 @@ describe("Cocoon derived reverse dispatch registry", () => {
 					{
 						...Expected,
 
-						NoticeID: "ExternalProtocol:Reverse/$other.Notification",
+						NoticeID:
+							"ExternalProtocol:Reverse/$other.Notification",
 					},
 
 					{

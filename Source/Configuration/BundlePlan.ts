@@ -20,30 +20,21 @@
 //! - Writes the two plan files only; `Rest Bundle` does the bundling.
 
 import { writeFileSync } from "node:fs";
-
 import { posix, relative } from "node:path";
 
 import {
 	ReadEnvironment,
 	ReadEnvironmentText,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
-
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
 import PolicyOf from "./Route/Function/PolicyOf.js";
-
 import RouteFromEnv from "./Route/Function/RouteFromEnv.js";
-
 import BuildMode from "./Variants/Function/BuildMode.js";
-
 import BundleTarget from "./Variants/Function/BundleTarget.js";
-
 import ContentVariant from "./Variants/Function/ContentVariant.js";
-
 import HostingFor from "./Variants/Function/HostingFor.js";
-
 import TransportFor from "./Variants/Function/TransportFor.js";
 
 const [Variant, DefineFile, TargetFile, On] = process.argv.slice(2);

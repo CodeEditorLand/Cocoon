@@ -5,7 +5,6 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../../Server.js";
-
 import TabOperationKind from "../../../State/Value/TabOperationKind.js";
 
 /** Normalizes a tab-operation kind (number or string). */

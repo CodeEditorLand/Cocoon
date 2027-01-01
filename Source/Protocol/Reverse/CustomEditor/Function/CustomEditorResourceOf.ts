@@ -5,7 +5,6 @@
  */
 
 import { NormalizeURI } from "../../../InitData.js";
-
 import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Normalizes a custom-editor resource argument, rejecting a missing URI. */

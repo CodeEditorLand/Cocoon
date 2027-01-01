@@ -9,9 +9,7 @@ import fs from "node:fs";
 import { ReadMountainTLSCertificateAuthority } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import TLSEnabled from "../../../../Configuration/Route/Function/TLSEnabled.js";
-
 import type RelayPolicy from "../../../../Configuration/Route/Interface/RelayPolicy.js";
-
 import TLSEnv from "../../../../Configuration/Route/Value/TLSEnv.js";
 
 /** Refuses a required-TLS policy while TLS is disabled or a Remote CA is missing. */

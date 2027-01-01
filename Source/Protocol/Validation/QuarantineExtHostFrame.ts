@@ -18,7 +18,6 @@
 import { DigestFNV1a32 } from "@codeeditorland/common/Target/Function/Digest.js";
 
 import type { FrameDiagnostic } from "./FrameDiagnostic.js";
-
 import {
 	CreateFrameQuarantineRecord,
 	type FrameQuarantineOption,

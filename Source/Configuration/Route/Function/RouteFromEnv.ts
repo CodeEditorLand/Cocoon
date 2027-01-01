@@ -7,11 +7,8 @@
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import type RouteRecord from "../Interface/RouteRecord.js";
-
 import DefaultRoute from "../Value/DefaultRoute.js";
-
 import EnvValue from "./EnvValue.js";
-
 import PresetOfProfile from "./PresetOfProfile.js";
 
 declare const __LAND_COCOON_ROUTE__: RouteRecord | undefined;

@@ -5,9 +5,7 @@
  */
 
 import type Configuration from "../Type/Configuration.js";
-
 import ReadBoolean from "./ReadBoolean.js";
-
 import ReadString from "./ReadString.js";
 
 /** Reads the OTLP configuration from the current process environment. */

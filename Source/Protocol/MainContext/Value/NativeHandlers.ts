@@ -7,13 +7,9 @@
 import fs from "node:fs";
 
 import ExtensionDescriptionOf from "../Function/ExtensionDescriptionOf.js";
-
 import IsUnmapped from "../Function/IsUnmapped.js";
-
 import NormalizeToolRecord from "../Function/NormalizeToolRecord.js";
-
 import type Handler from "../Type/Handler.js";
-
 import State from "./State.js";
 
 /**

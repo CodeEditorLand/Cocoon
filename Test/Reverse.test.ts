@@ -237,7 +237,6 @@
 import { describe, expect, it } from "vitest";
 
 import { RelayMethod } from "../Source/Protocol/Relay.js";
-
 import {
 	CancellationTokenStub,
 	CreateReverse,
@@ -245,9 +244,7 @@ import {
 	ReverseRegistry,
 	ReverseRequests,
 } from "../Source/Protocol/Reverse.js";
-
 import { gRPCStatus } from "../Source/Protocol/Server.js";
-
 import { MarkRelayedDocumentAdded } from "../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
 
 interface Call {
@@ -1825,9 +1822,10 @@ describe("Cocoon reverse bridge", () => {
 			"notification keys",
 		).toBe(349);
 
-		expect(Object.keys(ReverseRegistry.Requests).length, "request keys").toBe(
-			345,
-		);
+		expect(
+			Object.keys(ReverseRegistry.Requests).length,
+			"request keys",
+		).toBe(345);
 
 		expect(
 			new Set([

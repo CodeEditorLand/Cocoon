@@ -91,11 +91,8 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import {
@@ -103,7 +100,6 @@ import {
 	ProfileKind,
 	ProfileNames,
 } from "@codeeditorland/common/Generated/FeatureCore/Runtime.js";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -449,14 +445,15 @@ describe("Cocoon build variants", () => {
 		].sort();
 
 		for (const Host of ExtensionHosts) {
-			const Rows = Object.values(Variants.HostingVariants).filter(
-				(Row) => Row.ExtensionHost.includes(Host),
+			const Rows = Object.values(Variants.HostingVariants).filter((Row) =>
+				Row.ExtensionHost.includes(Host),
 			);
 
 			expect(Rows.length, Host).toBeGreaterThan(0);
 
 			expect(
 				Rows.some((Row) => Row.Supported),
+
 				Host,
 			).toBe(Host !== "GroveWASM");
 		}
@@ -480,6 +477,7 @@ describe("Cocoon build variants", () => {
 
 			expect(
 				Object.hasOwn(Variants.TransportVariants, Row.Name),
+
 				RouteTransport,
 			).toBe(true);
 		}
@@ -489,6 +487,7 @@ describe("Cocoon build variants", () => {
 		const Source = (Name: string): string =>
 			fs.readFileSync(
 				path.join(Root, "Source/Configuration/Variants/Value", Name),
+
 				"utf8",
 			);
 
@@ -504,9 +503,13 @@ describe("Cocoon build variants", () => {
 			"const Variants: Readonly<Record<VariantName, VariantRow>> = {",
 		);
 
-		expect(Source("HostingVariants.ts")).toContain("FeatureCore/Runtime.js");
+		expect(Source("HostingVariants.ts")).toContain(
+			"FeatureCore/Runtime.js",
+		);
 
-		expect(Source("TransportVariants.ts")).toContain("FeatureCore/Runtime.js");
+		expect(Source("TransportVariants.ts")).toContain(
+			"FeatureCore/Runtime.js",
+		);
 
 		expect(Source("Variants.ts")).toContain("BundleTarget.js");
 	});
@@ -935,8 +938,9 @@ describe("Cocoon build variants", () => {
 			const First = ProfileFeatures[Profiles[0]!] ?? [];
 
 			return First.filter((Feature) =>
-				Profiles.every((Profile) =>
-					ProfileFeatures[Profile]?.includes(Feature) ?? false,
+				Profiles.every(
+					(Profile) =>
+						ProfileFeatures[Profile]?.includes(Feature) ?? false,
 				),
 			).sort();
 		};
@@ -1507,7 +1511,8 @@ describe("Cocoon build variants", () => {
 		const Base = Classify("ExtHostLanguageFeaturesShape", "$provideHover");
 
 		const RelayClassifier = (Name: string, Method: string) =>
-			Name === "ExtHostLanguageFeaturesShape" && Method === "$provideHover"
+			Name === "ExtHostLanguageFeaturesShape" &&
+			Method === "$provideHover"
 				? {
 						...Base,
 						Kind: "Relay" as const,

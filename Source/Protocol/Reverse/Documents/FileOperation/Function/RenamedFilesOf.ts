@@ -5,7 +5,6 @@
  */
 
 import RequiredURIOf from "../../Function/RequiredURIOf.js";
-
 import FileOperationFilesOf from "./FileOperationFilesOf.js";
 
 /** Builds vanilla `{ source, target }` entries for move/rename file operations. */

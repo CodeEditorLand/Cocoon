@@ -34,9 +34,7 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -146,15 +144,25 @@ describe("RunLog", () => {
 			FirstOptions,
 		);
 
-		expect(First.Body.Directory).toBe(path.join(Root, "runs", First.Body.RunID));
+		expect(First.Body.Directory).toBe(
+			path.join(Root, "runs", First.Body.RunID),
+		);
 
-		expect(First.Body.LogPath).toBe(path.join(First.Body.Directory, "exthost.log"));
+		expect(First.Body.LogPath).toBe(
+			path.join(First.Body.Directory, "exthost.log"),
+		);
 
-		expect(First.Body.PointerPath).toBe(path.join(Root, "exthost-run.json"));
+		expect(First.Body.PointerPath).toBe(
+			path.join(Root, "exthost-run.json"),
+		);
 
-		expect(fs.readFileSync(First.Body.LogPath, "utf8")).toBe(First.Body.Header);
+		expect(fs.readFileSync(First.Body.LogPath, "utf8")).toBe(
+			First.Body.Header,
+		);
 
-		expect(First.Body.Header).toBe(BuildRunHeader(First, First.Body.LogPath));
+		expect(First.Body.Header).toBe(
+			BuildRunHeader(First, First.Body.LogPath),
+		);
 
 		expect(First.Body.Header).toContain(
 			`[info] [land-run] runID=${First.Body.RunID} pid=66164 parentPID=65500`,
@@ -162,20 +170,20 @@ describe("RunLog", () => {
 
 		expect(First.Body.Header.endsWith("\n")).toBe(true);
 
-		expect(JSON.parse(fs.readFileSync(First.Body.PointerPath, "utf8"))).toEqual(
-			First.Body,
-		);
+		expect(
+			JSON.parse(fs.readFileSync(First.Body.PointerPath, "utf8")),
+		).toEqual(First.Body);
 
-		expect(JSON.parse(fs.readFileSync(First.Body.MetadataPath, "utf8"))).toEqual(
-			First.Body,
-		);
+		expect(
+			JSON.parse(fs.readFileSync(First.Body.MetadataPath, "utf8")),
+		).toEqual(First.Body);
 
 		// Re-preparing the same run appends no duplicate header.
 		PrepareRunLog({ logsLocation: { path: Root } }, FirstOptions);
 
 		expect(
-			fs.readFileSync(First.Body.LogPath, "utf8").split("[land-run]").length -
-				1,
+			fs.readFileSync(First.Body.LogPath, "utf8").split("[land-run]")
+				.length - 1,
 		).toBe(1);
 
 		const Second = PrepareRunLog(
@@ -190,13 +198,17 @@ describe("RunLog", () => {
 
 		expect(Second.Body.RunID).not.toBe(First.Body.RunID);
 
-		expect(fs.readFileSync(First.Body.LogPath, "utf8")).toBe(First.Body.Header);
-
-		expect(fs.readFileSync(Second.Body.LogPath, "utf8")).toBe(Second.Body.Header);
-
-		expect(JSON.parse(fs.readFileSync(First.Body.PointerPath, "utf8"))).toEqual(
-			Second.Body,
+		expect(fs.readFileSync(First.Body.LogPath, "utf8")).toBe(
+			First.Body.Header,
 		);
+
+		expect(fs.readFileSync(Second.Body.LogPath, "utf8")).toBe(
+			Second.Body.Header,
+		);
+
+		expect(
+			JSON.parse(fs.readFileSync(First.Body.PointerPath, "utf8")),
+		).toEqual(Second.Body);
 	});
 
 	it("RewriteExthostLoggerResource redirects only ext-host log names", () => {
@@ -256,7 +268,11 @@ describe("RunLog", () => {
 
 		expect(
 			RewriteExthostLoggerResource(
-				{ fsPath: Run.Body.LogPath, path: Run.Body.LogPath, scheme: "file" },
+				{
+					fsPath: Run.Body.LogPath,
+					path: Run.Body.LogPath,
+					scheme: "file",
+				},
 
 				Run,
 			).Rewritten,

@@ -5,11 +5,8 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import CanOpenURIArgs from "../Function/CanOpenURIArgs.js";
-
 import OpenURIArgs from "../Function/OpenURIArgs.js";
-
 import URIOpenerRequestRoute from "../Function/URIOpenerRequestRoute.js";
 
 /** Reverse requests for external URI opener evaluation and opening. */

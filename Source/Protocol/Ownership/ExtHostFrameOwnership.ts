@@ -53,18 +53,15 @@
 
 import { CreateSessionScope } from "@codeeditorland/common/Target/Function/SessionScope.js";
 
+import ShapeOfExtHostRPCID from "../Reply/Function/ShapeOfExtHostRPCID.js";
+import ReplyState from "../Reply/Value/ReplyState.js";
+import ValidateExtHostFrame, {
+	type ValidateExtHostFrameResult,
+} from "../Validation/ValidateExtHostFrame.js";
 import {
 	LookupMainThreadOwnership,
 	type MainThreadOwnershipDecision,
 } from "./SurfaceDescriptorOwnership.js";
-
-import ShapeOfExtHostRPCID from "../Reply/Function/ShapeOfExtHostRPCID.js";
-
-import ReplyState from "../Reply/Value/ReplyState.js";
-
-import ValidateExtHostFrame, {
-	type ValidateExtHostFrameResult,
-} from "../Validation/ValidateExtHostFrame.js";
 
 const SuppressedHandles = CreateSessionScope<string, Set<number>>();
 

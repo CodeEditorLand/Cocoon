@@ -5,7 +5,6 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
 
 import { WriteEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

@@ -17,15 +17,12 @@
  */
 
 import os from "node:os";
-
 import path from "node:path";
 
 import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
-
 import { describe, expect, it } from "vitest";
 
 import NewWebviewHandle from "../Source/Protocol/Reverse/Webview/Function/NewWebviewHandle.js";
-
 import { PipePath } from "../Source/Protocol/Socket.js";
 
 const UUID_V4 =

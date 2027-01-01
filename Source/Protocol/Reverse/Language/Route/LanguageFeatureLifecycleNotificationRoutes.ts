@@ -5,9 +5,7 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import LanguageFeatureInlineRoute from "../Feature/Function/LanguageFeatureInlineRoute.js";
-
 import LanguageFeatureReleaseRoute from "../Feature/Function/LanguageFeatureReleaseRoute.js";
 
 /** Release and inline-completion lifecycle notifications. */

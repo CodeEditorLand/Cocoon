@@ -8,11 +8,7 @@ import {
 	LookupMainThreadOwnership,
 	type MainThreadOwnershipDecision,
 } from "../../Ownership/SurfaceDescriptorOwnership.js";
-
-import {
-	CreateReplyRoute,
-	type ReplyRoute,
-} from "../Interface/ReplyRoute.js";
+import { CreateReplyRoute, type ReplyRoute } from "../Interface/ReplyRoute.js";
 
 const WireOf = (Method: string): string =>
 	Method.startsWith("$") ? Method : `$${Method}`;

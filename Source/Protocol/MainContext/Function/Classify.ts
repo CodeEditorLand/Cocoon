@@ -5,13 +5,9 @@
  */
 
 import type Classification from "../Interface/Classification.js";
-
 import { Find_Method } from "../Inventory.js";
-
 import NativeHandlers from "../Value/NativeHandlers.js";
-
 import ReasonRules from "../Value/ReasonRules.js";
-
 import SurfaceOf from "./SurfaceOf.js";
 
 /** Classifies one `MainContext` method from the derived MainContext inventory. */

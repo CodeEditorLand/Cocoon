@@ -41,7 +41,6 @@ import {
 	DynamicProxyTargets,
 	DynamicShapeTargets,
 } from "../../Source/Protocol/Generated/ReversePolicy.js";
-
 import {
 	ReverseNotificationCount,
 	ReverseRequestCount,
@@ -49,7 +48,6 @@ import {
 	ReverseRoutes,
 	ReverseRowCount,
 } from "../../Source/Protocol/Generated/ReverseRoutes.js";
-
 import {
 	ReverseNotifications,
 	ReverseRequests,
@@ -92,9 +90,10 @@ function Compare(
 	Kind: "Notification" | "Request",
 ): void {
 	const Generated = new Map(
-		Rows.filter((Each) => Each.Kind === Kind).map(
-			(Each): [string, Row] => [Each.Key, Each],
-		),
+		Rows.filter((Each) => Each.Kind === Kind).map((Each): [string, Row] => [
+			Each.Key,
+			Each,
+		]),
 	);
 
 	for (const [Key, Route] of Object.entries(Table)) {
@@ -164,148 +163,149 @@ describe("Cocoon generated reverse routes", () => {
 	});
 
 	it("derives the terminal, SCM and debug policy keys without an overlay", () => {
-		const Expected: ReadonlyArray<readonly [string, string, string, string]> =
+		const Expected: ReadonlyArray<
+			readonly [string, string, string, string]
+		> = [
 			[
-				[
-					"$acceptActiveTerminalChanged",
+				"$acceptActiveTerminalChanged",
 
-					"Notification",
+				"Notification",
 
-					"ExtHostTerminalService",
+				"ExtHostTerminalService",
 
-					"$acceptActiveTerminalChanged",
-				],
+				"$acceptActiveTerminalChanged",
+			],
 
-				[
-					"$acceptTerminalShellType",
+			[
+				"$acceptTerminalShellType",
 
-					"Notification",
+				"Notification",
 
-					"ExtHostTerminalService",
+				"ExtHostTerminalService",
 
-					"$acceptTerminalShellType",
-				],
+				"$acceptTerminalShellType",
+			],
 
-				[
-					"$acceptTerminalTitleChange",
+			[
+				"$acceptTerminalTitleChange",
 
-					"Notification",
+				"Notification",
 
-					"ExtHostTerminalService",
+				"ExtHostTerminalService",
 
-					"$acceptTerminalTitleChange",
-				],
+				"$acceptTerminalTitleChange",
+			],
 
-				[
-					"$executeResourceCommand",
+			[
+				"$executeResourceCommand",
 
-					"Request",
+				"Request",
 
-					"ExtHostSCM",
+				"ExtHostSCM",
 
-					"$executeResourceCommand",
-				],
+				"$executeResourceCommand",
+			],
 
-				[
-					"$onInputBoxValueChange",
+			[
+				"$onInputBoxValueChange",
 
-					"Notification",
+				"Notification",
 
-					"ExtHostSCM",
+				"ExtHostSCM",
 
-					"$onInputBoxValueChange",
-				],
+				"$onInputBoxValueChange",
+			],
 
-				[
-					"$setSelectedSourceControl",
+			[
+				"$setSelectedSourceControl",
 
-					"Notification",
+				"Notification",
 
-					"ExtHostSCM",
+				"ExtHostSCM",
 
-					"$setSelectedSourceControl",
-				],
+				"$setSelectedSourceControl",
+			],
 
-				[
-					"ExtHostDebug$sendDAPRequest",
+			[
+				"ExtHostDebug$sendDAPRequest",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$sendDAMessage",
-				],
+				"$sendDAMessage",
+			],
 
-				[
-					"ExtHostDebugService$provideDebugAdapter",
+			[
+				"ExtHostDebugService$provideDebugAdapter",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$provideDebugAdapter",
-				],
+				"$provideDebugAdapter",
+			],
 
-				[
-					"ExtHostDebugService$provideDebugConfigurations",
+			[
+				"ExtHostDebugService$provideDebugConfigurations",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$provideDebugConfigurations",
-				],
+				"$provideDebugConfigurations",
+			],
 
-				[
-					"ExtHostDebugService$resolveDebugConfiguration",
+			[
+				"ExtHostDebugService$resolveDebugConfiguration",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$resolveDebugConfiguration",
-				],
+				"$resolveDebugConfiguration",
+			],
 
-				[
-					"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+			[
+				"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$resolveDebugConfigurationWithSubstitutedVariables",
-				],
+				"$resolveDebugConfigurationWithSubstitutedVariables",
+			],
 
-				[
-					"ExtHostDebugService$startDASession",
+			[
+				"ExtHostDebugService$startDASession",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$startDASession",
-				],
+				"$startDASession",
+			],
 
-				[
-					"ExtHostDebugService$stopDASession",
+			[
+				"ExtHostDebugService$stopDASession",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$stopDASession",
-				],
+				"$stopDASession",
+			],
 
-				[
-					"ExtHostDebugService$substituteVariables",
+			[
+				"ExtHostDebugService$substituteVariables",
 
-					"Request",
+				"Request",
 
-					"ExtHostDebugService",
+				"ExtHostDebugService",
 
-					"$substituteVariables",
-				],
-			];
+				"$substituteVariables",
+			],
+		];
 
 		for (const [Key, Kind, Shape, Proxy] of Expected) {
 			const Row = Rows.find(
@@ -320,9 +320,9 @@ describe("Cocoon generated reverse routes", () => {
 		}
 
 		expect(
-			Rows.filter((Each) => Each.Key === "ExtHostDebug$sendDAPRequest").map(
-				(Each) => Each.Kind,
-			),
+			Rows.filter(
+				(Each) => Each.Key === "ExtHostDebug$sendDAPRequest",
+			).map((Each) => Each.Kind),
 
 			"ExtHostDebug$sendDAPRequest kinds",
 		).toEqual(["Request"]);

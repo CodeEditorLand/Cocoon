@@ -58,9 +58,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -116,7 +114,9 @@ function DescriptorRows(Text: string): Array<[string, string]> {
 
 		const ID = /ID:\s*"([^"]+)"/.exec(Body)?.[1];
 
-		const Policy = /Policy:\s*PolicyKind::Enum::([A-Za-z_]+)/.exec(Body)?.[1];
+		const Policy = /Policy:\s*PolicyKind::Enum::([A-Za-z_]+)/.exec(
+			Body,
+		)?.[1];
 
 		if (ID !== undefined && Policy !== undefined) Rows.push([ID, Policy]);
 	}
@@ -618,9 +618,13 @@ describe("Route policy parity", () => {
 			expect(TransportAsStr, Transport).toContain(`"${Transport}"`);
 		}
 
-		expect(Validate).toContain("Transport::Enum::DimensionTransportEnum::VinegRPCWeb");
+		expect(Validate).toContain(
+			"Transport::Enum::DimensionTransportEnum::VinegRPCWeb",
+		);
 
-		expect(Validate).toContain("Transport::Enum::DimensionTransportEnum::WebSocketDirect");
+		expect(Validate).toContain(
+			"Transport::Enum::DimensionTransportEnum::WebSocketDirect",
+		);
 
 		const Combinations: Array<{
 			Compile: string;

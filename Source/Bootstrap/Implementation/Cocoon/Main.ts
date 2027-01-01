@@ -375,37 +375,26 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-
 import {
 	ReadEnvironmentText,
 	WriteEnvironmentText,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import RegisterDebug from "../../../Hooks/Debug/Function/Register.js";
-
 import StartDebug from "../../../Hooks/Debug/Function/Start.js";
-
 import NewLedger from "../../../Protocol/MainContext/Function/NewLedger.js";
-
 import type Ledger from "../../../Protocol/MainContext/Interface/Ledger.js";
-
 import ReplyRoutingSnapshot from "../../../Protocol/Reply/Function/ReplyRoutingSnapshot.js";
-
 import type { ReplyRoute } from "../../../Protocol/Reply/Interface/ReplyRoute.js";
-
 import ResolveOut from "../../../Protocol/Rest/Function/ResolveOut.js";
-
 import type ReverseDispatcher from "../../../Protocol/Reverse/Contract/Interface/ReverseDispatcher.js";
-
 import {
 	ExtensionHostLifecycleSnapshot,
 	IsExtensionHostTerminating,
@@ -415,34 +404,21 @@ import {
 	TrackExtensionHostStorageCall,
 	WaitForExtensionHostStorageFlush,
 } from "../../../Protocol/ReverseDefaults.js";
-
 import {
 	InstallRunScopedExtensionHostLog,
 	PrepareRunLog,
 } from "../../../Protocol/RunLog.js";
-
 import SetMountainHandlers from "../../../Protocol/Server/Function/Handler/SetMountainHandlers.js";
-
 import StartServer from "../../../Protocol/Server/Function/Lifecycle/Start.js";
-
 import StopServer from "../../../Protocol/Server/Function/Lifecycle/Stop.js";
-
 import ExtensionHostMessageMethod from "../../../Protocol/Server/Value/ExtensionHostMessageMethod.js";
-
 import gRPCError from "../../../Protocol/Server/Value/gRPCError.js";
-
 import gRPCStatus from "../../../Protocol/Server/Value/gRPCStatus.js";
-
 import Inherited from "../../../Protocol/Socket/Function/Inherited.js";
-
 import Listen from "../../../Protocol/Socket/Function/Listen.js";
-
 import SocketSource from "../../../Protocol/Socket/Function/SocketSource.js";
-
 import TransportPlan from "../../../Protocol/Socket/Function/TransportPlan.js";
-
 import HostingPlan from "./Hosting/Function/HostingPlan.js";
-
 import RunPort from "./Port/Function/RunPort.js";
 
 /**
@@ -971,13 +947,11 @@ await (async (): Promise<void> => {
 			Start: StartHost,
 		});
 
-		WireExit(
-			() => {
-				CloseWorker();
+		WireExit(() => {
+			CloseWorker();
 
-				void StopServer();
-			},
-		);
+			void StopServer();
+		});
 
 		return;
 	}

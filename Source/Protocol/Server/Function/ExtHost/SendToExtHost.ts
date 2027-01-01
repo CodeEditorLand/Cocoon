@@ -36,11 +36,8 @@
  */
 
 import RouteRendererFrame from "../../../Reply/Function/RouteRendererFrame.js";
-
 import SCMRelayState from "../../Value/SCMRelayState.js";
-
 import State from "../../Value/State.js";
-
 import {
 	ConfirmDeliveredRelayedFrame,
 	InspectRelayedDocumentFrame,

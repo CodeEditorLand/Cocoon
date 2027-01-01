@@ -5,7 +5,6 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import SCMExecuteResourceCommandRoute from "../Function/SCMExecuteResourceCommandRoute.js";
 
 /** SCM resource-command request routes. */

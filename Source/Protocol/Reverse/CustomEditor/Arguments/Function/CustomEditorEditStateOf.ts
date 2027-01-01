@@ -5,7 +5,6 @@
  */
 
 import CustomEditorArgumentOf from "../../Function/CustomEditorArgumentOf.js";
-
 import CustomEditorDocumentOf from "../../Function/CustomEditorDocumentOf.js";
 
 /** Extracts `(resource, viewType, editID, isDirty)` for `$undo`/`$redo`. */

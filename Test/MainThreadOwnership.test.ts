@@ -19,38 +19,29 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
 
 import {
 	MainThreadMethodRows,
 	MainThreadRawMethodContracts,
 } from "../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
 } from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import {
 	LookupMainThreadOwnership,
 	MainThreadOwnershipCounts,
 	ShouldForwardToMountain,
 	ShouldRelayToRenderer,
 } from "../Source/Protocol/Ownership/SurfaceDescriptorOwnership.js";
-
 import {
 	DecorationProviderEntries,
 	ResetRelayState,
 } from "../Source/Protocol/Relay.js";
-
 import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import {
 	RegisterExtHostShape,
 	ReplyRoutingSnapshot,
@@ -59,7 +50,7 @@ import {
 	ResolveReplyRoute,
 	SetRendererRelayAvailable,
 } from "../Source/Protocol/Reply.js";
-
+import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
 import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
 
 describe("MainThread ownership policy", () => {
@@ -74,7 +65,6 @@ describe("MainThread ownership policy", () => {
 
 		SetRendererRelayAvailable(false);
 	});
-
 
 	it("counts the explicit contract and classifies all 35 language registrations as StockRenderer", () => {
 		const LanguageRows = Object.values(MainThreadMethodRows).filter(
@@ -151,7 +141,9 @@ describe("MainThread ownership policy", () => {
 
 			expect(ShouldRelayToRenderer(Decision)).toBe(Decision.RawRelay);
 
-			expect(ShouldForwardToMountain(Decision)).toBe(Decision.MountainForward);
+			expect(ShouldForwardToMountain(Decision)).toBe(
+				Decision.MountainForward,
+			);
 		}
 
 		for (const Contract of Object.values(MainThreadRawMethodContracts)) {
@@ -164,9 +156,13 @@ describe("MainThread ownership policy", () => {
 			expect(Contract.RawRelay && Contract.MountainForward).toBe(false);
 		}
 
-		expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(0);
+		expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(
+			0,
+		);
 
-		expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRawMethods).toBe(0);
+		expect(
+			MainThreadOwnershipCounts.RawRelayAndMountainForwardRawMethods,
+		).toBe(0);
 	});
 
 	it("resolves reply routes only from the explicit generated contract", () => {
@@ -211,15 +207,23 @@ describe("MainThread ownership policy", () => {
 		expect(Unknown.Body.MountainForward).toBe(false);
 
 		for (const Row of Object.values(MainThreadMethodRows)) {
-			const Resolution = ResolveReplyRoute(`ExtHostRPC/${Row.Shape}`, Row.Method);
+			const Resolution = ResolveReplyRoute(
+				`ExtHostRPC/${Row.Shape}`,
+				Row.Method,
+			);
 
-			const Decision = LookupMainThreadOwnership(`ExtHostRPC/${Row.Shape}`, Row.Method);
+			const Decision = LookupMainThreadOwnership(
+				`ExtHostRPC/${Row.Shape}`,
+				Row.Method,
+			);
 
 			expect(Resolution.Body.Owner).toBe(Decision.Owner);
 
 			expect(Resolution.Body.RawRelay).toBe(Decision.RawRelay);
 
-			expect(Resolution.Body.MountainForward).toBe(Decision.MountainForward);
+			expect(Resolution.Body.MountainForward).toBe(
+				Decision.MountainForward,
+			);
 
 			expect(Resolution.Body.StockReply).toBe(Decision.StockReply);
 		}
@@ -228,19 +232,28 @@ describe("MainThread ownership policy", () => {
 
 		expect(
 			ResolveReplyDisposition(
-				ResolveReplyRoute("ExtHostRPC/MainThreadStatusBarShape", "$setEntry"),
+				ResolveReplyRoute(
+					"ExtHostRPC/MainThreadStatusBarShape",
+					"$setEntry",
+				),
 			),
 		).toBe("Answer");
 
 		expect(
 			ResolveReplyDisposition(
-				ResolveReplyRoute("ExtHostRPC/MainThreadCommandsShape", "$executeCommand"),
+				ResolveReplyRoute(
+					"ExtHostRPC/MainThreadCommandsShape",
+					"$executeCommand",
+				),
 			),
 		).toBe("RefuseNoRenderer");
 
 		expect(
 			ResolveReplyDisposition(
-				ResolveReplyRoute("ExtHostRPC/ExtHostLanguageFeaturesShape", "$provideHover"),
+				ResolveReplyRoute(
+					"ExtHostRPC/ExtHostLanguageFeaturesShape",
+					"$provideHover",
+				),
 			),
 		).toBe("ForwardMountain");
 
@@ -248,16 +261,19 @@ describe("MainThread ownership policy", () => {
 
 		expect(
 			ResolveReplyDisposition(
-				ResolveReplyRoute("ExtHostRPC/MainThreadCommandsShape", "$executeCommand"),
+				ResolveReplyRoute(
+					"ExtHostRPC/MainThreadCommandsShape",
+					"$executeCommand",
+				),
 			),
 		).toBe("Answer");
 	});
 
 	it("relays stock-owned raw frames and withholds Mountain-owned frames", () => {
 		RegisterExtHostShape({
-			MainThreadCommandsShape: { nid: 7 },
-
 			ExtHostLanguageFeaturesShape: { nid: 8 },
+
+			MainThreadCommandsShape: { nid: 7 },
 		});
 
 		const Frame = (
@@ -271,9 +287,14 @@ describe("MainThread ownership policy", () => {
 		): Uint8Array => {
 			const MethodBytes = Buffer.from(Method, "utf8");
 
-			const ArgumentBytes = Buffer.from(JSON.stringify(Arguments), "utf8");
+			const ArgumentBytes = Buffer.from(
+				JSON.stringify(Arguments),
+				"utf8",
+			);
 
-			const Bytes = new Uint8Array(5 + 1 + 1 + MethodBytes.length + 4 + ArgumentBytes.length);
+			const Bytes = new Uint8Array(
+				5 + 1 + 1 + MethodBytes.length + 4 + ArgumentBytes.length,
+			);
 
 			Bytes[0] = 1;
 
@@ -294,9 +315,13 @@ describe("MainThread ownership policy", () => {
 			return Bytes;
 		};
 
-		expect(ShouldRelayExtHostFrame(Frame(101, 7, "$executeCommand", ["cmd"]))).toBe(true);
+		expect(
+			ShouldRelayExtHostFrame(Frame(101, 7, "$executeCommand", ["cmd"])),
+		).toBe(true);
 
-		expect(ShouldRelayExtHostFrame(Frame(102, 8, "$provideHover", []))).toBe(false);
+		expect(
+			ShouldRelayExtHostFrame(Frame(102, 8, "$provideHover", [])),
+		).toBe(false);
 
 		ResetSuppressedExtHostHandles();
 	});
@@ -307,7 +332,9 @@ describe("MainThread ownership policy", () => {
 		SetRendererRelayAvailable(false);
 
 		await expect(
-			Relay("ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]),
+			Relay("ExtHostRPC/MainThreadCommandsShape", "$executeCommand", [
+				"cmd",
+			]),
 		).rejects.toThrow(/NoRendererSink/);
 
 		await expect(

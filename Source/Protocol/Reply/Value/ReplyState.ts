@@ -10,9 +10,7 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import type { ExtHostRequestContext } from "../Interface/ExtHostRequestContext.js";
-
 import type { PendingRendererReply } from "../Interface/PendingRendererReply.js";
-
 import DefaultRendererReplyTimeoutMs from "./DefaultRendererReplyTimeoutMs.js";
 
 /** Mutable module state shared by the reply-routing leaves. */
@@ -56,7 +54,7 @@ export interface ReplyRoutingState {
 		/** Stock-owned calls answered without entering the Mountain Relay transport. */
 		StockShortCircuitedCalls: number;
 
-	/** Stock-owned AwaitRenderer/RefuseNoRenderer calls refused because no renderer relay sink is attached or the route has no renderer sink. */
+		/** Stock-owned AwaitRenderer/RefuseNoRenderer calls refused because no renderer relay sink is attached or the route has no renderer sink. */
 		NoRendererRefusals: number;
 	};
 }

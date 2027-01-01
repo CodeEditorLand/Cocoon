@@ -5,15 +5,11 @@
  */
 
 import * as NodeHTTP from "node:http";
-
 import * as NodeHTTPS from "node:https";
 
 import { BuildInfoTelemetryAttributes } from "@codeeditorland/common/Generated/BuildInfo.js";
-
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-
 import { ResolveTelemetryEvent } from "@codeeditorland/common/Generated/TelemetrySchema.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,
@@ -21,13 +17,9 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import type SpanAttributes from "../Type/SpanAttributes.js";
-
 import Configuration from "../Value/Configuration.js";
-
 import State from "../Value/State.js";
-
 import RandomHex from "./RandomHex.js";
-
 import TraceIdentifier from "./TraceIdentifier.js";
 
 /** One finished span waiting to be exported. */

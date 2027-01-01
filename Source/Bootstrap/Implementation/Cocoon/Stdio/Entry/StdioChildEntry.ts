@@ -23,23 +23,19 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
 
 import { ReadLandVSCodeOut } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
-
 import {
 	ReadEnvironmentText,
 	WriteEnvironmentText,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import {
 	ScheduleInterval,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import EncodeFrame from "../Function/EncodeFrame.js";
-
 import ReadFrame from "../Function/ReadFrame.js";
 
 const Out = ReadLandVSCodeOut();

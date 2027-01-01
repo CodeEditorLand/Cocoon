@@ -14,11 +14,9 @@
  * - Projection only; dispatch uses `ReverseRegistry`.
  */
 
-import CreateReverseHandlerRows from "../Function/CreateReverseHandlerRows.js";
-
 import ReverseNotifications from "../../../Route/Value/ReverseNotifications.js";
-
 import ReverseRequests from "../../../Route/Value/ReverseRequests.js";
+import CreateReverseHandlerRows from "../Function/CreateReverseHandlerRows.js";
 
 export const ReverseNotificationHandlers = CreateReverseHandlerRows(
 	"Notification",

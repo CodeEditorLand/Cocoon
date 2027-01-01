@@ -5,7 +5,6 @@
  */
 
 import type RelayPolicy from "../Interface/RelayPolicy.js";
-
 import { RoutePolicyRows } from "./RoutePolicies.js";
 
 /**
@@ -14,9 +13,10 @@ import { RoutePolicyRows } from "./RoutePolicies.js";
  * of the policy table per call is replaced by one Map lookup.
  */
 const RoutePolicyMap: ReadonlyMap<string, RelayPolicy> = new Map(
-	RoutePolicyRows.map(
-		(Row): [string, RelayPolicy] => [Row.Body.Name, Row.Body.Policy],
-	),
+	RoutePolicyRows.map((Row): [string, RelayPolicy] => [
+		Row.Body.Name,
+		Row.Body.Policy,
+	]),
 );
 
 export default RoutePolicyMap;

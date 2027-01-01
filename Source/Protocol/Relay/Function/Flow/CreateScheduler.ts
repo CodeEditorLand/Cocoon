@@ -9,27 +9,19 @@ import {
 	SystemClock,
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import {
 	CreateContainer,
 	ToContainerCount,
-} from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	ContainerCount,
-	Kind,
-	NoFacets,
+	type Container,
+	type ContainerCount,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 import Classify from "./Classify.js";
-
 import Fold, { CanFold } from "./Fold.js";
-
 import type FlowRequest from "./Interface/FlowRequest.js";
-
 import IsTransient from "./IsTransient.js";
-
 import Limits from "./Limits.js";
 
 /** A pending caller waiting for the result of one (possibly merged) request. */

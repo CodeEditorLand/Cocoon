@@ -5,15 +5,10 @@
  */
 
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
-
 import PowerBooleanOf from "../Function/PowerBooleanOf.js";
-
 import PowerNumberArgOf from "../Function/PowerNumberArgOf.js";
-
 import PowerStateOf from "../Function/PowerStateOf.js";
-
 import SetLogLevelArgsOf from "../Function/SetLogLevelArgsOf.js";
 
 /** Power-event and logger-level notification routes. */

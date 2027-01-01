@@ -5,7 +5,6 @@
  */
 
 import { NormalizeURI } from "../../../../InitData.js";
-
 import BreakpointIDOf from "./BreakpointIDOf.js";
 
 /** Normalizes one breakpoint record to the vanilla `IBreakpointDTO` shape. */

@@ -5,11 +5,8 @@
  */
 
 import CreateGeneratedRoutes from "../../Dispatch/Function/CreateGeneratedRoutes.js";
-
 import CreateReverseRegistry from "../Function/CreateReverseRegistry.js";
-
 import { ReverseRouteDescriptorRows } from "../Function/ReverseRouteDescriptors.js";
-
 import {
 	ReverseNotificationHandlers,
 	ReverseRequestHandlers,
@@ -24,11 +21,7 @@ export default CreateReverseRegistry(
 
 	CreateGeneratedRoutes("Request"),
 
-	[
-		...ReverseNotificationHandlers.Rows,
-
-		...ReverseRequestHandlers.Rows,
-	],
+	[...ReverseNotificationHandlers.Rows, ...ReverseRequestHandlers.Rows],
 
 	{
 		MissingDescriptors: [

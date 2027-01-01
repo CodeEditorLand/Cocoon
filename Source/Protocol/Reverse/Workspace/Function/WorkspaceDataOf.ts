@@ -5,13 +5,9 @@
  */
 
 import type ReverseState from "../../Contract/Interface/ReverseState.js";
-
 import NormalizeWorkspaceData from "./NormalizeWorkspaceData.js";
-
 import NormalizeWorkspaceFolder from "./NormalizeWorkspaceFolder.js";
-
 import SeededWorkspace from "./SeededWorkspace.js";
-
 import URIKey from "./URIKey.js";
 
 /** Computes the full `IWorkspaceData` for a `$deltaWorkSpaceFolders` payload. */

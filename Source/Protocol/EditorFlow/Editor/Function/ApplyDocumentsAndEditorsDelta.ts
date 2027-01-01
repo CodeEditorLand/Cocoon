@@ -5,29 +5,17 @@
  */
 
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
-
 import KeyOf from "../../../Reverse/Documents/Function/DocumentKeyOf.js";
-
 import NormalizeRequiredURI from "../../../Reverse/Documents/Function/RequiredURIOf.js";
-
 import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
-
 import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
-
 import NormalizeAddedDocument from "../../Normalize/Document/Function/NormalizeAddedDocument.js";
-
 import NormalizeAddedEditor from "../../Normalize/Document/Function/NormalizeAddedEditor.js";
-
 import EditorDTOOf from "../../Normalize/Editor/Function/EditorDTOOf.js";
-
 import EditorIDOf from "../../Normalize/Editor/Function/EditorIDOf.js";
-
 import URILabelOf from "../../Normalize/Editor/Function/URILabelOf.js";
-
 import ActivateEditor from "./ActivateEditor.js";
-
 import TransitionEditor from "./TransitionEditor.js";
 
 /**

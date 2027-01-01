@@ -5,7 +5,6 @@
  */
 
 import { ReadProductURLProtocol } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
-
 import { ProductURLProtocol } from "@codeeditorland/common/Generated/ProductIdentity/Constants.js";
 
 import NormalizeURIScheme from "./NormalizeURIScheme.js";

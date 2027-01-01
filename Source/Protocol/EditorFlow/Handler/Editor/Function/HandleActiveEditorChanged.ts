@@ -5,27 +5,16 @@
  */
 
 import { NormalizeURI } from "../../../../InitData.js";
-
 import type ReverseState from "../../../../Reverse/Contract/Interface/ReverseState.js";
-
 import KeyOf from "../../../../Reverse/Documents/Function/DocumentKeyOf.js";
-
 import ActivateEditor from "../../../Editor/Function/ActivateEditor.js";
-
 import AttachEditor from "../../../Editor/Function/AttachEditor.js";
-
 import SendDocumentsDelta from "../../../Editor/Function/SendDocumentsDelta.js";
-
 import ApplyLegacySelection from "../../../Legacy/Function/ApplyLegacySelection.js";
-
 import EditorEventRecordOf from "../../../Legacy/Function/EditorEventRecordOf.js";
-
 import LegacyViewColumnOf from "../../../Legacy/Function/LegacyViewColumnOf.js";
-
 import EditorDTOOf from "../../../Normalize/Editor/Function/EditorDTOOf.js";
-
 import EditorFlowStateOf from "../../../State/Function/EditorFlowStateOf.js";
-
 import ProxyOf from "../../../State/Function/ProxyOf.js";
 
 /** Handles `window.didChangeActiveTextEditor`. */

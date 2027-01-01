@@ -21,7 +21,6 @@ import {
 } from "@codeeditorland/common/Generated/FeatureCore/Runtime.js";
 
 import BridgePolicy from "../../Route/Value/BridgePolicy.js";
-
 import type TransportRow from "../Interface/TransportRow.js";
 
 type Evidence = {
@@ -83,8 +82,11 @@ const EvidenceByTransport = ((): Map<string, Evidence> => {
 
 		AddEvidence(
 			Out,
+
 			CocoonTransportOf(Kind.Transport),
+
 			Profile,
+
 			Kind.Transport,
 		);
 
@@ -118,20 +120,21 @@ const ReasonOf = (Name: string, Evidence: Evidence): string => {
 };
 
 /** Derived extension-host transport variants from the generated FeatureCore profiles and BridgePolicy. */
-const TransportVariants: Readonly<Record<string, TransportRow>> = Object.fromEntries(
-	[...EvidenceByTransport.entries()]
-		.sort((Left, Right) => Left[0].localeCompare(Right[0]))
-		.map(([Name, Evidence]): [string, TransportRow] => [
-			Name,
-
-			{
+const TransportVariants: Readonly<Record<string, TransportRow>> =
+	Object.fromEntries(
+		[...EvidenceByTransport.entries()]
+			.sort((Left, Right) => Left[0].localeCompare(Right[0]))
+			.map(([Name, Evidence]): [string, TransportRow] => [
 				Name,
 
-				Reason: ReasonOf(Name, Evidence),
+				{
+					Name,
 
-				Supported: true,
-			},
-		]),
-);
+					Reason: ReasonOf(Name, Evidence),
+
+					Supported: true,
+				},
+			]),
+	);
 
 export default TransportVariants;

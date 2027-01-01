@@ -6,12 +6,11 @@
 
 import path from "node:path";
 
-import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+import {
+	CreateContainer,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 import type RunLogRecord from "../Interface/RunLogRecord.js";
@@ -61,7 +60,8 @@ const PathOf = (Resource: any): string | undefined => {
 export default (Resource: any, Run: RunLogRecord): RewriteOutcome => {
 	const SourcePath = PathOf(Resource);
 
-	if (!SourcePath) return CreateRewriteOutcome({ Resource, Rewritten: false });
+	if (!SourcePath)
+		return CreateRewriteOutcome({ Resource, Rewritten: false });
 
 	const BaseName = path.basename(SourcePath);
 

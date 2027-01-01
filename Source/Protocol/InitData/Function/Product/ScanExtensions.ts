@@ -13,7 +13,6 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
 
 import {
@@ -22,9 +21,7 @@ import {
 } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
 
 import URI from "../URI/URI.js";
-
 import ReadJSON from "./ReadJSON.js";
-
 import ResolveExtensionsRoot from "./ResolveExtensionsRoot.js";
 
 const BoundaryCandidates = (Out: string): string[] => {

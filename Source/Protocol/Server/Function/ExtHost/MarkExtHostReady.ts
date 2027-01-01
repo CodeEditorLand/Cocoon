@@ -12,7 +12,6 @@
  */
 
 import State from "../../Value/State.js";
-
 import { ConfirmDeliveredRelayedFrame } from "./DocumentRelayReadiness.js";
 
 /** Marks the ext-host RPC protocol ready and flushes queued frames in order. */

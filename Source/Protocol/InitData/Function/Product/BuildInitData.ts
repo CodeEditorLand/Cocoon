@@ -10,9 +10,7 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import {
@@ -20,7 +18,6 @@ import {
 	ProjectEnvironmentDescriptor,
 	type LandEnvironmentDescriptor,
 } from "@codeeditorland/common/Generated/EnvironmentDescriptor.js";
-
 import {
 	ReadLandEnvironmentDescriptor,
 	ReadLandInitDataFile,
@@ -30,32 +27,21 @@ import {
 	ReadProductQuality,
 	ReadProductVersion,
 } from "@codeeditorland/common/Generated/EnvironmentRegistry/Cocoon.js";
-
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
-
 import {
 	FormatUTCMillis,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { MintSessionID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 import type InitDataLifecycle from "../../Interface/InitDataLifecycle.js";
-
 import ResolveLanguage from "../Language/ResolveLanguage.js";
-
 import CreateInitDataLifecycle from "../Lifecycle/CreateInitDataLifecycle.js";
-
 import ResolveInitDataEnvironment from "../Lifecycle/ResolveInitDataEnvironment.js";
-
 import ResolveURIScheme from "../URI/ResolveURIScheme.js";
-
 import URI from "../URI/URI.js";
-
 import ReadInitDataFile from "./ReadInitDataFile.js";
-
 import ResolveProduct from "./ResolveProduct.js";
-
 import ScanExtensions from "./ScanExtensions.js";
 
 /** Reads the typed host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR`, if any. */

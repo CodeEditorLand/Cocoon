@@ -22,9 +22,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import InterceptMainThreadCall from "../Source/Protocol/Relay/Function/Queue/InterceptMainThreadCall.js";
-
 import State from "../Source/Protocol/Relay/Value/State.js";
-
 import RunControllerTestsOf from "../Source/Protocol/Reverse/Testing/Function/RunControllerTestsOf.js";
 
 const BuildState = (Proxy: any) =>

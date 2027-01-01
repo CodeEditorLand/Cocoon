@@ -21,7 +21,6 @@
  */
 
 import { existsSync } from "node:fs";
-
 import { fileURLToPath } from "node:url";
 
 /** Returns the absolute path of the named bootstrap entry file. */

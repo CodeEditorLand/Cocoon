@@ -23,15 +23,10 @@
  */
 
 import type ReverseHandlerRow from "../../../Contract/Interface/ReverseHandlerRow.js";
-
 import type ReverseRegistry from "../../../Contract/Interface/ReverseRegistry.js";
-
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseRouteDescriptor from "../../../Contract/Interface/ReverseRouteDescriptor.js";
-
 import CreateDisabledRoute from "../../Dispatch/Function/CreateDisabledRoute.js";
-
 import ReverseRouteTargetOf from "./ReverseRouteTargetOf.js";
 
 /** Derives the runtime dispatch tables from descriptor rows, adapters and descriptor-bound handler rows. */
@@ -126,7 +121,8 @@ export default (
 				? GeneratedNotifications[Descriptor.Key]
 				: GeneratedRequests[Descriptor.Key]);
 
-		const Table = Descriptor.Kind === "Notification" ? Notifications : Requests;
+		const Table =
+			Descriptor.Kind === "Notification" ? Notifications : Requests;
 
 		if (Route) {
 			Table[Descriptor.Key] = Route;
@@ -141,23 +137,35 @@ export default (
 
 	for (const List of [
 		Unbound,
+
 		Undeclared,
+
 		DuplicateDescriptors,
+
 		DuplicateHandlers,
+
 		MissingDescriptors,
+
 		TargetMismatch,
 	]) {
 		List.sort();
 	}
 
 	return {
-		Notifications,
-		Requests,
-		Unbound,
-		Undeclared,
 		DuplicateDescriptors,
+
 		DuplicateHandlers,
+
 		MissingDescriptors,
+
+		Notifications,
+
+		Requests,
+
 		TargetMismatch,
+
+		Unbound,
+
+		Undeclared,
 	};
 };

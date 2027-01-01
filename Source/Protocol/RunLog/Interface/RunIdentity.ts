@@ -4,12 +4,11 @@
  * @module Protocol/RunLog/Interface/RunIdentity
  */
 
-import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+import {
+	CreateContainer,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 /** Typed body of one extension-host run identity Container row. */

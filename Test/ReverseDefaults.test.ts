@@ -48,12 +48,10 @@ import {
 	WaitForQuickInputEvents,
 	WaitForTestEvents,
 } from "../Source/Protocol/Relay.js";
-
 import {
 	CancellationTokenStub,
 	CreateReverse,
 } from "../Source/Protocol/Reverse.js";
-
 import {
 	AbortExtensionHostTermination,
 	BeginExtensionHostTermination,

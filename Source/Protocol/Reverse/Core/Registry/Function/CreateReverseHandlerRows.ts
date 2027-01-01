@@ -18,13 +18,9 @@
  */
 
 import type ReverseHandlerRow from "../../../Contract/Interface/ReverseHandlerRow.js";
-
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import type ReverseRouteDescriptor from "../../../Contract/Interface/ReverseRouteDescriptor.js";
-
 import ReverseRouteDescriptorTable from "./ReverseRouteDescriptors.js";
-
 import ReverseRouteTargetOf from "./ReverseRouteTargetOf.js";
 
 /** Builds descriptor-bound handler rows from one hand route table. */
@@ -34,7 +30,9 @@ export default (
 
 	Handlers: Readonly<Record<string, ReverseRoute>>,
 
-	Descriptors: Readonly<Map<string, ReverseRouteDescriptor>> = ReverseRouteDescriptorTable,
+	Descriptors: Readonly<
+		Map<string, ReverseRouteDescriptor>
+	> = ReverseRouteDescriptorTable,
 ): {
 	readonly Rows: readonly ReverseHandlerRow[];
 
@@ -72,5 +70,5 @@ export default (
 		Rows.push({ Descriptor, Route });
 	}
 
-	return { Rows, MissingDescriptors, TargetMismatch };
+	return { MissingDescriptors, Rows, TargetMismatch };
 };

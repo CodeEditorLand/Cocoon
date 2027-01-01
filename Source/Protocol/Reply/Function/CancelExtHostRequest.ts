@@ -7,7 +7,6 @@
 import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
 import ReplyState from "../Value/ReplyState.js";
-
 import CreateReplyError from "./CreateReplyError.js";
 
 /** Cancels a pending wait with `common.transport.cancelled`; false when none matches. */

@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
-
 import { gRPCError, gRPCStatus } from "../../../Server.js";
 
 /** Resolves one `ExtHostContext` shape through `RPC.getProxy`. */

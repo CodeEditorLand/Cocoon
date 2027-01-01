@@ -26,11 +26,8 @@
 import { describe, expect, it } from "vitest";
 
 import { ReverseAdapters } from "../../Source/Protocol/Generated/ReverseAdapters.js";
-
 import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js";
-
 import { ReverseRegistry } from "../../Source/Protocol/Reverse.js";
-
 import CancellationTokenStub from "../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
 
 /** Builds a minimal reverse state whose proxy records each call as `[Method, ...Arguments]`. */
@@ -85,13 +82,7 @@ describe("generated reverse adapters", () => {
 			);
 
 			expect(
-				[
-					"Arguments",
-					"Single",
-					"Codec",
-					"Dynamic",
-					"Unresolved",
-				],
+				["Arguments", "Single", "Codec", "Dynamic", "Unresolved"],
 
 				`${Row.Key} mode`,
 			).toContain(Row.Mode);
@@ -194,7 +185,8 @@ describe("generated reverse adapters", () => {
 
 		const Named = ReverseRegistry.Requests["$findExecutable"];
 
-		const Positional = ReverseRegistry.Requests["ExtHostTask$findExecutable"];
+		const Positional =
+			ReverseRegistry.Requests["ExtHostTask$findExecutable"];
 
 		expect(Named).toBeDefined();
 
@@ -213,7 +205,10 @@ describe("generated reverse adapters", () => {
 		).toBe("/usr/bin/node");
 
 		expect(
-			await ReverseRegistry.Requests["$jsonTasksSupported"]?.Run({}, State),
+			await ReverseRegistry.Requests["$jsonTasksSupported"]?.Run(
+				{},
+				State,
+			),
 		).toBe(true);
 
 		expect(Calls).toEqual([
@@ -246,7 +241,9 @@ describe("generated reverse adapters", () => {
 			CreateState("ExtHostTesting", Calls),
 		);
 
-		await ReverseRegistry.Requests["$waitForInitialCollectionProviders"]?.Run(
+		await ReverseRegistry.Requests[
+			"$waitForInitialCollectionProviders"
+		]?.Run(
 			[],
 
 			CreateState("ExtHostMcp", Calls),
@@ -274,10 +271,14 @@ describe("generated reverse adapters", () => {
 			State,
 		);
 
-		await ReverseRegistry.Notifications["ExtHostMcp$stopMcp"]?.Run([9], State);
+		await ReverseRegistry.Notifications["ExtHostMcp$stopMcp"]?.Run(
+			[9],
+			State,
+		);
 
 		await ReverseRegistry.Requests["$resolveMcpLaunch"]?.Run(
 			["c1", "Label"],
+
 			State,
 		);
 
@@ -333,7 +334,9 @@ describe("generated reverse adapters", () => {
 			State,
 		);
 
-		await ReverseRegistry.Requests["ExtHostSCM$provideHistoryItemRefs"]?.Run(
+		await ReverseRegistry.Requests[
+			"ExtHostSCM$provideHistoryItemRefs"
+		]?.Run(
 			{ handle: "7", historyItemRefs: ["r1"] },
 
 			State,

@@ -5,9 +5,7 @@
  */
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
-
 import CallRoute from "../../../Core/Dispatch/Function/CallRoute.js";
-
 import MCPServersOf from "../Function/MCPServersOf.js";
 
 /** Workspace-trust and MCP notification routes. */

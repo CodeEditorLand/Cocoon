@@ -5,7 +5,6 @@
  */
 
 import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
-
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 /** Base64-encodes one buffer-shaped value for JSON forwarding. */

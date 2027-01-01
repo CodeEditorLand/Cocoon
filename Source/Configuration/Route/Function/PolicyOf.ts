@@ -26,17 +26,11 @@
  */
 
 import type RelayPolicy from "../Interface/RelayPolicy.js";
-
 import type RouteRecord from "../Interface/RouteRecord.js";
-
 import BridgePolicy from "../Value/BridgePolicy.js";
-
 import DisabledPolicy from "../Value/DisabledPolicy.js";
-
 import LoopbackPolicy from "../Value/LoopbackPolicy.js";
-
 import RemotePolicy from "../Value/RemotePolicy.js";
-
 import RoutePolicyMap from "../Value/RoutePolicyMap.js";
 
 /** Resolves the Relay policy for one route record (Vine `Route::Policy_Of`). */

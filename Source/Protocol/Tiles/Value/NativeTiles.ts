@@ -5,7 +5,6 @@
  */
 
 import NativeHandlers from "../../MainContext/Value/NativeHandlers.js";
-
 import type Tile from "../Interface/Tile.js";
 
 /** Native `MainContext` tile rows, derived from `NativeHandlers` keys. */

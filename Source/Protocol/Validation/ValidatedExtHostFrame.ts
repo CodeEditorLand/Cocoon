@@ -19,12 +19,11 @@
  *   (10) carries the parsed JSON value and the raw buffers.
  */
 
-import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+import {
+	CreateContainer,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 /** Typed body of one decoded ext-host request frame Container row. */
@@ -110,7 +109,8 @@ export interface ValidatedReplyOKJSONFrameKind extends Kind {
 	readonly Facets: NoFacets;
 }
 
-export type ValidatedReplyOKJSONFrame = Container<ValidatedReplyOKJSONFrameKind>;
+export type ValidatedReplyOKJSONFrame =
+	Container<ValidatedReplyOKJSONFrameKind>;
 
 export interface ValidatedReplyOKJSONWithBuffersFrameBody {
 	readonly Kind: "ReplyOKJSONWithBuffers";
@@ -189,10 +189,16 @@ export const CreateValidatedExtHostFrame = (
 			return CreateContainer<ValidatedEmptyFrameKind>(NoticeID, Body);
 
 		case "ReplyOKVSBuffer":
-			return CreateContainer<ValidatedReplyOKVSBufferFrameKind>(NoticeID, Body);
+			return CreateContainer<ValidatedReplyOKVSBufferFrameKind>(
+				NoticeID,
+				Body,
+			);
 
 		case "ReplyOKJSON":
-			return CreateContainer<ValidatedReplyOKJSONFrameKind>(NoticeID, Body);
+			return CreateContainer<ValidatedReplyOKJSONFrameKind>(
+				NoticeID,
+				Body,
+			);
 
 		case "ReplyOKJSONWithBuffers":
 			return CreateContainer<ValidatedReplyOKJSONWithBuffersFrameKind>(
@@ -202,6 +208,9 @@ export const CreateValidatedExtHostFrame = (
 			);
 
 		case "ReplyErrError":
-			return CreateContainer<ValidatedReplyErrorErrorFrameKind>(NoticeID, Body);
+			return CreateContainer<ValidatedReplyErrorErrorFrameKind>(
+				NoticeID,
+				Body,
+			);
 	}
 };

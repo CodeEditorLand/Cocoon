@@ -65,15 +65,12 @@ import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
-
 import {
 	MainThreadMethodRows,
 	MainThreadProtocolDigest,
 	MainThreadShapeRows,
 } from "../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import { ReverseProtocolShapes } from "../Source/Protocol/Generated/ReverseProtocol.js";
-
 import {
 	Classify,
 	Generated,
@@ -85,7 +82,6 @@ import {
 	Snapshot,
 	SurfaceOf,
 } from "../Source/Protocol/MainContext.js";
-
 import {
 	DIGEST,
 	Find_Method,
@@ -105,8 +101,8 @@ const MethodRows = MAIN_CONTEXT_METHODS as readonly any[];
 const Identifiers: string[] = MAIN_CONTEXT_ROWS.map((Row) => Row.Body.Shape);
 
 function Methods(Shape: string): string[] {
-	return (MAIN_CONTEXT_ROWS.find((Row) => Row.Body.Shape === Shape)?.Body.Methods ??
-		[]) as string[];
+	return (MAIN_CONTEXT_ROWS.find((Row) => Row.Body.Shape === Shape)?.Body
+		.Methods ?? []) as string[];
 }
 
 describe("MainContext boundary", () => {
@@ -181,7 +177,9 @@ describe("MainContext boundary", () => {
 		for (const Row of ShapeRows) {
 			expect(Row.Body.Surface).toBe(SurfaceOf(Row.Body.Shape));
 
-			expect(Row.Body.Methods).toEqual([...Methods(Row.Body.Shape)].sort());
+			expect(Row.Body.Methods).toEqual(
+				[...Methods(Row.Body.Shape)].sort(),
+			);
 
 			expect(Row.Body.State).toBe("ProductTile");
 
@@ -211,7 +209,9 @@ describe("MainContext boundary", () => {
 
 			expect(Row.Body.Upstream).toBe(Count.Upstream);
 
-			expect(Row.Body.Relay + Row.Body.Upstream).toBe(Row.Body.Methods.length);
+			expect(Row.Body.Relay + Row.Body.Upstream).toBe(
+				Row.Body.Methods.length,
+			);
 
 			expect(Find_Shape(Row.Body.Surface)).toEqual(Row);
 		}
@@ -457,9 +457,7 @@ describe("MainContext boundary", () => {
 		const ExpectedRefusals = Object.values(MainThreadMethodRows).filter(
 			(Row) =>
 				Row.StockReply === "AwaitRenderer" &&
-				!NativeKeys.has(
-					`ExtHostRPC/${Row.Shape}/${Row.Method}`,
-				),
+				!NativeKeys.has(`ExtHostRPC/${Row.Shape}/${Row.Method}`),
 		).length;
 
 		for (const Shape of Identifiers) {
@@ -477,8 +475,7 @@ describe("MainContext boundary", () => {
 						await Result;
 					} catch (Failure: any) {
 						if (
-							Failure?.code ===
-								"common.transport.unavailable" &&
+							Failure?.code === "common.transport.unavailable" &&
 							typeof Failure?.message === "string" &&
 							Failure.message.startsWith(
 								"Cocoon:ReplyRouting:NoRendererSink:",
@@ -507,8 +504,8 @@ describe("MainContext boundary", () => {
 					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
 					return (
-						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
-							.Body.Kind === "Relay"
+						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Body
+							.Kind === "Relay"
 					);
 				}).length,
 		);
@@ -519,8 +516,8 @@ describe("MainContext boundary", () => {
 					const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key)!;
 
 					return (
-						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!
-							.Body.Kind === "Upstream"
+						Find_Method(`ExtHostRPC/${Match[1]}`, Match[2]!)!.Body
+							.Kind === "Upstream"
 					);
 				}).length,
 		);

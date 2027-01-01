@@ -6,46 +6,26 @@
 
 import { ErrorCode } from "@codeeditorland/common/Target/Function/ErrorTaxonomy/Constants.js";
 
-import AwaitRendererReply from "../../Reply/Function/AwaitRendererReply.js";
-
-import CreateReplyError from "../../Reply/Function/CreateReplyError.js";
-
-import CreateNoRendererError from "../../Reply/Function/CreateNoRendererError.js";
-
-import CurrentExtHostRequest from "../../Reply/Function/CurrentExtHostRequest.js";
-
-import IsRendererRelayAvailable from "../../Reply/Function/IsRendererRelayAvailable.js";
-
-import RegisterExtHostShape from "../../Reply/Function/RegisterExtHostShape.js";
-
-import ResolveReplyRoute from "../../Reply/Function/ResolveSurfaceReplyRoute.js";
-
-import ResolveReplyDisposition from "../../Reply/Function/ResolveReplyDisposition.js";
-
 import ResolveCommandRoutePolicy from "../../../Command/Function/ResolveCommandRoutePolicy.js";
-
+import AwaitRendererReply from "../../Reply/Function/AwaitRendererReply.js";
+import CreateNoRendererError from "../../Reply/Function/CreateNoRendererError.js";
+import CreateReplyError from "../../Reply/Function/CreateReplyError.js";
+import CurrentExtHostRequest from "../../Reply/Function/CurrentExtHostRequest.js";
+import IsRendererRelayAvailable from "../../Reply/Function/IsRendererRelayAvailable.js";
+import RegisterExtHostShape from "../../Reply/Function/RegisterExtHostShape.js";
+import ResolveReplyDisposition from "../../Reply/Function/ResolveReplyDisposition.js";
+import ResolveReplyRoute from "../../Reply/Function/ResolveSurfaceReplyRoute.js";
 import ReplyState from "../../Reply/Value/ReplyState.js";
-
 import type Ledger from "../Interface/Ledger.js";
-
 import type Classifier from "../Type/Classifier.js";
-
 import type RelayHook from "../Type/RelayHook.js";
-
 import type TelemetryHook from "../Type/TelemetryHook.js";
-
 import NativeHandlers from "../Value/NativeHandlers.js";
-
 import ReasonRules from "../Value/ReasonRules.js";
-
 import State from "../Value/State.js";
-
 import Classify from "./Classify.js";
-
 import FailureMessage from "./FailureMessage.js";
-
 import IsUnmapped from "./IsUnmapped.js";
-
 import NewLedger from "./NewLedger.js";
 
 /**
@@ -235,11 +215,9 @@ export default (
 										Route,
 									);
 
-									ReplyState.Ownership.NoRendererRefusals +=
-										1;
+									ReplyState.Ownership.NoRendererRefusals += 1;
 
-									Ledger.Reasons[Key] =
-										Policy.Body.Reason;
+									Ledger.Reasons[Key] = Policy.Body.Reason;
 
 									return Promise.reject(
 										CreateNoRendererError(
@@ -253,7 +231,8 @@ export default (
 								}
 
 								if (Disposition === "Answer") {
-									if (!Relay) Ledger.Reasons[Key] = Row.Reason;
+									if (!Relay)
+										Ledger.Reasons[Key] = Row.Reason;
 
 									return Promise.resolve(undefined);
 								}

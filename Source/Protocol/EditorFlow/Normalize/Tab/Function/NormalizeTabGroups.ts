@@ -5,9 +5,7 @@
  */
 
 import type EditorFlowState from "../../../Contract/Interface/EditorFlowState.js";
-
 import type EditorFlowTabGroup from "../../../Contract/Interface/EditorFlowTabGroup.js";
-
 import NormalizeTabGroup from "./NormalizeTabGroup.js";
 
 /** Normalizes a full tab-model snapshot. */

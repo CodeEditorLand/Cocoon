@@ -23,9 +23,7 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
-
 import { parentPort, workerData } from "node:worker_threads";
 
 import { WriteEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

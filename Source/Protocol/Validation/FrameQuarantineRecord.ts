@@ -14,12 +14,11 @@
  *   copy of a collector; `Records` holds the retained record Containers.
  */
 
-import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+import {
+	CreateContainer,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 import type { FrameDiagnostic } from "./FrameDiagnostic.js";

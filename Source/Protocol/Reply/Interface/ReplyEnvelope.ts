@@ -9,16 +9,13 @@
  *   fields live in `.Body`, and `CreateReplyEnvelope` builds the row.
  */
 
-import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+import {
+	CreateContainer,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
-
 import type { ErrorWire } from "@codeeditorland/common/Target/Function/ErrorTaxonomy.js";
-
 import type { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
 
 import type { ReplyOwner } from "./ReplyRoute.js";
@@ -61,9 +58,7 @@ export interface ReplyEnvelopeKind extends Kind {
 export type ReplyEnvelope = Container<ReplyEnvelopeKind>;
 
 /** Build one correlated reply envelope Container row. */
-export const CreateReplyEnvelope = (
-	Body: ReplyEnvelopeBody,
-): ReplyEnvelope =>
+export const CreateReplyEnvelope = (Body: ReplyEnvelopeBody): ReplyEnvelope =>
 	CreateContainer<ReplyEnvelopeKind>(
 		`ReplyEnvelope:${Body.RequestID}:${Body.Kind}:${Body.Generation}`,
 

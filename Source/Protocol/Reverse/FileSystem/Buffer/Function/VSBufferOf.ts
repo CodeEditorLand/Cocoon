@@ -5,7 +5,6 @@
  */
 
 import BytesOf from "./BytesOf.js";
-
 import WrapVSBuffer from "./WrapVSBuffer.js";
 
 /** Wraps one buffer-shaped value in a real ext-host `VSBuffer`. */

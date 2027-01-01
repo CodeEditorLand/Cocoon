@@ -5,15 +5,10 @@
  */
 
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
-
 import type EditorFlowEditor from "../../Contract/Interface/EditorFlowEditor.js";
-
 import type EditorFlowState from "../../Contract/Interface/EditorFlowState.js";
-
 import TransitionEditor from "../../Editor/Function/TransitionEditor.js";
-
 import SelectionDTOsOf from "../../Normalize/Selection/Function/SelectionDTOsOf.js";
-
 import ProxyOf from "../../State/Function/ProxyOf.js";
 
 /** Applies legacy selection properties and optional position update. */

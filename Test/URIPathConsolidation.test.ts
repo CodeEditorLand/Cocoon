@@ -21,15 +21,11 @@
  */
 
 import NormalizeURIKey from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
-
 import { describe, expect, it } from "vitest";
 
 import { NormalizeURI } from "../Source/Protocol/InitData.js";
-
 import { CreateReverse } from "../Source/Protocol/Reverse.js";
-
 import DocumentKeyOf from "../Source/Protocol/Reverse/Documents/Function/DocumentKeyOf.js";
-
 import NormalizeWorkspaceURIValue from "../Source/Protocol/Reverse/Workspace/Accept/Function/NormalizeWorkspaceURIValue.js";
 
 interface Call {

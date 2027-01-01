@@ -11,7 +11,6 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import Frame from "../../../Relay/Function/Codec/Frame.js";
-
 import EncodeEnvelopeResponse from "../Notification/EncodeEnvelopeResponse.js";
 
 /** Writes one framed response `Envelope` on the open channel stream. */

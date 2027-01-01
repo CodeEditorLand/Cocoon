@@ -5,7 +5,6 @@
  */
 
 import type RunLogRecord from "../Interface/RunLogRecord.js";
-
 import RewriteExthostLoggerResource from "./RewriteExthostLoggerResource.js";
 
 /** Loads one module from the Rest output tree. */

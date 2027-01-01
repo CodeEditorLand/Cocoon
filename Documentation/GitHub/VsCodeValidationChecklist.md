@@ -1,7 +1,7 @@
 # VS Code Source Validation Checklist for [Cocoon][Cocoon] 🦋
 
 This checklist validates that [Cocoon][Cocoon] 🦋 hosts the vanilla VS Code
-extension host compiled by [Rest][Rest] ⛱️. [Cocoon][Cocoon] 🦋 is not a
+extension host compiled by [`Rest`][Rest] ⛱️. [Cocoon][Cocoon] 🦋 is not a
 reimplementation of the `vscode` API; the API surface comes from Microsoft's
 compiled code.
 
@@ -29,7 +29,7 @@ compiled code.
 | Side                       | What was read                                                                  | Where it lives                                                               |
 | -------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | [Cocoon][Cocoon] 🦋 Source | Bootstrap, protocol boundaries, telemetry, debug, logging, build configuration | [Source](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source)       |
-| VS Code Source             | Compiled extension host, `RPCProtocol`, `MainContext`, `ExtHostContext`        | [Rest][Rest] ⛱️'s compiled tree (`Target/Microsoft/VSCode/out`)              |
+| VS Code Source             | Compiled extension host, `RPCProtocol`, `MainContext`, `ExtHostContext`        | [`Rest`][Rest] ⛱️'s compiled tree (`Target/Microsoft/VSCode/out`)              |
 | [Vine][Vine] 🌿 protocol   | gRPC contract between [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋          | [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) |
 
 **Validation focus:** the hosted entry point resolves, the handshake completes,
@@ -41,7 +41,7 @@ the RPC context is wired, and no local `vscode` API implementation is present.
 
 | Check                             | [Cocoon][Cocoon] 🦋 implementation                                                                                                               | Status |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| Resolve [Rest][Rest] ⛱️ output    | `ResolveOut()` checks `LAND_VSCODE_OUT`, the `@codeeditorland/rest` package's `Target/Microsoft/VSCode/out`, and relative Rest/Static candidates | ✅     |
+| Resolve [`Rest`][Rest] ⛱️ output    | `ResolveOut()` checks `LAND_VSCODE_OUT`, the `@codeeditorland/rest` package's `Target/Microsoft/VSCode/out`, and relative Rest/Static candidates | ✅     |
 | Require `extensionHostProcess.js` | Throws `Rest output not found; set LAND_VSCODE_OUT` when no candidate contains the compiled entry                                                | ✅     |
 | Single process (default)          | Default `CocoonInProcess`: the same process owns the pipe/socket and imports the host in-process                                                 | ✅     |
 | No default child spawn            | No `--child` respawn or parent/child relay on the default path; `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants              | ✅     |
@@ -126,7 +126,7 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 | Explicit init file     | `LAND_INIT_DATA_FILE` wins when present and is normalized through `NormalizeInitData`  | ✅     |
 | Extension scan         | `LAND_EXTENSION_DIRS` or resolved extensions root                                      | ✅     |
 | Storage/log dirs       | `LAND_STORAGE_HOME`, `LAND_LOGS_DIR`, or temp defaults                                 | ✅     |
-| Product metadata       | [Rest][Rest] ⛱️ product metadata or environment fallbacks                              | ✅     |
+| Product metadata       | [`Rest`][Rest] ⛱️ product metadata or environment fallbacks                              | ✅     |
 | Telemetry logging only | `isExtensionTelemetryLoggingOnly: true`                                                | ✅     |
 | Version check          | `VerifyCommit` throws `Cocoon:InitData:VersionMismatch:<init>:<product>` on a mismatch | ✅     |
 | Packaging check        | `VerifyPackaging` requires `type: "module"` and, when `main` is set, an out entry      | ✅     |
@@ -177,7 +177,7 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 
 | Boundary                 | Owner                                                                                            | Status |
 | ------------------------ | ------------------------------------------------------------------------------------------------ | ------ |
-| Compiled VS Code tree    | [Rest][Rest] ⛱️                                                                                  | ✅     |
+| Compiled VS Code tree    | [`Rest`][Rest] ⛱️                                                                                  | ✅     |
 | Extension host process   | [Cocoon][Cocoon] 🦋 (default `CocoonInProcess`; opt-in `CocoonChild`/`WebWorker`/`Stdio`)        | ✅     |
 | Native host and restart  | [Mountain][Mountain] ⛰️                                                                          | ✅     |
 | Rust/WASM extension host | [Grove][Grove] 🌳 (`Provides: ["extension-host"]`, Wasmtime sandbox; not a store)                | ✅     |

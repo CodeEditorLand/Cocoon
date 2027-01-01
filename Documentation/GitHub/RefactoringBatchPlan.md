@@ -28,32 +28,34 @@ build order.
 
 ## Batch Overview 🧭
 
-| Batch | Name                          | Paths                                                                                                                              | Files                            | Owner                                        | Entry points                                                                                    |
-| ----- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 0     | Build and Configuration       | `Source/Configuration/**`, `Source/Export.ts`, `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`, `Configuration/**` | 57 authored plus compiled output | [Cocoon][Cocoon] 🦋                          | `Source/Configuration/BundlePlan.ts`, scripts                                                   |
-| 1     | Process Entry and Hosting     | `Source/Bootstrap/**`                                                                                                              | 27                               | [Cocoon][Cocoon] 🦋                          | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts`, `Worker.ts`, `Stdio.ts`           |
-| 2     | Protocol Boundaries           | `Source/Protocol/**`                                                                                                               | 762                              | [Cocoon][Cocoon] 🦋                          | 13 top-level barrels plus `Source/Protocol/Generated/`                                          |
-| 3     | Handler Bridge                | `Source/Bridge/**`                                                                                                                 | 2                                | [Cocoon][Cocoon] 🦋                          | `Source/Bridge/MainContext.ts`                                                                  |
-| 4     | Diagnostics and Observability | `Source/Debug/**`, `Source/Hooks/**`, `Source/Telemetry/**`, `Source/Services/Dev/**`, `Source/Utility/Land/Fix/**`                | 50                               | [Cocoon][Cocoon] 🦋                          | `Source/Debug/Server.ts`, `Source/Hooks/Enabled.ts`, `Source/Telemetry/OTLPBridge.ts`           |
-| 5     | Generated and Policy          | `Source/Protocol/Generated/**`                                                                                                     | 5                                | [Maintain][Maintain] 💪🏻, [Cocoon][Cocoon] 🦋 | `Source/Protocol/Generated/MainThreadProtocol.ts`, `Source/Protocol/Generated/ReversePolicy.ts` |
-| 6     | Verification                  | `Test/**`, `vitest.config.ts`, `tsconfig.check.json`, `tsconfig.json`                                                              | 25 TS files                      | [Cocoon][Cocoon] 🦋                          | `Test/*.test.ts`, `vitest.config.ts`                                                            |
-| 7     | Documentation                 | `Documentation/GitHub/**`, `README.md`, `CHANGELOG.md`                                                                             | -                                | [Cocoon][Cocoon] 🦋 docs                     | `Documentation/GitHub/README.md`                                                                |
+| Batch | Name                          | Paths                                                                                                                                                                        | Files                            | Owner                                        | Entry points                                                                                    |
+| ----- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 0     | Build and Configuration       | `Source/Configuration/**`, `Source/Export.ts`, `Source/Command.ts`, `Source/Command/**`, `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`, `Configuration/**` | 62 authored plus compiled output | [Cocoon][Cocoon] 🦋                          | `Source/Configuration/BundlePlan.ts`, scripts                                                   |
+| 1     | Process Entry and Hosting     | `Source/Bootstrap/**`                                                                                                                                                        | 35                               | [Cocoon][Cocoon] 🦋                          | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts`, `Worker.ts`, `Stdio.ts`           |
+| 2     | Protocol Boundaries           | `Source/Protocol/**`                                                                                                                                                         | 828                              | [Cocoon][Cocoon] 🦋                          | 15 top-level barrels plus `Source/Protocol/Generated/`                                          |
+| 3     | Handler Bridge                | `Source/Bridge/**`                                                                                                                                                           | 5                                | [Cocoon][Cocoon] 🦋                          | `Source/Bridge/MainContext.ts`                                                                  |
+| 4     | Diagnostics and Observability | `Source/Debug/**`, `Source/Hooks/**`, `Source/Telemetry/**`, `Source/Services/Dev/**`, `Source/Utility/Land/Fix/**`                                                          | 50                               | [Cocoon][Cocoon] 🦋                          | `Source/Debug/Server.ts`, `Source/Hooks/Enabled.ts`, `Source/Telemetry/OTLPBridge.ts`           |
+| 5     | Generated and Policy          | `Source/Protocol/Generated/**`                                                                                                                                               | 5                                | [Maintain][Maintain] 💪🏻, [Cocoon][Cocoon] 🦋 | `Source/Protocol/Generated/MainThreadProtocol.ts`, `Source/Protocol/Generated/ReversePolicy.ts` |
+| 6     | Verification                  | `Test/**`, `vitest.config.ts`, `tsconfig.check.json`, `tsconfig.json`                                                                                                        | 46 TS files                      | [Cocoon][Cocoon] 🦋                          | `Test/*.test.ts`, `vitest.config.ts`                                                            |
+| 7     | Documentation                 | `Documentation/GitHub/**`, `README.md`, `CHANGELOG.md`                                                                                                                       | -                                | [Cocoon][Cocoon] 🦋 docs                     | `Documentation/GitHub/README.md`                                                                |
 
 > [!NOTE]
 >
-> `Source/` holds 898 TypeScript files: 896 authored and 2 generated. Batch 2
-> counts include the two generated files under `Source/Protocol/Generated`;
-> Batch 5 counts those same files from the generated-and-policy side. Batch 0
-> counts `Source/Export.ts` and the `Source/Configuration` tree; the `Source`
-> root scripts are listed separately in the batch table.
+> `Source/` holds 980 TypeScript files: 10 top-level directories plus
+> `Export.ts`, `Command.ts`, and three scripts. Batch 2 counts include the
+> generated tables under `Source/Protocol/Generated`; Batch 5 counts those same
+> files from the generated-and-policy side. Batch 0 counts `Source/Export.ts`,
+> `Source/Command.ts`, `Source/Command/**`, and the `Source/Configuration` tree;
+> the `Source` root scripts are listed separately in the batch table.
 
 ---
 
 ## Batch 0 - Build and Configuration 📦
 
-**Scope:** `Source/Configuration/**` (56 TypeScript files), `Source/Export.ts`,
-`Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`, and the
-compiled output under `Configuration/**`.
+**Scope:** `Source/Configuration/**` (57 TypeScript files), `Source/Export.ts`,
+`Source/Command.ts` and `Source/Command/**` (3 files), `Source/Run.sh`,
+`Source/prepublishOnly.sh`, `Source/Smoke.mjs`, and the compiled output under
+`Configuration/**`.
 
 **Entry points:**
 
@@ -92,7 +94,7 @@ the route policy; `Source/Bootstrap/Implementation/Cocoon/Main.ts` and
 
 ## Batch 1 - Process Entry and Hosting 🚀
 
-**Scope:** `Source/Bootstrap/**` (27 TypeScript files), including
+**Scope:** `Source/Bootstrap/**` (35 TypeScript files), including
 `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts`, `Worker.ts`,
 `Stdio.ts`, `Port.ts`, `Hosting.ts`, and `Lifecycle.ts`, plus their Function,
 Interface, Type, and Value directories.
@@ -115,7 +117,7 @@ Interface, Type, and Value directories.
   `InheritedSocket`, `MessagePort`, or `Stdio`. `WebWorker` requires
   `MessagePort`; `MessagePort` requires `WebWorker` hosting.
 - `Main.ts` is the only composition root that starts the [Cocoon][Cocoon] 🦋
-  [Vine][Vine] 🌿 server on the listener path and imports [Rest][Rest] ⛱️'s
+  [Vine][Vine] 🌿 server on the listener path and imports [`Rest`][Rest] ⛱️'s
   extension host in-process. It sets `LAND_VSCODE_OUT`,
   `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID`, and `_VSCODE_FILE_ROOT`.
 - `Lifecycle.ts` supplies `ExitCodeName`, `TerminationBudgetMs` (5000 ms),
@@ -132,20 +134,23 @@ script loads the bundled `Main.js` and exercises route smokes.
 
 ## Batch 2 - Protocol Boundaries 🔌
 
-**Scope:** `Source/Protocol/**` (762 TypeScript files), including the 13
+**Scope:** `Source/Protocol/**` (828 TypeScript files), including the 15
 top-level barrels and the `Source/Protocol/Generated/` directory.
 
 **Entry points:**
 
-- `MainContext.ts`, `Relay.ts`, `Reverse.ts`, `Drive.ts`, `InitData.ts`,
-  `Handshake.ts`, `Socket.ts`, `Server.ts`, `Rest.ts`, `Tiles.ts`, `Latency.ts`,
-  `EditorFlow.ts`, and `ReverseDefaults.ts`.
+- `MainContext.ts`, `Relay.ts`, `Reply.ts`, `Reverse.ts`, `Drive.ts`,
+  `InitData.ts`, `Handshake.ts`, `Socket.ts`, `Server.ts`, `Rest.ts`,
+  `Tiles.ts`, `Latency.ts`, `EditorFlow.ts`, `ReverseDefaults.ts`, and
+  `RunLog.ts`.
 
 **Contract:**
 
 - **MainContext** classifies every method from the generated table: 6 `Native`
   bootstrap replies, 559 `Relay` methods, 0 `Upstream`, and explicit `Discard`
-  for undeclared methods. `Classify` records a reason for every path.
+  for undeclared methods. `Classify` records a reason for every path. **Reply**
+  routing (`Reply.ts` `ResolveReplyDisposition`) chooses whether a route
+  answers, refuses with `NoRendererSink`, or forwards.
 - **Relay** applies route policy before any socket and POSTs
   `/Vine.CocoonService/ProcessMountainRequest` to [Mountain][Mountain] ⛰️. A
   policy or address violation rejects with `Relay:*`; an unmapped MainContext
@@ -154,15 +159,16 @@ top-level barrels and the `Source/Protocol/Generated/` directory.
   `ProcessMountainRequest`, `SendMountainNotification`, `CancelOperation`, and
   `OpenChannelFromMountain`. The token check is skipped only when
   `VINE_AUTH_TOKEN` is unset or empty.
-- **Reverse** maps the derived route rows (349 notification keys and 345
-  request keys over 690 distinct keys after `Maintain Codegen Reverse`) onto
-  `ExtHostContext` proxies with per-dispatcher state; the generated adapter
-  rows supply transparent marshalling for the pass-through routes.
+- **Reverse** maps the derived route rows (345 notification keys and 336 request
+  rows over 677 distinct routes, 681 rows, after `Maintain Codegen Reverse`)
+  onto `ExtHostContext` proxies with per-dispatcher state; the generated
+  `ReverseProtocol.ts` proxies and shapes and the `ReverseAdapters.ts` rows
+  supply transparent marshalling for the pass-through routes.
 - **Drive** calls `$initializeWorkspace`, `$initializeConfiguration`,
   `$acceptConfigurationChanged`, `$startExtensionHost`, and `$activateByEvent`,
   plus `$deltaExtensions` for a runtime extension delta.
 - **InitData** reads `LAND_INIT_DATA_FILE` when present; otherwise it
-  synthesizes from the [Rest][Rest] ⛱️ product, extension scan, storage, and log
+  synthesizes from the [`Rest`][Rest] ⛱️ product, extension scan, storage, and log
   roots.
 - **Handshake** is a one-way `wait-ready` -> `wait-initialized` -> `rpc` state
   machine with a 30000 ms default timeout.
@@ -267,7 +273,7 @@ behavior, and build-option gates; `Test/Boundary.test.ts` and
 | `Source/Protocol/Generated/ReverseProtocol.ts`    | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Regenerate from the Rest protocol facts; do not hand-edit                             |
 | `Source/Protocol/Generated/ReverseAdapters.ts`    | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Regenerate from the derived reverse route rows; do not hand-edit                      |
 | `Source/Protocol/Generated/ReversePolicy.ts`      | Authored + parity | [Cocoon][Cocoon] 🦋                                | Edit the policy, then run `Maintain Codegen Reverse`                                  |
-| `Source/Protocol/Generated/ReverseRoutes.ts`      | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Regenerate from the policy, [Rest][Rest] ⛱️ protocol facts, and Mountain/Vine senders |
+| `Source/Protocol/Generated/ReverseRoutes.ts`      | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Regenerate from the policy, [`Rest`][Rest] ⛱️ protocol facts, and Mountain/Vine senders |
 
 **Contract:**
 
@@ -316,8 +322,8 @@ route rows. Batch 6 proves the table against the generated
 - Tests read the real generated table
   (`Source/Protocol/Generated/MainThreadProtocol.ts`) and the generated reverse
   rows rather than copying them.
-- `Test/Fixtures/Rest` holds minimal [Rest][Rest] ⛱️ fixtures; it is not a real
-  [Rest][Rest] ⛱️ output.
+- `Test/Fixtures/Rest` holds minimal [`Rest`][Rest] ⛱️ fixtures; it is not a real
+  [`Rest`][Rest] ⛱️ output.
 - `Source/Smoke.mjs` builds every content variant, load-checks outputs, runs
   route smokes R1/R2/R3/R4/R5/R10/R30/R31/R33, and writes
   `Target/receipts/Build.json`.
@@ -337,18 +343,17 @@ check before a change is proposed.
 **Entry points:** `Documentation/GitHub/README.md` is the entry page. The GitHub
 documentation set is:
 
-- [README](./README.md) - current shape, source map, and boundaries
-- [Architecture](./Architecture.md) - layer map and startup sequence
-- [DeepDive](./DeepDive.md) - module contracts and limits
-- [Integration Reference](./CocoonImplementationPlan.md) - [Wind][Wind] 🍃 and
+- [README][README] - current shape, source map, and boundaries
+- [Architecture][Architecture] - layer map and startup sequence
+- [DeepDive][DeepDive] - module contracts and limits
+- [Integration Reference][CocoonImplementationPlan] - [`Wind`][Wind] 🍃 and
   [Mountain][Mountain] ⛰️ integration contract
-- [Implementation Summary](./CocoonImplementationSummary.md) - subsystem map and
+- [Implementation Summary][CocoonImplementationSummary] - subsystem map and
   capabilities
-- [Source Reference](./SourceRefactoringPlan.md) - module map and data flow
-- [Source Conventions](./RefactoringStrategy.md) - file, naming, and ownership
-  rules
-- [Batch and Ownership Map](./RefactoringBatchPlan.md) - this map
-- [VS Code Validation Checklist](./VsCodeValidationChecklist.md) - parity checks
+- [Source Reference][SourceRefactoringPlan] - module map and data flow
+- [Source Conventions][RefactoringStrategy] - file, naming, and ownership rules
+- [Batch and Ownership Map][RefactoringBatchPlan] - this map
+- [VS Code Validation Checklist][VsCodeValidationChecklist] - parity checks
 
 **Contract:**
 
@@ -383,21 +388,21 @@ review against the source tree.
 | `Source/Protocol/Generated/ReversePolicy.ts`      | [Cocoon][Cocoon] 🦋                                | Authored policy input plus generated `RouteFacts` parity output                                | [Cocoon][Cocoon] reviewer; regenerate `ReverseRoutes.ts`                                       |
 | `Source/Protocol/Generated/ReverseRoutes.ts`      | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Generated output                                                                               | Regenerate; do not hand-edit                                                                   |
 | `Source/Protocol/Generated/MainThreadProtocol.ts` | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer of the generated MainContext table                                                    | Regenerate; do not hand-edit                                                                   |
-| `Configuration/*.js`                              | [Rest][Rest] ⛱️ Compile                            | Compiled output from `Source/Configuration`                                                    | Rebuild; do not hand-edit                                                                      |
-| `Target/**`                                       | [Rest][Rest] ⛱️ Compile and [Rest][Rest] Bundle    | Build output                                                                                   | Rebuild; not source                                                                            |
+| `Configuration/*.js`                              | [`Rest`][Rest] ⛱️ Compile                            | Compiled output from `Source/Configuration`                                                    | Rebuild; do not hand-edit                                                                      |
+| `Target/**`                                       | [`Rest`][Rest] ⛱️ Compile and [`Rest`][Rest] Bundle    | Build output                                                                                   | Rebuild; not source                                                                            |
 | `Test/**`                                         | [Cocoon][Cocoon] 🦋                                | Owns gates and fixtures                                                                        | [Cocoon][Cocoon] reviewer                                                                      |
 | `Documentation/GitHub/**`                         | [Cocoon][Cocoon] 🦋 docs                           | Owns current documentation                                                                     | [Cocoon][Cocoon] docs reviewer                                                                 |
-| Compiled VS Code tree                             | [Rest][Rest] ⛱️                                    | Consumer and host                                                                              | [Rest][Rest] owner                                                                             |
+| Compiled VS Code tree                             | [`Rest`][Rest] ⛱️                                    | Consumer and host                                                                              | [`Rest`][Rest] owner                                                                             |
 | [Vine][Vine] 🌿 route and protocol                | [Vine][Vine] and [Mountain][Mountain] ⛰️           | Mirror in `Source/Configuration/Route.ts`                                                      | Vine/Mountain owner for the contract; [Cocoon][Cocoon] 🦋 for the mirror                       |
 | Policy, state, health, restart                    | [Mountain][Mountain] ⛰️                            | Client and server boundary                                                                     | [Mountain][Mountain] owner                                                                     |
-| UI and channel bridge                             | [Wind][Wind] 🍃 and [Sky][Sky] 🌌                  | Consumer                                                                                       | Wind/Sky owner                                                                                 |
+| UI and channel bridge                             | [`Wind`][Wind] 🍃 and [Sky][Sky] 🌌                | Consumer                                                                                       | Wind/Sky owner                                                                                 |
 | Rust/WASM extension host                          | [Grove][Grove] 🌳                                  | Separate Element                                                                               | [Grove][Grove] owner                                                                           |
 | Build, update, and format CLI                     | [Maintain][Maintain] 💪🏻                            | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts                                      | [Maintain][Maintain] owner for the CLI; [Cocoon][Cocoon] for its scripts                       |
 
 > [!IMPORTANT]
 >
 > Ownership is about change authority, not code location. A change in
-> [Cocoon][Cocoon] 🦋 that alters a [Rest][Rest] ⛱️ protocol fact, a
+> [Cocoon][Cocoon] 🦋 that alters a [`Rest`][Rest] ⛱️ protocol fact, a
 > Maintain-generated table, a [Vine][Vine] 🌿 route row, or a
 > [Mountain][Mountain] ⛰️ policy needs the owner of that surface in review even
 > when the edit lands in `Source/`.
@@ -444,8 +449,8 @@ a change is:
 - Do not add a process-wide state map without a reset path or a documented
   fallback reason.
 - Do not put UI rendering or window state in [Cocoon][Cocoon] 🦋; that belongs
-  to [Wind][Wind] 🍃 and [Sky][Sky] 🌌 through [Mountain][Mountain] ⛰️.
-- Do not reimplement the `vscode` API; [Rest][Rest] ⛱️ owns the extension host.
+  to [`Wind`][Wind] 🍃 and [Sky][Sky] 🌌 through [Mountain][Mountain] ⛰️.
+- Do not reimplement the `vscode` API; [`Rest`][Rest] ⛱️ owns the extension host.
 - Do not add a default child process; hosting is selected by the route and
   environment.
 - Do not let documentation name a path that does not exist under the Element
@@ -485,25 +490,20 @@ a change is:
 
 ## Related Documentation 📖
 
-- [README](./README.md) - current shape, source map, and boundaries
-- [Architecture](./Architecture.md) - layer map and startup sequence
-- [DeepDive](./DeepDive.md) - module contracts and limits
-- [Integration Reference](./CocoonImplementationPlan.md) - [Wind][Wind] 🍃 and
+- [README][README] - current shape, source map, and boundaries
+- [Architecture][Architecture] - layer map and startup sequence
+- [DeepDive][DeepDive] - module contracts and limits
+- [Integration Reference][CocoonImplementationPlan] - [`Wind`][Wind] 🍃 and
   [Mountain][Mountain] ⛰️ integration contract
-- [Implementation Summary](./CocoonImplementationSummary.md) - subsystem map and
+- [Implementation Summary][CocoonImplementationSummary] - subsystem map and
   capabilities
-- [Source Reference](./SourceRefactoringPlan.md) - module map and data flow
-- [Source Conventions](./RefactoringStrategy.md) - file, naming, and ownership
-  rules
-- [VS Code Validation Checklist](./VsCodeValidationChecklist.md) - parity checks
-- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) ⛱️ -
-  compiled VS Code tree owner
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  native host and process supervisor
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
-  gRPC contract
-- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) 🌳 -
-  Rust/WASM extension host
+- [Source Reference][SourceRefactoringPlan] - module map and data flow
+- [Source Conventions][RefactoringStrategy] - file, naming, and ownership rules
+- [VS Code Validation Checklist][VsCodeValidationChecklist] - parity checks
+- [`Rest`][Rest] ⛱️ - compiled VS Code tree owner
+- [Mountain][Mountain] ⛰️ - native host and process supervisor
+- [Vine][Vine] 🌿 - gRPC contract
+- [Grove][Grove] 🌳 - Rust/WASM extension host
 
 ---
 
@@ -516,22 +516,56 @@ a change is:
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[README]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonImplementationPlan]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/CocoonImplementationPlan.md
+[CocoonImplementationSummary]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/CocoonImplementationSummary.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/DeepDive.md
+[RefactoringBatchPlan]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/RefactoringBatchPlan.md
+[RefactoringStrategy]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/RefactoringStrategy.md
+[SourceRefactoringPlan]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/SourceRefactoringPlan.md
+[VsCodeValidationChecklist]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/VsCodeValidationChecklist.md

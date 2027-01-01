@@ -5,9 +5,7 @@
  */
 
 import NewLifecycleCell from "../Function/NewLifecycleCell.js";
-
 import type BridgeRuntime from "../Interface/BridgeRuntime.js";
-
 import type LifecycleCell from "../Interface/LifecycleCell.js";
 
 /** Mutable module state shared by the ReverseDefaults leaves. */

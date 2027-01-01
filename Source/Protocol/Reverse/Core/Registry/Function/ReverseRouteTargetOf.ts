@@ -19,7 +19,6 @@ import {
 	DynamicProxyTargets,
 	DynamicShapeTargets,
 } from "../../../../Generated/ReversePolicy.js";
-
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
 /** Resolves one reverse route's normalized Kind, Shape and Proxy target. */
@@ -37,13 +36,13 @@ export default (
 } => ({
 	Kind: Route.Kind,
 
-	Shape:
-		typeof Route.Shape === "function"
-			? (DynamicShapeTargets[Key] ?? []).join("|")
-			: Route.Shape,
-
 	Proxy:
 		typeof Route.Proxy === "function"
 			? (DynamicProxyTargets[Key] ?? []).join("|")
 			: Route.Proxy,
+
+	Shape:
+		typeof Route.Shape === "function"
+			? (DynamicShapeTargets[Key] ?? []).join("|")
+			: Route.Shape,
 });

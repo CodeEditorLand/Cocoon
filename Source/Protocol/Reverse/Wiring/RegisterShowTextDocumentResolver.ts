@@ -10,7 +10,6 @@
 // exposes a resolver hook and this module wires in the live editor mirror.
 
 import ResolveEditorIDForURI from "../../EditorFlow/Editor/Function/ResolveEditorIDForURI.js";
-
 import { RegisterShowTextDocumentResolver } from "../../Relay.js";
 
 export default RegisterShowTextDocumentResolver(ResolveEditorIDForURI);

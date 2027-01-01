@@ -5,9 +5,7 @@
  */
 
 import type EditorFlowState from "../../../Contract/Interface/EditorFlowState.js";
-
 import type EditorFlowTabGroup from "../../../Contract/Interface/EditorFlowTabGroup.js";
-
 import NormalizeTabDTO from "./NormalizeTabDTO.js";
 
 /** Normalizes one tab group DTO (accepts Sky's `{ id, tabs }` and vanilla DTOs). */

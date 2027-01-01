@@ -40,30 +40,23 @@
  */
 
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
-
 import { ReverseProtocolShapes } from "../Source/Protocol/Generated/ReverseProtocol.js";
-
 import { BuildInitData } from "../Source/Protocol/InitData.js";
-
 import {
 	Classify,
 	NativeHandlers,
 	ReasonRules,
 } from "../Source/Protocol/MainContext.js";
-
 import {
 	Find_Shape,
 	MAIN_CONTEXT_ROWS,
 } from "../Source/Protocol/MainContext/Inventory.js";
-
 import {
 	CocoonTiles,
 	Evidence_Errors,
@@ -76,7 +69,8 @@ import {
 
 const Declared = new Map<string, readonly string[]>();
 
-for (const Row of MAIN_CONTEXT_ROWS) Declared.set(Row.Body.Shape, Row.Body.Methods);
+for (const Row of MAIN_CONTEXT_ROWS)
+	Declared.set(Row.Body.Shape, Row.Body.Methods);
 
 for (const Row of ReverseProtocolShapes) Declared.set(Row.Name, Row.Methods);
 

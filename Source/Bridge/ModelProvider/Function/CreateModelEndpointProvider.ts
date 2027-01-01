@@ -8,7 +8,8 @@
 export const Vendor = "land";
 
 /** One wire chat role word. */
-export type LanguageModelEndpointRole = "system" | "user" | "assistant" | "tool";
+export type LanguageModelEndpointRole =
+	"system" | "user" | "assistant" | "tool";
 
 /** The stock `LanguageModelChatCapabilities` row: image input and tool calling support. */
 export type LanguageModelEndpointCapabilities = {
@@ -112,7 +113,11 @@ export function NormalizeRole(Role: unknown): LanguageModelEndpointRole {
 
 	if (Role === 2) return "assistant";
 
-	switch (String(Role ?? "").trim().toLowerCase()) {
+	switch (
+		String(Role ?? "")
+			.trim()
+			.toLowerCase()
+	) {
 		case "system":
 			return "system";
 
@@ -168,9 +173,9 @@ export function MapMessages(
 	}
 
 	return Messages.map((Message) => ({
-		role: NormalizeRole(Message?.role),
-
 		content: MessageText(Message?.content),
+
+		role: NormalizeRole(Message?.role),
 	}));
 }
 
@@ -180,7 +185,9 @@ export type StockResponseOptions = {
 };
 
 /** Progress sink the stock `provideLanguageModelChatResponse` callback reports to. */
-export type StockResponseProgress = { readonly report: (Part: unknown) => void };
+export type StockResponseProgress = {
+	readonly report: (Part: unknown) => void;
+};
 
 /** One minimal cancellation token shape (`isCancellationRequested`). */
 export type StockToken = { readonly isCancellationRequested?: boolean };
@@ -195,6 +202,7 @@ function AssertNotCancelled(Token?: StockToken): void {
 /** Creates the `onDidChangeLanguageModelChatInformation` event: one `Fire` broadcast to every listener. */
 export function CreateModelEndpointChangeEvent(): {
 	readonly Event: (Listener: () => void) => { readonly dispose: () => void };
+
 	readonly Fire: () => void;
 } {
 	const Listeners = new Set<() => void>();
@@ -264,8 +272,12 @@ export default function CreateModelEndpointProvider(
 
 			const Request: LanguageModelEndpointRequest =
 				MaxTokens === undefined
-					? { model: Model.id, messages: Mapped }
-					: { model: Model.id, messages: Mapped, maxTokens: MaxTokens };
+					? { messages: Mapped, model: Model.id }
+					: {
+							maxTokens: MaxTokens,
+							messages: Mapped,
+							model: Model.id,
+						};
 
 			AssertNotCancelled(Token);
 
@@ -292,7 +304,8 @@ export default function CreateModelEndpointProvider(
 		): Promise<number> => {
 			AssertNotCancelled(_Token);
 
-			const Value = typeof Text === "string" ? Text : MessageText(Text?.content);
+			const Value =
+				typeof Text === "string" ? Text : MessageText(Text?.content);
 
 			return Math.max(1, Math.ceil(Value.length / 4));
 		},

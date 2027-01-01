@@ -7,11 +7,8 @@
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import RouteFromEnv from "../../../../../Configuration/Route/Function/RouteFromEnv.js";
-
 import HostingFor from "../../../../../Configuration/Variants/Function/HostingFor.js";
-
 import HostingVariants from "../../../../../Configuration/Variants/Value/HostingVariants.js";
-
 import type HostingSelection from "../Interface/HostingSelection.js";
 
 /**

@@ -21,9 +21,7 @@ import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
 	ShouldRelayValidatedExtHostFrame,
 } from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import { RegisterExtHostShape } from "../Source/Protocol/Reply.js";
-
 import ValidateExtHostFrame from "../Source/Protocol/Validation/ValidateExtHostFrame.js";
 
 const { Rows, RawContracts } = vi.hoisted(() => {

@@ -5,7 +5,6 @@
  */
 
 import State from "../../Value/State.js";
-
 import ResolvePending from "./ResolvePending.js";
 
 /** Resolve one pending one-shot `$show` promise (`false` when unknown). */

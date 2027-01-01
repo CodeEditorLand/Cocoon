@@ -36,13 +36,10 @@
 import {
 	CreateContainer,
 	ToContainerCount,
-} from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	ContainerCount,
-	Kind,
-	NoFacets,
+	type Container,
+	type ContainerCount,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 import {
@@ -169,7 +166,8 @@ export const MAIN_CONTEXT_ROWS: readonly MainContextShapeRow[] = Object.freeze(
 					Surface: Metadata.Surface,
 
 					Upstream: ToContainerCount(
-						Rows.filter((Row) => Row.Body.Kind === "Upstream").length,
+						Rows.filter((Row) => Row.Body.Kind === "Upstream")
+							.length,
 					),
 				},
 			);
@@ -194,9 +192,7 @@ export type MainContextMethod = MainContextMethodRow;
 
 export const MAIN_CONTEXT_BY_SURFACE: Readonly<
 	Record<string, MainContextShapeRow>
-> = Object.fromEntries(
-	MAIN_CONTEXT_ROWS.map((Row) => [Row.Body.Surface, Row]),
-);
+> = Object.fromEntries(MAIN_CONTEXT_ROWS.map((Row) => [Row.Body.Surface, Row]));
 
 export function Find_Shape(Surface: string): MainContextShapeRow | undefined {
 	return MAIN_CONTEXT_BY_SURFACE[Surface];
@@ -207,6 +203,7 @@ export const MAIN_CONTEXT_METHOD_BY_KEY: Readonly<
 > = Object.fromEntries(
 	MAIN_CONTEXT_METHODS.map((Row) => [
 		`${Row.Body.Surface}/${Row.Body.Method}`,
+
 		Row,
 	]),
 );

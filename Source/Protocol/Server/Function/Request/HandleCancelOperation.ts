@@ -7,19 +7,12 @@
 import * as http2 from "node:http2";
 
 import Unframe from "../../../Relay/Function/Codec/Unframe.js";
-
 import State from "../../Value/State.js";
-
 import DecodeCancelOperation from "../Notification/DecodeCancelOperation.js";
-
 import MessageOf from "../Stream/MessageOf.js";
-
 import ReadBody from "../Stream/ReadBody.js";
-
 import SendTrailersOnly from "../Stream/SendTrailersOnly.js";
-
 import SendUnary from "../Stream/SendUnary.js";
-
 import StatusOf from "../Stream/StatusOf.js";
 
 /** Handles `CancelOperation` (unary CancelOperationRequest -> Empty). */

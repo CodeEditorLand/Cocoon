@@ -25,11 +25,8 @@
  */
 
 import { ShouldRelayValidatedExtHostFrame } from "../../../Ownership/ExtHostFrameOwnership.js";
-
 import { QuarantineExtHostFrame } from "../../../Validation/QuarantineExtHostFrame.js";
-
 import ValidateExtHostFrame from "../../../Validation/ValidateExtHostFrame.js";
-
 import {
 	EnqueueExtHostFrame,
 	FlushSCMRelayBatch,

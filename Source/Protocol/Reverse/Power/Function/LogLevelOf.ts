@@ -5,7 +5,6 @@
  */
 
 import { gRPCError, gRPCStatus } from "../../../Server.js";
-
 import PowerArgumentOf from "./PowerArgumentOf.js";
 
 /** Extracts the numeric VS Code `LogLevel` for `$setLogLevel`. */

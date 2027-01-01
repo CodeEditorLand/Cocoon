@@ -5,7 +5,6 @@
  */
 
 import type ReverseState from "../../../Reverse/Contract/Interface/ReverseState.js";
-
 import ProxyOf from "../../State/Function/ProxyOf.js";
 
 /** Sends one normalized `$acceptDocumentsAndEditorsDelta`. */

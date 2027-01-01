@@ -36,13 +36,10 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
-
 import { parentPort, workerData } from "node:worker_threads";
 
 import { WriteEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 const { Out } = (workerData ?? {}) as { Out?: string };
