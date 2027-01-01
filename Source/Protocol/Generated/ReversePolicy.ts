@@ -1564,7 +1564,6 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 			"$getAIName",
 			"$getSessions",
 			"$getSessionsFromChallenges",
-			"$handleTextSearchResult",
 			"$hasResolve",
 			"$initializeConfiguration",
 			"$initializeTelemetryLevel",
