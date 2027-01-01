@@ -132,5 +132,17 @@ export default async (Options: WorkerRunOptions): Promise<() => void> => {
 		},
 	};
 
-	return RunPort({ ...Options, Port });
+	const DetachSink = Options.AttachExtensionHostSink?.(Port);
+
+	const ClosePort = await RunPort({ ...Options, Port });
+
+	return () => {
+		try {
+			DetachSink?.();
+		} catch (Error) {
+			console.error("[cocoon] worker ext-host sink detach failed:", Error);
+		}
+
+		ClosePort();
+	};
 };

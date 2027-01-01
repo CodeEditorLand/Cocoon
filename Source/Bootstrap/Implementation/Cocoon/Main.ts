@@ -24,7 +24,15 @@
  * - `MUST` forward `SIGINT`/`SIGTERM` into the listener `Cleanup()` (destroy sockets, close server, remove socket file) and exit 0.
  * - `MUST` start the Cocoon Vine gRPC server (`Protocol/Server` `Start()`,
  *   `127.0.0.1:${COCOON_GRPC_PORT || 50052}`) beside the socket listener and
- *   stop it (`Stop()`) from `Cleanup()`.
+ *   beside the worker host, and stop it (`Stop()`) from `Cleanup()`.
+ * - `WebWorker` hosting has no ext-host socket to reach `HandleConnection`, so
+ *   the worker branch registers the worker port as the `Protocol/Server`
+ *   ext-host sink through `RunWorker`'s `AttachExtensionHostSink` hook
+ *   (`AttachExtHost`/`DetachExtHost`) and starts the same gRPC server: raw
+ *   ext-host frames relay to the stock renderer exactly as on the socket path,
+ *   renderer `extensionHostMessage` frames reach the worker port through
+ *   `SendToExtHost`, and `MarkExtHostReady` in `StartHost` flushes the queued
+ *   frames once the handshake reaches RPC phase.
  * - `HandleConnection` bridges the accepted ext-host protocol connection to the
  *   Vine gRPC server: it registers the connection as a `Protocol/Server`
  *   `ExtHostSink` (`AttachExtHost`, cleared by `DetachExtHost` on close).
@@ -330,7 +338,9 @@
  *   `RunChild` (or `RunStdio` when the transport is `Stdio`); `WebWorker` runs
  *   `RunWorker` (worker_threads Worker + MessagePort, requires
  *   `Transport.Mode === "MessagePort"`, else throws
- *   `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`); `ServerChild` logs
+ *   `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`); the worker branch
+ *   also starts the Vine gRPC server and attaches the worker port as the
+ *   ext-host sink so the stock-renderer raw relay is available; `ServerChild` logs
  *   External and returns (the vanilla server owns the extension host); `None`
  *   logs and returns; `WASM`/unknown throw
  *   `Cocoon:Hosting:<Name>:Unsupported` before any socket.
@@ -916,21 +926,57 @@ await (async (): Promise<void> => {
 			);
 		}
 
-		await Promise.all([LoadProtocolModules(), LoadServerExtHostModules()]);
+		const [, ServerExtHost] = await Promise.all([
+			LoadProtocolModules(),
+
+			LoadServerExtHostModules(),
+		]);
+
+		// The worker path owns the vanilla extension host in a worker_threads
+		// Worker, so no ext-host socket ever reaches `HandleConnection`. Start the
+		// Vine gRPC server and register the worker port as the ext-host sink so
+		// that renderer frames (`extensionHostMessage` -> `SendToExtHost`) and raw
+		// ext-host frames (sink `OnData` -> `QueueExtHostReply` -> Mountain ->
+		// stock renderer) take the same path as the socket host.
+		StartServer();
 
 		const { default: RunWorker } =
 			await import("./Worker/Function/RunWorker.js");
 
+		const Cleanup = await RunWorker({
+			AttachExtensionHostSink: (Port) => {
+				const Sink = {
+					OnData: (Next: (Bytes: Uint8Array) => void): void => {
+						Port.onMessage(Next);
+					},
+
+					Send: (Bytes: Uint8Array): void => {
+						Port.Send(Bytes);
+					},
+				};
+
+				ServerExtHost.AttachExtHost(Sink);
+
+				return () => {
+					ServerExtHost.DetachExtHost(Sink);
+				};
+			},
+
+			InitData,
+
+			Load,
+
+			Out,
+
+			Start: StartHost,
+		});
+
 		WireExit(
-			await RunWorker({
-				InitData,
+			() => {
+				Cleanup();
 
-				Load,
-
-				Out,
-
-				Start: StartHost,
-			}),
+				void StopServer();
+			},
 		);
 
 		return;
