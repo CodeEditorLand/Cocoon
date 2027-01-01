@@ -6,17 +6,20 @@
  * ## Contract
  *
  * - `ReverseRegistry`: the default runtime dispatch tables are derived from the
- *   generated `ReverseRoutes` rows, the generated `ReverseAdapters` marshalling
- *   rows and the hand handler tables; each generated row binds its hand route,
- *   else its generated transparent adapter, else a typed disabled route.
- *   `Unbound` and `Undeclared` are the typed coverage gate results: both stay
- *   empty for the shipped registry (every generated row has a handler binding
- *   and every hand route has a generated row).
+ *   generated reverse-route descriptors (projected from the generated
+ *   `ReverseRoutes` rows and the generated `SurfaceDescriptor` lookups), the
+ *   generated `ReverseAdapters` marshalling rows and the hand handler tables
+ *   projected onto those descriptors; each descriptor binds its
+ *   descriptor-bound handler, else its generated transparent adapter, else a
+ *   typed disabled route. `Unbound`, `Undeclared`, `DuplicateDescriptors`,
+ *   `DuplicateHandlers`, `MissingDescriptors` and `TargetMismatch` are the typed
+ *   coverage gate results: all stay empty for the shipped registry.
  * - `CreateReverseRegistry`: the pure derivation used by the default registry
- *   and by these tests; removing a generated row removes the route from
- *   dispatch, a hand route without a generated row stays non-dispatchable and is
- *   recorded in `Undeclared`, and a generated row without a handler is recorded
- *   in `Unbound` and refused with `Cocoon:Reverse:UnboundRoute:<Key>`.
+ *   and by these tests; removing a generated descriptor removes the route from
+ *   dispatch and records its hand handler rows in `Undeclared`, duplicate
+ *   descriptors or handler rows are recorded, a hand route without a descriptor
+ *   stays non-dispatchable, and a descriptor without a handler or adapter is
+ *   recorded in `Unbound` and refused with `Cocoon:Reverse:UnboundRoute:<Key>`.
  * - `DispatchNotification` / `DispatchRequest`: default to the derived
  *   registry and keep the existing `Unimplemented` / `NotFound` gRPC errors and
  *   `Cocoon:Reverse:UnmappedNotification:<Method>` /
@@ -42,12 +45,23 @@ import {
 	CreateReverseRegistry,
 	DispatchNotification,
 	DispatchRequest,
+	ReverseRouteDescriptorErrors,
+	ReverseNotificationHandlers,
 	ReverseNotifications,
 	ReverseRegistry,
+	ReverseRequestHandlers,
 	ReverseRequests,
+	ReverseRouteDescriptorRows,
 } from "../../Source/Protocol/Reverse.js";
 
 import CreateGeneratedRoutes from "../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateGeneratedRoutes.js";
+
+import CreateReverseHandlerRows from "../../Source/Protocol/Reverse/Core/Registry/Function/CreateReverseHandlerRows.js";
+
+import type {
+	ReverseHandlerRow,
+	ReverseRouteDescriptor,
+} from "../../Source/Protocol/Reverse.js";
 
 import type ReverseRoute from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRoute.js";
 
@@ -68,11 +82,101 @@ const NotificationKey = "$acceptActiveColorTheme";
 
 const RequestKey = "$activateByEvent";
 
+/** Builds one synthetic reverse-route descriptor row. */
+
+function DescriptorOf(
+	Key: string,
+
+	Kind: "Notification" | "Request",
+
+	Shape: string,
+
+	Proxy: string,
+): ReverseRouteDescriptor {
+	return {
+		NoticeID: `ExternalProtocol:Reverse/${Key}.${Kind}`,
+
+		Key,
+
+		Kind,
+
+		SurfaceKind: "ExternalProtocol",
+
+		Pattern: Kind === "Request" ? "RequestResponse" : "Notification",
+
+		Shape,
+
+		Proxy,
+
+		Family: "ExtHostTest",
+
+		HandlerID: `Reverse.ts#${Key}`,
+
+		Source: "Test",
+
+		Router: `ExternalProtocol/Reverse/${Key}`,
+
+		Codec: "Hosted::Boundary",
+
+		OwnerGate: "OwnerGate",
+
+		EffectPolicy: "None",
+	};
+}
+
+/** Attaches one route to its synthetic descriptor row. */
+
+function HandlerOf(
+	Descriptor: ReverseRouteDescriptor,
+
+	Route: ReverseRoute,
+): ReverseHandlerRow {
+	return { Descriptor, Route };
+}
+
 describe("Cocoon derived reverse dispatch registry", () => {
 	it("derives the default dispatch tables from generated rows and bound handlers", () => {
 		expect(ReverseRegistry.Unbound, "unbound generated rows").toEqual([]);
 
 		expect(ReverseRegistry.Undeclared, "undeclared hand routes").toEqual([]);
+
+		expect(ReverseRegistry.DuplicateDescriptors, "duplicate descriptors").toEqual(
+			[],
+		);
+
+		expect(ReverseRegistry.DuplicateHandlers, "duplicate handlers").toEqual(
+			[],
+		);
+
+		expect(
+			ReverseRegistry.MissingDescriptors,
+
+			"hand routes without descriptors",
+		).toEqual([]);
+
+		expect(
+			ReverseRegistry.TargetMismatch,
+
+			"handler targets disagreeing with descriptors",
+		).toEqual([]);
+
+		expect(
+			ReverseRouteDescriptorErrors.Duplicate,
+
+			"duplicate descriptor rows",
+		).toEqual([]);
+
+		expect(
+			ReverseRouteDescriptorErrors.Missing,
+
+			"reverse rows without descriptors",
+		).toEqual([]);
+
+		expect(
+			ReverseRouteDescriptorErrors.Invalid,
+
+			"invalid descriptor rows",
+		).toEqual([]);
 
 		const NotificationRows = [
 			...new Set(
@@ -249,7 +353,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 	it("removes a route from dispatch when its generated row is removed", async () => {
 		const Without = CreateReverseRegistry(
-			Rows.filter(
+			ReverseRouteDescriptorRows.filter(
 				(Each) =>
 					Each.Key !== NotificationKey && Each.Key !== RequestKey,
 			),
@@ -258,9 +362,11 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 			GeneratedRequests,
 
-			ReverseNotifications,
+			[
+				...ReverseNotificationHandlers.Rows,
 
-			ReverseRequests,
+				...ReverseRequestHandlers.Rows,
+			],
 		);
 
 		expect(
@@ -299,44 +405,60 @@ describe("Cocoon derived reverse dispatch registry", () => {
 	});
 
 	it("records unbound generated rows and undeclared hand routes as typed coverage", async () => {
-		const NotificationHandlers: Record<string, ReverseRoute> = {
-			$testNotification: {
-				Kind: "Notification",
+		const NotificationRoute: ReverseRoute = {
+			Kind: "Notification",
 
-				Proxy: "$testNotification",
+			Proxy: "$testNotification",
 
-				Run: () => "handled-notification",
+			Run: () => "handled-notification",
 
-				Shape: "ExtHostTest",
-			},
+			Shape: "ExtHostTest",
 		};
 
-		const RequestHandlers: Record<string, ReverseRoute> = {
-			$testRequest: {
-				Kind: "Request",
+		const RequestRoute: ReverseRoute = {
+			Kind: "Request",
 
-				Proxy: "$testRequest",
+			Proxy: "$testRequest",
 
-				Run: () => ({ Handled: true }),
+			Run: () => ({ Handled: true }),
 
-				Shape: "ExtHostTest",
-			},
+			Shape: "ExtHostTest",
 		};
+
+		const NotificationDescriptor = DescriptorOf(
+			"$testNotification",
+
+			"Notification",
+
+			"ExtHostTest",
+
+			"$testNotification",
+		);
+
+		const RequestDescriptor = DescriptorOf(
+			"$testRequest",
+
+			"Request",
+
+			"ExtHostTest",
+
+			"$testRequest",
+		);
+
+		const HandlerRows: readonly ReverseHandlerRow[] = [
+			HandlerOf(NotificationDescriptor, NotificationRoute),
+
+			HandlerOf(RequestDescriptor, RequestRoute),
+		];
 
 		const Added = CreateReverseRegistry(
-			[
-				{ Key: "$testNotification", Kind: "Notification" },
-
-				{ Key: "$testRequest", Kind: "Request" },
-			],
+			[NotificationDescriptor, RequestDescriptor],
 
 			{},
 
 			{},
 
-			NotificationHandlers,
-
-			RequestHandlers,
+			HandlerRows,
 		);
 
 		expect(Added.Unbound, "bound rows have no coverage gap").toEqual([]);
@@ -358,9 +480,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 			{},
 
-			NotificationHandlers,
-
-			RequestHandlers,
+			HandlerRows,
 		);
 
 		expect(HandOnly.Undeclared, "hand-only routes are undeclared").toEqual([
@@ -398,15 +518,23 @@ describe("Cocoon derived reverse dispatch registry", () => {
 		).rejects.toThrow("Cocoon:Reverse:UnmappedRequest:$testRequest");
 
 		const Unbound = CreateReverseRegistry(
-			[{ Key: "$missingHandler", Kind: "Notification" }],
+			[
+				DescriptorOf(
+					"$missingHandler",
+
+					"Notification",
+
+					"ExtHostTest",
+
+					"$missingHandler",
+				),
+			],
 
 			{},
 
 			{},
 
-			{},
-
-			{},
+			[],
 		);
 
 		expect(Unbound.Unbound, "unbound rows are recorded").toEqual([
@@ -438,15 +566,23 @@ describe("Cocoon derived reverse dispatch registry", () => {
 		};
 
 		const AdapterOnly = CreateReverseRegistry(
-			[{ Key: "$jsonTasksSupported", Kind: "Request" }],
+			[
+				DescriptorOf(
+					"$jsonTasksSupported",
+
+					"Request",
+
+					"ExtHostTask",
+
+					"$jsonTasksSupported",
+				),
+			],
 
 			{},
 
 			{ $jsonTasksSupported: Adapter },
 
-			{},
-
-			{},
+			[],
 		);
 
 		expect(
@@ -468,5 +604,291 @@ describe("Cocoon derived reverse dispatch registry", () => {
 				AdapterOnly,
 			),
 		).resolves.toBe("true");
+	});
+
+	it("projects hand routes onto generated descriptors and records missing or mismatched targets", () => {
+		const KnownDescriptor = DescriptorOf(
+			"$known",
+
+			"Notification",
+
+			"ExtHostTest",
+
+			"$known",
+		);
+
+		const MismatchDescriptor = DescriptorOf(
+			"$mismatched",
+
+			"Notification",
+
+			"ExtHostTest",
+
+			"$expectedProxy",
+		);
+
+		const Known: ReverseRoute = {
+			Kind: "Notification",
+
+			Proxy: "$known",
+
+			Run: () => undefined,
+
+			Shape: "ExtHostTest",
+		};
+
+		const Unknown: ReverseRoute = {
+			Kind: "Notification",
+
+			Proxy: "$unknown",
+
+			Run: () => undefined,
+
+			Shape: "ExtHostTest",
+		};
+
+		const Mismatched: ReverseRoute = {
+			Kind: "Notification",
+
+			Proxy: "$otherProxy",
+
+			Run: () => undefined,
+
+			Shape: "ExtHostTest",
+		};
+
+		const Projected = CreateReverseHandlerRows(
+			"Notification",
+
+			{ $known: Known, $unknown: Unknown, $mismatched: Mismatched },
+
+			new Map([
+				["Notification|$known", KnownDescriptor],
+
+				["Notification|$mismatched", MismatchDescriptor],
+			]),
+		);
+
+		expect(Projected.Rows).toHaveLength(1);
+
+		expect(Projected.Rows[0]?.Descriptor).toBe(KnownDescriptor);
+
+		expect(Projected.Rows[0]?.Route).toBe(Known);
+
+		expect(Projected.MissingDescriptors).toEqual([
+			"Notification|$unknown",
+		]);
+
+		expect(Projected.TargetMismatch).toEqual([
+			"Notification|$mismatched",
+		]);
+	});
+
+	it("resolves dynamic selector targets through the generated policy union", () => {
+		const Descriptor = DescriptorOf(
+			"webview.dispose",
+
+			"Notification",
+
+			"ExtHostWebviewViews|ExtHostWebviewPanels",
+
+			"$disposeWebviewView|$onDidDisposeWebviewPanel",
+		);
+
+		const Route: ReverseRoute = {
+			Kind: "Notification",
+
+			Proxy: (Payload: any) =>
+				Payload?.viewId
+					? "$disposeWebviewView"
+					: "$onDidDisposeWebviewPanel",
+
+			Run: () => undefined,
+
+			Shape: (Payload: any) =>
+				Payload?.viewId ? "ExtHostWebviewViews" : "ExtHostWebviewPanels",
+		};
+
+		const Projected = CreateReverseHandlerRows(
+			"Notification",
+
+			{ "webview.dispose": Route },
+
+			new Map([["Notification|webview.dispose", Descriptor]]),
+		);
+
+		expect(Projected.TargetMismatch).toEqual([]);
+
+		expect(Projected.Rows).toHaveLength(1);
+	});
+
+	it("records duplicate descriptors, duplicate handlers, missing descriptors and target mismatches as typed coverage", () => {
+		const Duplicate = DescriptorOf(
+			"$duplicate",
+
+			"Notification",
+
+			"ExtHostTest",
+
+			"$duplicate",
+		);
+
+		const DuplicateRoute: ReverseRoute = {
+			Kind: "Notification",
+
+			Proxy: "$duplicate",
+
+			Run: () => undefined,
+
+			Shape: "ExtHostTest",
+		};
+
+		const Duplicates = CreateReverseRegistry(
+			[
+				Duplicate,
+
+				DescriptorOf(
+					"$duplicate",
+
+					"Notification",
+
+					"ExtHostTest",
+
+					"$duplicate",
+				),
+			],
+
+			{},
+
+			{},
+
+			[
+				HandlerOf(Duplicate, DuplicateRoute),
+
+				HandlerOf(Duplicate, DuplicateRoute),
+			],
+		);
+
+		expect(Duplicates.DuplicateDescriptors).toEqual([
+			"Notification|$duplicate",
+		]);
+
+		expect(Duplicates.DuplicateHandlers).toEqual([
+			"Notification|$duplicate",
+		]);
+
+		expect(Duplicates.Notifications["$duplicate"]).toBe(DuplicateRoute);
+
+		expect(Duplicates.Unbound).toEqual([]);
+
+		const OrphanDescriptor = DescriptorOf(
+			"$orphan",
+
+			"Request",
+
+			"ExtHostTest",
+
+			"$orphan",
+		);
+
+		const OrphanRoute: ReverseRoute = {
+			Kind: "Request",
+
+			Proxy: "$orphan",
+
+			Run: () => true,
+
+			Shape: "ExtHostTest",
+		};
+
+		const Missing = CreateReverseRegistry(
+			[],
+
+			{},
+
+			{},
+
+			[HandlerOf(OrphanDescriptor, OrphanRoute)],
+
+			{ MissingDescriptors: ["Notification|$missingDescriptor"] },
+		);
+
+		expect(Missing.Undeclared).toEqual(["Request|$orphan"]);
+
+		expect(Missing.MissingDescriptors).toEqual([
+			"Notification|$missingDescriptor",
+		]);
+
+		expect(Missing.Unbound).toEqual([]);
+
+		expect(Missing.Requests["$orphan"]).toBeUndefined();
+
+		const Expected = DescriptorOf(
+			"$mismatch",
+
+			"Notification",
+
+			"ExtHostTest",
+
+			"$expectedProxy",
+		);
+
+		const MismatchRoute: ReverseRoute = {
+			Kind: "Notification",
+
+			Proxy: "$otherProxy",
+
+			Run: () => undefined,
+
+			Shape: "ExtHostTest",
+		};
+
+		const Mismatched = CreateReverseRegistry(
+			[Expected],
+
+			{},
+
+			{},
+
+			[HandlerOf(Expected, MismatchRoute)],
+		);
+
+		expect(Mismatched.TargetMismatch).toEqual(["Notification|$mismatch"]);
+
+		expect(Mismatched.Unbound).toEqual(["Notification|$mismatch"]);
+
+		expect(Mismatched.Notifications["$mismatch"]?.Run).not.toBe(
+			MismatchRoute.Run,
+		);
+
+		const Identity = CreateReverseRegistry(
+			[Expected],
+
+			{},
+
+			{},
+
+			[
+				HandlerOf(
+					{
+						...Expected,
+
+						NoticeID: "ExternalProtocol:Reverse/$other.Notification",
+					},
+
+					{
+						Kind: "Notification",
+
+						Proxy: "$expectedProxy",
+
+						Run: () => undefined,
+
+						Shape: "ExtHostTest",
+					},
+				),
+			],
+		);
+
+		expect(Identity.TargetMismatch).toEqual(["Notification|$mismatch"]);
 	});
 });

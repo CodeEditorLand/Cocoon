@@ -6,14 +6,19 @@
  * ## Contract
  *
  * - `ReverseRegistry` / `CreateReverseRegistry`: runtime dispatch tables
- *   derived from the generated `ReverseRoutes` manifest, the generated
- *   `ReverseAdapters` marshalling rows and the hand handler tables below.
- *   Generated rows own which keys and kinds are dispatchable; each row binds
- *   its hand route, else its generated transparent adapter, else a typed
- *   disabled route recorded in `Unbound`; hand routes without a matching
- *   generated row are recorded in `Undeclared` and stay non-dispatchable.
- *   `DispatchNotification` / `DispatchRequest` read the derived registry and
- *   keep the unmapped `Unimplemented` / `NotFound` errors.
+ *   derived from the generated reverse-route descriptor rows (projected from
+ *   the generated `ReverseRoutes` manifest and the generated `SurfaceDescriptor`
+ *   lookups), the generated `ReverseAdapters` marshalling rows and the hand
+ *   handler rows projected onto those descriptors. Descriptor rows own which
+ *   keys, kinds and targets are dispatchable; each row binds its
+ *   descriptor-bound handler, else its generated transparent adapter, else a
+ *   typed disabled route recorded in `Unbound`; handler rows without a matching
+ *   descriptor are recorded in `Undeclared` and stay non-dispatchable.
+ *   Duplicate descriptors/handlers, hand keys without descriptors and target
+ *   mismatches are recorded in `DuplicateDescriptors`, `DuplicateHandlers`,
+ *   `MissingDescriptors` and `TargetMismatch`. `DispatchNotification` /
+ *   `DispatchRequest` read the derived registry and keep the unmapped
+ *   `Unimplemented` / `NotFound` errors.
  * - `ReverseNotifications` / `ReverseRequests`: tables keyed by the Mountain
  *   method name (the string Sky passes to `cocoon:notify` / `cocoon:request`)
  *   mapping each method to the `ExtHostContext` shape and `$` method on the
@@ -531,7 +536,7 @@
  *   method), and Wind's Node-tier channel methods
  *   (`commands:execute`, `localPty:start`, `url:openExternal`, `scm:*`,
  *   `debug:*`, `tasks:*`, `auth:*`; `auth:*` is served natively by Mountain
- *   through `Authentication::Trait` by default and only reaches Cocoon
+ *   through `Authentication::ContractAuthentication` by default and only reaches Cocoon
  *   unmapped under an explicit `TierAuth=Node` override).
  * - `fs.stat` / `fs.readdir` / `fs.readFile` / `fs.writeFile` / `fs.mkdir` /
  *   `fs.delete` / `fs.rename` / `fs.copy` (Mountain's remote file-system

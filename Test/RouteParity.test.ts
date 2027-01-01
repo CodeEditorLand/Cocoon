@@ -618,9 +618,9 @@ describe("Route policy parity", () => {
 			expect(TransportAsStr, Transport).toContain(`"${Transport}"`);
 		}
 
-		expect(Validate).toContain("Transport::Enum::Enum::VinegRPCWeb");
+		expect(Validate).toContain("Transport::Enum::DimensionTransportEnum::VinegRPCWeb");
 
-		expect(Validate).toContain("Transport::Enum::Enum::WebSocketDirect");
+		expect(Validate).toContain("Transport::Enum::DimensionTransportEnum::WebSocketDirect");
 
 		const Combinations: Array<{
 			Compile: string;

@@ -152,7 +152,7 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 // - Mountain senders: `WorkspaceProvider.ProvideCanonicalUri` (invoked by
 //   `IsResourceTrusted` for non-`file` schemes with a registered provider),
 //   and `AnnounceWorkspaceFolderIdentity` (invoked on folder additions from
-//   Track `$updateWorkspaceFolders`, `Workspace::Provider::Trait::
+//   Track `$updateWorkspaceFolders`, `Workspace::Provider::WorkspaceProviderTrait::
 //   UpdateWorkspaceFolders` and Cocoon `update_work_space_folders`) which
 //   sends `$onWillCreateEditSessionIdentity`, then `$getEditSessionIdentifier`,
 //   then `$provideEditSessionIdentityMatch` for each different known identity.

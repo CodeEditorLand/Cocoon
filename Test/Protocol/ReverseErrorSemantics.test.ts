@@ -48,41 +48,72 @@ import {
 	DispatchRequest,
 } from "../../Source/Protocol/Reverse.js";
 
+import type {
+	ReverseHandlerRow,
+	ReverseRouteDescriptor,
+} from "../../Source/Protocol/Reverse.js";
+
 import type ReverseRegistry from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRegistry.js";
 
 import type ReverseRoute from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRoute.js";
 
 import { gRPCError, gRPCStatus } from "../../Source/Protocol/Server.js";
 
-/** Builds one derived registry from synthetic hand routes. */
+/** Builds one derived registry from synthetic hand routes and their descriptor projection. */
 function RegistryOf(
 	Notifications: Record<string, ReverseRoute>,
 
 	Requests: Record<string, ReverseRoute>,
 ): ReverseRegistry {
-	return CreateReverseRegistry(
-		[
-			...Object.keys(Notifications).map((Key) => ({
+	const Descriptors: ReverseRouteDescriptor[] = [];
+
+	const Handlers: ReverseHandlerRow[] = [];
+
+	for (const Kind of ["Notification", "Request"] as const) {
+		for (const [Key, Route] of Object.entries(
+			Kind === "Notification" ? Notifications : Requests,
+		)) {
+			const Shape = typeof Route.Shape === "string" ? Route.Shape : "";
+
+			const Proxy = typeof Route.Proxy === "string" ? Route.Proxy : "";
+
+			const Descriptor: ReverseRouteDescriptor = {
+				NoticeID: `ExternalProtocol:Reverse/${Key}.${Kind}`,
+
 				Key,
 
-				Kind: "Notification" as const,
-			})),
+				Kind,
 
-			...Object.keys(Requests).map((Key) => ({
-				Key,
+				SurfaceKind: "ExternalProtocol",
 
-				Kind: "Request" as const,
-			})),
-		],
+				Pattern: Kind === "Request" ? "RequestResponse" : "Notification",
 
-		{},
+				Shape,
 
-		{},
+				Proxy,
 
-		Notifications,
+				Family: "ExtHostTest",
 
-		Requests,
-	);
+				HandlerID: `Reverse.ts#${Key}`,
+
+				Source: "Test",
+
+				Router: `ExternalProtocol/Reverse/${Key}`,
+
+				Codec: "Hosted::Boundary",
+
+				OwnerGate: "OwnerGate",
+
+				EffectPolicy: "None",
+			};
+
+			Descriptors.push(Descriptor);
+
+			Handlers.push({ Descriptor, Route });
+		}
+	}
+
+	return CreateReverseRegistry(Descriptors, {}, {}, Handlers);
 }
 
 /** One notification route whose `Run` throws `Failure`. */

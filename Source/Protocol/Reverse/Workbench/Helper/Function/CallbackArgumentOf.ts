@@ -9,7 +9,7 @@
 // Comment-only status note for the routes above; no route definitions change.
 // Earlier "no trait caller yet" notes in this file are superseded by these
 // Mountain callers:
-// - Auth: `Common::Authentication::Trait` now exposes
+// - Auth: `Common::Authentication::ContractAuthentication` now exposes
 //   `GetSessionsFromChallenges`, `CreateSessionFromChallenges`,
 //   `RegisterDynamicAuthProvider`, `RegisterXaaAuthProvider` and
 //   `OnDidChangeDynamicAuthProviderTokens`, implemented by
@@ -19,7 +19,7 @@
 //   `$registerXaaAuthProvider` and
 //   `$onDidChangeDynamicAuthProviderTokens` routes; `CreateSession` now
 //   forwards an `Options` object (or `{}`) to `$createSession`.
-// - Notebook: `Common::Notebook::Trait` now exposes `SearchInNotebooks`,
+// - Notebook: `Common::Notebook::WorkbenchNotebook` now exposes `SearchInNotebooks`,
 //   `ExecuteCells` and `CancelCells`, implemented by
 //   `Environment/NotebookProvider.rs` over
 //   `ExtHostNotebook$searchInNotebooks`,
