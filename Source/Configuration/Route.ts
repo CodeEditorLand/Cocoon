@@ -29,8 +29,8 @@
  *   projection is rendered by `Common::Domain::Route::Project::RoutePolicies`
  *   (Maintain Codegen Route). None is deleted.
  * - `ProfilePresets`/`Overlays`/`PresetOfProfile`/`ProfilePolicy`/
- *   `OverlayPolicy`: the 39 build profiles (37 Vine + Mountain's
- *   `oxc-bundle`/`swc-bundle`) and 13 `.env.Land.*` overlays
+ *   `OverlayPolicy`: the 38 build profiles (37 Vine + Mountain's
+ *   `oxc-bundle`) and 13 `.env.Land.*` overlays
  *   mapped onto presets/policies (mirrors Vine `Route::PROFILES`/`OVERLAYS`).
  * - `MountainPresets`/`PresetRecord`/`ServerBranch`/`EmbeddedBranch`/
  *   `SpawnsCocoon`/`UsesShims`/`UsesLocalhost`/`OpensWindow`/
