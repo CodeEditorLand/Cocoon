@@ -22,8 +22,7 @@
  * - Non-MainThread surfaces forward to Mountain; unknown MainThread methods are
  *   explicit `Unclassified` stock-only raw relay.
  * - `MainThreadOwnershipCounts` is derived from the descriptor rows at module
- *   load (565 methods / 86 shapes / 542 raw method names / 262 AwaitRenderer /
- *   15 ambiguous raw names at the pinned upstream facts).
+ *   load; no method, shape, raw-name or reply counts are hand-pinned.
  */
 
 import {
