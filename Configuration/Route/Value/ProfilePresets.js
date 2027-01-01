@@ -26,8 +26,6 @@ const ProfilePresets = [
 
 	["oxc-bundle", "Bundled"],
 
-	["swc-bundle", "Bundled"],
-
 	["debug-bundled", "Bundled"],
 
 	["debug-embedded", "Embedded"],
