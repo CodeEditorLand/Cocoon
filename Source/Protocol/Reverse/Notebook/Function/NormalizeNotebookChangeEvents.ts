@@ -61,23 +61,24 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 // - `$provideCanonicalUri`: superseded by the canonical-URI section below — Mountain's
 //   `WorkspaceProvider.ProvideCanonicalUri` now sends the reverse request from
 //   `IsResourceTrusted` for non-`file` schemes with a registered provider.
-// - `$handleTextSearchResult`: Mountain's `search:findInFiles`/`SearchProvider`
-//   returns one result to Sky; Mountain has no streaming `$startTextSearch`
-//   request/response session that would feed per-result `requestId` replies to
-//   the ext host. The workbench's own `MainThreadWorkspace` calls the callback
-//   over the renderer/ext-host RPC when its text-search stream is used; no new
-//   Mountain sender is added.
+// - `$handleTextSearchResult`: now has a Mountain sender. The `findTextInFiles`
+//   generic-request handler (Relay wire of `MainThreadWorkspaceShape.
+//   $startTextSearch`) runs Mountain's `TextSearch` and sends one
+//   `{ requestId, result: IFileMatch }` notification per matched file through
+//   the `ExtHostWorkspace$handleTextSearchResult` reverse route, returning the
+//   `ITextSearchComplete` shape to the ext host; the hand table's
+//   `ExtHostWorkspace$handleTextSearchResult` alias stays for Sky-origin calls.
 // - `$provideShare`: `WindowProvider.RegisterShareProvider`/`GetShareProviders`
-//   store and list providers, but Mountain has no share channel or Sky UI flow
-//   that calls `$provideShare`; the workbench's own `MainThreadShare` calls the
-//   callback over the renderer/ext-host RPC. The route is ready for a Mountain
-//   share flow that does not exist.
+//   store and list providers only; the workbench's stock `MainThreadShare` owns
+//   the callback on the native route, Rest's telemetry-consent rewrite forces
+//   `workbench.experimental.share.enabled` off, and Mountain has no share
+//   channel or Sky UI flow. No Mountain sender is added.
 // - Task callbacks (`$resolveTask`, `$resolveVariables`, `$findExecutable`,
-//   `$jsonTasksSupported`): the execute-task route resolves provider tasks
-//   through `ExtHostTask.$resolveTask` itself; Mountain's local task resolver
-//   does not call the ext-host variable/executable helpers. The workbench's own
-//   `MainThreadTask` calls them over the renderer/ext-host RPC; no new Mountain
-//   sender is added.
+//   `$jsonTasksSupported`): stock-renderer-owned. The workbench's `MainThreadTask`
+//   calls them on the native raw path; Sky's non-native task bridge already
+//   sends `$resolveVariables` and `$findExecutable` through the dynamic
+//   `cocoon:request` bridge; Mountain's `tasks:*` family is forwarded to the
+//   Node tier and keeps no local task resolver. No Mountain sender is added.
 // - Profile content and custom-editor navigation: `SendReadProfile`/
 //   `SendSaveProfile` and `CustomEditorProvider` navigation/reveal helpers send
 //   the matching ext-host requests, but no workbench/Sky caller invokes them;
@@ -201,20 +202,23 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   `getWorkspaceFolderLocations` Track effect and folder updates send one
 //   `{ folder, locations }` row per folder with the folder URI as its only
 //   location).
-// - Task problem matchers: local tasks declaring a non-empty
-//   `problemMatchers` list send `$onDidStartTaskProblemMatchers` /
-//   `$onDidEndTaskProblemMatchers`; `hasErrors` is the exit code, not an
-//   output scan.
+// - Task problem matchers: no literal Mountain sender. The stock workbench
+//   `ITaskService` owns `ProblemMatcherStarted`/`ProblemMatcherEnded` and Sky's
+//   task bridge forwards them through the dynamic `cocoon:notify` bridge as
+//   `ExtHostTaskService$onDidStartTaskProblemMatchers`/
+//   `$onDidEndTaskProblemMatchers`; Mountain keeps no local task runner.
 // - `$onWillShutdown`: has a Mountain sender (`Entry::Run` sends
 //   `ExtHostPower$onWillShutdown` before graceful shutdown).
 // - `$shellEnvChange` `isTrusted`: the earlier bullet saying Sky always sends
 //   `false` was stale; Sky now derives `isTrusted` from the per-terminal
 //   `shellIntegrationNonce` (`VSCODE_NONCE`), true only on a matching nonce.
-// - `$handleTextSearchResult`, `$provideShare`, `$resolveTask`,
-//   `$resolveVariables`, `$findExecutable`, `$jsonTasksSupported` and
-//   `$onDidChangeSpeedLimit` still have no direct Mountain sender (documented
-//   in their owning modules; `NotifySpeedLimit` is an exposed sender with no
-//   caller yet).
+// - `$handleTextSearchResult` now has a Mountain sender (`FindTextInFiles`,
+//   the `findTextInFiles` generic-request handler); `$provideShare`,
+//   `$resolveTask`, `$resolveVariables`, `$findExecutable` and
+//   `$jsonTasksSupported` remain stock-renderer-owned (the non-native task
+//   bridge reaches `$resolveVariables`/`$findExecutable` through Cocoon's
+//   dynamic `cocoon:request`), and `$onDidChangeSpeedLimit` is an exposed
+//   sender with no caller yet.
 // - Cocoon browser worker variant: `WebWorker` hosting runs `RunWorker`,
 //   which selects the upstream browser DOM `extensionHostWorker.js` original
 //   when the Rest output carries it and hosts it in a `worker_threads` worker

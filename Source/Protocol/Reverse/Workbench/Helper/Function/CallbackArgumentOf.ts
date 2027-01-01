@@ -102,15 +102,29 @@
 //   and workspace-folder updates send one `{ folder, locations }` row per
 //   folder, with the folder URI as its only location (no
 //   `FolderLocationService` in Mountain).
-// - Task problem matchers: a local task whose definition declares a non-empty
-//   `problemMatchers` list reports `hasDefinedMatchers: true` and sends
-//   `$onDidStartTaskProblemMatchers` / `$onDidEndTaskProblemMatchers` around the
-//   process lifetime; `hasErrors` is the exit code, not an output scan.
-// - Still no Mountain sender (limits documented in the owning modules):
-//   `$handleTextSearchResult` (no `$startTextSearch` route; text search returns
-//   one result to Sky), `$provideShare` (no share service),
-//   `$resolveTask`/`$resolveVariables`/`$findExecutable`/`$jsonTasksSupported`
-//   (Mountain's task flow does not call the ext-host resolver helpers).
+// - Task problem matchers: no literal Mountain sender. The stock workbench
+//   `ITaskService` owns `ProblemMatcherStarted`/`ProblemMatcherEnded` and Sky's
+//   task bridge forwards them through the dynamic `cocoon:notify` bridge as
+//   `ExtHostTaskService$onDidStartTaskProblemMatchers`/
+//   `$onDidEndTaskProblemMatchers`; Mountain keeps no local task runner.
+// - `$handleTextSearchResult` now has a Mountain sender: the `findTextInFiles`
+//   generic-request handler (the Relay wire of
+//   `MainThreadWorkspaceShape.$startTextSearch`, owned by Mountain
+//   `GenericRequest/FindTextInFiles`) streams one `{ requestId, result:
+//   IFileMatch }` notification per matched file through the
+//   `ExtHostWorkspace$handleTextSearchResult` reverse route and answers the
+//   `ITextSearchComplete` shape.
+// - `$provideShare` has no Mountain sender and needs none on the stock path:
+//   the workbench `MainThreadShare` owns the callback on the native route,
+//   Rest's telemetry-consent rewrite forces `workbench.experimental.share.enabled`
+//   off, and Mountain's `WindowProvider` stores the registrations only with no
+//   Land share flow.
+// - Task callbacks (`$resolveTask`, `$resolveVariables`, `$findExecutable`,
+//   `$jsonTasksSupported`) are stock-renderer-owned: the workbench
+//   `MainThreadTask` calls them on the native raw path, Sky's non-native task
+//   bridge already sends `$resolveVariables`/`$findExecutable` through the
+//   dynamic `cocoon:request` bridge, and Mountain's `tasks:*` family is
+//   forwarded to the Node tier with no native task resolver.
 // - Sky: `InstallSearch` fans out one `search:findFiles` call per include glob
 //   per folder (multi-glob queries), and `InstallEditorAndOutput.OutputHide`
 //   closes the Output view exactly like upstream

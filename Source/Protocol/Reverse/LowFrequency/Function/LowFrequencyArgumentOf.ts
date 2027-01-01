@@ -77,22 +77,31 @@
 //   `ExtHostWorkspace$provideCanonicalUri` for the provider registered under
 //   the URI scheme, and `IsResourceTrusted` invokes it for non-`file` schemes
 //   (workspace-trust canonicalization).
-// - `$handleTextSearchResult` has no Mountain sender: Mountain's text search
-//   returns one `TextSearch` result to Sky; the streaming `$startTextSearch`
-//   request/response path that feeds `requestId` results to the ext host is
-//   not wired.
-// - `$provideShare` has no Mountain sender: there is no share service or
-//   provider registry in Mountain yet.
-// - Task problem matchers have a Mountain sender: a local task whose
-//   definition declares a non-empty `problemMatchers` list reports
-//   `hasDefinedMatchers: true` and sends `$onDidStartTaskProblemMatchers` /
-//   `$onDidEndTaskProblemMatchers` around the process lifetime; `hasErrors` is
-//   the exit code, not an output scan.
+// - `$handleTextSearchResult` has a Mountain sender: the `findTextInFiles`
+//   generic-request handler (the Relay wire for
+//   `MainThreadWorkspaceShape.$startTextSearch`) runs Mountain's `TextSearch`
+//   and streams each matched file as `{ requestId, result }` through the
+//   `ExtHostWorkspace$handleTextSearchResult` reverse route, so the ext host's
+//   `findTextInFiles` callback receives its hits; the reply is the
+//   `ITextSearchComplete` shape.
+// - `$provideShare` has no Mountain sender and needs none on the stock path:
+//   the workbench `MainThreadShare` owns the callback on the native
+//   extension-host RPC route, Rest's telemetry-consent rewrite forces
+//   `workbench.experimental.share.enabled` off, and Mountain's `WindowProvider`
+//   only stores the registered providers (`RegisterShareProvider`/
+//   `GetShareProviders`) with no Land share flow.
+// - Task problem matchers have no literal Mountain sender: the stock workbench
+//   `ITaskService` owns matcher events and Sky's task bridge forwards them
+//   through the dynamic `cocoon:notify` bridge
+//   (`ExtHostTaskService$onDidStartTaskProblemMatchers`/
+//   `$onDidEndTaskProblemMatchers`); Mountain keeps no local task runner.
 // - `$resolveTask`, `$resolveVariables`, `$findExecutable` and
-//   `$jsonTasksSupported` have no direct Mountain sender; the execute-task
-//   route resolves provider tasks through `ExtHostTask.$resolveTask` itself,
-//   and Mountain's task resolver does not call the ext-host variable or
-//   executable helpers yet.
+//   `$jsonTasksSupported` are stock-renderer-owned: the workbench
+//   `MainThreadTask` calls these ext-host callbacks on the native raw path,
+//   Sky's non-native task bridge already sends `$resolveVariables` and
+//   `$findExecutable` through the dynamic `cocoon:request` bridge, and
+//   Mountain's `tasks:*` wire family is forwarded to the Node tier with no
+//   native task resolver. No Land literal sender is added.
 // ============================================================================
 
 /** Reads a positional or named argument for one low-frequency callback route. */
