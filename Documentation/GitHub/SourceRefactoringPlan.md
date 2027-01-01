@@ -324,6 +324,12 @@ plan. `Route.ts` mirrors [`Vine`][Vine] 🌿's route record and policy;
 - **EditorFlow** owns the editor, selection, and tab mirror.
 - **ReverseDefaults** owns buffer conversion, the terminate frame, the lifecycle
   cell, and storage-call tracking.
+- **Reply** owns reply disposition, renderer-reply tracking, and ext-host frame
+  routing.
+- **RunLog** owns run-scoped extension-host log segmentation.
+- **Ownership** projects the generated ownership contracts (surface descriptor,
+  ext-host frame ownership, MainThread effect).
+- **Validation** validates, encodes, and quarantines raw ext-host frames.
 
 ### Debug
 
@@ -402,9 +408,9 @@ and then calls the native exit. A non-terminate exit bypasses the gate.
 | `Target/**`                                                                          | [`Rest`][Rest] ⛱️ Compile and [`Rest`][Rest] Bundle    | Build output | Produced by `Source/prepublishOnly.sh`; not source                                        |
 
 `Source/Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
-`MainThreadProtocol`, the owner of the Cocoon table) reports 89 shapes, 565
-methods, 565 `Relay` rows, 0 `Upstream` rows, and a digest over the canonical
-method rows. `Source/Protocol/MainContext/Inventory.ts` derives the MainContext
+`MainThreadProtocol`, the owner of the Cocoon table) reports 89 shape rows over
+86 shapes, 565 methods, 565 `Relay` rows, 0 `Upstream` rows, and a digest over
+the canonical method rows. `Source/Protocol/MainContext/Inventory.ts` derives the MainContext
 inventory from that table; `Classify.ts` reads it through `Find_Method`.
 
 `Source/Protocol/Generated/ReversePolicy.ts` holds the authored route key
@@ -434,11 +440,13 @@ by method name and carry the proxy targets.
 | Full gate  | `pnpm run gate`                                           | Tests, type check, and smoke in order                                                                         |
 
 The test suite is split by boundary: `MainContext`, `MainContextReceipt`,
-`Tiles`, and `Reverse` cover protocol classification and dispatch; `Relay` and
-`RelayIntegration` cover transport; `Handshake` and `Socket` cover startup;
-`InitData`, `RouteParity`, and `Variants` cover configuration; `ReverseDefaults`
-covers lifecycle and buffers; `Latency`, `DropFileData`, `Boundary`, `Markers`,
-and `Runtime` cover the remaining contracts.
+`MainContextReplyRouting`, `Tiles`, and `Reverse` cover protocol classification
+and dispatch; `Relay`, `RelayFlow`, and `RelayIntegration` cover transport;
+`Handshake` and `Socket` cover startup; `InitData`, `RouteParity`, and
+`Variants` cover configuration; `ReverseDefaults` covers lifecycle and buffers;
+`Protocol/ValidateExtHostFrame`, `Protocol/ReverseRoutes`, and `Protocol/ReverseAdapters`
+cover the frame and route tables; `Latency`, `DropFileData`, `Boundary`,
+`Markers`, `RunLog`, and `Runtime` cover the remaining contracts.
 
 ---
 
