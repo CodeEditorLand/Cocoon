@@ -22,6 +22,8 @@ import ResolveReplyRoute from "../../Reply/Function/ResolveSurfaceReplyRoute.js"
 
 import ResolveReplyDisposition from "../../Reply/Function/ResolveReplyDisposition.js";
 
+import ResolveCommandRoutePolicy from "../../../Command/Function/ResolveCommandRoutePolicy.js";
+
 import ReplyState from "../../Reply/Value/ReplyState.js";
 
 import type Ledger from "../Interface/Ledger.js";
@@ -66,7 +68,9 @@ import NewLedger from "./NewLedger.js";
  * ownership route. An `AwaitRenderer` row without a renderer relay sink is
  * refused with a typed `NoRendererSink` error instead of being forwarded to
  * Mountain, which unconditionally refuses `MountainForward=false` MainThread
- * rows.
+ * rows; generated `ReplyPolicy="RefuseNoRenderer"` rows and routes marked by a
+ * generated route/preset no-sink policy row (`Family=NoRendererSink`) follow
+ * the same typed refusal path through `ResolveCommandRoutePolicy`.
  */
 export default (
 	RPC: any,
@@ -148,8 +152,11 @@ export default (
 
 							const Context = CurrentExtHostRequest();
 
+							const Disposition = ResolveReplyDisposition(Route);
+
 							const AwaitRenderer =
 								Route.Body.StockReply === "AwaitRenderer" &&
+								Disposition === "Answer" &&
 								IsRendererRelayAvailable();
 
 							if (AwaitRenderer && Context) {
@@ -219,21 +226,28 @@ export default (
 								// the stock renderer through the raw relay, so
 								// they never enter the Mountain Relay transport
 								// (or its translation/Sky fallback) at all.
-								const Disposition =
-									ResolveReplyDisposition(Route);
-
 								if (Disposition === "RefuseNoRenderer") {
+									const Policy = ResolveCommandRoutePolicy(
+										Row.Surface,
+
+										Property,
+
+										Route,
+									);
+
 									ReplyState.Ownership.NoRendererRefusals +=
 										1;
 
 									Ledger.Reasons[Key] =
-										`Cocoon:ReplyRouting:NoRendererSink:${Key}`;
+										Policy.Body.Reason;
 
 									return Promise.reject(
 										CreateNoRendererError(
 											Row.Surface,
 
 											Property,
+
+											Policy.Body,
 										),
 									);
 								}

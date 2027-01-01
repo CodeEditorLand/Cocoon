@@ -56,7 +56,7 @@ export interface ReplyRoutingState {
 		/** Stock-owned calls answered without entering the Mountain Relay transport. */
 		StockShortCircuitedCalls: number;
 
-		/** Stock-owned AwaitRenderer calls refused because no renderer relay sink is attached. */
+	/** Stock-owned AwaitRenderer/RefuseNoRenderer calls refused because no renderer relay sink is attached or the route has no renderer sink. */
 		NoRendererRefusals: number;
 	};
 }

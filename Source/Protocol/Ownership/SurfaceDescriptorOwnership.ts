@@ -228,6 +228,8 @@ const RowDecision = (
 
 	StockReply: StockReplyOf(Row),
 
+	};
+
 };
 
 const RawDecision = (
@@ -266,7 +268,7 @@ const RawDecision = (
 
 		MountainForward: Base.MountainForward,
 
-	MountainReply: Base.MountainReply,
+		MountainReply: Base.MountainReply,
 
 		Origin: Base.Origin,
 
@@ -280,7 +282,7 @@ const RawDecision = (
 
 	ReplyPolicy: Base.ReplyPolicy,
 
-	RequiresReplyRouting: Base.RequiresReplyRouting,
+		RequiresReplyRouting: Base.RequiresReplyRouting,
 
 		SideEffect: Base.SideEffect,
 

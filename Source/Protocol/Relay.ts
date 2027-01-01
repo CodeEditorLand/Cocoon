@@ -189,7 +189,11 @@
  *   `StockRenderer` methods (language-feature registrations/unregister,
  *   diagnostics change/clear, decoration register/unregister/onDidChange)
  *   return resolved `undefined` without forwarding to Mountain; `Mountain`
- *   and `Split` methods keep forwarding.
+ *   and `Split` methods keep forwarding. A stock-owned `AwaitRenderer` or
+ *   `RefuseNoRenderer` reply row is refused with a typed `NoRendererSink`
+ *   error when no renderer relay sink is attached or the generated route/preset
+ *   policy row (`Family=NoRendererSink`) marks the route; no-sink routes never
+ *   forward renderer-reply rows to Mountain.
  * - `ResetRelayState()` cancels pending `$show`/`$input` promises with
  *   `undefined` and wakes long-poll waiters with empty arrays; it does not
  *   notify the ext host or Mountain. It is called when a new protocol session

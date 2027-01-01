@@ -36,6 +36,12 @@ import {
 	WithExtHostRequest,
 } from "../Source/Protocol/Reply.js";
 
+import {
+	HasNoRendererSinkPolicy,
+	NoRendererSinkRouteOf,
+	ResolveCommandRoutePolicy,
+} from "../Source/Command.js";
+
 import SendToExtHost from "../Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
 
 import ServerState from "../Source/Protocol/Server/Value/State.js";
@@ -636,7 +642,7 @@ describe("MainContext typed reply routing", () => {
 		}
 	});
 
-	it("refuses generated AwaitRenderer rows with a typed NoRendererSink error when no renderer relay is attached", async () => {
+	it("refuses generated RefuseNoRenderer renderer-reply rows with a typed NoRendererSink error when no renderer relay is attached", async () => {
 		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 1000 });
 
 		SetRendererRelayAvailable(false);
@@ -721,7 +727,7 @@ describe("MainContext typed reply routing", () => {
 
 				Owner: "StockRenderer",
 
-				ReplyPolicy: "AwaitRenderer",
+				ReplyPolicy: "RefuseNoRenderer",
 			},
 		});
 
@@ -752,6 +758,60 @@ describe("MainContext typed reply routing", () => {
 		expect(Calls).toHaveLength(0);
 
 		SetRendererRelayAvailable(false);
+	});
+
+	it("refuses renderer-reply rows on a generated no-sink route even with a renderer relay attached", () => {
+		ResetReplyRouting({ Clock: CreateManualClock(), TimeoutMs: 1000 });
+
+		SetRendererRelayAvailable(true);
+
+		try {
+			const Route = ResolveReplyRoute(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+			);
+
+			expect(HasNoRendererSinkPolicy("R3")).toBe(false);
+
+			expect(HasNoRendererSinkPolicy("R23")).toBe(true);
+
+			expect(ResolveReplyDisposition(Route, "R3")).toBe("Answer");
+
+			expect(ResolveReplyDisposition(Route, "R23")).toBe(
+				"RefuseNoRenderer",
+			);
+
+			const SinkRow = NoRendererSinkRouteOf("R23");
+
+			expect(SinkRow?.Body.Family).toBe("NoRendererSink");
+
+			expect(SinkRow?.Body.ReplyPolicy).toBe("RefuseNoRenderer");
+
+			const Policy = ResolveCommandRoutePolicy(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				Route,
+
+				"R23",
+			);
+
+			expect(Policy.Body.Disposition).toBe("RefuseNoRenderer");
+
+			expect(Policy.Body.Policy).toBe("NoRendererSink");
+
+			expect(Policy.Body.PolicyRow).toBe(SinkRow?.NoticeID);
+
+			expect(Policy.Body.Route).toBe("R23");
+
+			expect(Policy.Body.Reason).toBe(
+				"Cocoon:ReplyRouting:NoRendererSink:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+			);
+		} finally {
+			SetRendererRelayAvailable(false);
+		}
 	});
 
 	it("creates typed reply errors with serializable codes", () => {

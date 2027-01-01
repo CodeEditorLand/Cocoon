@@ -16,6 +16,8 @@ import RouteFromEnv from "../../../../Configuration/Route/Function/RouteFromEnv.
 
 import CreateNoRendererError from "../../../Reply/Function/CreateNoRendererError.js";
 
+import ResolveCommandRoutePolicy from "../../../../Command/Function/ResolveCommandRoutePolicy.js";
+
 import ResolveReplyDisposition from "../../../Reply/Function/ResolveReplyDisposition.js";
 
 import ResolveReplyRoute from "../../../Reply/Function/ResolveSurfaceReplyRoute.js";
@@ -108,9 +110,11 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		// source handler passes the route it already resolved; direct callers
 		// still resolve it here from the same generated contract. The single
 		// disposition owner decides between answering without Mountain,
-		// refusing a stock-owned AwaitRenderer row with no renderer relay sink,
-		// and forwarding only rows whose generated MountainForward=true
-		// (Mountain-owned or explicit non-overlapping Split).
+		// refusing a stock-owned AwaitRenderer/RefuseNoRenderer row with no
+		// renderer relay sink or on a generated no-sink route with a typed
+		// NoRendererSink error, and forwarding only rows whose generated
+		// MountainForward=true (Mountain-owned or explicit non-overlapping
+		// Split).
 		const Route = ProvidedRoute ?? ResolveReplyRoute(Surface, Method);
 
 		const Disposition = ResolveReplyDisposition(Route);
@@ -118,7 +122,11 @@ export default (Options: RelayOptions = {}): RelayHook => {
 		if (Disposition === "RefuseNoRenderer") {
 			ReplyState.Ownership.NoRendererRefusals += 1;
 
-			return Promise.reject(CreateNoRendererError(Surface, Method));
+			const Policy = ResolveCommandRoutePolicy(Surface, Method, Route);
+
+			return Promise.reject(
+				CreateNoRendererError(Surface, Method, Policy.Body),
+			);
 		}
 
 		if (Disposition === "Answer") {

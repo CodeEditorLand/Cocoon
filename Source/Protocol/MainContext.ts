@@ -55,10 +55,15 @@
  *   Classifier?) -> Ledger`: registers one proxy handler per identifier; every
  *   method call resolves through `Classify` (or the optional `Classifier`
  *   override, defaulting to the generated `Classify`); `Native` calls its handler; `Relay` resolves the generated
- *   ownership route once, answers stock-owned rows that the stock renderer can
- *   answer without invoking the hook, and passes the route to the optional
- *   `Relay` hook for Mountain-owned work or an AwaitRenderer fallback without a
- *   renderer sink (forward to Mountain/Vine; a rejection records
+ *   ownership route once and its single reply disposition (`ResolveReplyDisposition`
+ *   over the generated `SurfaceDescriptor` rows and the generated route/preset
+ *   `Family=NoRendererSink` policy rows), answers stock-owned rows that the
+ *   stock renderer can answer without invoking the hook, refuses a stock-owned
+ *   `AwaitRenderer`/`RefuseNoRenderer` row with a typed `NoRendererSink` error
+ *   when no renderer relay sink is attached or the route has no renderer sink
+ *   (recording `Cocoon:ReplyRouting:NoRendererSink:<surface>/$<method>` and the
+ *   typed route policy row), and passes the route to the optional
+ *   `Relay` hook for Mountain-owned work (a rejection records
  *   `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` and
  *   propagates, except a Mountain "method not found"/Unimplemented rejection
  *   (`-32601`, `Unimplemented` or `Method ... not found`), which records

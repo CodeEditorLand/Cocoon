@@ -299,7 +299,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 	});
 
 	it("records unbound generated rows and undeclared hand routes as typed coverage", async () => {
-		const Handlers: Record<string, ReverseRoute> = {
+		const NotificationHandlers: Record<string, ReverseRoute> = {
 			$testNotification: {
 				Kind: "Notification",
 
@@ -309,7 +309,9 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 				Shape: "ExtHostTest",
 			},
+		};
 
+		const RequestHandlers: Record<string, ReverseRoute> = {
 			$testRequest: {
 				Kind: "Request",
 
@@ -332,9 +334,9 @@ describe("Cocoon derived reverse dispatch registry", () => {
 
 			{},
 
-			Handlers,
+			NotificationHandlers,
 
-			Handlers,
+			RequestHandlers,
 		);
 
 		expect(Added.Unbound, "bound rows have no coverage gap").toEqual([]);
@@ -349,7 +351,17 @@ describe("Cocoon derived reverse dispatch registry", () => {
 			DispatchRequest({} as any, "$testRequest", "[]", undefined, Added),
 		).resolves.toBe('{"Handled":true}');
 
-		const HandOnly = CreateReverseRegistry([], {}, {}, Handlers, Handlers);
+		const HandOnly = CreateReverseRegistry(
+			[],
+
+			{},
+
+			{},
+
+			NotificationHandlers,
+
+			RequestHandlers,
+		);
 
 		expect(HandOnly.Undeclared, "hand-only routes are undeclared").toEqual([
 			"Notification|$testNotification",
