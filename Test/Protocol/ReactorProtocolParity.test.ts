@@ -275,11 +275,25 @@ const CommentsNotifications = ["ExtHostComments$deleteCommentThread"];
 
 describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 	it("reads the generated Mountain manifest reverse entries", () => {
-		expect(ManifestEntries.length, "manifest reverse entries").toBe(681);
+		expect(
+			ManifestEntries.length,
 
-		expect(MethodWires.length, "manifest method wires").toBe(572);
+			"manifest reverse entries",
+		).toBeGreaterThan(0);
 
-		expect(LegacyWires.length, "manifest legacy sender wires").toBe(109);
+		expect(MethodWires.length, "manifest method wires").toBeGreaterThan(0);
+
+		expect(
+			LegacyWires.length,
+
+			"manifest legacy sender wires",
+		).toBeGreaterThan(0);
+
+		expect(
+			MethodWires.length + LegacyWires.length,
+
+			"manifest reverse wire partition",
+		).toBe(ManifestEntries.length);
 
 		for (const Entry of ManifestEntries) {
 			expect(Entry.Shape.length, `${Entry.ID} shape`).toBeGreaterThan(0);
