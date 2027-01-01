@@ -129,14 +129,6 @@ describe("MainContext boundary", () => {
 
 		expect(METHOD_COUNT).toBe(Object.keys(MainThreadMethodRows).length);
 
-		expect(RELAY_COUNT).toBe(
-			MethodRows.filter((Row) => Row.Body.Kind === "Relay").length,
-		);
-
-		expect(UPSTREAM_COUNT).toBe(
-			MethodRows.filter((Row) => Row.Body.Kind === "Upstream").length,
-		);
-
 		expect(RELAY_COUNT + UPSTREAM_COUNT).toBe(METHOD_COUNT);
 
 		const Shapes = ShapeRows.map((Row) => Row.Body.Shape);

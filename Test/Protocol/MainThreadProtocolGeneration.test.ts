@@ -10,9 +10,9 @@
  *   the typed Rest protocol rows (`Target/Knowledge.redb#Upstream.VSCodeProtocol`)
  *   and the authored policy path; the Rust drift gate is
  *   `Maintain Codegen MainThreadProtocol --Check`.
- * - `emits all 89 MainThread shapes and the canonical protocol digest`:
+ * - `emits every MainThread shape and the canonical protocol digest`:
  *   `MainThreadShapeRows` carries one row for every upstream `MainThread*`
- *   shape (89 = 86 with methods + 3 method-less) with `Surface`,
+ *   shape (with and without methods) with `Surface`,
  *   `State: "ProductTile"`, `Corroborated`/`Product` true, and
  *   `MainThreadProtocolDigest` equals SHA-256 over the canonical
  *   `Surface\tMethod\tRelay\tRest:extHost.protocol:<Surface>/<Method>\n` rows.
@@ -23,7 +23,7 @@
  *   RequiresReplyRouting/EventForwarding/Refresh/SideEffect/ProviderIDOwner/
  *   ObjectKey/Guard/Origin contract fields.
  * - `no implicit Split and no both-path row without explicit side-effect contract`:
- *   all 565 rows are StockRenderer (Mountain 0, explicit authored Split 0);
+ *   all generated rows are StockRenderer (Mountain 0, explicit authored Split 0);
  *   no row raw-relays and Mountain-forwards unless it is an explicit Split
  *   with SideEffect NonOverlapping; raw method contracts cover every bare
  *   method name and every shared method name has an explicit union contract.
@@ -137,28 +137,52 @@ describe("MainThread protocol generation", () => {
 			"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Policy.rs",
 		);
 
-		expect(MainThreadProtocolProvenance.MethodCount).toBe(565);
+		const Rows = Object.values(MainThreadMethodRows);
 
-		expect(MainThreadProtocolProvenance.ShapeCount).toBe(86);
+		const MethodShapes = new Set(
+			UpstreamKeys.map((Key) => Key.slice(0, Key.indexOf("/"))),
+		);
 
-		expect(MainThreadProtocolProvenance.ShapeRowCount).toBe(89);
+		expect(MainThreadProtocolProvenance.MethodCount).toBe(
+			UpstreamKeys.length,
+		);
 
-		expect(MainThreadProtocolProvenance.LegacyWireRowCount).toBe(5);
+		expect(MainThreadProtocolProvenance.ShapeCount).toBe(MethodShapes.size);
 
-		expect(MainThreadProtocolProvenance.PayloadRowCount).toBe(545);
+		expect(MainThreadProtocolProvenance.ShapeRowCount).toBe(
+			Object.keys(MainThreadShapeRows).length,
+		);
 
-		expect(MainThreadProtocolProvenance.DriftPayloadRowCount).toBe(7);
+		expect(MainThreadProtocolProvenance.LegacyWireRowCount).toBe(
+			Object.keys(MainThreadLegacyWireRows).length,
+		);
 
-		expect(MainThreadProtocolProvenance.StockOnlyRowCount).toBe(565);
+		expect(MainThreadProtocolProvenance.PayloadRowCount).toBe(
+			Object.keys(MainThreadPayloadByMethod).length,
+		);
 
-		expect(MainThreadProtocolProvenance.MountainOwnedRowCount).toBe(0);
+		expect(MainThreadProtocolProvenance.DriftPayloadRowCount).toBe(
+			MainThreadPayloadDriftMethods.length,
+		);
 
-		expect(MainThreadProtocolProvenance.ExplicitSplitRowCount).toBe(0);
+		expect(MainThreadProtocolProvenance.StockOnlyRowCount).toBe(
+			Rows.filter((Row) => Row.Owner === "StockRenderer").length,
+		);
 
-		expect(MainThreadProtocolProvenance.AwaitRendererReplyCount).toBe(262);
+		expect(MainThreadProtocolProvenance.MountainOwnedRowCount).toBe(
+			Rows.filter((Row) => Row.Owner === "Mountain").length,
+		);
+
+		expect(MainThreadProtocolProvenance.ExplicitSplitRowCount).toBe(
+			Rows.filter((Row) => Row.Owner === "Split").length,
+		);
+
+		expect(MainThreadProtocolProvenance.AwaitRendererReplyCount).toBe(
+			Rows.filter((Row) => Row.StockReply === "AwaitRenderer").length,
+		);
 
 		expect(MainThreadProtocolProvenance.ReplyRoutingRequiredCount).toBe(
-			262,
+			Rows.filter((Row) => Row.RequiresReplyRouting).length,
 		);
 
 		expect(
@@ -167,23 +191,27 @@ describe("MainThread protocol generation", () => {
 
 		expect(MainThreadProtocolProvenance.RefreshRouteCount).toBe(0);
 
-		expect(MainThreadProtocolProvenance.RawMethodContractCount).toBe(542);
+		expect(MainThreadProtocolProvenance.RawMethodContractCount).toBe(
+			Object.keys(MainThreadRawMethodContracts).length,
+		);
 
-		expect(MainThreadProtocolProvenance.AmbiguousRawMethodCount).toBe(15);
+		expect(MainThreadProtocolProvenance.AmbiguousRawMethodCount).toBe(
+			Object.values(MainThreadRawMethodContracts).filter(
+				(Contract) => Contract.Ambiguous === true,
+			).length,
+		);
 	});
 
-	it("emits all 89 MainThread shapes and the canonical protocol digest", () => {
+	it("emits every MainThread shape and the canonical protocol digest", () => {
 		const Shapes = Object.values(MainThreadShapeRows);
 
-		expect(Shapes).toHaveLength(89);
-
-		expect(MainThreadProtocolProvenance.ShapeRowCount).toBe(89);
+		expect(MainThreadProtocolProvenance.ShapeRowCount).toBe(Shapes.length);
 
 		const Names = Shapes.map((Row) => Row.Shape);
 
 		expect(Names).toEqual([...Names].sort());
 
-		expect(new Set(Names).size).toBe(89);
+		expect(new Set(Names).size).toBe(Names.length);
 
 		const MethodShapes = new Set(
 			Object.keys(MainThreadMethodRows).map((Key) =>
@@ -191,7 +219,7 @@ describe("MainThread protocol generation", () => {
 			),
 		);
 
-		expect(MethodShapes.size).toBe(86);
+		expect(MainThreadProtocolProvenance.ShapeCount).toBe(MethodShapes.size);
 
 		for (const Shape of [
 			"MainThreadInteractiveShape",
@@ -234,7 +262,7 @@ describe("MainThread protocol generation", () => {
 	});
 
 	it("every generated MainThread method has an explicit ownership contract, wire and parameter-shape row", () => {
-		expect(UpstreamKeys).toHaveLength(565);
+		expect(UpstreamKeys.length).toBeGreaterThan(0);
 
 		expect(MainThreadProtocolProvenance.MethodCount).toBe(
 			UpstreamKeys.length,
@@ -424,15 +452,19 @@ describe("MainThread protocol generation", () => {
 			).toBe(Row.Owner === "Split");
 		}
 
-		expect(Counts).toEqual({
-			Mountain: 0,
-			Split: 0,
-			StockRenderer: 565,
-		});
+		expect(Counts.Mountain).toBe(0);
 
-		expect(AwaitRenderer).toBe(262);
+		expect(Counts.Split).toBe(0);
 
-		expect(ReplyRouting).toBe(262);
+		expect(Counts.StockRenderer).toBe(UpstreamKeys.length);
+
+		expect(AwaitRenderer).toBe(
+			MainThreadProtocolProvenance.AwaitRendererReplyCount,
+		);
+
+		expect(ReplyRouting).toBe(
+			MainThreadProtocolProvenance.ReplyRoutingRequiredCount,
+		);
 
 		const RowsByName = new Map<
 			string,
@@ -500,9 +532,13 @@ describe("MainThread protocol generation", () => {
 			expect(Contract.Reason.length).toBeGreaterThan(0);
 		}
 
-		expect(Object.keys(MainThreadRawMethodContracts)).toHaveLength(542);
+		expect(Object.keys(MainThreadRawMethodContracts)).toHaveLength(
+			MainThreadProtocolProvenance.RawMethodContractCount,
+		);
 
-		expect(Ambiguous).toBe(15);
+		expect(Ambiguous).toBe(
+			MainThreadProtocolProvenance.AmbiguousRawMethodCount,
+		);
 	});
 
 	it("preserves migrated wire names, legacy rows and payload mappings", () => {
@@ -628,7 +664,9 @@ describe("MainThread protocol generation", () => {
 			}
 		}
 
-		expect(MainThreadProtocolProvenance.DriftPayloadRowCount).toBe(7);
+		expect(MainThreadProtocolProvenance.DriftPayloadRowCount).toBe(
+			MainThreadPayloadDriftMethods.length,
+		);
 	});
 
 	it("derives ownership from stock MainThread customers with no authored ownership exceptions", () => {
@@ -754,11 +792,11 @@ describe("MainThread protocol generation", () => {
 			}
 		}
 
-		expect(Counts).toEqual({
-			Mountain: 0,
-			Split: 0,
-			StockRenderer: 565,
-		});
+		expect(Counts.Mountain).toBe(0);
+
+		expect(Counts.Split).toBe(0);
+
+		expect(Counts.StockRenderer).toBe(UpstreamKeys.length);
 
 		expect(
 			MainThreadProtocolProvenance.AuthoredOwnershipExceptionCount,

@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `LookupMainThreadOwnership` returns the explicit generated contract: all
- *   565 upstream rows are `StockRenderer`, Promise-returning rows carry
+ *   generated upstream rows are `StockRenderer`, Promise-returning rows carry
  *   `StockReply = AwaitRenderer` and `RequiresReplyRouting = true`, and unknown
  *   methods are explicit `Unclassified` decisions (never an implicit `Split`).
  * - `ShouldRelayExtHostFrame` / `QueueExtHostReply` relay stock-owned raw frames
