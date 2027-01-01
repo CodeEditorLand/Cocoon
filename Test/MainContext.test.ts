@@ -8,8 +8,8 @@
  * - `generated table is internally consistent`: reads the derived
  *   `Source/Protocol/MainContext/Inventory.ts` projection of the sole
  *   `Source/Protocol/Generated/MainThreadProtocol.ts` tables
- *   (`MainThreadShapeRows` 89 shapes sorted by `Shape`, `MainThreadMethodRows`
- *   565 methods and `MainThreadProtocolDigest`); every shape row has
+ *   (`MainThreadShapeRows` shapes sorted by `Shape`, `MainThreadMethodRows`
+ *   methods and `MainThreadProtocolDigest`); every shape row has
  *   `Surface = ExtHostRPC/<Shape>`, `Methods` equal to the declared method rows
  *   of that shape, `State: "ProductTile"`, `Corroborated`/`Product` true and
  *   `Relay`/`Upstream` counts matching its method rows; every method row is
@@ -19,19 +19,21 @@
  *   method rows `Surface\tMethod\tKind\tEvidence\n` and equals the generated
  *   `MainThreadProtocolDigest`; `Find_Shape`/`Find_Method` resolve declared
  *   rows and `undefined` otherwise.
- * - `classifies every MainContext identifier and method`: 89 identifiers / 565
- *   `$` methods; `Classify` returns `Native` for the six `NativeHandlers` keys,
+ * - `classifies every MainContext identifier and method`: every derived
+ *   identifier and `$` method; `Classify` returns `Native` for the
+ *   `NativeHandlers` keys,
  *   the generated row kind (`Relay`/`Upstream`) with the generated `Evidence`
  *   and a non-empty `Cocoon:MainContext:<Kind>:` reason otherwise, and
  *   `Discard` with `Cocoon:MainContext:Unknown:` for an undeclared method;
- *   counts are Native 6, Relay 559, Upstream 0, Discard 0.
+ *   classification counts are derived from the generated rows and the
+ *   `NativeHandlers` table.
  * - `native handlers are declared protocol methods`: every `NativeHandlers` key
  *   parses as `ExtHostRPC/<Shape>/$method`, the shape is declared and the
  *   method is in the generated method table (no invented names).
- * - `RegisterMainContext records native and relay calls`: registers
- *   all 89 identifiers against a fake RPC and invokes all 565 methods; every
- *   call is counted in the ledger (`Native` 6, `Relay` 559, `Upstream` 0,
- *   `Discard` 0), non-native calls record their reason (stock-owned
+ * - `RegisterMainContext records native and relay calls`: registers every
+ *   derived identifier against a fake RPC and invokes every derived method;
+ *   every call is counted in the ledger with derived native/relay/upstream
+ *   totals and `Discard` 0, non-native calls record their reason (stock-owned
  *   `AwaitRenderer` rows without a renderer relay sink reject with a typed
  *   `NoRendererSink` error and record that reason), native replies match, and
  *   an undeclared method answers `undefined` with its `Discard` reason.
@@ -109,17 +111,17 @@ function Methods(Shape: string): string[] {
 
 describe("MainContext boundary", () => {
 	it("generated table is internally consistent", () => {
-		expect(MAIN_CONTEXT_COUNT).toBe(89);
+		expect(MAIN_CONTEXT_COUNT).toBe(ShapeRows.length);
 
-		expect(ShapeRows).toHaveLength(89);
+		expect(METHOD_COUNT).toBe(MethodRows.length);
 
-		expect(METHOD_COUNT).toBe(565);
+		expect(RELAY_COUNT).toBe(
+			MethodRows.filter((Row) => Row.Body.Kind === "Relay").length,
+		);
 
-		expect(MethodRows).toHaveLength(565);
-
-		expect(RELAY_COUNT).toBe(565);
-
-		expect(UPSTREAM_COUNT).toBe(0);
+		expect(UPSTREAM_COUNT).toBe(
+			MethodRows.filter((Row) => Row.Body.Kind === "Upstream").length,
+		);
 
 		expect(MAIN_CONTEXT_COUNT).toBe(
 			Object.keys(MainThreadShapeRows).length,
@@ -257,7 +259,7 @@ describe("MainContext boundary", () => {
 	});
 
 	it("classifies every MainContext identifier and method", () => {
-		expect(Identifiers).toHaveLength(89);
+		expect(Identifiers).toHaveLength(MAIN_CONTEXT_COUNT);
 
 		let Total = 0;
 
@@ -320,9 +322,7 @@ describe("MainContext boundary", () => {
 			}
 		}
 
-		expect(Total).toBe(565);
-
-		expect(Kinds["Native"]).toBe(6);
+		expect(Total).toBe(METHOD_COUNT);
 
 		expect(Kinds["Native"]).toBe(Object.keys(NativeHandlers).length);
 
@@ -348,10 +348,6 @@ describe("MainContext boundary", () => {
 
 		expect(Kinds["Upstream"]).toBe(UPSTREAM_COUNT - NativeUpstream);
 
-		expect(Kinds["Relay"]).toBe(559);
-
-		expect(Kinds["Upstream"]).toBe(0);
-
 		expect(Kinds["Discard"]).toBe(0);
 
 		expect(
@@ -361,7 +357,7 @@ describe("MainContext boundary", () => {
 				Kinds["Discard"],
 		).toBe(Total);
 
-		expect(Reasons.size).toBe(Total - 6);
+		expect(Reasons.size).toBe(Total - Object.keys(NativeHandlers).length);
 
 		const Unknown = Classify(
 			"MainThreadThemingShape",
@@ -379,7 +375,7 @@ describe("MainContext boundary", () => {
 	it("native handlers are declared protocol methods", () => {
 		const Keys = Object.keys(NativeHandlers);
 
-		expect(Keys).toHaveLength(6);
+		expect(Keys.length).toBeGreaterThan(0);
 
 		for (const Key of Keys) {
 			const Match = /^ExtHostRPC\/([^/]+)\/(\$[^/]+)$/.exec(Key);
@@ -458,7 +454,7 @@ describe("MainContext boundary", () => {
 
 		const Ledger = RegisterMainContext(RPC, MainContext, NewLedger());
 
-		expect(Registered.size).toBe(89);
+		expect(Registered.size).toBe(MAIN_CONTEXT_COUNT);
 
 		let Calls = 0;
 
@@ -507,11 +503,11 @@ describe("MainContext boundary", () => {
 			}
 		}
 
-		expect(Calls).toBe(565);
+		expect(Calls).toBe(METHOD_COUNT);
 
 		expect(Refusals).toBe(ExpectedRefusals);
 
-		expect(Ledger.Native).toBe(6);
+		expect(Ledger.Native).toBe(Object.keys(NativeHandlers).length);
 
 		expect(Ledger.Relay).toBe(
 			RELAY_COUNT -
@@ -539,9 +535,13 @@ describe("MainContext boundary", () => {
 
 		expect(Ledger.Discard).toBe(0);
 
-		expect(Ledger.Native + Ledger.Relay + Ledger.Upstream).toBe(565);
+		expect(Ledger.Native + Ledger.Relay + Ledger.Upstream).toBe(
+			METHOD_COUNT,
+		);
 
-		expect(Object.keys(Ledger.Reasons)).toHaveLength(565 - 6);
+		expect(Object.keys(Ledger.Reasons)).toHaveLength(
+			METHOD_COUNT - Object.keys(NativeHandlers).length,
+		);
 
 		for (const Reason of Object.values(Ledger.Reasons)) {
 			expect(

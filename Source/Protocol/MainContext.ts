@@ -8,15 +8,15 @@
  * - `SurfaceOf(Name) -> string`: exact `ExtHostRPC/<Shape>` surface ID for
  *   a `MainContext` identifier.
  * - `Generated`: summary of the derived `MainContext` inventory
- *   (`Protocol/MainContext/Inventory.ts`): `Shapes` 89, `Methods` 565,
- *   `Relay` 565, `Upstream` 0 and `Digest`. The generated
+ *   (`Protocol/MainContext/Inventory.ts`): derived `Shapes`, `Methods`,
+ *   `Relay`, `Upstream` counts and `Digest`. The generated
  *   `Source/Protocol/Generated/MainThreadProtocol.ts` `MainThreadMethodRows`
  *   is the sole method/ownership/wire inventory and `MainThreadShapeRows` is
- *   the sole 89-shape metadata inventory (including the three method-less
- *   shapes); `Inventory.ts` derives method rows, per-shape methods, counts,
- *   lookups and the canonical digest from that module alone. Every declared
+ *   the sole shape metadata inventory (including method-less shapes and
+ *   inherited protocol methods); `Inventory.ts` derives method rows, per-shape
+ *   methods, counts, lookups and the canonical digest from that module alone. Every declared
  *   method is `Relay`; `Upstream` is reserved and no longer emitted.
- * - `NativeHandlers`: the six Cocoon-owned bootstrap replies, keyed by exact
+ * - `NativeHandlers`: the Cocoon-owned bootstrap replies, keyed by exact
  *   `<Surface>/$method`; an explicit authored override on top of the generated
  *   table (`Native` kind), not a classification table.
  *   `MainThreadCommandsShape/$getCommands` forwards through the active Relay
@@ -77,9 +77,9 @@
  *   per-surface rows and recorded reasons; `Snapshot(Ledger)` returns plain JSON
  *   for the debug server and gates.
  * - `MUST` keep method names identical to the upstream `extHost.protocol`
- *   MainThread shapes; the `Test/MainContext.test.ts` gate proves 89
- *   identifiers / 565 `$` methods against the generated `MainThreadProtocol.ts`
- *   tables and the generated digest.
+ *   MainThread shapes; the `Test/MainContext.test.ts` gate proves the derived
+ *   identifiers and `$` methods against the generated `MainThreadProtocol.ts`
+ *   tables and the generated digest (counts are derived, never hand-pinned).
 
  * ## Limits
  *

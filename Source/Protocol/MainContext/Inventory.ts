@@ -7,8 +7,9 @@
  *
  * - `MainThreadProtocol.ts` `MainThreadMethodRows` is the sole method,
  *   ownership and wire inventory, and `MainThreadShapeRows` is the sole
- *   89-shape metadata inventory (including the three method-less shapes); this
- *   module owns no rows of its own.
+ *   shape metadata inventory (including method-less shapes and methods
+ *   inherited through upstream interface heritage); this module owns no rows
+ *   of its own.
  * - `MAIN_CONTEXT_METHODS` projects every `MainThreadMethodRows` row to one
  *   `MainContextMethodRow` Container row (`Body` carries `Evidence`, `Kind`,
  *   `Method`, `Shape`, `Surface`), sorted by `Surface` then `Method`. `Kind` is
@@ -16,7 +17,7 @@
  *   emitted); `Evidence` is `Rest:extHost.protocol:<Surface>/$method` because
  *   the upstream protocol facts are the sole evidence owner and no
  *   probe-observed keys are emitted.
- * - `MAIN_CONTEXT_ROWS` joins the 89 generated shape metadata rows
+ * - `MAIN_CONTEXT_ROWS` joins the generated shape metadata rows
  *   (`MainThreadShapeRows`) with the derived method rows into one
  *   `MainContextShapeRow` Container row per shape; `Relay`/`Upstream` counts
  *   are `ContainerCount` measurements derived from the rows.
