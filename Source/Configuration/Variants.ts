@@ -31,7 +31,9 @@
  * - `HostingFor(Record?, Env?) -> HostingRow`: hosting row for the route record
  *   (`LAND_EXTHOST_CHILD=1` selects `CocoonChild`; `R9`/`R32`/`InProcess` and
  *   `CocoonNode` select `CocoonInProcess`; `ServerNode` selects `ServerChild`;
- *   `WebWorker`/`GroveWASM`/`None` map to their retained rows).
+ *   `WebWorker` -> `WebWorker`; `GroveWASM` -> `WASM` (retained
+ *   `Supported: false`: Mountain's Grove sidecar hosts GroveWASM routes, not
+ *   Cocoon); `None` -> `None`).
  * - `TransportFor(Record?, Env?) -> TransportRow`: transport row from
  *   `LAND_EXTHOST_TRANSPORT` when named, else from the route transport
  *   (`TauriIPC`/`TauriEvents` -> `Pipe`, `Bridge` -> `Bridge`, `ServerWS` ->
@@ -43,12 +45,17 @@
  * - Selects and describes variants only; it does not spawn processes or
  *   write bundle options itself (`Configuration/BundlePlan.ts` writes the
  *   plan files `Rest Bundle` reads).
- * - `WASM` (Grove) is the only retained hosting/transport row with
- *   `Supported: false`; `WebWorker`, `InheritedSocket`, `MessagePort` and
- *   `Stdio` are implemented and `Supported: true`. `WebWorker` hosts the
- *   upstream browser `extensionHostWorker.js` original when the Rest output
- *   carries it (flavor `ExtensionHostWorker`), else the Node
- *   `extensionHostProcess.js` entry.
+ * - `WASM` (Grove) is the only retained hosting row with `Supported: false`:
+ *   `GroveWASM` routes launch Mountain's Grove sidecar
+ *   (`GroveManagement::LaunchAndManageGroveSideCar`, `ExtensionHostGrove`
+ *   feature), which hosts the Grove WASM extension host; Cocoon itself does
+ *   not host it and refuses explicitly (`Cocoon:Hosting:WASM:Unsupported`).
+ *   That is a hosting split by route, not GroveWASM unavailability (Mountain
+ *   `Extension_Host_Available` is true). `WebWorker`, `InheritedSocket`,
+ *   `MessagePort` and `Stdio` are implemented and `Supported: true`.
+ *   `WebWorker` hosts the upstream browser `extensionHostWorker.js` original
+ *   when the Rest output carries it (flavor `ExtensionHostWorker`), else the
+ *   Node `extensionHostProcess.js` entry.
  *
  * The implementation lives in `Configuration/Variants/`; this module is the
  * compatibility barrel re-exporting the types, interfaces, values and

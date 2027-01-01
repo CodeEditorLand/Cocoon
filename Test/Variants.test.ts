@@ -23,12 +23,15 @@
  *   selects `LAND_COCOON_VARIANT`/`LAND_COCOON_BUILD`, maps every buildable
  *   content entry (`Main`/`Child`/`Bridge`/`Hooks`), builds all bundles for
  *   `All`, and refuses hosting/transport names passed as content variants
- *   (`WASM` remains a retained `Supported: false` row).
+ *   (`WASM` remains a retained `Supported: false` row: Mountain's Grove
+ *   sidecar hosts GroveWASM routes, not Cocoon).
  * - `HostingFor and TransportFor map the route record`: hosting from
  *   `ExtensionHost`/route (`CocoonNode` -> `CocoonInProcess`, `LAND_EXTHOST_CHILD=1`
  *   -> `CocoonChild`, `R9` -> `CocoonInProcess`, `ServerNode` -> `ServerChild`,
  *   `WebWorker` -> `WebWorker` (supported; transport defaults to `MessagePort`),
- *   `GroveWASM`/`None` -> retained rows); transport from route
+ *   `GroveWASM` -> retained `WASM` row (unsupported in Cocoon: Mountain's
+ *   Grove sidecar hosts GroveWASM routes), `None` -> `None`); transport from
+ *   route
  *   transport (`TauriIPC` -> `Pipe`, `Bridge` -> `Bridge`, `ServerWS` ->
  *   `InheritedSocket`, `TauriChannel` -> `Pipe` (renderer channel is
  *   Mountain-side; WebWorker host still forces `MessagePort`), `WsDirect`/
@@ -76,8 +79,9 @@
  * - Worker/stdio tests use a stub Rest `Load` and a minimal dummy
  *   `extensionHostProcess.js` (handshake bytes + ping/pong), not the full
  *   vanilla extension host.
- * - `WASM` remains a retained `Supported: false` mapping pending Grove owner
- *   coordination.
+ * - `WASM` remains a retained `Supported: false` mapping: `GroveWASM` routes
+ *   launch Mountain's Grove sidecar (`LaunchAndManageGroveSideCar`,
+ *   `ExtensionHostGrove`); Cocoon does not host the Grove WASM extension host.
  */
 
 import fs from "node:fs";

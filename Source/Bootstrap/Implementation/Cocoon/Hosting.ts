@@ -19,8 +19,11 @@
  *   - `None` -> `None` (supported; no extension host on the route);
  *   - `WASM` and unknown names -> `Unsupported` (`Supported: false` retained
  *     rows with reason; `Main.ts` throws `Cocoon:Hosting:<Name>:Unsupported`).
- * - `MUST` keep `WASM`/Grove retirement coordinated with the Grove owner: the
- *   row stays in `HostingVariants` as an explicit `Supported: false` mapping.
+ * - `WASM` stays `Supported: false` because `GroveWASM` routes launch
+ *   Mountain's Grove sidecar (`GroveManagement::LaunchAndManageGroveSideCar`,
+ *   `ExtensionHostGrove` feature) rather than Cocoon; Mountain
+ *   `Extension_Host_Available` owns GroveWASM host availability (true).
+ *   `HostingFor` still maps `GroveWASM` to the retained `WASM` row.
  *
  * ## Limits
  *

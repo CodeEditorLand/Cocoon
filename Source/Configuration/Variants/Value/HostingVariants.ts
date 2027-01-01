@@ -113,7 +113,7 @@ const HostingVariants: Readonly<Record<string, HostingRow>> = {
 
 		Name: "WASM",
 
-		Reason: "retained mapping: Grove WASM host retirement coordinated with the Grove owner; Cocoon runtime refuses explicitly (Cocoon:Hosting:WASM:Unsupported)",
+		Reason: "retained mapping: GroveWASM routes launch the Grove sidecar from Mountain (GroveManagement::LaunchAndManageGroveSideCar via the ExtensionHostGrove feature), which hosts the Grove WASM extension host; Cocoon does not host it and refuses explicitly (Cocoon:Hosting:WASM:Unsupported)",
 
 		Supported: false,
 

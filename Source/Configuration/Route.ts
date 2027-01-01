@@ -16,10 +16,14 @@
  *   bundle baked `__LAND_COCOON_ROUTE__`, the precompiled record is returned
  *   without reading the environment; `PolicyFromEnv` likewise returns the
  *   baked `__LAND_COCOON_POLICY__`.
- * - `RoutePolicies`: every Vine `Route::ROUTES` row (R1-R43, R24-NodeBridge/
- *   R24-RustParent, canonical presets and profile names) with its policy
- *   (`DisabledPolicy`, `LoopbackPolicy`, `BridgePolicy`, `RemotePolicy`);
- *   none is deleted.
+ * - `RoutePolicies`: every row of the canonical
+ *   `Common::Domain::Route::Routes` table (45 numbered/variant rows R1-R43,
+ *   R24-NodeBridge/R24-RustParent plus 35 named rows: 23 presets and 12
+ *   aliases, including `GroveWASM`) with its relay policy (`DisabledPolicy`,
+ *   `LoopbackPolicy`, `BridgePolicy`, `RemotePolicy`). Vine
+ *   `Route::Table::Routes` derives from the same Common owner and this
+ *   projection is rendered by `Common::Domain::Route::Project::RoutePolicies`
+ *   (Maintain Codegen Route). None is deleted.
  * - `ProfilePresets`/`Overlays`/`PresetOfProfile`/`ProfilePolicy`/
  *   `OverlayPolicy`: the 39 build profiles (37 Vine + Mountain's
  *   `oxc-bundle`/`swc-bundle`) and 13 `.env.Land.*` overlays
@@ -31,7 +35,13 @@
  * - `PolicyOf(Record)`: named row first, else dimension inference
  *   (`Workbench=Server` or `ExtensionHost=None|WebWorker|GroveWASM` ->
  *   `Disabled`; `Workbench=RemoteWeb` -> `Remote`; `Transport=Bridge` ->
- *   `Bridge`; else `Loopback`).
+ *   `Bridge`; else `Loopback`). `Disabled` is the Vine gRPC relay policy
+ *   ("Vine gRPC is not in the route path"), not host availability: a
+ *   `GroveWASM` route launches Mountain's Grove sidecar (`Spawns_Grove`,
+ *   `ExtensionHostGrove`) rather than Cocoon's Node relay, so no relay is in
+ *   the path. Mountain `Extension_Host_Available` owns GroveWASM availability
+ *   and the canonical route descriptor keeps the policy `Disabled` pending
+ *   the runtime Grove launch probe.
  * - `PolicyFromEnv(Env?)`/`PolicyByName(Name)`.
  * - `AllowsPeer(Policy, Host)`: loopback always; non-loopback only for a
  *   `Remote` policy with `TLS: "Required"` and `!LoopbackOnly`.
@@ -43,6 +53,9 @@
  *   profiles/overlays (Maintain `Build::Variant` owns those).
  * - Lives under `Source/Configuration/` so both the ESBuild configs (compiled
  *   to `Configuration/`) and `Source/Protocol/Relay.ts` share one owner.
+ * - `RoutePolicies.ts` is generated from `Common::Domain::Route::Routes` by
+ *   `Common::Domain::Route::Project::RoutePolicies` (Maintain Codegen Route);
+ *   update the canonical owner and regenerate instead of hand-editing it.
  *
  * The implementation lives in `Configuration/Route/`; this module is the
  * compatibility barrel re-exporting the types, interfaces, values and

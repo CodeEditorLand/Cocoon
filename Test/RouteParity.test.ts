@@ -5,11 +5,16 @@
  *
  * ## Contract
  *
- * - `RoutePolicies mirror Vine Route::ROUTES exactly`: reads the sibling
- *   `Land/Element/Vine/Configuration/Source/Route/Table/Routes.rs` `Const`
- *   table and asserts
- *   every `(name, policy)` row exists in Cocoon `RoutePolicies` in the same
- *   order with the same `Transport`/`RequireToken`/`TLS`/`LoopbackOnly` fields.
+ * - `RoutePolicies mirror the canonical Common Domain::Route table exactly`:
+ *   reads the sibling `Common/Configuration/Source/Domain/Route/Routes.rs`
+ *   `Const` (45 numbered/variant `Descriptor` rows) and `Named_Rows` (35 named
+ *   rows) and asserts every `(name, policy)` row exists in Cocoon
+ *   `RoutePolicies` in the same order with the same
+ *   `Transport`/`RequireToken`/`TLS`/`LoopbackOnly` fields; Vine
+ *   `Route::Table::Routes` derives from the same canonical owner. The
+ *   `GroveWASM` rows (`R6`, `R18`, `Grove`, `GroveWeb`, `GroveWASM`) stay
+ *   `Disabled` because the policy is the Vine gRPC relay path, not host
+ *   availability.
  * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads the
  *   Common-owned `Domain::Route` `Profiles.rs`/`Overlays.rs` that Vine and
  *   Mountain re-export and asserts every row is preserved (39 rows, including
@@ -30,7 +35,10 @@
  *   `Workbench=RemoteWeb` to `Remote`, `Transport=Bridge` to `Bridge`, and
  *   everything else to `Loopback`; a named `RoutePolicies` row wins over
  *   inference; `RouteFromEnv` round-trips each representative combination's
- *   dimensions.
+ *   dimensions. `Disabled` is the Vine gRPC relay policy, not GroveWASM host
+ *   availability (a `GroveWASM` route launches Mountain's Grove sidecar rather
+ *   than Cocoon's Node relay; the canonical rows stay `Disabled` pending the
+ *   runtime Grove launch probe).
  * - `Mountain transport vocabulary and validation cover the shared routes`:
  *   reads Mountain `Route/Dimension/Transport/As_Str.rs` and
  *   `Route/Resolution/Validate.rs` for the transport spellings Cocoon mirrors
@@ -60,13 +68,6 @@ import { afterEach, describe, expect, it } from "vitest";
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const Root = path.resolve(Here, "..");
-
-const VineTable = (Name: string): string =>
-	path.resolve(
-		Root,
-
-		`../Vine/Configuration/Source/Route/Table/${Name}.rs`,
-	);
 
 const CommonRouteTable = (Name: string): string =>
 	path.resolve(
@@ -106,12 +107,29 @@ function Block(Source: string, Name: string): string {
 	return Source.slice(Start, End);
 }
 
-/** Parses `("name", Policy)` rows, including qualified `Policy::<Name>::Const` paths. */
-function Pairs(Text: string): Array<[string, string]> {
+/** Parses `Descriptor { ID: "...", ... Policy: PolicyKind::Enum::X, ... }` rows. */
+function DescriptorRows(Text: string): Array<[string, string]> {
+	const Rows: Array<[string, string]> = [];
+
+	for (const Match of Text.matchAll(/Descriptor\s*\{([\s\S]*?)\n\t\},/g)) {
+		const Body = Match[1]!;
+
+		const ID = /ID:\s*"([^"]+)"/.exec(Body)?.[1];
+
+		const Policy = /Policy:\s*PolicyKind::Enum::([A-Za-z_]+)/.exec(Body)?.[1];
+
+		if (ID !== undefined && Policy !== undefined) Rows.push([ID, Policy]);
+	}
+
+	return Rows;
+}
+
+/** Parses one-line `Named { Name: "...", Policy: PolicyKind::Enum::X, Base: "..." }` rows. */
+function NamedRows(Text: string): Array<[string, string]> {
 	const Rows: Array<[string, string]> = [];
 
 	for (const Match of Text.matchAll(
-		/\(\s*"([^"]+)"\s*,\s*(?:Policy::)?([A-Za-z_][A-Za-z0-9_]*)(?:::Const)?\s*,?\s*\)/g,
+		/Named\s*\{\s*Name:\s*"([^"]+)",\s*Policy:\s*PolicyKind::Enum::([A-Za-z_]+),\s*Base:\s*"[^"]*"\s*\}/g,
 	)) {
 		Rows.push([Match[1]!, Match[2]!]);
 	}
@@ -171,23 +189,27 @@ function PresetRows(Text: string): Array<string[]> {
 }
 
 describe("Route policy parity", () => {
-	it("RoutePolicies mirror Vine Route::ROUTES exactly", async () => {
+	it("RoutePolicies mirror the canonical Common Domain::Route table exactly", async () => {
 		const Route = await import("../Source/Configuration/Route.js");
 
-		const RustRows = Pairs(
-			Block(fs.readFileSync(VineTable("Routes"), "utf8"), "Const"),
-		);
+		const Common = fs.readFileSync(CommonRouteTable("Routes"), "utf8");
+
+		const RustRows: Array<[string, string]> = [
+			...DescriptorRows(Block(Common, "Const")),
+
+			...NamedRows(Block(Common, "Named_Rows")),
+		];
 
 		expect(RustRows.length).toBeGreaterThan(60);
 
 		const PolicyMap: Record<string, any> = {
-			BridgePolicy: Route.BridgePolicy,
+			Bridge: Route.BridgePolicy,
 
-			DisabledPolicy: Route.DisabledPolicy,
+			Disabled: Route.DisabledPolicy,
 
-			LoopbackPolicy: Route.LoopbackPolicy,
+			Loopback: Route.LoopbackPolicy,
 
-			RemotePolicy: Route.RemotePolicy,
+			Remote: Route.RemotePolicy,
 		};
 
 		expect(Route.RoutePolicies.length).toBe(RustRows.length);
@@ -201,6 +223,18 @@ describe("Route policy parity", () => {
 
 			expect(ActualPolicy, `${Name} policy`).toEqual(
 				PolicyMap[PolicyName],
+			);
+		}
+
+		// GroveWASM rows stay relay-disabled: `DisabledPolicy` means the Vine
+		// gRPC relay is not in the route path (a GroveWASM route launches
+		// Mountain's Grove sidecar via ExtensionHostGrove instead of Cocoon's
+		// Node relay), not that the extension host is unavailable. The canonical
+		// descriptor and Mountain `Uses_Vine_Server` keep these rows `Disabled`
+		// pending the runtime Grove launch probe.
+		for (const Name of ["R6", "R18", "Grove", "GroveWeb", "GroveWASM"]) {
+			expect(Route.PolicyByName(Name)?.Transport, `${Name} relay`).toBe(
+				"Disabled",
 			);
 		}
 	});
