@@ -17,8 +17,8 @@
  *   availability.
  * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads the
  *   Common-owned `Domain::Route` `Profiles.rs`/`Overlays.rs` that Vine and
- *   Mountain re-export and asserts every row is preserved (39 rows, including
- *   `oxc-bundle`/`swc-bundle`); `RouteFromEnv` maps
+ *   Mountain re-export and asserts every row is preserved (38 rows, including
+ *   `oxc-bundle`); `RouteFromEnv` maps
  *   `LandProfile` through the table (unknown profile kept raw) and `LandRoute`
  *   wins over `LandProfile`.
  * - `MountainPresets and route branches mirror Mountain Route.rs`: reads the
