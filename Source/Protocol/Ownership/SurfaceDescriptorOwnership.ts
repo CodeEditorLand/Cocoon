@@ -6,7 +6,9 @@
  * ## Contract
  *
  * - Consumes the Maintain-generated `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts`
- *   projection (`SurfaceDescriptorRows`); no ownership table is maintained here.
+ *   Notice projection (`SurfaceDescriptorRows`: canonical `SurfaceDescriptor` =
+ *   `Container<SurfaceKind>` rows carrying `NoticeID` + `Body`); no ownership
+ *   table is maintained here.
  * - `LookupMainThreadOwnership(Surface, Method)` derives the owner decision from
  *   the `Kind=MainThreadProtocol`, `Family=MainThreadProtocol` descriptor rows:
  *   `Owner` decides `RawRelay`/`MountainForward` (StockRenderer = raw relay,
@@ -26,7 +28,7 @@
 
 import {
 	SurfaceDescriptorRows,
-	type SurfaceDescriptorRow,
+	type SurfaceDescriptor,
 } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
 import {
@@ -101,7 +103,7 @@ export interface MainThreadOwnershipDecision {
 }
 
 /** Descriptor rows for the derived MainThread protocol members only. */
-export const SurfaceDescriptorMainThreadRows: readonly SurfaceDescriptorRow[] =
+export const SurfaceDescriptorMainThreadRows: readonly SurfaceDescriptor[] =
 	SurfaceDescriptorRows.filter(
 		(Row) =>
 			Row.Body.Kind === "MainThreadProtocol" &&
@@ -129,25 +131,25 @@ const GuardOf = (Text: string): MainThreadGuard | null => {
 	return { Condition, YieldTo };
 };
 
-const RegisterOf = (Row: SurfaceDescriptorRow): boolean =>
+const RegisterOf = (Row: SurfaceDescriptor): boolean =>
 	/^\$register/i.test(Row.Body.Member);
 
-const RawRelayOf = (Row: SurfaceDescriptorRow): boolean =>
+const RawRelayOf = (Row: SurfaceDescriptor): boolean =>
 	Row.Body.Owner === "StockRenderer";
 
-const StockReplyOf = (Row: SurfaceDescriptorRow): MainThreadStockReply =>
+const StockReplyOf = (Row: SurfaceDescriptor): MainThreadStockReply =>
 	Row.Body.ReplyPolicy === "AwaitRenderer" ? "AwaitRenderer" : "None";
 
-const MountainReplyOf = (Row: SurfaceDescriptorRow): MainThreadMountainReply =>
+const MountainReplyOf = (Row: SurfaceDescriptor): MainThreadMountainReply =>
 	RawRelayOf(Row) ? "None" : "RelayResult";
 
-const SideEffectOf = (Row: SurfaceDescriptorRow): string =>
+const SideEffectOf = (Row: SurfaceDescriptor): string =>
 	Row.Body.EffectPolicy && Row.Body.EffectPolicy !== "None"
 		? Row.Body.EffectPolicy
 		: "StockOnly";
 
 const RowDecision = (
-	Row: SurfaceDescriptorRow,
+	Row: SurfaceDescriptor,
 	Shape: string,
 	Method: string,
 ): MainThreadOwnershipDecision => {
@@ -199,7 +201,7 @@ const RowDecision = (
 };
 
 const RawDecision = (
-	Rows: readonly SurfaceDescriptorRow[],
+	Rows: readonly SurfaceDescriptor[],
 	Wire: string,
 ): MainThreadOwnershipDecision => {
 	const First = Rows[0]!;
@@ -320,9 +322,9 @@ const UnclassifiedDecision = (
 	StockReply: "None",
 });
 
-const RowsByKey = new Map<string, SurfaceDescriptorRow>();
+const RowsByKey = new Map<string, SurfaceDescriptor>();
 
-const RowsByBareMethod = new Map<string, SurfaceDescriptorRow[]>();
+const RowsByBareMethod = new Map<string, SurfaceDescriptor[]>();
 
 /** Typed body of one descriptor-derived refusal measurement Container row. */
 export interface SurfaceDescriptorMeasurementRowBody {
@@ -364,7 +366,7 @@ const SurfaceMeasurements = new Map<string, SurfaceDescriptorMeasurementRowBody>
 const RefusalCounts = new Map<string, number>();
 
 const MeasurementRowOf = (
-	Row: SurfaceDescriptorRow,
+	Row: SurfaceDescriptor,
 ): SurfaceDescriptorMeasurementRowBody => ({
 	Codec: Row.Body.Codec,
 
@@ -479,7 +481,7 @@ for (const Row of SurfaceDescriptorMainThreadRows) {
 }
 
 const CountOwners = (
-	Rows: readonly SurfaceDescriptorRow[],
+	Rows: readonly SurfaceDescriptor[],
 ): Record<MainThreadOwner, number> => {
 	const Counts: Record<MainThreadOwner, number> = {
 		Mountain: 0,
