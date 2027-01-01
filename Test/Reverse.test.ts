@@ -242,6 +242,7 @@ import {
 	CancellationTokenStub,
 	CreateReverse,
 	ReverseNotifications,
+	ReverseRegistry,
 	ReverseRequests,
 } from "../Source/Protocol/Reverse.js";
 
@@ -426,7 +427,7 @@ function RouteProxyOf(Route: any, Payload: any): string {
 
 describe("Cocoon reverse bridge", () => {
 	it("routes Sky methods to the vanilla ExtHostContext proxies", () => {
-		expect(Object.keys(ReverseNotifications).sort()).toEqual([
+		expect(Object.keys(ReverseRegistry.Notifications).sort()).toEqual([
 			"$acceptActiveColorTheme",
 
 			"$acceptActiveTerminalChanged",
@@ -1126,7 +1127,7 @@ describe("Cocoon reverse bridge", () => {
 			"window.didChangeTextEditorSelection",
 		]);
 
-		expect(Object.keys(ReverseRequests).sort()).toEqual([
+		expect(Object.keys(ReverseRegistry.Requests).sort()).toEqual([
 			"$acceptProcessRequestLatency",
 
 			"$activate",
@@ -1819,18 +1820,20 @@ describe("Cocoon reverse bridge", () => {
 		]);
 
 		expect(
-			Object.keys(ReverseNotifications).length,
+			Object.keys(ReverseRegistry.Notifications).length,
 
 			"notification keys",
 		).toBe(349);
 
-		expect(Object.keys(ReverseRequests).length, "request keys").toBe(345);
+		expect(Object.keys(ReverseRegistry.Requests).length, "request keys").toBe(
+			345,
+		);
 
 		expect(
 			new Set([
-				...Object.keys(ReverseNotifications),
+				...Object.keys(ReverseRegistry.Notifications),
 
-				...Object.keys(ReverseRequests),
+				...Object.keys(ReverseRegistry.Requests),
 			]).size,
 
 			"distinct reverse keys",

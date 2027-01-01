@@ -288,8 +288,13 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     reverse route table is generated from the authored
     `Source/Protocol/Generated/ReversePolicy.ts`, the [Rest][Rest] ⛱️ protocol
     facts and the Mountain/Vine sender scan by `Maintain Codegen Reverse` into
-    `Source/Protocol/Generated/ReverseRoutes.ts`; the tables hold 688 rows (347
-    notifications, 341 requests, 684 distinct keys). The dispatcher covers
+    `Source/Protocol/Generated/ReverseRoutes.ts` (one row per derived key and
+    kind; the row, kind and distinct-key counts are the module's generated
+    exports), with one transparent marshalling contract row per derived row in
+    `Source/Protocol/Generated/ReverseAdapters.ts`. The runtime registry binds
+    every generated row to its hand route, else its generated adapter, else a
+    typed disabled route, and records hand routes without a generated row; the
+    coverage gate requires both lists empty. The dispatcher covers
     webview messages/view state/disposal/resolution, `progress.cancel`,
     configuration and workspace acceptance/deltas, activation and extension
     deltas, tree interaction, SCM callbacks/history, debug
@@ -315,7 +320,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts` and
     `Test/Protocol/ReverseAudit.test.ts` prove route mappings, policy coverage
     and audit limits; `ReverseAudit` narrows the remaining workbench-only
-    families per method (15 files / 77 methods in `WorkbenchOnlyFileMethods`).
+    families per method (15 files / 71 methods in `WorkbenchOnlyFileMethods`).
 
 - **Editor Flow.**
 

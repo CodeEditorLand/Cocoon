@@ -1,20 +1,22 @@
 /**
- * # Cocoon/Test/Protocol/ReverseRegistry.test.ts: derived runtime dispatch registry.
+ * # Cocoon/Test/Protocol/ReverseRegistry.test.ts: derived runtime dispatch registry and coverage gate.
  *
  * @module Test/Protocol/ReverseRegistry
  *
  * ## Contract
  *
  * - `ReverseRegistry`: the default runtime dispatch tables are derived from the
- *   generated `ReverseRoutes` manifest overlaid by `RetainedRoutes` (live
- *   Mountain wires the manifest dropped or misclassified) and the hand handler
- *   tables; a key is dispatchable only when the effective rows have a row of
- *   that kind and the matching hand table supplies its `Run` handler.
+ *   generated `ReverseRoutes` rows, the generated `ReverseAdapters` marshalling
+ *   rows and the hand handler tables; each generated row binds its hand route,
+ *   else its generated transparent adapter, else a typed disabled route.
+ *   `Unbound` and `Undeclared` are the typed coverage gate results: both stay
+ *   empty for the shipped registry (every generated row has a handler binding
+ *   and every hand route has a generated row).
  * - `CreateReverseRegistry`: the pure derivation used by the default registry
- *   and by these tests; removing a generated row from the pure derivation
- *   removes the route from dispatch, and adding a row plus handler makes it
- *   dispatchable. `RetainedRoutes` is applied by `ReverseRegistry`, not by
- *   `CreateReverseRegistry`.
+ *   and by these tests; removing a generated row removes the route from
+ *   dispatch, a hand route without a generated row stays non-dispatchable and is
+ *   recorded in `Undeclared`, and a generated row without a handler is recorded
+ *   in `Unbound` and refused with `Cocoon:Reverse:UnboundRoute:<Key>`.
  * - `DispatchNotification` / `DispatchRequest`: default to the derived
  *   registry and keep the existing `Unimplemented` / `NotFound` gRPC errors and
  *   `Cocoon:Reverse:UnmappedNotification:<Method>` /
@@ -24,13 +26,15 @@
  *
  * ## Limits
  *
- * - Verifies registry gating and unmapped errors, not every handler's payload
- *   normalization (covered by `Reverse.test.ts`).
+ * - Verifies registry gating, handler binding and coverage, not every handler's
+ *   payload normalization (covered by `Reverse.test.ts`).
  * - The generated manifest is not mutated; add/remove cases use the pure
  *   derivation with reduced or synthetic row lists.
  */
 
 import { describe, expect, it } from "vitest";
+
+import { ReverseAdapters } from "../../Source/Protocol/Generated/ReverseAdapters.js";
 
 import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js";
 
@@ -38,11 +42,12 @@ import {
 	CreateReverseRegistry,
 	DispatchNotification,
 	DispatchRequest,
-	RetainedRoutes,
 	ReverseNotifications,
 	ReverseRegistry,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
+
+import CreateGeneratedRoutes from "../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateGeneratedRoutes.js";
 
 import type ReverseRoute from "../../Source/Protocol/Reverse/Contract/Interface/ReverseRoute.js";
 
@@ -55,52 +60,47 @@ interface Row {
 
 const Rows = ReverseRoutes as readonly Row[];
 
-const RetainedKeys = new Set(RetainedRoutes.map((Each) => Each.Key));
+const GeneratedNotifications = CreateGeneratedRoutes("Notification");
 
-/** Generated rows with the live retained overlay applied by key. */
-const EffectiveRows: readonly Row[] = [
-	...Rows.filter((Each) => !RetainedKeys.has(Each.Key)),
-
-	...RetainedRoutes,
-];
+const GeneratedRequests = CreateGeneratedRoutes("Request");
 
 const NotificationKey = "$acceptActiveColorTheme";
 
 const RequestKey = "$activateByEvent";
 
 describe("Cocoon derived reverse dispatch registry", () => {
-	it("derives the default dispatch tables from generated rows and hand handlers", () => {
-		const EffectiveNotifications = EffectiveRows.filter(
-			(Each) => Each.Kind === "Notification",
-		).map((Each) => Each.Key);
+	it("derives the default dispatch tables from generated rows and bound handlers", () => {
+		expect(ReverseRegistry.Unbound, "unbound generated rows").toEqual([]);
 
-		const EffectiveRequests = EffectiveRows.filter(
-			(Each) => Each.Kind === "Request",
-		).map((Each) => Each.Key);
+		expect(ReverseRegistry.Undeclared, "undeclared hand routes").toEqual([]);
+
+		const NotificationRows = [
+			...new Set(
+				Rows.filter((Each) => Each.Kind === "Notification").map(
+					(Each) => Each.Key,
+				),
+			),
+		].sort();
+
+		const RequestRows = [
+			...new Set(
+				Rows.filter((Each) => Each.Kind === "Request").map(
+					(Each) => Each.Key,
+				),
+			),
+		].sort();
 
 		expect(
 			Object.keys(ReverseRegistry.Notifications).sort(),
 
-			"derived notification keys equal effective notification rows",
-		).toEqual([...new Set(EffectiveNotifications)].sort());
+			"derived notification keys equal generated notification rows",
+		).toEqual(NotificationRows);
 
 		expect(
 			Object.keys(ReverseRegistry.Requests).sort(),
 
-			"derived request keys equal effective request rows",
-		).toEqual([...new Set(EffectiveRequests)].sort());
-
-		expect(
-			Object.keys(ReverseRegistry.Notifications).sort(),
-
-			"derived notification keys equal live notification table keys",
-		).toEqual(Object.keys(ReverseNotifications).sort());
-
-		expect(
-			Object.keys(ReverseRegistry.Requests).sort(),
-
-			"derived request keys equal live request table keys",
-		).toEqual(Object.keys(ReverseRequests).sort());
+			"derived request keys equal generated request rows",
+		).toEqual(RequestRows);
 
 		for (const [Key, Route] of Object.entries(ReverseNotifications)) {
 			expect(
@@ -119,72 +119,131 @@ describe("Cocoon derived reverse dispatch registry", () => {
 		}
 	});
 
-	it("keeps live Mountain wires the generated manifest drops or misclassifies dispatchable", () => {
-		const RetainedNotifications = RetainedRoutes.filter(
-			(Each) => Each.Kind === "Notification",
-		)
-			.map((Each) => Each.Key)
-			.sort();
-
-		const RetainedRequests = RetainedRoutes.filter(
-			(Each) => Each.Kind === "Request",
-		)
-			.map((Each) => Each.Key)
-			.sort();
-
-		expect(RetainedNotifications, "retained notifications").toEqual([
-			"$acceptActiveTerminalChanged",
-
-			"$acceptTerminalShellType",
-
-			"$acceptTerminalTitleChange",
-		]);
-
-		expect(RetainedRequests, "retained requests").toEqual([
-			"ExtHostDebug$sendDAPRequest",
-
-			"ExtHostDebugService$provideDebugAdapter",
-
-			"ExtHostDebugService$provideDebugConfigurations",
-
-			"ExtHostDebugService$resolveDebugConfiguration",
-
-			"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
-
-			"ExtHostDebugService$startDASession",
-
-			"ExtHostDebugService$stopDASession",
-
-			"ExtHostDebugService$substituteVariables",
-		]);
-
-		for (const Row of RetainedRoutes) {
+	it("binds every generated row to its hand route, generated adapter or typed disabled route", () => {
+		for (const Row of Rows) {
 			const Table =
-				Row.Kind === "Request"
-					? ReverseRegistry.Requests
-					: ReverseRegistry.Notifications;
-
-			const Other =
-				Row.Kind === "Request"
+				Row.Kind === "Notification"
 					? ReverseRegistry.Notifications
 					: ReverseRegistry.Requests;
 
 			const Hand =
-				Row.Kind === "Request"
-					? ReverseRequests[Row.Key]
-					: ReverseNotifications[Row.Key];
+				Row.Kind === "Notification"
+					? ReverseNotifications[Row.Key]
+					: ReverseRequests[Row.Key];
 
-			expect(Hand, `${Row.Key} hand route`).toBeDefined();
+			const Generated =
+				Row.Kind === "Notification"
+					? GeneratedNotifications[Row.Key]
+					: GeneratedRequests[Row.Key];
 
-			expect(Hand?.Kind, `${Row.Key} hand kind`).toBe(Row.Kind);
+			const Bound = Table[Row.Key];
 
-			expect(Table[Row.Key], `${Row.Key} dispatchable`).toBe(Hand);
+			expect(Bound, `${Row.Key} ${Row.Kind} dispatchable`).toBeDefined();
 
+			if (Hand) {
+				expect(Bound, `${Row.Key} hand handler identity`).toBe(Hand);
+			} else if (Generated) {
+				expect(Bound, `${Row.Key} generated adapter identity`).toBe(
+					Generated,
+				);
+			} else {
+				expect(
+					ReverseRegistry.Unbound,
+
+					`${Row.Key} ${Row.Kind} unbound coverage`,
+				).toContain(`${Row.Kind}|${Row.Key}`);
+			}
+		}
+
+		for (const Row of ReverseAdapters) {
 			expect(
-				Other[Row.Key],
+				[
+					"Arguments",
+					"Single",
+					"Codec",
+					"Dynamic",
+					"Unresolved",
+				],
 
-				`${Row.Key} not dispatchable under the other kind`,
-			).toBeUndefined();
+				`${Row.Key} marshalling mode`,
+			).toContain(Row.Mode);
+
+			const Generated =
+				Row.Kind === "Notification"
+					? GeneratedNotifications[Row.Key]
+					: GeneratedRequests[Row.Key];
+
+			if (Row.Mode === "Dynamic" || Row.Mode === "Unresolved") {
+				expect(
+					Generated,
+
+					`${Row.Key} ${Row.Kind} ${Row.Mode} stays hand-handled`,
+				).toBeUndefined();
+			} else {
+				expect(
+					Generated,
+
+					`${Row.Key} ${Row.Kind} generated adapter`,
+				).toBeDefined();
+
+				expect(Generated?.Shape, `${Row.Key} adapter shape`).toBe(
+					Row.Shape,
+				);
+
+				expect(Generated?.Proxy, `${Row.Key} adapter proxy`).toBe(
+					Row.Proxy,
+				);
+			}
+		}
+	});
+
+	it("keeps the policy-derived terminal, SCM and debug keys dispatchable", () => {
+		for (const [Key, Kind] of [
+			["$acceptActiveTerminalChanged", "Notification"],
+
+			["$acceptTerminalShellType", "Notification"],
+
+			["$acceptTerminalTitleChange", "Notification"],
+
+			["$executeResourceCommand", "Request"],
+
+			["$onInputBoxValueChange", "Notification"],
+
+			["$setSelectedSourceControl", "Notification"],
+
+			["ExtHostDebug$sendDAPRequest", "Request"],
+
+			["ExtHostDebugService$provideDebugAdapter", "Request"],
+
+			["ExtHostDebugService$provideDebugConfigurations", "Request"],
+
+			["ExtHostDebugService$resolveDebugConfiguration", "Request"],
+
+			[
+				"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+
+				"Request",
+			],
+
+			["ExtHostDebugService$startDASession", "Request"],
+
+			["ExtHostDebugService$stopDASession", "Request"],
+
+			["ExtHostDebugService$substituteVariables", "Request"],
+		] as const) {
+			const Table =
+				Kind === "Request"
+					? ReverseRegistry.Requests
+					: ReverseRegistry.Notifications;
+
+			const Hand =
+				Kind === "Request"
+					? ReverseRequests[Key]
+					: ReverseNotifications[Key];
+
+			expect(Hand, `${Key} hand route`).toBeDefined();
+
+			expect(Table[Key], `${Key} dispatchable`).toBe(Hand);
 		}
 	});
 
@@ -194,6 +253,10 @@ describe("Cocoon derived reverse dispatch registry", () => {
 				(Each) =>
 					Each.Key !== NotificationKey && Each.Key !== RequestKey,
 			),
+
+			GeneratedNotifications,
+
+			GeneratedRequests,
 
 			ReverseNotifications,
 
@@ -212,6 +275,18 @@ describe("Cocoon derived reverse dispatch registry", () => {
 			"removed request row is not dispatchable",
 		).toBeUndefined();
 
+		expect(
+			Without.Undeclared,
+
+			"removed rows are flagged as undeclared hand routes",
+		).toContain(`Notification|${NotificationKey}`);
+
+		expect(
+			Without.Undeclared,
+
+			"removed request rows are flagged as undeclared hand routes",
+		).toContain(`Request|${RequestKey}`);
+
 		await expect(
 			DispatchNotification({} as any, NotificationKey, "[]", Without),
 		).rejects.toThrow(
@@ -223,7 +298,7 @@ describe("Cocoon derived reverse dispatch registry", () => {
 		).rejects.toThrow(`Cocoon:Reverse:UnmappedRequest:${RequestKey}`);
 	});
 
-	it("dispatches only generated rows that have a matching hand handler", async () => {
+	it("records unbound generated rows and undeclared hand routes as typed coverage", async () => {
 		const Handlers: Record<string, ReverseRoute> = {
 			$testNotification: {
 				Kind: "Notification",
@@ -253,10 +328,18 @@ describe("Cocoon derived reverse dispatch registry", () => {
 				{ Key: "$testRequest", Kind: "Request" },
 			],
 
+			{},
+
+			{},
+
 			Handlers,
 
 			Handlers,
 		);
+
+		expect(Added.Unbound, "bound rows have no coverage gap").toEqual([]);
+
+		expect(Added.Undeclared, "bound hand routes stay declared").toEqual([]);
 
 		await expect(
 			DispatchNotification({} as any, "$testNotification", "[]", Added),
@@ -266,7 +349,13 @@ describe("Cocoon derived reverse dispatch registry", () => {
 			DispatchRequest({} as any, "$testRequest", "[]", undefined, Added),
 		).resolves.toBe('{"Handled":true}');
 
-		const HandOnly = CreateReverseRegistry([], Handlers, Handlers);
+		const HandOnly = CreateReverseRegistry([], {}, {}, Handlers, Handlers);
+
+		expect(HandOnly.Undeclared, "hand-only routes are undeclared").toEqual([
+			"Notification|$testNotification",
+
+			"Request|$testRequest",
+		]);
 
 		await expect(
 			DispatchNotification(
@@ -296,24 +385,76 @@ describe("Cocoon derived reverse dispatch registry", () => {
 			),
 		).rejects.toThrow("Cocoon:Reverse:UnmappedRequest:$testRequest");
 
+		const Unbound = CreateReverseRegistry(
+			[{ Key: "$missingHandler", Kind: "Notification" }],
+
+			{},
+
+			{},
+
+			{},
+
+			{},
+		);
+
+		expect(Unbound.Unbound, "unbound rows are recorded").toEqual([
+			"Notification|$missingHandler",
+		]);
+
+		expect(
+			Unbound.Notifications["$missingHandler"],
+
+			"unbound row keeps a typed disabled route",
+		).toBeDefined();
+
 		await expect(
-			DispatchNotification(
+			DispatchNotification({} as any, "$missingHandler", "[]", Unbound),
+		).rejects.toThrow(
+			"Cocoon:Reverse:UnboundRoute:$missingHandler",
+		);
+	});
+
+	it("dispatches a row bound only to its generated adapter", async () => {
+		const Adapter: ReverseRoute = {
+			Kind: "Request",
+
+			Proxy: "$jsonTasksSupported",
+
+			Run: () => true,
+
+			Shape: "ExtHostTask",
+		};
+
+		const AdapterOnly = CreateReverseRegistry(
+			[{ Key: "$jsonTasksSupported", Kind: "Request" }],
+
+			{},
+
+			{ $jsonTasksSupported: Adapter },
+
+			{},
+
+			{},
+		);
+
+		expect(
+			AdapterOnly.Requests["$jsonTasksSupported"],
+
+			"generated adapter binding",
+		).toBe(Adapter);
+
+		await expect(
+			DispatchRequest(
 				{} as any,
 
-				"$missingHandler",
+				"$jsonTasksSupported",
 
 				"[]",
 
-				CreateReverseRegistry(
-					[{ Key: "$missingHandler", Kind: "Notification" }],
+				undefined,
 
-					{},
-
-					{},
-				),
+				AdapterOnly,
 			),
-		).rejects.toThrow(
-			"Cocoon:Reverse:UnmappedNotification:$missingHandler",
-		);
+		).resolves.toBe("true");
 	});
 });

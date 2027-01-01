@@ -2211,6 +2211,7 @@ export const RouteKindOverrides: ReadonlyArray<{ readonly Reason: string; readon
 			{ "Key": "ExtHostChatProvider$acceptResponsePart", "Kinds": ["Notification"] },
 			{ "Key": "ExtHostCustomEditors$onMoveCustomEditor", "Kinds": ["Notification"] },
 			{ "Key": "ExtHostDebugService$executeDebugVisualizerCommand", "Kinds": ["Notification"] },
+			{ "Key": "$setSelectedSourceControl", "Kinds": ["Notification"] },
 			{ "Key": "ExtHostSCM$setSelectedSourceControl", "Kinds": ["Notification"] },
 			{ "Key": "ExtHostSecretState$onDidChangePassword", "Kinds": ["Notification"] },
 			{ "Key": "url:openExternal", "Kinds": ["Notification"] }

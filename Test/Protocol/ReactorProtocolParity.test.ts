@@ -15,13 +15,13 @@
  *   reader derives the wire from the ID so the format cannot hide a row.
  * - Every manifest reverse entry (681: 572 `$` method wires and 109 legacy
  *   sender spellings such as `comments.*`/`configuration.*`) is present in the
- *   effective rows (generated `ReverseRoutes` overlaid by `RetainedRoutes`)
- *   with the same `Key` and `Shape`, and is dispatchable through the derived
- *   `ReverseRegistry` table for its kind (with the same handler identity as
- *   the live hand table). `ExtHostDebug$sendDAPRequest` is declared
- *   `Notification` by the manifest but sent as a Request through
- *   `DebugProvider/SendDebugRequest`; Cocoon dispatches it with the sender-scan
- *   Request kind (via `RetainedRoutes`) and rejects any other kind drift.
+ *   generated `ReverseRoutes` rows with the same `Key` and `Shape`, and is
+ *   dispatchable through the derived `ReverseRegistry` table for its kind
+ *   (bound to the hand route when one exists, else to the generated adapter).
+ *   `ExtHostDebug$sendDAPRequest` is declared `Notification` by the manifest
+ *   but sent as a Request through `DebugProvider/SendDebugRequest`; the typed
+ *   `RouteKindOverrides` policy derives it with the Request kind and rejects
+ *   any other kind drift.
  * - The Rust `Provider_Reverse_Request_Wires` list
  *   (`ExtHostChatProvider$provideLanguageModelChatInfo`,
  *   `ExtHostChatProvider$isFileIgnored`,
@@ -64,11 +64,12 @@ import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js"
 import {
 	CancellationTokenStub,
 	CreateReverse,
-	RetainedRoutes,
 	ReverseNotifications,
 	ReverseRegistry,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
+
+import CreateGeneratedRoutes from "../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateGeneratedRoutes.js";
 
 /** One generated reverse-route row, reduced to the audited fields. */
 interface Row {
@@ -112,14 +113,9 @@ const MountainManifest = path.join(
 
 const Rows = ReverseRoutes as readonly Row[];
 
-const RetainedKeys = new Set(RetainedRoutes.map((Each) => Each.Key));
+const GeneratedNotifications = CreateGeneratedRoutes("Notification");
 
-/** Generated rows with the live retained overlay applied by key. */
-const EffectiveRows: readonly Row[] = [
-	...Rows.filter((Each) => !RetainedKeys.has(Each.Key)),
-
-	...RetainedRoutes,
-];
+const GeneratedRequests = CreateGeneratedRoutes("Request");
 
 /** Manifest rows whose Rust `/Notification` spelling is a sender-scan request. */
 const SenderScanRequests = ["ExtHostDebug$sendDAPRequest"];
@@ -208,7 +204,7 @@ function ReadManifestReverseEntries(): ManifestEntry[] {
 
 /** Finds the generated rows that declare one manifest entry's wire. */
 function RowsFor(Entry: ManifestEntry): Row[] {
-	return EffectiveRows.filter(
+	return Rows.filter(
 		(Row) => Row.Key === Entry.Wire && Row.Shape === Entry.Shape,
 	);
 }
@@ -329,7 +325,15 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 						? ReverseRequests[Row.Key]
 						: ReverseNotifications[Row.Key];
 
-				if (!Table[Row.Key] || Table[Row.Key] !== Hand) {
+				const Generated =
+					Row.Kind === "Request"
+						? GeneratedRequests[Row.Key]
+						: GeneratedNotifications[Row.Key];
+
+				if (
+					!Table[Row.Key] ||
+					(Hand ? Table[Row.Key] !== Hand : !Generated)
+				) {
 					Undispatchable.push(`${Row.Key} (${Row.Kind})`);
 				}
 			}
@@ -391,7 +395,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 				ReverseRegistry.Requests[Wire],
 
 				`${Wire} derived request handler identity`,
-			).toBe(ReverseRequests[Wire]);
+			).toBe(ReverseRequests[Wire] ?? GeneratedRequests[Wire]);
 
 			expect(
 				ReverseRegistry.Notifications[Wire],
@@ -427,7 +431,7 @@ describe("Cocoon parity with the Rust reactor protocol catalog", () => {
 				ReverseRegistry.Notifications[Wire],
 
 				`${Wire} derived notification handler`,
-			).toBe(ReverseNotifications[Wire]);
+			).toBe(ReverseNotifications[Wire] ?? GeneratedNotifications[Wire]);
 
 			expect(
 				ReverseRegistry.Requests[Wire],

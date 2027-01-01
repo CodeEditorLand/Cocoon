@@ -943,7 +943,7 @@ await (async (): Promise<void> => {
 		const { default: RunWorker } =
 			await import("./Worker/Function/RunWorker.js");
 
-		const Cleanup = await RunWorker({
+		const CloseWorker = await RunWorker({
 			AttachExtensionHostSink: (Port) => {
 				const Sink = {
 					OnData: (Next: (Bytes: Uint8Array) => void): void => {
@@ -973,7 +973,7 @@ await (async (): Promise<void> => {
 
 		WireExit(
 			() => {
-				Cleanup();
+				CloseWorker();
 
 				void StopServer();
 			},

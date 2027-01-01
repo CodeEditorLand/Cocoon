@@ -26,5 +26,7 @@ export default interface WorkerRunOptions {
 	 * registers the worker port as the `Protocol/Server` ext-host sink
 	 * (`AttachExtHost`/`DetachExtHost`) and enables the renderer raw relay.
 	 */
-	readonly AttachExtensionHostSink?: (Port: MessagePortLike) => (() => void) | undefined;
+	readonly AttachExtensionHostSink?: (
+		Port: MessagePortLike,
+	) => (() => void) | undefined;
 }

@@ -13,8 +13,12 @@
  *   the `Kind=MainThreadProtocol`, `Family=MainThreadProtocol` descriptor rows:
  *   `Owner` decides `RawRelay`/`MountainForward` (StockRenderer = raw relay,
  *   any other owner = Mountain forwarding), `ReplyPolicy` decides
- *   `StockReply`/`RequiresReplyRouting`, `EffectPolicy` carries `SideEffect`,
- *   `Guard` carries the `Condition|YieldTo` owner gate, and `Codec` carries the
+ *   `StockReply`/`RequiresReplyRouting` (`AwaitRenderer`, `RefuseNoRenderer`
+ *   and `Reply` all need the stock renderer's reply; `RefuseNoRenderer` is the
+ *   typed no-renderer-sink policy emitted for renderer-reply rows, so the
+ *   decision records the raw `ReplyPolicy` and refuses only when no renderer
+ *   relay sink is attached), `EffectPolicy` carries `SideEffect`, `Guard`
+ *   carries the `Condition|YieldTo` owner gate, and `Codec` carries the
  *   boundary codec.
  * - A raw ext-host frame (`Surface = undefined`) groups descriptor rows by bare
  *   method name; a uniform group is a `RawMethodContract`, a conflicting group
@@ -53,6 +57,14 @@ export type MainThreadClassification =
 
 export type MainThreadStockReply = "None" | "AwaitRenderer";
 
+/** Closed `Surface::Mapping::ReplyPolicy` label of one MainThread descriptor row. */
+export type MainThreadReplyPolicy =
+	| "AwaitRenderer"
+	| "Reply"
+	| "NoReply"
+	| "RefuseNoRenderer"
+	| "None";
+
 export type MainThreadMountainReply = "None" | "RelayResult";
 
 export type MainThreadSideEffect = string;
@@ -83,6 +95,8 @@ export interface MainThreadOwnershipDecision {
 	readonly MountainForward: boolean;
 
 	readonly StockReply: MainThreadStockReply;
+
+	readonly ReplyPolicy: MainThreadReplyPolicy;
 
 	readonly MountainReply: MainThreadMountainReply;
 
@@ -136,8 +150,17 @@ const RegisterOf = (Row: SurfaceDescriptor): boolean =>
 const RawRelayOf = (Row: SurfaceDescriptor): boolean =>
 	Row.Body.Owner === "StockRenderer";
 
-const StockReplyOf = (Row: SurfaceDescriptor): MainThreadStockReply =>
-	Row.Body.ReplyPolicy === "AwaitRenderer" ? "AwaitRenderer" : "None";
+const StockReplyOf = (Row: SurfaceDescriptor): MainThreadStockReply => {
+	switch (Row.Body.ReplyPolicy) {
+		case "AwaitRenderer":
+		case "RefuseNoRenderer":
+		case "Reply":
+			return "AwaitRenderer";
+
+		default:
+			return "None";
+	}
+};
 
 const MountainReplyOf = (Row: SurfaceDescriptor): MainThreadMountainReply =>
 	RawRelayOf(Row) ? "None" : "RelayResult";
@@ -156,7 +179,13 @@ const RowDecision = (
 		typeof Row.Body.Owner !== "string" ||
 		!["StockRenderer", "Mountain", "Split"].includes(Row.Body.Owner) ||
 		typeof Row.Body.ReplyPolicy !== "string" ||
-		!["AwaitRenderer", "NoReply"].includes(Row.Body.ReplyPolicy)
+		![
+			"AwaitRenderer",
+			"Reply",
+			"NoReply",
+			"RefuseNoRenderer",
+			"None",
+		].includes(Row.Body.ReplyPolicy)
 	) {
 		throw new Error(
 			`Ownership: descriptor row ${Row.NoticeID ?? "${Shape}/${Method}"} lacks explicit contract fields; regenerate SurfaceDescriptor.ts instead of defaulting ownership`,
@@ -188,6 +217,8 @@ const RowDecision = (
 
 	Register: RegisterOf(Row),
 
+	ReplyPolicy: Row.Body.ReplyPolicy as MainThreadReplyPolicy,
+
 	RequiresReplyRouting:
 		StockReplyOf(Row) === "AwaitRenderer" || !RawRelayOf(Row),
 
@@ -196,7 +227,7 @@ const RowDecision = (
 	SideEffect: SideEffectOf(Row),
 
 	StockReply: StockReplyOf(Row),
-};
+
 };
 
 const RawDecision = (
@@ -235,19 +266,21 @@ const RawDecision = (
 
 		MountainForward: Base.MountainForward,
 
-		MountainReply: Base.MountainReply,
+	MountainReply: Base.MountainReply,
 
 		Origin: Base.Origin,
 
-		Owner: Base.Owner,
+	Owner: Base.Owner,
 
-		RawRelay: Base.RawRelay,
+	RawRelay: Base.RawRelay,
 
-		Reason: Base.Reason,
+	Reason: Base.Reason,
 
-		Register: Rows.some(RegisterOf),
+	Register: Rows.some(RegisterOf),
 
-		RequiresReplyRouting: Base.RequiresReplyRouting,
+	ReplyPolicy: Base.ReplyPolicy,
+
+	RequiresReplyRouting: Base.RequiresReplyRouting,
 
 		SideEffect: Base.SideEffect,
 
@@ -275,6 +308,8 @@ const NonMainThreadDecision = (Shape: string): MainThreadOwnershipDecision => ({
 	Reason: `non-MainThread surface ${Shape}: only Mountain forwarding applies`,
 
 	Register: false,
+
+	ReplyPolicy: "None",
 
 	RequiresReplyRouting: false,
 
@@ -311,6 +346,8 @@ const UnclassifiedDecision = (
 	Reason,
 
 	Register: false,
+
+	ReplyPolicy: "None",
 
 	RequiresReplyRouting: false,
 

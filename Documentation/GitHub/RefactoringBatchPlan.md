@@ -154,8 +154,10 @@ top-level barrels and the `Source/Protocol/Generated/` directory.
   `ProcessMountainRequest`, `SendMountainNotification`, `CancelOperation`, and
   `OpenChannelFromMountain`. The token check is skipped only when
   `VINE_AUTH_TOKEN` is unset or empty.
-- **Reverse** maps 347 notification keys and 341 request keys (688 rows, 684
-  distinct keys) onto `ExtHostContext` proxies with per-dispatcher state.
+- **Reverse** maps the derived route rows (349 notification keys and 345
+  request keys over 690 distinct keys after `Maintain Codegen Reverse`) onto
+  `ExtHostContext` proxies with per-dispatcher state; the generated adapter
+  rows supply transparent marshalling for the pass-through routes.
 - **Drive** calls `$initializeWorkspace`, `$initializeConfiguration`,
   `$acceptConfigurationChanged`, `$startExtensionHost`, and `$activateByEvent`,
   plus `$deltaExtensions` for a runtime extension delta.

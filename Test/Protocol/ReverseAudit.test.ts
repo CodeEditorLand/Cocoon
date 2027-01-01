@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `collects reverse tables, workbench callers and Mountain senders`: imports
- *   `ReverseNotifications` / `ReverseRequests` for their live keys and proxy
+ *   the derived `ReverseRegistry` tables for their live keys and proxy
  *   targets (including dynamic families), imports the authored policy tables
  *   (`LegacyAliasGroups`, `IntentionalUnmappedSenders`, `TierChannelPrefixes`,
  *   `DynamicProxyTargets`, `WorkbenchOnlyReasons`, `WorkbenchOnlyFileMethods`,
@@ -167,10 +167,7 @@ import {
 	ReverseProtocolShapes,
 } from "../../Source/Protocol/Generated/ReverseProtocol.js";
 
-import {
-	ReverseNotifications,
-	ReverseRequests,
-} from "../../Source/Protocol/Reverse.js";
+import { ReverseRegistry } from "../../Source/Protocol/Reverse.js";
 
 /** Flattens the shared legacy-alias groups into method -> reason. */
 function BuildLegacyAliasReasons(): Map<string, string> {
@@ -659,11 +656,13 @@ function CollectReverse(): {
 
 	Targets: Set<string>;
 } {
-	const Notifications = ReverseNotifications as Readonly<
+	const Notifications = ReverseRegistry.Notifications as Readonly<
 		Record<string, AuditedRoute>
 	>;
 
-	const Requests = ReverseRequests as Readonly<Record<string, AuditedRoute>>;
+	const Requests = ReverseRegistry.Requests as Readonly<
+		Record<string, AuditedRoute>
+	>;
 
 	const Keys = new Set<string>([
 		...Object.keys(Notifications),

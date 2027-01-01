@@ -567,10 +567,14 @@ the same data shapes for runtime updates.
 ### Reverse tables
 
 `Source/Protocol/Reverse.ts` exports `CreateReverse`, `DispatchRequest`,
-`DispatchNotification`, `ReverseRequests`, and `ReverseNotifications`. The
-tables are keyed by the method name [Mountain][Mountain] ⛰️ or [Sky][Sky] 🌌
-passes to `cocoon:notify` or `cocoon:request`: 347 notifications, 341 requests,
-688 rows, and 684 distinct keys.
+`DispatchNotification`, `ReverseRegistry`, `ReverseRequests`, and
+`ReverseNotifications`. The runtime dispatch tables are derived from the
+generated `ReverseRoutes` rows and keyed by the method name
+[Mountain][Mountain] ⛰️ or [Sky][Sky] 🌌 passes to `cocoon:notify` or
+`cocoon:request` (the row and key counts are the generated `ReverseRoutes.ts`
+exports: 349 notifications and 345 requests over 690 distinct keys after
+`Maintain Codegen Reverse`); the generated `ReverseAdapters.ts` rows supply the
+transparent marshalling contract for every route row.
 
 | Reverse family       | Representative keys                                                                                                                                                                                                              | Target proxies                                                                          |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |

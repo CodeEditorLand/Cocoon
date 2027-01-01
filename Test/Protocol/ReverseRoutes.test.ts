@@ -1,45 +1,36 @@
 /**
- * # Cocoon/Test/Protocol/ReverseRoutes.test.ts: Phase 1a parity gate.
+ * # Cocoon/Test/Protocol/ReverseRoutes.test.ts: generated reverse route manifest gate.
  *
  * @module Test/Protocol/ReverseRoutes
  *
  * ## Contract
  *
- * - `ReverseRoutes`: the generated manifest (`Source/Protocol/Generated/ReverseRoutes.ts`)
- *   carries `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID` and
- *   `Source` for every row it derives from the authored policy, protocol facts
- *   and Mountain sender scan.
- * - `effective rows`: `RetainedRoutes` overlays live Mountain wires the
- *   generated manifest dropped or misclassified (by `Key`, retained wins).
- *   The effective rows carry one row per live hand route and keep the same
- *   `Kind`, `Shape` and `Proxy` as the matching live entry in
- *   `ReverseNotifications` / `ReverseRequests`; the four notification/request
- *   pairs (`ExtHostDebugService$sendDAMessage`,
- *   `$acceptDebugSessionStarted`, `$acceptDebugSessionTerminated`,
- *   `$acceptStackFrameFocus`) stay one row per table entry.
- * - `counts stay pinned`: the generated manifest has 347 notification rows,
- *   341 request rows, 684 distinct keys and 688 rows (including the six
- *   chat-agent rows the stock renderer's `MainThreadChatAgents2` sends, now derived by
- *   `Maintain Codegen Reverse`); after the retained overlay the effective rows
- *   have 349 notification rows, 345 request rows, 690 distinct keys and 694
- *   rows, matching the live hand tables.
+ * - `ReverseRoutes`: the generated manifest
+ *   (`Source/Protocol/Generated/ReverseRoutes.ts`) carries `Key`, `Kind`,
+ *   `Shape`, `Proxy`, `Family`, `HandlerID` and `Source` for every row it
+ *   derives from the authored policy, protocol facts and Mountain sender scan.
+ * - `counts follow the rows`: the exported `ReverseRowCount`,
+ *   `ReverseRouteCount`, `ReverseNotificationCount` and `ReverseRequestCount`
+ *   equal the row list itself (no hand-pinned counts).
+ * - `hand routes are generated rows`: every hand route key in
+ *   `ReverseNotifications` / `ReverseRequests` is a generated row of the same
+ *   `Kind` and `Shape`/`Proxy` target; the 51 transparent pass-through routes
+ *   are served by generated adapters instead of hand table entries.
+ * - `policy-derived keys`: the terminal, SCM and debug keys that come from the
+ *   typed `RouteKeyGroups` / `RouteKindOverrides` policy are derived rows, so no
+ *   runtime overlay is needed.
  * - Dynamic selectors (`webview.dispose`, `webview.viewState`) compare against
  *   the shared `DynamicShapeTargets` / `DynamicProxyTargets` policy table in
  *   `Generated/ReversePolicy.ts`.
  * - `MUST` stay deterministic and static: imports the generated manifest, the
- *   live tables and the shared policy; it does not build, run a server or
+ *   hand tables and the shared policy; it does not build, run a server or
  *   execute an extension host.
- * - `MUST` keep the manifest derived from the authored policy, protocol facts
- *   and senders while `Protocol/Reverse.ts` keeps the handler behaviour; the
- *   dispatcher now consumes the derived runtime registry with the
- *   `RetainedRoutes` overlay (`Reverse/Core/Registry/Value/ReverseRegistry.ts`),
- *   so this parity test guards the generated facts, the retained overlay and
- *   the keys dispatch can reach.
  *
  * ## Limits
  *
- * - Compares only the metadata fields; it never invokes a route's `Run`
- *   handler, so handler behaviour is still covered by `Reverse.test.ts`.
+ * - Compares metadata fields; it never invokes a route's `Run` handler, so
+ *   handler behaviour stays covered by `Reverse.test.ts` and handler binding
+ *   coverage by `ReverseRegistry.test.ts`.
  * - Dynamic shape/proxy targets are compared as policy unions, not by calling
  *   the live selector functions for every possible payload.
  */
@@ -60,7 +51,6 @@ import {
 } from "../../Source/Protocol/Generated/ReverseRoutes.js";
 
 import {
-	RetainedRoutes,
 	ReverseNotifications,
 	ReverseRequests,
 } from "../../Source/Protocol/Reverse.js";
@@ -93,16 +83,7 @@ interface LiveRoute {
 
 const Rows = ReverseRoutes as readonly Row[];
 
-const RetainedKeys = new Set(RetainedRoutes.map((Each) => Each.Key));
-
-/** Generated rows with the live retained overlay applied by key. */
-const EffectiveRows: readonly Row[] = [
-	...Rows.filter((Each) => !RetainedKeys.has(Each.Key)),
-
-	...RetainedRoutes,
-];
-
-/** Compares one live table with the effective rows of the same kind. */
+/** Compares one hand table with the generated rows of the same kind. */
 function Compare(
 	Label: string,
 
@@ -111,19 +92,15 @@ function Compare(
 	Kind: "Notification" | "Request",
 ): void {
 	const Generated = new Map(
-		EffectiveRows.filter((Each) => Each.Kind === Kind).map(
+		Rows.filter((Each) => Each.Kind === Kind).map(
 			(Each): [string, Row] => [Each.Key, Each],
 		),
-	);
-
-	expect([...Generated.keys()].sort(), `${Label} keys`).toEqual(
-		Object.keys(Table).sort(),
 	);
 
 	for (const [Key, Route] of Object.entries(Table)) {
 		const Row = Generated.get(Key);
 
-		expect(Row, `${Label} ${Key} row`).toBeDefined();
+		expect(Row, `${Label} ${Key} generated row`).toBeDefined();
 
 		if (!Row) continue;
 
@@ -147,60 +124,28 @@ function Compare(
 	}
 }
 
-describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
-	it("keeps the pinned counts and distinct keys", () => {
-		expect(Rows.length, "generated rows").toBe(688);
+describe("Cocoon generated reverse routes", () => {
+	it("keeps the exported counts aligned with the rows", () => {
+		expect(ReverseRowCount, "generated row count").toBe(Rows.length);
 
-		expect(ReverseRowCount, "generated row count").toBe(688);
+		expect(
+			ReverseNotificationCount,
 
-		expect(ReverseNotificationCount, "generated notification count").toBe(
-			347,
+			"generated notification count",
+		).toBe(Rows.filter((Each) => Each.Kind === "Notification").length);
+
+		expect(ReverseRequestCount, "generated request count").toBe(
+			Rows.filter((Each) => Each.Kind === "Request").length,
 		);
 
-		expect(ReverseRequestCount, "generated request count").toBe(341);
-
-		expect(ReverseRouteCount, "generated distinct key count").toBe(684);
-
 		expect(
-			Rows.filter((Each) => Each.Kind === "Notification").length,
+			ReverseRouteCount,
 
-			"generated notification rows",
-		).toBe(347);
-
-		expect(
-			Rows.filter((Each) => Each.Kind === "Request").length,
-
-			"generated request rows",
-		).toBe(341);
-
-		expect(
-			new Set(Rows.map((Each) => Each.Key)).size,
-
-			"generated distinct keys",
-		).toBe(684);
-
-		expect(EffectiveRows.length, "effective rows").toBe(694);
-
-		expect(
-			EffectiveRows.filter((Each) => Each.Kind === "Notification").length,
-
-			"effective notification rows",
-		).toBe(349);
-
-		expect(
-			EffectiveRows.filter((Each) => Each.Kind === "Request").length,
-
-			"effective request rows",
-		).toBe(345);
-
-		expect(
-			new Set(EffectiveRows.map((Each) => Each.Key)).size,
-
-			"effective distinct keys",
-		).toBe(690);
+			"generated distinct key count",
+		).toBe(new Set(Rows.map((Each) => Each.Key)).size);
 	});
 
-	it("matches every live notification and request metadata field", () => {
+	it("contains every hand route as a generated row of the same kind", () => {
 		Compare(
 			"notification",
 
@@ -218,8 +163,173 @@ describe("Cocoon generated reverse routes (Phase 1a derived parity)", () => {
 		);
 	});
 
-	it("keeps every effective row populated and classified", () => {
-		for (const Row of EffectiveRows) {
+	it("derives the terminal, SCM and debug policy keys without an overlay", () => {
+		const Expected: ReadonlyArray<readonly [string, string, string, string]> =
+			[
+				[
+					"$acceptActiveTerminalChanged",
+
+					"Notification",
+
+					"ExtHostTerminalService",
+
+					"$acceptActiveTerminalChanged",
+				],
+
+				[
+					"$acceptTerminalShellType",
+
+					"Notification",
+
+					"ExtHostTerminalService",
+
+					"$acceptTerminalShellType",
+				],
+
+				[
+					"$acceptTerminalTitleChange",
+
+					"Notification",
+
+					"ExtHostTerminalService",
+
+					"$acceptTerminalTitleChange",
+				],
+
+				[
+					"$executeResourceCommand",
+
+					"Request",
+
+					"ExtHostSCM",
+
+					"$executeResourceCommand",
+				],
+
+				[
+					"$onInputBoxValueChange",
+
+					"Notification",
+
+					"ExtHostSCM",
+
+					"$onInputBoxValueChange",
+				],
+
+				[
+					"$setSelectedSourceControl",
+
+					"Notification",
+
+					"ExtHostSCM",
+
+					"$setSelectedSourceControl",
+				],
+
+				[
+					"ExtHostDebug$sendDAPRequest",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$sendDAMessage",
+				],
+
+				[
+					"ExtHostDebugService$provideDebugAdapter",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$provideDebugAdapter",
+				],
+
+				[
+					"ExtHostDebugService$provideDebugConfigurations",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$provideDebugConfigurations",
+				],
+
+				[
+					"ExtHostDebugService$resolveDebugConfiguration",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$resolveDebugConfiguration",
+				],
+
+				[
+					"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$resolveDebugConfigurationWithSubstitutedVariables",
+				],
+
+				[
+					"ExtHostDebugService$startDASession",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$startDASession",
+				],
+
+				[
+					"ExtHostDebugService$stopDASession",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$stopDASession",
+				],
+
+				[
+					"ExtHostDebugService$substituteVariables",
+
+					"Request",
+
+					"ExtHostDebugService",
+
+					"$substituteVariables",
+				],
+			];
+
+		for (const [Key, Kind, Shape, Proxy] of Expected) {
+			const Row = Rows.find(
+				(Each) => Each.Key === Key && Each.Kind === Kind,
+			);
+
+			expect(Row, `${Key} ${Kind} derived policy row`).toBeDefined();
+
+			expect(Row?.Shape, `${Key} shape`).toBe(Shape);
+
+			expect(Row?.Proxy, `${Key} proxy`).toBe(Proxy);
+		}
+
+		expect(
+			Rows.filter((Each) => Each.Key === "ExtHostDebug$sendDAPRequest").map(
+				(Each) => Each.Kind,
+			),
+
+			"ExtHostDebug$sendDAPRequest kinds",
+		).toEqual(["Request"]);
+	});
+
+	it("keeps every generated row populated and classified", () => {
+		for (const Row of Rows) {
 			expect(Row.Key.length, "row key").toBeGreaterThan(0);
 
 			expect(Row.Shape.length, `${Row.Key} shape`).toBeGreaterThan(0);

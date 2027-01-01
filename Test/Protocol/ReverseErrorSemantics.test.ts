@@ -75,6 +75,10 @@ function RegistryOf(
 			})),
 		],
 
+		{},
+
+		{},
+
 		Notifications,
 
 		Requests,

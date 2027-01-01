@@ -5,16 +5,17 @@
  *
  * ## Contract
  *
- * - `ReverseAdapters`: the generated typed adapter projection carries the
- *   parameter names, DTO codec names and decoding mode for every migrated
- *   pass-through route.
- * - `ReverseNotifications` / `ReverseRequests`: the migrated pass-through
- *   routes are served by the generated adapters in the live reverse tables with
- *   the same metadata as the generated manifest rows.
+ * - `ReverseAdapters`: the generated typed adapter projection carries one
+ *   marshalling contract row for every generated `ReverseRoutes` row: parameter
+ *   names, DTO codec names and derived mode (`Arguments`, `Single`, `Codec`,
+ *   `Dynamic` or `Unresolved`). There is no hand pass-through allowlist.
+ * - `ReverseRegistry`: the generated adapter rows are the default `Run`
+ *   handlers for rows without a hand route (the transparent pass-through set);
+ *   the checked-in row metadata matches the generated manifest.
  * - `Run`: positional payload arrays bind by index, named payload objects bind
- *   by parameter name, single-DTO routes fall back to the whole payload, codec
- *   routes decode through the existing SCM handle/history/path codecs, and
- *   absent optional arguments stay `undefined`.
+ *   by parameter name, single-DTO routes accept the whole payload, codec routes
+ *   decode through the existing SCM handle/history/path codecs, and absent
+ *   optional arguments stay `undefined`.
  *
  * ## Limits
  *
@@ -28,116 +29,9 @@ import { ReverseAdapters } from "../../Source/Protocol/Generated/ReverseAdapters
 
 import { ReverseRoutes } from "../../Source/Protocol/Generated/ReverseRoutes.js";
 
-import {
-	ReverseNotifications,
-	ReverseRequests,
-} from "../../Source/Protocol/Reverse.js";
+import { ReverseRegistry } from "../../Source/Protocol/Reverse.js";
 
 import CancellationTokenStub from "../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
-const Migrated = [
-	"$extensionTestsExecute",
-
-	"$findExecutable",
-
-	"$jsonTasksSupported",
-
-	"$onDidChangeWorkspaceTrustedFolders",
-
-	"$onDidEndTaskProblemMatchers",
-
-	"$onDidGrantWorkspaceTrust",
-
-	"$onDidLockScreen",
-
-	"$onDidResume",
-
-	"$onDidStartTaskProblemMatchers",
-
-	"$onDidSuspend",
-
-	"$onDidUnlockScreen",
-
-	"$onWillShutdown",
-
-	"$resolveMcpLaunch",
-
-	"$sendMessage",
-
-	"$stopMcp",
-
-	"$waitForInitialCollectionProviders",
-
-	"ExtHostChatProvider$onChatModelsChange",
-
-	"ExtHostChatSkills$invokeTool",
-
-	"ExtHostLanguageModelTools$invokeTool",
-
-	"ExtHostMcp$resolveMcpLaunch",
-
-	"ExtHostMcp$sendMessage",
-
-	"ExtHostMcp$stopMcp",
-
-	"ExtHostMcp$waitForInitialCollectionProviders",
-
-	"ExtHostPower$onDidLockScreen",
-
-	"ExtHostPower$onDidResume",
-
-	"ExtHostPower$onDidSuspend",
-
-	"ExtHostPower$onDidUnlockScreen",
-
-	"ExtHostPower$onWillShutdown",
-
-	"ExtHostSCM$provideHistoryItemChanges",
-
-	"ExtHostSCM$provideHistoryItemRefs",
-
-	"ExtHostSCM$resolveHistoryItem",
-
-	"ExtHostSCM$resolveHistoryItemChangeRangeChatContext",
-
-	"ExtHostSCM$resolveHistoryItemChatContext",
-
-	"ExtHostSCM$resolveHistoryItemRefsCommonAncestor",
-
-	"ExtHostTask$findExecutable",
-
-	"ExtHostTask$jsonTasksSupported",
-
-	"ExtHostTask$onDidEndTaskProblemMatchers",
-
-	"ExtHostTask$onDidStartTaskProblemMatchers",
-
-	"ExtHostTaskService$findExecutable",
-
-	"ExtHostTaskService$jsonTasksSupported",
-
-	"ExtHostTaskService$onDidEndTaskProblemMatchers",
-
-	"ExtHostTaskService$onDidStartTaskProblemMatchers",
-
-	"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders",
-
-	"ExtHostWorkspace$onDidGrantWorkspaceTrust",
-
-	"scm.provideHistoryItemChanges",
-
-	"scm.provideHistoryItemRefs",
-
-	"scm.resolveHistoryItem",
-
-	"scm.resolveHistoryItemChangeRangeChatContext",
-
-	"scm.resolveHistoryItemChatContext",
-
-	"scm.resolveHistoryItemRefsCommonAncestor",
-
-	"test.syncTests",
-];
 
 /** Builds a minimal reverse state whose proxy records each call as `[Method, ...Arguments]`. */
 function CreateState(Shape: string, Calls: unknown[][]): any {
@@ -164,40 +58,54 @@ function CreateState(Shape: string, Calls: unknown[][]): any {
 }
 
 describe("generated reverse adapters", () => {
-	it("emits one typed adapter per migrated pass-through route", () => {
-		expect(ReverseAdapters.map((Each) => Each.Key).sort()).toEqual(
-			[...Migrated].sort(),
+	it("emits one typed marshalling contract row for every generated route row", () => {
+		const Manifest = new Set(
+			ReverseRoutes.map((Each) => `${Each.Kind}|${Each.Key}`),
 		);
 
+		expect(
+			ReverseAdapters.map((Each) => `${Each.Kind}|${Each.Key}`).sort(),
+
+			"adapter rows equal generated route rows",
+		).toEqual([...Manifest].sort());
+
 		for (const Row of ReverseAdapters) {
-			const Manifest = ReverseRoutes.find(
+			const Route = ReverseRoutes.find(
 				(Each) => Each.Key === Row.Key && Each.Kind === Row.Kind,
 			);
 
-			expect(Manifest, `${Row.Key} manifest row`).toBeDefined();
+			expect(Route, `${Row.Key} manifest row`).toBeDefined();
 
-			expect(Row.Shape, `${Row.Key} shape`).toBe(Manifest?.Shape);
+			expect(Row.Shape, `${Row.Key} shape`).toBe(Route?.Shape);
 
-			expect(Row.Proxy, `${Row.Key} proxy`).toBe(Manifest?.Proxy);
+			expect(Row.Proxy, `${Row.Key} proxy`).toBe(Route?.Proxy);
 
 			expect(Row.Parameters.length, `${Row.Key} codecs`).toBe(
 				Row.Codecs.length,
 			);
 
 			expect(
-				["Arguments", "Single", "Codec"],
+				[
+					"Arguments",
+					"Single",
+					"Codec",
+					"Dynamic",
+					"Unresolved",
+				],
 
 				`${Row.Key} mode`,
 			).toContain(Row.Mode);
 
 			const Live =
 				Row.Kind === "Request"
-					? ReverseRequests[Row.Key]
-					: ReverseNotifications[Row.Key];
+					? ReverseRegistry.Requests[Row.Key]
+					: ReverseRegistry.Notifications[Row.Key];
 
-			expect(Live, `${Row.Key} live route`).toBeDefined();
+			expect(Live, `${Row.Key} bound route`).toBeDefined();
 
 			expect(Live?.Kind, `${Row.Key} kind`).toBe(Row.Kind);
+
+			if (Row.Mode === "Dynamic" || Row.Mode === "Unresolved") continue;
 
 			expect(Live?.Shape, `${Row.Key} live shape`).toBe(Row.Shape);
 
@@ -247,6 +155,18 @@ describe("generated reverse adapters", () => {
 				"token",
 			],
 		});
+
+		expect(
+			ReverseAdapters.find((Each) => Each.Key === "$stopMcp"),
+
+			"primitive single parameter stays in Arguments mode",
+		).toMatchObject({
+			Codecs: ["Value"],
+
+			Mode: "Arguments",
+
+			Parameters: ["id"],
+		});
 	});
 
 	it("decodes positional and named payloads through the generated route", async () => {
@@ -272,9 +192,9 @@ describe("generated reverse adapters", () => {
 			},
 		};
 
-		const Named = ReverseRequests["$findExecutable"];
+		const Named = ReverseRegistry.Requests["$findExecutable"];
 
-		const Positional = ReverseRequests["ExtHostTask$findExecutable"];
+		const Positional = ReverseRegistry.Requests["ExtHostTask$findExecutable"];
 
 		expect(Named).toBeDefined();
 
@@ -293,7 +213,7 @@ describe("generated reverse adapters", () => {
 		).toBe("/usr/bin/node");
 
 		expect(
-			await ReverseRequests["$jsonTasksSupported"]?.Run({}, State),
+			await ReverseRegistry.Requests["$jsonTasksSupported"]?.Run({}, State),
 		).toBe(true);
 
 		expect(Calls).toEqual([
@@ -310,23 +230,23 @@ describe("generated reverse adapters", () => {
 
 		const Workspace = CreateState("ExtHostWorkspace", Calls);
 
-		await ReverseNotifications["$onDidGrantWorkspaceTrust"]?.Run(
+		await ReverseRegistry.Notifications["$onDidGrantWorkspaceTrust"]?.Run(
 			{},
 
 			Workspace,
 		);
 
-		await ReverseNotifications[
+		await ReverseRegistry.Notifications[
 			"ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders"
 		]?.Run({ ignored: true }, Workspace);
 
-		await ReverseRequests["test.syncTests"]?.Run(
+		await ReverseRegistry.Requests["test.syncTests"]?.Run(
 			{},
 
 			CreateState("ExtHostTesting", Calls),
 		);
 
-		await ReverseRequests["$waitForInitialCollectionProviders"]?.Run(
+		await ReverseRegistry.Requests["$waitForInitialCollectionProviders"]?.Run(
 			[],
 
 			CreateState("ExtHostMcp", Calls),
@@ -348,15 +268,18 @@ describe("generated reverse adapters", () => {
 
 		const State = CreateState("ExtHostMcp", Calls);
 
-		await ReverseNotifications["$sendMessage"]?.Run(
+		await ReverseRegistry.Notifications["$sendMessage"]?.Run(
 			{ id: 7, message: "hello" },
 
 			State,
 		);
 
-		await ReverseNotifications["ExtHostMcp$stopMcp"]?.Run([9], State);
+		await ReverseRegistry.Notifications["ExtHostMcp$stopMcp"]?.Run([9], State);
 
-		await ReverseRequests["$resolveMcpLaunch"]?.Run(["c1", "Label"], State);
+		await ReverseRegistry.Requests["$resolveMcpLaunch"]?.Run(
+			["c1", "Label"],
+			State,
+		);
 
 		expect(Calls).toEqual([
 			["$sendMessage", 7, "hello"],
@@ -372,17 +295,15 @@ describe("generated reverse adapters", () => {
 
 		const TaskState = CreateState("ExtHostTask", Calls);
 
-		await ReverseNotifications["$onDidStartTaskProblemMatchers"]?.Run(
-			{ execution: { id: "t" } },
+		await ReverseRegistry.Notifications[
+			"$onDidStartTaskProblemMatchers"
+		]?.Run({ execution: { id: "t" } }, TaskState);
 
-			TaskState,
-		);
-
-		await ReverseNotifications[
+		await ReverseRegistry.Notifications[
 			"ExtHostTaskService$onDidEndTaskProblemMatchers"
 		]?.Run([{ execution: { id: "t" }, hasErrors: true }], TaskState);
 
-		await ReverseRequests["ExtHostChatSkills$invokeTool"]?.Run(
+		await ReverseRegistry.Requests["ExtHostChatSkills$invokeTool"]?.Run(
 			{ dto: { toolId: "tool" } },
 
 			CreateState("ExtHostLanguageModelTools", Calls),
@@ -406,19 +327,19 @@ describe("generated reverse adapters", () => {
 
 		const State = CreateState("ExtHostSCM", Calls);
 
-		await ReverseRequests["scm.provideHistoryItemChanges"]?.Run(
+		await ReverseRegistry.Requests["scm.provideHistoryItemChanges"]?.Run(
 			{ handle: 7, historyItemID: "h1" },
 
 			State,
 		);
 
-		await ReverseRequests["ExtHostSCM$provideHistoryItemRefs"]?.Run(
+		await ReverseRegistry.Requests["ExtHostSCM$provideHistoryItemRefs"]?.Run(
 			{ handle: "7", historyItemRefs: ["r1"] },
 
 			State,
 		);
 
-		await ReverseRequests[
+		await ReverseRegistry.Requests[
 			"scm.resolveHistoryItemChangeRangeChatContext"
 		]?.Run({ handle: 7, historyItemID: "h1", path: "a.ts" }, State);
 
@@ -453,13 +374,13 @@ describe("generated reverse adapters", () => {
 		]);
 
 		await expect(
-			ReverseRequests["scm.resolveHistoryItem"]!.Run({}, State),
+			ReverseRegistry.Requests["scm.resolveHistoryItem"]!.Run({}, State),
 		).rejects.toThrow(
 			"Cocoon:Reverse:MissingHandle:scm.resolveHistoryItem",
 		);
 
 		await expect(
-			ReverseRequests["ExtHostSCM$resolveHistoryItem"]!.Run(
+			ReverseRegistry.Requests["ExtHostSCM$resolveHistoryItem"]!.Run(
 				{ handle: 7 },
 
 				State,
@@ -469,7 +390,7 @@ describe("generated reverse adapters", () => {
 		);
 
 		await expect(
-			ReverseRequests[
+			ReverseRegistry.Requests[
 				"ExtHostSCM$resolveHistoryItemChangeRangeChatContext"
 			]!.Run({ handle: 7, historyItemID: "h1" }, State),
 		).rejects.toThrow(
