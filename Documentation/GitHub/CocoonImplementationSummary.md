@@ -307,7 +307,7 @@ to bundle the self-contained Bootstrap entries.
 - **Not the policy or health owner.** [Mountain][Mountain] ⛰️ owns policy,
   state, the health monitor, and restart. A crash in the hosted extension host
   exits the [Cocoon][Cocoon] 🦋 process; [Mountain][Mountain] ⛰️ restarts it.
-- **Not the UI.** [`Wind`][Wind] 🍃 and [Sky][Sky] 🌌 own the UI and channel
+- **Not the UI.** [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌 own the UI and channel
   bridge. Window and dialog calls travel through [Mountain][Mountain] ⛰️.
 - **Not [Grove][Grove] 🌳.** [Grove][Grove] 🌳 is the separate Rust/WASM
   extension host (`Provides: ["extension-host"]`, Wasmtime sandbox). It does not

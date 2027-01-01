@@ -223,7 +223,7 @@ at process start or module load, so a spelling change is a behavior change.
 
 - MainContext surfaces are `ExtHostRPC/<Shape>`; methods are `$<method>`, for
   example `ExtHostRPC/MainThreadCommandsShape/$getCommands`.
-- Reverse keys are the method names [Mountain][Mountain] ⛰️ or [Sky][Sky] 🌌
+- Reverse keys are the method names [Mountain][Mountain] ⛰️ or [`Sky`][Sky] 🌌
   sends on `cocoon:notify` or `cocoon:request`; keep the exact spelling,
   including compatibility aliases.
 - `@module` paths omit the `Source/` prefix and the `.ts` suffix, for example
@@ -341,7 +341,7 @@ header, and `Source/Export.ts` uses a `//` header.
 | Reverse route facts                                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Policy author                                             | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                        |
 | Route record and policy                                                   | [Vine][Vine] 🌿 and [Mountain][Mountain] ⛰️        | Mirror in `Source/Configuration/Route.ts`                 | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                         |
 | Policy, state, health, restart                                            | [Mountain][Mountain] ⛰️                            | Client and server boundary                                | Do not move policy or health ownership into [Cocoon][Cocoon] 🦋                                         |
-| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [Sky][Sky] 🌌                | Consumer                                                  | Do not render UI in [Cocoon][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️ |
+| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                  | Do not render UI in [Cocoon][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️ |
 | Rust/WASM extension host                                                  | [Grove][Grove] 🌳                                  | Separate Element                                          | Do not fold [Grove][Grove] into [Cocoon][Cocoon] 🦋's Node host                                         |
 | Build, update, and format CLI                                             | [Maintain][Maintain] 💪🏻                            | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                 |
 

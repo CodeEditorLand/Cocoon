@@ -40,7 +40,7 @@ reverse dispatch, configuration and variants, and failure and restart behavior.
 [Cocoon][Cocoon] 🦋 is the process that turns a compiled VS Code extension host
 into a Land Element. [Mountain][Mountain] ⛰️ owns policy, state, the health
 monitor, and process restart; [`Rest`][Rest] ⛱️ owns the compiled VS Code tree;
-[`Wind`][Wind] 🍃 and [Sky][Sky] 🌌 own the UI and the channel bridge;
+[`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌 own the UI and the channel bridge;
 [Cocoon][Cocoon] 🦋 owns the hosting boundary and the two protocol directions
 between them.
 
@@ -85,7 +85,7 @@ graph LR
   [Cocoon][Cocoon] 🦋 is loopback-only, token-authenticated, and optionally
   TLS-wrapped. [Cocoon][Cocoon] 🦋's own gRPC server is cleartext HTTP/2; TLS
   termination is [Mountain][Mountain] ⛰️'s responsibility.
-- **[`Wind`][Wind] 🍃 and [Sky][Sky] 🌌** own the UI and the channel bridge.
+- **[`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌** own the UI and the channel bridge.
   [Cocoon][Cocoon] 🦋 does not render UI; window and dialog calls travel through
   [Mountain][Mountain] ⛰️.
 - [**Grove**][Grove] 🌳 is the separate Rust/WASM extension host
@@ -588,7 +588,7 @@ the same data shapes for runtime updates.
 `DispatchNotification`, `ReverseRegistry`, `ReverseRequests`, and
 `ReverseNotifications`. The runtime dispatch tables are derived from the
 generated `ReverseRoutes` rows and keyed by the method name
-[Mountain][Mountain] ⛰️ or [Sky][Sky] 🌌 passes to `cocoon:notify` or
+[Mountain][Mountain] ⛰️ or [`Sky`][Sky] 🌌 passes to `cocoon:notify` or
 `cocoon:request` (the row and key counts are the generated `ReverseRoutes.ts`
 exports: 345 notifications and 336 requests over 677 distinct routes, 681 rows,
 after `Maintain Codegen Reverse`); the generated `ReverseProtocol.ts` proxies

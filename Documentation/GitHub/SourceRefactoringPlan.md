@@ -209,7 +209,7 @@ sequenceDiagram
 
 ### Reverse call flow
 
-1. [Mountain][Mountain] ⛰️ or [Sky][Sky] 🌌 calls
+1. [Mountain][Mountain] ⛰️ or [`Sky`][Sky] 🌌 calls
    `/Vine.CocoonService/ProcessMountainRequest` or
    `/Vine.CocoonService/SendMountainNotification` on the [Cocoon][Cocoon] 🦋
    server.

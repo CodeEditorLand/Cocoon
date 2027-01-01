@@ -276,7 +276,7 @@ filtering.
   ambiguous-name fallbacks). `RelayParameters` normalizes positional ext-host
   arguments into [Mountain][Mountain] ⛰️'s object payloads.
 - Provider and UI captures: decoration, URI-handler, and task-provider
-  registrations; quick-input and testing event queues for [Sky][Sky] 🌌; local
+  registrations; quick-input and testing event queues for [`Sky`][Sky] 🌌; local
   quick-open answers; `showTextDocument` editor-id resolution through
   `EditorFlow`; base64 encoding for webview `$postMessage` buffers and chat
   buffers; `DecodeDropFileData` revival of `VSBuffer` replies.

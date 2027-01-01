@@ -395,7 +395,7 @@ review against the source tree.
 | Compiled VS Code tree                             | [`Rest`][Rest] ⛱️                                    | Consumer and host                                                                              | [`Rest`][Rest] owner                                                                             |
 | [Vine][Vine] 🌿 route and protocol                | [Vine][Vine] and [Mountain][Mountain] ⛰️           | Mirror in `Source/Configuration/Route.ts`                                                      | Vine/Mountain owner for the contract; [Cocoon][Cocoon] 🦋 for the mirror                       |
 | Policy, state, health, restart                    | [Mountain][Mountain] ⛰️                            | Client and server boundary                                                                     | [Mountain][Mountain] owner                                                                     |
-| UI and channel bridge                             | [`Wind`][Wind] 🍃 and [Sky][Sky] 🌌                | Consumer                                                                                       | Wind/Sky owner                                                                                 |
+| UI and channel bridge                             | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                                                       | Wind/Sky owner                                                                                 |
 | Rust/WASM extension host                          | [Grove][Grove] 🌳                                  | Separate Element                                                                               | [Grove][Grove] owner                                                                           |
 | Build, update, and format CLI                     | [Maintain][Maintain] 💪🏻                            | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts                                      | [Maintain][Maintain] owner for the CLI; [Cocoon][Cocoon] for its scripts                       |
 
@@ -449,7 +449,7 @@ a change is:
 - Do not add a process-wide state map without a reset path or a documented
   fallback reason.
 - Do not put UI rendering or window state in [Cocoon][Cocoon] 🦋; that belongs
-  to [`Wind`][Wind] 🍃 and [Sky][Sky] 🌌 through [Mountain][Mountain] ⛰️.
+  to [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌 through [Mountain][Mountain] ⛰️.
 - Do not reimplement the `vscode` API; [`Rest`][Rest] ⛱️ owns the extension host.
 - Do not add a default child process; hosting is selected by the route and
   environment.
