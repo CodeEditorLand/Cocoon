@@ -32,8 +32,6 @@ const ProfilePresets: ReadonlyArray<readonly [string, string]> = [
 
 	["oxc-bundle", "Bundled"],
 
-	["swc-bundle", "Bundled"],
-
 	["debug-bundled", "Bundled"],
 
 	["debug-embedded", "Embedded"],
