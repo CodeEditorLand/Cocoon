@@ -10,6 +10,20 @@ export const Vendor = "land";
 /** One wire chat role word. */
 export type LanguageModelEndpointRole = "system" | "user" | "assistant" | "tool";
 
+/** The stock `LanguageModelChatCapabilities` row: image input and tool calling support. */
+export type LanguageModelEndpointCapabilities = {
+	readonly imageInput?: boolean;
+
+	readonly toolCalling?: boolean | number;
+};
+
+/** One pricing row of the stock model picker (`cost` per million tokens). */
+export type LanguageModelEndpointPricing = {
+	readonly inputPricePerMillion?: number;
+
+	readonly outputPricePerMillion?: number;
+};
+
 /** One model row from `languageModelEndpoint:describe`. */
 export type LanguageModelEndpointModel = {
 	readonly id: string;
@@ -22,9 +36,17 @@ export type LanguageModelEndpointModel = {
 
 	readonly tooltip?: string;
 
+	readonly detail?: string;
+
 	readonly maxInputTokens: number;
 
 	readonly maxOutputTokens: number;
+
+	readonly capabilities?: LanguageModelEndpointCapabilities;
+
+	readonly configurationSchema?: Record<string, unknown>;
+
+	readonly pricing?: LanguageModelEndpointPricing;
 };
 
 /** One wire chat message. */
@@ -160,18 +182,56 @@ export type StockResponseOptions = {
 /** Progress sink the stock `provideLanguageModelChatResponse` callback reports to. */
 export type StockResponseProgress = { readonly report: (Part: unknown) => void };
 
+/** One minimal cancellation token shape (`isCancellationRequested`). */
+export type StockToken = { readonly isCancellationRequested?: boolean };
+
+/** Throws when the stock cancellation token has already been cancelled. */
+function AssertNotCancelled(Token?: StockToken): void {
+	if (Token?.isCancellationRequested) {
+		throw new Error("language model request cancelled");
+	}
+}
+
+/** Creates the `onDidChangeLanguageModelChatInformation` event: one `Fire` broadcast to every listener. */
+export function CreateModelEndpointChangeEvent(): {
+	readonly Event: (Listener: () => void) => { readonly dispose: () => void };
+	readonly Fire: () => void;
+} {
+	const Listeners = new Set<() => void>();
+
+	return {
+		Event: (Listener: () => void) => {
+			Listeners.add(Listener);
+
+			return { dispose: () => Listeners.delete(Listener) };
+		},
+
+		Fire: () => {
+			for (const Listener of Listeners) {
+				Listener();
+			}
+		},
+	};
+}
+
 /** Creates the stock `LanguageModelChatProvider` callbacks over the endpoint wire. */
 export default function CreateModelEndpointProvider(
 	Call: LanguageModelEndpointCall,
 
 	TextPart: (Value: string) => unknown,
 ) {
+	const Change = CreateModelEndpointChangeEvent();
+
 	return {
+		onDidChangeLanguageModelChatInformation: Change.Event,
+
 		provideLanguageModelChatInformation: async (
 			_Options?: { readonly silent?: boolean },
 
-			_Token?: unknown,
+			Token?: StockToken,
 		): Promise<readonly LanguageModelEndpointModel[]> => {
+			AssertNotCancelled(Token);
+
 			const Description = await Call.Describe();
 
 			return Description.configured ? Description.models : [];
@@ -186,8 +246,10 @@ export default function CreateModelEndpointProvider(
 
 			Progress?: StockResponseProgress,
 
-			_Token?: unknown,
+			Token?: StockToken,
 		): Promise<void> => {
+			AssertNotCancelled(Token);
+
 			const Description = await Call.Describe();
 
 			if (!Description.configured) {
@@ -205,7 +267,11 @@ export default function CreateModelEndpointProvider(
 					? { model: Model.id, messages: Mapped }
 					: { model: Model.id, messages: Mapped, maxTokens: MaxTokens };
 
+			AssertNotCancelled(Token);
+
 			const Answer = await Call.Complete(Request);
+
+			AssertNotCancelled(Token);
 
 			if (
 				Progress &&
@@ -222,8 +288,10 @@ export default function CreateModelEndpointProvider(
 
 			Text: string | StockMessage,
 
-			_Token?: unknown,
+			_Token?: StockToken,
 		): Promise<number> => {
+			AssertNotCancelled(_Token);
+
 			const Value = typeof Text === "string" ? Text : MessageText(Text?.content);
 
 			return Math.max(1, Math.ceil(Value.length / 4));
