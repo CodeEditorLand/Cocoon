@@ -1,6 +1,6 @@
-# [Cocoon][Cocoon] 🦋 Source Conventions
+# [`Cocoon`][Cocoon] 🦋 Source Conventions
 
-This document records the source conventions the [Cocoon][Cocoon] 🦋 tree
+This document records the source conventions the [`Cocoon`][Cocoon] 🦋 tree
 follows: file and export shape, directory taxonomy, naming, module headers,
 barrel and import rules, ownership boundaries, error and state conventions, and
 the gates that keep them true. It is the style and boundary reference for
@@ -42,12 +42,12 @@ The authority order for a change is:
    `Source/Protocol/Generated/MainThreadProtocol.ts` is the generated table for
    MainContext identifiers, methods, ownership, kinds, and evidence; Maintain
    Codegen `MainThreadProtocol` owns the Cocoon table.
-3. **Authored [Cocoon][Cocoon] 🦋 policy.**
+3. **Authored [`Cocoon`][Cocoon] 🦋 policy.**
    `Source/Protocol/Generated/ReversePolicy.ts` (authored policy plus the
    regenerated `RouteFacts` parity section), `Source/Configuration/Route.ts`,
-   and `Source/Configuration/Variants.ts` hold the policy [Cocoon][Cocoon] 🦋
+   and `Source/Configuration/Variants.ts` hold the policy [`Cocoon`][Cocoon] 🦋
    applies.
-4. **[Cocoon][Cocoon] 🦋 implementation and tests.** Module headers, source, and
+4. **[`Cocoon`][Cocoon] 🦋 implementation and tests.** Module headers, source, and
    `Test/` gates prove the current behavior.
 
 > [!IMPORTANT]
@@ -313,7 +313,7 @@ header, and `Source/Export.ts` uses a `//` header.
   `Source/Protocol/Generated/MainThreadProtocol.ts` table (the source import
   uses the ESM `.js` specifier); it does not copy the table.
 - `Source/Export.ts` is a scanned contract file. Keep its dialect and payload
-  rows stable; [Exchange][Exchange] 🔁 reads it and it is not a runtime
+  rows stable; [`Exchange`][Exchange] 🔁 reads it and it is not a runtime
   registry.
 - Generated files are imported, not edited. Regenerate them through their owner:
   `Maintain Codegen MainThreadProtocol` for
@@ -333,17 +333,17 @@ header, and `Source/Export.ts` uses a `//` header.
 
 ### Cross-Element ownership
 
-| Area                                                                      | Owner                                              | [Cocoon][Cocoon] 🦋's role                                | Change rule                                                                                             |
+| Area                                                                      | Owner                                              | [`Cocoon`][Cocoon] 🦋's role                                | Change rule                                                                                             |
 | ------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Compiled VS Code tree                                                     | [`Rest`][Rest] ⛱️                                    | Consumer and host                                         | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it                               |
-| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [`Rest`][Rest] ⛱️                                    | Hosted code                                               | Do not reimplement the `vscode` API in [Cocoon][Cocoon] 🦋                                              |
+| `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [`Rest`][Rest] ⛱️                                    | Hosted code                                               | Do not reimplement the `vscode` API in [`Cocoon`][Cocoon] 🦋                                              |
 | MainContext generated table                                               | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer                                                  | Regenerate; do not hand-edit `Source/Protocol/Generated/MainThreadProtocol.ts`                          |
 | Reverse route facts                                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Policy author                                             | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                        |
 | Route record and policy                                                   | [Vine][Vine] 🌿 and [Mountain][Mountain] ⛰️        | Mirror in `Source/Configuration/Route.ts`                 | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                         |
-| Policy, state, health, restart                                            | [Mountain][Mountain] ⛰️                            | Client and server boundary                                | Do not move policy or health ownership into [Cocoon][Cocoon] 🦋                                         |
-| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                  | Do not render UI in [Cocoon][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️ |
-| Rust/WASM extension host                                                  | [Grove][Grove] 🌳                                  | Separate Element                                          | Do not fold [Grove][Grove] into [Cocoon][Cocoon] 🦋's Node host                                         |
-| Build, update, and format CLI                                             | [Maintain][Maintain] 💪🏻                            | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                 |
+| Policy, state, health, restart                                            | [Mountain][Mountain] ⛰️                            | Client and server boundary                                | Do not move policy or health ownership into [`Cocoon`][Cocoon] 🦋                                         |
+| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                  | Do not render UI in [`Cocoon`][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️ |
+| Rust/WASM extension host                                                  | [Grove][Grove] 🌳                                  | Separate Element                                          | Do not fold [Grove][Grove] into [`Cocoon`][Cocoon] 🦋's Node host                                         |
+| Build, update, and format CLI                                             | [Maintain][Maintain] 💪🏻                            | [`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                 |
 
 ### Cocoon-internal ownership
 
@@ -409,7 +409,7 @@ route.
 - **Process-wide:** Relay provider and quick-input capture is the fallback for
   handles a dispatcher has not seen. `StartHost` resets Relay state for a new
   protocol session.
-- **Lifecycle cell:** one cell per [Cocoon][Cocoon] 🦋 process records
+- **Lifecycle cell:** one cell per [`Cocoon`][Cocoon] 🦋 process records
   `Running -> ShutdownRequested|Reloading -> Deactivating -> Flushed -> Exited`,
   plus `Reattached`. `StartHost` resets it for each session. Invalid transitions
   log a warning instead of corrupting the cell.
@@ -499,7 +499,7 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
   the route smokes, and writes `Target/receipts/Build.json`.
 - `Target/**` and `Configuration/**` are build outputs. Do not edit them by
   hand.
-- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI. [Cocoon][Cocoon] 🦋
+- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI. [`Cocoon`][Cocoon] 🦋
   keeps its own build and smoke scripts: `Source/Run.sh`,
   `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`.
 

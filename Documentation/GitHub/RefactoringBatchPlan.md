@@ -1,6 +1,6 @@
-# [Cocoon][Cocoon] 🦋 Source Batch and Ownership Map
+# [`Cocoon`][Cocoon] 🦋 Source Batch and Ownership Map
 
-This map groups the [Cocoon][Cocoon] 🦋 source tree into the batches used for
+This map groups the [`Cocoon`][Cocoon] 🦋 source tree into the batches used for
 review, ownership, and change planning. Every batch lists the paths that exist
 in the tree, the entry points that expose it, the contract that binds it, and
 the owner who can approve a change. The batches are ownership groups, not a
@@ -30,14 +30,14 @@ build order.
 
 | Batch | Name                          | Paths                                                                                                                                                                        | Files                            | Owner                                        | Entry points                                                                                    |
 | ----- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 0     | Build and Configuration       | `Source/Configuration/**`, `Source/Export.ts`, `Source/Command.ts`, `Source/Command/**`, `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`, `Configuration/**` | 62 authored plus compiled output | [Cocoon][Cocoon] 🦋                          | `Source/Configuration/BundlePlan.ts`, scripts                                                   |
-| 1     | Process Entry and Hosting     | `Source/Bootstrap/**`                                                                                                                                                        | 35                               | [Cocoon][Cocoon] 🦋                          | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts`, `Worker.ts`, `Stdio.ts`           |
-| 2     | Protocol Boundaries           | `Source/Protocol/**`                                                                                                                                                         | 828                              | [Cocoon][Cocoon] 🦋                          | 15 top-level barrels plus `Source/Protocol/Generated/`                                          |
-| 3     | Handler Bridge                | `Source/Bridge/**`                                                                                                                                                           | 5                                | [Cocoon][Cocoon] 🦋                          | `Source/Bridge/MainContext.ts`                                                                  |
-| 4     | Diagnostics and Observability | `Source/Debug/**`, `Source/Hooks/**`, `Source/Telemetry/**`, `Source/Services/Dev/**`, `Source/Utility/Land/Fix/**`                                                          | 50                               | [Cocoon][Cocoon] 🦋                          | `Source/Debug/Server.ts`, `Source/Hooks/Enabled.ts`, `Source/Telemetry/OTLPBridge.ts`           |
-| 5     | Generated and Policy          | `Source/Protocol/Generated/**`                                                                                                                                               | 5                                | [Maintain][Maintain] 💪🏻, [Cocoon][Cocoon] 🦋 | `Source/Protocol/Generated/MainThreadProtocol.ts`, `Source/Protocol/Generated/ReversePolicy.ts` |
-| 6     | Verification                  | `Test/**`, `vitest.config.ts`, `tsconfig.check.json`, `tsconfig.json`                                                                                                        | 46 TS files                      | [Cocoon][Cocoon] 🦋                          | `Test/*.test.ts`, `vitest.config.ts`                                                            |
-| 7     | Documentation                 | `Documentation/GitHub/**`, `README.md`, `CHANGELOG.md`                                                                                                                       | -                                | [Cocoon][Cocoon] 🦋 docs                     | `Documentation/GitHub/README.md`                                                                |
+| 0     | Build and Configuration       | `Source/Configuration/**`, `Source/Export.ts`, `Source/Command.ts`, `Source/Command/**`, `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`, `Configuration/**` | 62 authored plus compiled output | [`Cocoon`][Cocoon] 🦋                          | `Source/Configuration/BundlePlan.ts`, scripts                                                   |
+| 1     | Process Entry and Hosting     | `Source/Bootstrap/**`                                                                                                                                                        | 35                               | [`Cocoon`][Cocoon] 🦋                          | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Child.ts`, `Worker.ts`, `Stdio.ts`           |
+| 2     | Protocol Boundaries           | `Source/Protocol/**`                                                                                                                                                         | 828                              | [`Cocoon`][Cocoon] 🦋                          | 15 top-level barrels plus `Source/Protocol/Generated/`                                          |
+| 3     | Handler Bridge                | `Source/Bridge/**`                                                                                                                                                           | 5                                | [`Cocoon`][Cocoon] 🦋                          | `Source/Bridge/MainContext.ts`                                                                  |
+| 4     | Diagnostics and Observability | `Source/Debug/**`, `Source/Hooks/**`, `Source/Telemetry/**`, `Source/Services/Dev/**`, `Source/Utility/Land/Fix/**`                                                          | 50                               | [`Cocoon`][Cocoon] 🦋                          | `Source/Debug/Server.ts`, `Source/Hooks/Enabled.ts`, `Source/Telemetry/OTLPBridge.ts`           |
+| 5     | Generated and Policy          | `Source/Protocol/Generated/**`                                                                                                                                               | 5                                | [Maintain][Maintain] 💪🏻, [`Cocoon`][Cocoon] 🦋 | `Source/Protocol/Generated/MainThreadProtocol.ts`, `Source/Protocol/Generated/ReversePolicy.ts` |
+| 6     | Verification                  | `Test/**`, `vitest.config.ts`, `tsconfig.check.json`, `tsconfig.json`                                                                                                        | 46 TS files                      | [`Cocoon`][Cocoon] 🦋                          | `Test/*.test.ts`, `vitest.config.ts`                                                            |
+| 7     | Documentation                 | `Documentation/GitHub/**`, `README.md`, `CHANGELOG.md`                                                                                                                       | -                                | [`Cocoon`][Cocoon] 🦋 docs                     | `Documentation/GitHub/README.md`                                                                |
 
 > [!NOTE]
 >
@@ -66,7 +66,7 @@ build order.
 - `Source/Configuration/BundlePlan.ts` writes the define and target files that
   `Rest Bundle` reads.
 - `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs` are the
-  [Cocoon][Cocoon] 🦋 build and smoke scripts.
+  [`Cocoon`][Cocoon] 🦋 build and smoke scripts.
 
 **Contract:**
 
@@ -78,7 +78,7 @@ build order.
   row, including the `WASM` row with `Supported: false`.
 - `Source/Export.ts` declares the export dialect and payload contracts
   (`cocoon.ext-host@0.1|protocol,relay,service`) scanned by
-  [Exchange][Exchange] 🔁; it is not a runtime registry.
+  [`Exchange`][Exchange] 🔁; it is not a runtime registry.
 - `Configuration/**` is compiled output. Do not edit `Configuration/*.js` by
   hand; build it from `Source/Configuration` with `Rest Compile`.
 
@@ -116,7 +116,7 @@ Interface, Type, and Value directories.
 - `TransportPlan()` and `SocketSource()` select `Pipe`, `Bridge`,
   `InheritedSocket`, `MessagePort`, or `Stdio`. `WebWorker` requires
   `MessagePort`; `MessagePort` requires `WebWorker` hosting.
-- `Main.ts` is the only composition root that starts the [Cocoon][Cocoon] 🦋
+- `Main.ts` is the only composition root that starts the [`Cocoon`][Cocoon] 🦋
   [Vine][Vine] 🌿 server on the listener path and imports [`Rest`][Rest] ⛱️'s
   extension host in-process. It sets `LAND_VSCODE_OUT`,
   `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID`, and `_VSCODE_FILE_ROOT`.
@@ -272,7 +272,7 @@ behavior, and build-option gates; `Test/Boundary.test.ts` and
 | `Source/Protocol/Generated/MainThreadProtocol.ts` | Generated         | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Regenerate from Rest protocol facts and the typed Maintain policy; do not hand-edit   |
 | `Source/Protocol/Generated/ReverseProtocol.ts`    | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Regenerate from the Rest protocol facts; do not hand-edit                             |
 | `Source/Protocol/Generated/ReverseAdapters.ts`    | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Regenerate from the derived reverse route rows; do not hand-edit                      |
-| `Source/Protocol/Generated/ReversePolicy.ts`      | Authored + parity | [Cocoon][Cocoon] 🦋                                | Edit the policy, then run `Maintain Codegen Reverse`                                  |
+| `Source/Protocol/Generated/ReversePolicy.ts`      | Authored + parity | [`Cocoon`][Cocoon] 🦋                                | Edit the policy, then run `Maintain Codegen Reverse`                                  |
 | `Source/Protocol/Generated/ReverseRoutes.ts`      | Generated         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Regenerate from the policy, [`Rest`][Rest] ⛱️ protocol facts, and Mountain/Vine senders |
 
 **Contract:**
@@ -362,7 +362,7 @@ documentation set is:
   must resolve to an existing document.
 - Tables, diagrams, callouts, and code-block labels follow the GitHub
   documentation style: H1 title, `---`, a numbered `## Table of Contents`,
-  `---`, H2 sections with emoji, and the standard [Cocoon][Cocoon] 🦋 footer.
+  `---`, H2 sections with emoji, and the standard [`Cocoon`][Cocoon] 🦋 footer.
 - A documentation change that describes a behavior change is reviewed with the
   matching source batch.
 
@@ -373,36 +373,36 @@ review against the source tree.
 
 ## Ownership Matrix 👥
 
-| Path or surface                                   | Owner                                              | [Cocoon][Cocoon] 🦋's authority                                                                | Approval for a change                                                                          |
+| Path or surface                                   | Owner                                              | [`Cocoon`][Cocoon] 🦋's authority                                                                | Approval for a change                                                                          |
 | ------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `Source/Configuration/**`                         | [Cocoon][Cocoon] 🦋                                | Owns the route mirror and the derived variant projection                                       | [Cocoon][Cocoon] reviewer; parity test with Vine/Mountain                                      |
-| `Source/Bootstrap/**`                             | [Cocoon][Cocoon] 🦋                                | Owns process entry, hosting, and handshake port                                                | [Cocoon][Cocoon] reviewer                                                                      |
-| `Source/Protocol/**`                              | [Cocoon][Cocoon] 🦋                                | Owns MainContext, Relay, Reverse, Drive, InitData, Server, Socket, EditorFlow, ReverseDefaults | [Cocoon][Cocoon] reviewer; protocol changes also review Rest facts and Maintain Codegen owners |
-| `Source/Bridge/**`                                | [Cocoon][Cocoon] 🦋                                | Owns handler wiring only                                                                       | [Cocoon][Cocoon] reviewer                                                                      |
-| `Source/Debug/**`                                 | [Cocoon][Cocoon] 🦋                                | Owns the loopback inspection server                                                            | [Cocoon][Cocoon] reviewer                                                                      |
-| `Source/Hooks/**`                                 | [Cocoon][Cocoon] 🦋                                | Owns hook gating and forwarding                                                                | [Cocoon][Cocoon] reviewer                                                                      |
-| `Source/Telemetry/**`                             | [Cocoon][Cocoon] 🦋                                | Owns OTLP configuration and export                                                             | [Cocoon][Cocoon] reviewer                                                                      |
-| `Source/Services/Dev/**`                          | [Cocoon][Cocoon] 🦋                                | Owns the `[DEV:<TAG>]` logger                                                                  | [Cocoon][Cocoon] reviewer                                                                      |
-| `Source/Utility/Land/Fix/**`                      | [Cocoon][Cocoon] 🦋                                | Owns the `[LandFix:<Tag>]` logger                                                              | [Cocoon][Cocoon] reviewer                                                                      |
-| `Source/Export.ts`                                | [Cocoon][Cocoon] 🦋 and [Exchange][Exchange] 🔁    | Declares the export dialect and payload contracts                                              | [Cocoon][Cocoon] reviewer; [Exchange][Exchange] scan must still resolve                        |
-| `Source/Protocol/Generated/ReversePolicy.ts`      | [Cocoon][Cocoon] 🦋                                | Authored policy input plus generated `RouteFacts` parity output                                | [Cocoon][Cocoon] reviewer; regenerate `ReverseRoutes.ts`                                       |
+| `Source/Configuration/**`                         | [`Cocoon`][Cocoon] 🦋                                | Owns the route mirror and the derived variant projection                                       | [`Cocoon`][Cocoon] reviewer; parity test with Vine/Mountain                                      |
+| `Source/Bootstrap/**`                             | [`Cocoon`][Cocoon] 🦋                                | Owns process entry, hosting, and handshake port                                                | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Source/Protocol/**`                              | [`Cocoon`][Cocoon] 🦋                                | Owns MainContext, Relay, Reverse, Drive, InitData, Server, Socket, EditorFlow, ReverseDefaults | [`Cocoon`][Cocoon] reviewer; protocol changes also review Rest facts and Maintain Codegen owners |
+| `Source/Bridge/**`                                | [`Cocoon`][Cocoon] 🦋                                | Owns handler wiring only                                                                       | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Source/Debug/**`                                 | [`Cocoon`][Cocoon] 🦋                                | Owns the loopback inspection server                                                            | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Source/Hooks/**`                                 | [`Cocoon`][Cocoon] 🦋                                | Owns hook gating and forwarding                                                                | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Source/Telemetry/**`                             | [`Cocoon`][Cocoon] 🦋                                | Owns OTLP configuration and export                                                             | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Source/Services/Dev/**`                          | [`Cocoon`][Cocoon] 🦋                                | Owns the `[DEV:<TAG>]` logger                                                                  | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Source/Utility/Land/Fix/**`                      | [`Cocoon`][Cocoon] 🦋                                | Owns the `[LandFix:<Tag>]` logger                                                              | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Source/Export.ts`                                | [`Cocoon`][Cocoon] 🦋 and [`Exchange`][Exchange] 🔁    | Declares the export dialect and payload contracts                                              | [`Cocoon`][Cocoon] reviewer; [`Exchange`][Exchange] scan must still resolve                        |
+| `Source/Protocol/Generated/ReversePolicy.ts`      | [`Cocoon`][Cocoon] 🦋                                | Authored policy input plus generated `RouteFacts` parity output                                | [`Cocoon`][Cocoon] reviewer; regenerate `ReverseRoutes.ts`                                       |
 | `Source/Protocol/Generated/ReverseRoutes.ts`      | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Generated output                                                                               | Regenerate; do not hand-edit                                                                   |
 | `Source/Protocol/Generated/MainThreadProtocol.ts` | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer of the generated MainContext table                                                    | Regenerate; do not hand-edit                                                                   |
 | `Configuration/*.js`                              | [`Rest`][Rest] ⛱️ Compile                            | Compiled output from `Source/Configuration`                                                    | Rebuild; do not hand-edit                                                                      |
 | `Target/**`                                       | [`Rest`][Rest] ⛱️ Compile and [`Rest`][Rest] Bundle    | Build output                                                                                   | Rebuild; not source                                                                            |
-| `Test/**`                                         | [Cocoon][Cocoon] 🦋                                | Owns gates and fixtures                                                                        | [Cocoon][Cocoon] reviewer                                                                      |
-| `Documentation/GitHub/**`                         | [Cocoon][Cocoon] 🦋 docs                           | Owns current documentation                                                                     | [Cocoon][Cocoon] docs reviewer                                                                 |
+| `Test/**`                                         | [`Cocoon`][Cocoon] 🦋                                | Owns gates and fixtures                                                                        | [`Cocoon`][Cocoon] reviewer                                                                      |
+| `Documentation/GitHub/**`                         | [`Cocoon`][Cocoon] 🦋 docs                           | Owns current documentation                                                                     | [`Cocoon`][Cocoon] docs reviewer                                                                 |
 | Compiled VS Code tree                             | [`Rest`][Rest] ⛱️                                    | Consumer and host                                                                              | [`Rest`][Rest] owner                                                                             |
-| [Vine][Vine] 🌿 route and protocol                | [Vine][Vine] and [Mountain][Mountain] ⛰️           | Mirror in `Source/Configuration/Route.ts`                                                      | Vine/Mountain owner for the contract; [Cocoon][Cocoon] 🦋 for the mirror                       |
+| [Vine][Vine] 🌿 route and protocol                | [Vine][Vine] and [Mountain][Mountain] ⛰️           | Mirror in `Source/Configuration/Route.ts`                                                      | Vine/Mountain owner for the contract; [`Cocoon`][Cocoon] 🦋 for the mirror                       |
 | Policy, state, health, restart                    | [Mountain][Mountain] ⛰️                            | Client and server boundary                                                                     | [Mountain][Mountain] owner                                                                     |
 | UI and channel bridge                             | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                                                       | Wind/Sky owner                                                                                 |
 | Rust/WASM extension host                          | [Grove][Grove] 🌳                                  | Separate Element                                                                               | [Grove][Grove] owner                                                                           |
-| Build, update, and format CLI                     | [Maintain][Maintain] 💪🏻                            | [Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts                                      | [Maintain][Maintain] owner for the CLI; [Cocoon][Cocoon] for its scripts                       |
+| Build, update, and format CLI                     | [Maintain][Maintain] 💪🏻                            | [`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts                                      | [Maintain][Maintain] owner for the CLI; [`Cocoon`][Cocoon] for its scripts                       |
 
 > [!IMPORTANT]
 >
 > Ownership is about change authority, not code location. A change in
-> [Cocoon][Cocoon] 🦋 that alters a [`Rest`][Rest] ⛱️ protocol fact, a
+> [`Cocoon`][Cocoon] 🦋 that alters a [`Rest`][Rest] ⛱️ protocol fact, a
 > Maintain-generated table, a [Vine][Vine] 🌿 route row, or a
 > [Mountain][Mountain] ⛰️ policy needs the owner of that surface in review even
 > when the edit lands in `Source/`.
@@ -435,7 +435,7 @@ a change is:
 | Handshake or socket behavior               | Batch 2 (`Handshake.ts`/`Socket.ts`), Batch 1 (`Port.ts`/`Main.ts`)                                                                          | `Test/Handshake.test.ts`, `Test/Socket.test.ts`                                                     |
 | Editor flow or reverse state               | Batch 2 (`EditorFlow.ts`, `Reverse.ts`, `ReverseDefaults.ts`)                                                                                | `Test/Reverse.test.ts`, `Test/ReverseDefaults.test.ts`                                              |
 | Telemetry, debug, or logging               | Batch 4 (`Source/Debug`, `Source/Hooks`, `Source/Telemetry`, `Source/Services/Dev`, `Source/Utility/Land/Fix`)                               | `Test/Runtime.test.ts`                                                                              |
-| Export surface                             | Batch 0 (`Source/Export.ts`), Batch 2 (if the runtime surface changes)                                                                       | `Test/MainContext.test.ts`, `Test/Boundary.test.ts`, [Exchange][Exchange] 🔁 scan                   |
+| Export surface                             | Batch 0 (`Source/Export.ts`), Batch 2 (if the runtime surface changes)                                                                       | `Test/MainContext.test.ts`, `Test/Boundary.test.ts`, [`Exchange`][Exchange] 🔁 scan                   |
 | Documentation only                         | Batch 7                                                                                                                                      | Path/link checks, Prettier `--check`                                                                |
 
 ### Boundaries not to cross
@@ -448,7 +448,7 @@ a change is:
   `Source/Protocol`; the protocol boundary is the single owner.
 - Do not add a process-wide state map without a reset path or a documented
   fallback reason.
-- Do not put UI rendering or window state in [Cocoon][Cocoon] 🦋; that belongs
+- Do not put UI rendering or window state in [`Cocoon`][Cocoon] 🦋; that belongs
   to [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌 through [Mountain][Mountain] ⛰️.
 - Do not reimplement the `vscode` API; [`Rest`][Rest] ⛱️ owns the extension host.
 - Do not add a default child process; hosting is selected by the route and
@@ -483,7 +483,7 @@ a change is:
 - [ ] `node_modules/.bin/prettier.cmd --check` passes on changed files.
 - [ ] Documentation paths and links resolve; documentation describes current
       state and current paths.
-- [ ] `Source/Export.ts` still resolves for [Exchange][Exchange] 🔁 if the
+- [ ] `Source/Export.ts` still resolves for [`Exchange`][Exchange] 🔁 if the
       export surface changed.
 
 ---

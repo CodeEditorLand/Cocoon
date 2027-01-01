@@ -1,6 +1,6 @@
-# [Cocoon][Cocoon] 🦋 - Single-Process Node Extension Host
+# [`Cocoon`][Cocoon] 🦋 - Single-Process Node Extension Host
 
-[Cocoon][Cocoon] 🦋 is the Node.js extension-host Element of CodeEditorLand. It
+[`Cocoon`][Cocoon] 🦋 is the Node.js extension-host Element of CodeEditorLand. It
 hosts the vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️ in a single
 process; it does not reimplement the `vscode` API.
 
@@ -25,7 +25,7 @@ checklist.
 - **Single process (default).** `Source/Bootstrap/Implementation/Cocoon/Main.ts`
   is the composition root. On the default `CocoonInProcess` route it owns a
   named pipe/socket (or an inherited socket); in Listen mode it starts the
-  [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server on
+  [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server on
   `127.0.0.1:${COCOON_GRPC_PORT || 50052}`, imports [`Rest`][Rest] ⛱️'s compiled
   `extensionHostProcess.js` entry, performs the `Ready`/`Initialized` handshake
   over `RPCProtocol`, and drives the extension host. The default path has no
@@ -35,7 +35,7 @@ checklist.
 - **Vanilla extension host.** The host is Microsoft's own compiled code, found
   through `LAND_VSCODE_OUT`, the `@codeeditorland/rest` package's
   `Target/Microsoft/VSCode/out`, or the relative [`Rest`][Rest] ⛱️ and Static
-  application candidates. [Cocoon][Cocoon] 🦋 classifies every `MainContext`
+  application candidates. [`Cocoon`][Cocoon] 🦋 classifies every `MainContext`
   method (`Source/Protocol/MainContext.ts`: 6 authored `Native` bootstrap
   replies, then the Maintain Codegen MainThreadProtocol generated
   `Source/Protocol/Generated/MainThreadProtocol.ts` rows - 89 shape rows over 86
@@ -64,16 +64,16 @@ checklist.
   OTLP mirror.
 - **Debug server.** `Source/Debug/Server.ts` binds loopback on
   `DebugServerPortCocoon` (default `9934`, `0` = ephemeral) only when
-  `DebugServer` selects the [Cocoon][Cocoon] 🦋 layer; `Ready()` resolves the
+  `DebugServer` selects the [`Cocoon`][Cocoon] 🦋 layer; `Ready()` resolves the
   bound port and `Stop()` resolves after `close()`. `/health` exposes
   `bridge.MainContext`, `bridge.Lifecycle`, and `bridge.ReplyRouting` (wired by
   `Source/Bootstrap/Implementation/Cocoon/Main.ts`) plus `build`.
-- **Build.** [Cocoon][Cocoon] 🦋 configuration (`Source/Configuration/Route.ts`,
+- **Build.** [`Cocoon`][Cocoon] 🦋 configuration (`Source/Configuration/Route.ts`,
   `Source/Configuration/Variants.ts`, `Source/Configuration/BundlePlan.ts`)
   compiles to `Configuration/`. [`Rest`][Rest] ⛱️ is the compiler and bundler:
   `Rest Compile` (OXC) writes `Source/**/*.ts` to `Target/`, and `Rest Bundle`
   (Rolldown) produces the self-contained `Main`, `Child`, `Bridge`, and `Hooks`
-  entries through `Configuration/BundlePlan.js`. [Cocoon][Cocoon] 🦋 keeps its
+  entries through `Configuration/BundlePlan.js`. [`Cocoon`][Cocoon] 🦋 keeps its
   own scripts: `Source/Run.sh` (`pnpm Run`; dev compile + watch),
   `Source/prepublishOnly.sh` (configuration, source, and content bundles), and
   `Source/Smoke.mjs` (`pnpm smoke`; variant load checks + route smokes +
@@ -133,10 +133,10 @@ checklist.
 | `Source/Hooks/`                                       | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` (`none`, or a comma-separated hook list; unset/empty enables all)                                                                                                         |
 | `Source/Telemetry/OTLPBridge.ts`                      | Fire-and-forget OTLP span exporter                                                                                                                                                                                                                 |
 | `Source/Telemetry/Configuration.ts`                   | `Emit`/`Capture`/`Pipe` environment configuration                                                                                                                                                                                                  |
-| `Source/Debug/Server.ts`                              | Loopback inspection HTTP server for the [Cocoon][Cocoon] 🦋 layer                                                                                                                                                                                  |
+| `Source/Debug/Server.ts`                              | Loopback inspection HTTP server for the [`Cocoon`][Cocoon] 🦋 layer                                                                                                                                                                                  |
 | `Source/Services/Dev/Log.ts`                          | Tag-filtered `[DEV:<TAG>]` logger gated by `Trace`                                                                                                                                                                                                 |
 | `Source/Utility/Land/Fix/Log.ts`                      | Structured `[LandFix:<Tag>]` logger gated by `Mend`                                                                                                                                                                                                |
-| `Source/Export.ts`                                    | [Cocoon][Cocoon] 🦋 export dialect and payload contract declarations scanned by [Exchange][Exchange] 🔁                                                                                                                                            |
+| `Source/Export.ts`                                    | [`Cocoon`][Cocoon] 🦋 export dialect and payload contract declarations scanned by [`Exchange`][Exchange] 🔁                                                                                                                                            |
 | `Source/Run.sh`                                       | Dev compile + watch entry (`pnpm Run`)                                                                                                                                                                                                             |
 | `Source/prepublishOnly.sh`                            | Builds configuration, source, and the content bundles                                                                                                                                                                                              |
 | `Source/Smoke.mjs`                                    | Variant load checks, route smokes, and `Target/receipts/Build.json`                                                                                                                                                                                |
@@ -150,21 +150,21 @@ checklist.
 ## Boundaries 🧭
 
 - [Mountain][Mountain] ⛰️ owns policy, state, and the health monitor. A crash in
-  the hosted extension host exits the [Cocoon][Cocoon] 🦋 process;
+  the hosted extension host exits the [`Cocoon`][Cocoon] 🦋 process;
   [Mountain][Mountain] ⛰️ restarts it.
 - [`Rest`][Rest] ⛱️ owns the compiled VS Code tree, including
   `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, and `ExtHostContext`.
 - [Grove][Grove] 🌳 is the separate Rust/WASM extension host
   (`Provides: ["extension-host"]`, Wasmtime capability sandbox). It is not a
-  store and does not replace [Cocoon][Cocoon] 🦋's Node host for npm-based
+  store and does not replace [`Cocoon`][Cocoon] 🦋's Node host for npm-based
   extensions.
 - The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and
-  [Cocoon][Cocoon] 🦋 is loopback-only and token-authenticated; outbound Relay
-  follows the route policy and is optionally TLS-wrapped. [Cocoon][Cocoon] 🦋's
+  [`Cocoon`][Cocoon] 🦋 is loopback-only and token-authenticated; outbound Relay
+  follows the route policy and is optionally TLS-wrapped. [`Cocoon`][Cocoon] 🦋's
   inbound `Vine.CocoonService` server is cleartext HTTP/2 on loopback with the
   `x-vine-auth-token` check.
 - [Maintain][Maintain] 💪🏻 owns the build, update, and format CLI.
-  [Cocoon][Cocoon] 🦋 keeps its own `Source/Run.sh`, `Source/prepublishOnly.sh`,
+  [`Cocoon`][Cocoon] 🦋 keeps its own `Source/Run.sh`, `Source/prepublishOnly.sh`,
   and `Source/Smoke.mjs` scripts.
 
 ---

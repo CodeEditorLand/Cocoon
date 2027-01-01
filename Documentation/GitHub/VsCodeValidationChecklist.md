@@ -1,7 +1,7 @@
-# VS Code Source Validation Checklist for [Cocoon][Cocoon] 🦋
+# VS Code Source Validation Checklist for [`Cocoon`][Cocoon] 🦋
 
-This checklist validates that [Cocoon][Cocoon] 🦋 hosts the vanilla VS Code
-extension host compiled by [`Rest`][Rest] ⛱️. [Cocoon][Cocoon] 🦋 is not a
+This checklist validates that [`Cocoon`][Cocoon] 🦋 hosts the vanilla VS Code
+extension host compiled by [`Rest`][Rest] ⛱️. [`Cocoon`][Cocoon] 🦋 is not a
 reimplementation of the `vscode` API; the API surface comes from Microsoft's
 compiled code.
 
@@ -28,9 +28,9 @@ compiled code.
 
 | Side                       | What was read                                                                  | Where it lives                                                               |
 | -------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [Cocoon][Cocoon] 🦋 Source | Bootstrap, protocol boundaries, telemetry, debug, logging, build configuration | [Source](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source)       |
+| [`Cocoon`][Cocoon] 🦋 Source | Bootstrap, protocol boundaries, telemetry, debug, logging, build configuration | [Source](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source)       |
 | VS Code Source             | Compiled extension host, `RPCProtocol`, `MainContext`, `ExtHostContext`        | [`Rest`][Rest] ⛱️'s compiled tree (`Target/Microsoft/VSCode/out`)              |
-| [Vine][Vine] 🌿 protocol   | gRPC contract between [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋          | [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) |
+| [Vine][Vine] 🌿 protocol   | gRPC contract between [Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋          | [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) |
 
 **Validation focus:** the hosted entry point resolves, the handshake completes,
 the RPC context is wired, and no local `vscode` API implementation is present.
@@ -39,7 +39,7 @@ the RPC context is wired, and no local `vscode` API implementation is present.
 
 ## Hosted Entry Point 🚀
 
-| Check                             | [Cocoon][Cocoon] 🦋 implementation                                                                                                               | Status |
+| Check                             | [`Cocoon`][Cocoon] 🦋 implementation                                                                                                               | Status |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
 | Resolve [`Rest`][Rest] ⛱️ output    | `ResolveOut()` checks `LAND_VSCODE_OUT`, the `@codeeditorland/rest` package's `Target/Microsoft/VSCode/out`, and relative Rest/Static candidates | ✅     |
 | Require `extensionHostProcess.js` | Throws `Rest output not found; set LAND_VSCODE_OUT` when no candidate contains the compiled entry                                                | ✅     |
@@ -66,7 +66,7 @@ await import(
 
 ## Handshake 🤝
 
-| Check | [Cocoon][Cocoon] 🦋 implementation | Status | |
+| Check | [`Cocoon`][Cocoon] 🦋 implementation | Status | |
 --------------------------------- |
 ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -89,7 +89,7 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 
 ## MainContext and ExtHostContext 🔌
 
-| Check                              | [Cocoon][Cocoon] 🦋 implementation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Status |
+| Check                              | [`Cocoon`][Cocoon] 🦋 implementation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Status |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Register every `MainContext` entry | `RegisterMainContext(RPC, MainContext, Ledger)` through `Source/Bridge/MainContext.ts` `RegisterBridge` (`Source/Protocol/MainContext.ts`)                                                                                                                                                                                                                                                                                                                                                                                                     | ✅     |
 | `$getInitialState`                 | Forwards through the Relay hook to [Mountain][Mountain] ⛰️'s `getInitialState` route and returns the recorded `{ isActive, isFocused }`; falls back to `{ isActive: true, isFocused: true }` only when no hook is registered, the route is unmapped, or the reply is not an object                                                                                                                                                                                                                                                             | ✅     |
@@ -121,7 +121,7 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 
 ## Init Data 📦
 
-| Check                  | [Cocoon][Cocoon] 🦋 implementation                                                     | Status |
+| Check                  | [`Cocoon`][Cocoon] 🦋 implementation                                                     | Status |
 | ---------------------- | -------------------------------------------------------------------------------------- | ------ |
 | Explicit init file     | `LAND_INIT_DATA_FILE` wins when present and is normalized through `NormalizeInitData`  | ✅     |
 | Extension scan         | `LAND_EXTENSION_DIRS` or resolved extensions root                                      | ✅     |
@@ -135,7 +135,7 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 
 ## Telemetry 📡
 
-| Check             | [Cocoon][Cocoon] 🦋 implementation                                                                                                                                                                                                          | Status |
+| Check             | [`Cocoon`][Cocoon] 🦋 implementation                                                                                                                                                                                                          | Status |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | OTLP only         | `Source/Telemetry/OTLPBridge.ts` posts `resourceSpans` to `<Pipe>/v1/traces`                                                                                                                                                                | ✅     |
 | Dev opt-in        | `Emit && Capture && NODE_ENV !== "production"`                                                                                                                                                                                              | ✅     |
@@ -147,7 +147,7 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 
 ## Debug Server 🐞
 
-| Check               | [Cocoon][Cocoon] 🦋 implementation                                                                         | Status |
+| Check               | [`Cocoon`][Cocoon] 🦋 implementation                                                                         | Status |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
 | Loopback only       | Binds `127.0.0.1`                                                                                          | ✅     |
 | Configurable port   | `DebugServerPortCocoon` (default `9934`, `0` = ephemeral)                                                  | ✅     |
@@ -160,7 +160,7 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 
 ## Build 📦
 
-| Check               | [Cocoon][Cocoon] 🦋 implementation                                                                                                                                                 | Status |
+| Check               | [`Cocoon`][Cocoon] 🦋 implementation                                                                                                                                                 | Status |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Build configuration | `Source/Configuration/` (`Source/Configuration/Route.ts`, `Source/Configuration/Variants.ts`, `Source/Configuration/BundlePlan.ts`) compiled to `Configuration/`                   | ✅     |
 | Configuration build | `Source/prepublishOnly.sh` first stage (`Rest Compile --Input Source/Configuration --Output Configuration`)                                                                        | ✅     |
@@ -178,10 +178,10 @@ listen mode;`Stop()` runs in cleanup | ✅ | | Cleanup on signals |
 | Boundary                 | Owner                                                                                            | Status |
 | ------------------------ | ------------------------------------------------------------------------------------------------ | ------ |
 | Compiled VS Code tree    | [`Rest`][Rest] ⛱️                                                                                  | ✅     |
-| Extension host process   | [Cocoon][Cocoon] 🦋 (default `CocoonInProcess`; opt-in `CocoonChild`/`WebWorker`/`Stdio`)        | ✅     |
+| Extension host process   | [`Cocoon`][Cocoon] 🦋 (default `CocoonInProcess`; opt-in `CocoonChild`/`WebWorker`/`Stdio`)        | ✅     |
 | Native host and restart  | [Mountain][Mountain] ⛰️                                                                          | ✅     |
 | Rust/WASM extension host | [Grove][Grove] 🌳 (`Provides: ["extension-host"]`, Wasmtime sandbox; not a store)                | ✅     |
-| gRPC link                | [Vine][Vine] 🌿 (loopback, token, optional TLS; [Cocoon][Cocoon] 🦋 serves `Vine.CocoonService`) | ✅     |
+| gRPC link                | [Vine][Vine] 🌿 (loopback, token, optional TLS; [`Cocoon`][Cocoon] 🦋 serves `Vine.CocoonService`) | ✅     |
 | Build/update/format CLI  | [Maintain][Maintain] 💪🏻                                                                          | ✅     |
 
 ---

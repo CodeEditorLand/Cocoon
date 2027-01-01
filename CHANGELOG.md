@@ -1,6 +1,6 @@
-# Changelog - [Cocoon][Cocoon] 🦋
+# Changelog - [`Cocoon`][Cocoon] 🦋
 
-[Cocoon][Cocoon] 🦋 is our extension-host sidecar - the Node.js process
+[`Cocoon`][Cocoon] 🦋 is our extension-host sidecar - the Node.js process
 [Mountain][Mountain] ⛰️ spawns to run VS Code extensions through our
 Effect-TS-driven `vscode` API shim. This file records what we built in our
 voice, version by version. Format adapted from
@@ -8,7 +8,7 @@ voice, version by version. Format adapted from
 
 ## [v2.2] - Bundled-Electron Profile: Correctness Pass
 
-We brought [Cocoon][Cocoon] 🦋 to parity with the bundled workbench profile.
+We brought [`Cocoon`][Cocoon] 🦋 to parity with the bundled workbench profile.
 Everything in this section was about making sure events and shapes the workbench
 reaches for actually arrive.
 
@@ -72,7 +72,7 @@ extensions need.
   [Mountain][Mountain] ⛰️ (~221 lines added to `gRPCServerService`).
 - **Bidirectional language-provider sync** with [Mountain][Mountain] ⛰️ (~116
   lines): registration round-trips so the workbench sees the same provider list
-  [Cocoon][Cocoon] 🦋 does.
+  [`Cocoon`][Cocoon] 🦋 does.
 - **Platform abstraction layer** under `Source/Platform/`: `Environment.ts`,
   `Logger.ts`, `OS.ts`, `Process.ts`, `Service.ts`, `TypeConverter.ts`.
   Decouples cross-platform paths and process primitives from the Effect-TS
@@ -89,7 +89,7 @@ extensions need.
 
 ## [v2.0] - Editor Launch (Effect-TS Rewrite)
 
-The Effect-TS rewrite quarter. We took [Cocoon][Cocoon] 🦋 from a hand-rolled
+The Effect-TS rewrite quarter. We took [`Cocoon`][Cocoon] 🦋 from a hand-rolled
 imperative bootstrap to a layered runtime where every async boundary is
 structured.
 
@@ -116,7 +116,7 @@ structured.
 - **`Effect/ModuleInterceptor.ts`** (493 lines) - security sandboxing for
   `require('vscode')` and friends.
 - **`Services/EchoActionClient.ts`** (530 lines) - bidirectional action dispatch
-  into the [Echo][Echo] 📣 scheduler.
+  into the [`Echo`][Echo] 📣 scheduler.
 - **`Generated/Vine.ts`** (693 lines) - proto-loader generated types.
 - **`Scripts/compile-grpc-protocol.js`** (263 lines) - proto-compile helper.
 - **13 service interfaces** in `Interfaces/`: `IAPIFactory`,
@@ -148,9 +148,9 @@ We added `Source/IPC/` with `Generated.ts` (gRPC stubs) and the
 structural reorganisation. Effect 3.16.10 → 3.18.1, `@effect/platform` 0.87.1 →
 0.92.1, `@effect/platform-node` 0.88.3 → 0.98.2.
 
-## [v1.1] - Architecture Buildout ([Cocoon][Cocoon] 🦋 born from scratch)
+## [v1.1] - Architecture Buildout ([`Cocoon`][Cocoon] 🦋 born from scratch)
 
-The first quarter [Cocoon][Cocoon] 🦋 existed - roughly 400 commits and ~33k
+The first quarter [`Cocoon`][Cocoon] 🦋 existed - roughly 400 commits and ~33k
 lines landed.
 
 ### Added

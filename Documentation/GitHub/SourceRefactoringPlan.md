@@ -1,6 +1,6 @@
-# [Cocoon][Cocoon] 🦋 Source Reference
+# [`Cocoon`][Cocoon] 🦋 Source Reference
 
-This reference maps the [Cocoon][Cocoon] 🦋 source tree: where each module
+This reference maps the [`Cocoon`][Cocoon] 🦋 source tree: where each module
 lives, how data moves through the process and protocol boundaries, and what each
 subsystem owns. It describes the current paths under `Source/` and the generated
 boundaries that surround them.
@@ -70,7 +70,7 @@ Source/
 | `Source/Services`      | 2     | `Source/Services/Dev/Log.ts`                                                                                                   | `[DEV:<TAG>]` diagnostic logger                                                                                                       |
 | `Source/Telemetry`     | 15    | `Configuration.ts`, `OTLPBridge.ts`                                                                                            | OTLP configuration and fire-and-forget span export                                                                                    |
 | `Source/Utility`       | 1     | `Source/Utility/Land/Fix/Log.ts`                                                                                               | `[LandFix:<Tag>]` structured logger                                                                                                   |
-| `Source/Export.ts`     | 1     | -                                                                                                                              | Export dialect and payload contracts scanned by [Exchange][Exchange] 🔁                                                               |
+| `Source/Export.ts`     | 1     | -                                                                                                                              | Export dialect and payload contracts scanned by [`Exchange`][Exchange] 🔁                                                               |
 
 > [!NOTE]
 >
@@ -90,7 +90,7 @@ Source/
   `Source/prepublishOnly.sh` to write the define and target files for
   `Rest Bundle`.
 - `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs` are the
-  [Cocoon][Cocoon] 🦋 build and smoke scripts. [Maintain][Maintain] 💪🏻 owns the
+  [`Cocoon`][Cocoon] 🦋 build and smoke scripts. [Maintain][Maintain] 💪🏻 owns the
   build/update/format CLI.
 
 ---
@@ -113,7 +113,7 @@ directory.
 | `Rest.ts`                    | 2     | `Entry`, `ResolveOut`                                                                                                                                     | [`Rest`][Rest] ⛱️ output resolution and required extension-host entry                                      |
 | `Reverse.ts`                 | 461   | `CreateReverse`, `DispatchRequest`, `DispatchNotification`, `ReverseRequests`, `ReverseNotifications`                                                     | Reverse dispatch from Mountain/Sky methods onto `ExtHostContext` proxies                                 |
 | `ReverseDefaults.ts`         | 27    | `LoadBridgeRuntime`, buffer helpers, `SendExtensionHostTerminate`, lifecycle helpers, `WaitForExtensionHostStorageFlush`                                  | Buffer conversion, terminate-frame send, lifecycle cell, and storage-call tracking                       |
-| `Server.ts`                  | 48    | `Start`, `Stop`, `SetMountainHandlers`, `AttachExtHost`, `DetachExtHost`, `SendToExtHost`, `gRPCError`, `gRPCStatus`                                      | [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server, authentication, cancellation, and ext-host sink         |
+| `Server.ts`                  | 48    | `Start`, `Stop`, `SetMountainHandlers`, `AttachExtHost`, `DetachExtHost`, `SendToExtHost`, `gRPCError`, `gRPCStatus`                                      | [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server, authentication, cancellation, and ext-host sink         |
 | `Socket.ts`                  | 8     | `TransportPlan`, `SocketSource`, `Listen`, `Inherited`, `PipePath`                                                                                        | Named pipe or Unix socket listener, inherited descriptor, and transport plan                             |
 | `Tiles.ts`                   | 13    | `CocoonTiles`, `InitDataDefaults`, `Known`, `Handle`, `Evidence_Of`, `Evidence_Errors`, `Path_Errors`                                                     | Tile registry, evidence checks, and InitData default projection                                          |
 | `Source/Protocol/Generated/` | 2     | `ReversePolicy.ts` (policy + `RouteFacts`), `ReverseRoutes.ts` (generated)                                                                                | Authored reverse-route policy, parity facts, and generated route rows                                    |
@@ -143,7 +143,7 @@ directory.
 4. `Source/Protocol/Socket.ts` selects and opens the transport. For `Pipe` and
    `Bridge`, `Listen` creates the listener; for `InheritedSocket`, `Inherited`
    wraps the inherited descriptor.
-5. `StartServer()` in `Source/Protocol/Server.ts` starts the [Cocoon][Cocoon] 🦋
+5. `StartServer()` in `Source/Protocol/Server.ts` starts the [`Cocoon`][Cocoon] 🦋
    [Vine][Vine] 🌿 gRPC server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}` for
    the listener path.
 6. `RunPort()` in `Source/Bootstrap/Implementation/Cocoon/Port.ts` runs
@@ -211,7 +211,7 @@ sequenceDiagram
 
 1. [Mountain][Mountain] ⛰️ or [`Sky`][Sky] 🌌 calls
    `/Vine.CocoonService/ProcessMountainRequest` or
-   `/Vine.CocoonService/SendMountainNotification` on the [Cocoon][Cocoon] 🦋
+   `/Vine.CocoonService/SendMountainNotification` on the [`Cocoon`][Cocoon] 🦋
    server.
 2. `Source/Protocol/Server.ts` decodes the method and parameters and forwards
    them to the reverse dispatcher created by `Source/Protocol/Reverse.ts`
@@ -349,7 +349,7 @@ and once-only variants. They are separate loggers: `Trace` controls DevLog tags;
 ### Export and Test
 
 `Source/Export.ts` declares the export dialect and payload contracts scanned by
-[Exchange][Exchange] 🔁. `Test` owns the gates and fixtures;
+[`Exchange`][Exchange] 🔁. `Test` owns the gates and fixtures;
 `Test/Fixtures/Rest` holds minimal [`Rest`][Rest] ⛱️ fixtures and is not a real
 [`Rest`][Rest] ⛱️ output.
 
@@ -387,7 +387,7 @@ and then calls the native exit. A non-terminate exit bypasses the gate.
 | `Source/Protocol/Generated/MainThreadProtocol.ts`                                    | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Generated    | Regenerate from Rest protocol facts and the typed Maintain policy; do not hand-edit       |
 | `Source/Protocol/Generated/ReverseProtocol.ts`                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Generated    | Regenerate from the Rest protocol facts; do not hand-edit                                 |
 | `Source/Protocol/Generated/ReverseAdapters.ts`                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Generated    | Regenerate from the derived reverse route rows; do not hand-edit                          |
-| `Source/Protocol/Generated/ReversePolicy.ts`                                         | [Cocoon][Cocoon] 🦋                                | Authored     | Edit the policy, then run `Maintain Codegen Reverse`                                      |
+| `Source/Protocol/Generated/ReversePolicy.ts`                                         | [`Cocoon`][Cocoon] 🦋                                | Authored     | Edit the policy, then run `Maintain Codegen Reverse`                                      |
 | `Source/Protocol/Generated/ReverseRoutes.ts`                                         | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Generated    | Regenerate from the policy, [`Rest`][Rest] ⛱️ protocol facts, and Mountain/Vine sender scan |
 | `Configuration/Route.js`, `Configuration/Variants.js`, `Configuration/BundlePlan.js` | [`Rest`][Rest] ⛱️ Compile                            | Compiled     | Build from `Source/Configuration`; do not hand-edit                                       |
 | `Target/**`                                                                          | [`Rest`][Rest] ⛱️ Compile and [`Rest`][Rest] Bundle    | Build output | Produced by `Source/prepublishOnly.sh`; not source                                        |

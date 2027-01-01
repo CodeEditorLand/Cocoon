@@ -1,4 +1,4 @@
-# [Cocoon][Cocoon] 🦋 Implementation Summary
+# [`Cocoon`][Cocoon] 🦋 Implementation Summary
 
 [**Land**][Land] 🏞️ is composed of 17 Elements: [`Air`][Air] 🪁,
 [`Cache`][Cache] 📦, [`Cocoon`][Cocoon] 🦋, [`Common`][Common] 🧑🏻‍🏭,
@@ -9,7 +9,7 @@
 [`Water`][Water] 💧 is a retired VS Code parity research archive excluded from
 the root Cargo workspace; the other 16 Elements are active and buildable.
 
-[Cocoon][Cocoon] 🦋 is the Node.js extension-host Element of Land. It hosts the
+[`Cocoon`][Cocoon] 🦋 is the Node.js extension-host Element of Land. It hosts the
 vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️ in a single Node
 process and connects that host to [Mountain][Mountain] ⛰️ over [Vine][Vine] 🌿
 gRPC. This summary maps the current implementation: the subsystems in the tree,
@@ -32,9 +32,9 @@ authority for the current design.
 
 ---
 
-## What [Cocoon][Cocoon] 🦋 Is
+## What [`Cocoon`][Cocoon] 🦋 Is
 
-[Cocoon][Cocoon] 🦋 is a small TypeScript/Node wrapper around the compiled VS
+[`Cocoon`][Cocoon] 🦋 is a small TypeScript/Node wrapper around the compiled VS
 Code extension host. The Element owns process startup, extension-host handshake,
 InitData construction, MainContext classification, ExtHostContext drive and
 reverse dispatch, [Vine][Vine] 🌿 gRPC transport, telemetry, diagnostics, and
@@ -77,7 +77,7 @@ graph TB
 
 > [!IMPORTANT]
 >
-> [Cocoon][Cocoon] 🦋 does not implement or translate the `vscode` API. It hosts
+> [`Cocoon`][Cocoon] 🦋 does not implement or translate the `vscode` API. It hosts
 > [`Rest`][Rest] ⛱️'s `extensionHostProcess.js`, supplies `MainContext` handlers,
 > drives `ExtHostContext` proxies, and carries native calls to
 > [Mountain][Mountain] ⛰️.
@@ -103,7 +103,7 @@ the tree supplies entry points, build configuration, diagnostics, and logging.
 | Services      | `Source/Services`                        | 2                    | `[DEV:<TAG>]` diagnostic logger                                                                                                                                                        |
 | Telemetry     | `Source/Telemetry`                       | 15                   | OTLP configuration and fire-and-forget span exporter                                                                                                                                   |
 | Utility       | `Source/Utility`                         | 1                    | `[LandFix:<Tag>]` structured logger                                                                                                                                                    |
-| Export        | `Source/Export.ts`                       | 1                    | Export dialect and payload contracts scanned by [Exchange][Exchange] 🔁                                                                                                                |
+| Export        | `Source/Export.ts`                       | 1                    | Export dialect and payload contracts scanned by [`Exchange`][Exchange] 🔁                                                                                                                |
 | Test          | `Test`                                   | 46 `*.test.ts` files | Vitest gates plus fixtures and support                                                                                                                                                 |
 | Generated     | `Configuration/Generated`                | 0                    | Empty; Maintain Codegen MainThreadProtocol owns `Source/Protocol/Generated/MainThreadProtocol.ts`                                                                                      |
 
@@ -179,7 +179,7 @@ stays the authored source.
 | `InitData.ts`                                  | `BuildInitData`, `NormalizeInitData`, extension scan, product resolution, commit and packaging verification                                         |
 | `Handshake.ts`                                 | `wait-ready` -> `wait-initialized` -> `rpc` state machine with a 30000 ms default timeout                                                           |
 | `Socket.ts`                                    | Named pipe or Unix socket listener, inherited socket descriptor, and transport plan                                                                 |
-| `Server.ts`                                    | [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server: `ProcessMountainRequest`, `SendMountainNotification`, `CancelOperation`, `OpenChannelFromMountain` |
+| `Server.ts`                                    | [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server: `ProcessMountainRequest`, `SendMountainNotification`, `CancelOperation`, `OpenChannelFromMountain` |
 | `Rest.ts`                                      | `ResolveOut` for [`Rest`][Rest] ⛱️'s compiled output and `extensionHostProcess.js` entry                                                              |
 | `Tiles.ts`                                     | `CocoonTiles` registry (12 rows) and `InitDataDefaults`                                                                                             |
 | `Latency.ts`                                   | Declared latency budgets and `Measure`                                                                                                              |
@@ -204,7 +204,7 @@ decision from `Source/Protocol/Reply.ts`; the implementation lives in
 ### Debug
 
 `Source/Debug/Server.ts` is a loopback HTTP inspection server for the
-[Cocoon][Cocoon] 🦋 layer. It starts only when `DebugServer` parses to `cocoon`
+[`Cocoon`][Cocoon] 🦋 layer. It starts only when `DebugServer` parses to `cocoon`
 or `both`, binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`, `0` =
 ephemeral), and exposes:
 
@@ -250,12 +250,12 @@ are true and `NODE_ENV !== "production"`.
 
 `Source/Export.ts` declares the export dialect and payload contracts:
 `cocoon.ext-host@0.1|protocol,relay,service`, with `protocol`, `relay`, and
-`service` payload rows. [Exchange][Exchange] 🔁 scans the file; it is not a
+`service` payload rows. [`Exchange`][Exchange] 🔁 scans the file; it is not a
 runtime registry.
 
 ### Build and scripts
 
-[Cocoon][Cocoon] 🦋 keeps its own build and smoke scripts: `Source/Run.sh`,
+[`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts: `Source/Run.sh`,
 `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`. [Maintain][Maintain] 💪🏻 owns
 the build/update/format CLI.
 
@@ -286,7 +286,7 @@ to bundle the self-contained Bootstrap entries.
 | Run-scoped extension-host log                      | `Source/Protocol/RunLog.ts`                                                            | ✅     |
 | Raw ext-host frame validation and ownership filter | `Source/Protocol/Validation/`, `Source/Protocol/Ownership/`                            | ✅     |
 | Route-aware gRPC Relay to [Mountain][Mountain] ⛰️  | `Source/Protocol/Relay.ts`                                                             | ✅     |
-| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server    | `Source/Protocol/Server.ts`                                                            | ✅     |
+| [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server    | `Source/Protocol/Server.ts`                                                            | ✅     |
 | Reverse dispatch onto ExtHostContext proxies       | `Source/Protocol/Reverse.ts`                                                           | ✅     |
 | ExtHostContext startup drive                       | `Source/Protocol/Drive.ts`                                                             | ✅     |
 | Editor, selection, and tab mirroring               | `Source/Protocol/EditorFlow.ts`                                                        | ✅     |
@@ -303,20 +303,20 @@ to bundle the self-contained Bootstrap entries.
 
 - **Not a `vscode` API implementation.** [`Rest`][Rest] ⛱️ owns the compiled
   extension host, `RPCProtocol`, `MainContext`, and `ExtHostContext`.
-  [Cocoon][Cocoon] 🦋 does not reimplement or translate the API.
+  [`Cocoon`][Cocoon] 🦋 does not reimplement or translate the API.
 - **Not the policy or health owner.** [Mountain][Mountain] ⛰️ owns policy,
   state, the health monitor, and restart. A crash in the hosted extension host
-  exits the [Cocoon][Cocoon] 🦋 process; [Mountain][Mountain] ⛰️ restarts it.
+  exits the [`Cocoon`][Cocoon] 🦋 process; [Mountain][Mountain] ⛰️ restarts it.
 - **Not the UI.** [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌 own the UI and channel
   bridge. Window and dialog calls travel through [Mountain][Mountain] ⛰️.
 - **Not [Grove][Grove] 🌳.** [Grove][Grove] 🌳 is the separate Rust/WASM
   extension host (`Provides: ["extension-host"]`, Wasmtime sandbox). It does not
-  replace [Cocoon][Cocoon] 🦋's Node host for npm extensions.
+  replace [`Cocoon`][Cocoon] 🦋's Node host for npm extensions.
 - **No default child process.** The in-process host is the default. The Child,
   Worker, and Stdio variants remain available for explicit selection by route or
   environment.
 - **No extension-host sandbox.** The hosted extension host inherits
-  `process.env` plus the `LAND_*` and `VSCODE_*` values [Cocoon][Cocoon] 🦋
+  `process.env` plus the `LAND_*` and `VSCODE_*` values [`Cocoon`][Cocoon] 🦋
   sets.
 - **No generic method-to-RPC mapping.** `ProcessMountainRequest` reaches the
   ext-host proxies only through the `Source/Protocol/Reverse.ts` table; unmapped
@@ -332,7 +332,7 @@ to bundle the self-contained Bootstrap entries.
   200 ms timeout; export disables itself on the first failure.
 - **No production guard on the debug server.** `DebugServer` alone decides
   whether the loopback listener starts.
-- **Cleartext gRPC server.** [Cocoon][Cocoon] 🦋's gRPC server is cleartext
+- **Cleartext gRPC server.** [`Cocoon`][Cocoon] 🦋's gRPC server is cleartext
   HTTP/2; TLS termination is [Mountain][Mountain] ⛰️'s responsibility.
 - **No mandatory token.** When `VINE_AUTH_TOKEN` is unset, the loopback server
   accepts any caller.
@@ -350,7 +350,7 @@ to bundle the self-contained Bootstrap entries.
 
 | Limit                                                   | Behavior                                                                                                                                           |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| In-process crash                                        | Exits the [Cocoon][Cocoon] 🦋 process; [Mountain][Mountain] ⛰️ restarts it                                                                         |
+| In-process crash                                        | Exits the [`Cocoon`][Cocoon] 🦋 process; [Mountain][Mountain] ⛰️ restarts it                                                                         |
 | `Drive` delay                                           | Default `0` (`LatencyBudgets.DriveDefaultMs`); optional `LAND_DRIVE_DELAY_MS` override waited on `Clock`; readiness is the `Initialized` handshake |
 | Activation                                              | Kind fixed at `0`; `autoStart` stays `false`                                                                                                       |
 | Unmapped MainContext Relay                              | Records `Passthrough` and resolves `undefined`                                                                                                     |
@@ -358,7 +358,7 @@ to bundle the self-contained Bootstrap entries.
 | Unmapped reverse method                                 | Throws `gRPCError(NotFound, "Cocoon:Reverse:UnmappedRequest:<method>")` or the notification equivalent                                             |
 | Handshake timeout                                       | Default 30000 ms; `RunPort` logs `[cocoon] Cocoon:Handshake:Timeout:<ms>ms` and closes the port                                                    |
 | Renderer-reply wait                                     | `DefaultRendererReplyTimeoutMs` = 300000 ms; `OwnedReplyRetentionMs` = 600000 ms                                                                   |
-| Debug `/execute`                                        | Runs indirect `eval` in the [Cocoon][Cocoon] 🦋 process with no timeout or isolation                                                               |
+| Debug `/execute`                                        | Runs indirect `eval` in the [`Cocoon`][Cocoon] 🦋 process with no timeout or isolation                                                               |
 | Debug routes without hooks                              | `/extensions` and `/commands` return empty lists with `source: "unavailable"`                                                                      |
 | Telemetry delivery                                      | Fire-and-forget; no batching, queue, retry, or exit flush                                                                                          |
 | `Stdio` hosting                                         | One child process per host; no reconnect or back-pressure                                                                                          |
@@ -395,7 +395,7 @@ latency budgets, drop-file data, and runtime behavior.
 > [!NOTE]
 >
 > `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs` are the
-> [Cocoon][Cocoon] 🦋 build and smoke scripts. [Maintain][Maintain] 💪🏻 owns the
+> [`Cocoon`][Cocoon] 🦋 build and smoke scripts. [Maintain][Maintain] 💪🏻 owns the
 > build/update/format CLI; `pnpm Run` invokes the development script, and
 > `pnpm run gate` is the local verification entry point.
 

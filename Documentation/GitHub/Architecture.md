@@ -37,11 +37,11 @@ the root Cargo workspace; the other 16 Elements are active and buildable.
   route.
 - It does not implement or translate the `vscode` API itself.
 - The hosted extension host communicates over VS Code's `RPCProtocol`, with
-  `MainContext` handlers supplied by [Cocoon][Cocoon] 🦋 and `ExtHostContext`
-  proxies driven by [Cocoon][Cocoon] 🦋.
+  `MainContext` handlers supplied by [`Cocoon`][Cocoon] 🦋 and `ExtHostContext`
+  proxies driven by [`Cocoon`][Cocoon] 🦋.
 - Native work crosses the [Vine][Vine] 🌿 gRPC contract to
   [`Mountain`][Mountain] ⛰️: loopback only, token-authenticated, optionally
-  TLS-wrapped. [Cocoon][Cocoon] 🦋 also serves the inbound `Vine.CocoonService`
+  TLS-wrapped. [`Cocoon`][Cocoon] 🦋 also serves the inbound `Vine.CocoonService`
   endpoints on loopback.
 
 ---
@@ -105,7 +105,7 @@ implementation itself comes from Microsoft's code compiled by [`Rest`][Rest] �
 | Role        | Single-process host of vanilla `extensionHostProcess.js` (default `CocoonInProcess`)                                                           |
 | Hosted code | [`Rest`][Rest] ⛱️'s compiled tree (`@codeeditorland/rest`, `Target/Microsoft/VSCode/out`)                                                        |
 | RPC         | VS Code `RPCProtocol`, `MainContext`, `ExtHostContext`                                                                                         |
-| Native link | [Vine][Vine] 🌿 gRPC, loopback + token + optional TLS; [Cocoon][Cocoon] 🦋 serves `Vine.CocoonService` on `COCOON_GRPC_PORT` (default `50052`) |
+| Native link | [Vine][Vine] 🌿 gRPC, loopback + token + optional TLS; [`Cocoon`][Cocoon] 🦋 serves `Vine.CocoonService` on `COCOON_GRPC_PORT` (default `50052`) |
 | Telemetry   | OTLP only, dev-opt-in                                                                                                                          |
 | Scripts     | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                      |
 | Tests       | `Test/**/*.test.ts` (46 files), sequential `vitest.config.ts` (15 s timeouts), `tsconfig.check.json`                                           |
@@ -214,7 +214,7 @@ tsconfig.check.json                       type-check project (Source)
 | `Source/Debug/Server.ts`                              | `DebugServer`-gated HTTP server bound to loopback; `/health` carries `bridge` (`MainContext`/`Lifecycle`/`ReplyRouting`) and `build`                                                                                                                                                 |
 | `Source/Services/Dev/Log.ts`                          | Tag-filtered diagnostic logger                                                                                                                                                                                                                                                       |
 | `Source/Utility/Land/Fix/Log.ts`                      | Structured synchronous logger with once-only variants                                                                                                                                                                                                                                |
-| `Source/Export.ts`                                    | [Cocoon][Cocoon] 🦋 export dialect and payload contract declarations scanned by [Exchange][Exchange] 🔁                                                                                                                                                                              |
+| `Source/Export.ts`                                    | [`Cocoon`][Cocoon] 🦋 export dialect and payload contract declarations scanned by [`Exchange`][Exchange] 🔁                                                                                                                                                                              |
 | `Source/Run.sh`                                       | Dev compile + watch entry (`pnpm Run`)                                                                                                                                                                                                                                               |
 | `Source/prepublishOnly.sh`                            | Builds configuration, source, and the content bundles                                                                                                                                                                                                                                |
 | `Source/Smoke.mjs`                                    | Variant load checks, route smokes, and `Target/receipts/Build.json`                                                                                                                                                                                                                  |
@@ -329,7 +329,7 @@ sequenceDiagram
 | `Discard` (undeclared method) | Records `Cocoon:MainContext:Unknown:<surface>/$<method>` in the `Ledger` and resolves `undefined`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `Upstream`                    | Reserved; 0 generated rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-[Cocoon][Cocoon] 🦋 drives `ExtHostWorkspace`, `ExtHostConfiguration`, and
+[`Cocoon`][Cocoon] 🦋 drives `ExtHostWorkspace`, `ExtHostConfiguration`, and
 `ExtHostExtensionService` through `RPCProtocol` proxies
 (`Source/Protocol/Drive.ts` `DriveCalls`: `$initializeWorkspace`,
 `$initializeConfiguration`, `$acceptConfigurationChanged`,
@@ -348,7 +348,7 @@ rows and digest, `DriveCalls`), `Test/Tiles.test.ts`,
 > [!NOTE]
 >
 > The hosted extension host inherits `process.env` plus `LAND_*`/`VSCODE_*`
-> values; [Cocoon][Cocoon] 🦋 does not sandbox it.
+> values; [`Cocoon`][Cocoon] 🦋 does not sandbox it.
 
 ---
 
@@ -438,7 +438,7 @@ flowchart LR
 
 ## [`Rest`][Rest] ⛱️ Output Resolution 📦
 
-[`Rest`][Rest] ⛱️ owns the compiled VS Code tree. [Cocoon][Cocoon] 🦋 only locates
+[`Rest`][Rest] ⛱️ owns the compiled VS Code tree. [`Cocoon`][Cocoon] 🦋 only locates
 it and imports the extension-host entry
 (`vs/workbench/api/node/extensionHostProcess.js`). `Source/Protocol/Rest.ts`
 `ResolveOut()` tries, in order:
@@ -488,7 +488,7 @@ pipe.
 ## Debug Server 🐞
 
 `Source/Debug/Server.ts` is an HTTP inspection server for the
-[Cocoon][Cocoon] 🦋 layer.
+[`Cocoon`][Cocoon] 🦋 layer.
 
 - It starts only when `DebugServer` selects `cocoon` or `both`.
 - It binds `127.0.0.1` on `DebugServerPortCocoon` (default `9934`; `0` =
@@ -502,7 +502,7 @@ pipe.
   `Compiled()`.
 - `RegisterHooks()` supplies `ListCommands`, `ExecuteCommand`, `ListExtensions`,
   and `Health`; without hooks the lists report `unavailable`.
-- `/execute` evaluates JavaScript in the [Cocoon][Cocoon] 🦋 process with no
+- `/execute` evaluates JavaScript in the [`Cocoon`][Cocoon] 🦋 process with no
   isolation or timeout; it is a development tool.
 - It has no production guard; the `DebugServer` value alone decides whether the
   listener starts.
@@ -522,7 +522,7 @@ pipe.
 
 ## Build and Scripts 📦
 
-- [Cocoon][Cocoon] 🦋 configuration lives under `Source/Configuration/`:
+- [`Cocoon`][Cocoon] 🦋 configuration lives under `Source/Configuration/`:
   `Source/Configuration/Route.ts` (route record and policy mirror),
   `Source/Configuration/Variants.ts` (derived content/hosting/transport variant
   projection), and `Source/Configuration/BundlePlan.ts` (bundle inputs and
@@ -552,7 +552,7 @@ pipe.
     - `pnpm smoke`. `pnpm run test:protocol` runs the focused `Test/Protocol`
       suite.
 - [Maintain][Maintain] 💪🏻 owns the build/update/format CLI
-  (`Maintain Build --Profile <name>` / `--Variant <name>`); [Cocoon][Cocoon] 🦋
+  (`Maintain Build --Profile <name>` / `--Variant <name>`); [`Cocoon`][Cocoon] 🦋
   keeps its own `Source/Run.sh`, `Source/prepublishOnly.sh`, and
   `Source/Smoke.mjs` scripts.
 

@@ -30,7 +30,7 @@
 [`Water`][Water] 💧 is a retired VS Code parity research archive excluded from
 the root Cargo workspace; the other 16 Elements are active and buildable.
 
-[Cocoon][Cocoon] 🦋 is the single-process Node host for the vanilla VS Code
+[`Cocoon`][Cocoon] 🦋 is the single-process Node host for the vanilla VS Code
 extension host compiled by [`Rest`][Rest] ⛱️. It is deliberately thin: it owns
 startup, the IPC listener, the `Ready`/`Initialized` handshake, `MainContext`
 handlers, reply routing, the reverse bridge, the Cocoon-side [Vine][Vine] 🌿
@@ -55,12 +55,12 @@ modules around that host.
 | :------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
 | **Single process (default)**           | The process that owns the pipe/socket imports `extensionHostProcess.js`; the default `CocoonInProcess` route has no child spawn or parent/child relay. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants.                                        | `Source/Bootstrap/Implementation/Cocoon/Main.ts`, `Source/Configuration/Variants.ts`                    |
 | **Vanilla host**                       | Extensions run against Microsoft's compiled extension host from [`Rest`][Rest] ⛱️, not a local API reimplementation                                                                                                                                                  | `ResolveOut`, `RPCProtocol`, `MainContext`, `ExtHostContext`                                            |
-| **[`Rest`][Rest] ⛱️ owns compiled code** | [`Rest`][Rest] produces `Target/Microsoft/VSCode/out`; [Cocoon][Cocoon] 🦋 only resolves and imports it                                                                                                                                                              | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                                                               |
-| **Minimal bridge**                     | [Cocoon][Cocoon] 🦋 classifies every `MainContext` method (6 authored `Native` bootstrap replies, Maintain Codegen `MainThreadProtocol` generated `Relay` by default with `Upstream` reserved, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Source/Protocol/MainContext.ts`, `Source/Protocol/Drive.ts`                                            |
+| **[`Rest`][Rest] ⛱️ owns compiled code** | [`Rest`][Rest] produces `Target/Microsoft/VSCode/out`; [`Cocoon`][Cocoon] 🦋 only resolves and imports it                                                                                                                                                              | `@codeeditorland/rest`, `LAND_VSCODE_OUT`                                                               |
+| **Minimal bridge**                     | [`Cocoon`][Cocoon] 🦋 classifies every `MainContext` method (6 authored `Native` bootstrap replies, Maintain Codegen `MainThreadProtocol` generated `Relay` by default with `Upstream` reserved, explicit `Discard` for unknown) and drives `ExtHostContext` proxies | `Source/Protocol/MainContext.ts`, `Source/Protocol/Drive.ts`                                            |
 | **Reply routing**                      | One decision chooses whether a route answers, refuses with `NoRendererSink`, or forwards to Mountain; stock-owned rows answer without the Relay hook                                                                                                               | `Source/Protocol/Reply.ts`, `Source/Protocol/Ownership/`                                                |
 | **Reverse bridge**                     | Mountain/Sky calls dispatch onto `ExtHostContext` proxies through generated route tables; the Cocoon-side `Vine.CocoonService` server exposes the inbound side                                                                                                     | `Source/Protocol/Reverse.ts`, `Source/Protocol/Server.ts`, `Source/Protocol/Generated/ReverseRoutes.ts` |
 | **Dev-opt-in telemetry**               | OTLP spans only; disabled in production and by `Emit`/`Capture`; OTLP is the only telemetry pipe                                                                                                                                                                   | `Source/Telemetry/OTLPBridge.ts`, `Source/Telemetry/Configuration.ts`                                   |
-| **[Cocoon][Cocoon] 🦋 scripts**        | [Cocoon][Cocoon] keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                                                                                                               | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                                         |
+| **[`Cocoon`][Cocoon] 🦋 scripts**        | [`Cocoon`][Cocoon] keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI                                                                                                               | `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`                                         |
 
 ---
 
@@ -188,7 +188,7 @@ protocol boundaries:
 > [!NOTE]
 >
 > Because hosting is in-process by default, an extension-host crash exits the
-> [Cocoon][Cocoon] 🦋 process. [Mountain][Mountain] ⛰️'s health monitor owns
+> [`Cocoon`][Cocoon] 🦋 process. [Mountain][Mountain] ⛰️'s health monitor owns
 > restart.
 
 ### Source/Protocol/MainContext.ts
@@ -492,7 +492,7 @@ filtering.
   `bridge` from `Hooks.Health?.() ?? null` (`MainContext`, `Lifecycle`, and
   `ReplyRouting` when wired by the composition root) and `build` from
   `Source/Configuration/Variants.ts` `Compiled()`.
-- `/execute` evaluates JavaScript in the [Cocoon][Cocoon] 🦋 process with no
+- `/execute` evaluates JavaScript in the [`Cocoon`][Cocoon] 🦋 process with no
   isolation or timeout; it is a development tool. There is no production guard;
   the `DebugServer` value alone decides whether the listener starts.
 
@@ -534,7 +534,7 @@ filtering.
   `pnpm type-check` (`tsc --noEmit -p tsconfig.check.json`, covering `Source`) +
   `pnpm smoke`. `pnpm run test:protocol` runs the focused `Test/Protocol` suite.
 - [Maintain][Maintain] 💪🏻 owns the build/update/format CLI
-  (`Maintain Build --Profile <name>` / `--Variant <name>`); [Cocoon][Cocoon] 🦋
+  (`Maintain Build --Profile <name>` / `--Variant <name>`); [`Cocoon`][Cocoon] 🦋
   keeps its own `Source/Run.sh`, `Source/prepublishOnly.sh`, and
   `Source/Smoke.mjs` scripts.
 
@@ -545,11 +545,11 @@ filtering.
 | Boundary                       | Owner                   | Notes                                                                                                                                                   |
 | ------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Compiled VS Code tree          | [`Rest`][Rest] ⛱️         | `Target/Microsoft/VSCode/out`, exposed as `@codeeditorland/rest`                                                                                        |
-| Extension host process         | [Cocoon][Cocoon] 🦋     | Default `CocoonInProcess`; hosts `extensionHostProcess.js`. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants                         |
-| Native host and restart policy | [Mountain][Mountain] ⛰️ | [Mountain][Mountain] supervises the [Cocoon][Cocoon] 🦋 process and owns native handlers                                                                |
-| RPC to [Mountain][Mountain] ⛰️ | [Vine][Vine] 🌿         | Loopback gRPC, token-authenticated, optional TLS; [Cocoon][Cocoon] 🦋 calls `Vine.CocoonService/ProcessMountainRequest` and serves `Vine.CocoonService` |
+| Extension host process         | [`Cocoon`][Cocoon] 🦋     | Default `CocoonInProcess`; hosts `extensionHostProcess.js`. `CocoonChild`, `WebWorker`, and `Stdio` are opt-in hosting variants                         |
+| Native host and restart policy | [Mountain][Mountain] ⛰️ | [Mountain][Mountain] supervises the [`Cocoon`][Cocoon] 🦋 process and owns native handlers                                                                |
+| RPC to [Mountain][Mountain] ⛰️ | [Vine][Vine] 🌿         | Loopback gRPC, token-authenticated, optional TLS; [`Cocoon`][Cocoon] 🦋 calls `Vine.CocoonService/ProcessMountainRequest` and serves `Vine.CocoonService` |
 | Rust/WASM extension host       | [Grove][Grove] 🌳       | Separate host, `Provides: ["extension-host"]`, Wasmtime sandbox; not a store                                                                            |
-| Build/update/format CLI        | [Maintain][Maintain] 💪🏻 | Owns the CLI (`Maintain Build --Profile` / `--Variant`); [Cocoon][Cocoon] 🦋 keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`      |
+| Build/update/format CLI        | [Maintain][Maintain] 💪🏻 | Owns the CLI (`Maintain Build --Profile` / `--Variant`); [`Cocoon`][Cocoon] 🦋 keeps `Source/Run.sh`, `Source/prepublishOnly.sh`, `Source/Smoke.mjs`      |
 
 | Hosting                     | Selected by                            | Behaviour                                                                                     |
 | --------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------- |
