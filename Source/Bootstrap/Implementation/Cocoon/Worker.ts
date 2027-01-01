@@ -26,7 +26,7 @@
  *   MessagePort `messageerror` are logged; transport loss closes the port and
  *   notifies `RunPort` through `onClose`.
  * - `ResolveWorkerEntry(Out) -> WorkerEntrySelection`: one selection rule for
- *   every hosting plan and build flavor — the upstream browser DOM worker
+ *   every hosting plan and build flavor - the upstream browser DOM worker
  *   original `vs/workbench/api/worker/extensionHostWorker.js` when the Rest
  *   output carries it (flavor `ExtensionHostWorker`), otherwise the upstream
  *   Node entry `vs/workbench/api/node/extensionHostProcess.js`.

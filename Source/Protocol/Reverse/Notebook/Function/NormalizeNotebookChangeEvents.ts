@@ -58,7 +58,7 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //
 // ## Contract (stale limits corrected)
 //
-// - `$provideCanonicalUri`: superseded by the canonical-URI section below — Mountain's
+// - `$provideCanonicalUri`: superseded by the canonical-URI section below - Mountain's
 //   `WorkspaceProvider.ProvideCanonicalUri` now sends the reverse request from
 //   `IsResourceTrusted` for non-`file` schemes with a registered provider.
 // - `$handleTextSearchResult`: now has a Mountain sender. The `findTextInFiles`

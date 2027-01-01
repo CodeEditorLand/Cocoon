@@ -335,7 +335,7 @@
  *     `ExtHostTaskService$onDidStartTask`, `$onDidStartTaskProcess`,
  *     `$onDidEndTaskProcess`, `$onDidEndTask`, plus the `ExtHostTask$*`
  *     aliases) -> `ExtHostTask` (`$onWillStartTask`, `$onDidStartTask`,
- *     `$onDidStartTaskProcess`, `$onDidEndTaskProcess`, `$OnDidEndTask` —
+ *     `$onDidStartTaskProcess`, `$onDidEndTaskProcess`, `$OnDidEndTask` -
  *     note the capital `O` on the vanilla end-task method); single-element
  *     process payloads are unwrapped.
  *   - Task provider flow (`ExtHostTaskService$fetchTasks` / `$executeTask` /

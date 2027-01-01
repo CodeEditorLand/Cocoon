@@ -70,7 +70,7 @@ Source/
 | `Source/Services`      | 2     | `Source/Services/Dev/Log.ts`                                                                                                   | `[DEV:<TAG>]` diagnostic logger                                                                                                       |
 | `Source/Telemetry`     | 15    | `Configuration.ts`, `OTLPBridge.ts`                                                                                            | OTLP configuration and fire-and-forget span export                                                                                    |
 | `Source/Utility`       | 1     | `Source/Utility/Land/Fix/Log.ts`                                                                                               | `[LandFix:<Tag>]` structured logger                                                                                                   |
-| `Source/Export.ts`     | 1     | —                                                                                                                              | Export dialect and payload contracts scanned by [Exchange][Exchange] 🔁                                                               |
+| `Source/Export.ts`     | 1     | -                                                                                                                              | Export dialect and payload contracts scanned by [Exchange][Exchange] 🔁                                                               |
 
 > [!NOTE]
 >
@@ -250,7 +250,7 @@ groups/tabs. Reverse routes feed the mirror; the mirror emits the vanilla
 | Telemetry | `Source/Hooks/Telemetry.ts`      | `Source/Telemetry/Configuration.ts`, `Source/Telemetry/OTLPBridge.ts` | POST to `<Pipe>/v1/traces`; disabled when `Emit` is false or in production |
 | DevLog    | `Source/Hooks/DevLog.ts`         | `Source/Services/Dev/Log.ts`                                          | `[DEV:<TAG>]` on stdout when `Trace` enables the tag                       |
 | Debug     | `Source/Hooks/Debug.ts`          | `Source/Debug/Server.ts`                                              | Loopback HTTP inspection routes on `DebugServerPortCocoon`                 |
-| LandFix   | `Source/Utility/Land/Fix/Log.ts` | —                                                                     | `[LandFix:<Tag>]` on stdout or stderr when `Mend` enables it               |
+| LandFix   | `Source/Utility/Land/Fix/Log.ts` | -                                                                     | `[LandFix:<Tag>]` on stdout or stderr when `Mend` enables it               |
 
 ### Build flow
 

@@ -193,8 +193,8 @@
  *   `InstallExitGate()` replaces `process.exit` before the vanilla
  *   `extensionHostProcess.js` import so its captured `nativeExit` (called by
  *   `ExtensionHostMain.terminate` after `_deactivateAll`) first awaits
- *   `WaitForExtensionHostStorageFlush(1500)` — one event-loop tick for
- *   zero-delay memento schedulers, then all tracked storage RPCs — marks
+ *   `WaitForExtensionHostStorageFlush(1500)` - one event-loop tick for
+ *   zero-delay memento schedulers, then all tracked storage RPCs - marks
  *   `Flushed`/`Exited` and only then exits. The debug health snapshot exposes
  *   `Lifecycle` beside `MainContext`.
  * - Refuses a missing Rest output when no candidate holds the extension-host entry (mechanism: `throw new Error` in `ResolveOut`).
@@ -234,7 +234,7 @@
  *   file-operation, terminal, task, debug-session, authentication, status-bar,
  *   command and tree reverse families listed above) reaches the ext-host
  *   proxies. Mountain's legacy shim methods with no vanilla ext-host method
- *   (`$acceptCommandExecuted` — this ext host has no executed-command event,
+ *   (`$acceptCommandExecuted` - this ext host has no executed-command event,
  *   `ExtHostWebviewPanels$serializeAllWebviewPanels`, Wind's
  *   Node-tier channel methods and any other method) answer explicit
  *   `Cocoon:Reverse:Unmapped*` errors. `$shutdown`, `extensionHost.close` and

@@ -14,7 +14,7 @@
  *   - awaits the `MessagePort` the upstream worker posts back (its
  *     `nativePostMessage(channel.port2, [channel.port2])`), wraps it as a
  *     `MessagePortLike` (bytes in `onMessage`, `postMessage` out), and runs
- *     `RunPort` over it — the same Ready -> InitData -> Initialized ->
+ *     `RunPort` over it - the same Ready -> InitData -> Initialized ->
  *     `RPCProtocol` handshake as the Node worker and stdio paths;
  *   - posts every outgoing message as a copied plain `ArrayBuffer`
  *     (`Send`): the upstream browser worker's `channel.port1.onmessage`

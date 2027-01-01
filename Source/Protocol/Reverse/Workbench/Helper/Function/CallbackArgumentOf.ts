@@ -46,10 +46,10 @@
 // - `$acceptDiff` (`ExtHostTesting$acceptDiff` / `test.acceptDiff`): Mountain
 //   `MainThreadTesting.publishDiff` now accumulates every published batch per
 //   controller in `Feature.MainThread.Testing.Diffs`, and
-//   `subscribeToDiffs` builds a full reviver batch — an
+//   `subscribeToDiffs` builds a full reviver batch - an
 //   `IncrementPendingExtHosts` op, Add ops for every test item in
 //   `Feature.MainThread.Testing.Items`, then every accumulated batch in
-//   publish order — and sends it to this route. Sky `InstallTests.ReviveDiffOp`
+//   publish order - and sends it to this route. Sky `InstallTests.ReviveDiffOp`
 //   revives every `TestsDiffOp` code (Add, Update, DocumentSynced,
 //   Remove/Retire/IncrementPendingExtHosts/AddTag/RemoveTag).
 // - `$cancelExtensionTestRun` (`ExtHostTesting$cancelExtensionTestRun` /

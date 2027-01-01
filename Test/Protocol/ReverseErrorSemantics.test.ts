@@ -7,9 +7,9 @@
  *
  * - `DispatchNotification` / `DispatchRequest` never answer an unknown method
  *   with a silent success: the registry lookup happens before parameter
- *   parsing and rejects with a structured `gRPCError` — `Unimplemented`
+ *   parsing and rejects with a structured `gRPCError` - `Unimplemented`
  *   `Cocoon:Reverse:UnmappedNotification:<Method>` for a notification and
- *   `NotFound` `Cocoon:Reverse:UnmappedRequest:<Method>` for a request — even
+ *   `NotFound` `Cocoon:Reverse:UnmappedRequest:<Method>` for a request - even
  *   when the parameter text is malformed JSON. This is the Cocoon-side
  *   counterpart of Mountain's `ReactorRPC::Notification::Unknown` /
  *   `ReactorRPC::Request::Finish` degradation accounting: an unknown or gap
