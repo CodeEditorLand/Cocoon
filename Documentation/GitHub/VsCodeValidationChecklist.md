@@ -73,7 +73,7 @@ await import(
 | Send init data                      | `RunPort` `SendInitData` hook (`Protocol.send(VSBuffer.fromString(...))`)                                                         | ✅     |
 | Wait for `Initialized`              | `CreateHandshake` (`IsInitialized`)                                                                                               | ✅     |
 | Create RPC                          | `RunPort` `StartRPC` hook (`new RPCProtocol(MessagePassing, null)`) then `Start(RPC, MainContext, ExtHostContext)`                | ✅     |
-| Start [`Vine`][Vine] 🌿 gRPC server | `Source/Protocol/Server.ts` `Start()` binds `127.0.0.1:${COCOON_GRPC_PORT \| 50052}` in listen mode; `Stop()` runs in cleanup       | ✅     |
+| Start [`Vine`][Vine] 🌿 gRPC server | `Source/Protocol/Server.ts` `Start()` binds `127.0.0.1:${COCOON_GRPC_PORT \| 50052}` in listen mode; `Stop()` runs in cleanup     | ✅     |
 | Cleanup on signals                  | `SIGINT`/`SIGTERM` run `Source/Protocol/Socket.ts` `Cleanup` and `StopServer()` (destroy sockets, close server, remove socket)    | ✅     |
 
 ---
