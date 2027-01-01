@@ -60,3 +60,4 @@ const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
 	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
+}

@@ -60,3 +60,4 @@ const MountainRoute = CreateReplyRoute({
 	Register: false,
 
 	StockReply: "None",
+});
