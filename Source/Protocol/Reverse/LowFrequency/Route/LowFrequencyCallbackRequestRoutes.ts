@@ -8,8 +8,6 @@ import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
-import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
-
 import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
 
 import LowFrequencyArgumentOf from "../Function/LowFrequencyArgumentOf.js";
@@ -23,20 +21,6 @@ import ResolveVariablesArgsOf from "../Function/ResolveVariablesArgsOf.js";
 /** Low-frequency ext-host request routes. */
 
 const LowFrequencyCallbackRequestRoutes: Record<string, ReverseRoute> = {
-	...CreateGeneratedRoutes("Request", [
-		"$findExecutable",
-
-		"$jsonTasksSupported",
-
-		"ExtHostTask$findExecutable",
-
-		"ExtHostTask$jsonTasksSupported",
-
-		"ExtHostTaskService$findExecutable",
-
-		"ExtHostTaskService$jsonTasksSupported",
-	]),
-
 	$provideCanonicalUri: CallRoute(
 		"Request",
 

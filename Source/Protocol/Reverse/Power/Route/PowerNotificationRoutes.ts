@@ -8,8 +8,6 @@ import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
-import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
-
 import PowerBooleanOf from "../Function/PowerBooleanOf.js";
 
 import PowerNumberArgOf from "../Function/PowerNumberArgOf.js";
@@ -21,28 +19,6 @@ import SetLogLevelArgsOf from "../Function/SetLogLevelArgsOf.js";
 /** Power-event and logger-level notification routes. */
 
 const PowerNotificationRoutes: Record<string, ReverseRoute> = {
-	...CreateGeneratedRoutes("Notification", [
-		"$onDidLockScreen",
-
-		"$onDidResume",
-
-		"$onDidSuspend",
-
-		"$onDidUnlockScreen",
-
-		"$onWillShutdown",
-
-		"ExtHostPower$onDidLockScreen",
-
-		"ExtHostPower$onDidResume",
-
-		"ExtHostPower$onDidSuspend",
-
-		"ExtHostPower$onDidUnlockScreen",
-
-		"ExtHostPower$onWillShutdown",
-	]),
-
 	$onDidChangeOnBatteryPower: CallRoute(
 		"Notification",
 

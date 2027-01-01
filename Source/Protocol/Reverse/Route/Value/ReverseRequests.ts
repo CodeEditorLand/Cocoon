@@ -41,8 +41,6 @@ import type ReverseState from "../../Contract/Interface/ReverseState.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
-import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
-
 import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
 
 import FocusDTOOf from "../../Core/Identity/Function/FocusDTOOf.js";
@@ -119,8 +117,6 @@ import LowFrequencyCallbackRequestRoutes from "../../LowFrequency/Route/LowFrequ
 
 import AuthMCPRequestRoutes from "../../MCP/Auth/Route/AuthMCPRequestRoutes.js";
 
-import TrustMCPRequestRoutes from "../../MCP/Trust/Route/TrustMCPRequestRoutes.js";
-
 import LanguageModelNotebookRequestRoutes from "../../Notebook/LanguageModel/Route/LanguageModelNotebookRequestRoutes.js";
 
 import NotebookSerializerRequestRoutes from "../../Notebook/Route/NotebookSerializerRequestRoutes.js";
@@ -130,8 +126,6 @@ import ProviderRequestRoutes from "../../Provider/Route/ProviderRequestRoutes.js
 import QuickInputSessionOf from "../../QuickInput/Function/QuickInputSessionOf.js";
 
 import QuickInputValueOf from "../../QuickInput/Function/QuickInputValueOf.js";
-
-import SCMHistoryRoutes from "../../SCM/History/Value/SCMHistoryRoutes.js";
 
 import SCMRequestRoutes from "../../SCM/Route/SCMRequestRoutes.js";
 
@@ -184,8 +178,6 @@ import "../../Workbench/State/WorkbenchCallbackAliases.js";
 /** Reverse request table keyed by Mountain method name. */
 
 const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
-	...CreateGeneratedRoutes("Request", ["test.syncTests"]),
-
 	$activateByEvent: {
 		Kind: "Request",
 
@@ -2734,12 +2726,6 @@ Object.assign(
 Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
 
-	SCMHistoryRoutes,
-);
-
-Object.assign(
-	ReverseRequests as unknown as Record<string, ReverseRoute>,
-
 	CustomEditorRequestRoutes(),
 );
 
@@ -2765,12 +2751,6 @@ Object.assign(
 	ReverseRequests as unknown as Record<string, ReverseRoute>,
 
 	LanguageFeatureLifecycleRequestRoutes,
-);
-
-Object.assign(
-	ReverseRequests as unknown as Record<string, ReverseRoute>,
-
-	TrustMCPRequestRoutes,
 );
 
 Object.assign(

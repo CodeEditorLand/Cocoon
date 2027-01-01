@@ -6,19 +6,14 @@
  * ## Contract
  *
  * - `ReverseRegistry` / `CreateReverseRegistry`: runtime dispatch tables
- *   derived from the generated `ReverseRoutes` manifest and the hand handler
- *   tables below. Generated rows own which keys and kinds are dispatchable;
- *   the hand tables supply `Run` (payload normalization and dynamic
- *   selectors). `DispatchNotification` / `DispatchRequest` read the derived
- *   registry and keep the unmapped `Unimplemented` / `NotFound` errors.
- *   The default runtime registry overlays `RetainedRoutes`
- *   (`Reverse/Core/Registry/Value/RetainedRoutes.ts`) for live Mountain wires
- *   the generated manifest dropped or misclassified: the three bare terminal
- *   notifications (`$acceptActiveTerminalChanged`,
- *   `$acceptTerminalShellType`, `$acceptTerminalTitleChange`), the seven
- *   vanilla `ExtHostDebugService$*` debug requests, and
- *   `ExtHostDebug$sendDAPRequest` as a Request. `CreateReverseRegistry` itself
- *   stays gated by the rows it is given.
+ *   derived from the generated `ReverseRoutes` manifest, the generated
+ *   `ReverseAdapters` marshalling rows and the hand handler tables below.
+ *   Generated rows own which keys and kinds are dispatchable; each row binds
+ *   its hand route, else its generated transparent adapter, else a typed
+ *   disabled route recorded in `Unbound`; hand routes without a matching
+ *   generated row are recorded in `Undeclared` and stay non-dispatchable.
+ *   `DispatchNotification` / `DispatchRequest` read the derived registry and
+ *   keep the unmapped `Unimplemented` / `NotFound` errors.
  * - `ReverseNotifications` / `ReverseRequests`: tables keyed by the Mountain
  *   method name (the string Sky passes to `cocoon:notify` / `cocoon:request`)
  *   mapping each method to the `ExtHostContext` shape and `$` method on the
@@ -926,9 +921,10 @@
  *   `ExtHostCodeMapper.$mapCode`), so neither method is a reverse table key
  *   nor an audit allowlist entry. The audit reads the compiled Rest output
  *   and Rust source statically, without RPC or an extension host.
- * - The tables stay at 347 notifications,
- *   341 requests and 684 distinct keys, and `ReverseAudit` keeps 15 files /
- *   77 methods in `WorkbenchOnlyFileMethods`. `url:openExternal` stays the
+ * - The generated rows cover every hand route key (349 notifications, 345
+ *   requests, 690 distinct keys after `Maintain Codegen Reverse`), and
+ *   `ReverseAudit` keeps 15 files / 71 methods in `WorkbenchOnlyFileMethods`.
+ *   `url:openExternal` stays the
  *   URI-opener route; Mountain's `WindowUI` routes external `env.openExternal`
  *   schemes (`http`, `https`, `mailto`, `ftp`, `ftps`, `tel`, `callto`, `sms`,
  *   `ssh`, `slack`, `teams`, `zoommtg`, `x-github-client`, `github-windows`,
@@ -973,8 +969,6 @@ export type { default as ReverseRegistryContract } from "./Reverse/Contract/Inte
 export { default as CreateReverseRegistry } from "./Reverse/Core/Registry/Function/CreateReverseRegistry.js";
 
 export { default as ReverseRegistry } from "./Reverse/Core/Registry/Value/ReverseRegistry.js";
-
-export { default as RetainedRoutes } from "./Reverse/Core/Registry/Value/RetainedRoutes.js";
 
 export type { default as ReverseDispatcher } from "./Reverse/Contract/Interface/ReverseDispatcher.js";
 

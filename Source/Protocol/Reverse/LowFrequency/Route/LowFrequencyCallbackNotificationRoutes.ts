@@ -8,8 +8,6 @@ import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
 
 import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
 
-import CreateGeneratedRoutes from "../../Core/Dispatch/Function/CreateGeneratedRoutes.js";
-
 import ActiveWindowHandleOf from "../Function/ActiveWindowHandleOf.js";
 
 import FolderLocationsOf from "../Function/FolderLocationsOf.js";
@@ -25,20 +23,6 @@ import VisibleChannelOf from "../Function/VisibleChannelOf.js";
 /** Low-frequency ext-host notification routes. */
 
 const LowFrequencyCallbackNotificationRoutes: Record<string, ReverseRoute> = {
-	...CreateGeneratedRoutes("Notification", [
-		"$onDidEndTaskProblemMatchers",
-
-		"$onDidStartTaskProblemMatchers",
-
-		"ExtHostTask$onDidEndTaskProblemMatchers",
-
-		"ExtHostTask$onDidStartTaskProblemMatchers",
-
-		"ExtHostTaskService$onDidEndTaskProblemMatchers",
-
-		"ExtHostTaskService$onDidStartTaskProblemMatchers",
-	]),
-
 	$acceptStaticEntries: CallRoute(
 		"Notification",
 
