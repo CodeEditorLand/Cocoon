@@ -465,15 +465,26 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `CocoonInProcess` runs in-process. `CocoonChild` delegates to `RunChild` (or
     `RunStdio` for `Stdio`). `WebWorker` runs
     `Source/Bootstrap/Implementation/Cocoon/Worker.ts` `RunWorker` (a
-    `worker_threads` Worker hosting the Node `extensionHostProcess.js` entry
-    over MessagePort; requires the `MessagePort` transport, else
+    `worker_threads` Worker hosting the upstream extension host over
+    MessagePort; `ResolveWorkerEntry` selects the browser DOM original
+    `vs/workbench/api/worker/extensionHostWorker.js` when the Rest output
+    carries it and otherwise the Node `extensionHostProcess.js` entry; requires
+    the `MessagePort` transport, else
     `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`). The browser DOM
-    variant (`vs/workbench/api/worker/extensionHostWorker.js`, which expects DOM
-    [`Worker`][Worker] 🍩 globals and the browser ESM bootstrap) is not wired:
-    no browser Worker bundle or DOM `MessagePortLike` host exists, and
-    `Source/Bootstrap/Implementation/Cocoon/Port.ts` documents this as an
-    explicit limit. `ServerChild` reports External (vanilla server owns the
-    extension host) and returns. `None` logs and returns. `WASM` throws
+    original runs unchanged behind the thin `BrowserWorkerEntry` DOM-worker
+    shim (`RunBrowserWorker`): it supplies the `DedicatedWorkerGlobalScope`
+    surface, sends the upstream `vscode.init` message, wraps the posted-back
+    `MessagePort` as a `MessagePortLike` and runs the same `RunPort`
+    handshake; `IndexedDB`/`caches` are not provided under
+    `worker_threads`. `RunWorker`/`RunBrowserWorker` call the optional
+    `AttachExtensionHostSink` hook so `Main.ts` registers the worker port as
+    the `Protocol/Server` ext-host sink and starts the Vine gRPC server beside
+    the worker host: raw ext-host frames relay to the stock renderer and
+    renderer `extensionHostMessage` frames reach the worker port, exactly as on
+    the socket path (`Cocoon:Hosting:WebWorker` no longer refuses stock-owned
+    `AwaitRenderer` rows with `NoRendererSink`). `ServerChild` reports
+    External (vanilla server owns the extension host) and returns. `None` logs
+    and returns. `WASM` throws
     `Cocoon:Hosting:WASM:Unsupported`. `Pipe`/`Bridge` listen on
     `LAND_EXTHOST_SOCKET`/`PipePath()`. `InheritedSocket` wraps
     `LAND_EXTHOST_FD`/`VSCODE_EXTHOST_FD` as a connected `net.Socket` with no

@@ -36,6 +36,13 @@
  *   `extensionHostWorker.js` original, upstream `vscode.init` handshake, the
  *   port it posts back wrapped as `MessagePortLike`, then `RunPort`); otherwise
  *   runs the Node path described below.
+ * - Both paths call the optional `AttachExtensionHostSink(Port)` option once
+ *   the worker port is established and before `RunPort`; `Main.ts` registers
+ *   that port as the `Protocol/Server` ext-host sink (`AttachExtHost`) and
+ *   starts the Vine gRPC server, so raw ext-host frames relay to the stock
+ *   renderer (`QueueExtHostReply`), renderer `extensionHostMessage` frames
+ *   reach the worker port (`SendToExtHost`), and the returned cleanup runs the
+ *   detach before closing the port.
  * - `MUST` refuse a non-MessagePort transport at the caller (`Main.ts` throws
  *   `Cocoon:Hosting:WebWorker:RequiresMessagePort:<name>`).
  *

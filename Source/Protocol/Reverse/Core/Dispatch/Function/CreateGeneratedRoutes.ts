@@ -10,17 +10,17 @@ import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 import SCMHistoryItemIDOf from "../../../SCM/History/Function/SCMHistoryItemIDOf.js";
 import SCMHistoryParentIDOf from "../../../SCM/History/Function/SCMHistoryParentIDOf.js";
 import SCMHistoryRefsOf from "../../../SCM/History/Function/SCMHistoryRefsOf.js";
-import SCMHandleOf from "../../Identity/Function/SCMHandleOf.js";
+import SCMHandleOf from "../../../Identity/Function/SCMHandleOf.js";
 import CancellationTokenStub from "../../Value/CancellationTokenStub.js";
 import CallRoute from "./CallRoute.js";
 
 /**
- * Builds pass-through routes from the generated typed adapter rows. `Arguments`
- * binds positional payload arrays by index and named payload objects by
- * parameter name, `Single` falls back to the whole payload for a single-DTO
- * route, and `Codec` decodes through the named DTO codec (token stub, SCM
- * handle/history codecs, required path). The provider-specific handlers stay
- * hand-authored and are not listed in `Keys`.
+ * Builds the transparent reverse routes from every generated typed adapter row
+ * of one kind. `Arguments` binds positional payload arrays by index and named
+ * payload objects by parameter name, `Single` accepts one non-primitive
+ * parameter as the whole payload DTO, and `Codec` decodes through the named DTO
+ * codec (token stub, SCM handle/history codecs, required path). `Dynamic`
+ * selector unions and `Unresolved` missing-signature rows stay hand-handled.
  */
 
 /** Decodes one named DTO codec parameter from the payload. */
@@ -90,15 +90,13 @@ const MethodOf = (Key: string, Shape: string, Proxy: string): string => {
 
 export default (
 	Kind: "Notification" | "Request",
-
-	Keys: readonly string[],
 ): Record<string, ReverseRoute> => {
-	const Wanted = new Set(Keys);
-
 	const Routes: Record<string, ReverseRoute> = {};
 
 	for (const Row of ReverseAdapters) {
-		if (Row.Kind !== Kind || !Wanted.has(Row.Key)) continue;
+		if (Row.Kind !== Kind) continue;
+
+		if (Row.Mode === "Dynamic" || Row.Mode === "Unresolved") continue;
 
 		const Parameters = Row.Parameters;
 
