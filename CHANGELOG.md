@@ -1,7 +1,7 @@
 # Changelog - [`Cocoon`][Cocoon] 🦋
 
 [`Cocoon`][Cocoon] 🦋 is our extension-host sidecar - the Node.js process
-[Mountain][Mountain] ⛰️ spawns to run VS Code extensions through our
+[`Mountain`][Mountain] ⛰️ spawns to run VS Code extensions through our
 Effect-TS-driven `vscode` API shim. This file records what we built in our
 voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
@@ -22,7 +22,7 @@ reaches for actually arrive.
   (RPC-error path + catch path) and
   `Services/Handler/VSCodeAPI/WorkspaceNamespace/FileSystemNamespace.ts`. We
   honour the JSON-RPC code first; the regex stays as a fallback for older
-  [Mountain][Mountain] ⛰️ builds. Classifier matches
+  [`Mountain`][Mountain] ⛰️ builds. Classifier matches
   `no such file or directory`, `entity not found`, `os error 2`,
   `path is outside of the registered workspace`,
   `permission denied for operation`, and `workspace is not trusted`.
@@ -31,7 +31,7 @@ reaches for actually arrive.
 
 ### Fixed
 
-- **`BuildOpenTextDocument` now decodes [Mountain][Mountain] ⛰️'s `Vec<u8>`
+- **`BuildOpenTextDocument` now decodes [`Mountain`][Mountain] ⛰️'s `Vec<u8>`
   body** to a UTF-8 string and exposes the full `TextDocument` API
   (`positionAt`, `offsetAt`, `lineAt`, `getWordRangeAtPosition`,
   `validateRange`, `validatePosition`). The npm extension's `readScripts` calls
@@ -69,8 +69,8 @@ extensions need.
 - **`DocumentContentHandler`**: `BuildTextDocument()` with 35+ language
   identifier mappings, document version tracking, `HandleDocumentSave()`.
 - **Extension storage, secrets, and window messaging** wired to
-  [Mountain][Mountain] ⛰️ (~221 lines added to `gRPCServerService`).
-- **Bidirectional language-provider sync** with [Mountain][Mountain] ⛰️ (~116
+  [`Mountain`][Mountain] ⛰️ (~221 lines added to `gRPCServerService`).
+- **Bidirectional language-provider sync** with [`Mountain`][Mountain] ⛰️ (~116
   lines): registration round-trips so the workbench sees the same provider list
   [`Cocoon`][Cocoon] 🦋 does.
 - **Platform abstraction layer** under `Source/Platform/`: `Environment.ts`,
@@ -83,7 +83,7 @@ extensions need.
 ### Fixed
 
 - **`executeCommand` field-name** correction so command dispatch reaches
-  [Mountain][Mountain] ⛰️'s command registry.
+  [`Mountain`][Mountain] ⛰️'s command registry.
 - **Document-state parsing refinement** so an extension reading the same buffer
   the workbench paints sees consistent revisions.
 
@@ -101,7 +101,7 @@ structured.
     - `Health.ts` (266 lines) - periodic health checks and service status.
     - `MountainClient.ts` (433 lines) - gRPC client with retry logic.
     - `RPCServer.ts` (397 lines) - gRPC server for inbound
-      [Mountain][Mountain] ⛰️ requests.
+      [`Mountain`][Mountain] ⛰️ requests.
     - `Telemetry.ts` (375 lines) - unified logging, metrics, span
       instrumentation.
     - `index.ts` (96 lines) - `Layer.compose` exports.
@@ -165,7 +165,7 @@ lines landed.
 - **`TypeConverter` layer**: `TypeConverter/Command.ts`, `Main/Range.ts`,
   `Main/TextEdit.ts`, `Main/URI.ts`, `Dialog/OpenDialogOption.ts`,
   `Dialog/SaveDialogOption.ts`, `Task.ts`.
-- **[Mountain][Mountain] ⛰️ handshake** - our first gRPC integration end-to-end.
+- **[`Mountain`][Mountain] ⛰️ handshake** - our first gRPC integration end-to-end.
 - **`Skeleton/L1.ts`** (166 lines) for Layer-1 init.
 
 ### First-release dependencies

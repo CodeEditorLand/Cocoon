@@ -1,4 +1,4 @@
-# [`Cocoon`][Cocoon] 🦋 - Single-Process Node Extension Host
+# [Cocoon][Cocoon] 🦋 - Single-Process Node Extension Host
 
 [`Cocoon`][Cocoon] 🦋 is the Node.js extension-host Element of CodeEditorLand. It
 hosts the vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️ in a single
@@ -25,7 +25,7 @@ checklist.
 - **Single process (default).** `Source/Bootstrap/Implementation/Cocoon/Main.ts`
   is the composition root. On the default `CocoonInProcess` route it owns a
   named pipe/socket (or an inherited socket); in Listen mode it starts the
-  [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server on
+  [`Cocoon`][Cocoon] 🦋 [`Vine`][Vine] 🌿 gRPC server on
   `127.0.0.1:${COCOON_GRPC_PORT || 50052}`, imports [`Rest`][Rest] ⛱️'s compiled
   `extensionHostProcess.js` entry, performs the `Ready`/`Initialized` handshake
   over `RPCProtocol`, and drives the extension host. The default path has no
@@ -44,7 +44,7 @@ checklist.
   degrade to `undefined` with a `Passthrough` reason, and an undeclared method
   is an explicit `Discard` with a recorded reason). Reply routing in
   `Source/Protocol/Reply.ts` chooses whether a route answers, refuses with a
-  typed `NoRendererSink` error, or forwards to [Mountain][Mountain] ⛰️. Declared
+  typed `NoRendererSink` error, or forwards to [`Mountain`][Mountain] ⛰️. Declared
   `Relay` calls are forwarded through `Source/Protocol/Relay.ts` `CreateRelay()`
   over route-aware gRPC `Vine.CocoonService/ProcessMountainRequest` with policy
   from `LandRoute*`/`LandTransport`. Reverse `cocoon:notify`/`cocoon:request`
@@ -60,7 +60,7 @@ checklist.
   `NODE_ENV !== "production"`. OTLP is the only telemetry pipe. The telemetry
   overlay sets `Emit=false` and `Capture=false`; code fallbacks are `Emit=true`
   and `Capture=true`, and `Trace` is read from the environment (empty when
-  unset). `Record` gates [Mountain][Mountain] ⛰️'s dev-log file sink, not an
+  unset). `Record` gates [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an
   OTLP mirror.
 - **Debug server.** `Source/Debug/Server.ts` binds loopback on
   `DebugServerPortCocoon` (default `9934`, `0` = ephemeral) only when
@@ -77,7 +77,7 @@ checklist.
   own scripts: `Source/Run.sh` (`pnpm Run`; dev compile + watch),
   `Source/prepublishOnly.sh` (configuration, source, and content bundles), and
   `Source/Smoke.mjs` (`pnpm smoke`; variant load checks + route smokes +
-  `Target/receipts/Build.json`). [Maintain][Maintain] 💪🏻 owns the
+  `Target/receipts/Build.json`). [`Maintain`][Maintain] 💪🏻 owns the
   build/update/format CLI (`Maintain Build --Profile <name>` /
   `--Variant <name>`).
 - **Gates.** `pnpm run gate` = `pnpm test` (`vitest --run` over
@@ -96,7 +96,7 @@ checklist.
 
 | Path                                                  | Role                                                                                                                                                                                                                                               |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Source/Bootstrap/Implementation/Cocoon/Main.ts`      | Composition root: resolves [`Rest`][Rest] ⛱️ output, selects hosting/transport, starts the [Vine][Vine] 🌿 gRPC server in Listen mode, wires `Protocol/*` and `Hooks/*`, imports `extensionHostProcess.js`, and installs the storage-flush exit gate |
+| `Source/Bootstrap/Implementation/Cocoon/Main.ts`      | Composition root: resolves [`Rest`][Rest] ⛱️ output, selects hosting/transport, starts the [`Vine`][Vine] 🌿 gRPC server in Listen mode, wires `Protocol/*` and `Hooks/*`, imports `extensionHostProcess.js`, and installs the storage-flush exit gate |
 | `Source/Bootstrap/Implementation/Cocoon/Port.ts`      | `RunPort` - shared `Ready` -> `InitData` -> `Initialized` -> `RPCProtocol` handshake over a `MessagePortLike`                                                                                                                                      |
 | `Source/Bootstrap/Implementation/Cocoon/Hosting.ts`   | `HostingPlan` - runtime hosting selection (`CocoonInProcess` default, `CocoonChild`, `WebWorker`, `ServerChild`, `None`, `WASM`/unsupported)                                                                                                       |
 | `Source/Bootstrap/Implementation/Cocoon/Child.ts`     | `RunChild`/`ChildEnvironment` - optional child hosting variant (`LAND_EXTHOST_CHILD=1`)                                                                                                                                                            |
@@ -109,7 +109,7 @@ checklist.
 | `Source/Protocol/Ownership/`                          | Generated-contract ownership projections (`SurfaceDescriptorOwnership`, `ExtHostFrameOwnership`, `MainThreadEffect`)                                                                                                                               |
 | `Source/Protocol/Validation/`                         | Raw ext-host frame validation, encoding and quarantine (`ValidateExtHostFrame`, `EncodeExtHostFrame`)                                                                                                                                              |
 | `Source/Protocol/RunLog.ts`                           | Run-scoped extension-host log segmentation (`PrepareRunLog`, `InstallRunScopedExtensionHostLog`)                                                                                                                                                   |
-| `Source/Protocol/Relay.ts`                            | `CreateRelay` - route-aware gRPC transport to [Mountain][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`                                                                                                                                |
+| `Source/Protocol/Relay.ts`                            | `CreateRelay` - route-aware gRPC transport to [`Mountain`][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`                                                                                                                                |
 | `Source/Protocol/Reverse.ts`                          | Reverse dispatcher - `cocoon:notify`/`cocoon:request` methods mapped onto `ExtHostContext` proxies, backed by generated route tables                                                                                                               |
 | `Source/Protocol/Generated/ReverseRoutes.ts`          | Generated reverse-route table (`Maintain Codegen Reverse`)                                                                                                                                                                                         |
 | `Source/Protocol/Generated/ReversePolicy.ts`          | Authored reverse-route policy and derived route facts                                                                                                                                                                                              |
@@ -149,21 +149,21 @@ checklist.
 
 ## Boundaries 🧭
 
-- [Mountain][Mountain] ⛰️ owns policy, state, and the health monitor. A crash in
+- [`Mountain`][Mountain] ⛰️ owns policy, state, and the health monitor. A crash in
   the hosted extension host exits the [`Cocoon`][Cocoon] 🦋 process;
-  [Mountain][Mountain] ⛰️ restarts it.
+  [`Mountain`][Mountain] ⛰️ restarts it.
 - [`Rest`][Rest] ⛱️ owns the compiled VS Code tree, including
   `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, and `ExtHostContext`.
-- [Grove][Grove] 🌳 is the separate Rust/WASM extension host
+- [`Grove`][Grove] 🌳 is the separate Rust/WASM extension host
   (`Provides: ["extension-host"]`, Wasmtime capability sandbox). It is not a
   store and does not replace [`Cocoon`][Cocoon] 🦋's Node host for npm-based
   extensions.
-- The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and
+- The [`Vine`][Vine] 🌿 gRPC contract between [`Mountain`][Mountain] ⛰️ and
   [`Cocoon`][Cocoon] 🦋 is loopback-only and token-authenticated; outbound Relay
   follows the route policy and is optionally TLS-wrapped. [`Cocoon`][Cocoon] 🦋's
   inbound `Vine.CocoonService` server is cleartext HTTP/2 on loopback with the
   `x-vine-auth-token` check.
-- [Maintain][Maintain] 💪🏻 owns the build, update, and format CLI.
+- [`Maintain`][Maintain] 💪🏻 owns the build, update, and format CLI.
   [`Cocoon`][Cocoon] 🦋 keeps its own `Source/Run.sh`, `Source/prepublishOnly.sh`,
   and `Source/Smoke.mjs` scripts.
 
@@ -176,7 +176,7 @@ checklist.
 | [Architecture.md][Architecture]                               | Layer map, startup sequence, protocol boundaries, telemetry, debug server, and build flow                                                                                              |
 | [DeepDive.md][DeepDive]                                       | Module-level contracts, state machines, and limits                                                                                                                                     |
 | [VsCodeValidationChecklist.md][VsCodeValidationChecklist]     | Parity checklist for hosting the vanilla VS Code extension host                                                                                                                        |
-| [CocoonImplementationPlan.md][CocoonImplementationPlan]       | Historical integration reference for the [`Wind`][Wind] 🍃 and [Mountain][Mountain] ⛰️ boundary; [Architecture.md][Architecture] and [DeepDive.md][DeepDive] are the current authority |
+| [CocoonImplementationPlan.md][CocoonImplementationPlan]       | Historical integration reference for the [`Wind`][Wind] 🍃 and [`Mountain`][Mountain] ⛰️ boundary; [Architecture.md][Architecture] and [DeepDive.md][DeepDive] are the current authority |
 | [CocoonImplementationSummary.md][CocoonImplementationSummary] | Subsystem map and capabilities of the current implementation                                                                                                                           |
 | [RefactoringBatchPlan.md][RefactoringBatchPlan]               | Ownership batches and change boundaries for a refactor                                                                                                                                 |
 | [RefactoringStrategy.md][RefactoringStrategy]                 | Source conventions: file, naming, and ownership rules for `Source/` and `Test/`                                                                                                        |

@@ -41,7 +41,7 @@
 
 The `Node.js` Vanilla Extension Host for Land 🏞️
 
-> **[Mountain][Mountain] ⛰️ needs to run `VS Code`'s real extension host, but
+> **[`Mountain`][Mountain] ⛰️ needs to run `VS Code`'s real extension host, but
 > the host expects `VS Code`'s own IPC bootstrap, initialization data and
 > main-thread RPC handlers. Without that plumbing it cannot start on its own.**
 
@@ -107,7 +107,7 @@ contributions the same way it does in `VS Code`.
 [`Cocoon`][Cocoon] 🦋 resolves the [`Rest`][Rest] ⛱️ output (`LAND_VSCODE_OUT`,
 `@codeeditorland/rest/Target/Microsoft/VSCode/out`, or sibling `Rest/` /
 `Static/Application` paths), builds initialization data from `product.json` and
-installed extension manifests (or normalizes the payload [Mountain][Mountain] ⛰️
+installed extension manifests (or normalizes the payload [`Mountain`][Mountain] ⛰️
 supplies through `LAND_INIT_DATA_FILE`), opens a loopback Unix socket (or
 `Windows` named pipe), sets `VSCODE_EXTHOST_IPC_HOOK` and `VSCODE_PARENT_PID`,
 and drives the handshake: `Ready` → `InitData` → `Initialized` → `RPCProtocol`.
@@ -118,9 +118,9 @@ route hosts the extension host in the [`Cocoon`][Cocoon] 🦋 process; `Cocoon
 available for explicit selection.
 
 [`Cocoon`][Cocoon] 🦋 also serves the inbound `Vine.CocoonService` gRPC endpoints
-on loopback (`COCOON_GRPC_PORT`, default `50052`) so [Mountain][Mountain] ⛰️ can
+on loopback (`COCOON_GRPC_PORT`, default `50052`) so [`Mountain`][Mountain] ⛰️ can
 send reverse `cocoon:notify` / `cocoon:request` calls into the hosted extension
-host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'s
+host, and forwards `MainContext` `Relay` calls to [`Mountain`][Mountain] ⛰️'s
 `Vine.CocoonService/ProcessMountainRequest`.
 
 **[`Cocoon`][Cocoon] 🦋 is engineered to:**
@@ -133,7 +133,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
    output and complete the stock handshake.
 3. **Synthesize Initialization Data** - Scan `product.json` and extension
    directories (`LAND_EXTENSION_DIRS`) to build the `InitData` the host expects,
-   or normalize the payload [Mountain][Mountain] ⛰️ supplies through
+   or normalize the payload [`Mountain`][Mountain] ⛰️ supplies through
    `LAND_INIT_DATA_FILE`.
 4. **Expose Runtime Introspection** - Optional loopback `DebugServer` (`:9934`)
    and tagged/dev logging for diagnosing the sidecar.
@@ -198,11 +198,11 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     table: `$getInitialState`, `$getTools`, `$getCommands`, `$getExtension`,
     `$asBrowserUri` and `$logExtensionHostMessage`. `$getInitialState`,
     `$getCommands` and `$getTools` forward through the active Relay hook to
-    [Mountain][Mountain] ⛰️'s `getInitialState`/`getCommands`/`getTools` routes
+    [`Mountain`][Mountain] ⛰️'s `getInitialState`/`getCommands`/`getTools` routes
     so the ext host sees the real window state and command and language-model
     tool registries. `$getInitialState` falls back to
     `{ isActive: true, isFocused: true }` and `$getTools`/`$getCommands` answer
-    `[]` only when no Relay hook is registered or [Mountain][Mountain] ⛰️
+    `[]` only when no Relay hook is registered or [`Mountain`][Mountain] ⛰️
     reports the route unmapped; `$getTools` records are normalized to the
     ext-host `id`/`modelDescription` DTO shape. `$getExtension` answers from the
     extension snapshot seeded by `Drive` (or `null`), `$asBrowserUri` echoes its
@@ -232,7 +232,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Relay` calls forward through `Source/Protocol/Relay.ts` `CreateRelay()`
     (wired in `Source/Bootstrap/Implementation/Cocoon/Main.ts` via
     `Source/Bridge/MainContext.ts`). They use a route-aware HTTP/2 gRPC call to
-    [Mountain][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest` with
+    [`Mountain`][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest` with
     the `x-vine-auth-token` metadata from `VINE_AUTH_TOKEN`. The address comes
     from `LAND_MOUNTAIN_GRPC`, or `MOUNTAIN_GRPC_HOST` (default `127.0.0.1`) +
     `MOUNTAIN_GRPC_PORT` (default `50051`). The route record
@@ -243,17 +243,17 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Relay:Policy:Disabled:<route>`. `Loopback` and `Bridge` refuse non-loopback
     before a socket and require the token. `Remote` allows non-loopback but
     requires `MOUNTAIN_ENABLE_TLS` and a readable `MOUNTAIN_TLS_CA`
-    (`rejectUnauthorized: true`). A [Mountain][Mountain] ⛰️ `RPCError` frame,
+    (`rejectUnauthorized: true`). A [`Mountain`][Mountain] ⛰️ `RPCError` frame,
     non-zero `grpc-status`, connect error or timeout rejects with an explicit
     `Relay:<kind>:<detail>` error and records
     `Cocoon:MainContext:Relay:Failed:<surface>/$<method>:<detail>` in the
-    ledger, except [Mountain][Mountain] ⛰️'s
+    ledger, except [`Mountain`][Mountain] ⛰️'s
     `-32601`/`Unimplemented`/`Method ... not found` for an unmapped method,
     which records
     `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
     resolves `undefined`. The default timeout is 5 s; `$showMessage` waits up to
     300 s. `RelayMethod` maps dialogs to `UserInterface.Show*`, document/search
-    methods to their [Mountain][Mountain] ⛰️ route names and SCM/QuickDiff
+    methods to their [`Mountain`][Mountain] ⛰️ route names and SCM/QuickDiff
     methods to `$scm:<method>`. The generated
     `Source/Protocol/Generated/MainThreadProtocol.ts` table maps shape-aware
     `<Shape>/$<method>` names, including
@@ -261,10 +261,10 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `$tree:resolveDropFileData`; its `MainThreadMethodTable`,
     `MainThreadLegacyWireRows`, `MainThreadSCMSurfaces` and
     `MainThreadAmbiguousNames` declarations are the single wire/fallback
-    authority read by [Maintain][Maintain] 💪🏻's `Derive::Relay::Record::Table`
+    authority read by [`Maintain`][Maintain] 💪🏻's `Derive::Relay::Record::Table`
     reader. `RelayParameters` reads the generated `MainThreadPayloadByMethod`
     mappings to normalize positional ext-host arguments into
-    [Mountain][Mountain] ⛰️'s object payloads (for example `$readFile` into
+    [`Mountain`][Mountain] ⛰️'s object payloads (for example `$readFile` into
     `{ path, uri, options }`, `$writeFile` into
     `{ content, options, path, uri }`, and `$showMessage` into
     `{ severity, message, options, commands }`). `showTextDocument` replies map
@@ -275,7 +275,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Test/RelayIntegration.test.ts` prove the wire codec, headers, error mapping
     and local HTTP/2 integration.
 
-- **Reverse Bridge and [Vine][Vine] 🌿 Server.**
+- **Reverse Bridge and [`Vine`][Vine] 🌿 Server.**
 
     `Source/Protocol/Reverse.ts` dispatches `cocoon:notify` / `cocoon:request`
     calls from Mountain/Sky onto the hosted ext-host `ExtHostContext` proxies.
@@ -311,7 +311,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     with `Reattached` for a new session after exit) and storage-flush tracking.
     `$shutdown`, `extensionHost.close` and `extensionHost.reload` send the
     vanilla `MessageType.Terminate` frame so the extension host deactivates
-    extensions and flushes storage; [Mountain][Mountain] ⛰️ owns the hard-kill
+    extensions and flushes storage; [`Mountain`][Mountain] ⛰️ owns the hard-kill
     timeout and relaunch. Unmapped methods answer
     `Cocoon:Reverse:UnmappedRequest/Notification:<method>`; known-method
     failures wrap as `Cocoon:Reverse:Failed:<method>:<detail>`. Before the
@@ -329,7 +329,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     ranges/diff info, visible editors, active editor, tab groups/tabs) and
     enforces
     `DocumentOpened -> EditorAttached -> Active -> PropertiesChanged -> EditorDetached`
-    for both vanilla `ExtHost*` names and [Mountain][Mountain] ⛰️ aliases. An
+    for both vanilla `ExtHost*` names and [`Mountain`][Mountain] ⛰️ aliases. An
     editor id must be announced before properties reach `ExtHostEditors`;
     removing a document detaches its editors and clears a removed active editor;
     unknown explicit ids raise `Cocoon:Reverse:<Kind>:<method>:<detail>`.
@@ -347,7 +347,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     propagates `landConfiguration` (the normalized configuration data:
     `defaults`, `policy`, `application`, `userLocal`, `userRemote`, `workspace`,
     `folders` and `configurationScopes`) along with workspace folders and
-    extension deltas when [Mountain][Mountain] ⛰️ supplies it;
+    extension deltas when [`Mountain`][Mountain] ⛰️ supplies it;
     `NormalizeInitData` normalizes every configuration scope and leaves an
     absent `landConfiguration` absent. `LAND_EXTENSION_DELTA_FILE` applies a
     JSON next snapshot after activation. `ConfigurationInspect(Key, Data?)`
@@ -389,7 +389,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `LAND_EXTENSION_DIRS` (or the [`Rest`][Rest] ⛱️ `extensions/` directory),
     creates storage and log directories (`LAND_STORAGE_HOME`, `LAND_LOGS_DIR`),
     seeds telemetry identifiers and falls back to `ProductVersion` or `1.118.0`.
-    `ResolveLanguage` mirrors [Mountain][Mountain] ⛰️'s `EnvironmentProvider`
+    `ResolveLanguage` mirrors [`Mountain`][Mountain] ⛰️'s `EnvironmentProvider`
     precedence (`VSCODE_NLS_CONFIG` → `VSLANG` → `LC_ALL` → `LANG`, default
     `en`) and `ResolveURIScheme` prefers the runtime `ProductURLProtocol` over
     `product.json`; both fill `environment.appLanguage`/`appUriScheme` and the
@@ -401,10 +401,10 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `SIGINT`, `SIGTERM` and timed exit run the composition root's cleanup, which
     calls the listener's `Cleanup` in `Source/Protocol/Socket.ts` (destroy
     sockets, close the listener, remove the socket file) and stops the
-    [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC server on the listener path.
+    [`Cocoon`][Cocoon] 🦋 [`Vine`][Vine] 🌿 gRPC server on the listener path.
     `LAND_SHIM_EXIT_AFTER_MS` adds a timed smoke-test exit. Because the default
     host runs in-process, an extension-host crash exits [`Cocoon`][Cocoon] 🦋 and
-    [Mountain][Mountain] ⛰️'s health monitor owns restart.
+    [`Mountain`][Mountain] ⛰️'s health monitor owns restart.
 
 - **Loopback Debug Server.**
 
@@ -433,7 +433,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Capture=false`; code fallbacks are `Emit=true` and `Capture=true`, and
     content bundles define `process.env.NODE_ENV` from the build environment
     (default `production` for non-dev builds). `Trace` is read from the
-    environment (empty when unset) and `Record` gates [Mountain][Mountain] ⛰️'s
+    environment (empty when unset) and `Record` gates [`Mountain`][Mountain] ⛰️'s
     dev-log file sink, not an OTLP payload mirror.
 
 - **Structured Logging.**
@@ -450,7 +450,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
     `TLSEnabled`). It mirrors 80 route rows, **48 build profiles** (including
     `oxc-bundle` / `swc-bundle`) and 17 `.env.Land.*` overlays onto the **25
-    canonical [Mountain][Mountain] ⛰️ presets** (23 named + 2 extra
+    canonical [`Mountain`][Mountain] ⛰️ presets** (23 named + 2 extra
     Legacy/Offline) (`ProfilePresets`, `Overlays`, `MountainPresets`), generated
     from `Common::Domain::Route::{Profiles,Overlays,Routes}` +
     `RouteShell::Table`. `Source/Configuration/Variants.ts` derives the
@@ -459,7 +459,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Source/Bootstrap/Implementation/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
     `extensionHostProcess.js`), `Bridge` (`Source/Bridge/MainContext.ts`:
     generated `MainContext` handlers forwarding `Relay` calls to
-    [Mountain][Mountain] ⛰️), `Hooks`
+    [`Mountain`][Mountain] ⛰️), `Hooks`
     (`Source/Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`),
     `Bundle` (`Rest Bundle` / Rolldown production single-file) and `Source`
     (unminified dev files). It also derives `HostingVariants` (`ServerChild`,
@@ -576,7 +576,7 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
 | **Host, Don't Reimplement** | The vanilla `VS Code` extension host is the runtime. [`Cocoon`][Cocoon] 🦋 owns process startup, initialization data and protocol plumbing, not a second API shim.                  | `Source/Bootstrap/Implementation/Cocoon/Main.ts`                                     |
 | **Stock Protocol**          | Speak `RPCProtocol` / `MainContext` / `ExtHostContext` loaded from the [`Rest`][Rest] ⛱️ output so the hosted host sees the same wire protocol as `VS Code`.                        | `PersistentProtocol`, `RPCProtocol`, `RegisterMainHandlers`, `Drive`                 |
 | **Data In, Not Code**       | Initialization data is synthesized JSON from `product.json` and manifests with environment overrides, or normalized from `LAND_INIT_DATA_FILE`; no extension API is hand-written. | `BuildInitData`, `ScanExtensions`, `LAND_*`                                          |
-| **Loopback Only**           | Extension-host IPC uses a private temp socket or named pipe; the [Vine][Vine] 🌿 gRPC server binds `127.0.0.1` and the optional `DebugServer` binds `127.0.0.1` only.             | `Source/Protocol/Socket.ts`, `Source/Protocol/Server.ts`, `Source/Debug/Server.ts`   |
+| **Loopback Only**           | Extension-host IPC uses a private temp socket or named pipe; the [`Vine`][Vine] 🌿 gRPC server binds `127.0.0.1` and the optional `DebugServer` binds `127.0.0.1` only.             | `Source/Protocol/Socket.ts`, `Source/Protocol/Server.ts`, `Source/Debug/Server.ts`   |
 | **Production Silence**      | Telemetry is OTLP-only and dev-opt-in; only the opt-in `DebugServer` and OTLP exporter remain, gated by `NODE_ENV`, `Capture` and `Emit`; Rolldown removes dead code.             | `Source/Telemetry/*`, `Source/Debug/Server.ts`, `Source/Configuration/BundlePlan.ts` |
 
 ---
@@ -642,9 +642,9 @@ graph LR
 | [`Rest`][Rest] ⛱️ → [`Cocoon`][Cocoon] 🦋                  | `Target/Microsoft/VSCode/out` (`vs/**`, `product.json`)                                                                                                                              | Vanilla extension host modules and protocol code                                       |
 | [`Cocoon`][Cocoon] 🦋 → extension host                   | Private Unix socket / named pipe, in-process import                                                                                                                                  | Same-process vanilla extension host                                                    |
 | Extension host ↔ [`Cocoon`][Cocoon] 🦋                   | `PersistentProtocol` + `RPCProtocol`                                                                                                                                                 | `Ready` / `Initialized` handshake and extension activation                             |
-| [`Cocoon`][Cocoon] 🦋 → [Mountain][Mountain] ⛰️          | HTTP/2 gRPC `Vine.CocoonService/ProcessMountainRequest` (loopback, token, optional TLS)                                                                                              | `MainContext` `Relay` calls                                                            |
-| [Mountain][Mountain] ⛰️ → [`Cocoon`][Cocoon] 🦋          | HTTP/2 gRPC `Vine.CocoonService/{ProcessMountainRequest,SendMountainNotification,CancelOperation,OpenChannelFromMountain}` on `127.0.0.1` (port `COCOON_GRPC_PORT`, default `50052`) | Reverse calls into `ExtHostContext` proxies                                            |
-| [`Cocoon`][Cocoon] 🦋 → [Mountain][Mountain] ⛰️ (frames) | `/Vine.MountainService/SendCocoonNotification` (`extensionHostMessage`)                                                                                                              | Raw ext-host frame relay                                                               |
+| [`Cocoon`][Cocoon] 🦋 → [`Mountain`][Mountain] ⛰️          | HTTP/2 gRPC `Vine.CocoonService/ProcessMountainRequest` (loopback, token, optional TLS)                                                                                              | `MainContext` `Relay` calls                                                            |
+| [`Mountain`][Mountain] ⛰️ → [`Cocoon`][Cocoon] 🦋          | HTTP/2 gRPC `Vine.CocoonService/{ProcessMountainRequest,SendMountainNotification,CancelOperation,OpenChannelFromMountain}` on `127.0.0.1` (port `COCOON_GRPC_PORT`, default `50052`) | Reverse calls into `ExtHostContext` proxies                                            |
+| [`Cocoon`][Cocoon] 🦋 → [`Mountain`][Mountain] ⛰️ (frames) | `/Vine.MountainService/SendCocoonNotification` (`extensionHostMessage`)                                                                                                              | Raw ext-host frame relay                                                               |
 | [`Cocoon`][Cocoon] 🦋 → DebugServer client               | HTTP on `127.0.0.1:9934` (`DebugServer=cocoon` or `both`)                                                                                                                            | `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes` |
 | [`Cocoon`][Cocoon] 🦋 → OTLP collector                   | HTTP `POST /v1/traces` to `Pipe`                                                                                                                                                     | Dev-only opt-in span export                                                            |
 | [`Wind`][Wind] 🍃 → [`Cocoon`][Cocoon] 🦋 build          | `ResolveDefines` import at build time                                                                                                                                                | Shared bundler define vocabulary                                                       |
@@ -655,15 +655,15 @@ graph LR
 
 | Component              | Path                                                                                       | Description                                                                                                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main Entry             | `Source/Bootstrap/Implementation/Cocoon/Main.ts`                                           | Composition root: resolves the [`Rest`][Rest] ⛱️ output, builds `InitData`, selects hosting/transport, starts the [Vine][Vine] 🌿 server on the listener path, imports the vanilla extension host, speaks `RPCProtocol` and drives activation. |
+| Main Entry             | `Source/Bootstrap/Implementation/Cocoon/Main.ts`                                           | Composition root: resolves the [`Rest`][Rest] ⛱️ output, builds `InitData`, selects hosting/transport, starts the [`Vine`][Vine] 🌿 server on the listener path, imports the vanilla extension host, speaks `RPCProtocol` and drives activation. |
 | Port                   | `Source/Bootstrap/Implementation/Cocoon/Port.ts`                                           | `RunPort` - shared `Ready` -> `InitData` -> `Initialized` -> `RPCProtocol` handshake over a `MessagePortLike`.                                                                                                                               |
 | Hosting                | `Source/Bootstrap/Implementation/Cocoon/Hosting.ts`                                        | `HostingPlan` - runtime hosting selection (`CocoonInProcess` default, `CocoonChild`, `WebWorker`, `ServerChild`, `None`, `WASM`/unsupported).                                                                                                |
 | Hosting Variants       | `Source/Bootstrap/Implementation/Cocoon/{Child,Worker,Stdio}.ts`                           | `RunChild`, `RunWorker` and `RunStdio` for the explicit child, worker and stdio hosting variants.                                                                                                                                            |
 | Lifecycle              | `Source/Bootstrap/Implementation/Cocoon/Lifecycle.ts`                                      | Exit-code naming, termination budget, parent watch and child terminate helpers.                                                                                                                                                              |
 | MainContext            | `Source/Protocol/MainContext.ts`                                                           | `MainContext` classification, native bootstrap replies, `Ledger` and handler registration.                                                                                                                                                   |
-| Relay                  | `Source/Protocol/Relay.ts`                                                                 | `CreateRelay` - route-aware gRPC transport to [Mountain][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`.                                                                                                                         |
+| Relay                  | `Source/Protocol/Relay.ts`                                                                 | `CreateRelay` - route-aware gRPC transport to [`Mountain`][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`.                                                                                                                         |
 | Reverse Bridge         | `Source/Protocol/Reverse.ts`                                                               | Reverse dispatcher - `cocoon:notify`/`cocoon:request` methods mapped onto `ExtHostContext` proxies, backed by generated route tables.                                                                                                        |
-| [Vine][Vine] 🌿 Server | `Source/Protocol/Server.ts`                                                                | Cocoon-side `Vine.CocoonService` HTTP/2 gRPC server, token check, cancellation and ext-host frame relay.                                                                                                                                     |
+| [`Vine`][Vine] 🌿 Server | `Source/Protocol/Server.ts`                                                                | Cocoon-side `Vine.CocoonService` HTTP/2 gRPC server, token check, cancellation and ext-host frame relay.                                                                                                                                     |
 | Editor Flow            | `Source/Protocol/EditorFlow.ts`                                                            | Full-state editor/selection/active-editor/tab mirror and state machine.                                                                                                                                                                      |
 | Drive                  | `Source/Protocol/Drive.ts`                                                                 | `Drive`/`DriveCalls`/`DeltaCalls` - initializes workspace/configuration, starts the extension host, activates events, applies extension deltas.                                                                                              |
 | InitData               | `Source/Protocol/InitData.ts`                                                              | `BuildInitData`/`NormalizeInitData`/`VerifyCommit`/`VerifyPackaging` - init payload, extension scan, explicit defaults.                                                                                                                      |
@@ -674,13 +674,13 @@ graph LR
 | Reverse Defaults       | `Source/Protocol/ReverseDefaults.ts`                                                       | Buffer/`SerializableObjectWithBuffers` helpers and extension-host lifecycle/storage-flush state machine.                                                                                                                                     |
 | Latency                | `Source/Protocol/Latency.ts`                                                               | `LatencyBudgets` and `Measure`.                                                                                                                                                                                                              |
 | Generated Tables       | `Source/Protocol/Generated/ReverseRoutes.ts`, `Source/Protocol/Generated/ReversePolicy.ts` | Generated reverse-route table (`Maintain Codegen Reverse`) and authored reverse-route policy with derived route facts.                                                                                                                       |
-| Bridge                 | `Source/Bridge/MainContext.ts`                                                             | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to [Mountain][Mountain] ⛰️.                                                                                                                                     |
+| Bridge                 | `Source/Bridge/MainContext.ts`                                                             | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to [`Mountain`][Mountain] ⛰️.                                                                                                                                     |
 | Build Configs          | `Source/Configuration/`                                                                    | `Source/Configuration/Route.ts`, `Source/Configuration/Variants.ts` and `Source/Configuration/BundlePlan.ts`; compiled to `Configuration/` by `Rest Compile` (OXC).                                                                          |
 | Bundle Plan            | `Source/Configuration/BundlePlan.ts`                                                       | Writes the define (`KEY=VALUE`) and target (`ENTRY`/`OUTFILE`) files from `BundleTarget`, `ResolveDefines` and `CocoonTierDefine` for `Rest Bundle`.                                                                                         |
 | Hooks                  | `Source/Hooks/`                                                                            | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` (`none`, or a comma-separated hook list; unset/empty enables all).                                                                                                  |
 | Telemetry              | `Source/Telemetry/OTLPBridge.ts`, `Source/Telemetry/Configuration.ts`                      | Dev-only opt-in `resourceSpans` export with `CaptureSpan`, `WithSpan` and `TraceIdentifier`; `Emit`/`Capture`/`Pipe` environment configuration.                                                                                              |
 | Debug Server           | `Source/Debug/Server.ts`                                                                   | Opt-in loopback HTTP inspection surface on `127.0.0.1:9934` with `/health`, `/layers`, `/execute`, `/extensions`, `/commands`, `/command`, `/processes`.                                                                                     |
-| Dev Log                | `Source/Services/Dev/Log.ts`                                                               | `Trace`-filtered `[DEV:<TAG>]` logger mirrored from [Mountain][Mountain] ⛰️'s `dev_log!`.                                                                                                                                                    |
+| Dev Log                | `Source/Services/Dev/Log.ts`                                                               | `Trace`-filtered `[DEV:<TAG>]` logger mirrored from [`Mountain`][Mountain] ⛰️'s `dev_log!`.                                                                                                                                                    |
 | LandFix Log            | `Source/Utility/Land/Fix/Log.ts`                                                           | `Mend`-controlled structured `[LandFix:<Tag>]` logger that survives console dropping.                                                                                                                                                        |
 | Export                 | `Source/Export.ts`                                                                         | [`Cocoon`][Cocoon] 🦋 export dialect and payload contract declarations scanned by [`Exchange`][Exchange] 🔁.                                                                                                                                     |
 | Run Script             | `Source/Run.sh`                                                                            | Dev compile + watch entry (`pnpm Run`).                                                                                                                                                                                                      |
@@ -769,15 +769,15 @@ extensions:
 
 > [!NOTE]
 >
-> [Mountain][Mountain] ⛰️ owns policy, state, and the health monitor. A crash in
+> [`Mountain`][Mountain] ⛰️ owns policy, state, and the health monitor. A crash in
 > the hosted extension host exits the [`Cocoon`][Cocoon] 🦋 process;
-> [Mountain][Mountain] ⛰️ restarts it. [`Rest`][Rest] ⛱️ owns the compiled VS Code
+> [`Mountain`][Mountain] ⛰️ restarts it. [`Rest`][Rest] ⛱️ owns the compiled VS Code
 > tree, including `extensionHostProcess.js`, `RPCProtocol`, `MainContext` and
-> `ExtHostContext`. The [Vine][Vine] 🌿 gRPC contract between
-> [Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 is loopback-only and
+> `ExtHostContext`. The [`Vine`][Vine] 🌿 gRPC contract between
+> [`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 is loopback-only and
 > token-authenticated, with optional TLS on outbound Relay;
 > [`Cocoon`][Cocoon] 🦋's inbound `Vine.CocoonService` server is cleartext HTTP/2
-> on loopback with the `x-vine-auth-token` check. [Grove][Grove] 🌳 is the
+> on loopback with the `x-vine-auth-token` check. [`Grove`][Grove] 🌳 is the
 > separate Rust/WASM extension host (`Provides: ["extension-host"]`, Wasmtime
 > capability sandbox); it does not replace [`Cocoon`][Cocoon] 🦋's Node host for
 > npm-based extensions.
@@ -788,7 +788,7 @@ extensions:
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Rest**][Rest] ⛱️         | Provides the compiled `VS Code` output (`Target/Microsoft/VSCode/out`, including `extensionHostProcess.js` and the protocol modules) that [`Cocoon`][Cocoon] 🦋 hosts.                                                                                                                                                  |
 | [**Wind**][Wind] 🍃         | Supplies `ResolveDefines` and build configuration helpers imported by `Source/Configuration/BundlePlan.ts`.                                                                                                                                                                                                           |
-| [**Mountain**][Mountain] ⛰️ | Native shell that runs [`Cocoon`][Cocoon] 🦋 as its `Node.js` extension host; [`Cocoon`][Cocoon] hosts the vanilla extension host in-process, serves `Vine.CocoonService` on loopback, relays `MainContext` calls to [Mountain][Mountain]'s `ProcessMountainRequest`, and exposes `DebugServer` / telemetry when enabled. |
+| [**Mountain**][Mountain] ⛰️ | Native shell that runs [`Cocoon`][Cocoon] 🦋 as its `Node.js` extension host; [`Cocoon`][Cocoon] hosts the vanilla extension host in-process, serves `Vine.CocoonService` on loopback, relays `MainContext` calls to [`Mountain`][Mountain]'s `ProcessMountainRequest`, and exposes `DebugServer` / telemetry when enabled. |
 | [**Common**][Common] 🧑🏻‍🏭     | Owns the shared build define vocabulary mirrored into [`Wind`][Wind] 🍃's `Defines.ts`.                                                                                                                                                                                                                               |
 | [**Grove**][Grove] 🌳       | Rust/WASM extension host (native extensions).                                                                                                                                                                                                                                                                         |
 | [**Sky**][Sky] 🌌           | Workbench whose extension-facing API is provided by the hosted vanilla extension host.                                                                                                                                                                                                                                |
@@ -872,9 +872,9 @@ timeouts in `vitest.config.ts`).
 | `LAND_SHIM_EXIT_AFTER_MS`                                                                                           | Auto-exit timer for smoke runs                                                                                               |
 | `LAND_COCOON_HOOKS`                                                                                                 | `none` or a comma-separated subset of `Telemetry`, `Debug`, `DevLog`; unset enables all                                      |
 | `LAND_COCOON_VARIANT` / `LAND_COCOON_BUILD`                                                                         | Build variant (`Main` default, `Child`, `Bridge`, `Hooks`, `All`) and build mode (`Source`, `Bundle`, `Both`)                |
-| `LandRoute` / `LandProfile` / `LandShell` / `LandWorkbench` / `LandExtensionHost` / `LandTransport` / `LandCompile` | Route record fields mirrored from [Vine][Vine] 🌿; `LandExtensionHost` selects hosting and `LandTransport` selects transport |
+| `LandRoute` / `LandProfile` / `LandShell` / `LandWorkbench` / `LandExtensionHost` / `LandTransport` / `LandCompile` | Route record fields mirrored from [`Vine`][Vine] 🌿; `LandExtensionHost` selects hosting and `LandTransport` selects transport |
 | `LAND_MOUNTAIN_GRPC` / `MOUNTAIN_GRPC_HOST` / `MOUNTAIN_GRPC_PORT`                                                  | Relay target; full address overrides host (default `127.0.0.1`) and port (default `50051`)                                   |
-| `COCOON_GRPC_PORT`                                                                                                  | [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿 gRPC listener port on `127.0.0.1` (default `50052`)                                      |
+| `COCOON_GRPC_PORT`                                                                                                  | [`Cocoon`][Cocoon] 🦋 [`Vine`][Vine] 🌿 gRPC listener port on `127.0.0.1` (default `50052`)                                      |
 | `VINE_AUTH_TOKEN`                                                                                                   | Per-request `x-vine-auth-token`; server auth is skipped when unset                                                           |
 | `MOUNTAIN_ENABLE_TLS` / `MOUNTAIN_TLS_CA`                                                                           | Enable HTTPS and supply the CA for `Remote` relay routes                                                                     |
 | `DebugServer`                                                                                                       | `off`, `mountain`, `cocoon` or `both`; `DebugServerPortCocoon` defaults to `9934` (`0` = ephemeral)                          |
@@ -906,10 +906,10 @@ dependencies.
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **In-Process Host**           | The vanilla extension host is imported into [`Cocoon`][Cocoon] 🦋's single process on the default route and inherits `process.env` plus `LAND_*`/`VSCODE_*` values; [`Cocoon`][Cocoon] does not sandbox it. Cleanup runs on exit or signal.                        |
 | **Private IPC**               | Extension-host IPC uses a random Unix socket in `os.tmpdir()` or a `Windows` named pipe `\\.\pipe\land-exthost-<uuid>`; the socket is removed during cleanup.                                                                                                  |
-| **[Vine][Vine] 🌿 gRPC Auth** | The inbound `Vine.CocoonService` server checks `x-vine-auth-token` against `VINE_AUTH_TOKEN` with a constant-time compare (skipped when unset); the Relay client sends the same metadata. Remote relay routes require `MOUNTAIN_ENABLE_TLS` and a readable CA. |
+| **[`Vine`][Vine] 🌿 gRPC Auth** | The inbound `Vine.CocoonService` server checks `x-vine-auth-token` against `VINE_AUTH_TOKEN` with a constant-time compare (skipped when unset); the Relay client sends the same metadata. Remote relay routes require `MOUNTAIN_ENABLE_TLS` and a readable CA. |
 | **Loopback Debug Server**     | Binds `127.0.0.1` only and starts only when `DebugServer=cocoon` or `both`; it is never enabled by default.                                                                                                                                                    |
 | **Telemetry Gates**           | OTLP is dev-only and opt-in, returning early when `NODE_ENV=production`; `Capture=false` is the master kill switch.                                                                                                                                            |
-| **Process Cleanup**           | The composition root's `Cleanup` stops the [Vine][Vine] 🌿 server on the listener path and calls the listener cleanup (destroy sockets, close the listener, remove the socket file) on exit, `SIGINT` or `SIGTERM`.                                            |
+| **Process Cleanup**           | The composition root's `Cleanup` stops the [`Vine`][Vine] 🌿 server on the listener path and calls the listener cleanup (destroy sockets, close the listener, remove the socket file) on exit, `SIGINT` or `SIGTERM`.                                            |
 | **Local Eval Surface**        | `/execute` evaluates JavaScript in the [`Cocoon`][Cocoon] 🦋 process with no isolation or timeout; it is loopback-only and opt-in, and should be treated as a developer tool.                                                                                    |
 | **No Embedded Secrets**       | Telemetry endpoints come from the environment (`Pipe`, `Emit`, `Capture`); no credentials are hardcoded.                                                                                                                                                       |
 
@@ -924,7 +924,7 @@ dependencies.
 | **Node.js**                 | 24.22.3 or later (required by `@codeeditorland/rest`; package `engines.node >= 24`)                                           |
 | [**Rest**][Rest] ⛱️         | Consumes the compiled `VS Code` tree under `Target/Microsoft/VSCode/out`                                                      |
 | [**Wind**][Wind] 🍃         | Imports `ResolveDefines` and build configuration helpers at build time                                                        |
-| [**Mountain**][Mountain] ⛰️ | Runs as the `Node.js` extension host; connects over [Vine][Vine] 🌿 gRPC and exposes `DebugServer` and telemetry when enabled |
+| [**Mountain**][Mountain] ⛰️ | Runs as the `Node.js` extension host; connects over [`Vine`][Vine] 🌿 gRPC and exposes `DebugServer` and telemetry when enabled |
 | [**Common**][Common] 🧑🏻‍🏭     | Shares the build define vocabulary through [`Wind`][Wind] 🍃's `Defines.ts`                                                   |
 | [**Grove**][Grove] 🌳       | Rust/WASM extension host (native extensions)                                                                                  |
 | [**Sky**][Sky] 🌌           | Workbench whose extensions are served by the hosted vanilla extension host                                                    |
@@ -941,7 +941,7 @@ dependencies.
 - [VS Code Validation Checklist](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/VsCodeValidationChecklist.md) -
   parity checks for hosting the vanilla extension host
 - [Integration Reference](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/CocoonImplementationPlan.md) -
-  Wind/Mountain integration, [Vine][Vine] 🌿 contract and variants
+  Wind/Mountain integration, [`Vine`][Vine] 🌿 contract and variants
 - [Implementation Summary](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/CocoonImplementationSummary.md) -
   architecture reference and module-by-module summary
 - [Source Reference](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/SourceRefactoringPlan.md) -
@@ -957,7 +957,7 @@ dependencies.
 - [MainContext](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/MainContext.ts) -
   classification, native bootstrap replies and `Ledger`
 - [Relay](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Relay.ts) -
-  route-aware gRPC transport to [Mountain][Mountain] ⛰️
+  route-aware gRPC transport to [`Mountain`][Mountain] ⛰️
 - [Reverse Bridge](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Reverse.ts) -
   reverse dispatch onto `ExtHostContext` proxies
 - [Vine Server](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Server.ts) -

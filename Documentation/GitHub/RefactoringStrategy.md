@@ -1,4 +1,4 @@
-# [`Cocoon`][Cocoon] 🦋 Source Conventions
+# [Cocoon][Cocoon] 🦋 Source Conventions
 
 This document records the source conventions the [`Cocoon`][Cocoon] 🦋 tree
 follows: file and export shape, directory taxonomy, naming, module headers,
@@ -202,7 +202,7 @@ Two directories are deliberate exceptions:
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Land-owned                                  | `LAND_COCOON_VARIANT`, `LAND_COCOON_BUILD`, `LAND_EXTHOST_CHILD`, `LAND_EXTHOST_TRANSPORT`, `LAND_VSCODE_OUT`, `LAND_INIT_DATA_FILE`, `LAND_ACTIVATE_EVENT`, `LAND_DRIVE_DELAY_MS` |
 | Upstream compatibility                      | `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_EXTHOST_FD`, `VSCODE_PARENT_PID`, `VSCODE_RECONNECTION_GRACE_TIME`, `VSCODE_NLS_CONFIG`                                                         |
-| [Mountain][Mountain] ⛰️ and [Vine][Vine] 🌿 | `MOUNTAIN_GRPC_HOST`, `MOUNTAIN_GRPC_PORT`, `MOUNTAIN_ENABLE_TLS`, `MOUNTAIN_TLS_CA`, `VINE_AUTH_TOKEN`, `LAND_MOUNTAIN_GRPC`                                                      |
+| [`Mountain`][Mountain] ⛰️ and [`Vine`][Vine] 🌿 | `MOUNTAIN_GRPC_HOST`, `MOUNTAIN_GRPC_PORT`, `MOUNTAIN_ENABLE_TLS`, `MOUNTAIN_TLS_CA`, `VINE_AUTH_TOKEN`, `LAND_MOUNTAIN_GRPC`                                                      |
 | Diagnostics                                 | `DebugServer`, `DebugServerPortCocoon`, `Trace`, `Mend`, `Emit`, `Capture`, `Pipe`, `Record`                                                                                       |
 
 Keep the exact casing. Environment names are part of the contract and are read
@@ -223,7 +223,7 @@ at process start or module load, so a spelling change is a behavior change.
 
 - MainContext surfaces are `ExtHostRPC/<Shape>`; methods are `$<method>`, for
   example `ExtHostRPC/MainThreadCommandsShape/$getCommands`.
-- Reverse keys are the method names [Mountain][Mountain] ⛰️ or [`Sky`][Sky] 🌌
+- Reverse keys are the method names [`Mountain`][Mountain] ⛰️ or [`Sky`][Sky] 🌌
   sends on `cocoon:notify` or `cocoon:request`; keep the exact spelling,
   including compatibility aliases.
 - `@module` paths omit the `Source/` prefix and the `.ts` suffix, for example
@@ -337,13 +337,13 @@ header, and `Source/Export.ts` uses a `//` header.
 | ------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Compiled VS Code tree                                                     | [`Rest`][Rest] ⛱️                                    | Consumer and host                                         | Resolve it through `Source/Protocol/Rest.ts`; do not vendor or rewrite it                               |
 | `extensionHostProcess.js`, `RPCProtocol`, `MainContext`, `ExtHostContext` | [`Rest`][Rest] ⛱️                                    | Hosted code                                               | Do not reimplement the `vscode` API in [`Cocoon`][Cocoon] 🦋                                              |
-| MainContext generated table                                               | [Maintain][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer                                                  | Regenerate; do not hand-edit `Source/Protocol/Generated/MainThreadProtocol.ts`                          |
-| Reverse route facts                                                       | [Maintain][Maintain] 💪🏻 Codegen Reverse            | Policy author                                             | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                        |
-| Route record and policy                                                   | [Vine][Vine] 🌿 and [Mountain][Mountain] ⛰️        | Mirror in `Source/Configuration/Route.ts`                 | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                         |
-| Policy, state, health, restart                                            | [Mountain][Mountain] ⛰️                            | Client and server boundary                                | Do not move policy or health ownership into [`Cocoon`][Cocoon] 🦋                                         |
-| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                  | Do not render UI in [`Cocoon`][Cocoon] 🦋; window and dialog calls travel through [Mountain][Mountain] ⛰️ |
-| Rust/WASM extension host                                                  | [Grove][Grove] 🌳                                  | Separate Element                                          | Do not fold [Grove][Grove] into [`Cocoon`][Cocoon] 🦋's Node host                                         |
-| Build, update, and format CLI                                             | [Maintain][Maintain] 💪🏻                            | [`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                 |
+| MainContext generated table                                               | [`Maintain`][Maintain] 💪🏻 Codegen MainThreadProtocol | Consumer                                                  | Regenerate; do not hand-edit `Source/Protocol/Generated/MainThreadProtocol.ts`                          |
+| Reverse route facts                                                       | [`Maintain`][Maintain] 💪🏻 Codegen Reverse            | Policy author                                             | Edit `Source/Protocol/Generated/ReversePolicy.ts`; regenerate `ReverseRoutes.ts`                        |
+| Route record and policy                                                   | [`Vine`][Vine] 🌿 and [`Mountain`][Mountain] ⛰️        | Mirror in `Source/Configuration/Route.ts`                 | Keep the mirror in parity; `Test/RouteParity.test.ts` proves it                                         |
+| Policy, state, health, restart                                            | [`Mountain`][Mountain] ⛰️                            | Client and server boundary                                | Do not move policy or health ownership into [`Cocoon`][Cocoon] 🦋                                         |
+| UI and channel bridge                                                     | [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌                | Consumer                                                  | Do not render UI in [`Cocoon`][Cocoon] 🦋; window and dialog calls travel through [`Mountain`][Mountain] ⛰️ |
+| Rust/WASM extension host                                                  | [`Grove`][Grove] 🌳                                  | Separate Element                                          | Do not fold [`Grove`][Grove] into [`Cocoon`][Cocoon] 🦋's Node host                                         |
+| Build, update, and format CLI                                             | [`Maintain`][Maintain] 💪🏻                            | [`Cocoon`][Cocoon] 🦋 keeps its own build and smoke scripts | Use `Source/Run.sh`, `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`                                 |
 
 ### Cocoon-internal ownership
 
@@ -378,7 +378,7 @@ header, and `Source/Export.ts` uses a `//` header.
 - gRPC boundaries use `gRPCError(gRPCStatus.<Status>, "Cocoon:...")`. Unmapped
   reverse methods answer `Cocoon:Reverse:UnmappedRequest:<method>` or
   `Cocoon:Reverse:UnmappedNotification:<method>`.
-- A MainContext `Relay` call that [Mountain][Mountain] ⛰️ reports as `-32601`,
+- A MainContext `Relay` call that [`Mountain`][Mountain] ⛰️ reports as `-32601`,
   `Unimplemented`, or `Method ... not found` is a compatibility case: record
   `Cocoon:MainContext:Relay:Passthrough:<surface>/$<method>:<detail>` and
   resolve `undefined`. Other Relay failures record
@@ -499,7 +499,7 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
   the route smokes, and writes `Target/receipts/Build.json`.
 - `Target/**` and `Configuration/**` are build outputs. Do not edit them by
   hand.
-- [Maintain][Maintain] 💪🏻 owns the build/update/format CLI. [`Cocoon`][Cocoon] 🦋
+- [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI. [`Cocoon`][Cocoon] 🦋
   keeps its own build and smoke scripts: `Source/Run.sh`,
   `Source/prepublishOnly.sh`, and `Source/Smoke.mjs`.
 
@@ -524,8 +524,8 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
 ## Change Checklist ✅
 
 - [ ] The change is in the owning area; cross-Element changes were coordinated
-      with [`Rest`][Rest] ⛱️, [Mountain][Mountain] ⛰️, [Vine][Vine] 🌿, Wind/Sky,
-      or [Grove][Grove] 🌳 as needed.
+      with [`Rest`][Rest] ⛱️, [`Mountain`][Mountain] ⛰️, [`Vine`][Vine] 🌿, Wind/Sky,
+      or [`Grove`][Grove] 🌳 as needed.
 - [ ] An implementation file has one default export; a new public symbol is
       added to the module barrel.
 - [ ] The module header `## Contract` and `## Limits` match the behavior.
@@ -548,7 +548,7 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
 - [Architecture][Architecture] - layer map and startup sequence
 - [DeepDive][DeepDive] - module contracts and limits
 - [Integration Reference][CocoonImplementationPlan] - [`Wind`][Wind] 🍃 and
-  [Mountain][Mountain] ⛰️ integration contract
+  [`Mountain`][Mountain] ⛰️ integration contract
 - [Implementation Summary][CocoonImplementationSummary] - subsystem map and
   capabilities
 - [Source Reference][SourceRefactoringPlan] - module map and data flow
@@ -556,9 +556,9 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
   boundaries
 - [VS Code Validation Checklist][VsCodeValidationChecklist] - parity checks
 - [`Rest`][Rest] ⛱️ - compiled VS Code tree owner
-- [Mountain][Mountain] ⛰️ - native host and process supervisor
-- [Vine][Vine] 🌿 - gRPC contract
-- [Grove][Grove] 🌳 - Rust/WASM extension host
+- [`Mountain`][Mountain] ⛰️ - native host and process supervisor
+- [`Vine`][Vine] 🌿 - gRPC contract
+- [`Grove`][Grove] 🌳 - Rust/WASM extension host
 
 ---
 
