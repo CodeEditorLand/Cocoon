@@ -449,8 +449,8 @@ to [`Mountain`][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`
 
     `Source/Configuration/Route.ts` owns the route record and Vine/Mountain
     policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
-    `TLSEnabled`). It mirrors 80 route rows, **48 build profiles** (including
-    `oxc-bundle` / `swc-bundle`) and 17 `.env.Land.*` overlays onto the **25
+    `TLSEnabled`). It mirrors 80 route rows, **47 build profiles** (including
+    `oxc-bundle`) and 17 `.env.Land.*` overlays onto the **25
     canonical [`Mountain`][Mountain] ⛰️ presets** (23 named + 2 extra
     Legacy/Offline) (`ProfilePresets`, `Overlays`, `MountainPresets`), generated
     from `Common::Domain::Route::{Profiles,Overlays,Routes}` +
