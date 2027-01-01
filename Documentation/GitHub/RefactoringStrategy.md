@@ -474,7 +474,7 @@ hook timeouts so local HTTP, OTLP, and debug server checks do not race.
 > [!NOTE]
 >
 > `Test/MainContext.test.ts` proves the Maintain Codegen `MainThreadProtocol`
-> generated table (89 shapes / 565 methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT`
+> generated table (89 shape rows over 86 shapes / 565 methods, `RELAY_COUNT` 565, `UPSTREAM_COUNT`
 > 0, `DIGEST`) and the generated digest. It also proves the runtime split: 6
 > `Native` methods, 559 `Relay` methods, 0 `Upstream`, and 0 `Discard` for
 > declared methods.

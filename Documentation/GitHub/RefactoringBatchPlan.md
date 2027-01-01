@@ -278,8 +278,9 @@ behavior, and build-option gates; `Test/Boundary.test.ts` and
 **Contract:**
 
 - `Source/Protocol/Generated/MainThreadProtocol.ts` (Maintain Codegen
-  `MainThreadProtocol`, the owner of the Cocoon table) reports 89 shapes, 565
-  methods, 565 `Relay` rows, 0 `Upstream` rows, and a digest over canonical
+  `MainThreadProtocol`, the owner of the Cocoon table) reports 89 shape rows
+  over 86 shapes, 565 methods, 565 `Relay` rows, 0 `Upstream` rows, and a digest
+  over canonical
   method rows. `Source/Protocol/MainContext/Value/Generated.ts` re-exports the
   summary derived by `Inventory.ts`; `Classify.ts` reads the table through
   `Find_Method`.
