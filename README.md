@@ -213,14 +213,14 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     Every other method uses the derived
     `Source/Protocol/MainContext/Inventory.ts` inventory projected from the sole
     generated `Source/Protocol/Generated/MainThreadProtocol.ts`
-    `MainThreadMethodRows` (565 methods over 86 shapes with methods) and
-    `MainThreadShapeRows` (all 89 `MainThread*` shapes including the three
-    method-less shapes). Every declared method is `Relay` by default; `Upstream`
-    is reserved (0 derived rows). Evidence is `Rest:extHost.protocol:<key>`
+    `MainThreadMethodRows` (declared and heritage-inherited protocol methods)
+    and `MainThreadShapeRows` (every `MainThread*` shape including method-less
+    shapes). Every declared method is `Relay` by default; `Upstream` is
+    reserved. Evidence is `Rest:extHost.protocol:<key>`
     (upstream protocol facts are the sole evidence owner; no probe-observed keys
-    are emitted). The inventory has `RELAY_COUNT` 565, `UPSTREAM_COUNT` 0, and
-    the six native overrides leave 6 `Native`, 559 `Relay`, 0 `Upstream`.
-    `DIGEST` is the generated `MainThreadProtocolDigest` over the 565 canonical
+    are emitted). The inventory derives `RELAY_COUNT`/`UPSTREAM_COUNT` and the
+    native-override classification counts from the generated rows.
+    `DIGEST` is the generated `MainThreadProtocolDigest` over the canonical
     method rows; the generated `MainThreadProtocol.ts` carries the shape
     metadata rows and digest, and `Configuration/Generated` carries no generated
     table. An undeclared method gets an explicit `Discard` with a
@@ -539,10 +539,9 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `Test/Boundary.test.ts`, `Test/MainContextReceipt.test.ts`,
     `Test/Tiles.test.ts`, `Test/Markers.test.ts`, `Test/DropFileData.test.ts`
     and `Test/Runtime.test.ts` are the gates. They check the derived
-    `MainContext` inventory (89 identifiers / 565 `$` methods;
-    `MAIN_CONTEXT_ROWS` 89, `MAIN_CONTEXT_METHODS` 565, `RELAY_COUNT` 565,
-    `UPSTREAM_COUNT` 0; classification 6 `Native`, 559 `Relay`, 0 `Upstream`, 0
-    `Discard`) against the Maintain Codegen `MainThreadProtocol.ts` tables and
+    `MainContext` inventory (identifiers, `$` methods, `MAIN_CONTEXT_ROWS`,
+    `MAIN_CONTEXT_METHODS`, `RELAY_COUNT`, `UPSTREAM_COUNT`, and derived
+    classification counts) against the Maintain Codegen `MainThreadProtocol.ts` tables and
     digest, the 12 [Cocoon][Cocoon] 🦋 tile rows (5 `DriveCalls` + 1
     `DeltaCalls` + 6 `Native` bootstrap replies), the 12 `InitDataDefaults`, and
     the deterministic receipt output (`Target/receipts/MainContext.json`
