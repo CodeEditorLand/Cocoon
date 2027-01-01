@@ -6,8 +6,8 @@
  * ## Contract
  *
  * - `RouteFacts`: the derived route facts rendered by `Maintain Codegen Reverse`
- *   from `Maintain Derive::Reverse` (684 rows: 347 notifications and 337
- *   requests over 680 distinct keys; `Key`, `Kind`, `Shape`, `Proxy`). It is an
+ *   from `Maintain Derive::Reverse` (`Key`, `Kind`, `Shape`, `Proxy`; the row
+ *   and distinct-key counts live in the generated `ReverseRoutes.ts` exports). It is an
  *   output, not an input: `Derive::Reverse` derives the facts from the Rest
  *   protocol facts (`Store::Contract::Proxy`/`Store::Contract::Schema` rows in
  *   `Target/Knowledge.redb`: `ExtHost*Shape`/`MainThread*Shape` methods), the
@@ -1885,6 +1885,34 @@ export const RouteKeyGroups: ReadonlyArray<{ readonly Reason: string; readonly K
 			"ExtHostChatAgents2$setRequestTools",
 			"ExtHostChatAgents2$setYieldRequested"
 		]
+	},
+	{
+		"Reason": "Bare ExtHostSCM method keys called by the stock workbench SCM proxies; Mountain sends the prefixed ExtHostSCM$ spelling and the SCM wire routes, so the bare keys have no Mountain sender witness",
+		"Keys": [
+			"$executeResourceCommand",
+			"$onInputBoxValueChange",
+			"$setSelectedSourceControl"
+		]
+	},
+	{
+		"Reason": "Bare ExtHostTerminalService notification keys sent by the terminal router through the dynamic NotifyCocoon macro the static sender scan does not resolve; the prefixed ExtHostTerminalService$ spellings are sender-derived",
+		"Keys": [
+			"$acceptActiveTerminalChanged",
+			"$acceptTerminalShellType",
+			"$acceptTerminalTitleChange"
+		]
+	},
+	{
+		"Reason": "Canonical ExtHostDebugService request keys paired with the legacy ExtHostDebug$* Mountain wire names; Mountain's dynamic SendDebugRequest forwards the legacy spelling, so the canonical keys have no direct sender witness",
+		"Keys": [
+			"ExtHostDebugService$provideDebugAdapter",
+			"ExtHostDebugService$provideDebugConfigurations",
+			"ExtHostDebugService$resolveDebugConfiguration",
+			"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+			"ExtHostDebugService$startDASession",
+			"ExtHostDebugService$stopDASession",
+			"ExtHostDebugService$substituteVariables"
+		]
 	}
 ];
 
@@ -2192,6 +2220,7 @@ export const RouteKindOverrides: ReadonlyArray<{ readonly Reason: string; readon
 		"Reason": "The live route sends this as a request; the ext-host signature returns void",
 		"Routes": [
 			{ "Key": "$enableExtensionHostSearch", "Kinds": ["Request"] },
+			{ "Key": "ExtHostDebug$sendDAPRequest", "Kinds": ["Request"] },
 			{ "Key": "ExtHostTask$executeTask", "Kinds": ["Request"] },
 			{ "Key": "ExtHostTask$terminateTask", "Kinds": ["Request"] },
 			{ "Key": "ExtHostTaskService$executeTask", "Kinds": ["Request"] },
