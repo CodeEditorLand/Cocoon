@@ -1,98 +1,106 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Value/Variants.ts: Cocoon build configuration mapping.
+ * # Cocoon/Source/Configuration/Variants/Value/Variants.ts: derived Cocoon build configuration mapping.
  *
  * @module Variants/Value/Variants
+ *
+ * ## Contract
+ *
+ * - `Variants` is derived at module load from the closed content/build variant
+ *   names and the shared `BundleTarget`/bundle plan path: content rows
+ *   (`Main`, `Child`, `Bridge`, `Hooks`) derive `Entry`/`Output` from
+ *   `BundleTarget`; build rows (`Bundle`, `Source`) derive from the `Main`
+ *   bundle target and the source output root. `Config` is the one bundle plan
+ *   owner path, `Notes` is derived from the row fields; no hand-maintained
+ *   row table exists here.
  */
 
 import type VariantRow from "../Interface/VariantRow.js";
 
 import type VariantName from "../Type/VariantName.js";
 
-/** Every Cocoon build configuration, preserved as a mapping. */
-const Variants: Readonly<Record<VariantName, VariantRow>> = {
-	Bridge: {
-		Config: "Configuration/BundlePlan.js",
+import type ContentVariantName from "../Type/ContentVariantName.js";
 
-		Entry: "Source/Bridge/MainContext.ts",
+import type BuildModeName from "../Type/BuildModeName.js";
 
-		Kind: "Content",
+import BundleTarget from "../Function/BundleTarget.js";
 
-		Name: "Bridge",
+const ConfigPath = "Configuration/BundlePlan.js";
 
-		Notes: "generated MainContext handlers forwarding Relay calls to Mountain through Protocol/Relay",
+const ContentNames: readonly ContentVariantName[] = [
+	"Main",
 
-		Output: "Target/Bridge/MainContext.js",
-	},
+	"Child",
 
-	Bundle: {
-		Config: "Configuration/BundlePlan.js",
+	"Bridge",
 
-		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
+	"Hooks",
+];
 
-		Kind: "Build",
+const BuildNames: readonly BuildModeName[] = ["Bundle", "Source"];
 
-		Name: "Bundle",
+const OutputOf = (Target: {
+	readonly Entry: string;
 
-		Notes: "Rolldown production single-file bundle (minified, npm deps inlined)",
+	readonly Outbase: string;
 
-		Output: "Target/Bootstrap/Implementation/Cocoon/Main.js",
-	},
+	readonly Outdir: string;
+}): string => {
+	const Prefix = `${Target.Outbase}/`;
 
-	Child: {
-		Config: "Configuration/BundlePlan.js",
+	const Relative = Target.Entry.startsWith(Prefix)
+		? Target.Entry.slice(Prefix.length)
+		: Target.Entry;
 
-		Entry: "Source/Bootstrap/Implementation/Cocoon/Child.ts",
-
-		Kind: "Content",
-
-		Name: "Child",
-
-		Notes: "extension-host child only (LAND_EXTHOST_CHILD=1): _VSCODE_FILE_ROOT + extensionHostProcess.js",
-
-		Output: "Target/Bootstrap/Implementation/Cocoon/Child/Child.js",
-	},
-
-	Hooks: {
-		Config: "Configuration/BundlePlan.js",
-
-		Entry: "Source/Hooks/Telemetry.ts",
-
-		Kind: "Content",
-
-		Name: "Hooks",
-
-		Notes: "optional Telemetry/Debug/DevLog hooks (Source/Hooks/{Telemetry,Debug,DevLog}.ts), gated by LAND_COCOON_HOOKS",
-
-		Output: "Target/Hooks/Telemetry.js",
-	},
-
-	Main: {
-		Config: "Configuration/BundlePlan.js",
-
-		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
-
-		Kind: "Content",
-
-		Name: "Main",
-
-		Notes: "full sidecar composition root: Rest, InitData, Socket, Handshake, MainContext/Bridge, Relay, Drive, Hooks, Debug",
-
-		Output: "Target/Bootstrap/Implementation/Cocoon/Main.js",
-	},
-
-	Source: {
-		Config: "Configuration/BundlePlan.js",
-
-		Entry: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
-
-		Kind: "Build",
-
-		Name: "Source",
-
-		Notes: "unminified per-file dev output (Target/**) for debugging",
-
-		Output: "Target/**",
-	},
+	return `${Target.Outdir}/${Relative.replace(/\.ts$/, ".js")}`;
 };
+
+const RowOf = (
+	Name: VariantName,
+
+	Kind: VariantRow["Kind"],
+
+	Entry: string,
+
+	Output: string,
+): VariantRow => ({
+	Config: ConfigPath,
+
+	Entry,
+
+	Kind,
+
+	Name,
+
+	Notes: `${Kind} variant ${Name}: ${ConfigPath} compiles ${Entry} to ${Output}`,
+
+	Output,
+});
+
+const ContentRows: readonly VariantRow[] = ContentNames.map((Name) => {
+	const Target = BundleTarget({ LAND_COCOON_VARIANT: Name } as NodeJS.ProcessEnv);
+
+	return RowOf(Name, "Content", Target.Entry, OutputOf(Target));
+});
+
+const MainTarget = BundleTarget({
+	LAND_COCOON_VARIANT: "Main",
+} as NodeJS.ProcessEnv);
+
+const BuildRows: readonly VariantRow[] = BuildNames.map((Name) =>
+	RowOf(
+		Name,
+		"Build",
+		MainTarget.Entry,
+		Name === "Bundle" ? OutputOf(MainTarget) : "Target/**",
+	),
+);
+
+/** Derived Cocoon build configurations from the shared bundle plan targets. */
+const Variants: Readonly<Record<VariantName, VariantRow>> = Object.fromEntries(
+	[...ContentRows, ...BuildRows].map((Row): [VariantName, VariantRow] => [
+		Row.Name,
+		Row,
+	]),
+) as Readonly<Record<VariantName, VariantRow>>;
 
 export default Variants;

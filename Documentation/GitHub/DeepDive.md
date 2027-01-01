@@ -87,7 +87,7 @@ Source/
 +-- Bridge/MainContext.ts  RegisterBridge (Relay-forwarding handlers)
 +-- Configuration/
 |   +-- Route.ts           route record + Vine/Mountain policy mirror
-|   +-- Variants.ts        build/hosting/transport variant table
+|   +-- Variants.ts        derived build/hosting/transport variant projection
 |   +-- BundlePlan.ts      bundle inputs/defines per variant
 +-- Hooks/                 optional Telemetry/Debug/DevLog hooks (LAND_COCOON_HOOKS)
 +-- Telemetry/Configuration.ts  Emit / Capture / Pipe from env

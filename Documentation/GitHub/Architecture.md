@@ -136,7 +136,7 @@ Source/
 +-- Bridge/MainContext.ts  RegisterBridge (Relay-forwarding handlers)
 +-- Configuration/
 |   +-- Route.ts           route record + Vine/Mountain policy mirror
-|   +-- Variants.ts        build/hosting/transport variant table
+|   +-- Variants.ts        derived build/hosting/transport variant projection
 |   +-- BundlePlan.ts      bundle inputs/defines per variant
 +-- Hooks/                 optional Telemetry/Debug/DevLog hooks (LAND_COCOON_HOOKS)
 +-- Telemetry/Configuration.ts  Emit / Capture / Pipe from env
@@ -182,7 +182,7 @@ tsconfig.check.json                       type-check project
 | `Source/Protocol/ReverseDefaults.ts`                  | Buffer/`SerializableObjectWithBuffers` helpers and extension-host lifecycle/storage-flush state machine                                                                                                                                                                              |
 | `Source/Protocol/Latency.ts`                          | `LatencyBudgets` and `Measure`                                                                                                                                                                                                                                                       |
 | `Source/Configuration/Route.ts`                       | Route record + Vine/Mountain policy, profile/overlay, preset and branch mirror shared by Relay and build configs                                                                                                                                                                     |
-| `Source/Configuration/Variants.ts`                    | Build/hosting/transport variant table (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + hosting/transport rows) and selection                                                                                                                                                     |
+| `Source/Configuration/Variants.ts`                    | Derived build/hosting/transport variant projection (`Main`/`Child`/`Bridge`/`Hooks`/`Bundle`/`Source` + hosting/transport rows from FeatureCore profiles, `BundleTarget` and `BridgePolicy`) and selection                            |
 | `Source/Configuration/BundlePlan.ts`                  | Bundle inputs and defines for one content variant; writes the define and target plan files consumed by `Rest Bundle`                                                                                                                                                                 |
 | `Source/Bridge/MainContext.ts`                        | `RegisterBridge` - generated `MainContext` handlers forwarding `Relay` calls to [Mountain][Mountain] ⛰️                                                                                                                                                                              |
 | `Source/Hooks/`                                       | Optional `Telemetry`/`Debug`/`DevLog` hooks gated by `LAND_COCOON_HOOKS` (`none`, or a comma-separated hook list; unset/empty enables all)                                                                                                                                           |
@@ -478,7 +478,7 @@ pipe.
 
 - [Cocoon][Cocoon] 🦋 configuration lives under `Source/Configuration/`:
   `Source/Configuration/Route.ts` (route record and policy mirror),
-  `Source/Configuration/Variants.ts` (content/hosting/transport variant tables),
+  `Source/Configuration/Variants.ts` (derived content/hosting/transport variant projection),
   and `Source/Configuration/BundlePlan.ts` (bundle inputs and defines).
   `Source/prepublishOnly.sh` compiles `Source/Configuration` to `Configuration/`
   with `Rest Compile`.

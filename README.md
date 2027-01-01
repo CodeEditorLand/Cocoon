@@ -452,8 +452,8 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     `oxc-bundle` / `swc-bundle`) and 17 `.env.Land.*` overlays onto the **25
     canonical [Mountain][Mountain] ⛰️ presets** (23 named + 2 extra Legacy/Offline)
     (`ProfilePresets`, `Overlays`, `MountainPresets`), generated from
-    `Common::Domain::Route::{Profiles,Overlays,Routes}` + `RouteShell::Table`. `Source/Configuration/Variants.ts` preserves every
-    [Cocoon][Cocoon] 🦋 build configuration as a mapping: `Main` (full sidecar
+    `Common::Domain::Route::{Profiles,Overlays,Routes}` + `RouteShell::Table`. `Source/Configuration/Variants.ts` derives the
+    [Cocoon][Cocoon] 🦋 build configurations from the shared `BundleTarget`: `Main` (full sidecar
     composition root), `Child` (`LAND_EXTHOST_CHILD=1`,
     `Source/Bootstrap/Implementation/Cocoon/Child.ts`: `_VSCODE_FILE_ROOT` +
     `extensionHostProcess.js`), `Bridge` (`Source/Bridge/MainContext.ts`:
@@ -461,10 +461,12 @@ host, and forwards `MainContext` `Relay` calls to [Mountain][Mountain] ⛰️'
     [Mountain][Mountain] ⛰️), `Hooks`
     (`Source/Hooks/{Telemetry,Debug,DevLog}.ts`, gated by `LAND_COCOON_HOOKS`),
     `Bundle` (`Rest Bundle` / Rolldown production single-file) and `Source`
-    (unminified dev files). It also maps `HostingVariants` (`ServerChild`,
+    (unminified dev files). It also derives `HostingVariants` (`ServerChild`,
     `CocoonChild`, `CocoonInProcess`, `WebWorker`, `WASM`, `None`) and
     `TransportVariants` (`Pipe`, `InheritedSocket`, `MessagePort`, `Bridge`,
-    `Stdio`). Runtime selection is explicit through
+    `Stdio`) from the generated FeatureCore profile rows (`ProfileKind`/
+    `ProfileFeatures`), the shared `TransportVariants` derivation and
+    `BridgePolicy`. Runtime selection is explicit through
     `Source/Bootstrap/Implementation/Cocoon/Hosting.ts` `HostingPlan()` and
     `Source/Protocol/Socket.ts` `TransportPlan()`/`SocketSource()`.
     `CocoonInProcess` runs in-process. `CocoonChild` delegates to `RunChild` (or

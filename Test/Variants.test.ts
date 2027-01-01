@@ -12,6 +12,12 @@
  *   `WebWorker`, `WASM`, `None`; `TransportVariants` has `Pipe`,
  *   `InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`; unsupported rows carry
  *   a non-empty `Reason`.
+ * - `variant tables derive from FeatureCore profiles and reject hand tables`:
+ *   every FeatureCore `ExtensionHost` yields derived hosting rows (only the
+ *   `GroveWASM` host is unsupported), every FeatureCore profile route
+ *   transport resolves to a derived transport row, and the Value modules
+ *   derive from `FeatureCore/Runtime.js` and `BundleTarget.js` instead of
+ *   literal row tables.
  * - `SelectVariant resolves content and build from the environment`: default is
  *   `Main` + `Source`; `LAND_EXTHOST_CHILD=1` -> `Child`; `LAND_COCOON_VARIANT`
  *   wins; `Bridge` policy (`LandTransport=Bridge`) -> `Bridge`; production or
@@ -91,6 +97,12 @@ import os from "node:os";
 import path from "node:path";
 
 import { fileURLToPath } from "node:url";
+
+import {
+	ProfileFeatures,
+	ProfileKind,
+	ProfileNames,
+} from "@codeeditorland/common/Generated/FeatureCore/Runtime.js";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -421,6 +433,82 @@ describe("Cocoon build variants", () => {
 
 			Outdir: "Target/Hooks",
 		});
+	});
+
+	it("variant tables derive from FeatureCore profiles and reject hand tables", async () => {
+		ClearEnv();
+
+		const Variants = await import("../Source/Configuration/Variants.js");
+
+		const ExtensionHosts = [
+			...new Set(
+				ProfileNames.map(
+					(Profile) => ProfileKind[Profile]!.ExtensionHost,
+				),
+			),
+		].sort();
+
+		for (const Host of ExtensionHosts) {
+			const Rows = Object.values(Variants.HostingVariants).filter(
+				(Row) => Row.ExtensionHost.includes(Host),
+			);
+
+			expect(Rows.length, Host).toBeGreaterThan(0);
+
+			expect(
+				Rows.some((Row) => Row.Supported),
+				Host,
+			).toBe(Host !== "GroveWASM");
+		}
+
+		for (const Profile of ProfileNames) {
+			const RouteTransport = ProfileKind[Profile]!.Transport;
+
+			const Row = Variants.TransportFor({
+				Compile: [],
+
+				ExtensionHost: "CocoonNode",
+
+				Route: "R3",
+
+				Shell: "Tauri",
+
+				Transport: RouteTransport,
+
+				Workbench: "Static",
+			});
+
+			expect(
+				Object.hasOwn(Variants.TransportVariants, Row.Name),
+				RouteTransport,
+			).toBe(true);
+		}
+
+		expect(Variants.TransportVariants["Bridge"]).toBeDefined();
+
+		const Source = (Name: string): string =>
+			fs.readFileSync(
+				path.join(Root, "Source/Configuration/Variants/Value", Name),
+				"utf8",
+			);
+
+		expect(Source("HostingVariants.ts")).not.toContain(
+			"const HostingVariants: Readonly<Record<string, HostingRow>> = {",
+		);
+
+		expect(Source("TransportVariants.ts")).not.toContain(
+			"const TransportVariants: Readonly<Record<string, TransportRow>> = {",
+		);
+
+		expect(Source("Variants.ts")).not.toContain(
+			"const Variants: Readonly<Record<VariantName, VariantRow>> = {",
+		);
+
+		expect(Source("HostingVariants.ts")).toContain("FeatureCore/Runtime.js");
+
+		expect(Source("TransportVariants.ts")).toContain("FeatureCore/Runtime.js");
+
+		expect(Source("Variants.ts")).toContain("BundleTarget.js");
 	});
 
 	it("bundle config points at the one BundlePlan owner", async () => {
@@ -838,11 +926,32 @@ describe("Cocoon build variants", () => {
 			Transports: ["MessagePort"],
 		});
 
-		expect(Hosting.HostingPlan("WebWorker").Features).toContain("reverse");
+		const SharedFeatures = (ExtensionHost: string): string[] => {
+			const Profiles = ProfileNames.filter(
+				(Profile) =>
+					ProfileKind[Profile]?.ExtensionHost === ExtensionHost,
+			);
 
-		expect(Hosting.HostingPlan("CocoonInProcess").Features).toContain(
-			"exit-gate",
+			const First = ProfileFeatures[Profiles[0]!] ?? [];
+
+			return First.filter((Feature) =>
+				Profiles.every((Profile) =>
+					ProfileFeatures[Profile]?.includes(Feature) ?? false,
+				),
+			).sort();
+		};
+
+		expect(Hosting.HostingPlan("WebWorker").Features).toEqual(
+			SharedFeatures("WebWorker"),
 		);
+
+		expect(Hosting.HostingPlan("CocoonInProcess").Features).toEqual(
+			SharedFeatures("CocoonNode"),
+		);
+
+		expect(SharedFeatures("WebWorker").length).toBeGreaterThan(0);
+
+		expect(SharedFeatures("CocoonNode").length).toBeGreaterThan(0);
 
 		expect(Hosting.HostingPlan("UnknownHosting")).toMatchObject({
 			Entry: "None",

@@ -5,11 +5,12 @@
  */
 
 /**
- * One extension-host hosting variant row: the single unified core definition
- * of a hosting mode's runtime adapter, upstream entry, accepted transports and
- * shared host features. Both the Reactor and non-Reactor plans (and every
- * build flavor) read this one row through `HostingFor`/`HostingPlan`; there is
- * no second per-plan or per-flavor hosting table.
+ * One extension-host hosting variant row derived from the generated FeatureCore
+ * profile rows (`ProfileKind`/`ProfileFeatures`): the hosting mode's runtime
+ * adapter, upstream entry, accepted transports and shared host features. Both
+ * the Reactor and non-Reactor plans (and every build flavor) read the derived
+ * row through `HostingFor`/`HostingPlan`; there is no hand-maintained hosting
+ * table.
  */
 export default interface HostingRow {
 	readonly Name: string;

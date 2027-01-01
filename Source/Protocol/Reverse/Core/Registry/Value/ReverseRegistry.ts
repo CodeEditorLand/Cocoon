@@ -4,26 +4,43 @@
  * @module Protocol/Reverse/Core/Registry/Value/ReverseRegistry
  */
 
-import { ReverseRoutes } from "../../../../Generated/ReverseRoutes.js";
-
-import ReverseNotifications from "../../../Route/Value/ReverseNotifications.js";
-
-import ReverseRequests from "../../../Route/Value/ReverseRequests.js";
-
 import CreateGeneratedRoutes from "../../Dispatch/Function/CreateGeneratedRoutes.js";
 
 import CreateReverseRegistry from "../Function/CreateReverseRegistry.js";
 
-/** Runtime reverse dispatch tables derived from generated rows, generated adapters and hand handlers. */
+import { ReverseRouteDescriptorRows } from "../Function/ReverseRouteDescriptors.js";
+
+import {
+	ReverseNotificationHandlers,
+	ReverseRequestHandlers,
+} from "./ReverseHandlerRows.js";
+
+/** Runtime reverse dispatch tables derived from generated descriptors, generated adapters and descriptor-bound handler rows. */
 
 export default CreateReverseRegistry(
-	ReverseRoutes,
+	ReverseRouteDescriptorRows,
 
 	CreateGeneratedRoutes("Notification"),
 
 	CreateGeneratedRoutes("Request"),
 
-	ReverseNotifications,
+	[
+		...ReverseNotificationHandlers.Rows,
 
-	ReverseRequests,
+		...ReverseRequestHandlers.Rows,
+	],
+
+	{
+		MissingDescriptors: [
+			...ReverseNotificationHandlers.MissingDescriptors,
+
+			...ReverseRequestHandlers.MissingDescriptors,
+		],
+
+		TargetMismatch: [
+			...ReverseNotificationHandlers.TargetMismatch,
+
+			...ReverseRequestHandlers.TargetMismatch,
+		],
+	},
 );

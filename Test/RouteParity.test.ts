@@ -212,16 +212,20 @@ describe("Route policy parity", () => {
 			Remote: Route.RemotePolicy,
 		};
 
-		expect(Route.RoutePolicies.length).toBe(RustRows.length);
+		const PolicyRows = Object.values(Route.RoutePolicies);
+
+		expect(PolicyRows.length).toBe(RustRows.length);
 
 		for (let Index = 0; Index < RustRows.length; Index++) {
 			const [Name, PolicyName] = RustRows[Index]!;
 
-			const [ActualName, ActualPolicy] = Route.RoutePolicies[Index]!;
+			const Row = PolicyRows[Index]!;
 
-			expect(ActualName, `row ${Index}`).toBe(Name);
+			expect(Row.NoticeID, `row ${Index}`).toBe(`RoutePolicy:${Name}`);
 
-			expect(ActualPolicy, `${Name} policy`).toEqual(
+			expect(Row.Body.Name, `row ${Index}`).toBe(Name);
+
+			expect(Row.Body.Policy, `${Name} policy`).toEqual(
 				PolicyMap[PolicyName],
 			);
 		}

@@ -660,8 +660,9 @@ by `Main.ts`.
 
 ## Configuration and Variants 🎛️
 
-`Source/Configuration/Variants.ts` defines content variants, hosting rows,
-transport rows, and the selection functions. `Source/Configuration/Route.ts`
+`Source/Configuration/Variants.ts` derives content/build variants from the
+shared `BundleTarget` and hosting/transport rows from the generated FeatureCore
+profiles and `BridgePolicy`; it also owns the selection functions. `Source/Configuration/Route.ts`
 mirrors [Vine][Vine] 🌿's route record and policy table.
 
 ### Content variants and build modes

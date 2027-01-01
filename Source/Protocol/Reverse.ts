@@ -970,6 +970,21 @@ export { default as CreateReverseRegistry } from "./Reverse/Core/Registry/Functi
 
 export { default as ReverseRegistry } from "./Reverse/Core/Registry/Value/ReverseRegistry.js";
 
+export type { default as ReverseRouteDescriptor } from "./Reverse/Contract/Interface/ReverseRouteDescriptor.js";
+
+export type { default as ReverseHandlerRow } from "./Reverse/Contract/Interface/ReverseHandlerRow.js";
+
+export {
+	ReverseRouteDescriptorErrors,
+	ReverseRouteDescriptorID,
+	ReverseRouteDescriptorRows,
+} from "./Reverse/Core/Registry/Function/ReverseRouteDescriptors.js";
+
+export {
+	ReverseNotificationHandlers,
+	ReverseRequestHandlers,
+} from "./Reverse/Core/Registry/Value/ReverseHandlerRows.js";
+
 export type { default as ReverseDispatcher } from "./Reverse/Contract/Interface/ReverseDispatcher.js";
 
 export { default as DispatchRequest } from "./Reverse/Core/Dispatch/Function/DispatchRequest.js";

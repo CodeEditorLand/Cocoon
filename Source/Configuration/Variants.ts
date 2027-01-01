@@ -5,16 +5,22 @@
  *
  * ## Contract
  *
- * - `Variants`: every Cocoon build configuration preserved as a mapping row
- *   (`Main`, `Child`, `Bridge`, `Hooks`, `Bundle`, `Source`), each with
- *   `Kind` (`"Content"` or `"Build"`), `Entry`, `Config`, `Output` and `Notes`;
- *   no configuration is deleted.
- * - `HostingVariants`: every extension-host hosting variant (`ServerChild`,
- *   `CocoonChild`, `CocoonInProcess`, `WebWorker`, `WASM`, `None`) with the
- *   `ExtensionHost` route values it serves, `Supported` and `Reason`.
- * - `TransportVariants`: every extension-host transport variant (`Pipe`,
- *   `InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`) with `Supported` and
- *   `Reason`; unsupported rows stay in the table as explicit mappings.
+ * - `Variants`: every Cocoon build configuration derived from the closed
+ *   content/build variant names and the shared `BundleTarget` (`Main`, `Child`,
+ *   `Bridge`, `Hooks`, `Bundle`, `Source`), each with `Kind` (`"Content"` or
+ *   `"Build"`), `Entry`, `Config`, `Output` and `Notes`; no configuration is
+ *   deleted and no row is hand-maintained.
+ * - `HostingVariants`: hosting variants derived from the generated FeatureCore
+ *   profile rows (`ProfileNames`/`ProfileKind`/`ProfileFeatures`) and the
+ *   derived `TransportVariants` (`ServerChild`, `CocoonChild`, `CocoonInProcess`,
+ *   `WebWorker`, `WASM`, `None`), with the `ExtensionHost` route values they
+ *   serve, shared FeatureCore `Features`, accepted `Transports`, `Supported`
+ *   and evidence-derived `Reason`; `GroveWASM` profiles derive the explicit
+ *   `WASM` disabled decision.
+ * - `TransportVariants`: transport variants derived from the generated
+ *   FeatureCore profile transport/extension-host dimensions and `BridgePolicy`
+ *   (`Pipe`, `InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`) with derived
+ *   `Reason` and `Supported`.
  * - `ContentVariant(Env?) -> ContentVariant`: `LAND_COCOON_VARIANT` when it
  *   names `Main`/`Child`/`Bridge`/`Hooks`; else `Child` when
  *   `LAND_EXTHOST_CHILD=1`; else `Bridge` when the route policy is `Bridge` or

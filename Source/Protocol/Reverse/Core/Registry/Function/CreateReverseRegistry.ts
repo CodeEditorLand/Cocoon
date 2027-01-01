@@ -2,41 +2,54 @@
  * # Cocoon/Source/Protocol/Reverse/Core/Registry/Function/CreateReverseRegistry.ts: CreateReverseRegistry.
  *
  * @module Protocol/Reverse/Core/Registry/Function/CreateReverseRegistry
+ *
+ * ## Contract
+ *
+ * - Binds the generated descriptor rows to handler rows (`{ Descriptor, Route }`)
+ *   and transparent generated adapters by `Kind|Key`; each generated descriptor
+ *   row takes its descriptor-bound handler, else its generated adapter, else a
+ *   typed disabled route recorded in `Unbound`.
+ * - Negative controls are typed coverage rows: `DuplicateDescriptors` (two
+ *   descriptors with one `Kind|Key`), `DuplicateHandlers` (two handler rows for
+ *   one descriptor), `MissingDescriptors` (a hand key without a generated
+ *   descriptor), `TargetMismatch` (the handler route's normalized target or its
+ *   descriptor identity disagrees with the generated descriptor; dynamic
+ *   selectors resolve through the generated policy targets) and `Undeclared`
+ *   (a handler descriptor not in the generated row set).
+ *
+ * ## Limits
+ *
+ * - Pure derivation; no generated output and no runtime transport.
  */
+
+import type ReverseHandlerRow from "../../../Contract/Interface/ReverseHandlerRow.js";
 
 import type ReverseRegistry from "../../../Contract/Interface/ReverseRegistry.js";
 
 import type ReverseRoute from "../../../Contract/Interface/ReverseRoute.js";
 
+import type ReverseRouteDescriptor from "../../../Contract/Interface/ReverseRouteDescriptor.js";
+
 import CreateDisabledRoute from "../../Dispatch/Function/CreateDisabledRoute.js";
 
-/** One generated reverse-route row, reduced to the fields dispatch needs. */
+import ReverseRouteTargetOf from "./ReverseRouteTargetOf.js";
 
-interface ReverseRegistryRow {
-	readonly Key: string;
-
-	readonly Kind: "Notification" | "Request";
-}
-
-/**
- * Derives the runtime dispatch tables from the generated route rows, the
- * generated marshalling adapters and the hand handler tables. Generated rows
- * own the dispatchable key/kind surface: each row binds its hand route, else
- * its generated adapter, else a typed disabled route recorded in `Unbound`.
- * Hand routes without a matching generated row are recorded in `Undeclared`
- * and are not dispatchable.
- */
+/** Derives the runtime dispatch tables from descriptor rows, adapters and descriptor-bound handler rows. */
 
 export default (
-	Rows: readonly ReverseRegistryRow[],
+	Descriptors: readonly ReverseRouteDescriptor[],
 
 	GeneratedNotifications: Readonly<Record<string, ReverseRoute>>,
 
 	GeneratedRequests: Readonly<Record<string, ReverseRoute>>,
 
-	HandNotifications: Readonly<Record<string, ReverseRoute>>,
+	Handlers: readonly ReverseHandlerRow[],
 
-	HandRequests: Readonly<Record<string, ReverseRoute>>,
+	Errors: {
+		readonly MissingDescriptors?: readonly string[];
+
+		readonly TargetMismatch?: readonly string[];
+	} = {},
 ): ReverseRegistry => {
 	const Notifications: Record<string, ReverseRoute> = {};
 
@@ -46,52 +59,105 @@ export default (
 
 	const Undeclared: string[] = [];
 
-	const Declared = new Set<string>();
+	const DuplicateDescriptors: string[] = [];
 
-	for (const Row of Rows) {
-		Declared.add(`${Row.Kind}|${Row.Key}`);
+	const DuplicateHandlers: string[] = [];
 
-		const Hand =
-			Row.Kind === "Notification"
-				? HandNotifications[Row.Key]
-				: HandRequests[Row.Key];
+	const MissingDescriptors: string[] = [...(Errors.MissingDescriptors ?? [])];
 
-		const Generated =
-			Row.Kind === "Notification"
-				? GeneratedNotifications[Row.Key]
-				: GeneratedRequests[Row.Key];
+	const TargetMismatch: string[] = [...(Errors.TargetMismatch ?? [])];
 
-		const Route = Hand ?? Generated;
+	const DescriptorByID = new Map<string, ReverseRouteDescriptor>();
 
-		const Table =
-			Row.Kind === "Notification" ? Notifications : Requests;
+	for (const Descriptor of Descriptors) {
+		const ID = `${Descriptor.Kind}|${Descriptor.Key}`;
 
-		if (Route) {
-			Table[Row.Key] = Route;
+		if (DescriptorByID.has(ID)) {
+			DuplicateDescriptors.push(ID);
 
 			continue;
 		}
 
-		Table[Row.Key] = CreateDisabledRoute(Row);
-
-		Unbound.push(`${Row.Kind}|${Row.Key}`);
+		DescriptorByID.set(ID, Descriptor);
 	}
 
-	for (const Key of Object.keys(HandNotifications)) {
-		if (!Declared.has(`Notification|${Key}`)) {
-			Undeclared.push(`Notification|${Key}`);
+	const HandlerByID = new Map<string, ReverseHandlerRow>();
+
+	for (const Handler of Handlers) {
+		const ID = `${Handler.Descriptor.Kind}|${Handler.Descriptor.Key}`;
+
+		if (!DescriptorByID.has(ID)) {
+			Undeclared.push(ID);
+
+			continue;
 		}
-	}
 
-	for (const Key of Object.keys(HandRequests)) {
-		if (!Declared.has(`Request|${Key}`)) {
-			Undeclared.push(`Request|${Key}`);
+		if (HandlerByID.has(ID)) {
+			DuplicateHandlers.push(ID);
+
+			continue;
 		}
+
+		const Descriptor = DescriptorByID.get(ID)!;
+
+		const Target = ReverseRouteTargetOf(Descriptor.Key, Handler.Route);
+
+		if (
+			Target.Kind !== Descriptor.Kind ||
+			Target.Shape !== Descriptor.Shape ||
+			Target.Proxy !== Descriptor.Proxy ||
+			Handler.Descriptor.NoticeID !== Descriptor.NoticeID ||
+			Handler.Descriptor.Kind !== Descriptor.Kind ||
+			Handler.Descriptor.Shape !== Descriptor.Shape ||
+			Handler.Descriptor.Proxy !== Descriptor.Proxy
+		) {
+			TargetMismatch.push(ID);
+
+			continue;
+		}
+
+		HandlerByID.set(ID, Handler);
 	}
 
-	Unbound.sort();
+	for (const [ID, Descriptor] of DescriptorByID) {
+		const Route =
+			HandlerByID.get(ID)?.Route ??
+			(Descriptor.Kind === "Notification"
+				? GeneratedNotifications[Descriptor.Key]
+				: GeneratedRequests[Descriptor.Key]);
 
-	Undeclared.sort();
+		const Table = Descriptor.Kind === "Notification" ? Notifications : Requests;
 
-	return { Notifications, Requests, Unbound, Undeclared };
+		if (Route) {
+			Table[Descriptor.Key] = Route;
+
+			continue;
+		}
+
+		Table[Descriptor.Key] = CreateDisabledRoute(Descriptor);
+
+		Unbound.push(ID);
+	}
+
+	for (const List of [
+		Unbound,
+		Undeclared,
+		DuplicateDescriptors,
+		DuplicateHandlers,
+		MissingDescriptors,
+		TargetMismatch,
+	]) {
+		List.sort();
+	}
+
+	return {
+		Notifications,
+		Requests,
+		Unbound,
+		Undeclared,
+		DuplicateDescriptors,
+		DuplicateHandlers,
+		MissingDescriptors,
+		TargetMismatch,
+	};
 };

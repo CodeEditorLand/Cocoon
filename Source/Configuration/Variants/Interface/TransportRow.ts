@@ -4,7 +4,7 @@
  * @module Variants/Interface/TransportRow
  */
 
-/** One extension-host transport variant row. */
+/** One extension-host transport variant row derived from FeatureCore profile dimensions and BridgePolicy. */
 export default interface TransportRow {
 	readonly Name: string;
 

@@ -19,7 +19,11 @@
  * - `RoutePolicies`: every row of the canonical
  *   `Common::Domain::Route::Routes` table (45 numbered/variant rows R1-R43,
  *   R24-NodeBridge/R24-RustParent plus 35 named rows: 23 presets and 12
- *   aliases, including `GroveWASM`) with its relay policy (`DisabledPolicy`,
+ *   aliases, including `GroveWASM`) projected as canonical
+ *   `Container<RouteRowKind>` rows (`RoutePolicyRows`: `NoticeID` + `Body`
+ *   { `Name`, `Policy` } + typed `Rule`/`Origin` slots). The flat route-name
+ *   codec map `RoutePolicies` keeps every wire key verbatim and indexes those
+ *   rows; consumers read `Row.Body.Policy` (`DisabledPolicy`,
  *   `LoopbackPolicy`, `BridgePolicy`, `RemotePolicy`). Vine
  *   `Route::Table::Routes` derives from the same Common owner and this
  *   projection is rendered by `Common::Domain::Route::Project::RoutePolicies`

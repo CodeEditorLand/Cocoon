@@ -53,6 +53,12 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
 
+import EncodeResponse from "../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
+
+import Frame from "../Source/Protocol/Relay/Function/Codec/Frame.js";
+
+import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
+
 const Saved = new Map<string, string | undefined>();
 
 function SetEnv(Key: string, Value: string | undefined): void {
@@ -60,3 +66,137 @@ function SetEnv(Key: string, Value: string | undefined): void {
 
 	if (Value === undefined) delete process.env[Key];
 	else process.env[Key] = Value;
+}
+
+function RestoreEnv(): void {
+	for (const [Key, Value] of Saved) {
+		if (Value === undefined) delete process.env[Key];
+		else process.env[Key] = Value;
+	}
+
+	Saved.clear();
+}
+
+afterEach(() => {
+	RestoreEnv();
+});
+
+const ForwardRoute = CreateReplyRoute({
+	Deferred: false,
+
+	MountainForward: true,
+
+	MountainReply: "RelayResult",
+
+	Method: "$executeCommand",
+
+	Owner: "Mountain",
+
+	RawRelay: false,
+
+	Reason: "LookupMainThreadOwnership: test route",
+
+	Register: false,
+
+	Shape: "MainThreadCommandsShape",
+
+	StockReply: "None",
+});
+
+describe("RelayIntegration live loopback handshake", () => {
+	it("R3 loopback forwards one Vine.CocoonService request and resolves the JSON result", async () => {
+		const Requests: Array<{ Path: string; Token: string }> = [];
+
+		const Server = http2.createServer();
+
+		Server.on("stream", (Stream, Headers) => {
+			const Chunks: Buffer[] = [];
+
+			Stream.on("data", (Chunk: Buffer) => {
+				Chunks.push(Chunk);
+			});
+
+			Stream.on("end", () => {
+				Requests.push({
+					Path: String(Headers[":path"]),
+
+					Token: String(Headers["x-vine-auth-token"] ?? ""),
+				});
+
+				const Body = Frame(
+					EncodeResponse(1, Buffer.from(JSON.stringify({ ok: true }), "utf8")),
+				);
+
+				Stream.respond({
+					":status": 200,
+
+					"content-type": "application/grpc",
+
+					"grpc-status": "0",
+				});
+
+				Stream.end(Body);
+			});
+		});
+
+		await new Promise<void>((Resolve) => Server.listen(0, "127.0.0.1", Resolve));
+
+		const Address = Server.address();
+
+		if (!Address || typeof Address === "string") throw new Error("no port");
+
+		try {
+			SetEnv("LandRoute", "R3");
+
+			SetEnv("VINE_AUTH_TOKEN", "test-token");
+
+			SetEnv("LAND_MOUNTAIN_GRPC", `127.0.0.1:${Address.port}`);
+
+			SetEnv("MOUNTAIN_GRPC_HOST", undefined);
+
+			SetEnv("MOUNTAIN_GRPC_PORT", undefined);
+
+			const Relay = CreateRelay({ Address: `127.0.0.1:${Address.port}` });
+
+			const Result = await Relay(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				["cmd"],
+
+				ForwardRoute,
+			);
+
+			expect(Result).toEqual({ ok: true });
+
+			expect(Requests).toHaveLength(1);
+
+			expect(Requests[0]!.Path).toBe("/Vine.CocoonService/ProcessMountainRequest");
+
+			expect(Requests[0]!.Token).toBe("test-token");
+		} finally {
+			RestoreEnv();
+
+			await new Promise<void>((Resolve) => Server.close(() => Resolve()));
+		}
+	});
+
+	it("R1 refuses a disabled route before any socket opens", async () => {
+		SetEnv("LandRoute", "R1");
+
+		const Relay = CreateRelay({ Address: "127.0.0.1:1", Token: "test-token" });
+
+		await expect(
+			Relay(
+				"ExtHostRPC/MainThreadCommandsShape",
+
+				"$executeCommand",
+
+				["cmd"],
+
+				ForwardRoute,
+			),
+		).rejects.toThrow(/Relay:Policy:Disabled:R1/);
+	});
+});
