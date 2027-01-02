@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Type/RelayTLS.ts: TLS requirement of one route policy.
+ * # Cocoon/Source/Configuration/Route/Type/RelayTLS.ts: TLS requirement of one route policy.
  *
  * @module Configuration/Route/Type/RelayTLS
  *

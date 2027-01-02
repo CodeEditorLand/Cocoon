@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/PolicyByName.ts: policy row for a named route.
+ * # Cocoon/Source/Configuration/Route/Function/PolicyByName.ts: policy row for a named route.
  *
  * @module Configuration/Route/Function/PolicyByName
  *

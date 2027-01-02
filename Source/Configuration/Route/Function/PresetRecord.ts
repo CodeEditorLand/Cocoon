@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/PresetRecord.ts: resolves a Mountain preset into a route record.
+ * # Cocoon/Source/Configuration/Route/Function/PresetRecord.ts: resolves a Mountain preset into a route record.
  *
  * @module Configuration/Route/Function/PresetRecord
  *

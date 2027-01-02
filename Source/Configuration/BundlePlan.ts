@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/BundlePlan.ts: bundle inputs and defines for one Cocoon variant.
+ * # Cocoon/Source/Configuration/BundlePlan.ts: bundle inputs and defines for one Cocoon variant.
  *
  * @module Configuration/BundlePlan
  *

@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Interface/RouteRecord.ts: one resolved route record.
+ * # Cocoon/Source/Configuration/Route/Interface/RouteRecord.ts: one resolved route record.
  *
  * @module Configuration/Route/Interface/RouteRecord
  *

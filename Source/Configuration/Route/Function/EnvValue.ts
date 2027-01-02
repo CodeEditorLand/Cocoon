@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/EnvValue.ts: reads one environment value.
+ * # Cocoon/Source/Configuration/Route/Function/EnvValue.ts: reads one environment value.
  *
  * @module Configuration/Route/Function/EnvValue
  *

@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/RoutePolicies.ts: every named route and its policy row.
+ * # Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts: every named route and its policy row.
  *
  * @module Configuration/Route/Value/RoutePolicies
  *

@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/UsesChannelServer.ts: whether the route serves the ChannelServer over Tauri IPC.
+ * # Cocoon/Source/Configuration/Route/Function/UsesChannelServer.ts: whether the route serves the ChannelServer over Tauri IPC.
  *
  * @module Configuration/Route/Function/UsesChannelServer
  *

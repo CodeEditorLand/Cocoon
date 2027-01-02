@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/RoutePolicyMap.ts: index over the named route policy rows.
+ * # Cocoon/Source/Configuration/Route/Value/RoutePolicyMap.ts: index over the named route policy rows.
  *
  * @module Configuration/Route/Value/RoutePolicyMap
  *

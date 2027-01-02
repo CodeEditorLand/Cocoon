@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/SpawnsCocoon.ts: whether the route spawns the Cocoon sidecar.
+ * # Cocoon/Source/Configuration/Route/Function/SpawnsCocoon.ts: whether the route spawns the Cocoon sidecar.
  *
  * @module Configuration/Route/Function/SpawnsCocoon
  *

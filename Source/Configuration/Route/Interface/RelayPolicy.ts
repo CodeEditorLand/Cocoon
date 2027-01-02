@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Interface/RelayPolicy.ts: resolved transport and security policy.
+ * # Cocoon/Source/Configuration/Route/Interface/RelayPolicy.ts: resolved transport and security policy.
  *
  * @module Configuration/Route/Interface/RelayPolicy
  *

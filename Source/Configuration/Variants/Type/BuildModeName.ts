@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Type/BuildModeName.ts: build mode name.
+ * # Cocoon/Source/Configuration/Variants/Type/BuildModeName.ts: build mode name.
  *
  * @module Configuration/Variants/Type/BuildModeName
  *

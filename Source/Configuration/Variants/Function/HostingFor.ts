@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/HostingFor.ts: hosting variant row for the route record.
+ * # Cocoon/Source/Configuration/Variants/Function/HostingFor.ts: hosting variant row for the route record.
  *
  * @module Configuration/Variants/Function/HostingFor
  *

@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/BundleTarget.ts: bootstrap entry and output paths.
+ * # Cocoon/Source/Configuration/Variants/Function/BundleTarget.ts: bootstrap entry and output paths.
  *
  * @module Configuration/Variants/Function/BundleTarget
  *

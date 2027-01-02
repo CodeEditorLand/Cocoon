@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/UsesShims.ts: whether the route uses the Wind/Sky shims.
+ * # Cocoon/Source/Configuration/Route/Function/UsesShims.ts: whether the route uses the Wind/Sky shims.
  *
  * @module Configuration/Route/Function/UsesShims
  *

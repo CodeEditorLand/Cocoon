@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Type/RelayTransport.ts: transport mode of one route policy.
+ * # Cocoon/Source/Configuration/Route/Type/RelayTransport.ts: transport mode of one route policy.
  *
  * @module Configuration/Route/Type/RelayTransport
  *

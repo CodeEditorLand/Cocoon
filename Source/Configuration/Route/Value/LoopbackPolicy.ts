@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/LoopbackPolicy.ts: loopback route policy.
+ * # Cocoon/Source/Configuration/Route/Value/LoopbackPolicy.ts: loopback route policy.
  *
  * @module Configuration/Route/Value/LoopbackPolicy
  *

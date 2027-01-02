@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/BuildMode.ts: resolved build mode.
+ * # Cocoon/Source/Configuration/Variants/Function/BuildMode.ts: resolved build mode.
  *
  * @module Configuration/Variants/Function/BuildMode
  *

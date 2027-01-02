@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/ServerBranch.ts: whether the route launches the Node server.
+ * # Cocoon/Source/Configuration/Route/Function/ServerBranch.ts: whether the route launches the Node server.
  *
  * @module Configuration/Route/Function/ServerBranch
  *

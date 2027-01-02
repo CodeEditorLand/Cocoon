@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/HostingOrTransport.ts: whether a name is a declared transport variant.
+ * # Cocoon/Source/Configuration/Variants/Function/HostingOrTransport.ts: whether a name is a declared transport variant.
  *
  * @module Configuration/Variants/Function/HostingOrTransport
  *

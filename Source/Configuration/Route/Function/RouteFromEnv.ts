@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/RouteFromEnv.ts: reads the route record from the environment.
+ * # Cocoon/Source/Configuration/Route/Function/RouteFromEnv.ts: reads the route record from the environment.
  *
  * @module Configuration/Route/Function/RouteFromEnv
  *

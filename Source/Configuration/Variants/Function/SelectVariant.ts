@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/SelectVariant.ts: resolved content and build rows.
+ * # Cocoon/Source/Configuration/Variants/Function/SelectVariant.ts: resolved content and build rows.
  *
  * @module Configuration/Variants/Function/SelectVariant
  *

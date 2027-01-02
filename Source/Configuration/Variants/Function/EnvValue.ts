@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/EnvValue.ts: reads one trimmed environment value.
+ * # Cocoon/Source/Configuration/Variants/Function/EnvValue.ts: reads one trimmed environment value.
  *
  * @module Configuration/Variants/Function/EnvValue
  *

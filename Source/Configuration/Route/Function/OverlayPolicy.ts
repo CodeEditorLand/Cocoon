@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/OverlayPolicy.ts: maps an overlay to its implied policy.
+ * # Cocoon/Source/Configuration/Route/Function/OverlayPolicy.ts: maps an overlay to its implied policy.
  *
  * @module Configuration/Route/Function/OverlayPolicy
  *

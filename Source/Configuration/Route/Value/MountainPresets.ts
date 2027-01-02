@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/MountainPresets.ts: canonical Mountain route preset rows.
+ * # Cocoon/Source/Configuration/Route/Value/MountainPresets.ts: canonical Mountain route preset rows.
  *
  * @module Configuration/Route/Value/MountainPresets
  *

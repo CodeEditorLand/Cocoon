@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/EmbeddedBranch.ts: whether the route loads the embedded asset protocol.
+ * # Cocoon/Source/Configuration/Route/Function/EmbeddedBranch.ts: whether the route loads the embedded asset protocol.
  *
  * @module Configuration/Route/Function/EmbeddedBranch
  *

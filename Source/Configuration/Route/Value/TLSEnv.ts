@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/TLSEnv.ts: TLS environment variable name.
+ * # Cocoon/Source/Configuration/Route/Value/TLSEnv.ts: TLS environment variable name.
  *
  * @module Configuration/Route/Value/TLSEnv
  *

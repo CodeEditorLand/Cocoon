@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Interface/VariantRow.ts: one Cocoon build configuration row.
+ * # Cocoon/Source/Configuration/Variants/Interface/VariantRow.ts: one Cocoon build configuration row.
  *
  * @module Configuration/Variants/Interface/VariantRow
  *

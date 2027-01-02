@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/OpensWindow.ts: whether the route opens a Tauri window.
+ * # Cocoon/Source/Configuration/Route/Function/OpensWindow.ts: whether the route opens a Tauri window.
  *
  * @module Configuration/Route/Function/OpensWindow
  *

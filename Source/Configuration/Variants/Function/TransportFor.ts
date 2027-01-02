@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/TransportFor.ts: transport variant row for the route record.
+ * # Cocoon/Source/Configuration/Variants/Function/TransportFor.ts: transport variant row for the route record.
  *
  * @module Configuration/Variants/Function/TransportFor
  *

@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/VariantEnvironment.ts: environment value helper for gates.
+ * # Cocoon/Source/Configuration/Variants/Function/VariantEnvironment.ts: environment value helper for gates.
  *
  * @module Configuration/Variants/Function/VariantEnvironment
  *

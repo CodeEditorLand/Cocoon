@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/DefaultRoute.ts: default route name.
+ * # Cocoon/Source/Configuration/Route/Value/DefaultRoute.ts: default route name.
  *
  * @module Configuration/Route/Value/DefaultRoute
  *

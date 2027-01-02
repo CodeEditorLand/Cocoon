@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/Compiled.ts: build-time defines baked by the bundle plan.
+ * # Cocoon/Source/Configuration/Variants/Function/Compiled.ts: build-time defines baked by the bundle plan.
  *
  * @module Configuration/Variants/Function/Compiled
  *

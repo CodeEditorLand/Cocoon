@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/BridgePolicy.ts: bridge route policy.
+ * # Cocoon/Source/Configuration/Route/Value/BridgePolicy.ts: bridge route policy.
  *
  * @module Configuration/Route/Value/BridgePolicy
  *

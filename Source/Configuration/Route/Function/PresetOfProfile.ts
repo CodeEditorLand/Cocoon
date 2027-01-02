@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/PresetOfProfile.ts: maps a profile to its preset.
+ * # Cocoon/Source/Configuration/Route/Function/PresetOfProfile.ts: maps a profile to its preset.
  *
  * @module Configuration/Route/Function/PresetOfProfile
  *

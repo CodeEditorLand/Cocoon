@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/EnvProfile.ts: profile environment variable name.
+ * # Cocoon/Source/Configuration/Route/Value/EnvProfile.ts: profile environment variable name.
  *
  * @module Configuration/Route/Value/EnvProfile
  *

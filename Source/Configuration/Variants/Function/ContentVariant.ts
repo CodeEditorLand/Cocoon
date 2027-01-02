@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Function/ContentVariant.ts: resolved content variant.
+ * # Cocoon/Source/Configuration/Variants/Function/ContentVariant.ts: resolved content variant.
  *
  * @module Configuration/Variants/Function/ContentVariant
  *

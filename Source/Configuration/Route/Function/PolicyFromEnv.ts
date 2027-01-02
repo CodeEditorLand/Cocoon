@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/PolicyFromEnv.ts: resolves the Relay policy from the environment.
+ * # Cocoon/Source/Configuration/Route/Function/PolicyFromEnv.ts: resolves the Relay policy from the environment.
  *
  * @module Configuration/Route/Function/PolicyFromEnv
  *

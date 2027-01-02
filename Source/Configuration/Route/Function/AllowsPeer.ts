@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/AllowsPeer.ts: whether a host may be connected under a policy.
+ * # Cocoon/Source/Configuration/Route/Function/AllowsPeer.ts: whether a host may be connected under a policy.
  *
  * @module Configuration/Route/Function/AllowsPeer
  *

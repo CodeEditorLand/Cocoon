@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/DisabledPolicy.ts: disabled route policy.
+ * # Cocoon/Source/Configuration/Route/Value/DisabledPolicy.ts: disabled route policy.
  *
  * @module Configuration/Route/Value/DisabledPolicy
  *

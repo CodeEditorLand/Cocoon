@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/ProfilePresets.ts: build profile to route preset mapping.
+ * # Cocoon/Source/Configuration/Route/Value/ProfilePresets.ts: build profile to route preset mapping.
  *
  * @module Configuration/Route/Value/ProfilePresets
  *

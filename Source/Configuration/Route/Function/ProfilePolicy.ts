@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/ProfilePolicy.ts: maps a profile to its Vine policy.
+ * # Cocoon/Source/Configuration/Route/Function/ProfilePolicy.ts: maps a profile to its Vine policy.
  *
  * @module Configuration/Route/Function/ProfilePolicy
  *

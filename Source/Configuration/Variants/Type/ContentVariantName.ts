@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Type/ContentVariantName.ts: content variant name.
+ * # Cocoon/Source/Configuration/Variants/Type/ContentVariantName.ts: content variant name.
  *
  * @module Configuration/Variants/Type/ContentVariantName
  *

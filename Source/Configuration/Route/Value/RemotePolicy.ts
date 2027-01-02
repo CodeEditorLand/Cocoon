@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Value/RemotePolicy.ts: remote route policy.
+ * # Cocoon/Source/Configuration/Route/Value/RemotePolicy.ts: remote route policy.
  *
  * @module Configuration/Route/Value/RemotePolicy
  *

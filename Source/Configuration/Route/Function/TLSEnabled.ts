@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/TLSEnabled.ts: whether TLS is enabled for Vine servers/clients.
+ * # Cocoon/Source/Configuration/Route/Function/TLSEnabled.ts: whether TLS is enabled for Vine servers/clients.
  *
  * @module Configuration/Route/Function/TLSEnabled
  *

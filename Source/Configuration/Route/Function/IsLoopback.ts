@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/IsLoopback.ts: whether a host is loopback.
+ * # Cocoon/Source/Configuration/Route/Function/IsLoopback.ts: whether a host is loopback.
  *
  * @module Configuration/Route/Function/IsLoopback
  *

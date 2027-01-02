@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Type/VariantName.ts: every Cocoon variant name.
+ * # Cocoon/Source/Configuration/Variants/Type/VariantName.ts: every Cocoon variant name.
  *
  * @module Configuration/Variants/Type/VariantName
  *

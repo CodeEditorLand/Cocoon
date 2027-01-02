@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Interface/TransportRow.ts: one extension-host transport variant row.
+ * # Cocoon/Source/Configuration/Variants/Interface/TransportRow.ts: one extension-host transport variant row.
  *
  * @module Configuration/Variants/Interface/TransportRow
  *

@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Route/Function/UsesLocalhost.ts: whether the route needs Mountain's localhost plugin.
+ * # Cocoon/Source/Configuration/Route/Function/UsesLocalhost.ts: whether the route needs Mountain's localhost plugin.
  *
  * @module Configuration/Route/Function/UsesLocalhost
  *

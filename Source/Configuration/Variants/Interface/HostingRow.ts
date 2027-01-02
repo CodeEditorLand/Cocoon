@@ -1,5 +1,5 @@
 /**
- * # Cocoon/Configuration/Variants/Interface/HostingRow.ts: one extension-host hosting variant row.
+ * # Cocoon/Source/Configuration/Variants/Interface/HostingRow.ts: one extension-host hosting variant row.
  *
  * @module Configuration/Variants/Interface/HostingRow
  *
