@@ -6,8 +6,9 @@
  * ## Contract
  *
  * - `Fn(Name: string) -> RouteRecord | undefined`: the `RouteRecord` built
- *   from the matching `MountainPresets` row (`Route` is the preset `Name`),
- *   or `undefined` when no row matches.
+ *   from the `Body` of the generated `MountainPresets` flat map row keyed by
+ *   `Body.Name` (`Route` is the preset `Name`), or `undefined` when no row
+ *   matches.
  *
  * ## Limits
  *
@@ -20,7 +21,7 @@ import MountainPresets from "../Value/MountainPresets.js";
 
 /** Resolves a canonical Mountain preset name into a route record. */
 export default (Name: string): RouteRecord | undefined => {
-	const Row = MountainPresets.find((Each) => Each.Name === Name);
+	const Row = MountainPresets[Name]?.Body;
 
 	if (!Row) return undefined;
 

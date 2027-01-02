@@ -1,78 +1,48 @@
 /**
- * # Cocoon/Test/RouteParity.test.ts: Vine/Mountain route policy parity gate.
+ * # Cocoon/Test/RouteParity.test.ts: route policy and branch behavior over generated projections.
  *
  * @module Test/RouteParity
  *
  * ## Contract
  *
- * - `RoutePolicies mirror the canonical Common Domain::Route table exactly`:
- *   reads the sibling `Common/Configuration/Source/Domain/Route/Routes.rs`
- *   `Const` (45 numbered/variant `Descriptor` rows) and `Named_Rows` (35 named
- *   rows) and asserts every `(name, policy)` row exists in Cocoon
- *   `RoutePolicies` in the same order with the same
- *   `Transport`/`RequireToken`/`TLS`/`LoopbackOnly` fields; Vine
- *   `Route::Table::Routes` derives from the same canonical owner. The
- *   `GroveWASM` rows (`R6`, `R18`, `Grove`, `GroveWeb`, `GroveWASM`) stay
- *   `Disabled` because the policy is the Vine gRPC relay path, not host
- *   availability.
- * - `ProfilePresets and Overlays mirror Vine and Mountain tables`: reads the
- *   Common-owned `Domain::Route` `Profiles.rs`/`Overlays.rs` that Vine and
- *   Mountain re-export and asserts every row is preserved (38 rows, including
- *   `oxc-bundle`); `RouteFromEnv` maps
- *   `LandProfile` through the table (unknown profile kept raw) and `LandRoute`
+ * - `RoutePolicies rows cover the generated flat map`: every row of the
+ *   generated `RoutePolicies` map carries its `RoutePolicy:<Name>` notice id, a
+ *   known policy object and the named `Body.Name` key; the canonical policy
+ *   rows stay `Disabled` for `GroveWASM` names (the Vine gRPC relay is not in
+ *   the route path, not host unavailability), `Loopback` for R3/R5/R33,
+ *   `Bridge` for R24 and `Remote` with `TLS: "Required"` for R12/R20/R28/R38.
+ * - `ProfilePresets and Overlays drive the profile/overlay functions`: every
+ *   generated `ProfilePresets` row resolves through `PresetOfProfile` to its
+ *   `Body.Preset`; every generated `Overlays` row exposes an optional
+ *   `Body.Preset` (tier-only rows map to `undefined` in `OverlayPolicy`, rows
+ *   with a preset map to that preset's policy); `RouteFromEnv` maps
+ *   `LandProfile` through the map (unknown profile kept raw) and `LandRoute`
  *   wins over `LandProfile`.
- * - `MountainPresets and route branches mirror Mountain Route.rs`: reads the
- *   Common-owned `Domain::Route/Presets.rs` `Const` table (re-exported by
- *   Mountain's `Route::Table`) and asserts exact equality with Cocoon
- *   `MountainPresets`; asserts
- *   R1/R2/R3/R4/R5/R33 branch outcomes (`ServerBranch`, `SpawnsCocoon`,
- *   `UsesShims`, `UsesLocalhost`, `UsesChannelServer`, `OpensWindow`) and
- *   policies (`Disabled` for R1/R2/R4, `Loopback` for R3/R5/R33, `Bridge` for
- *   R24, `Remote` for R12/R20/R28/R38).
+ * - `MountainPresets drives PresetRecord and route branches`: every generated
+ *   `MountainPresets` row resolves through `PresetRecord` to a `RouteRecord`
+ *   carrying the same body dimensions; R1/R2/R3/R4/R5/R33 branch outcomes
+ *   (`ServerBranch`, `SpawnsCocoon`, `UsesShims`, `UsesLocalhost`,
+ *   `UsesChannelServer`, `OpensWindow`) and `AllowsPeer` behave as before.
  * - `PolicyOf infers policies for unnamed route combinations`: dimension
  *   inference maps `Workbench=Server` and
  *   `ExtensionHost=None|WebWorker|GroveWASM` to `Disabled`,
  *   `Workbench=RemoteWeb` to `Remote`, `Transport=Bridge` to `Bridge`, and
  *   everything else to `Loopback`; a named `RoutePolicies` row wins over
- *   inference; `RouteFromEnv` round-trips each representative combination's
- *   dimensions. `Disabled` is the Vine gRPC relay policy, not GroveWASM host
- *   availability (a `GroveWASM` route launches Mountain's Grove sidecar rather
- *   than Cocoon's Node relay; the canonical rows stay `Disabled` pending the
- *   runtime Grove launch probe).
- * - `Mountain transport vocabulary and validation cover the shared routes`:
- *   reads Mountain `Route/Dimension/Transport/As_Str.rs` and
- *   `Route/Resolution/Validate.rs` for the transport spellings Cocoon mirrors
- *   (`ServerWS`, `TauriIPC`, `WebSocketDirect`, `VinegRPC`, `VinegRPCWeb`,
- *   `ElectronIPC`).
- * - `MUST` read the actual sibling Rust sources, never a copied table.
+ *   inference; `RouteFromEnv` round-trips each representative combination.
+ * - `MUST` assert behavior over generated projections, never parse sibling
+ *   Rust route tables.
  *
  * ## Limits
  *
- * - Reads the sibling Vine/Common/Mountain Rust sources with regexes for the
- *   declared tables; it does not compile the Rust crates.
- * - Does not read the retired generated `Route.rs` table
- *   combination grid; `Common::Domain::Route` presets/profiles/overlays and
- *   Mountain `Route/Resolution/Validate.rs` are the route owners.
- * - If the sibling files are absent (standalone Cocoon checkout), the tests
- *   fail rather than skip.
+ * - Generated route projections must be refreshed through their owner
+ *   (`Maintain Codegen Route`) before these tests run; no Rust crate is
+ *   compiled here and no source-text parity is asserted (route freshness lives
+ *   in the generated-projection owner).
  */
-
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-const Here = path.dirname(fileURLToPath(import.meta.url));
-
-const Root = path.resolve(Here, "..");
-
-const CommonRouteTable = (Name: string): string =>
-	path.resolve(
-		Root,
-
-		`../Common/Configuration/Source/Domain/Route/${Name}.rs`,
-	);
+import * as Route from "../Source/Configuration/Route.js";
 
 const Saved = new Map<string, string | undefined>();
 
@@ -92,150 +62,47 @@ afterEach(() => {
 	Saved.clear();
 });
 
-/** Extracts one Rust `pub const NAME ... = &[ ... ];` block body. */
-function Block(Source: string, Name: string): string {
-	const Start = Source.indexOf(`pub const ${Name}`);
+describe("Route policy over generated projections", () => {
+	it("RoutePolicies rows cover the generated flat map and keep the relay policies", () => {
+		const Rows = Object.values(Route.RoutePolicies);
 
-	if (Start < 0) throw new Error(`missing block: ${Name}`);
+		expect(Rows.length).toBeGreaterThan(0);
 
-	const End = Source.indexOf("];", Start);
-
-	if (End < 0) throw new Error(`unterminated block: ${Name}`);
-
-	return Source.slice(Start, End);
-}
-
-/** Parses `Descriptor { ID: "...", ... Policy: PolicyKind::Enum::X, ... }` rows. */
-function DescriptorRows(Text: string): Array<[string, string]> {
-	const Rows: Array<[string, string]> = [];
-
-	for (const Match of Text.matchAll(/Descriptor\s*\{([\s\S]*?)\n\t\},/g)) {
-		const Body = Match[1]!;
-
-		const ID = /ID:\s*"([^"]+)"/.exec(Body)?.[1];
-
-		const Policy = /Policy:\s*PolicyKind::Enum::([A-Za-z_]+)/.exec(
-			Body,
-		)?.[1];
-
-		if (ID !== undefined && Policy !== undefined) Rows.push([ID, Policy]);
-	}
-
-	return Rows;
-}
-
-/** Parses one-line `Named { Name: "...", Policy: PolicyKind::Enum::X, Base: "..." }` rows. */
-function NamedRows(Text: string): Array<[string, string]> {
-	const Rows: Array<[string, string]> = [];
-
-	for (const Match of Text.matchAll(
-		/Named\s*\{\s*Name:\s*"([^"]+)",\s*Policy:\s*PolicyKind::Enum::([A-Za-z_]+),\s*Base:\s*"[^"]*"\s*\}/g,
-	)) {
-		Rows.push([Match[1]!, Match[2]!]);
-	}
-
-	return Rows;
-}
-
-/** Parses `("name", "value")` string rows. */
-function StringPairs(Text: string): Array<[string, string]> {
-	const Rows: Array<[string, string]> = [];
-
-	for (const Match of Text.matchAll(
-		/\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,?\s*\)/g,
-	)) {
-		Rows.push([Match[1]!, Match[2]!]);
-	}
-
-	return Rows;
-}
-
-/** Parses `("name", Some("preset")|None)` overlay rows. */
-function OverlayRows(Text: string): Array<[string, string | null]> {
-	const Rows: Array<[string, string | null]> = [];
-
-	for (const Match of Text.matchAll(
-		/\(\s*"([^"]+)"\s*,\s*(None|Some\("([^"]+)"\))\s*,?\s*\)/g,
-	)) {
-		Rows.push([Match[1]!, Match[3] ?? null]);
-	}
-
-	return Rows;
-}
-
-/** Parses Mountain `PRESETS` 6-tuple rows. */
-function PresetRows(Text: string): Array<string[]> {
-	const Rows: string[][] = [];
-
-	for (const Match of Text.matchAll(
-		/\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,?\s*\)/g,
-	)) {
-		Rows.push([
-			Match[1]!,
-
-			Match[2]!,
-
-			Match[3]!,
-
-			Match[4]!,
-
-			Match[5]!,
-
-			Match[6]!,
-		]);
-	}
-
-	return Rows;
-}
-
-describe("Route policy parity", () => {
-	it("RoutePolicies mirror the canonical Common Domain::Route table exactly", async () => {
-		const Route = await import("../Source/Configuration/Route.js");
-
-		const Common = fs.readFileSync(CommonRouteTable("Routes"), "utf8");
-
-		const RustRows: Array<[string, string]> = [
-			...DescriptorRows(Block(Common, "Const")),
-
-			...NamedRows(Block(Common, "Named_Rows")),
+		const Policies = [
+			Route.BridgePolicy,
+			Route.DisabledPolicy,
+			Route.LoopbackPolicy,
+			Route.RemotePolicy,
 		];
 
-		expect(RustRows.length).toBeGreaterThan(60);
+		for (const Row of Rows) {
+			expect(Row.NoticeID, Row.Body.Name).toBe(`RoutePolicy:${Row.Body.Name}`);
 
-		const PolicyMap: Record<string, any> = {
-			Bridge: Route.BridgePolicy,
+			expect(Route.RoutePolicies[Row.Body.Name], Row.Body.Name).toBe(Row);
 
-			Disabled: Route.DisabledPolicy,
+			expect(Policies, `${Row.Body.Name} policy`).toContain(Row.Body.Policy);
+		}
 
-			Loopback: Route.LoopbackPolicy,
+		for (const Name of ["R1", "R2", "R4"]) {
+			expect(Route.PolicyByName(Name)?.Transport, Name).toBe("Disabled");
+		}
 
-			Remote: Route.RemotePolicy,
-		};
+		for (const Name of ["R3", "R5", "R33"]) {
+			expect(Route.PolicyByName(Name)?.Transport, Name).toBe("Loopback");
+		}
 
-		const PolicyRows = Object.values(Route.RoutePolicies);
+		expect(Route.PolicyByName("R24")?.Transport).toBe("Bridge");
 
-		expect(PolicyRows.length).toBe(RustRows.length);
+		for (const Name of ["R12", "R20", "R28", "R38"]) {
+			expect(Route.PolicyByName(Name)?.Transport, Name).toBe("Remote");
 
-		for (let Index = 0; Index < RustRows.length; Index++) {
-			const [Name, PolicyName] = RustRows[Index]!;
-
-			const Row = PolicyRows[Index]!;
-
-			expect(Row.NoticeID, `row ${Index}`).toBe(`RoutePolicy:${Name}`);
-
-			expect(Row.Body.Name, `row ${Index}`).toBe(Name);
-
-			expect(Row.Body.Policy, `${Name} policy`).toEqual(
-				PolicyMap[PolicyName],
-			);
+			expect(Route.PolicyByName(Name)?.TLS, Name).toBe("Required");
 		}
 
 		// GroveWASM rows stay relay-disabled: `DisabledPolicy` means the Vine
 		// gRPC relay is not in the route path (a GroveWASM route launches
 		// Mountain's Grove sidecar via ExtensionHostGrove instead of Cocoon's
-		// Node relay), not that the extension host is unavailable. The canonical
-		// descriptor and Mountain `Uses_Vine_Server` keep these rows `Disabled`
-		// pending the runtime Grove launch probe.
+		// Node relay), not that the extension host is unavailable.
 		for (const Name of ["R6", "R18", "Grove", "GroveWeb", "GroveWASM"]) {
 			expect(Route.PolicyByName(Name)?.Transport, `${Name} relay`).toBe(
 				"Disabled",
@@ -243,66 +110,53 @@ describe("Route policy parity", () => {
 		}
 	});
 
-	it("ProfilePresets and Overlays mirror Vine and Mountain tables", async () => {
-		const Route = await import("../Source/Configuration/Route.js");
+	it("ProfilePresets and Overlays drive PresetOfProfile, OverlayPolicy and RouteFromEnv", () => {
+		const Profiles = Object.values(Route.ProfilePresets);
 
-		const VineProfiles = StringPairs(
-			Block(
-				fs.readFileSync(CommonRouteTable("Profiles"), "utf8"),
+		expect(Profiles.length).toBeGreaterThan(0);
 
-				"Const",
-			),
-		);
+		for (const Row of Profiles) {
+			expect(
+				Route.PresetOfProfile(Row.Body.Profile),
+				Row.Body.Profile,
+			).toBe(Row.Body.Preset);
 
-		const MountainProfiles = StringPairs(
-			Block(
-				fs.readFileSync(CommonRouteTable("Profiles"), "utf8"),
+			expect(Route.ProfilePresets[Row.Body.Profile], Row.Body.Profile).toBe(
+				Row,
+			);
+		}
 
-				"Const",
-			),
-		);
+		const Overlays = Object.values(Route.Overlays);
 
-		const VineNames = new Set(VineProfiles.map(([Name]) => Name));
+		expect(Overlays.length).toBeGreaterThan(0);
 
-		const MountainNames = new Set(MountainProfiles.map(([Name]) => Name));
+		let TierOnly = 0;
 
-		expect(
-			Route.ProfilePresets.filter(([Name]: any) => VineNames.has(Name)),
-		).toEqual(VineProfiles);
+		let PresetBearing = 0;
 
-		expect(
-			Route.ProfilePresets.filter(([Name]: any) =>
-				MountainNames.has(Name),
-			),
-		).toEqual(MountainProfiles);
+		for (const Row of Overlays) {
+			expect(Route.Overlays[Row.Body.Name], Row.Body.Name).toBe(Row);
 
-		expect(
-			new Set(Route.ProfilePresets.map(([Name]: any) => Name)).size,
-		).toBe(new Set([...VineNames, ...MountainNames]).size);
+			if (Row.Body.Preset === undefined) {
+				TierOnly++;
 
-		expect(Route.ProfilePresets).toHaveLength(39);
+				expect(
+					Route.OverlayPolicy(Row.Body.Name),
+					`${Row.Body.Name} tier-only`,
+				).toBeUndefined();
+			} else {
+				PresetBearing++;
 
-		const VineOverlays = OverlayRows(
-			Block(
-				fs.readFileSync(CommonRouteTable("Overlays"), "utf8"),
+				expect(
+					Route.OverlayPolicy(Row.Body.Name),
+					`${Row.Body.Name} preset ${Row.Body.Preset}`,
+				).toEqual(Route.PolicyByName(Row.Body.Preset));
+			}
+		}
 
-				"Const",
-			),
-		);
+		expect(TierOnly, "tier-only overlays").toBeGreaterThan(0);
 
-		const MountainOverlays = OverlayRows(
-			Block(
-				fs.readFileSync(CommonRouteTable("Overlays"), "utf8"),
-
-				"Const",
-			),
-		);
-
-		expect(Route.Overlays).toEqual(VineOverlays);
-
-		expect(Route.Overlays).toEqual(MountainOverlays);
-
-		expect(Route.Overlays).toHaveLength(13);
+		expect(PresetBearing, "preset-bearing overlays").toBeGreaterThan(0);
 
 		expect(Route.PresetOfProfile("debug-ipc")).toBe("IPC");
 
@@ -313,6 +167,10 @@ describe("Route policy parity", () => {
 		expect(Route.OverlayPolicy("Bundled")?.Transport).toBe("Loopback");
 
 		expect(Route.OverlayPolicy("Telemetry")).toBeUndefined();
+
+		expect(Route.PresetOfProfile("no-such-profile")).toBeUndefined();
+
+		expect(Route.OverlayPolicy("no-such-overlay")).toBeUndefined();
 
 		SetEnv("LandRoute", undefined);
 
@@ -335,34 +193,30 @@ describe("Route policy parity", () => {
 		SetEnv("LandProfile", undefined);
 	});
 
-	it("MountainPresets and route branches mirror Mountain Route.rs", async () => {
-		const Route = await import("../Source/Configuration/Route.js");
+	it("MountainPresets drives PresetRecord and route branches", async () => {
+		const Presets = Object.values(Route.MountainPresets);
 
-		const Rows = PresetRows(
-			Block(
-				fs.readFileSync(CommonRouteTable("Presets"), "utf8"),
+		expect(Presets.length).toBeGreaterThan(0);
 
-				"Const",
-			),
-		);
+		for (const Row of Presets) {
+			expect(Route.MountainPresets[Row.Body.Name], Row.Body.Name).toBe(Row);
 
-		expect(Rows).toHaveLength(23);
+			expect(Route.PresetRecord(Row.Body.Name), Row.Body.Name).toEqual({
+				Compile: Row.Body.Compile,
 
-		expect(
-			Route.MountainPresets.map((Row: any) => [
-				Row.Name,
+				ExtensionHost: Row.Body.ExtensionHost,
 
-				Row.Shell,
+				Route: Row.Body.Name,
 
-				Row.Workbench,
+				Shell: Row.Body.Shell,
 
-				Row.ExtensionHost,
+				Transport: Row.Body.Transport,
 
-				Row.Transport,
+				Workbench: Row.Body.Workbench,
+			});
+		}
 
-				Row.Compile.join(","),
-			]),
-		).toEqual(Rows);
+		expect(Route.PresetRecord("no-such-preset")).toBeUndefined();
 
 		const R1 = Route.PresetRecord("Server")!;
 
@@ -376,8 +230,6 @@ describe("Route policy parity", () => {
 
 		expect(Route.UsesChannelServer(R1)).toBe(false);
 
-		expect(Route.PolicyByName("R1")?.Transport).toBe("Disabled");
-
 		const R2 = Route.PresetRecord("ServerBrowser")!;
 
 		expect(Route.ServerBranch(R2)).toBe(true);
@@ -386,7 +238,9 @@ describe("Route policy parity", () => {
 
 		expect(Route.UsesChannelServer(R2)).toBe(false);
 
-		expect(Route.PolicyByName("R2")?.Transport).toBe("Disabled");
+		expect(Route.OpensWindow(R2)).toBe(false);
+
+		expect(Route.UsesLocalhost(R2)).toBe(false);
 
 		const R3 = Route.PresetRecord("Sidecar")!;
 
@@ -398,8 +252,6 @@ describe("Route policy parity", () => {
 
 		expect(Route.UsesChannelServer(R3)).toBe(true);
 
-		expect(Route.PolicyByName("R3")?.Transport).toBe("Loopback");
-
 		const R4 = Route.PresetRecord("Static")!;
 
 		expect(Route.SpawnsCocoon(R4)).toBe(false);
@@ -407,8 +259,6 @@ describe("Route policy parity", () => {
 		expect(Route.UsesShims(R4)).toBe(true);
 
 		expect(Route.UsesChannelServer(R4)).toBe(true);
-
-		expect(Route.PolicyByName("R4")?.Transport).toBe("Disabled");
 
 		const R5 = Route.PresetRecord("IPC")!;
 
@@ -419,8 +269,6 @@ describe("Route policy parity", () => {
 		expect(Route.UsesLocalhost(R5)).toBe(true);
 
 		expect(Route.UsesChannelServer(R5)).toBe(true);
-
-		expect(Route.PolicyByName("R5")?.Transport).toBe("Loopback");
 
 		const R33 = Route.PresetRecord("Headless")!;
 
@@ -433,8 +281,6 @@ describe("Route policy parity", () => {
 		expect(Route.UsesChannelServer(R33)).toBe(false);
 
 		expect(Route.OpensWindow(R33)).toBe(false);
-
-		expect(Route.PolicyByName("R33")?.Transport).toBe("Loopback");
 
 		const HeadlessWorker = Route.PresetRecord("HeadlessWorker")!;
 
@@ -468,8 +314,6 @@ describe("Route policy parity", () => {
 			Workbench: "Static",
 		});
 
-		expect(Route.PolicyByName("Grove")?.Transport).toBe("Disabled");
-
 		expect(Route.SpawnsCocoon(Grove)).toBe(false);
 
 		expect(Route.UsesLocalhost(Grove)).toBe(true);
@@ -492,21 +336,11 @@ describe("Route policy parity", () => {
 			Workbench: "Bundled",
 		});
 
-		expect(Route.PolicyByName("GroveWeb")?.Transport).toBe("Disabled");
-
 		expect(Route.SpawnsCocoon(GroveWeb)).toBe(false);
 
 		expect(Route.UsesLocalhost(GroveWeb)).toBe(false);
 
 		expect(Route.OpensWindow(GroveWeb)).toBe(false);
-
-		expect(Route.OpensWindow(Route.PresetRecord("ServerBrowser")!)).toBe(
-			false,
-		);
-
-		expect(Route.UsesLocalhost(Route.PresetRecord("ServerBrowser")!)).toBe(
-			false,
-		);
 
 		const Variants = await import("../Source/Configuration/Variants.js");
 
@@ -534,14 +368,6 @@ describe("Route policy parity", () => {
 
 		expect(Variants.HostingFor(R1).Name).toBe("ServerChild");
 
-		for (const Name of ["R12", "R20", "R28", "R38"]) {
-			expect(Route.PolicyByName(Name)?.Transport, Name).toBe("Remote");
-
-			expect(Route.PolicyByName(Name)?.TLS, Name).toBe("Required");
-		}
-
-		expect(Route.PolicyByName("R24")?.Transport).toBe("Bridge");
-
 		for (const Policy of [
 			Route.LoopbackPolicy,
 
@@ -552,21 +378,7 @@ describe("Route policy parity", () => {
 			expect(Route.AllowsPeer(Policy, "10.0.0.5")).toBe(false);
 
 			expect(Route.AllowsPeer(Policy, "127.0.0.1")).toBe(true);
-		}
 
-		expect(Route.AllowsPeer(Route.RemotePolicy, "10.0.0.5")).toBe(true);
-
-		expect(Route.AllowsPeer(Route.RemotePolicy, "::1")).toBe(true);
-
-		// Only a real loopback address counts: a hostname that merely starts
-		// with `127.` must not bypass the non-loopback refusal.
-		for (const Policy of [
-			Route.LoopbackPolicy,
-
-			Route.BridgePolicy,
-
-			Route.DisabledPolicy,
-		]) {
 			expect(Route.AllowsPeer(Policy, "127.0.0.2")).toBe(true);
 
 			expect(Route.AllowsPeer(Policy, "127.example.test")).toBe(false);
@@ -577,55 +389,13 @@ describe("Route policy parity", () => {
 
 			expect(Route.AllowsPeer(Policy, "127.0.0.256")).toBe(false);
 		}
+
+		expect(Route.AllowsPeer(Route.RemotePolicy, "10.0.0.5")).toBe(true);
+
+		expect(Route.AllowsPeer(Route.RemotePolicy, "::1")).toBe(true);
 	});
 
-	it("PolicyOf infers policies for unnamed route combinations and RouteFromEnv round-trips", async () => {
-		const Route = await import("../Source/Configuration/Route.js");
-
-		const TransportAsStr = fs.readFileSync(
-			path.resolve(
-				Root,
-
-				"../Mountain/Configuration/Source/Route/Dimension/Transport/As_Str.rs",
-			),
-
-			"utf8",
-		);
-
-		const Validate = fs.readFileSync(
-			path.resolve(
-				Root,
-
-				"../Mountain/Configuration/Source/Route/Resolution/Validate.rs",
-			),
-
-			"utf8",
-		);
-
-		for (const Transport of [
-			"ServerWS",
-
-			"TauriIPC",
-
-			"WebSocketDirect",
-
-			"VinegRPC",
-
-			"VinegRPCWeb",
-
-			"ElectronIPC",
-		]) {
-			expect(TransportAsStr, Transport).toContain(`"${Transport}"`);
-		}
-
-		expect(Validate).toContain(
-			"Transport::Enum::DimensionTransportEnum::VinegRPCWeb",
-		);
-
-		expect(Validate).toContain(
-			"Transport::Enum::DimensionTransportEnum::WebSocketDirect",
-		);
-
+	it("PolicyOf infers policies for unnamed route combinations and RouteFromEnv round-trips", () => {
 		const Combinations: Array<{
 			Compile: string;
 

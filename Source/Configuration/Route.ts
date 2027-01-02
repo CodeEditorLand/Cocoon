@@ -17,9 +17,9 @@
  *   without reading the environment; `PolicyFromEnv` likewise returns the
  *   baked `__LAND_COCOON_POLICY__`.
  * - `RoutePolicies`: every row of the canonical
- *   `Common::Domain::Route::Routes` table (45 numbered/variant rows R1-R43,
- *   R24-NodeBridge/R24-RustParent plus 35 named rows: 23 presets and 12
- *   aliases, including `GroveWASM`) projected as canonical
+ *   `Common::Domain::Route::Routes` table (52 numbered/variant rows: R1-R50
+ *   plus the two R24 variants, and 35 named rows: 23 presets and 12 aliases,
+ *   including `GroveWASM`; 87 policy rows) projected as canonical
  *   `Container<RouteRowKind>` rows (`RoutePolicyRows`: `NoticeID` + `Body`
  *   { `Name`, `Policy` } + typed `Rule`/`Origin` slots). The flat route-name
  *   codec map `RoutePolicies` keeps every wire key verbatim and indexes those
@@ -29,13 +29,18 @@
  *   projection is rendered by `Common::Domain::Route::Project::RoutePolicies`
  *   (Maintain Codegen Route). None is deleted.
  * - `ProfilePresets`/`Overlays`/`PresetOfProfile`/`ProfilePolicy`/
- *   `OverlayPolicy`: the 38 build profiles (37 Vine + Mountain's
- *   `oxc-bundle`) and 13 `.env.Land.*` overlays
- *   mapped onto presets/policies (mirrors Vine `Route::PROFILES`/`OVERLAYS`).
+ *   `OverlayPolicy`: generated `Container<RouteRowKind>` flat maps from
+ *   `Common::Domain::Route::Project::ProfilePresets` (47 profiles keyed by
+ *   `Body.Profile` with `Body.Preset`) and `::CocoonOverlays` (18
+ *   `.env.Land.*` overlays keyed by `Body.Name` with optional `Body.Preset`;
+ *   tier-only overlays omit it), read through `ProfilePresets[Profile]?.Body`
+ *   and `Overlays[Overlay]?.Body`.
  * - `MountainPresets`/`PresetRecord`/`ServerBranch`/`EmbeddedBranch`/
  *   `SpawnsCocoon`/`UsesShims`/`UsesLocalhost`/`OpensWindow`/
- *   `UsesChannelServer`: the 23 canonical Mountain presets and route branches
- *   (mirrors Mountain `Route::PRESETS` and branches).
+ *   `UsesChannelServer`: the generated 23 canonical Mountain presets flat map
+ *   from `Common::Domain::Route::Project::MountainPresets` (keyed by
+ *   `Body.Name`; body carries `Compile`, `ExtensionHost`, `Name`, `Shell`,
+ *   `Transport`, `Workbench`) and the route branches.
  * - `PolicyOf(Record)`: named row first, else dimension inference
  *   (`Workbench=Server` or `ExtensionHost=None|WebWorker|GroveWASM` ->
  *   `Disabled`; `Workbench=RemoteWeb` -> `Remote`; `Transport=Bridge` ->
@@ -57,9 +62,10 @@
  *   profiles/overlays (Maintain `Build::Variant` owns those).
  * - Lives under `Source/Configuration/` so both the ESBuild configs (compiled
  *   to `Configuration/`) and `Source/Protocol/Relay.ts` share one owner.
- * - `RoutePolicies.ts` is generated from `Common::Domain::Route::Routes` by
- *   `Common::Domain::Route::Project::RoutePolicies` (Maintain Codegen Route);
- *   update the canonical owner and regenerate instead of hand-editing it.
+ * - `RoutePolicies.ts`, `ProfilePresets.ts`, `Overlays.ts` and
+ *   `MountainPresets.ts` are generated from `Common::Domain::Route` by
+ *   `Maintain Codegen Route`; update the canonical owner and regenerate
+ *   (`cargo run -q -p Maintain -- Codegen Route`) instead of hand-editing them.
  *
  * The implementation lives in `Configuration/Route/`; this module is the
  * compatibility barrel re-exporting the types, interfaces, values and
