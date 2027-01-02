@@ -67,7 +67,6 @@ let Attempts = 0;
 
 let RetryTimer: Timer | undefined;
 
-/** Build the OTLP/HTTP JSON body for one batch of spans. */
 /** Build the OTLP/HTTP JSON body for one batch of spans through the shared Common payload helper. */
 const BuildPayload = (Spans: PendingSpan[]): string => {
 	const TraceIdentifierResolved = TraceIdentifier();
@@ -106,7 +105,6 @@ const BuildPayload = (Spans: PendingSpan[]): string => {
 		}),
 	);
 };
-
 
 /** Schedule one pump after `DelayMs`; later calls while a timer is pending keep it. */
 const SchedulePump = (DelayMs: number): void => {

@@ -13,7 +13,7 @@ const State: {
 	TraceIdentifierCached: string | undefined;
 } = {
 	// `Emit` is the real emission switch; `Pipe` is the OTLP endpoint
-	// (default http://127.0.0.1:4318).
+	// (default Common `DefaultPipe`).
 	OTLPAvailable: Configuration.Emit,
 
 	TraceIdentifierCached: undefined,

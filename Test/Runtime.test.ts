@@ -17,7 +17,7 @@
  *   `Mend=off` writes nothing; `Mend=long` sets `Mode() === "long"`, is not
  *   treated as a tag allowlist, and emits `Debug` for every tag.
  * - `Telemetry Configuration reads Pipe and Emit gates`: defaults
- *   `Pipe=http://127.0.0.1:4318`, `Emit` true; `Capture=false`, `Emit=off`,
+ *   Common `DefaultPipe`, `Emit` true; `Capture=false`, `Emit=off`,
  *   `NODE_ENV=production` disable `Emit`; `Emit=no` stays true; custom `Pipe`.
  * - `OTLPBridge posts spans and disables in production`: with `node:http` /
  *   `node:https` mocked (`vi.doMock`), `CaptureSpan` posts a `resourceSpans`
@@ -377,7 +377,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			SetEnv("Capture", "true");
 
-			SetEnv("Pipe", "http://127.0.0.1:4318");
+			SetEnv("Pipe", DefaultPipe);
 
 			vi.resetModules();
 
@@ -389,7 +389,7 @@ describe("Cocoon runtime boundaries", () => {
 
 			expect(Config.Emit).toBe(true);
 
-			expect(Config.Pipe).toBe("http://127.0.0.1:4318");
+			expect(Config.Pipe).toBe(DefaultPipe);
 
 			const ID = Bridge.TraceIdentifier();
 
