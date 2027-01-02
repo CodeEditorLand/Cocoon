@@ -7,6 +7,7 @@
  *
  * - With `LAND_INIT_DATA_FILE` present, returns the normalized Mountain payload; Mountain derives its `logsLocation`, `environment.globalStorageHome` and `environment.workspaceStorageHome` from the typed `LandEnvironmentDescriptor` (and carries it as `landEnvironment`).
  * - Otherwise synthesizes the payload and derives `StorageRoot` (`<userDataDir>/User`, so `globalStorage`/`workspaceStorage` land under the host profile root) and `LogsRoot` (`logsPath`) from the host descriptor Mountain serializes into `LAND_ENVIRONMENT_DESCRIPTOR` when present; explicit `LAND_STORAGE_HOME`/`LAND_LOGS_DIR` overrides win, and with no descriptor the previous `os.tmpdir()` defaults are kept.
+ * - Every fixed default (`autoStart`, `uiKind`, `workspace`, `remote.isRemote`, `logLevel`, `version`, `commit`, `quality`, `environment.appName` and the telemetry seeds) is read from the `InitDataDefaults` rows by dotted `Field` (`Default_Of`); product/`Product*` reads and environment overrides keep their precedence over the defaults.
  */
 
 import fs from "node:fs";
@@ -34,6 +35,7 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 import { MintSessionID } from "@codeeditorland/common/Target/Function/Identity.js";
 
+import InitDataDefaults from "../../../Tiles/Value/InitDataDefaults.js";
 import type InitDataLifecycle from "../../Interface/InitDataLifecycle.js";
 import ResolveLanguage from "../Language/ResolveLanguage.js";
 import CreateInitDataLifecycle from "../Lifecycle/CreateInitDataLifecycle.js";
@@ -76,6 +78,17 @@ const ReadHostEnvironmentDescriptor = ():
 		/* swallow-policy: justified expected missing or malformed environment descriptor fallback */
 		return undefined;
 	}
+};
+
+/** Reads one explicit `InitData` default by its dotted field path. */
+const Default_Of = (Field: string): any => {
+	const Row = InitDataDefaults.find((Each) => Each.Field === Field);
+
+	if (!Row) {
+		throw new Error(`Cocoon:InitData:DefaultMissing:${Field}`);
+	}
+
+	return Row.Value;
 };
 
 /** Builds the `ExtHostInitData` payload for the hosted extension host. */
@@ -126,9 +139,9 @@ export default (
 
 	return ResolveInitDataEnvironment(
 		{
-			autoStart: false,
+			autoStart: Default_Of("autoStart"),
 
-			commit: Product.commit ?? ReadProductCommit() ?? "dev",
+			commit: Product.commit ?? ReadProductCommit() ?? Default_Of("commit"),
 
 			consoleForward: { includeStack: false, logNative: false },
 
@@ -137,7 +150,7 @@ export default (
 
 				appLanguage: ResolveLanguage(),
 
-				appName: Product.nameLong ?? Product.nameShort ?? "Land",
+				appName: Product.nameLong ?? Product.nameShort ?? Default_Of("environment.appName"),
 
 				appRoot: URI(path.resolve(Out, "..")),
 
@@ -166,7 +179,7 @@ export default (
 				versionId: 1,
 			},
 
-			logLevel: 3,
+			logLevel: Default_Of("logLevel"),
 
 			loggers: [],
 
@@ -174,33 +187,33 @@ export default (
 
 			parentPid: process.pid,
 
-			quality: Product.quality ?? ReadProductQuality() ?? "stable",
+			quality: Product.quality ?? ReadProductQuality() ?? Default_Of("quality"),
 
 			remote: {
 				authority: undefined,
 				connectionData: null,
-				isRemote: false,
+				isRemote: Default_Of("remote.isRemote"),
 			},
 
 			telemetryInfo: {
-				devDeviceId: "land-dev-device",
+				devDeviceId: Default_Of("telemetryInfo.devDeviceId"),
 
 				firstSessionDate: FormatUTCMillis(SystemClock.WallMillis()),
 
-				machineId: "land-machine",
+				machineId: Default_Of("telemetryInfo.machineId"),
 
 				msftInternal: false,
 
 				sessionId: MintSessionID(),
 
-				sqmId: "land-sqm",
+				sqmId: Default_Of("telemetryInfo.sqmId"),
 			},
 
-			uiKind: 1,
+			uiKind: Default_Of("uiKind"),
 
-			version: Product.version ?? ReadProductVersion() ?? "1.118.0",
+			version: Product.version ?? ReadProductVersion() ?? Default_Of("version"),
 
-			workspace: null,
+			workspace: Default_Of("workspace"),
 		},
 
 		Product,

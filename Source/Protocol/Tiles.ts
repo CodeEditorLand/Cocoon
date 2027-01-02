@@ -28,7 +28,8 @@
  *   `Test/MainContext.test.ts`, not enumerated here).
  * - `InitDataDefaults`: explicit `InitData` defaults with a reason each
  *   (`autoStart`, `uiKind`, `workspace`, `remote.isRemote`, `logLevel`,
- *   `version`, `commit`, `quality`, `appName`, telemetry seeds).
+ *   `version`, `commit`, `quality`, `appName`, telemetry seeds); the Cocoon
+ *   projection of `Common::Domain::InitData::Defaults`.
  * - `MUST` keep `ID` unique and every `Surface`/`Method` a declared protocol
  *   method; `Test/Tiles.test.ts` proves it.
  *
@@ -37,8 +38,9 @@
  * - Does not enumerate the generated `Relay` method rows (`Upstream` is
  *   reserved); they are derived from `MainThreadProtocol.ts` by
  *   `Protocol/MainContext/Inventory.ts` and gated by `Test/MainContext.test.ts`.
- * - `InitDataDefaults` is a documented projection, not a runtime transform;
- *   `Protocol/InitData.ts` applies the defaults.
+ * - `InitDataDefaults` is the one defaults table: `Protocol/InitData`'s
+ *   `BuildInitData` reads every explicit default from it and `Test/Tiles.test.ts`
+ *   proves each default reaches the synthesized payload.
  *
  * The implementation lives in `Protocol/Tiles/`; this module is the
  * compatibility barrel re-exporting the type, interface, values and functions.
