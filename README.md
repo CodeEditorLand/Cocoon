@@ -448,11 +448,12 @@ to [`Mountain`][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`
     `Source/Configuration/Route.ts` owns the route record and Vine/Mountain
     policy mirror (`RouteFromEnv`, `RoutePolicies`, `PolicyOf`, `AllowsPeer`,
     `TLSEnabled`). It mirrors 87 route rows (52 numbered/variant + 35 named),
-    **47 build profiles** (including `oxc-bundle`) and 17 `.env.Land.*`
-    overlays onto the **25 canonical
+    **47 build profiles** (including `oxc-bundle`) and 18 `.env.Land.*`
+    overlays (including the tier-only `Reactor` row) onto the **25 canonical
     [`Mountain`][Mountain] ⛰️ presets** (23 named + 2 extra Legacy/Offline)
-    (`ProfilePresets`, `Overlays`, `MountainPresets`), generated from
-    `Common::Domain::Route::{Profiles,Overlays,Routes}` + `RouteShell::Table`.
+    through the generated flat maps (`RoutePolicies`, `ProfilePresets`,
+    `Overlays`, `MountainPresets`), rendered from `Common::Domain::Route::Project`
+    by `Maintain Codegen Route`.
     `Source/Configuration/Variants.ts` derives the [`Cocoon`][Cocoon] 🦋 build
     configurations from the shared `BundleTarget`: `Main` (full sidecar
     composition root), `Child` (`LAND_EXTHOST_CHILD=1`,
