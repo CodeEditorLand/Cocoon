@@ -1,7 +1,23 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Function/HostingFor.ts: hosting variant row for the route record.
+ * # Cocoon/Configuration/Variants/Function/HostingFor.ts: hosting variant row for the route record.
  *
- * @module Variants/Function/HostingFor
+ * @module Configuration/Variants/Function/HostingFor
+ *
+ * ## Contract
+ *
+ * - `Fn(Record = RouteFromEnv(), Env = ReadEnvironment()) -> HostingRow`: the
+ *   hosting row for the route record (`LAND_EXTHOST_CHILD=1` ->
+ *   `CocoonChild`; `Record.Route` `R9`/`R32`/`InProcess` ->
+ *   `CocoonInProcess`; `ExtensionHost` `ServerNode` -> `ServerChild`,
+ *   `WebWorker` -> `WebWorker`, `GroveWASM` -> `WASM`, `None` -> `None`,
+ *   `CocoonNode`/default -> `CocoonInProcess`).
+ *
+ * ## Limits
+ *
+ * - Returns the derived row only; it does not spawn a host or check
+ *   availability.
+ * - `WASM` is returned with its derived `Supported: false`; Mountain owns
+ *   Grove WASM hosting.
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

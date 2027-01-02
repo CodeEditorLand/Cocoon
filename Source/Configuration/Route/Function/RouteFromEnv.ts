@@ -1,7 +1,26 @@
 /**
- * # Cocoon/Source/Configuration/Route/Function/RouteFromEnv.ts: reads the route record from the environment.
+ * # Cocoon/Configuration/Route/Function/RouteFromEnv.ts: reads the route record from the environment.
  *
  * @module Configuration/Route/Function/RouteFromEnv
+ *
+ * ## Contract
+ *
+ * - `Fn(Env?: NodeJS.ProcessEnv) -> RouteRecord`: reads `LandRoute` (else
+ *   `LandProfile` mapped through `PresetOfProfile`, else `DefaultRoute` =
+ *   `Sidecar`), `LandShell` (default `Tauri`), `LandWorkbench` (default
+ *   `Static`), `LandExtensionHost` (default `CocoonNode`), `LandTransport`
+ *   (default `TauriIPC`) and `LandCompile` (comma-separated, default
+ *   `Static,ExtensionHost`).
+ * - When `Env` is omitted (or is `ReadEnvironment()`) and the bundle baked
+ *   `__LAND_COCOON_ROUTE__`, returns the precompiled record without reading
+ *   the environment.
+ *
+ * ## Limits
+ *
+ * - Does not resolve `.env.Land.*` overlays or validate the dimension values;
+ *   `Overlays` and consumers own those checks.
+ * - `LandCompile` entries are trimmed and empty entries dropped, but no other
+ *   value is normalized.
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

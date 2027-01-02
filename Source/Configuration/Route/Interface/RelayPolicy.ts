@@ -1,7 +1,18 @@
 /**
- * # Cocoon/Source/Configuration/Route/Interface/RelayPolicy.ts: resolved transport and security policy.
+ * # Cocoon/Configuration/Route/Interface/RelayPolicy.ts: resolved transport and security policy.
  *
  * @module Configuration/Route/Interface/RelayPolicy
+ *
+ * ## Contract
+ *
+ * - `RelayPolicy`: the resolved transport and security policy shape for one
+ *   route (`Transport`, `RequireToken`, `TLS`, `LoopbackOnly`), mirroring
+ *   Vine `Route::Policy`.
+ *
+ * ## Limits
+ *
+ * - Type-only module: compiled JavaScript is `export {}`; it carries no
+ *   runtime values.
  */
 
 import type RelayTLS from "../Type/RelayTLS.js";

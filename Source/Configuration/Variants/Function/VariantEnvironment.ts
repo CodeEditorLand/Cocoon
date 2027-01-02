@@ -1,7 +1,17 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Function/VariantEnvironment.ts: environment value helper for gates.
+ * # Cocoon/Configuration/Variants/Function/VariantEnvironment.ts: environment value helper for gates.
  *
- * @module Variants/Function/VariantEnvironment
+ * @module Configuration/Variants/Function/VariantEnvironment
+ *
+ * ## Contract
+ *
+ * - `Fn(Env = ReadEnvironment(), Name: string, Fallback: string) -> string`:
+ *   the trimmed `Env[Name]`, or `Fallback` when absent or empty; delegates to
+ *   `EnvValue`.
+ *
+ * ## Limits
+ *
+ * - Trims whitespace only; it does not parse values or read other keys.
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

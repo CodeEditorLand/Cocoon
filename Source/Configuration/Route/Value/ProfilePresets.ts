@@ -1,7 +1,18 @@
 /**
- * # Cocoon/Source/Configuration/Route/Value/ProfilePresets.ts: build profile to route preset mapping.
+ * # Cocoon/Configuration/Route/Value/ProfilePresets.ts: build profile to route preset mapping.
  *
  * @module Configuration/Route/Value/ProfilePresets
+ *
+ * ## Contract
+ *
+ * - `ProfilePresets`: the 38 build profile names mapped to route preset names
+ *   (37 Vine profiles plus Mountain's `oxc-bundle`), mirroring Vine
+ *   `Route::PROFILES`; `PresetOfProfile` resolves one row by profile.
+ *
+ * ## Limits
+ *
+ * - Read-only table; it does not validate the preset names or read the
+ *   environment.
  */
 
 /** Build profile -> route preset mapping (mirrors Vine `Route::PROFILES`). */

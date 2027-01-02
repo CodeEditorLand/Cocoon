@@ -1,7 +1,18 @@
 /**
- * # Cocoon/Source/Configuration/Route/Function/TLSEnabled.ts: whether TLS is enabled for Vine servers/clients.
+ * # Cocoon/Configuration/Route/Function/TLSEnabled.ts: whether TLS is enabled for Vine servers/clients.
  *
  * @module Configuration/Route/Function/TLSEnabled
+ *
+ * ## Contract
+ *
+ * - `Fn() -> boolean`: `true` when `MOUNTAIN_ENABLE_TLS` (read through the
+ *   environment registry) trims to `1`, `true`, `yes` or `on`
+ *   (case-insensitive).
+ *
+ * ## Limits
+ *
+ * - Reads only the environment; it does not start a TLS listener or validate
+ *   certificates.
  */
 
 import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

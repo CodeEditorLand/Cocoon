@@ -1,7 +1,22 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Function/Compiled.ts: build-time defines baked by the bundle plan.
+ * # Cocoon/Configuration/Variants/Function/Compiled.ts: build-time defines baked by the bundle plan.
  *
- * @module Variants/Function/Compiled
+ * @module Configuration/Variants/Function/Compiled
+ *
+ * ## Contract
+ *
+ * - `Fn() -> { Variant, Build, Hosting, Transport, Baked }`: the
+ *   `__LAND_COCOON_*` build-time defines baked by the bundle plan, falling
+ *   back to `ContentVariant()`, `BuildMode()`, `HostingFor().Name` and
+ *   `TransportFor().Name` when a define is not a string; `Baked` is `true`
+ *   only when all four are baked.
+ *
+ * ## Limits
+ *
+ * - Reads compile-time define globals only; it does not read the environment
+ *   for a baked value.
+ * - Calls `HostingFor()`/`TransportFor()` without an explicit record or
+ *   environment when a define is absent.
  */
 
 import BuildMode from "./BuildMode.js";

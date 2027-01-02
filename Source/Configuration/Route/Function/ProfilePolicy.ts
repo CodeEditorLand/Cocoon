@@ -1,7 +1,17 @@
 /**
- * # Cocoon/Source/Configuration/Route/Function/ProfilePolicy.ts: maps a profile to its Vine policy.
+ * # Cocoon/Configuration/Route/Function/ProfilePolicy.ts: maps a profile to its Vine policy.
  *
  * @module Configuration/Route/Function/ProfilePolicy
+ *
+ * ## Contract
+ *
+ * - `Fn(Profile: string) -> RelayPolicy | undefined`: maps `Profile` through
+ *   `PresetOfProfile` to its preset and then through `PolicyByName` to the
+ *   policy; `undefined` when either step misses.
+ *
+ * ## Limits
+ *
+ * - Pure tables; it does not read the environment.
  */
 
 import type RelayPolicy from "../Interface/RelayPolicy.js";

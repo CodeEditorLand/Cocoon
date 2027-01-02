@@ -1,7 +1,17 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Interface/VariantRow.ts: one Cocoon build configuration row.
+ * # Cocoon/Configuration/Variants/Interface/VariantRow.ts: one Cocoon build configuration row.
  *
- * @module Variants/Interface/VariantRow
+ * @module Configuration/Variants/Interface/VariantRow
+ *
+ * ## Contract
+ *
+ * - `VariantRow`: one Cocoon build configuration row with `Name`, `Kind`
+ *   (`"Content"` or `"Build"`), `Entry`, `Config`, `Output` and `Notes`.
+ *
+ * ## Limits
+ *
+ * - Type-only module: compiled JavaScript is `export {}`; it carries no
+ *   runtime values.
  */
 
 import type VariantName from "../Type/VariantName.js";

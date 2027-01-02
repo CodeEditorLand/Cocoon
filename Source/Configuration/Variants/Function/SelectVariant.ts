@@ -1,7 +1,16 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Function/SelectVariant.ts: resolved content and build rows.
+ * # Cocoon/Configuration/Variants/Function/SelectVariant.ts: resolved content and build rows.
  *
- * @module Variants/Function/SelectVariant
+ * @module Configuration/Variants/Function/SelectVariant
+ *
+ * ## Contract
+ *
+ * - `Fn(Env = ReadEnvironment()) -> { Content, Build }`: the `Variants` rows
+ *   for `ContentVariant(Env)` and `BuildMode(Env)`.
+ *
+ * ## Limits
+ *
+ * - Returns table rows only; it does not resolve paths or read defines.
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

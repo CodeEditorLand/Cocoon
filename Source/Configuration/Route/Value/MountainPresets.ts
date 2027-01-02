@@ -1,7 +1,21 @@
 /**
- * # Cocoon/Source/Configuration/Route/Value/MountainPresets.ts: canonical Mountain route preset rows.
+ * # Cocoon/Configuration/Route/Value/MountainPresets.ts: canonical Mountain route preset rows.
  *
  * @module Configuration/Route/Value/MountainPresets
+ *
+ * ## Contract
+ *
+ * - `MountainPresets`: the 23 canonical Mountain route preset rows, each with
+ *   `Name`, `Shell`, `Workbench`, `ExtensionHost`, `Transport` and `Compile`,
+ *   mirroring Mountain `Route::PRESETS`; `PresetRecord` resolves one row by
+ *   `Name`.
+ *
+ * ## Limits
+ *
+ * - Read-only table; it does not validate the dimension values or read the
+ *   environment.
+ * - Mirrors Mountain's table; update both owners together when a preset
+ *   changes.
  */
 
 /** Canonical Mountain route preset rows (mirrors Mountain `Route::PRESETS`). */

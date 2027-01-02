@@ -1,7 +1,19 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Interface/HostingRow.ts: one extension-host hosting variant row.
+ * # Cocoon/Configuration/Variants/Interface/HostingRow.ts: one extension-host hosting variant row.
  *
- * @module Variants/Interface/HostingRow
+ * @module Configuration/Variants/Interface/HostingRow
+ *
+ * ## Contract
+ *
+ * - `HostingRow`: one derived hosting variant row: `Name`, `ExtensionHost`
+ *   values, `Supported`, `Reason`, runtime `Mode`, upstream `Entry`, accepted
+ *   `Transports` and shared `Features`; hosting rows are derived from the
+ *   generated FeatureCore profile rows, not hand-maintained.
+ *
+ * ## Limits
+ *
+ * - Type-only module: compiled JavaScript is `export {}`; it carries no
+ *   runtime values.
  */
 
 /**

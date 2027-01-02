@@ -1,7 +1,7 @@
 /**
  * # Cocoon/Source/Configuration/Variants/Value/Variants.ts: derived Cocoon build configuration mapping.
  *
- * @module Variants/Value/Variants
+ * @module Configuration/Variants/Value/Variants
  *
  * ## Contract
  *
@@ -12,6 +12,12 @@
  *   bundle target and the source output root. `Config` is the one bundle plan
  *   owner path, `Notes` is derived from the row fields; no hand-maintained
  *   row table exists here.
+ *
+ * ## Limits
+ *
+ * - Derived at module load from `BundleTarget` and the bundle plan path; it
+ *   does not read the environment or write bundle options.
+ * - `Config` is the one bundle plan owner path for every row.
  */
 
 import BundleTarget from "../Function/BundleTarget.js";

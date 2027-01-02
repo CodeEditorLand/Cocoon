@@ -1,7 +1,18 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Function/BuildMode.ts: resolved build mode.
+ * # Cocoon/Configuration/Variants/Function/BuildMode.ts: resolved build mode.
  *
- * @module Variants/Function/BuildMode
+ * @module Configuration/Variants/Function/BuildMode
+ *
+ * ## Contract
+ *
+ * - `Fn(Env = ReadEnvironment()) -> BuildModeName`: `LAND_COCOON_BUILD` when
+ *   it trims to `Bundle`/`Source`; else `Bundle` for `NODE_ENV=production` or
+ *   `Bundle=true`; else `Source` (unminified dev files).
+ *
+ * ## Limits
+ *
+ * - Reads only `LAND_COCOON_BUILD`, `NODE_ENV` and `Bundle`; unknown
+ *   `LAND_COCOON_BUILD` values fall through to the default rule.
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

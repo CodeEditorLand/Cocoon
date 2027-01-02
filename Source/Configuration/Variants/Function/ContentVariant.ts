@@ -1,7 +1,20 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Function/ContentVariant.ts: resolved content variant.
+ * # Cocoon/Configuration/Variants/Function/ContentVariant.ts: resolved content variant.
  *
- * @module Variants/Function/ContentVariant
+ * @module Configuration/Variants/Function/ContentVariant
+ *
+ * ## Contract
+ *
+ * - `Fn(Env = ReadEnvironment()) -> ContentVariantName`:
+ *   `LAND_COCOON_VARIANT` when it trims to `Main`/`Child`/`Bridge`/`Hooks`;
+ *   else `Child` when `LAND_EXTHOST_CHILD=1`; else `Bridge` when the route
+ *   policy transport is `Bridge` or the route record transport is `Bridge`;
+ *   else `Main`.
+ *
+ * ## Limits
+ *
+ * - Reads the named environment keys through `RouteFromEnv`/`PolicyOf`; it
+ *   does not validate other variant spellings.
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

@@ -1,7 +1,7 @@
 /**
  * # Cocoon/Source/Configuration/Variants/Value/HostingVariants.ts: derived extension-host hosting variant mapping.
  *
- * @module Variants/Value/HostingVariants
+ * @module Configuration/Variants/Value/HostingVariants
  *
  * ## Contract
  *
@@ -15,6 +15,13 @@
  *   `GroveWASM` disabled decision.
  * - No hand-maintained hosting/profile table exists here; an unknown
  *   FeatureCore `ExtensionHost` derives an explicit `Unsupported` row.
+ *
+ * ## Limits
+ *
+ * - Derived at module load from the generated FeatureCore rows; it does not
+ *   probe hosts or spawn a runtime adapter.
+ * - `GroveWASM` derives the explicit `WASM` row with `Supported: false`;
+ *   Mountain owns Grove WASM hosting.
  */
 
 import {

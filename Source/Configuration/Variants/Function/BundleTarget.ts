@@ -1,7 +1,18 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Function/BundleTarget.ts: bootstrap entry and output paths.
+ * # Cocoon/Configuration/Variants/Function/BundleTarget.ts: bootstrap entry and output paths.
  *
- * @module Variants/Function/BundleTarget
+ * @module Configuration/Variants/Function/BundleTarget
+ *
+ * ## Contract
+ *
+ * - `Fn(Env = ReadEnvironment()) -> { Entry, Outbase, Outdir }`: the bundle
+ *   entry and output paths for the selected content variant (`Main`, `Child`,
+ *   `Bridge`, `Hooks`) resolved through `ContentVariant(Env)`.
+ *
+ * ## Limits
+ *
+ * - Maps paths only; it does not write files or validate that the entry
+ *   exists.
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";

@@ -1,7 +1,17 @@
 /**
- * # Cocoon/Source/Configuration/Variants/Type/VariantName.ts: every Cocoon variant name.
+ * # Cocoon/Configuration/Variants/Type/VariantName.ts: every Cocoon variant name.
  *
- * @module Variants/Type/VariantName
+ * @module Configuration/Variants/Type/VariantName
+ *
+ * ## Contract
+ *
+ * - `VariantName = ContentVariantName | BuildModeName`: every Cocoon variant
+ *   name.
+ *
+ * ## Limits
+ *
+ * - Type-only module: compiled JavaScript is `export {}`; it carries no
+ *   runtime values.
  */
 
 import type BuildModeName from "./BuildModeName.js";

@@ -1,7 +1,7 @@
 /**
  * # Cocoon/Source/Configuration/Variants/Value/TransportVariants.ts: derived extension-host transport variant mapping.
  *
- * @module Variants/Value/TransportVariants
+ * @module Configuration/Variants/Value/TransportVariants
  *
  * ## Contract
  *
@@ -13,6 +13,13 @@
  *   route transports -> `Pipe`).
  * - `Reason` names the contributing FeatureCore profile evidence or the bridge
  *   route policy; no hand-maintained transport table exists here.
+ *
+ * ## Limits
+ *
+ * - Derived at module load from the generated FeatureCore rows and
+ *   `BridgePolicy`; it does not open transports or probe availability.
+ * - Only the derived transport rows exist; unknown names are absent from the
+ *   map.
  */
 
 import {

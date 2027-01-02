@@ -1,7 +1,7 @@
 /**
  * # Cocoon/Source/Configuration/Variants.ts: Cocoon build, hosting and transport variant table.
  *
- * @module Variants
+ * @module Configuration/Variants
  *
  * ## Contract
  *
