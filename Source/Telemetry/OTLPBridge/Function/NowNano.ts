@@ -6,5 +6,7 @@
 
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
+import { UnixNanoFromMilliseconds } from "@codeeditorland/common/Target/Function/OTLP.js";
+
 /** Returns the current Unix-epoch time in nanoseconds. */
-export default (): bigint => BigInt(SystemClock.WallMillis()) * 1_000_000n;
+export default (): bigint => UnixNanoFromMilliseconds(SystemClock.WallMillis());

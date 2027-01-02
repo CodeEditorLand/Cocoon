@@ -5,10 +5,11 @@
  *
  * ## Contract
  *
- * - `ReadConfiguration() -> Configuration` (default export): reads env into
- *   `{ Pipe, Emit }`.
- * - `Pipe` defaults to `http://127.0.0.1:4318`; `Emit` = `Emit` AND `Capture`
- *   AND `NODE_ENV !== "production"`.
+ * - `ReadConfiguration() -> Configuration` (default export): reads process env
+ *   into `{ Pipe, Emit }` through the shared Common `ResolveTelemetryConfiguration`
+ *   with `ProductionAwarePolicy`.
+ * - `Pipe` defaults to Common `DefaultPipe`; `Emit` = `Emit` AND `Capture` AND
+ *   `NODE_ENV !== "production"`.
  * - Booleans MUST treat only `false`, `0`, `off`, `""` (case-insensitive) as
  *   false.
  * - `Capture=false` MUST disable `Emit`.

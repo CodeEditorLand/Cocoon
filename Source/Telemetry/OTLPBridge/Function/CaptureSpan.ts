@@ -2,6 +2,11 @@
  * # Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts: queues, batches and POSTs OTLP spans with bounded retry.
  *
  * @module Telemetry/OTLPBridge/Function/CaptureSpan
+ *
+ * ## Contract
+ *
+ * - Builds resource/scope/span payloads through the shared Common `OTLP` helper.
+ * - Queueing, batching, retry, timeout, collector-disable and HTTP transport stay local to this bridge.
  */
 
 import * as NodeHTTP from "node:http";
@@ -15,6 +20,12 @@ import {
 	SystemClock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+
+import {
+	BuildOTLPPayload,
+	NewSpanIdentifier,
+	OtlpSpanStatus,
+} from "@codeeditorland/common/Target/Function/OTLP.js";
 
 import type SpanAttributes from "../Type/SpanAttributes.js";
 import Configuration from "../Value/Configuration.js";
@@ -57,54 +68,45 @@ let Attempts = 0;
 let RetryTimer: Timer | undefined;
 
 /** Build the OTLP/HTTP JSON body for one batch of spans. */
+/** Build the OTLP/HTTP JSON body for one batch of spans through the shared Common payload helper. */
 const BuildPayload = (Spans: PendingSpan[]): string => {
 	const TraceIdentifierResolved = TraceIdentifier();
 
-	return JSON.stringify({
-		resourceSpans: [
-			{
-				resource: {
-					attributes: [
-						{
-							key: "service.name",
-							value: { stringValue: "land-editor-cocoon" },
-						},
-						...BuildInfoTelemetryAttributes.map(
-							({ key, value }) => ({
-								key,
-								value: { stringValue: value },
-							}),
-						),
-						{
-							key: "land.tier",
-							value: { stringValue: "cocoon" },
-						},
-					],
-				},
-				scopeSpans: [
-					{
-						scope: { name: "land.cocoon", version: "1.0.0" },
-						spans: Spans.map((Span) => ({
-							attributes: Span.Attributes.map(([Key, Value]) => ({
-								key: Key,
-								value: { stringValue: Value },
-							})),
-							endTimeUnixNano: Span.EndNano.toString(),
-							kind: 1,
-							name: Span.Name,
-							spanId: RandomHex(8),
-							startTimeUnixNano: Span.StartNano.toString(),
-							status: {
-								code: Span.Name.includes("error") ? 2 : 1,
-							},
-							traceId: TraceIdentifierResolved,
-						})),
-					},
-				],
-			},
-		],
-	});
+	const ResourceAttributes: ReadonlyArray<readonly [string, string]> = [
+		["service.name", "land-editor-cocoon"],
+		...BuildInfoTelemetryAttributes.map(
+			({ key, value }) => [key, value] as const,
+		),
+		["land.tier", "cocoon"],
+	];
+
+	return JSON.stringify(
+		BuildOTLPPayload({
+			ResourceAttributes,
+
+			ScopeName: "land.cocoon",
+
+			ScopeVersion: "1.0.0",
+
+			Spans: Spans.map((Span) => ({
+				Attributes: Span.Attributes,
+
+				EndNano: Span.EndNano,
+
+				Name: Span.Name,
+
+				SpanID: NewSpanIdentifier(RandomHex),
+
+				StartNano: Span.StartNano,
+
+				Status: OtlpSpanStatus(Span.Name.includes("error")),
+
+				TraceID: TraceIdentifierResolved,
+			})),
+		}),
+	);
 };
+
 
 /** Schedule one pump after `DelayMs`; later calls while a timer is pending keep it. */
 const SchedulePump = (DelayMs: number): void => {

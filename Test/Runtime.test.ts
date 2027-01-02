@@ -58,6 +58,8 @@ import net from "node:net";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DefaultPipe } from "@codeeditorland/common/Target/Function/TelemetryConfiguration.js";
+
 import {
 	RestoreEnvironment,
 	SetEnvironment as SetEnv,
@@ -289,7 +291,7 @@ describe("Cocoon runtime boundaries", () => {
 			await import("../Source/Telemetry/Configuration.js")
 		).default();
 
-		expect(Default.Pipe).toBe("http://127.0.0.1:4318");
+		expect(Default.Pipe).toBe(DefaultPipe);
 
 		expect(Default.Emit).toBe(true);
 

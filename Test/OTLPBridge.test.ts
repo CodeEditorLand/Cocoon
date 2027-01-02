@@ -19,6 +19,8 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DefaultPipe } from "@codeeditorland/common/Target/Function/TelemetryConfiguration.js";
+
 const OriginalEnv = {
 	Capture: process.env["Capture"],
 
@@ -105,7 +107,7 @@ const LoadBridge = async () => {
 
 	process.env["Capture"] = "true";
 
-	process.env["Pipe"] = "http://127.0.0.1:4318";
+	process.env["Pipe"] = DefaultPipe;
 
 	vi.resetModules();
 
