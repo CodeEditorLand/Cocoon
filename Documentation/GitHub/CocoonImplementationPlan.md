@@ -721,9 +721,9 @@ otherwise `Main`. `BuildMode(Env?)` selects `LAND_COCOON_BUILD` when it names
 
 | Table             | Rows | Purpose                                                                        |
 | ----------------- | ---- | ------------------------------------------------------------------------------ |
-| `RoutePolicies`   | 80   | Every named route and its `Disabled`, `Loopback`, `Bridge`, or `Remote` policy |
-| `ProfilePresets`  | 39   | Build profile to route preset mapping                                          |
-| `Overlays`        | 13   | `.env.Land.*` overlay to implied preset mapping                                |
+| `RoutePolicies`   | 87   | Every named route and its `Disabled`, `Loopback`, `Bridge`, or `Remote` policy |
+| `ProfilePresets`  | 47   | Build profile to route preset mapping                                          |
+| `Overlays`        | 17   | `.env.Land.*` overlay to implied preset mapping                                |
 | `MountainPresets` | 23   | Canonical [`Mountain`][Mountain] ⛰️ route preset rows                          |
 
 `PolicyOf(Record)` uses the named row first, then infers from dimensions:

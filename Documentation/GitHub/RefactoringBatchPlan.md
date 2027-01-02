@@ -70,7 +70,7 @@ build order.
 
 **Contract:**
 
-- `RoutePolicies` has 80 rows, `ProfilePresets` 39, `Overlays` 13, and
+- `RoutePolicies` has 87 rows, `ProfilePresets` 47, `Overlays` 17, and
   `MountainPresets` 23. `PolicyOf`, `AllowsPeer`, and `TLSEnabled` are the
   policy decisions shared by `Source/Protocol/Relay.ts` and the build.
 - `Variants` maps `Main`, `Child`, `Bridge`, `Hooks`, `Bundle`, and `Source`.
