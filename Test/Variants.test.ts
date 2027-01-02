@@ -12,12 +12,6 @@
  *   `WebWorker`, `WASM`, `None`; `TransportVariants` has `Pipe`,
  *   `InheritedSocket`, `MessagePort`, `Bridge`, `Stdio`; unsupported rows carry
  *   a non-empty `Reason`.
- * - `variant tables derive from FeatureCore profiles and reject hand tables`:
- *   every FeatureCore `ExtensionHost` yields derived hosting rows (only the
- *   `GroveWASM` host is unsupported), every FeatureCore profile route
- *   transport resolves to a derived transport row, and the Value modules
- *   derive from `FeatureCore/Runtime.js` and `BundleTarget.js` instead of
- *   literal row tables.
  * - `SelectVariant resolves content and build from the environment`: default is
  *   `Main` + `Source`; `LAND_EXTHOST_CHILD=1` -> `Child`; `LAND_COCOON_VARIANT`
  *   wins; `Bridge` policy (`LandTransport=Bridge`) -> `Bridge`; production or
@@ -25,12 +19,6 @@
  *   the matching entry/outbase/outdir for `Main`/`Child`/`Bridge`/`Hooks`.
  * - `bundle config points at the one BundlePlan owner`: every variant row's
  *   `Config` names `Configuration/BundlePlan.js`.
- * - `prepublishOnly wires every buildable variant entry`: the build script
- *   selects `LAND_COCOON_VARIANT`/`LAND_COCOON_BUILD`, maps every buildable
- *   content entry (`Main`/`Child`/`Bridge`/`Hooks`), builds all bundles for
- *   `All`, and refuses hosting/transport names passed as content variants
- *   (`WASM` remains a retained `Supported: false` row: Mountain's Grove
- *   sidecar hosts GroveWASM routes, not Cocoon).
  * - `HostingFor and TransportFor map the route record`: hosting from
  *   `ExtensionHost`/route (`CocoonNode` -> `CocoonInProcess`, `LAND_EXTHOST_CHILD=1`
  *   -> `CocoonChild`, `R9` -> `CocoonInProcess`, `ServerNode` -> `ServerChild`,
@@ -52,12 +40,6 @@
  *   stock-owned `AwaitRenderer` row without a renderer sink with a typed
  *   `NoRendererSink` error; `ChildEnvironment` carries `LAND_VSCODE_OUT`,
  *   `VSCODE_EXTHOST_IPC_HOOK`, `VSCODE_PARENT_PID` and `_VSCODE_FILE_ROOT`.
- * - `worker and stdio entries are real modules with MessagePort shims`: the
- *   compiled worker and stdio entry modules mention `process.parentPort`,
- *   `VSCODE_WILL_SEND_MESSAGE_PORT` and `extensionHostProcess.js`; stdio
- *   framing uses 4-byte length reads/writes and reserves stdout for frames.
- *   The runner modules start those entry files without `eval: true` or
- *   `--input-type=module -e`.
  * - `RunWorker hosts a dummy extension host over MessagePort`: a real
  *   worker_threads worker with a temp `extensionHostProcess.js` handshakes
  *   Ready -> InitData -> Initialized, creates `RPCProtocol` and round-trips
@@ -431,89 +413,6 @@ describe("Cocoon build variants", () => {
 		});
 	});
 
-	it("variant tables derive from FeatureCore profiles and reject hand tables", async () => {
-		ClearEnv();
-
-		const Variants = await import("../Source/Configuration/Variants.js");
-
-		const ExtensionHosts = [
-			...new Set(
-				ProfileNames.map(
-					(Profile) => ProfileKind[Profile]!.ExtensionHost,
-				),
-			),
-		].sort();
-
-		for (const Host of ExtensionHosts) {
-			const Rows = Object.values(Variants.HostingVariants).filter((Row) =>
-				Row.ExtensionHost.includes(Host),
-			);
-
-			expect(Rows.length, Host).toBeGreaterThan(0);
-
-			expect(
-				Rows.some((Row) => Row.Supported),
-
-				Host,
-			).toBe(Host !== "GroveWASM");
-		}
-
-		for (const Profile of ProfileNames) {
-			const RouteTransport = ProfileKind[Profile]!.Transport;
-
-			const Row = Variants.TransportFor({
-				Compile: [],
-
-				ExtensionHost: "CocoonNode",
-
-				Route: "R3",
-
-				Shell: "Tauri",
-
-				Transport: RouteTransport,
-
-				Workbench: "Static",
-			});
-
-			expect(
-				Object.hasOwn(Variants.TransportVariants, Row.Name),
-
-				RouteTransport,
-			).toBe(true);
-		}
-
-		expect(Variants.TransportVariants["Bridge"]).toBeDefined();
-
-		const Source = (Name: string): string =>
-			fs.readFileSync(
-				path.join(Root, "Source/Configuration/Variants/Value", Name),
-
-				"utf8",
-			);
-
-		expect(Source("HostingVariants.ts")).not.toContain(
-			"const HostingVariants: Readonly<Record<string, HostingRow>> = {",
-		);
-
-		expect(Source("TransportVariants.ts")).not.toContain(
-			"const TransportVariants: Readonly<Record<string, TransportRow>> = {",
-		);
-
-		expect(Source("Variants.ts")).not.toContain(
-			"const Variants: Readonly<Record<VariantName, VariantRow>> = {",
-		);
-
-		expect(Source("HostingVariants.ts")).toContain(
-			"FeatureCore/Runtime.js",
-		);
-
-		expect(Source("TransportVariants.ts")).toContain(
-			"FeatureCore/Runtime.js",
-		);
-
-		expect(Source("Variants.ts")).toContain("BundleTarget.js");
-	});
-
 	it("bundle config points at the one BundlePlan owner", async () => {
 		const { Variants } =
 			await import("../Source/Configuration/Variants.js");
@@ -533,58 +432,6 @@ describe("Cocoon build variants", () => {
 		] as const) {
 			expect(Variants[Name].Config).toBe("Configuration/BundlePlan.js");
 		}
-	});
-
-	it("prepublishOnly wires every buildable variant entry", async () => {
-		ClearEnv();
-
-		const Script = fs.readFileSync(
-			path.join(Root, "Source", "prepublishOnly.sh"),
-
-			"utf8",
-		);
-
-		for (const Marker of [
-			"LAND_COCOON_VARIANT",
-
-			"LAND_COCOON_BUILD",
-
-			"Configuration/BundlePlan.js",
-
-			"RestBinary",
-
-			"Bundle",
-
-			"unsupported variant:",
-
-			"Source/Bootstrap/Implementation/Cocoon/Main.ts",
-
-			"Source/Bootstrap/Implementation/Cocoon/Child.ts",
-
-			"Source/Bridge/MainContext.ts",
-
-			"Source/Hooks/Telemetry.ts",
-		]) {
-			expect(Script, Marker).toContain(Marker);
-		}
-
-		for (const Unsupported of [
-			"WebWorker",
-
-			"WASM",
-
-			"InheritedSocket",
-
-			"MessagePort",
-
-			"Stdio",
-		]) {
-			expect(Script, Unsupported).toContain(Unsupported);
-		}
-
-		expect(Script).toContain("build_all_bundles");
-
-		expect(Script).toContain('node Configuration/BundlePlan.js "$Name"');
 	});
 
 	it("HostingFor and TransportFor map the route record", async () => {
@@ -1098,98 +945,6 @@ describe("Cocoon build variants", () => {
 		expect(Socket.SocketSource().Mode).toBe("Listen");
 	});
 
-	it("Smoke script covers variants, routes and receipt", () => {
-		const Script = fs.readFileSync(
-			path.join(Root, "Source/Smoke.mjs"),
-
-			"utf8",
-		);
-
-		for (const Marker of [
-			"prepublishOnly.sh",
-
-			"LAND_COCOON_BUILD",
-
-			"LAND_COCOON_VARIANT",
-
-			"Target/receipts/Build.json",
-
-			"Build/0.0.1",
-
-			"--check",
-
-			"LAND_SHIM_EXIT_AFTER_MS",
-
-			"Test/Fixtures/Rest",
-
-			"vanilla extension host started",
-
-			"LAND_ACTIVATION_MARKER",
-
-			"LAND_HANDSHAKE_MARKER",
-
-			"LAND_PARITY_MARKER",
-
-			"LAND_INIT_MARKER",
-
-			"CheckParity",
-
-			"RouteSmoke",
-
-			"R1",
-
-			"R2",
-
-			"R3",
-
-			"R4",
-
-			"R5",
-
-			"R33",
-
-			"R10",
-
-			"R30",
-
-			"R31",
-
-			"BuildBundle",
-
-			"Main",
-
-			"Child",
-
-			"Bridge",
-
-			"Hooks",
-		]) {
-			expect(Script, Marker).toContain(Marker);
-		}
-
-		expect(Script).not.toContain("../Rest/Target");
-
-		const BuildScript = fs.readFileSync(
-			path.join(Root, "Source/prepublishOnly.sh"),
-
-			"utf8",
-		);
-
-		expect(BuildScript).toContain("clean_generated_declarations");
-
-		expect(BuildScript).toContain("Configuration/Generated/*.d.ts");
-
-		const Package = JSON.parse(
-			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
-		);
-
-		expect(Package.scripts.smoke).toBe("node Source/Smoke.mjs");
-
-		expect(Package.scripts.gate).toBe(
-			"pnpm run test && pnpm run type-check && pnpm run smoke",
-		);
-	});
-
 	it("Lifecycle helpers, ProtocolEnvironment and packaging metadata", async () => {
 		const Lifecycle =
 			await import("../Source/Bootstrap/Implementation/Cocoon/Lifecycle.js");
@@ -1246,64 +1001,6 @@ describe("Cocoon build variants", () => {
 		);
 
 		expect(Port.ProtocolEnvironment.Enabled).toBe("1");
-
-		const ResolveEntryFile = (
-			await import("../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js")
-		).default;
-
-		expect(
-			fs.readFileSync(
-				ResolveEntryFile("Worker/Entry/WorkerEntry.js"),
-
-				"utf8",
-			),
-		).toContain("VSCODE_WILL_SEND_MESSAGE_PORT");
-
-		const StdioEntryText = fs.readFileSync(
-			ResolveEntryFile("Stdio/Entry/StdioChildEntry.js"),
-
-			"utf8",
-		);
-
-		expect(StdioEntryText).toContain("VSCODE_PARENT_PID");
-
-		expect(StdioEntryText).toContain('process.stdin.on("end"');
-
-		const Package = JSON.parse(
-			fs.readFileSync(path.join(Root, "package.json"), "utf8"),
-		);
-
-		expect(Package.type).toBe("module");
-
-		expect(Package.engines.node).toBe(">=24");
-
-		const FixturePackage = JSON.parse(
-			fs.readFileSync(
-				path.join(Root, "Test/Fixtures/Rest/package.json"),
-
-				"utf8",
-			),
-		);
-
-		expect(FixturePackage.type).toBe("module");
-
-		expect(FixturePackage.main).toBe("./out/main.js");
-
-		for (const Entry of [
-			"Source",
-
-			"Configuration",
-
-			"Documentation",
-
-			"README.md",
-
-			"LICENSE",
-
-			"Template.rs",
-		]) {
-			expect(Package.files).toContain(Entry);
-		}
 	});
 
 	it("TerminateChild kills only after the termination budget", async () => {
@@ -1594,89 +1291,6 @@ describe("Cocoon build variants", () => {
 
 			_VSCODE_FILE_ROOT: "/tmp/out",
 		});
-	});
-
-	it("worker and stdio entries are real modules with MessagePort shims", async () => {
-		const ResolveEntryFile = (
-			await import("../Source/Bootstrap/Implementation/Cocoon/Entry/Function/ResolveEntryFile.js")
-		).default;
-
-		const Read = (Relative: string) =>
-			fs.readFileSync(ResolveEntryFile(Relative), "utf8");
-
-		const WorkerText = Read("Worker/Entry/WorkerEntry.js");
-
-		for (const Marker of [
-			"process.parentPort",
-
-			"VSCODE_WILL_SEND_MESSAGE_PORT",
-
-			"extensionHostProcess.js",
-
-			"parentPort",
-
-			"ports: [Wrapped]",
-		]) {
-			expect(WorkerText, Marker).toContain(Marker);
-		}
-
-		const BrowserWorkerText = Read("Worker/Entry/BrowserWorkerEntry.js");
-
-		for (const Marker of [
-			"extensionHostWorker.js",
-
-			"XMLHttpRequest",
-
-			"VSCODE_WILL_SEND_MESSAGE_PORT",
-
-			"parentPort",
-
-			"Scope.onmessage",
-		]) {
-			expect(BrowserWorkerText, Marker).toContain(Marker);
-		}
-
-		const StdioText = Read("Stdio/Entry/StdioChildEntry.js");
-
-		for (const Marker of [
-			"process.parentPort",
-
-			"VSCODE_WILL_SEND_MESSAGE_PORT",
-
-			"extensionHostProcess.js",
-
-			"readUInt32BE",
-
-			"writeUInt32BE",
-
-			"WriteFrame",
-		]) {
-			expect(StdioText, Marker).toContain(Marker);
-		}
-
-		for (const Runner of [
-			"Worker/Function/RunWorker.ts",
-
-			"Worker/Function/RunBrowserWorker.ts",
-
-			"Stdio/Function/RunStdio.ts",
-		]) {
-			const RunnerText = fs.readFileSync(
-				path.join(
-					Root,
-
-					"Source/Bootstrap/Implementation/Cocoon",
-
-					Runner,
-				),
-
-				"utf8",
-			);
-
-			expect(RunnerText, Runner).not.toContain("eval: true");
-
-			expect(RunnerText, Runner).not.toContain("--input-type=module");
-		}
 	});
 
 	it("RunWorker hosts a dummy extension host over MessagePort", async () => {

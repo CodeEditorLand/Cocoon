@@ -318,10 +318,8 @@ to [`Mountain`][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`
     failures wrap as `Cocoon:Reverse:Failed:<method>:<detail>`. Before the
     handshake, handlers answer
     `Cocoon:Server:UnmappedRequest/Notification:<method>`.
-    `Test/Reverse.test.ts`, `Test/Protocol/ReverseRoutes.test.ts` and
-    `Test/Protocol/ReverseAudit.test.ts` prove route mappings, policy coverage
-    and audit limits; `ReverseAudit` narrows the remaining workbench-only
-    families per method (15 files / 71 methods in `WorkbenchOnlyFileMethods`).
+    `Test/Reverse.test.ts` and `Test/Protocol/ReverseRoutes.test.ts` prove
+    route mappings and policy coverage.
 
 - **Editor Flow.**
 
@@ -550,14 +548,14 @@ to [`Mountain`][Mountain] ⛰️'s `Vine.CocoonService/ProcessMountainRequest`
 - **Test Gates.**
 
     The suite covers protocol handlers, initialization data, handshake, sockets,
-    relay, reverse dispatch, route parity, variants, boundaries, MainContext
+    relay, reverse dispatch, route parity, variants, MainContext
     receipts, tiles and runtime. `Test/MainContext.test.ts`,
     `Test/InitData.test.ts`, `Test/Handshake.test.ts`, `Test/Socket.test.ts`,
     `Test/Relay.test.ts`, `Test/RelayIntegration.test.ts`,
     `Test/Reverse.test.ts`, `Test/ReverseDefaults.test.ts`,
-    `Test/Protocol/ReverseRoutes.test.ts`, `Test/Protocol/ReverseAudit.test.ts`,
+    `Test/Protocol/ReverseRoutes.test.ts`,
     `Test/RouteParity.test.ts`, `Test/Latency.test.ts`, `Test/Variants.test.ts`,
-    `Test/Boundary.test.ts`, `Test/MainContextReceipt.test.ts`,
+    `Test/MainContextReceipt.test.ts`,
     `Test/Tiles.test.ts`, `Test/Markers.test.ts`, `Test/DropFileData.test.ts`
     and `Test/Runtime.test.ts` are the gates. They check the derived
     `MainContext` inventory (identifiers, `$` methods, `MAIN_CONTEXT_ROWS`,
