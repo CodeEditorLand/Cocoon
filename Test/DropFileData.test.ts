@@ -21,43 +21,32 @@
  *
  * - Uses the fixture `vs/base/common/buffer.js`, not the compiled workbench
  *   module; no live Mountain gRPC server is contacted.
+ *
+ * The test bodies, environment guard and route fixture live in
+ * `Test/DropFileData/`; this module is the thin Vitest router that registers
+ * them.
  */
 
-import path from "node:path";
+import { afterEach, describe, it } from "vitest";
 
-import { fileURLToPath, pathToFileURL } from "node:url";
+import CreateRelayTest from "./DropFileData/Function/CreateRelay.js";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import DecodeDropFileDataTest from "./DropFileData/Function/DecodeDropFileData.js";
 
-import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
+import ResetEnvironment from "./DropFileData/Function/ResetEnvironment.js";
 
-const Here = path.dirname(fileURLToPath(import.meta.url));
+afterEach(ResetEnvironment);
 
-const FixtureRoot = path.resolve(Here, "Fixtures/Rest");
+describe("tree drop-file reply revival", () => {
+	it(
+		"DecodeDropFileData revives base64 JSON into a VSBuffer",
 
-const OriginalRoot = (globalThis as any)._VSCODE_FILE_ROOT;
+		DecodeDropFileDataTest,
+	);
 
-/** Explicit Mountain route fixture for the Relay drop-file codec test. */
-const MountainRoute = CreateReplyRoute({
-	Deferred: false,
+	it(
+		"CreateRelay converts $tree:resolveDropFileData to a VSBuffer",
 
-	MountainForward: true,
-
-	MountainReply: "RelayResult",
-
-	Owner: "Mountain",
-
-	RawRelay: false,
-
-	Reason: "test: explicit Mountain route for Relay transport",
-
-	Register: false,
-
-	StockReply: "None",
+		CreateRelayTest,
+	);
 });
-
-const Saved = new Map<string, string | undefined>();
-
-function SetEnv(Key: string, Value: string | undefined): void {
-	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
-}

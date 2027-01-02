@@ -2,63 +2,26 @@
  * # Cocoon/Source/Protocol/Reverse/Route/Value/ReverseRequests.ts: ReverseRequests.
  *
  * @module Protocol/Reverse/Route/Value/ReverseRequests
+ *
+ * ## Contract
+ *
+ * - Router for the reverse request table keyed by Mountain method name:
+ *   every route row is built by its category route leaf under
+ *   `Route/Value/ReverseRequests/`.
+ * - Row keys, row order, row values, the `LanguageFeatureRequests`,
+ *   `TerminalRequests`, and `SearchRequests` spreads, and the `Object.assign`
+ *   merge order are preserved from the original table, including the
+ *   `WorkbenchCallbackAliases.js` side-effect import and the `$activate`
+ *   alias assignment.
  */
 
-import { NormalizeURI } from "../../../InitData.js";
-import {
-	DecorationProviderEntries,
-	ResolveQuickInputInput,
-	ResolveQuickInputShow,
-	URIHandlerEntries,
-	WaitForQuickInputEvents,
-	WaitForTestEvents,
-} from "../../../Relay.js";
-import { gRPCError, gRPCStatus } from "../../../Server.js";
 import ActivateRoute from "../../Activate/Route/ActivateRoute.js";
 import CommentsLfAuthAuthRequestRoutes from "../../Comments/Auth/Route/CommentsLfAuthAuthRequestRoutes.js";
 import CommentsLfAuthCommentRequestRoutes from "../../Comments/Comment/Route/CommentsLfAuthCommentRequestRoutes.js";
 import CommentsLfAuthNotebookRequestRoutes from "../../Comments/Notebook/Route/CommentsLfAuthNotebookRequestRoutes.js";
-import ActivationEventOf from "../../Configuration/Delta/Function/ActivationEventOf.js";
-import ActivationKindOf from "../../Configuration/Delta/Function/ActivationKindOf.js";
-import DecorationRequestsOf from "../../Configuration/Delta/Function/DecorationRequestsOf.js";
-import ExtensionDeltaOf from "../../Configuration/Delta/Function/ExtensionDeltaOf.js";
-import TimeoutOf from "../../Configuration/Delta/Function/TimeoutOf.js";
 import type ReverseRoute from "../../Contract/Interface/ReverseRoute.js";
-import type ReverseState from "../../Contract/Interface/ReverseState.js";
-import CallRoute from "../../Core/Dispatch/Function/CallRoute.js";
-import ProxyOf from "../../Core/Dispatch/Function/ProxyOf.js";
-import FocusDTOOf from "../../Core/Identity/Function/FocusDTOOf.js";
-import HandleOf from "../../Core/Identity/Function/HandleOf.js";
-import OperationUUIDOf from "../../Core/Identity/Function/OperationUUIDOf.js";
-import SCMHandleOf from "../../Core/Identity/Function/SCMHandleOf.js";
-import SessionIDOf from "../../Core/Identity/Function/SessionIDOf.js";
-import StringListOf from "../../Core/Identity/Function/StringListOf.js";
-import TreeViewIDOf from "../../Core/Identity/Function/TreeViewIDOf.js";
-import URIOf from "../../Core/Identity/Function/URIOf.js";
-import ViewIDOf from "../../Core/Identity/Function/ViewIDOf.js";
-import CancellationTokenStub from "../../Core/Value/CancellationTokenStub.js";
-import CustomEditorDocumentOf from "../../CustomEditor/Function/CustomEditorDocumentOf.js";
 import CustomEditorRequestRoutes from "../../CustomEditor/Route/CustomEditorRequestRoutes.js";
-import DebugAdapterMessageOf from "../../Debug/Function/DebugAdapterMessageOf.js";
-import DebugConfigurationsArgumentsOf from "../../Debug/Function/DebugConfigurationsArgumentsOf.js";
-import DebugHandleOf from "../../Debug/Function/DebugHandleOf.js";
-import DebugResolveArgumentsOf from "../../Debug/Function/DebugResolveArgumentsOf.js";
-import DebugSessionArgumentsOf from "../../Debug/Function/DebugSessionArgumentsOf.js";
-import DebugSessionDTOOf from "../../Debug/Function/DebugSessionDTOOf.js";
-import DebugStopHandleOf from "../../Debug/Function/DebugStopHandleOf.js";
-import DebugSubstituteArgumentsOf from "../../Debug/Function/DebugSubstituteArgumentsOf.js";
-import RequiredURIOf from "../../Documents/Function/RequiredURIOf.js";
 import WillFileOperationRequestRoutes from "../../Documents/Route/WillFileOperationRequestRoutes.js";
-import DecodeBase64Bytes from "../../FileSystem/Buffer/Function/DecodeBase64Bytes.js";
-import EncodeBufferReply from "../../FileSystem/Buffer/Function/EncodeBufferReply.js";
-import WrapVSBuffer from "../../FileSystem/Buffer/Function/WrapVSBuffer.js";
-import FSFDOf from "../../FileSystem/FS/Function/FSFDOf.js";
-import FSHandleOf from "../../FileSystem/FS/Function/FSHandleOf.js";
-import FSNumberFieldOf from "../../FileSystem/FS/Function/FSNumberFieldOf.js";
-import FSOptionsOf from "../../FileSystem/FS/Function/FSOptionsOf.js";
-import FSRecordOf from "../../FileSystem/FS/Function/FSRecordOf.js";
-import FSSessionOf from "../../FileSystem/FS/Function/FSSessionOf.js";
-import FSURIOf from "../../FileSystem/FS/Function/FSURIOf.js";
 import LanguageFeatureRequests from "../../Language/Feature/Function/LanguageFeatureRequests.js";
 import LanguageFeatureLifecycleRequestRoutes from "../../Language/Route/LanguageFeatureLifecycleRequestRoutes.js";
 import SemanticTokenRoutes from "../../Language/SemanticToken/Route/SemanticTokenRoutes.js";
@@ -67,1462 +30,194 @@ import AuthMCPRequestRoutes from "../../MCP/Auth/Route/AuthMCPRequestRoutes.js";
 import LanguageModelNotebookRequestRoutes from "../../Notebook/LanguageModel/Route/LanguageModelNotebookRequestRoutes.js";
 import NotebookSerializerRequestRoutes from "../../Notebook/Route/NotebookSerializerRequestRoutes.js";
 import ProviderRequestRoutes from "../../Provider/Route/ProviderRequestRoutes.js";
-import QuickInputSessionOf from "../../QuickInput/Function/QuickInputSessionOf.js";
-import QuickInputValueOf from "../../QuickInput/Function/QuickInputValueOf.js";
 import SCMRequestRoutes from "../../SCM/Route/SCMRequestRoutes.js";
 import SearchRequests from "../../Search/Function/SearchRequests.js";
 import StartSearchRequestRoutes from "../../Search/Route/StartSearchRequestRoutes.js";
 import TaskFlowRequestRoutes from "../../TaskFlow/Route/TaskFlowRequestRoutes.js";
 import TerminalRequests from "../../Terminal/Route/TerminalRequests.js";
-import ControllerIDOf from "../../Testing/Function/ControllerIDOf.js";
-import LevelsOf from "../../Testing/Function/LevelsOf.js";
-import ProfileIDOf from "../../Testing/Function/ProfileIDOf.js";
-import RunControllerTestsOf from "../../Testing/Function/RunControllerTestsOf.js";
-import TestIDOf from "../../Testing/Function/TestIDOf.js";
-import TestRequestsOf from "../../Testing/Function/TestRequestsOf.js";
-import TestingRequestRoutes from "../../Testing/Route/TestingRequestRoutes.js";
 import TestRunnerRequestRoutes from "../../Testing/Route/TestRunnerRequestRoutes.js";
-import TreeChildrenOf from "../../Tree/Function/TreeChildrenOf.js";
-import TreeItemHandleOf from "../../Tree/Function/TreeItemHandleOf.js";
-import TreeItemOf from "../../Tree/Function/TreeItemOf.js";
+import TestingRequestRoutes from "../../Testing/Route/TestingRequestRoutes.js";
 import URIOpenerRequestRoutes from "../../URIOpener/Route/URIOpenerRequestRoutes.js";
-import DeserializeWebviewPanelOf from "../../Webview/Function/DeserializeWebviewPanelOf.js";
-import NoteWebviewDisposed from "../../Webview/Function/NoteWebviewDisposed.js";
-import NoteWebviewResolved from "../../Webview/Function/NoteWebviewResolved.js";
-import WebviewInitDataOf from "../../Webview/Function/WebviewInitDataOf.js";
 import ExtHostCallbackRequestRoutes from "../../Workbench/ExtHostCallback/Route/ExtHostCallbackRequestRoutes.js";
 import WorkbenchCallbackRequestRoutes from "../../Workbench/Route/WorkbenchCallbackRequestRoutes.js";
 
 import "../../Workbench/State/WorkbenchCallbackAliases.js";
 
+import ActivateByEventRoute from "./ReverseRequests/Activate/Function/ActivateByEventRoute.js";
+import DeltaExtensionsRoute from "./ReverseRequests/Activate/Function/DeltaExtensionsRoute.js";
+import GetAccountsRoute from "./ReverseRequests/Authentication/Function/GetAccountsRoute.js";
+import GetSessionRoute from "./ReverseRequests/Authentication/Function/GetSessionRoute.js";
+import ExecuteContributedCommandRoute from "./ReverseRequests/Commands/Function/ExecuteContributedCommandRoute.js";
+import OnSaveCustomDocumentRoute from "./ReverseRequests/CustomEditor/Function/OnSaveCustomDocumentRoute.js";
+import DebugCreateDebugAdapterDescriptorRoute from "./ReverseRequests/Debug/Adapter/Function/DebugCreateDebugAdapterDescriptorRoute.js";
+import DebugSendDebugAdapterProtocolRequestRoute from "./ReverseRequests/Debug/Adapter/Function/DebugSendDebugAdapterProtocolRequestRoute.js";
+import DebugServiceProvideDebugAdapterRoute from "./ReverseRequests/Debug/Adapter/Function/DebugServiceProvideDebugAdapterRoute.js";
+import DebugServiceSendDebugAdapterMessageRoute from "./ReverseRequests/Debug/Adapter/Function/DebugServiceSendDebugAdapterMessageRoute.js";
+import DebugServiceStartDebugAdapterSessionRoute from "./ReverseRequests/Debug/Adapter/Function/DebugServiceStartDebugAdapterSessionRoute.js";
+import DebugServiceStopDebugAdapterSessionRoute from "./ReverseRequests/Debug/Adapter/Function/DebugServiceStopDebugAdapterSessionRoute.js";
+import DebugStartDebugAdapterSessionRoute from "./ReverseRequests/Debug/Adapter/Function/DebugStartDebugAdapterSessionRoute.js";
+import DebugStopDebugAdapterSessionRoute from "./ReverseRequests/Debug/Adapter/Function/DebugStopDebugAdapterSessionRoute.js";
+import DebugProvideDebugConfigurationsRoute from "./ReverseRequests/Debug/Configuration/Function/DebugProvideDebugConfigurationsRoute.js";
+import DebugResolveDebugConfigurationRoute from "./ReverseRequests/Debug/Configuration/Function/DebugResolveDebugConfigurationRoute.js";
+import DebugResolveDebugConfigurationWithSubstitutedVariablesRoute from "./ReverseRequests/Debug/Configuration/Function/DebugResolveDebugConfigurationWithSubstitutedVariablesRoute.js";
+import DebugServiceProvideDebugConfigurationsRoute from "./ReverseRequests/Debug/Configuration/Function/DebugServiceProvideDebugConfigurationsRoute.js";
+import DebugServiceResolveDebugConfigurationRoute from "./ReverseRequests/Debug/Configuration/Function/DebugServiceResolveDebugConfigurationRoute.js";
+import DebugServiceResolveDebugConfigurationWithSubstitutedVariablesRoute from "./ReverseRequests/Debug/Configuration/Function/DebugServiceResolveDebugConfigurationWithSubstitutedVariablesRoute.js";
+import DebugServiceSubstituteVariablesRoute from "./ReverseRequests/Debug/Configuration/Function/DebugServiceSubstituteVariablesRoute.js";
+import DebugSubstituteVariablesRoute from "./ReverseRequests/Debug/Configuration/Function/DebugSubstituteVariablesRoute.js";
+import AcceptStackFrameFocusRoute from "./ReverseRequests/Debug/Focus/Function/AcceptStackFrameFocusRoute.js";
+import DebugFocusStackFrameRoute from "./ReverseRequests/Debug/Focus/Function/DebugFocusStackFrameRoute.js";
+import AcceptDebugSessionStartedRoute from "./ReverseRequests/Debug/Session/Function/AcceptDebugSessionStartedRoute.js";
+import AcceptDebugSessionTerminatedRoute from "./ReverseRequests/Debug/Session/Function/AcceptDebugSessionTerminatedRoute.js";
+import ProvideDecorationsRoute from "./ReverseRequests/Decorations/Function/ProvideDecorationsRoute.js";
+import ExtHostDocumentContentProvidersProvideTextDocumentContentRoute from "./ReverseRequests/Documents/Function/ExtHostDocumentContentProvidersProvideTextDocumentContentRoute.js";
+import ProvideTextDocumentContentRoute from "./ReverseRequests/Documents/Function/ProvideTextDocumentContentRoute.js";
+import FSCloseRoute from "./ReverseRequests/FileSystem/Handle/Function/FSCloseRoute.js";
+import FSOpenRoute from "./ReverseRequests/FileSystem/Handle/Function/FSOpenRoute.js";
+import FSReadRoute from "./ReverseRequests/FileSystem/Handle/Function/FSReadRoute.js";
+import FSWriteRoute from "./ReverseRequests/FileSystem/Handle/Function/FSWriteRoute.js";
+import FSAcceptProviderInfosRoute from "./ReverseRequests/FileSystem/Provider/Function/FSAcceptProviderInfosRoute.js";
+import FSReadDirectoryRoute from "./ReverseRequests/FileSystem/Read/Function/FSReadDirectoryRoute.js";
+import FSReadFileRoute from "./ReverseRequests/FileSystem/Read/Function/FSReadFileRoute.js";
+import FSStatRoute from "./ReverseRequests/FileSystem/Read/Function/FSStatRoute.js";
+import FSUnwatchRoute from "./ReverseRequests/FileSystem/Watch/Function/FSUnwatchRoute.js";
+import FSWatchRoute from "./ReverseRequests/FileSystem/Watch/Function/FSWatchRoute.js";
+import FSCopyRoute from "./ReverseRequests/FileSystem/Write/Function/FSCopyRoute.js";
+import FSDeleteRoute from "./ReverseRequests/FileSystem/Write/Function/FSDeleteRoute.js";
+import FSMakeDirectoryRoute from "./ReverseRequests/FileSystem/Write/Function/FSMakeDirectoryRoute.js";
+import FSRenameRoute from "./ReverseRequests/FileSystem/Write/Function/FSRenameRoute.js";
+import FSWriteFileRoute from "./ReverseRequests/FileSystem/Write/Function/FSWriteFileRoute.js";
+import ExtHostQuickDiffProvideOriginalResourceRoute from "./ReverseRequests/QuickDiff/Function/ExtHostQuickDiffProvideOriginalResourceRoute.js";
+import QuickDiffProvideOriginalResourceRoute from "./ReverseRequests/QuickDiff/Function/QuickDiffProvideOriginalResourceRoute.js";
+import QuickInputPollRoute from "./ReverseRequests/QuickInput/Function/QuickInputPollRoute.js";
+import QuickInputResolveInputRoute from "./ReverseRequests/QuickInput/Function/QuickInputResolveInputRoute.js";
+import QuickInputResolveShowRoute from "./ReverseRequests/QuickInput/Function/QuickInputResolveShowRoute.js";
+import QuickInputValidateRoute from "./ReverseRequests/QuickInput/Function/QuickInputValidateRoute.js";
+import ExtHostSCMProvideOriginalResourceRoute from "./ReverseRequests/SCM/Function/ExtHostSCMProvideOriginalResourceRoute.js";
+import ExtHostSCMProvideSecondaryOriginalResourceRoute from "./ReverseRequests/SCM/Function/ExtHostSCMProvideSecondaryOriginalResourceRoute.js";
+import SCMProvideArtifactGroupsRoute from "./ReverseRequests/SCM/Function/SCMProvideArtifactGroupsRoute.js";
+import SCMProvideArtifactsRoute from "./ReverseRequests/SCM/Function/SCMProvideArtifactsRoute.js";
+import SCMProvideHistoryItemsRoute from "./ReverseRequests/SCM/Function/SCMProvideHistoryItemsRoute.js";
+import SCMProvideOriginalResourceRoute from "./ReverseRequests/SCM/Function/SCMProvideOriginalResourceRoute.js";
+import SCMProvideSecondaryOriginalResourceRoute from "./ReverseRequests/SCM/Function/SCMProvideSecondaryOriginalResourceRoute.js";
+import SCMValidateInputRoute from "./ReverseRequests/SCM/Function/SCMValidateInputRoute.js";
+import ProvideStatusbarTooltipRoute from "./ReverseRequests/StatusBar/Function/ProvideStatusbarTooltipRoute.js";
+import ExtHostTestingRunTestsRoute from "./ReverseRequests/Testing/Function/ExtHostTestingRunTestsRoute.js";
+import TestingConfigureRunProfileRoute from "./ReverseRequests/Testing/Function/TestingConfigureRunProfileRoute.js";
+import TestingExpandTestRoute from "./ReverseRequests/Testing/Function/TestingExpandTestRoute.js";
+import TestingGetRelatedCodeRoute from "./ReverseRequests/Testing/Function/TestingGetRelatedCodeRoute.js";
+import TestingPollRoute from "./ReverseRequests/Testing/Function/TestingPollRoute.js";
+import TestingRefreshTestsRoute from "./ReverseRequests/Testing/Function/TestingRefreshTestsRoute.js";
+import TestingRunControllerTestsRoute from "./ReverseRequests/Testing/Function/TestingRunControllerTestsRoute.js";
+import TestingRunTestsRoute from "./ReverseRequests/Testing/Function/TestingRunTestsRoute.js";
+import TestingStartContinuousRunRoute from "./ReverseRequests/Testing/Function/TestingStartContinuousRunRoute.js";
+import ExtHostTreeViewGetChildrenRoute from "./ReverseRequests/Tree/Function/ExtHostTreeViewGetChildrenRoute.js";
+import ExtHostTreeViewGetTreeItemRoute from "./ReverseRequests/Tree/Function/ExtHostTreeViewGetTreeItemRoute.js";
+import GetTreeChildrenRoute from "./ReverseRequests/Tree/Function/GetTreeChildrenRoute.js";
+import ProvideTreeChildrenRoute from "./ReverseRequests/Tree/Function/ProvideTreeChildrenRoute.js";
+import TreeHandleDragRoute from "./ReverseRequests/Tree/Function/TreeHandleDragRoute.js";
+import TreeHandleDropRoute from "./ReverseRequests/Tree/Function/TreeHandleDropRoute.js";
+import URIHandleRoute from "./ReverseRequests/URIHandler/Function/URIHandleRoute.js";
+import DeserializeWebviewPanelRoute from "./ReverseRequests/Webview/Function/DeserializeWebviewPanelRoute.js";
+import DeserializeWebviewRoute from "./ReverseRequests/Webview/Function/DeserializeWebviewRoute.js";
+import ResolveWebviewViewRoute from "./ReverseRequests/Webview/Function/ResolveWebviewViewRoute.js";
+
 /** Reverse request table keyed by Mountain method name. */
 
 const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
-	$activateByEvent: {
-		Kind: "Request",
+	$activateByEvent: ActivateByEventRoute(),
 
-		Proxy: "$activateByEvent",
+	$deltaExtensions: DeltaExtensionsRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const Event = ActivationEventOf(Payload);
+	"webview.resolveView": ResolveWebviewViewRoute(),
 
-			await ProxyOf(
-				State,
+	"tree.handleDrag": TreeHandleDragRoute(),
 
-				"ExtHostExtensionService",
-			).$activateByEvent(
-				Event,
+	"tree.handleDrop": TreeHandleDropRoute(),
 
-				ActivationKindOf(Payload),
-			);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostExtensionService",
-	},
-
-	$deltaExtensions: {
-		Kind: "Request",
-
-		Proxy: "$deltaExtensions",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			await ProxyOf(
-				State,
-
-				"ExtHostExtensionService",
-			).$deltaExtensions(ExtensionDeltaOf(Payload));
-
-			return undefined;
-		},
-
-		Shape: "ExtHostExtensionService",
-	},
-
-	"webview.resolveView": {
-		Kind: "Request",
-
-		Proxy: "$resolveWebviewView",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "webview.resolveView";
-
-			const Handle = HandleOf(Payload, Method);
-
-			const ViewID = ViewIDOf(Payload, Method);
-
-			const Title =
-				typeof Payload?.title === "string" ? Payload.title : "";
-
-			const StateValue = Payload?.state;
-
-			const Views = ProxyOf(State, "ExtHostWebviewViews");
-
-			await Views.$resolveWebviewView(
-				Handle,
-
-				ViewID,
-
-				Title,
-
-				StateValue,
-
-				CancellationTokenStub,
-			);
-
-			NoteWebviewResolved(State, {
-				Handle,
-
-				Kind: "view",
-
-				Position: 0,
-
-				State: StateValue,
-
-				Title,
-
-				ViewID,
-			});
-
-			const Key = String(Handle);
-
-			State.ResolvedViews.add(Key);
-
-			if (State.PendingDispose.delete(Key)) {
-				State.PendingVisibility.delete(Key);
-
-				await Views.$disposeWebviewView(Handle);
-
-				NoteWebviewDisposed(State, Handle, true);
-
-				State.ResolvedViews.delete(Key);
-
-				return undefined;
-			}
-
-			const PendingVisible = State.PendingVisibility.get(Key);
-
-			if (PendingVisible !== undefined) {
-				State.PendingVisibility.delete(Key);
-
-				await Views.$onDidChangeWebviewViewVisibility(
-					Handle,
-
-					PendingVisible,
-				);
-			}
-
-			return undefined;
-		},
-
-		Shape: "ExtHostWebviewViews",
-	},
-
-	"tree.handleDrag": {
-		Kind: "Request",
-
-		Proxy: "$handleDrag",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "tree.handleDrag";
-
-			const SourceViewID = TreeViewIDOf(Payload, Method, "sourceViewId");
-
-			const Handles = StringListOf(Payload?.sourceTreeItemHandles) ?? [];
-
-			const OperationUUID = OperationUUIDOf(Payload, Method);
-
-			return ProxyOf(State, "ExtHostTreeViews").$handleDrag(
-				SourceViewID,
-
-				Handles,
-
-				OperationUUID,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostTreeViews",
-	},
-
-	"tree.handleDrop": {
-		Kind: "Request",
-
-		Proxy: "$handleDrop",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "tree.handleDrop";
-
-			const DestinationViewID = TreeViewIDOf(
-				Payload,
-
-				Method,
-
-				"destinationViewId",
-			);
-
-			const RequestID = Number(
-				Payload?.requestId ?? Payload?.requestID ?? 0,
-			);
-
-			if (!Number.isFinite(RequestID)) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:InvalidRequestID:${Method}`,
-				);
-			}
-
-			const TransferRaw =
-				Payload?.treeDataTransfer ??
-				Payload?.treeDataTransferDTO ??
-				Payload?.dataTransfer;
-
-			const TreeDataTransfer =
-				TransferRaw &&
-				typeof TransferRaw === "object" &&
-				!Array.isArray(TransferRaw)
-					? TransferRaw
-					: { items: [] };
-
-			const TargetHandle =
-				Payload?.targetHandle ?? Payload?.targetItemHandle ?? undefined;
-
-			const OperationUUID =
-				typeof Payload?.operationUUID === "string" &&
-				Payload.operationUUID.length > 0
-					? Payload.operationUUID
-					: undefined;
-
-			const SourceViewIDRaw = Payload?.sourceViewId;
-
-			const SourceViewID =
-				(typeof SourceViewIDRaw === "string" ||
-					typeof SourceViewIDRaw === "number") &&
-				String(SourceViewIDRaw).length > 0
-					? String(SourceViewIDRaw)
-					: undefined;
-
-			const SourceTreeItemHandles = StringListOf(
-				Payload?.sourceTreeItemHandles,
-			);
-
-			return ProxyOf(State, "ExtHostTreeViews").$handleDrop(
-				DestinationViewID,
-
-				RequestID,
-
-				TreeDataTransfer,
-
-				TargetHandle,
-
-				CancellationTokenStub,
-
-				OperationUUID,
-
-				SourceViewID,
-
-				SourceTreeItemHandles,
-			);
-		},
-
-		Shape: "ExtHostTreeViews",
-	},
-
-	"scm.provideOriginalResource": {
-		Kind: "Request",
-
-		Proxy: "$provideOriginalResource",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "scm.provideOriginalResource";
-
-			const Handle = SCMHandleOf(Payload, Method);
-
-			const URI = URIOf(Payload, Method);
-
-			return ProxyOf(State, "ExtHostSCM").$provideOriginalResource(
-				Handle,
-
-				URI,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostSCM",
-	},
+	"scm.provideOriginalResource": SCMProvideOriginalResourceRoute(),
 
 	// Secondary SCM quick-diff provider (`SourceControl.secondaryQuickDiffProvider`)
 	// and contributed quick-diff providers (`workspace.registerQuickDiffProvider`)
 	// live in two different ext-host namespaces. Sky calls these wire names; the
 	// vanilla `ExtHostSCM$*` / `ExtHostQuickDiff$*` spellings are accepted too.
-	"scm.provideSecondaryOriginalResource": {
-		Kind: "Request",
 
-		Proxy: "$provideSecondaryOriginalResource",
+	"scm.provideSecondaryOriginalResource": SCMProvideSecondaryOriginalResourceRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "scm.provideSecondaryOriginalResource";
+	ExtHostSCM$provideSecondaryOriginalResource: ExtHostSCMProvideSecondaryOriginalResourceRoute(),
 
-			const Handle = SCMHandleOf(Payload, Method);
+	ExtHostSCM$provideOriginalResource: ExtHostSCMProvideOriginalResourceRoute(),
 
-			const URI = URIOf(Payload, Method);
+	"quickDiff.provideOriginalResource": QuickDiffProvideOriginalResourceRoute(),
 
-			return ProxyOf(
-				State,
+	ExtHostQuickDiff$provideOriginalResource: ExtHostQuickDiffProvideOriginalResourceRoute(),
 
-				"ExtHostSCM",
-			).$provideSecondaryOriginalResource(
-				Handle,
+	"scm.provideHistoryItems": SCMProvideHistoryItemsRoute(),
 
-				URI,
+	"scm.provideArtifactGroups": SCMProvideArtifactGroupsRoute(),
 
-				CancellationTokenStub,
-			);
-		},
+	"scm.provideArtifacts": SCMProvideArtifactsRoute(),
 
-		Shape: "ExtHostSCM",
-	},
+	"scm.validateInput": SCMValidateInputRoute(),
 
-	ExtHostSCM$provideSecondaryOriginalResource: {
-		Kind: "Request",
+	"webview.deserialize": DeserializeWebviewRoute(),
 
-		Proxy: "$provideSecondaryOriginalResource",
+	ExtHostCustomEditors$onSaveCustomDocument: OnSaveCustomDocumentRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostSCM$provideSecondaryOriginalResource";
-
-			const Handle = SCMHandleOf(Payload, Method);
-
-			const URI = URIOf(Payload, Method);
-
-			return ProxyOf(
-				State,
-
-				"ExtHostSCM",
-			).$provideSecondaryOriginalResource(
-				Handle,
-
-				URI,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostSCM",
-	},
-
-	ExtHostSCM$provideOriginalResource: {
-		Kind: "Request",
-
-		Proxy: "$provideOriginalResource",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostSCM$provideOriginalResource";
-
-			const Handle = SCMHandleOf(Payload, Method);
-
-			const URI = URIOf(Payload, Method);
-
-			return ProxyOf(State, "ExtHostSCM").$provideOriginalResource(
-				Handle,
-
-				URI,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostSCM",
-	},
-
-	"quickDiff.provideOriginalResource": {
-		Kind: "Request",
-
-		Proxy: "$provideOriginalResource",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "quickDiff.provideOriginalResource";
-
-			const Handle = SCMHandleOf(Payload, Method);
-
-			const URI = URIOf(Payload, Method);
-
-			return ProxyOf(State, "ExtHostQuickDiff").$provideOriginalResource(
-				Handle,
-
-				URI,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostQuickDiff",
-	},
-
-	ExtHostQuickDiff$provideOriginalResource: {
-		Kind: "Request",
-
-		Proxy: "$provideOriginalResource",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostQuickDiff$provideOriginalResource";
-
-			const Handle = SCMHandleOf(Payload, Method);
-
-			const URI = URIOf(Payload, Method);
-
-			return ProxyOf(State, "ExtHostQuickDiff").$provideOriginalResource(
-				Handle,
-
-				URI,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostQuickDiff",
-	},
-
-	"scm.provideHistoryItems": {
-		Kind: "Request",
-
-		Proxy: "$provideHistoryItems",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = SCMHandleOf(Payload, "scm.provideHistoryItems");
-
-			const Options = Payload?.options ?? Payload?.optionsDto ?? {};
-
-			return ProxyOf(State, "ExtHostSCM").$provideHistoryItems(
-				Handle,
-
-				Options,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostSCM",
-	},
-
-	"scm.provideArtifactGroups": {
-		Kind: "Request",
-
-		Proxy: "$provideArtifactGroups",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = SCMHandleOf(Payload, "scm.provideArtifactGroups");
-
-			return ProxyOf(State, "ExtHostSCM").$provideArtifactGroups(
-				Handle,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostSCM",
-	},
-
-	"scm.provideArtifacts": {
-		Kind: "Request",
-
-		Proxy: "$provideArtifacts",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = SCMHandleOf(Payload, "scm.provideArtifacts");
-
-			const Group =
-				Payload?.group ??
-				Payload?.groupId ??
-				Payload?.groupHandle ??
-				"";
-
-			return ProxyOf(State, "ExtHostSCM").$provideArtifacts(
-				Handle,
-
-				Group,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostSCM",
-	},
-
-	"scm.validateInput": {
-		Kind: "Request",
-
-		Proxy: "$validateInput",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = SCMHandleOf(Payload, "scm.validateInput");
-
-			const Value =
-				typeof Payload?.value === "string" ? Payload.value : "";
-
-			const CursorPosition =
-				typeof Payload?.cursorPosition === "number" &&
-				Number.isFinite(Payload.cursorPosition)
-					? Payload.cursorPosition
-					: typeof Payload?.position === "number" &&
-						  Number.isFinite(Payload.position)
-						? Payload.position
-						: 0;
-
-			return ProxyOf(State, "ExtHostSCM").$validateInput(
-				Handle,
-
-				Value,
-
-				CursorPosition,
-			);
-		},
-
-		Shape: "ExtHostSCM",
-	},
-
-	"webview.deserialize": {
-		Kind: "Request",
-
-		Proxy: "$deserializeWebviewPanel",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "webview.deserialize";
-
-			const Handle = HandleOf(Payload, Method);
-
-			const ViewTypeRaw = Payload?.viewType ?? Payload?.viewId;
-
-			if (typeof ViewTypeRaw !== "string" || ViewTypeRaw.length === 0) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingViewType:${Method}`,
-				);
-			}
-
-			const InitData = WebviewInitDataOf(
-				Payload?.initData ?? Payload?.data,
-			);
-
-			const Position =
-				typeof Payload?.position === "number" &&
-				Number.isFinite(Payload.position) &&
-				Payload.position >= 0
-					? Payload.position
-					: 0;
-
-			await ProxyOf(
-				State,
-
-				"ExtHostWebviewPanels",
-			).$deserializeWebviewPanel(
-				Handle,
-
-				ViewTypeRaw,
-
-				InitData,
-
-				Position,
-			);
-
-			NoteWebviewResolved(State, {
-				Handle,
-
-				Kind: "panel",
-
-				Position,
-
-				Title: InitData?.title ?? "",
-
-				ViewType: ViewTypeRaw,
-			});
-
-			return undefined;
-		},
-
-		Shape: "ExtHostWebviewPanels",
-	},
-
-	ExtHostCustomEditors$onSaveCustomDocument: {
-		Kind: "Request",
-
-		Proxy: "$onSave",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Resource, ViewType } = CustomEditorDocumentOf(
-				Payload,
-
-				"ExtHostCustomEditors$onSaveCustomDocument",
-			);
-
-			await ProxyOf(State, "ExtHostCustomEditors").$onSave(
-				Resource,
-
-				ViewType,
-
-				CancellationTokenStub,
-			);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostCustomEditors",
-	},
-
-	"debug.focusStackFrame": {
-		Kind: "Request",
-
-		Proxy: "$acceptStackFrameFocus",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Focus = FocusDTOOf(Payload, "debug.focusStackFrame");
-
-			await ProxyOf(State, "ExtHostDebugService").$acceptStackFrameFocus(
-				Focus,
-			);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
+	"debug.focusStackFrame": DebugFocusStackFrameRoute(),
 
 	// ---- Sky workbench UI: decorations, URI dispatch, testing, quick input ----
-	"decorations.provide": {
-		Kind: "Request",
 
-		Proxy: "$provideDecorations",
+	"decorations.provide": ProvideDecorationsRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handles, Requests } = DecorationRequestsOf(Payload);
+	"uri.handle": URIHandleRoute(),
 
-			if (Requests.length === 0) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
+	"test.runTests": TestingRunTestsRoute(),
 
-					"Cocoon:Reverse:MissingURI:decorations.provide",
-				);
-			}
+	"test.refreshTests": TestingRefreshTestsRoute(),
 
-			const Decorations = ProxyOf(State, "ExtHostDecorations");
+	"test.configureRunProfile": TestingConfigureRunProfileRoute(),
 
-			let Candidates =
-				Handles.length > 0
-					? Handles
-					: DecorationProviderEntries().map((Entry) => Entry.Handle);
+	"test.startContinuousRun": TestingStartContinuousRunRoute(),
 
-			if (Candidates.length === 0) {
-				Candidates = Array.from(
-					{ length: 16 },
+	"test.expandTest": TestingExpandTestRoute(),
 
-					(_Value, Index) => Index,
-				);
-			}
+	"test.getRelatedCode": TestingGetRelatedCodeRoute(),
 
-			const Merged: Record<string, unknown> = {};
+	"test.poll": TestingPollRoute(),
 
-			let Succeeded = 0;
+	"quickInput.poll": QuickInputPollRoute(),
 
-			let FirstFailure: unknown;
+	"quickInput.resolveShow": QuickInputResolveShowRoute(),
 
-			await Promise.all(
-				Candidates.map(async (Handle) => {
-					try {
-						const Part = await Decorations.$provideDecorations(
-							Handle,
+	"quickInput.resolveInput": QuickInputResolveInputRoute(),
 
-							Requests,
-
-							CancellationTokenStub,
-						);
-
-						if (Part && typeof Part === "object") {
-							Object.assign(Merged, Part);
-						}
-
-						Succeeded += 1;
-					} catch (Failure: unknown) {
-						/* skip a provider that unregistered or failed */
-						if (FirstFailure === undefined) {
-							FirstFailure = Failure;
-						}
-					}
-				}),
-			);
-
-			if (Succeeded === 0 && FirstFailure !== undefined) {
-				throw new gRPCError(
-					gRPCStatus.Internal,
-
-					`Cocoon:Reverse:DecorationsFailed:decorations.provide:${
-						FirstFailure instanceof Error
-							? FirstFailure.message
-							: String(FirstFailure)
-					}`,
-				);
-			}
-
-			return Merged;
-		},
-
-		Shape: "ExtHostDecorations",
-	},
-
-	"uri.handle": {
-		Kind: "Request",
-
-		Proxy: "$handleExternalUri",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "uri.handle";
-
-			const URI = NormalizeURI(
-				typeof Payload === "string"
-					? Payload
-					: (Payload?.uri ??
-							Payload?.uriComponents ??
-							Payload?.resource),
-			);
-
-			if (
-				!URI ||
-				typeof URI !== "object" ||
-				typeof URI.scheme !== "string" ||
-				typeof URI.path !== "string"
-			) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingURI:${Method}`,
-				);
-			}
-
-			let Handle: number | undefined;
-
-			const RawHandle =
-				typeof Payload === "object" ? Payload?.handle : undefined;
-
-			if (typeof RawHandle === "number" && Number.isFinite(RawHandle)) {
-				Handle = RawHandle;
-			} else if (
-				typeof RawHandle === "string" &&
-				/^\d+$/.test(RawHandle)
-			) {
-				Handle = Number(RawHandle);
-			}
-
-			if (Handle === undefined) {
-				const RawExtension =
-					(typeof Payload === "object"
-						? (Payload?.extensionId ??
-							Payload?.extension ??
-							Payload?.authority)
-						: undefined) ??
-					URI.authority ??
-					"";
-
-				const ExtensionID = String(
-					RawExtension?.value ?? RawExtension?.Value ?? RawExtension,
-				).toLowerCase();
-
-				const Match = URIHandlerEntries().find(
-					(Entry) => Entry.ExtensionID.toLowerCase() === ExtensionID,
-				);
-
-				if (!Match) {
-					throw new gRPCError(
-						gRPCStatus.InvalidArgument,
-
-						`Cocoon:Reverse:MissingHandle:${Method}`,
-					);
-				}
-
-				Handle = Match.Handle;
-			}
-
-			return ProxyOf(State, "ExtHostUrls").$handleExternalUri(
-				Handle,
-
-				URI,
-			);
-		},
-
-		Shape: "ExtHostUrls",
-	},
-
-	"test.runTests": {
-		Kind: "Request",
-
-		Proxy: "$runControllerTests",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			return ProxyOf(State, "ExtHostTesting").$runControllerTests(
-				TestRequestsOf(Payload),
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostTesting",
-	},
-
-	"test.refreshTests": {
-		Kind: "Request",
-
-		Proxy: "$refreshTests",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			return ProxyOf(State, "ExtHostTesting").$refreshTests(
-				ControllerIDOf(Payload, "test.refreshTests"),
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostTesting",
-	},
-
-	"test.configureRunProfile": {
-		Kind: "Request",
-
-		Proxy: "$configureRunProfile",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			return ProxyOf(State, "ExtHostTesting").$configureRunProfile(
-				ControllerIDOf(Payload, "test.configureRunProfile"),
-
-				ProfileIDOf(Payload, "test.configureRunProfile"),
-			);
-		},
-
-		Shape: "ExtHostTesting",
-	},
-
-	"test.startContinuousRun": {
-		Kind: "Request",
-
-		Proxy: "$startContinuousRun",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			// The ext-host method resolves only when the run's cancellation
-			// token fires. Hold the reverse request open with the per-request
-			// token so Mountain's `CancelOperation` cancels the ext-host
-			// continuous run and releases this route with the ext host's
-			// per-request result envelope.
-			return ProxyOf(State, "ExtHostTesting").$startContinuousRun(
-				TestRequestsOf(Payload),
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostTesting",
-	},
-
-	"test.expandTest": {
-		Kind: "Request",
-
-		Proxy: "$expandTest",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			return ProxyOf(State, "ExtHostTesting").$expandTest(
-				TestIDOf(Payload, "test.expandTest"),
-
-				LevelsOf(Payload),
-			);
-		},
-
-		Shape: "ExtHostTesting",
-	},
-
-	"test.getRelatedCode": {
-		Kind: "Request",
-
-		Proxy: "$getCodeRelatedToTest",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			return ProxyOf(State, "ExtHostTesting").$getCodeRelatedToTest(
-				TestIDOf(Payload, "test.getRelatedCode"),
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostTesting",
-	},
-
-	"test.poll": {
-		Kind: "Request",
-
-		Proxy: "$pollTests",
-
-		Run: async (Payload: any) => ({
-			events: await WaitForTestEvents(TimeoutOf(Payload)),
-		}),
-
-		Shape: "ExtHostTesting",
-	},
-
-	"quickInput.poll": {
-		Kind: "Request",
-
-		Proxy: "$pollQuickInput",
-
-		Run: async (Payload: any) => ({
-			events: await WaitForQuickInputEvents(TimeoutOf(Payload)),
-		}),
-
-		Shape: "ExtHostQuickOpen",
-	},
-
-	"quickInput.resolveShow": {
-		Kind: "Request",
-
-		Proxy: "$resolveShow",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Instance = SessionIDOf(Payload, "quickInput.resolveShow");
-
-			const Resolved = ResolveQuickInputShow(
-				Instance,
-
-				(Object.prototype.hasOwnProperty.call(
-					Payload ?? {},
-
-					"result",
-				)
-					? Payload.result
-					: (Payload?.value ?? null)) ?? null,
-			);
-
-			if (Resolved) {
-				State.QuickInput.ResolvedShows += 1;
-
-				const Session = QuickInputSessionOf(State, Instance);
-
-				Session.Visible = false;
-
-				Session.Hidden = true;
-			}
-
-			return { resolved: Resolved };
-		},
-
-		Shape: "ExtHostQuickOpen",
-	},
-
-	"quickInput.resolveInput": {
-		Kind: "Request",
-
-		Proxy: "$resolveInput",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const RequestID = SessionIDOf(Payload, "quickInput.resolveInput");
-
-			const Raw = Object.prototype.hasOwnProperty.call(
-				Payload ?? {},
-
-				"value",
-			)
-				? Payload.value
-				: Payload?.result;
-
-			const Resolved = ResolveQuickInputInput(
-				RequestID,
-
-				Raw === null ? undefined : Raw,
-			);
-
-			if (Resolved) State.QuickInput.ResolvedInputs += 1;
-
-			return { resolved: Resolved };
-		},
-
-		Shape: "ExtHostQuickOpen",
-	},
-
-	"quickInput.validate": CallRoute(
-		"Request",
-
-		"ExtHostQuickOpen",
-
-		"$validateInput",
-
-		(Payload: any, State: ReverseState) => {
-			State.QuickInput.Validations += 1;
-
-			return [QuickInputValueOf(Payload)];
-		},
-	),
+	"quickInput.validate": QuickInputValidateRoute(),
 
 	// =====================================================================
 	// Mountain document-content / tree / status-bar / commands /
 	// authentication / debug reverse requests (non-language-feature families).
 	// =====================================================================
 
-	$provideTextDocumentContent: {
-		Kind: "Request",
+	$provideTextDocumentContent: ProvideTextDocumentContentRoute(),
 
-		Proxy: "$provideTextDocumentContent",
+	$provideTreeChildren: ProvideTreeChildrenRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "$provideTextDocumentContent";
+	$getChildren: GetTreeChildrenRoute(),
 
-			let HandleRaw: any;
+	ExtHostTreeView$getChildren: ExtHostTreeViewGetChildrenRoute(),
 
-			let URIRaw: any;
+	ExtHostStatusBar$ProvideStatusbarTooltip: ProvideStatusbarTooltipRoute(),
 
-			if (Array.isArray(Payload)) {
-				if (Payload.length >= 2) {
-					HandleRaw = Payload[0];
+	ExtHostCommands$ExecuteContributedCommand: ExecuteContributedCommandRoute(),
 
-					URIRaw = Payload[1];
-				} else {
-					URIRaw = Payload[0];
-				}
-			} else if (Payload && typeof Payload === "object") {
-				HandleRaw = Payload.handle ?? Payload.providerHandle;
+	ExtHostAuthentication$getSession: GetSessionRoute(),
 
-				URIRaw =
-					Payload.uri ?? Payload.uriComponents ?? Payload.resource;
-			}
+	ExtHostAuthentication$getAccounts: GetAccountsRoute(),
 
-			if (HandleRaw === undefined || HandleRaw === null) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
+	ExtHostDebug$resolveDebugConfiguration: DebugResolveDebugConfigurationRoute(),
 
-					`Cocoon:Reverse:MissingHandle:${Method}`,
-				);
-			}
-
-			const Handle = HandleOf({ handle: HandleRaw }, Method);
-
-			const URI = RequiredURIOf(URIRaw, Method);
-
-			return ProxyOf(
-				State,
-
-				"ExtHostDocumentContentProviders",
-			).$provideTextDocumentContent(Handle, URI);
-		},
-
-		Shape: "ExtHostDocumentContentProviders",
-	},
-
-	$provideTreeChildren: {
-		Kind: "Request",
-
-		Proxy: "$getChildren",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const ViewID = TreeViewIDOf(
-				Payload,
-
-				"$provideTreeChildren",
-
-				"viewId",
-			);
-
-			const ItemHandle = TreeItemHandleOf(Payload);
-
-			return {
-				items: TreeChildrenOf(
-					await ProxyOf(State, "ExtHostTreeViews").$getChildren(
-						ViewID,
-
-						ItemHandle ? [ItemHandle] : undefined,
-					),
-				),
-			};
-		},
-
-		Shape: "ExtHostTreeViews",
-	},
-
-	$getChildren: {
-		Kind: "Request",
-
-		Proxy: "$getChildren",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const ViewIDRaw = Array.isArray(Payload)
-				? Payload[0]
-				: (Payload?.viewId ??
-					Payload?.viewID ??
-					Payload?.view_identifier);
-
-			if (
-				(typeof ViewIDRaw !== "string" &&
-					typeof ViewIDRaw !== "number") ||
-				String(ViewIDRaw).length === 0
-			) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingViewID:${"$getChildren"}`,
-				);
-			}
-
-			const RawHandles = Array.isArray(Payload)
-				? Payload[1]
-				: (Payload?.treeItemHandles ??
-					Payload?.handles ??
-					Payload?.treeItemHandle ??
-					Payload?.elementHandle);
-
-			let Handles: string[] = [];
-
-			if (Array.isArray(RawHandles)) {
-				Handles = StringListOf(RawHandles) ?? [];
-			} else if (
-				(typeof RawHandles === "string" ||
-					typeof RawHandles === "number") &&
-				String(RawHandles).length > 0
-			) {
-				Handles = [String(RawHandles)];
-			}
-
-			return {
-				items: TreeChildrenOf(
-					await ProxyOf(State, "ExtHostTreeViews").$getChildren(
-						String(ViewIDRaw),
-
-						Handles.length > 0 ? Handles : undefined,
-					),
-				),
-			};
-		},
-
-		Shape: "ExtHostTreeViews",
-	},
-
-	ExtHostTreeView$getChildren: {
-		Kind: "Request",
-
-		Proxy: "$getChildren",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const ViewIDRaw = Array.isArray(Payload)
-				? Payload[0]
-				: (Payload?.viewId ??
-					Payload?.view_identifier ??
-					Payload?.viewID);
-
-			if (
-				(typeof ViewIDRaw !== "string" &&
-					typeof ViewIDRaw !== "number") ||
-				String(ViewIDRaw).length === 0
-			) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingViewID:${"ExtHostTreeView$getChildren"}`,
-				);
-			}
-
-			const ItemHandle = TreeItemHandleOf(Payload);
-
-			return TreeChildrenOf(
-				await ProxyOf(State, "ExtHostTreeViews").$getChildren(
-					String(ViewIDRaw),
-
-					ItemHandle ? [ItemHandle] : undefined,
-				),
-			);
-		},
-
-		Shape: "ExtHostTreeViews",
-	},
-
-	ExtHostStatusBar$ProvideStatusbarTooltip: {
-		Kind: "Request",
-
-		Proxy: "$provideTooltip",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Raw = Array.isArray(Payload)
-				? Payload[0]
-				: (Payload?.entryId ?? Payload?.id ?? Payload);
-
-			const EntryID =
-				typeof Raw === "string"
-					? Raw
-					: typeof Raw === "number" && Number.isFinite(Raw)
-						? String(Raw)
-						: "";
-
-			if (EntryID.length === 0) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingEntryID:${"ExtHostStatusBar$ProvideStatusbarTooltip"}`,
-				);
-			}
-
-			return ProxyOf(State, "ExtHostStatusBar").$provideTooltip(
-				EntryID,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostStatusBar",
-	},
-
-	ExtHostCommands$ExecuteContributedCommand: {
-		Kind: "Request",
-
-		Proxy: "$executeContributedCommand",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			let IDRaw: any;
-
-			let ArgsRaw: any;
-
-			if (Array.isArray(Payload)) {
-				IDRaw = Payload[0];
-
-				ArgsRaw = Payload.length > 1 ? Payload[1] : undefined;
-			} else if (Payload && typeof Payload === "object") {
-				IDRaw = Payload.id ?? Payload.commandId ?? Payload.command;
-
-				ArgsRaw = Payload.arguments ?? Payload.args;
-			}
-
-			if (typeof IDRaw !== "string" || IDRaw.length === 0) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingCommandID:${"ExtHostCommands$ExecuteContributedCommand"}`,
-				);
-			}
-
-			let Args: any[];
-
-			if (ArgsRaw === undefined || ArgsRaw === null) {
-				Args = [];
-			} else if (Array.isArray(ArgsRaw)) {
-				Args = ArgsRaw;
-			} else {
-				Args = [ArgsRaw];
-			}
-
-			return ProxyOf(State, "ExtHostCommands").$executeContributedCommand(
-				IDRaw,
-				...Args,
-			);
-		},
-
-		Shape: "ExtHostCommands",
-	},
-
-	ExtHostAuthentication$getSession: {
-		Kind: "Request",
-
-		Proxy: "$getSessions",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Args = Array.isArray(Payload)
-				? Payload
-				: [
-						Payload?.providerId ?? Payload?.provider,
-
-						Payload?.scopes,
-
-						Payload?.options,
-					];
-
-			const ProviderID = Args[0];
-
-			if (typeof ProviderID !== "string" || ProviderID.length === 0) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingProviderID:${"ExtHostAuthentication$getSession"}`,
-				);
-			}
-
-			const Scopes = Array.isArray(Args[1]) ? Args[1] : [];
-
-			const Options =
-				Args[2] &&
-				typeof Args[2] === "object" &&
-				!Array.isArray(Args[2])
-					? { ...Args[2] }
-					: {};
-
-			const Sessions = await ProxyOf(
-				State,
-
-				"ExtHostAuthentication",
-			).$getSessions(
-				ProviderID,
-
-				Scopes,
-
-				Options,
-			);
-
-			return Array.isArray(Sessions) && Sessions.length > 0
-				? Sessions[0]
-				: null;
-		},
-
-		Shape: "ExtHostAuthentication",
-	},
-
-	ExtHostAuthentication$getAccounts: {
-		Kind: "Request",
-
-		Proxy: "$getSessions",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const ProviderID = Array.isArray(Payload)
-				? Payload[0]
-				: (Payload?.providerId ?? Payload?.provider ?? Payload);
-
-			if (typeof ProviderID !== "string" || ProviderID.length === 0) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingProviderID:${"ExtHostAuthentication$getAccounts"}`,
-				);
-			}
-
-			const Sessions = await ProxyOf(
-				State,
-
-				"ExtHostAuthentication",
-			).$getSessions(
-				ProviderID,
-
-				[],
-
-				{},
-			);
-
-			const Accounts = new Map<string, any>();
-
-			for (const Session of Array.isArray(Sessions) ? Sessions : []) {
-				const Account = Session?.account;
-
-				if (
-					Account &&
-					typeof Account === "object" &&
-					typeof Account.id === "string" &&
-					Account.id.length > 0 &&
-					!Accounts.has(Account.id)
-				) {
-					Accounts.set(Account.id, { ...Account });
-				}
-			}
-
-			return [...Accounts.values()];
-		},
-
-		Shape: "ExtHostAuthentication",
-	},
-
-	ExtHostDebug$resolveDebugConfiguration: {
-		Kind: "Request",
-
-		Proxy: "$resolveDebugConfiguration",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostDebug$resolveDebugConfiguration";
-
-			let HandleRaw: any;
-
-			let FolderRaw: any;
-
-			let Configuration: any;
-
-			if (Array.isArray(Payload)) {
-				if (Payload.length >= 3) {
-					HandleRaw = Payload[0];
-
-					FolderRaw = Payload[1];
-
-					Configuration = Payload[2];
-				}
-			} else if (Payload && typeof Payload === "object") {
-				HandleRaw = Payload.configProviderHandle ?? Payload.handle;
-
-				FolderRaw = Payload.folderUri ?? Payload.folder;
-
-				Configuration =
-					Payload.debugConfiguration ??
-					Payload.configuration ??
-					Payload.config;
-			}
-
-			const Handle = DebugHandleOf(HandleRaw, Method);
-
-			const FolderURI =
-				FolderRaw === undefined || FolderRaw === null
-					? undefined
-					: RequiredURIOf(FolderRaw, Method);
-
-			return ProxyOf(
-				State,
-
-				"ExtHostDebugService",
-			).$resolveDebugConfiguration(
-				Handle,
-
-				FolderURI,
-
-				Configuration ?? {},
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebug$createDebugAdapterDescriptor: {
-		Kind: "Request",
-
-		Proxy: "$provideDebugAdapter",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostDebug$createDebugAdapterDescriptor";
-
-			let HandleRaw: any;
-
-			let SessionRaw: any;
-
-			if (Array.isArray(Payload)) {
-				if (Payload.length >= 2) {
-					HandleRaw = Payload[0];
-
-					SessionRaw = Payload[1];
-				}
-			} else if (Payload && typeof Payload === "object") {
-				HandleRaw = Payload.adapterFactoryHandle ?? Payload.handle;
-
-				SessionRaw = Payload.sessionDto ?? Payload.session;
-			}
-
-			const Handle = DebugHandleOf(HandleRaw, Method);
-
-			const Session = DebugSessionDTOOf(SessionRaw, Method);
-
-			return ProxyOf(State, "ExtHostDebugService").$provideDebugAdapter(
-				Handle,
-
-				Session,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
+	ExtHostDebug$createDebugAdapterDescriptor: DebugCreateDebugAdapterDescriptorRoute(),
 
 	// =====================================================================
 	// Mountain remote file-system provider bridge (remote-fs-bridge):
@@ -1530,275 +225,21 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// $mkdir/$delete/$rename/$copy.
 	// =====================================================================
 
-	"fs.stat": {
-		Kind: "Request",
+	"fs.stat": FSStatRoute(),
 
-		Proxy: "$stat",
+	"fs.readdir": FSReadDirectoryRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.stat";
+	"fs.readFile": FSReadFileRoute(),
 
-			const Handle = FSHandleOf(Payload, Method);
+	"fs.writeFile": FSWriteFileRoute(),
 
-			const Resource = FSURIOf(
-				Payload,
+	"fs.mkdir": FSMakeDirectoryRoute(),
 
-				["resource", "uri"],
+	"fs.delete": FSDeleteRoute(),
 
-				Method,
-			);
+	"fs.rename": FSRenameRoute(),
 
-			return ProxyOf(State, "ExtHostFileSystem").$stat(Handle, Resource);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.readdir": {
-		Kind: "Request",
-
-		Proxy: "$readdir",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.readdir";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Resource = FSURIOf(
-				Payload,
-
-				["resource", "uri"],
-
-				Method,
-			);
-
-			return ProxyOf(State, "ExtHostFileSystem").$readdir(
-				Handle,
-
-				Resource,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.readFile": {
-		Kind: "Request",
-
-		Proxy: "$readFile",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.readFile";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Resource = FSURIOf(
-				Payload,
-
-				["resource", "uri"],
-
-				Method,
-			);
-
-			return EncodeBufferReply(
-				await ProxyOf(State, "ExtHostFileSystem").$readFile(
-					Handle,
-
-					Resource,
-				),
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.writeFile": {
-		Kind: "Request",
-
-		Proxy: "$writeFile",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.writeFile";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Resource = FSURIOf(
-				Payload,
-
-				["resource", "uri"],
-
-				Method,
-			);
-
-			const Record = Array.isArray(Payload) ? undefined : Payload;
-
-			const Content = await WrapVSBuffer(
-				DecodeBase64Bytes(
-					Record
-						? (Record.content ?? Record.data)
-						: Array.isArray(Payload)
-							? Payload[2]
-							: undefined,
-
-					Method,
-				),
-			);
-
-			const Options = FSOptionsOf(Payload);
-
-			return ProxyOf(State, "ExtHostFileSystem").$writeFile(
-				Handle,
-
-				Resource,
-
-				Content,
-
-				Options,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.mkdir": {
-		Kind: "Request",
-
-		Proxy: "$mkdir",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.mkdir";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Resource = FSURIOf(
-				Payload,
-
-				["resource", "uri"],
-
-				Method,
-			);
-
-			return ProxyOf(State, "ExtHostFileSystem").$mkdir(Handle, Resource);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.delete": {
-		Kind: "Request",
-
-		Proxy: "$delete",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.delete";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Resource = FSURIOf(
-				Payload,
-
-				["resource", "uri"],
-
-				Method,
-			);
-
-			const Options = FSOptionsOf(Payload);
-
-			return ProxyOf(State, "ExtHostFileSystem").$delete(
-				Handle,
-
-				Resource,
-
-				Options,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.rename": {
-		Kind: "Request",
-
-		Proxy: "$rename",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.rename";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const OldURI = FSURIOf(
-				Payload,
-
-				["oldUri", "source", "from"],
-
-				Method,
-			);
-
-			const NewURI = FSURIOf(
-				Payload,
-
-				["newUri", "target", "to"],
-
-				Method,
-			);
-
-			const Options = FSOptionsOf(Payload);
-
-			return ProxyOf(State, "ExtHostFileSystem").$rename(
-				Handle,
-
-				OldURI,
-
-				NewURI,
-
-				Options,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.copy": {
-		Kind: "Request",
-
-		Proxy: "$copy",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.copy";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const OldURI = FSURIOf(
-				Payload,
-
-				["oldUri", "source", "from"],
-
-				Method,
-			);
-
-			const NewURI = FSURIOf(
-				Payload,
-
-				["newUri", "target", "to"],
-
-				Method,
-			);
-
-			const Options = FSOptionsOf(Payload);
-
-			return ProxyOf(State, "ExtHostFileSystem").$copy(
-				Handle,
-
-				OldURI,
-
-				NewURI,
-
-				Options,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
+	"fs.copy": FSCopyRoute(),
 
 	// =====================================================================
 	// Remote file-system provider bridge follow-ups (remote-fs-bridge):
@@ -1806,243 +247,19 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// ExtHostFileSystem / ExtHostFileSystemInfo.
 	// =====================================================================
 
-	"fs.watch": {
-		Kind: "Request",
+	"fs.watch": FSWatchRoute(),
 
-		Proxy: "$watch",
+	"fs.unwatch": FSUnwatchRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.watch";
+	"fs.open": FSOpenRoute(),
 
-			const Handle = FSHandleOf(Payload, Method);
+	"fs.close": FSCloseRoute(),
 
-			const Session = FSSessionOf(Payload, Method);
+	"fs.read": FSReadRoute(),
 
-			const Resource = FSURIOf(
-				Payload,
+	"fs.write": FSWriteRoute(),
 
-				["resource", "uri"],
-
-				Method,
-			);
-
-			const Options = FSOptionsOf(Payload);
-
-			return ProxyOf(State, "ExtHostFileSystem").$watch(
-				Handle,
-
-				Session,
-
-				Resource,
-
-				Options,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.unwatch": {
-		Kind: "Request",
-
-		Proxy: "$unwatch",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.unwatch";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Session = FSSessionOf(Payload, Method);
-
-			return ProxyOf(State, "ExtHostFileSystem").$unwatch(
-				Handle,
-
-				Session,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.open": {
-		Kind: "Request",
-
-		Proxy: "$open",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.open";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Resource = FSURIOf(
-				Payload,
-
-				["resource", "uri"],
-
-				Method,
-			);
-
-			const Options = FSOptionsOf(Payload);
-
-			return ProxyOf(State, "ExtHostFileSystem").$open(
-				Handle,
-
-				Resource,
-
-				Options,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.close": {
-		Kind: "Request",
-
-		Proxy: "$close",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.close";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Fd = FSFDOf(Payload, Method);
-
-			return ProxyOf(State, "ExtHostFileSystem").$close(Handle, Fd);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.read": {
-		Kind: "Request",
-
-		Proxy: "$read",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.read";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Fd = FSFDOf(Payload, Method);
-
-			const Position = FSNumberFieldOf(
-				Payload,
-
-				["pos", "position", "offset"],
-
-				Method,
-
-				false,
-			);
-
-			const Length = FSNumberFieldOf(
-				Payload,
-
-				["length", "size", "count"],
-
-				Method,
-
-				true,
-			);
-
-			return EncodeBufferReply(
-				await ProxyOf(State, "ExtHostFileSystem").$read(
-					Handle,
-
-					Fd,
-
-					Position,
-
-					Length,
-				),
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.write": {
-		Kind: "Request",
-
-		Proxy: "$write",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "fs.write";
-
-			const Handle = FSHandleOf(Payload, Method);
-
-			const Fd = FSFDOf(Payload, Method);
-
-			const Position = FSNumberFieldOf(
-				Payload,
-
-				["pos", "position", "offset"],
-
-				Method,
-
-				false,
-			);
-
-			const Record = FSRecordOf(Payload);
-
-			const Data = await WrapVSBuffer(
-				DecodeBase64Bytes(
-					Record.data ?? Record.content ?? Record.buffer,
-
-					Method,
-				),
-			);
-
-			return ProxyOf(State, "ExtHostFileSystem").$write(
-				Handle,
-
-				Fd,
-
-				Position,
-
-				Data,
-			);
-		},
-
-		Shape: "ExtHostFileSystem",
-	},
-
-	"fs.acceptProviderInfos": {
-		Kind: "Request",
-
-		Proxy: "$acceptProviderInfos",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Record = FSRecordOf(Payload);
-
-			const URI = RequiredURIOf(
-				Record.uri ?? Record.resource ?? Record,
-
-				"fs.acceptProviderInfos",
-			);
-
-			const Capabilities = Object.prototype.hasOwnProperty.call(
-				Record,
-
-				"capabilities",
-			)
-				? Record.capabilities
-				: null;
-
-			return ProxyOf(
-				State,
-
-				"ExtHostFileSystemInfo",
-			).$acceptProviderInfos(
-				URI,
-
-				Capabilities,
-			);
-		},
-
-		Shape: "ExtHostFileSystemInfo",
-	},
+	"fs.acceptProviderInfos": FSAcceptProviderInfosRoute(),
 
 	// =====================================================================
 	// Legacy Mountain request shims mapped to vanilla ExtHostContext proxies
@@ -2050,228 +267,23 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// tree item resolution and restored webview panels.
 	// =====================================================================
 
-	ExtHostTesting$runTests: {
-		Kind: "Request",
+	ExtHostTesting$runTests: ExtHostTestingRunTestsRoute(),
 
-		Proxy: "$runControllerTests",
+	ExtHostTesting$runControllerTests: TestingRunControllerTestsRoute(),
 
-		Run: async (Payload: any, State: ReverseState) =>
-			RunControllerTestsOf(
-				State,
+	ExtHostDebug$startDASession: DebugStartDebugAdapterSessionRoute(),
 
-				Payload,
+	ExtHostDebug$stopDASession: DebugStopDebugAdapterSessionRoute(),
 
-				"ExtHostTesting$runTests",
-			),
+	ExtHostDebug$sendDAPRequest: DebugSendDebugAdapterProtocolRequestRoute(),
 
-		Shape: "ExtHostTesting",
-	},
+	ExtHostTreeView$getTreeItem: ExtHostTreeViewGetTreeItemRoute(),
 
-	ExtHostTesting$runControllerTests: {
-		Kind: "Request",
-
-		Proxy: "$runControllerTests",
-
-		Run: async (Payload: any, State: ReverseState) =>
-			RunControllerTestsOf(
-				State,
-
-				Payload,
-
-				"ExtHostTesting$runControllerTests",
-			),
-
-		Shape: "ExtHostTesting",
-	},
-
-	ExtHostDebug$startDASession: {
-		Kind: "Request",
-
-		Proxy: "$startDASession",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostDebug$startDASession";
-
-			let HandleRaw: any;
-
-			let SessionRaw: any;
-
-			if (Array.isArray(Payload)) {
-				HandleRaw = Payload[0];
-
-				SessionRaw = Payload[1];
-			} else if (Payload && typeof Payload === "object") {
-				HandleRaw = Payload.debugAdapterHandle ?? Payload.handle;
-
-				SessionRaw = Payload.sessionDto ?? Payload.session;
-			}
-
-			const Handle = DebugHandleOf(HandleRaw, Method);
-
-			const Session = DebugSessionDTOOf(SessionRaw, Method);
-
-			return ProxyOf(State, "ExtHostDebugService").$startDASession(
-				Handle,
-
-				Session,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebug$stopDASession: {
-		Kind: "Request",
-
-		Proxy: "$stopDASession",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = DebugHandleOf(
-				Array.isArray(Payload)
-					? Payload[0]
-					: (Payload?.debugAdapterHandle ??
-							Payload?.handle ??
-							Payload),
-
-				"ExtHostDebug$stopDASession",
-			);
-
-			return ProxyOf(State, "ExtHostDebugService").$stopDASession(Handle);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebug$sendDAPRequest: {
-		Kind: "Request",
-
-		Proxy: "$sendDAMessage",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, Message } = DebugAdapterMessageOf(
-				Payload,
-
-				"ExtHostDebug$sendDAPRequest",
-			);
-
-			await ProxyOf(State, "ExtHostDebugService").$sendDAMessage(
-				Handle,
-
-				Message,
-			);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostTreeView$getTreeItem: {
-		Kind: "Request",
-
-		Proxy: "$resolve",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Method = "ExtHostTreeView$getTreeItem";
-
-			const ViewIDRaw = Array.isArray(Payload)
-				? Payload[0]
-				: (Payload?.viewId ??
-					Payload?.view_identifier ??
-					Payload?.viewID);
-
-			if (
-				(typeof ViewIDRaw !== "string" &&
-					typeof ViewIDRaw !== "number") ||
-				String(ViewIDRaw).length === 0
-			) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingViewID:${Method}`,
-				);
-			}
-
-			const Handle = TreeItemHandleOf(Payload);
-
-			if (!Handle) {
-				throw new gRPCError(
-					gRPCStatus.InvalidArgument,
-
-					`Cocoon:Reverse:MissingTreeItemHandle:${Method}`,
-				);
-			}
-
-			return TreeItemOf(
-				await ProxyOf(State, "ExtHostTreeViews").$resolve(
-					String(ViewIDRaw),
-
-					Handle,
-
-					CancellationTokenStub,
-				),
-			);
-		},
-
-		Shape: "ExtHostTreeViews",
-	},
-
-	ExtHostWebviewPanels$deserializeWebviewPanel: {
-		Kind: "Request",
-
-		Proxy: "$deserializeWebviewPanel",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, InitData, Position, ViewType } =
-				DeserializeWebviewPanelOf(
-					Payload,
-
-					"ExtHostWebviewPanels$deserializeWebviewPanel",
-				);
-
-			const Result = await ProxyOf(
-				State,
-
-				"ExtHostWebviewPanels",
-			).$deserializeWebviewPanel(
-				Handle,
-
-				ViewType,
-
-				InitData,
-
-				Position,
-			);
-
-			NoteWebviewResolved(State, {
-				Handle,
-
-				Kind: "panel",
-
-				Position,
-
-				Title: InitData?.title ?? "",
-
-				ViewType,
-			});
-
-			return Result;
-		},
-
-		Shape: "ExtHostWebviewPanels",
-	},
+	ExtHostWebviewPanels$deserializeWebviewPanel: DeserializeWebviewPanelRoute(),
 
 	// Vanilla workbench-originated alias for the Mountain legacy route above.
-	ExtHostDocumentContentProviders$provideTextDocumentContent: {
-		Kind: "Request",
 
-		Proxy: "$provideTextDocumentContent",
-
-		Run: (Payload: any, State: ReverseState) =>
-			ReverseRequests["$provideTextDocumentContent"]!.Run(Payload, State),
-
-		Shape: "ExtHostDocumentContentProviders",
-	},
+	ExtHostDocumentContentProviders$provideTextDocumentContent: ExtHostDocumentContentProvidersProvideTextDocumentContentRoute(),
 
 	// =====================================================================
 	// Vanilla ExtHostDebugService request names (debug flow).
@@ -2279,356 +291,36 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// `ExtHostDebug$*` names above stay as aliases.
 	// =====================================================================
 
-	ExtHostDebugService$resolveDebugConfiguration: {
-		Kind: "Request",
+	ExtHostDebugService$resolveDebugConfiguration: DebugServiceResolveDebugConfigurationRoute(),
 
-		Proxy: "$resolveDebugConfiguration",
+	ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables: DebugServiceResolveDebugConfigurationWithSubstitutedVariablesRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, FolderURI, Configuration } =
-				DebugResolveArgumentsOf(
-					Payload,
+	ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables: DebugResolveDebugConfigurationWithSubstitutedVariablesRoute(),
 
-					"ExtHostDebugService$resolveDebugConfiguration",
-				);
+	ExtHostDebugService$provideDebugConfigurations: DebugServiceProvideDebugConfigurationsRoute(),
 
-			return ProxyOf(
-				State,
+	ExtHostDebug$provideDebugConfigurations: DebugProvideDebugConfigurationsRoute(),
 
-				"ExtHostDebugService",
-			).$resolveDebugConfiguration(
-				Handle,
+	ExtHostDebugService$provideDebugAdapter: DebugServiceProvideDebugAdapterRoute(),
 
-				FolderURI,
+	ExtHostDebugService$startDASession: DebugServiceStartDebugAdapterSessionRoute(),
 
-				Configuration,
+	ExtHostDebugService$stopDASession: DebugServiceStopDebugAdapterSessionRoute(),
 
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables: {
-		Kind: "Request",
-
-		Proxy: "$resolveDebugConfigurationWithSubstitutedVariables",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, FolderURI, Configuration } =
-				DebugResolveArgumentsOf(
-					Payload,
-
-					"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
-				);
-
-			return ProxyOf(
-				State,
-
-				"ExtHostDebugService",
-			).$resolveDebugConfigurationWithSubstitutedVariables(
-				Handle,
-
-				FolderURI,
-
-				Configuration,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables: {
-		Kind: "Request",
-
-		Proxy: "$resolveDebugConfigurationWithSubstitutedVariables",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, FolderURI, Configuration } =
-				DebugResolveArgumentsOf(
-					Payload,
-
-					"ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables",
-				);
-
-			return ProxyOf(
-				State,
-
-				"ExtHostDebugService",
-			).$resolveDebugConfigurationWithSubstitutedVariables(
-				Handle,
-
-				FolderURI,
-
-				Configuration,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$provideDebugConfigurations: {
-		Kind: "Request",
-
-		Proxy: "$provideDebugConfigurations",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, FolderURI } = DebugConfigurationsArgumentsOf(
-				Payload,
-
-				"ExtHostDebugService$provideDebugConfigurations",
-			);
-
-			return ProxyOf(
-				State,
-
-				"ExtHostDebugService",
-			).$provideDebugConfigurations(
-				Handle,
-
-				FolderURI,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebug$provideDebugConfigurations: {
-		Kind: "Request",
-
-		Proxy: "$provideDebugConfigurations",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, FolderURI } = DebugConfigurationsArgumentsOf(
-				Payload,
-
-				"ExtHostDebug$provideDebugConfigurations",
-			);
-
-			return ProxyOf(
-				State,
-
-				"ExtHostDebugService",
-			).$provideDebugConfigurations(
-				Handle,
-
-				FolderURI,
-
-				CancellationTokenStub,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$provideDebugAdapter: {
-		Kind: "Request",
-
-		Proxy: "$provideDebugAdapter",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, Session } = DebugSessionArgumentsOf(
-				Payload,
-
-				"ExtHostDebugService$provideDebugAdapter",
-			);
-
-			return ProxyOf(State, "ExtHostDebugService").$provideDebugAdapter(
-				Handle,
-
-				Session,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$startDASession: {
-		Kind: "Request",
-
-		Proxy: "$startDASession",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, Session } = DebugSessionArgumentsOf(
-				Payload,
-
-				"ExtHostDebugService$startDASession",
-			);
-
-			return ProxyOf(State, "ExtHostDebugService").$startDASession(
-				Handle,
-
-				Session,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$stopDASession: {
-		Kind: "Request",
-
-		Proxy: "$stopDASession",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Handle = DebugStopHandleOf(
-				Payload,
-
-				"ExtHostDebugService$stopDASession",
-			);
-
-			return ProxyOf(State, "ExtHostDebugService").$stopDASession(Handle);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$sendDAMessage: {
-		Kind: "Request",
-
-		Proxy: "$sendDAMessage",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { Handle, Message } = DebugAdapterMessageOf(
-				Payload,
-
-				"ExtHostDebugService$sendDAMessage",
-			);
-
-			await ProxyOf(State, "ExtHostDebugService").$sendDAMessage(
-				Handle,
-
-				Message,
-			);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
+	ExtHostDebugService$sendDAMessage: DebugServiceSendDebugAdapterMessageRoute(),
 
 	// Void ext-host debug methods may also be sent as `cocoon:request` by the
 	// workbench; accept them under the vanilla name in this table too.
-	ExtHostDebugService$acceptDebugSessionStarted: {
-		Kind: "Request",
 
-		Proxy: "$acceptDebugSessionStarted",
+	ExtHostDebugService$acceptDebugSessionStarted: AcceptDebugSessionStartedRoute(),
 
-		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDTOOf(
-				Payload,
+	ExtHostDebugService$acceptDebugSessionTerminated: AcceptDebugSessionTerminatedRoute(),
 
-				"ExtHostDebugService$acceptDebugSessionStarted",
-			);
+	ExtHostDebugService$acceptStackFrameFocus: AcceptStackFrameFocusRoute(),
 
-			await ProxyOf(
-				State,
+	ExtHostDebugService$substituteVariables: DebugServiceSubstituteVariablesRoute(),
 
-				"ExtHostDebugService",
-			).$acceptDebugSessionStarted(Session);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$acceptDebugSessionTerminated: {
-		Kind: "Request",
-
-		Proxy: "$acceptDebugSessionTerminated",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Session = DebugSessionDTOOf(
-				Payload,
-
-				"ExtHostDebugService$acceptDebugSessionTerminated",
-			);
-
-			await ProxyOf(
-				State,
-
-				"ExtHostDebugService",
-			).$acceptDebugSessionTerminated(Session);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$acceptStackFrameFocus: {
-		Kind: "Request",
-
-		Proxy: "$acceptStackFrameFocus",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const Focus = FocusDTOOf(
-				Payload,
-
-				"ExtHostDebugService$acceptStackFrameFocus",
-			);
-
-			await ProxyOf(State, "ExtHostDebugService").$acceptStackFrameFocus(
-				Focus,
-			);
-
-			return undefined;
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebugService$substituteVariables: {
-		Kind: "Request",
-
-		Proxy: "$substituteVariables",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { FolderURI, Configuration } = DebugSubstituteArgumentsOf(
-				Payload,
-
-				"ExtHostDebugService$substituteVariables",
-			);
-
-			return ProxyOf(State, "ExtHostDebugService").$substituteVariables(
-				FolderURI,
-
-				Configuration,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
-
-	ExtHostDebug$substituteVariables: {
-		Kind: "Request",
-
-		Proxy: "$substituteVariables",
-
-		Run: async (Payload: any, State: ReverseState) => {
-			const { FolderURI, Configuration } = DebugSubstituteArgumentsOf(
-				Payload,
-
-				"ExtHostDebug$substituteVariables",
-			);
-
-			return ProxyOf(State, "ExtHostDebugService").$substituteVariables(
-				FolderURI,
-
-				Configuration,
-			);
-		},
-
-		Shape: "ExtHostDebugService",
-	},
+	ExtHostDebug$substituteVariables: DebugSubstituteVariablesRoute(),
 
 	...LanguageFeatureRequests(),
 

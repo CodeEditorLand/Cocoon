@@ -24,40 +24,46 @@
  *   histogram (single wall-clock elapsed per call).
  * - Budgets are generous enough for loaded CI machines; the gate catches
  *   order-of-magnitude regressions, not micro-jitter.
+ *
+ * The test bodies, environment guard, live server interface and route
+ * fixture live in `Test/Latency/`; this module is the thin Vitest router
+ * that registers them.
  */
 
-import * as http2 from "node:http2";
+import { afterEach, describe, it } from "vitest";
 
-import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import LatencyBudgetsTest from "./Latency/Function/LatencyBudgets.js";
 
-import { afterEach, describe, expect, it } from "vitest";
+import LiveRelayTest from "./Latency/Function/LiveRelay.js";
 
-import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
+import MainContextDispatchTest from "./Latency/Function/MainContextDispatch.js";
 
-import { LatencyBudgets, Measure } from "../Source/Protocol/Latency.js";
+import MeasureTest from "./Latency/Function/Measure.js";
 
-import {
-	NewLedger,
-	RegisterMainContext,
-} from "../Source/Protocol/MainContext.js";
+import ResetEnvironment from "./Latency/Function/ResetEnvironment.js";
 
-import { CreateRelay } from "../Source/Protocol/Relay.js";
+afterEach(ResetEnvironment);
 
-/** Explicit Mountain route fixture for transport latency measurement. */
-const MountainRoute = CreateReplyRoute({
-	Deferred: false,
+describe("Latency budget gate", () => {
+	it("budgets are declared in one table", LatencyBudgetsTest);
 
-	MountainForward: true,
+	it(
+		"Measure reports monotonic uptime and ignores wall-clock jumps",
 
-	MountainReply: "RelayResult",
+		MeasureTest,
+	);
 
-	Owner: "Mountain",
+	it(
+		"in-process MainContext dispatch stays within DispatchMs",
 
-	RawRelay: false,
+		MainContextDispatchTest,
+	);
 
-	Reason: "test: explicit Mountain route for Relay transport",
+	it(
+		"live HTTP/2 Relay calls stay within their budgets",
 
-	Register: false,
+		LiveRelayTest,
 
-	StockReply: "None",
+		30000,
+	);
 });

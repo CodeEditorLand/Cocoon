@@ -55,8 +55,87 @@
  *
  * - The HTTP/2 session is mocked; no live Mountain gRPC server is contacted.
  * - TLS (`MOUNTAIN_ENABLE_TLS`) is not exercised here.
+ *
+ * The test bodies, environment guard and route fixture live in `Test/Relay/`;
+ * this module is the thin Vitest router that registers them.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, it } from "vitest";
 
-import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
+import BridgePolicyTest from "./Relay/Function/BridgePolicy.js";
+
+import CreateRelayTest from "./Relay/Function/CreateRelay.js";
+
+import DisabledPolicyTest from "./Relay/Function/DisabledPolicy.js";
+
+import LoopbackBridgePolicyTest from "./Relay/Function/LoopbackBridgePolicy.js";
+
+import RelayAddressAndRelayMethodTest from "./Relay/Function/RelayAddressAndRelayMethod.js";
+
+import RelayParametersTest from "./Relay/Function/RelayParameters.js";
+
+import RejectFailuresTest from "./Relay/Function/RejectFailures.js";
+
+import RemotePolicyTest from "./Relay/Function/RemotePolicy.js";
+
+import ResetEnvironment from "./Relay/Function/ResetEnvironment.js";
+
+import RoutePolicyTest from "./Relay/Function/RoutePolicy.js";
+
+import ShowTextDocumentResolverTest from "./Relay/Function/ShowTextDocumentResolver.js";
+
+import WireCodecTest from "./Relay/Function/WireCodec.js";
+
+afterEach(ResetEnvironment);
+
+describe("Relay transport", () => {
+	it(
+		"RelayAddress and RelayMethod map the transport contract",
+
+		RelayAddressAndRelayMethodTest,
+	);
+
+	it(
+		"RelayParameters normalizes positional arguments for Mountain",
+
+		RelayParametersTest,
+	);
+
+	it("GenericRequest/GenericResponse wire codec round-trips", WireCodecTest);
+
+	it(
+		"CreateRelay posts a gRPC generic request and resolves the JSON result",
+
+		CreateRelayTest,
+	);
+
+	it(
+		"CreateRelay maps showTextDocument replies to the ext-host editor id",
+
+		ShowTextDocumentResolverTest,
+	);
+
+	it("CreateRelay rejects explicit failures", RejectFailuresTest);
+
+	it(
+		"route policy table mirrors Vine and infers dimensions",
+
+		RoutePolicyTest,
+	);
+
+	it(
+		"Loopback and Bridge policies refuse non-loopback and missing token before socket",
+
+		LoopbackBridgePolicyTest,
+	);
+
+	it("Disabled policy refuses before socket", DisabledPolicyTest);
+
+	it("Bridge policy connects over loopback with token", BridgePolicyTest);
+
+	it(
+		"Remote policy requires TLS, CA and token and allows non-loopback",
+
+		RemotePolicyTest,
+	);
+});

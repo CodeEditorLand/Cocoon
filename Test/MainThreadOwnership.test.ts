@@ -9,347 +9,197 @@
  *   generated upstream rows are `StockRenderer`, Promise-returning rows carry
  *   `StockReply = AwaitRenderer` and `RequiresReplyRouting = true`, and unknown
  *   methods are explicit `Unclassified` decisions (never an implicit `Split`).
+ *   Diagnostics and decoration methods stay `StockRenderer` on surface and raw
+ *   lookups; non-MainThread surfaces forward to Mountain; raw methods shared by
+ *   rows with conflicting reply contracts are explicit `Unclassified`
+ *   stock-only raw relay while an unambiguous raw request/result method keeps
+ *   its `RawMethodContract`; `RawRelay` and `MountainForward` stay mutually
+ *   exclusive for every generated row and raw contract.
  * - `ShouldRelayExtHostFrame` / `QueueExtHostReply` relay stock-owned raw frames
- *   (including CSS document symbols) and withhold Mountain-owned frames.
+ *   (including CSS document symbols) byte-identically, encode the
+ *   `extensionHostMessage` payload byte-identically to `JSON.stringify`,
+ *   quarantine malformed frames before the ownership filter, drop handshake
+ *   bytes, and withhold Mountain-owned frames.
  * - `CreateRelay` uses the shared reply route: non-AwaitRenderer StockRenderer
  *   rows return resolved `undefined` without contacting Mountain; AwaitRenderer
  *   rows use the renderer reply path with an attached ext-host sink and are
  *   refused with a typed `NoRendererSink` error when no renderer relay sink is
- *   attached (never forwarded to Mountain).
+ *   attached (never forwarded to Mountain); ownership counters report stock
+ *   short-circuits, no-renderer refusals and Mountain forwards; stock-owned
+ *   decoration registrations are not captured for the Sky aggregate provider.
+ * - Every stock-owned `AwaitRenderer` row is refused without a renderer sink
+ *   and a `MountainForward=false` row is never forwarded; with a renderer sink
+ *   attached every row answers.
+ * - `MUST` reset the Server reply queue, reply-routing state, renderer
+ *   availability and suppressed handles before every test, and restore
+ *   `process.env` and the Vitest module graph after every test.
+ *
+ * ## Limits
+ *
+ * - `RelayNotificationToMountain` and the Relay transport `Shared` flow are
+ *   mocked; no live Mountain gRPC server is contacted.
+ * - Raw frames are synthetic simple-JSON RPCProtocol frames and the generated
+ *   rows are read from the checked-in `Source/Protocol/Generated/` projection.
+ *
+ * The test bodies, environment/state guards and route fixture live in
+ * `Test/MainThreadOwnership/`; this module is the thin Vitest router that
+ * registers them.
  */
 
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, it } from "vitest";
 
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import ClassifyDiagnosticsAndDecorationsTest from "./MainThreadOwnership/Function/ClassifyDiagnosticsAndDecorations.js";
 
-import {
-	MainThreadMethodRows,
-	MainThreadRawMethodContracts,
-} from "../Source/Protocol/Generated/MainThreadProtocol.js";
-import ShouldRelayExtHostFrame, {
-	ResetSuppressedExtHostHandles,
-} from "../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-import {
-	LookupMainThreadOwnership,
-	MainThreadOwnershipCounts,
-	ShouldForwardToMountain,
-	ShouldRelayToRenderer,
-} from "../Source/Protocol/Ownership/SurfaceDescriptorOwnership.js";
-import {
-	DecorationProviderEntries,
-	ResetRelayState,
-} from "../Source/Protocol/Relay.js";
-import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-import {
-	RegisterExtHostShape,
-	ReplyRoutingSnapshot,
-	ResetReplyRouting,
-	ResolveReplyDisposition,
-	ResolveReplyRoute,
-	SetRendererRelayAvailable,
-} from "../Source/Protocol/Reply.js";
-import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
-import AttachExtHost from "../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
+import ClassifyUnclassifiedAndMountainSurfacesTest from "./MainThreadOwnership/Function/ClassifyUnclassifiedAndMountainSurfaces.js";
+
+import ClearSuppressedHandlesTest from "./MainThreadOwnership/Function/ClearSuppressedHandles.js";
+
+import CountOwnershipContractTest from "./MainThreadOwnership/Function/CountOwnershipContract.js";
+
+import CreateRelayRendererReplyPathTest from "./MainThreadOwnership/Function/CreateRelayRendererReplyPath.js";
+
+import CreateRelaySharedReplyRouteTest from "./MainThreadOwnership/Function/CreateRelaySharedReplyRoute.js";
+
+import EncodeExtensionHostMessagePayloadTest from "./MainThreadOwnership/Function/EncodeExtensionHostMessagePayload.js";
+
+import IgnoreStockDecorationCaptureTest from "./MainThreadOwnership/Function/IgnoreStockDecorationCapture.js";
+
+import KeepRelayAndMountainForwardExclusiveTest from "./MainThreadOwnership/Function/KeepRelayAndMountainForwardExclusive.js";
+
+import QuarantineMalformedFramesTest from "./MainThreadOwnership/Function/QuarantineMalformedFrames.js";
+
+import RefuseEveryAwaitRendererRowTest from "./MainThreadOwnership/Function/RefuseEveryAwaitRendererRow.js";
+
+import RelayRawExtHostFramesTest from "./MainThreadOwnership/Function/RelayRawExtHostFrames.js";
+
+import RelayStockContractFramesTest from "./MainThreadOwnership/Function/RelayStockContractFrames.js";
+
+import ReportOwnershipCountersTest from "./MainThreadOwnership/Function/ReportOwnershipCounters.js";
+
+import ResetEnvironment from "./MainThreadOwnership/Function/ResetEnvironment.js";
+
+import ResetOnAttachAndDetachTest from "./MainThreadOwnership/Function/ResetOnAttachAndDetach.js";
+
+import ResetTestState from "./MainThreadOwnership/Function/ResetTestState.js";
+
+import ResolveReplyRoutesFromGeneratedContractTest from "./MainThreadOwnership/Function/ResolveReplyRoutesFromGeneratedContract.js";
+
+import ResolveRequestResultWiresTest from "./MainThreadOwnership/Function/ResolveRequestResultWires.js";
+
+import ShortCircuitStockRendererMethodsTest from "./MainThreadOwnership/Function/ShortCircuitStockRendererMethods.js";
+
+beforeEach(ResetTestState);
+
+afterEach(ResetEnvironment);
 
 describe("MainThread ownership policy", () => {
-	afterAll(() => {
-		ResetSuppressedExtHostHandles();
+	it(
+		"counts the explicit contract and classifies all 35 language registrations as StockRenderer",
 
-		SetRendererRelayAvailable(false);
-	});
+		CountOwnershipContractTest,
+	);
 
-	beforeEach(() => {
-		ResetReplyRouting();
+	it(
+		"classifies diagnostics and decoration methods as StockRenderer",
 
-		SetRendererRelayAvailable(false);
-	});
+		ClassifyDiagnosticsAndDecorationsTest,
+	);
 
-	it("counts the explicit contract and classifies all 35 language registrations as StockRenderer", () => {
-		const LanguageRows = Object.values(MainThreadMethodRows).filter(
-			(Row) =>
-				Row.Shape === "MainThreadLanguageFeaturesShape" && Row.Register,
-		);
+	it(
+		"marks non-upstream methods Unclassified and non-MainThread surfaces Mountain",
 
-		expect(LanguageRows).toHaveLength(35);
+		ClassifyUnclassifiedAndMountainSurfacesTest,
+	);
 
-		for (const Row of LanguageRows) {
-			expect(Row.Owner).toBe("StockRenderer");
+	it(
+		"emits an explicit stock contract for request/result wires without Mountain forwarding",
 
-			expect(Row.RawRelay).toBe(true);
+		ResolveRequestResultWiresTest,
+	);
 
-			expect(Row.MountainForward).toBe(false);
+	it(
+		"keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
 
-			const Decision = LookupMainThreadOwnership(
-				"ExtHostRPC/MainThreadLanguageFeaturesShape",
+		KeepRelayAndMountainForwardExclusiveTest,
+	);
 
-				Row.Method,
-			);
+	it(
+		"resolves reply routes only from the explicit generated contract",
 
-			expect(Decision.Classification).toBe("Row");
+		ResolveReplyRoutesFromGeneratedContractTest,
+	);
 
-			expect(Decision.Owner).toBe("StockRenderer");
+	it(
+		"relays stock-owned raw frames and withholds Mountain-owned frames",
 
-			expect(Decision.RawRelay).toBe(true);
+		RelayRawExtHostFramesTest,
+	);
 
-			expect(Decision.MountainForward).toBe(false);
+	it(
+		"CreateRelay uses the shared reply route and refuses a renderer-reply row with no renderer sink",
 
-			expect(ShouldRelayToRenderer(Decision)).toBe(true);
+		CreateRelaySharedReplyRouteTest,
+	);
+});
 
-			expect(ShouldForwardToMountain(Decision)).toBe(false);
-		}
+describe("raw ext-host frame ownership filter", () => {
+	it(
+		"encodes the extension-host message payload byte-identically to JSON.stringify",
 
-		expect(MainThreadOwnershipCounts.MethodCount).toBe(
-			Object.keys(MainThreadMethodRows).length,
-		);
+		EncodeExtensionHostMessagePayloadTest,
+	);
 
-		expect(MainThreadOwnershipCounts.Rows.StockRenderer).toBe(
-			MainThreadOwnershipCounts.MethodCount,
-		);
+	it(
+		"relays every stock-contract frame byte-identically",
 
-		expect(MainThreadOwnershipCounts.RawMethodCount).toBe(
-			Object.keys(MainThreadRawMethodContracts).length,
-		);
+		RelayStockContractFramesTest,
+	);
 
-		const Unknown = LookupMainThreadOwnership(
-			"ExtHostRPC/MainThreadCommandsShape",
+	it(
+		"quarantines malformed frames before the ownership filter and still drops handshake bytes",
 
-			"$notARealGeneratedMethod",
-		);
+		QuarantineMalformedFramesTest,
+	);
 
-		expect(Unknown.Classification).toBe("Unclassified");
+	it("clears suppressed Mountain handles on reset", ClearSuppressedHandlesTest);
 
-		expect(Unknown.Owner).toBe("Unclassified");
+	it(
+		"resets ownership state when the ext-host sink attaches and detaches",
 
-		expect(Unknown.RawRelay).toBe(true);
+		ResetOnAttachAndDetachTest,
+	);
+});
 
-		expect(Unknown.MountainForward).toBe(false);
-	});
+describe("CreateRelay ownership forwarding", () => {
+	it(
+		"returns resolved undefined without contacting Mountain for StockRenderer methods",
 
-	it("keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract", () => {
-		for (const Row of Object.values(MainThreadMethodRows)) {
-			expect(Row.RawRelay && Row.MountainForward).toBe(false);
+		ShortCircuitStockRendererMethodsTest,
+	);
 
-			const Decision = LookupMainThreadOwnership(
-				`ExtHostRPC/${Row.Shape}`,
+	it(
+		"does not record stock-owned decoration handles for the Sky aggregate provider",
 
-				Row.Method,
-			);
+		IgnoreStockDecorationCaptureTest,
+	);
 
-			expect(Decision.RawRelay && Decision.MountainForward).toBe(false);
+	it(
+		"reports stock short-circuits, no-renderer refusals, and Mountain forwards in the ownership counters",
 
-			expect(ShouldRelayToRenderer(Decision)).toBe(Decision.RawRelay);
+		ReportOwnershipCountersTest,
+	);
 
-			expect(ShouldForwardToMountain(Decision)).toBe(
-				Decision.MountainForward,
-			);
-		}
+	it(
+		"refuses stock AwaitRenderer rows without a renderer sink, forwards non-MainThread calls, and uses the renderer reply path with a sink",
 
-		for (const Contract of Object.values(MainThreadRawMethodContracts)) {
-			expect(Contract.RawRelay && Contract.MountainForward).toBe(false);
-		}
-
-		for (const Method of Object.keys(MainThreadRawMethodContracts)) {
-			const Contract = LookupMainThreadOwnership(undefined, `$${Method}`);
-
-			expect(Contract.RawRelay && Contract.MountainForward).toBe(false);
-		}
-
-		expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(
-			0,
-		);
-
-		expect(
-			MainThreadOwnershipCounts.RawRelayAndMountainForwardRawMethods,
-		).toBe(0);
-	});
-
-	it("resolves reply routes only from the explicit generated contract", () => {
-		const Route = ResolveReplyRoute(
-			"ExtHostRPC/MainThreadCommandsShape",
-
-			"$executeCommand",
-		);
-
-		expect(Route.Body.Owner).toBe("StockRenderer");
-
-		expect(Route.Body.RawRelay).toBe(true);
-
-		expect(Route.Body.MountainForward).toBe(false);
-
-		expect(Route.Body.StockReply).toBe("AwaitRenderer");
-
-		expect(Route.Body.Deferred).toBe(true);
-
-		const MountainRoute = ResolveReplyRoute(
-			"ExtHostRPC/ExtHostLanguageFeaturesShape",
-
-			"$provideHover",
-		);
-
-		expect(MountainRoute.Body.Owner).toBe("Mountain");
-
-		expect(MountainRoute.Body.MountainForward).toBe(true);
-
-		expect(MountainRoute.Body.RawRelay).toBe(false);
-
-		const Unknown = ResolveReplyRoute(
-			"ExtHostRPC/MainThreadCommandsShape",
-
-			"$notARealGeneratedMethod",
-		);
-
-		expect(Unknown.Body.Owner).toBe("Unclassified");
-
-		expect(Unknown.Body.RawRelay).toBe(true);
-
-		expect(Unknown.Body.MountainForward).toBe(false);
-
-		for (const Row of Object.values(MainThreadMethodRows)) {
-			const Resolution = ResolveReplyRoute(
-				`ExtHostRPC/${Row.Shape}`,
-
-				Row.Method,
-			);
-
-			const Decision = LookupMainThreadOwnership(
-				`ExtHostRPC/${Row.Shape}`,
-
-				Row.Method,
-			);
-
-			expect(Resolution.Body.Owner).toBe(Decision.Owner);
-
-			expect(Resolution.Body.RawRelay).toBe(Decision.RawRelay);
-
-			expect(Resolution.Body.MountainForward).toBe(
-				Decision.MountainForward,
-			);
-
-			expect(Resolution.Body.StockReply).toBe(Decision.StockReply);
-		}
-
-		SetRendererRelayAvailable(false);
-
-		expect(
-			ResolveReplyDisposition(
-				ResolveReplyRoute(
-					"ExtHostRPC/MainThreadStatusBarShape",
-
-					"$setEntry",
-				),
-			),
-		).toBe("Answer");
-
-		expect(
-			ResolveReplyDisposition(
-				ResolveReplyRoute(
-					"ExtHostRPC/MainThreadCommandsShape",
-
-					"$executeCommand",
-				),
-			),
-		).toBe("RefuseNoRenderer");
-
-		expect(
-			ResolveReplyDisposition(
-				ResolveReplyRoute(
-					"ExtHostRPC/ExtHostLanguageFeaturesShape",
-
-					"$provideHover",
-				),
-			),
-		).toBe("ForwardMountain");
-
-		SetRendererRelayAvailable(true);
-
-		expect(
-			ResolveReplyDisposition(
-				ResolveReplyRoute(
-					"ExtHostRPC/MainThreadCommandsShape",
-
-					"$executeCommand",
-				),
-			),
-		).toBe("Answer");
-	});
-
-	it("relays stock-owned raw frames and withholds Mountain-owned frames", () => {
-		RegisterExtHostShape({
-			ExtHostLanguageFeaturesShape: { nid: 8 },
-
-			MainThreadCommandsShape: { nid: 7 },
-		});
-
-		const Frame = (
-			RequestID: number,
-
-			RPCID: number,
-
-			Method: string,
-
-			Arguments: unknown[] = [],
-		): Uint8Array => {
-			const MethodBytes = Buffer.from(Method, "utf8");
-
-			const ArgumentBytes = Buffer.from(
-				JSON.stringify(Arguments),
-
-				"utf8",
-			);
-
-			const Bytes = new Uint8Array(
-				5 + 1 + 1 + MethodBytes.length + 4 + ArgumentBytes.length,
-			);
-
-			Bytes[0] = 1;
-
-			Bytes.writeUInt32BE(RequestID, 1);
-
-			Bytes[5] = RPCID;
-
-			Bytes[6] = MethodBytes.length;
-
-			Bytes.set(MethodBytes, 7);
-
-			const Offset = 7 + MethodBytes.length;
-
-			Bytes.writeUInt32BE(ArgumentBytes.length, Offset);
-
-			Bytes.set(ArgumentBytes, Offset + 4);
-
-			return Bytes;
-		};
-
-		expect(
-			ShouldRelayExtHostFrame(Frame(101, 7, "$executeCommand", ["cmd"])),
-		).toBe(true);
-
-		expect(
-			ShouldRelayExtHostFrame(Frame(102, 8, "$provideHover", [])),
-		).toBe(false);
-
-		ResetSuppressedExtHostHandles();
-	});
-
-	it("CreateRelay uses the shared reply route and refuses a renderer-reply row with no renderer sink", async () => {
-		const Relay = CreateRelay();
-
-		SetRendererRelayAvailable(false);
-
-		await expect(
-			Relay("ExtHostRPC/MainThreadCommandsShape", "$executeCommand", [
-				"cmd",
-			]),
-		).rejects.toThrow(/NoRendererSink/);
-
-		await expect(
-			Relay("ExtHostRPC/MainThreadStatusBarShape", "$setEntry", [7, {}]),
-		).resolves.toBeUndefined();
-
-		expect(AttachExtHost).toBeTypeOf("function");
-
-		expect(DecorationProviderEntries().length).toBeGreaterThanOrEqual(0);
-	});
+		CreateRelayRendererReplyPathTest,
+	);
+});
+
+describe("reply disposition negative controls", () => {
+	it(
+		"refuses every stock-owned AwaitRenderer row without a renderer sink and never forwards a MountainForward=false row",
+
+		RefuseEveryAwaitRendererRowTest,
+	);
 });

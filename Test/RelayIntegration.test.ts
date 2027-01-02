@@ -26,9 +26,21 @@
  *   `http2.createSecureServer`, sets `MOUNTAIN_ENABLE_TLS=1` +
  *   `MOUNTAIN_TLS_CA` + token, and asserts the TLS handshake resolves; missing
  *   TLS, missing CA and unreadable CA reject before connect.
+ * - `Relay executeCommand/provideHover/provideCompletionItems stay within
+ *   latency budget`: R3 loopback forwards the three mapped methods and each
+ *   completes under the per-call latency budget.
  * - `Disabled routes R1/R2/R4 refuse before socket`: with a live server
  *   running, R1/R2/R4 reject `Relay:Policy:Disabled:<route>` and the server
  *   sees zero requests.
+ * - `R3 loopback forwards one Vine.CocoonService request and resolves the JSON
+ *   result`: starts a real `node:http2` server on `127.0.0.1`, sets `LandRoute`
+ *   to R3, `LAND_MOUNTAIN_GRPC` and `VINE_AUTH_TOKEN`, creates the Relay hook
+ *   with an explicit loopback `Address`, and asserts one
+ *   `/Vine.CocoonService/ProcessMountainRequest` request carrying the token
+ *   resolves the JSON result before restoring the environment.
+ * - `R1 refuses a disabled route before any socket opens`: sets `LandRoute` to
+ *   R1 with an explicit hook `Address`/`Token` and asserts
+ *   `Relay:Policy:Disabled:R1` rejects before any connect.
  * - `MUST` restore `process.env` after every test and close every server.
  *
  * ## Limits
@@ -37,170 +49,78 @@
  *   `GenericRequest`/`GenericResponse`, no protobuf runtime), not Mountain.
  * - Remote TLS is exercised over `127.0.0.1` (policy still requires TLS + CA);
  *   non-loopback allowance is asserted at the policy layer.
+ *
+ * The test bodies, environment guard, live server and route fixture live in
+ * `Test/RelayIntegration/`; this module is the thin Vitest router that
+ * registers them.
  */
 
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import * as http2 from "node:http2";
-import os from "node:os";
-import path from "node:path";
+import { afterEach, describe, it } from "vitest";
 
-import { afterEach, describe, expect, it } from "vitest";
+import BridgeRouteHandshakeTest from "./RelayIntegration/Function/BridgeRouteHandshake.js";
 
-import EncodeResponse from "../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-import Frame from "../Source/Protocol/Relay/Function/Codec/Frame.js";
-import CreateRelay from "../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-import { CreateReplyRoute } from "../Source/Protocol/Reply/Interface/ReplyRoute.js";
+import DisabledRouteBeforeSocketTest from "./RelayIntegration/Function/DisabledRouteBeforeSocket.js";
 
-const Saved = new Map<string, string | undefined>();
+import DisabledRoutesTest from "./RelayIntegration/Function/DisabledRoutes.js";
 
-function SetEnv(Key: string, Value: string | undefined): void {
-	if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
+import LoopbackForwardTest from "./RelayIntegration/Function/LoopbackForward.js";
 
-	if (Value === undefined) delete process.env[Key];
-	else process.env[Key] = Value;
-}
+import LoopbackRoutesHandshakeTest from "./RelayIntegration/Function/LoopbackRoutesHandshake.js";
 
-function RestoreEnv(): void {
-	for (const [Key, Value] of Saved) {
-		if (Value === undefined) delete process.env[Key];
-		else process.env[Key] = Value;
-	}
+import RelayLatencyBudgetTest from "./RelayIntegration/Function/RelayLatencyBudget.js";
 
-	Saved.clear();
-}
+import RemoteRouteHandshakeTest from "./RelayIntegration/Function/RemoteRouteHandshake.js";
 
-afterEach(() => {
-	RestoreEnv();
-});
+import ResetEnvironment from "./RelayIntegration/Function/ResetEnvironment.js";
 
-const ForwardRoute = CreateReplyRoute({
-	Deferred: false,
+afterEach(ResetEnvironment);
 
-	Method: "$executeCommand",
+describe("Relay live HTTP/2 handshake", () => {
+	it(
+		"Loopback routes R3/R5/R33 handshake against a live HTTP/2 gRPC server",
 
-	MountainForward: true,
+		LoopbackRoutesHandshakeTest,
 
-	MountainReply: "RelayResult",
+		30000,
+	);
 
-	Owner: "Mountain",
+	it(
+		"Bridge route R24 handshakes over loopback with token",
 
-	RawRelay: false,
+		BridgeRouteHandshakeTest,
 
-	Reason: "LookupMainThreadOwnership: test route",
+		30000,
+	);
 
-	Register: false,
+	it(
+		"Remote route R12 handshakes over TLS with CA and token",
 
-	Shape: "MainThreadCommandsShape",
+		RemoteRouteHandshakeTest,
 
-	StockReply: "None",
+		30000,
+	);
+
+	it(
+		"Relay executeCommand/provideHover/provideCompletionItems stay within latency budget",
+
+		RelayLatencyBudgetTest,
+
+		30000,
+	);
+
+	it("Disabled routes R1/R2/R4 refuse before socket", DisabledRoutesTest);
 });
 
 describe("RelayIntegration live loopback handshake", () => {
-	it("R3 loopback forwards one Vine.CocoonService request and resolves the JSON result", async () => {
-		const Requests: Array<{ Path: string; Token: string }> = [];
+	it(
+		"R3 loopback forwards one Vine.CocoonService request and resolves the JSON result",
 
-		const Server = http2.createServer();
+		LoopbackForwardTest,
+	);
 
-		Server.on("stream", (Stream, Headers) => {
-			const Chunks: Buffer[] = [];
+	it(
+		"R1 refuses a disabled route before any socket opens",
 
-			Stream.on("data", (Chunk: Buffer) => {
-				Chunks.push(Chunk);
-			});
-
-			Stream.on("end", () => {
-				Requests.push({
-					Path: String(Headers[":path"]),
-
-					Token: String(Headers["x-vine-auth-token"] ?? ""),
-				});
-
-				const Body = Frame(
-					EncodeResponse(
-						1,
-
-						Buffer.from(JSON.stringify({ ok: true }), "utf8"),
-					),
-				);
-
-				Stream.respond({
-					":status": 200,
-
-					"content-type": "application/grpc",
-
-					"grpc-status": "0",
-				});
-
-				Stream.end(Body);
-			});
-		});
-
-		await new Promise<void>((Resolve) =>
-			Server.listen(0, "127.0.0.1", Resolve),
-		);
-
-		const Address = Server.address();
-
-		if (!Address || typeof Address === "string") throw new Error("no port");
-
-		try {
-			SetEnv("LandRoute", "R3");
-
-			SetEnv("VINE_AUTH_TOKEN", "test-token");
-
-			SetEnv("LAND_MOUNTAIN_GRPC", `127.0.0.1:${Address.port}`);
-
-			SetEnv("MOUNTAIN_GRPC_HOST", undefined);
-
-			SetEnv("MOUNTAIN_GRPC_PORT", undefined);
-
-			const Relay = CreateRelay({ Address: `127.0.0.1:${Address.port}` });
-
-			const Result = await Relay(
-				"ExtHostRPC/MainThreadCommandsShape",
-
-				"$executeCommand",
-
-				["cmd"],
-
-				ForwardRoute,
-			);
-
-			expect(Result).toEqual({ ok: true });
-
-			expect(Requests).toHaveLength(1);
-
-			expect(Requests[0]!.Path).toBe(
-				"/Vine.CocoonService/ProcessMountainRequest",
-			);
-
-			expect(Requests[0]!.Token).toBe("test-token");
-		} finally {
-			RestoreEnv();
-
-			await new Promise<void>((Resolve) => Server.close(() => Resolve()));
-		}
-	});
-
-	it("R1 refuses a disabled route before any socket opens", async () => {
-		SetEnv("LandRoute", "R1");
-
-		const Relay = CreateRelay({
-			Address: "127.0.0.1:1",
-			Token: "test-token",
-		});
-
-		await expect(
-			Relay(
-				"ExtHostRPC/MainThreadCommandsShape",
-
-				"$executeCommand",
-
-				["cmd"],
-
-				ForwardRoute,
-			),
-		).rejects.toThrow(/Relay:Policy:Disabled:R1/);
-	});
+		DisabledRouteBeforeSocketTest,
+	);
 });
