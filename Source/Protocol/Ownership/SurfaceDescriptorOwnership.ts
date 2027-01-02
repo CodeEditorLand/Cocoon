@@ -39,6 +39,7 @@ import {
 	type Kind,
 	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
+import { CreateSessionScope } from "@codeeditorland/common/Target/Function/SessionScope.js";
 import {
 	SurfaceDescriptorRows,
 	type SurfaceDescriptor,
@@ -361,9 +362,26 @@ const UnclassifiedDecision = (
 	StockReply: "None",
 });
 
-const RowsByKey = new Map<string, SurfaceDescriptor>();
+const RowsByKey: ReadonlyMap<string, SurfaceDescriptor> = new Map<string, SurfaceDescriptor>(
+	SurfaceDescriptorMainThreadRows.map(
+		(Row) => [`${Row.Body.Shape}/${Row.Body.Member}`, Row] as const,
+	),
+);
 
-const RowsByBareMethod = new Map<string, SurfaceDescriptor[]>();
+const RowsByBareMethod: ReadonlyMap<string, SurfaceDescriptor[]> = (() => {
+	const Groups = new Map<string, SurfaceDescriptor[]>();
+
+	for (const Row of SurfaceDescriptorMainThreadRows) {
+		const Bare = NormalizeMethod(Row.Body.Member);
+
+		const Group = Groups.get(Bare);
+
+		if (Group) Group.push(Row);
+		else Groups.set(Bare, [Row]);
+	}
+
+	return Groups;
+})();
 
 /** Typed body of one descriptor-derived refusal measurement Container row. */
 export interface SurfaceDescriptorMeasurementRowBody {
@@ -400,12 +418,10 @@ export interface SurfaceDescriptorMeasurementRowKind extends Kind {
 export type SurfaceDescriptorMeasurementRow =
 	Container<SurfaceDescriptorMeasurementRowKind>;
 
-const SurfaceMeasurements = new Map<
-	string,
-	SurfaceDescriptorMeasurementRowBody
->();
+const SurfaceMeasurements =
+	CreateSessionScope<string, SurfaceDescriptorMeasurementRowBody>();
 
-const RefusalCounts = new Map<string, number>();
+const RefusalCounts = CreateSessionScope<string, number>();
 
 const MeasurementRowOf = (
 	Row: SurfaceDescriptor,
@@ -461,7 +477,7 @@ export const SurfaceDescriptorMeasurement = (
 	return MeasurementContainerOf({
 		...Base,
 
-		Count: ToContainerCount(RefusalCounts.get(Base.ID) ?? 0),
+		Count: ToContainerCount(RefusalCounts.Get(Base.ID) ?? 0),
 	});
 };
 
@@ -483,13 +499,13 @@ export const RecordSurfaceRefusal = (
 
 	const Base = MeasurementRowOf(Row);
 
-	const Count = (RefusalCounts.get(Base.ID) ?? 0) + 1;
+	const Count = (RefusalCounts.Get(Base.ID) ?? 0) + 1;
 
-	RefusalCounts.set(Base.ID, Count);
+	RefusalCounts.Insert(Base.ID, Count);
 
 	const Body = { ...Base, Count: ToContainerCount(Count) };
 
-	SurfaceMeasurements.set(Base.ID, Body);
+	SurfaceMeasurements.Insert(Base.ID, Body);
 
 	return MeasurementContainerOf(Body);
 };
@@ -497,31 +513,20 @@ export const RecordSurfaceRefusal = (
 /** Descriptor-derived refusal measurement rows for the current session. */
 export const SnapshotSurfaceMeasurements =
 	(): readonly SurfaceDescriptorMeasurementRow[] =>
-		[...SurfaceMeasurements.values()].map((Body) =>
+		SurfaceMeasurements.Entries().map(([, Body]) =>
 			MeasurementContainerOf({
 				...Body,
 
-				Count: ToContainerCount(RefusalCounts.get(Body.ID) ?? 0),
+				Count: ToContainerCount(RefusalCounts.Get(Body.ID) ?? 0),
 			}),
 		);
 
 /** Clears the descriptor-derived refusal measurement rows. */
 export const ClearSurfaceMeasurements = (): void => {
-	SurfaceMeasurements.clear();
+	SurfaceMeasurements.Clear();
 
-	RefusalCounts.clear();
+	RefusalCounts.Clear();
 };
-
-for (const Row of SurfaceDescriptorMainThreadRows) {
-	RowsByKey.set(`${Row.Body.Shape}/${Row.Body.Member}`, Row);
-
-	const Bare = NormalizeMethod(Row.Body.Member);
-
-	const Group = RowsByBareMethod.get(Bare);
-
-	if (Group) Group.push(Row);
-	else RowsByBareMethod.set(Bare, [Row]);
-}
 
 const CountOwners = (
 	Rows: readonly SurfaceDescriptor[],
