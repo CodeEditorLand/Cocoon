@@ -34,9 +34,10 @@
 //   as-is (no webview buffer envelope, matching
 //   `mainThreadCodeInsets.$onDidReceiveMessage(handle, msg.message)`).
 // - State machine: `InsetCreated -> MessageDelivered | DisposedNotified`.
-//   The Sky bridge sends the canonical keys from `InstallEditorOperations`;
-//   Mountain's `MainThreadEditors` emits the matching `sky://editor/inset-*`
-//   channels.
+//   Sky's `InstallEditorOperations` registers the canonical
+//   `sky://editor/inset-*` inbound channels; Mountain's `MainThreadEditors`
+//   emits none (the generated MainThread ownership gate refused every
+//   editor/tab/inset wire method and the stock renderer owns the flow).
 
 /** Whether a bare `$onDidReceiveMessage` payload addresses an editor inset. */
 

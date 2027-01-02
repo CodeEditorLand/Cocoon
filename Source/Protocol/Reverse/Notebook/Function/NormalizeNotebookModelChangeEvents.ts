@@ -16,20 +16,25 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   unchanged in Cocoon: `extHostEditorTabs.js` calls
 //   `MainThreadEditorTabsShape.$closeTab(tabIds, preserveFocus)` /
 //   `$closeGroup(groupIds, preserveFocus)`, `Relay.RelayMethod` strips the
-//   `$` to Mountain's `closeTab`/`closeGroup`, and `RelayParameters` keeps the
+//   `$` to `closeTab`/`closeGroup`, and `RelayParameters` keeps the
 //   positional `[ids, preserveFocus]` array.
-// - Mountain's `MainThreadEditors` `closeTab`/`closeGroup` still update the
-//   mirror and send `$acceptTabOperation` closes to Cocoon, and now also emit
-//   `sky://editor/tab-close` / `sky://editor/tab-group-close`; Sky's
-//   `InstallEditorOperations` resolves the tabs/groups against
-//   `__CEL_SERVICES__.EditorGroups` and closes them through
-//   `IEditorGroupsService` (`group.closeEditors` / `group.closeAllEditors`,
-//   then `removeGroup` for emptied groups).
-// - The authoritative `sky:editor:tabsChanged` snapshot still drives
-//   `$acceptTabOperation` / `$acceptTabGroupUpdate` / `$acceptTabsChanged`
-//   exactly as in the window/tab routes; a successful close agrees with the already-updated
-//   mirror (no duplicate close operation), while a workbench veto or missing
-//   Sky service re-opens the tab/group on the next snapshot.
+// - Mountain's `MainThreadEditors` keeps only snippet/argument helper leaves:
+//   the generated MainThread ownership gate refused every editor/tab/inset
+//   wire method (`MountainForward=false`; the stock renderer owns the wire
+//   method), so the refused `closeTab`/`closeGroup` arms are gone and
+//   Mountain emits neither `sky://editor/tab-close` nor
+//   `sky://editor/tab-group-close`. Sky's `InstallEditorOperations` still
+//   registers both close channels as shared inbound listeners (both wires stay
+//   in the Common/Wind `SkyEvent` tables) and resolves requests against
+//   `__CEL_SERVICES__.EditorGroups` (`group.closeEditors` /
+//   `group.closeAllEditors`, then `removeGroup` for emptied groups) when any
+//   emitter uses them.
+// - The authoritative `sky:editor:tabsChanged` snapshot diff (Mountain
+//   `DispatchMatch`, driven by Sky's `AttachTabEvents`) is Mountain's only
+//   mirror writer: it drives `$acceptTabOperation` / `$acceptTabGroupUpdate` /
+//   `$acceptTabsChanged` exactly as in the window/tab routes, and no ext-host
+//   `closeTab`/`closeGroup`/`moveTab` mirror writer remains. A workbench veto
+//   or missing Sky service shows up as a re-open on the next snapshot.
 // - The bullet above saying Sky's snapshot carries no non-text
 //   `TabInputKind` (and that Cocoon infers `TextInput` from `uri`) is also
 //   stale: Sky now sends a per-tab `input` descriptor (`AnyInputDto`), Mountain
@@ -41,12 +46,11 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //
 // ## Limits
 //
-// - The close effect answers the ext host before Sky finishes closing, so the
-//   `tabGroups.close()` boolean reflects the mirror update, not a dirty-editor
-//   veto; a veto shows up as a re-open on the next snapshot.
-// - The stale bullet above ("Extension-initiated tabGroups.close ...
-//   does not close the workbench tab") is superseded by this section; it is
-//   left in place because this file is append-only.
+// - Ext-host `tabGroups.close()` is owned by the stock renderer
+//   `MainThreadEditorTabs` on the native route; Mountain's `MainThreadEditors`
+//   keeps no `closeTab` mirror writer, so a workbench veto or missing Sky
+//   service shows up as a re-open on the next `sky:editor:tabsChanged`
+//   snapshot.
 
 // ===== End extension-initiated tab/group close reaches the workbench =====
 

@@ -33,7 +33,10 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   tab/active/viewColumn updates.
 // - State machine: TabOpened -> Active -> Moved/Closed -> Notified. Tab ids are
 //   stable (`<groupId>~<editorId>-<typeId>-<resource>`) across moves and
-//   updates and are shared with `MainThreadEditors` `closeTab`/`moveTab`.
+//   updates and stay consistent across Sky's tab snapshots; Mountain's
+//   `MainThreadEditors` keeps no `closeTab`/`moveTab` mirror writer (the
+//   generated MainThread ownership gate refused those wire methods and the
+//   stock renderer owns the close flow).
 // - The compiled `extHostEditorTabs.js` still marks every pre-existing group
 //   as `changed` on a full `$acceptEditorTabModel` resync (vanilla behavior);
 //   precision comes from Mountain emitting granular updates for all
@@ -46,9 +49,10 @@ import NormalizeNotebookItem from "./NormalizeNotebookItem.js";
 //   resource tabs as `TextInput`.
 // - `onDidChangeTabGroups` still reports every surviving group as `changed`
 //   when a group is added/removed/reordered (the only full resync path).
-// - Extension-initiated `tabGroups.close` (`MainThreadEditors` `closeTab`)
-//   removes the tab from the mirror and ext-host model but does not close the
-//   workbench tab; the next Sky snapshot re-opens it.
+// - Extension-initiated `tabGroups.close` is handled by the stock renderer
+//   `MainThreadEditorTabs` on the native route; Mountain's `MainThreadEditors`
+//   keeps no `closeTab` mirror writer, so the mirror and ext-host tab model
+//   update only from the next `sky:editor:tabsChanged` snapshot diff.
 // - Empty snapshots are recorded in `EditorFlow.TabGroups` but not forwarded
 //   (vanilla `$acceptEditorTabModel` asserts an active group).
 
