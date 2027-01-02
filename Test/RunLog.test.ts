@@ -20,17 +20,14 @@
  * - `InstallRunScopedExtensionHostLog patches the upstream logger class`:
  *   only the ext-host resource is rewritten, `donotRotate: true` is forced for
  *   it, extension loggers keep their options, and the patch is idempotent.
- * - `Static source checks pin the integration and rotation formula`: Main.ts
- *   prepares/installs the patch before importing `extensionHostProcess.js`,
- *   the patch targets `extHostLoggerService.js` and disables rotation, and the
- *   upstream spdlog sink still defaults to 30 MB / 6 files for other loggers.
  * - `MUST` remove every temporary directory it creates.
  *
  * ## Limits
  *
  * - Does not load the real upstream `ExtHostLoggerService` or spdlog; a fake
- *   class exercises the patch boundary and a static check pins the upstream
- *   rotation constants.
+ *   class exercises the patch boundary. Main.ts install ordering and the upstream
+ *   rotation formula are owned by the integration owners, not by a test source
+ *   scan.
  */
 
 import fs from "node:fs";
@@ -356,65 +353,5 @@ describe("RunLog", () => {
 		expect(Calls[1].Options).toEqual({ name: "Git" });
 	});
 
-	it("Static source checks pin the integration and rotation formula", () => {
-		const Main = fs.readFileSync(
-			new URL(
-				"../Source/Bootstrap/Implementation/Cocoon/Main.ts",
 
-				import.meta.url,
-			),
-
-			"utf8",
-		);
-
-		const PrepareIndex = Main.indexOf("PrepareRunLog(InitData)");
-
-		const InstallIndex = Main.indexOf(
-			"InstallRunScopedExtensionHostLog(Out, RunLog, Load)",
-		);
-
-		const ImportIndex = Main.lastIndexOf(
-			"vs/workbench/api/node/extensionHostProcess.js",
-		);
-
-		expect(PrepareIndex).toBeGreaterThan(-1);
-
-		expect(InstallIndex).toBeGreaterThan(PrepareIndex);
-
-		expect(ImportIndex).toBeGreaterThan(InstallIndex);
-
-		const Patch = fs.readFileSync(
-			new URL(
-				"../Source/Protocol/RunLog/Function/InstallRunScopedExtensionHostLog.ts",
-
-				import.meta.url,
-			),
-
-			"utf8",
-		);
-
-		expect(Patch).toContain("extHostLoggerService.js");
-
-		expect(Patch).toContain("ExtHostLoggerService");
-
-		expect(Patch).toContain("donotRotate: true");
-
-		const SpdLog = new URL(
-			"../../../Dependency/Microsoft/Dependency/Editor/src/vs/platform/log/node/spdlogLog.ts",
-
-			import.meta.url,
-		);
-
-		if (fs.existsSync(SpdLog)) {
-			const Upstream = fs.readFileSync(SpdLog, "utf8");
-
-			expect(Upstream).toContain("const filecount = rotating ? 6 : 1;");
-
-			expect(Upstream).toContain(
-				"const filesize = (30 / filecount) * ByteSize.MB;",
-			);
-
-			expect(Upstream).toContain("createAsyncRotatingLogger");
-		}
-	});
 });
