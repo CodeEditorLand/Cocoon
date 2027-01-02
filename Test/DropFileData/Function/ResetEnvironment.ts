@@ -6,17 +6,12 @@
 
 import { vi } from "vitest";
 
+import { RestoreEnvironment } from "../../Support/Environment.js";
 import OriginalFileRoot from "../Value/OriginalFileRoot.js";
-import SavedEnvironment from "../Value/SavedEnvironment.js";
 
 /** Restore saved environment values and the original file root, then drop mocked modules. */
 export default (): void => {
-	for (const [Key, Value] of SavedEnvironment) {
-		if (Value === undefined) delete process.env[Key];
-		else process.env[Key] = Value;
-	}
-
-	SavedEnvironment.clear();
+	RestoreEnvironment();
 
 	(globalThis as any)._VSCODE_FILE_ROOT = OriginalFileRoot;
 

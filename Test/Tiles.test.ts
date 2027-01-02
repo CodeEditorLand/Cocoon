@@ -45,6 +45,11 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import {
+	RestoreEnvironment,
+	SetEnvironment as SetEnv,
+} from "./Support/Environment.js";
+
 import { DeltaCalls, DriveCalls } from "../Source/Protocol/Drive.js";
 import { ReverseProtocolShapes } from "../Source/Protocol/Generated/ReverseProtocol.js";
 import { BuildInitData } from "../Source/Protocol/InitData.js";
@@ -208,15 +213,6 @@ describe("Cocoon tile rows", () => {
 	});
 
 	it("InitData defaults match BuildInitData fallback output", () => {
-		const Saved = new Map<string, string | undefined>();
-
-		const SetEnv = (Key: string, Value: string | undefined): void => {
-			if (!Saved.has(Key)) Saved.set(Key, process.env[Key]);
-
-			if (Value === undefined) delete process.env[Key];
-			else process.env[Key] = Value;
-		};
-
 		try {
 			const Root = fs.mkdtempSync(
 				path.join(os.tmpdir(), "cocoon-tiles-"),
@@ -259,10 +255,7 @@ describe("Cocoon tile rows", () => {
 
 			expect(Data.landConfiguration).toBeUndefined();
 		} finally {
-			for (const [Key, Value] of Saved) {
-				if (Value === undefined) delete process.env[Key];
-				else process.env[Key] = Value;
-			}
+			RestoreEnvironment();
 		}
 	});
 });

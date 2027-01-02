@@ -104,6 +104,11 @@ import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+	RestoreEnvironment,
+	SetEnvironment as SetEnv,
+} from "./Support/Environment.js";
+
+import {
 	ApplyConfigurationChange,
 	ApplyExtensionDelta,
 	ConfigurationData,
@@ -129,30 +134,8 @@ import { LatencyBudgets } from "../Source/Protocol/Latency.js";
 import { ExtensionDescriptionOf } from "../Source/Protocol/MainContext.js";
 import { Entry, ResolveOut } from "../Source/Protocol/Rest.js";
 
-const Saved = new Map<string, string | undefined>();
-
-function SetEnv(Key: string, Value: string | undefined): void {
-	if (!Saved.has(Key)) {
-		Saved.set(Key, process.env[Key]);
-	}
-
-	if (Value === undefined) {
-		delete process.env[Key];
-	} else {
-		process.env[Key] = Value;
-	}
-}
-
 afterEach(() => {
-	for (const [Key, Value] of Saved) {
-		if (Value === undefined) {
-			delete process.env[Key];
-		} else {
-			process.env[Key] = Value;
-		}
-	}
-
-	Saved.clear();
+	RestoreEnvironment();
 });
 
 function TempDir(): string {

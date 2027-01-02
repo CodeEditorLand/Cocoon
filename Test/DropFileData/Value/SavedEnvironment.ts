@@ -5,4 +5,5 @@
  */
 
 /** Original `process.env` values captured before the drop-file tests override them. */
-export default new Map<string, string | undefined>();
+/** Thin wrapper over the shared saved-environment map owned by Support/Environment.ts. */
+export { SavedEnvironment as default } from "../../Support/Environment.js";

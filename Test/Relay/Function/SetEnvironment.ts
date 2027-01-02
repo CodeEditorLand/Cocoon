@@ -4,12 +4,5 @@
  * @module Test/Relay/Function/SetEnvironment
  */
 
-import SavedEnvironment from "../Value/SavedEnvironment.js";
-
-/** Record one variable's original value once, then set or delete it. */
-export default (Key: string, Value: string | undefined): void => {
-	if (!SavedEnvironment.has(Key)) SavedEnvironment.set(Key, process.env[Key]);
-
-	if (Value === undefined) delete process.env[Key];
-	else process.env[Key] = Value;
-};
+/** Thin behavior-preserving wrapper over the shared test environment owner. */
+export { SetEnvironment as default } from "../../Support/Environment.js";

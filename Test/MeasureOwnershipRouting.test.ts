@@ -38,6 +38,11 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+	RestoreEnvironment,
+	SetEnvironment,
+} from "./Support/Environment.js";
+
+import {
 	NewLedger,
 	RegisterMainContext,
 } from "../Source/Protocol/MainContext.js";
@@ -111,15 +116,6 @@ vi.mock(
 const ValidateSpy = vi.mocked(ValidateExtHostFrame);
 
 const ResolveSpy = vi.mocked(ResolveReplyRouteModule);
-
-const SavedEnvironment = new Map<string, string | undefined>();
-
-const SetEnvironment = (Key: string, Value: string | undefined): void => {
-	if (!SavedEnvironment.has(Key)) SavedEnvironment.set(Key, process.env[Key]);
-
-	if (Value === undefined) delete process.env[Key];
-	else process.env[Key] = Value;
-};
 
 const Flush = async (): Promise<void> => {
 	await State.ReplyQueue;
@@ -271,10 +267,7 @@ beforeEach(() => {
 });
 
 afterAll(() => {
-	for (const [Key, Value] of SavedEnvironment) {
-		if (Value === undefined) delete process.env[Key];
-		else process.env[Key] = Value;
-	}
+	RestoreEnvironment();
 });
 
 describe("ownership-routing measurement", () => {

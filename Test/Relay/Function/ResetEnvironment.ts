@@ -6,16 +6,11 @@
 
 import { vi } from "vitest";
 
-import SavedEnvironment from "../Value/SavedEnvironment.js";
+import { RestoreEnvironment } from "../../Support/Environment.js";
 
 /** Restore saved environment values, then drop mocked modules. */
 export default (): void => {
-	for (const [Key, Value] of SavedEnvironment) {
-		if (Value === undefined) delete process.env[Key];
-		else process.env[Key] = Value;
-	}
-
-	SavedEnvironment.clear();
+	RestoreEnvironment();
 
 	vi.resetModules();
 

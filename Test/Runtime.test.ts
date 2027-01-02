@@ -58,6 +58,11 @@ import net from "node:net";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+	RestoreEnvironment,
+	SetEnvironment as SetEnv,
+} from "./Support/Environment.js";
+
 function Fetch(URL: string, Init?: RequestInit): Promise<Response> {
 	return fetch(URL, {
 		...Init,
@@ -66,22 +71,8 @@ function Fetch(URL: string, Init?: RequestInit): Promise<Response> {
 	});
 }
 
-const SavedEnv = new Map<string, string | undefined>();
-
-function SetEnv(Key: string, Value: string | undefined): void {
-	if (!SavedEnv.has(Key)) SavedEnv.set(Key, process.env[Key]);
-
-	if (Value === undefined) delete process.env[Key];
-	else process.env[Key] = Value;
-}
-
 afterEach(() => {
-	for (const [Key, Value] of SavedEnv) {
-		if (Value === undefined) delete process.env[Key];
-		else process.env[Key] = Value;
-	}
-
-	SavedEnv.clear();
+	RestoreEnvironment();
 
 	vi.unstubAllEnvs();
 
