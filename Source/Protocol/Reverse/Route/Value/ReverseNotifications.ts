@@ -47,8 +47,8 @@ import "../../Workbench/State/WorkbenchCallbackAliases.js";
 
 import OnDidChangeAuthenticationSessionsRoute from "./ReverseNotifications/Authentication/Function/OnDidChangeAuthenticationSessionsRoute.js";
 import AcceptConfigurationChangedRoute from "./ReverseNotifications/Configuration/Function/AcceptConfigurationChangedRoute.js";
-import ConfigurationChangeRoute from "./ReverseNotifications/Configuration/Function/ConfigurationChangeRoute.js";
 import ConfigurationChangedRoute from "./ReverseNotifications/Configuration/Function/ConfigurationChangedRoute.js";
+import ConfigurationChangeRoute from "./ReverseNotifications/Configuration/Function/ConfigurationChangeRoute.js";
 import InitializeConfigurationRoute from "./ReverseNotifications/Configuration/Function/InitializeConfigurationRoute.js";
 import ResolveCustomEditorRoute from "./ReverseNotifications/CustomEditor/Function/ResolveCustomEditorRoute.js";
 import AcceptBreakpointsDeltaRoute from "./ReverseNotifications/Debug/Breakpoint/Function/AcceptBreakpointsDeltaRoute.js";
@@ -95,8 +95,8 @@ import OnDidStartTaskProcessRoute from "./ReverseNotifications/Task/Function/OnD
 import OnDidStartTaskRoute from "./ReverseNotifications/Task/Function/OnDidStartTaskRoute.js";
 import AcceptActiveTerminalChangedRoute from "./ReverseNotifications/Terminal/Function/AcceptActiveTerminalChangedRoute.js";
 import AcceptExecutedTerminalCommandRoute from "./ReverseNotifications/Terminal/Function/AcceptExecutedTerminalCommandRoute.js";
-import AcceptTerminalCWDChangeRoute from "./ReverseNotifications/Terminal/Function/AcceptTerminalCWDChangeRoute.js";
 import AcceptTerminalClosedRoute from "./ReverseNotifications/Terminal/Function/AcceptTerminalClosedRoute.js";
+import AcceptTerminalCWDChangeRoute from "./ReverseNotifications/Terminal/Function/AcceptTerminalCWDChangeRoute.js";
 import AcceptTerminalOpenedRoute from "./ReverseNotifications/Terminal/Function/AcceptTerminalOpenedRoute.js";
 import AcceptTerminalProcessDataRoute from "./ReverseNotifications/Terminal/Function/AcceptTerminalProcessDataRoute.js";
 import AcceptTerminalProcessExitRoute from "./ReverseNotifications/Terminal/Function/AcceptTerminalProcessExitRoute.js";
@@ -166,7 +166,8 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 	"quickInput.onDidChangeSelection": QuickInputOnDidChangeSelectionRoute(),
 
-	"quickInput.onDidTriggerItemButton": QuickInputOnDidTriggerItemButtonRoute(),
+	"quickInput.onDidTriggerItemButton":
+		QuickInputOnDidTriggerItemButtonRoute(),
 
 	"quickInput.onItemSelected": QuickInputOnItemSelectedRoute(),
 
@@ -207,11 +208,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 	$acceptTerminalStateChanged: AcceptTerminalStateChangedRoute(),
 
-	$acceptTerminalShellIntegrationActivated: AcceptTerminalShellIntegrationActivatedRoute(),
+	$acceptTerminalShellIntegrationActivated:
+		AcceptTerminalShellIntegrationActivatedRoute(),
 
 	$acceptTerminalCwdChange: AcceptTerminalCWDChangeRoute(),
 
-	$acceptTerminalShellExecutionStart: AcceptTerminalShellExecutionStartRoute(),
+	$acceptTerminalShellExecutionStart:
+		AcceptTerminalShellExecutionStartRoute(),
 
 	$acceptTerminalShellExecutionEnd: AcceptTerminalShellExecutionEndRoute(),
 
@@ -225,11 +228,13 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 	ExtHostTaskService$onDidEndTask: OnDidEndTaskRoute(),
 
-	$onDidChangeAuthenticationSessions: OnDidChangeAuthenticationSessionsRoute(),
+	$onDidChangeAuthenticationSessions:
+		OnDidChangeAuthenticationSessionsRoute(),
 
 	ExtHostDebug$onDidStartDebugSession: DebugOnDidStartDebugSessionRoute(),
 
-	ExtHostDebug$onDidTerminateDebugSession: DebugOnDidTerminateDebugSessionRoute(),
+	ExtHostDebug$onDidTerminateDebugSession:
+		DebugOnDidTerminateDebugSessionRoute(),
 
 	"$treeView:selectionChanged": TreeViewSelectionChangedRoute(),
 
@@ -276,11 +281,14 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 
 	$acceptTextEditorOptionsChanged: AcceptTextEditorOptionsChangedRoute(),
 
-	$acceptTextEditorDiffInformationChanged: AcceptTextEditorDiffInformationChangedRoute(),
+	$acceptTextEditorDiffInformationChanged:
+		AcceptTextEditorDiffInformationChangedRoute(),
 
-	$acceptTextEditorViewColumnChanged: AcceptTextEditorViewColumnChangedRoute(),
+	$acceptTextEditorViewColumnChanged:
+		AcceptTextEditorViewColumnChangedRoute(),
 
-	"window.didChangeTextEditorSelection": WindowDidChangeTextEditorSelectionRoute(),
+	"window.didChangeTextEditorSelection":
+		WindowDidChangeTextEditorSelectionRoute(),
 
 	"window.didChangeActiveTextEditor": WindowDidChangeActiveTextEditorRoute(),
 
@@ -292,11 +300,14 @@ const ReverseNotifications: Readonly<Record<string, ReverseRoute>> = {
 	// Mountain's legacy `ExtHostDebug$*` names above stay as aliases.
 	// =====================================================================
 
-	ExtHostDebugService$acceptDebugSessionStarted: AcceptDebugSessionStartedRoute(),
+	ExtHostDebugService$acceptDebugSessionStarted:
+		AcceptDebugSessionStartedRoute(),
 
-	ExtHostDebugService$acceptDebugSessionTerminated: AcceptDebugSessionTerminatedRoute(),
+	ExtHostDebugService$acceptDebugSessionTerminated:
+		AcceptDebugSessionTerminatedRoute(),
 
-	ExtHostDebugService$sendDAMessage: DebugServiceSendDebugAdapterMessageRoute(),
+	ExtHostDebugService$sendDAMessage:
+		DebugServiceSendDebugAdapterMessageRoute(),
 
 	ExtHostDebugService$acceptStackFrameFocus: AcceptStackFrameFocusRoute(),
 
@@ -350,7 +361,8 @@ Object.assign(
 	{
 		$onDidChangeBreakpoints: OnDidChangeBreakpointsRoute(),
 
-		ExtHostDebugService$acceptBreakpointsDelta: AcceptBreakpointsDeltaRoute(),
+		ExtHostDebugService$acceptBreakpointsDelta:
+			AcceptBreakpointsDeltaRoute(),
 	},
 );
 

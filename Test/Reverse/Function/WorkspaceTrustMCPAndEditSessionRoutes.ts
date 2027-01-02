@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
-
 import FileURI from "./FileURI.js";
 
 /** Assert workspace trust, MCP, debug-visualizer and edit-session routes reach their proxies. */
@@ -110,35 +106,33 @@ export default async (): Promise<void> => {
 		}),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostWorkspace.$onDidGrantWorkspaceTrust",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostWorkspace.$onDidGrantWorkspaceTrust",
 
-			"ExtHostWorkspace.$onDidChangeWorkspaceTrustedFolders",
+		"ExtHostWorkspace.$onDidChangeWorkspaceTrustedFolders",
 
-			"ExtHostMcp.$onDidChangeMcpServerDefinitions",
+		"ExtHostMcp.$onDidChangeMcpServerDefinitions",
 
-			"ExtHostMcp.$sendMessage",
+		"ExtHostMcp.$sendMessage",
 
-			"ExtHostMcp.$stopMcp",
+		"ExtHostMcp.$stopMcp",
 
-			"ExtHostMcp.$resolveMcpLaunch",
+		"ExtHostMcp.$resolveMcpLaunch",
 
-			"ExtHostMcp.$resolveMcpLaunch",
+		"ExtHostMcp.$resolveMcpLaunch",
 
-			"ExtHostDebugService.$provideDebugVisualizers",
+		"ExtHostDebugService.$provideDebugVisualizers",
 
-			"ExtHostDebugService.$getVisualizerTreeItem",
+		"ExtHostDebugService.$getVisualizerTreeItem",
 
-			"ExtHostDebugService.$executeDebugVisualizerCommand",
+		"ExtHostDebugService.$executeDebugVisualizerCommand",
 
-			"ExtHostWorkspace.$getEditSessionIdentifier",
+		"ExtHostWorkspace.$getEditSessionIdentifier",
 
-			"ExtHostWorkspace.$provideEditSessionIdentityMatch",
+		"ExtHostWorkspace.$provideEditSessionIdentityMatch",
 
-			"ExtHostWorkspace.$onWillCreateEditSessionIdentity",
-		],
-	);
+		"ExtHostWorkspace.$onWillCreateEditSessionIdentity",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([]);
 

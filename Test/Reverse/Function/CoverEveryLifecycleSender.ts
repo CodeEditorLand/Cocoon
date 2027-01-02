@@ -7,15 +7,10 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import { MarkRelayedDocumentAdded } from "../../../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
-
 import FileURI from "./FileURI.js";
 
 /** Assert prepare, resolve, release and inline lifecycle routes cover every sender. */

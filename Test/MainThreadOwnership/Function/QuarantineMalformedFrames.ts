@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import FlushReplyQueue from "./FlushReplyQueue.js";
-
 import MockRelayNotification from "./MockRelayNotification.js";
 
 /** Assert malformed frames log one quarantine error and never reach the notification relay. */
@@ -16,17 +15,14 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: QueueExtHostReply } = await import(
-		"../../../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js"
-	);
+	const { default: QueueExtHostReply } =
+		await import("../../../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js");
 
-	const { default: ShouldRelayExtHostFrame } = await import(
-		"../../../Source/Protocol/Ownership/ExtHostFrameOwnership.js"
-	);
+	const { default: ShouldRelayExtHostFrame } =
+		await import("../../../Source/Protocol/Ownership/ExtHostFrameOwnership.js");
 
-	const { default: State } = await import(
-		"../../../Source/Protocol/Server/Value/State.js"
-	);
+	const { default: State } =
+		await import("../../../Source/Protocol/Server/Value/State.js");
 
 	const Log = vi.spyOn(console, "error").mockImplementation(() => {});
 

@@ -9,7 +9,6 @@ import { expect } from "vitest";
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
 } from "../../../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import RequestFrame from "./RequestFrame.js";
 
 /** Assert a StockRenderer unregister for a handle never suppressed stays relayed after reset. */

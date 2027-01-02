@@ -7,11 +7,8 @@
 import { expect, vi } from "vitest";
 
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert non-loopback, RPCError, grpc-status, connect-error and timeout refusals. */
@@ -28,9 +25,7 @@ export default async (): Promise<void> => {
 
 	const LoadCreateRelay = async (): Promise<any> =>
 		(
-			await import(
-				"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-			)
+			await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js")
 		).default;
 
 	const Relay = await LoadCreateRelay();

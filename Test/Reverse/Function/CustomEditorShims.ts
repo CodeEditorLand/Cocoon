@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert legacy custom-editor shims normalize resources and reach $onSave and $resolveCustomEditor. */
@@ -64,11 +61,7 @@ export default async (): Promise<void> => {
 
 	expect(RPC.Calls[0]!.Method).toBe("$onSave");
 
-	expect(RPC.Calls[0]!.Args.slice(0, 2)).toEqual([
-		Resource,
-
-		"land.editor",
-	]);
+	expect(RPC.Calls[0]!.Args.slice(0, 2)).toEqual([Resource, "land.editor"]);
 
 	expect(RPC.Calls[0]!.Args[2]).toBe(CancellationTokenStub);
 

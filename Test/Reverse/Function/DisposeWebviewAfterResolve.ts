@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert a dispose arriving before resolve is applied immediately after resolve. */

@@ -9,7 +9,6 @@ import { expect } from "vitest";
 import ShouldRelayExtHostFrame, {
 	ResetSuppressedExtHostHandles,
 } from "../../../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import RegisterExtHostShape from "../../../Source/Protocol/Reply/Function/RegisterExtHostShape.js";
 
 /** Register the shapes and assert the raw ownership filter relays only StockRenderer frames. */
@@ -64,9 +63,9 @@ export default (): void => {
 		ShouldRelayExtHostFrame(Frame(101, 7, "$executeCommand", ["cmd"])),
 	).toBe(true);
 
-	expect(
-		ShouldRelayExtHostFrame(Frame(102, 8, "$provideHover", [])),
-	).toBe(false);
+	expect(ShouldRelayExtHostFrame(Frame(102, 8, "$provideHover", []))).toBe(
+		false,
+	);
 
 	ResetSuppressedExtHostHandles();
 };

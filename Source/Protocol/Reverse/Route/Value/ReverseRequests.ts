@@ -35,8 +35,8 @@ import SearchRequests from "../../Search/Function/SearchRequests.js";
 import StartSearchRequestRoutes from "../../Search/Route/StartSearchRequestRoutes.js";
 import TaskFlowRequestRoutes from "../../TaskFlow/Route/TaskFlowRequestRoutes.js";
 import TerminalRequests from "../../Terminal/Route/TerminalRequests.js";
-import TestRunnerRequestRoutes from "../../Testing/Route/TestRunnerRequestRoutes.js";
 import TestingRequestRoutes from "../../Testing/Route/TestingRequestRoutes.js";
+import TestRunnerRequestRoutes from "../../Testing/Route/TestRunnerRequestRoutes.js";
 import URIOpenerRequestRoutes from "../../URIOpener/Route/URIOpenerRequestRoutes.js";
 import ExtHostCallbackRequestRoutes from "../../Workbench/ExtHostCallback/Route/ExtHostCallbackRequestRoutes.js";
 import WorkbenchCallbackRequestRoutes from "../../Workbench/Route/WorkbenchCallbackRequestRoutes.js";
@@ -142,15 +142,20 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// live in two different ext-host namespaces. Sky calls these wire names; the
 	// vanilla `ExtHostSCM$*` / `ExtHostQuickDiff$*` spellings are accepted too.
 
-	"scm.provideSecondaryOriginalResource": SCMProvideSecondaryOriginalResourceRoute(),
+	"scm.provideSecondaryOriginalResource":
+		SCMProvideSecondaryOriginalResourceRoute(),
 
-	ExtHostSCM$provideSecondaryOriginalResource: ExtHostSCMProvideSecondaryOriginalResourceRoute(),
+	ExtHostSCM$provideSecondaryOriginalResource:
+		ExtHostSCMProvideSecondaryOriginalResourceRoute(),
 
-	ExtHostSCM$provideOriginalResource: ExtHostSCMProvideOriginalResourceRoute(),
+	ExtHostSCM$provideOriginalResource:
+		ExtHostSCMProvideOriginalResourceRoute(),
 
-	"quickDiff.provideOriginalResource": QuickDiffProvideOriginalResourceRoute(),
+	"quickDiff.provideOriginalResource":
+		QuickDiffProvideOriginalResourceRoute(),
 
-	ExtHostQuickDiff$provideOriginalResource: ExtHostQuickDiffProvideOriginalResourceRoute(),
+	ExtHostQuickDiff$provideOriginalResource:
+		ExtHostQuickDiffProvideOriginalResourceRoute(),
 
 	"scm.provideHistoryItems": SCMProvideHistoryItemsRoute(),
 
@@ -215,9 +220,11 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 	ExtHostAuthentication$getAccounts: GetAccountsRoute(),
 
-	ExtHostDebug$resolveDebugConfiguration: DebugResolveDebugConfigurationRoute(),
+	ExtHostDebug$resolveDebugConfiguration:
+		DebugResolveDebugConfigurationRoute(),
 
-	ExtHostDebug$createDebugAdapterDescriptor: DebugCreateDebugAdapterDescriptorRoute(),
+	ExtHostDebug$createDebugAdapterDescriptor:
+		DebugCreateDebugAdapterDescriptorRoute(),
 
 	// =====================================================================
 	// Mountain remote file-system provider bridge (remote-fs-bridge):
@@ -279,11 +286,13 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 
 	ExtHostTreeView$getTreeItem: ExtHostTreeViewGetTreeItemRoute(),
 
-	ExtHostWebviewPanels$deserializeWebviewPanel: DeserializeWebviewPanelRoute(),
+	ExtHostWebviewPanels$deserializeWebviewPanel:
+		DeserializeWebviewPanelRoute(),
 
 	// Vanilla workbench-originated alias for the Mountain legacy route above.
 
-	ExtHostDocumentContentProviders$provideTextDocumentContent: ExtHostDocumentContentProvidersProvideTextDocumentContentRoute(),
+	ExtHostDocumentContentProviders$provideTextDocumentContent:
+		ExtHostDocumentContentProvidersProvideTextDocumentContentRoute(),
 
 	// =====================================================================
 	// Vanilla ExtHostDebugService request names (debug flow).
@@ -291,34 +300,46 @@ const ReverseRequests: Readonly<Record<string, ReverseRoute>> = {
 	// `ExtHostDebug$*` names above stay as aliases.
 	// =====================================================================
 
-	ExtHostDebugService$resolveDebugConfiguration: DebugServiceResolveDebugConfigurationRoute(),
+	ExtHostDebugService$resolveDebugConfiguration:
+		DebugServiceResolveDebugConfigurationRoute(),
 
-	ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables: DebugServiceResolveDebugConfigurationWithSubstitutedVariablesRoute(),
+	ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables:
+		DebugServiceResolveDebugConfigurationWithSubstitutedVariablesRoute(),
 
-	ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables: DebugResolveDebugConfigurationWithSubstitutedVariablesRoute(),
+	ExtHostDebug$resolveDebugConfigurationWithSubstitutedVariables:
+		DebugResolveDebugConfigurationWithSubstitutedVariablesRoute(),
 
-	ExtHostDebugService$provideDebugConfigurations: DebugServiceProvideDebugConfigurationsRoute(),
+	ExtHostDebugService$provideDebugConfigurations:
+		DebugServiceProvideDebugConfigurationsRoute(),
 
-	ExtHostDebug$provideDebugConfigurations: DebugProvideDebugConfigurationsRoute(),
+	ExtHostDebug$provideDebugConfigurations:
+		DebugProvideDebugConfigurationsRoute(),
 
-	ExtHostDebugService$provideDebugAdapter: DebugServiceProvideDebugAdapterRoute(),
+	ExtHostDebugService$provideDebugAdapter:
+		DebugServiceProvideDebugAdapterRoute(),
 
-	ExtHostDebugService$startDASession: DebugServiceStartDebugAdapterSessionRoute(),
+	ExtHostDebugService$startDASession:
+		DebugServiceStartDebugAdapterSessionRoute(),
 
-	ExtHostDebugService$stopDASession: DebugServiceStopDebugAdapterSessionRoute(),
+	ExtHostDebugService$stopDASession:
+		DebugServiceStopDebugAdapterSessionRoute(),
 
-	ExtHostDebugService$sendDAMessage: DebugServiceSendDebugAdapterMessageRoute(),
+	ExtHostDebugService$sendDAMessage:
+		DebugServiceSendDebugAdapterMessageRoute(),
 
 	// Void ext-host debug methods may also be sent as `cocoon:request` by the
 	// workbench; accept them under the vanilla name in this table too.
 
-	ExtHostDebugService$acceptDebugSessionStarted: AcceptDebugSessionStartedRoute(),
+	ExtHostDebugService$acceptDebugSessionStarted:
+		AcceptDebugSessionStartedRoute(),
 
-	ExtHostDebugService$acceptDebugSessionTerminated: AcceptDebugSessionTerminatedRoute(),
+	ExtHostDebugService$acceptDebugSessionTerminated:
+		AcceptDebugSessionTerminatedRoute(),
 
 	ExtHostDebugService$acceptStackFrameFocus: AcceptStackFrameFocusRoute(),
 
-	ExtHostDebugService$substituteVariables: DebugServiceSubstituteVariablesRoute(),
+	ExtHostDebugService$substituteVariables:
+		DebugServiceSubstituteVariablesRoute(),
 
 	ExtHostDebug$substituteVariables: DebugSubstituteVariablesRoute(),
 

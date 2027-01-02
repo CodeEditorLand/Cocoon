@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import PolicyByName from "../../../Source/Configuration/Route/Function/PolicyByName.js";
-
 import PolicyFromEnv from "../../../Source/Configuration/Route/Function/PolicyFromEnv.js";
-
 import PolicyOf from "../../../Source/Configuration/Route/Function/PolicyOf.js";
-
 import RouteFromEnv from "../../../Source/Configuration/Route/Function/RouteFromEnv.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /**

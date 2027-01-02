@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert low-frequency output, workspace, task and share callbacks reach the vanilla proxies. */
@@ -104,37 +101,35 @@ export default async (): Promise<void> => {
 
 	await Reverse.Request("$jsonTasksSupported", JSON.stringify([]));
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostOutputService.$setVisibleChannel",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostOutputService.$setVisibleChannel",
 
-			"ExtHostStatusBar.$acceptStaticEntries",
+		"ExtHostStatusBar.$acceptStaticEntries",
 
-			"ExtHostWebviews.$onMissingCsp",
+		"ExtHostWebviews.$onMissingCsp",
 
-			"ExtHostWindow.$onDidChangeActiveNativeWindowHandle",
+		"ExtHostWindow.$onDidChangeActiveNativeWindowHandle",
 
-			"ExtHostWorkspace.$acceptWorkspaceFolderLocations",
+		"ExtHostWorkspace.$acceptWorkspaceFolderLocations",
 
-			"ExtHostWorkspace.$handleTextSearchResult",
+		"ExtHostWorkspace.$handleTextSearchResult",
 
-			"ExtHostTask.$onDidStartTaskProblemMatchers",
+		"ExtHostTask.$onDidStartTaskProblemMatchers",
 
-			"ExtHostTask.$onDidEndTaskProblemMatchers",
+		"ExtHostTask.$onDidEndTaskProblemMatchers",
 
-			"ExtHostShare.$provideShare",
+		"ExtHostShare.$provideShare",
 
-			"ExtHostWorkspace.$provideCanonicalUri",
+		"ExtHostWorkspace.$provideCanonicalUri",
 
-			"ExtHostTask.$resolveTask",
+		"ExtHostTask.$resolveTask",
 
-			"ExtHostTask.$resolveVariables",
+		"ExtHostTask.$resolveVariables",
 
-			"ExtHostTask.$findExecutable",
+		"ExtHostTask.$findExecutable",
 
-			"ExtHostTask.$jsonTasksSupported",
-		],
-	);
+		"ExtHostTask.$jsonTasksSupported",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual(["out"]);
 
@@ -160,13 +155,7 @@ export default async (): Promise<void> => {
 		{ execution: { id: "t" }, hasErrors: true },
 	]);
 
-	expect(RPC.Calls[8]!.Args).toEqual([
-		4,
-
-		{ id: "s" },
-
-		CancellationTokenStub,
-	]);
+	expect(RPC.Calls[8]!.Args).toEqual([4, { id: "s" }, CancellationTokenStub]);
 
 	expect(RPC.Calls[9]!.Args).toEqual([
 		{ path: "/a" },

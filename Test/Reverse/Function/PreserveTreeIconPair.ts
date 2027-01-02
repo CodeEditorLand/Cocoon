@@ -7,7 +7,6 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
 
 /** Assert a light/dark tree icon pair survives as icon and iconDark. */

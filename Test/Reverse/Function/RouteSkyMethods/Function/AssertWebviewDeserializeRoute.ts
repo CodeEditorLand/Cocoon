@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import ReverseRequests from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseRequests.js";
-
 import RouteProxyOf from "../../RouteProxyOf.js";
-
 import ShapeOf from "../../ShapeOf.js";
 
 /** Assert webview.deserialize selects ExtHostWebviewPanels.$deserializeWebviewPanel. */

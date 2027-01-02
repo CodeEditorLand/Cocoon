@@ -7,15 +7,10 @@
 import * as http2 from "node:http2";
 
 import DecodeRequest from "../../../Source/Protocol/Relay/Function/Codec/DecodeRequest.js";
-
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import Unframe from "../../../Source/Protocol/Relay/Function/Codec/Unframe.js";
-
 import type Captured from "../Interface/Captured.js";
-
 import type LiveServer from "../Interface/LiveServer.js";
 
 /** Starts a minimal real gRPC-over-HTTP/2 responder on loopback. */

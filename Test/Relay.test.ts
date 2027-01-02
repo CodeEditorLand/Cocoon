@@ -63,27 +63,16 @@
 import { afterEach, describe, it } from "vitest";
 
 import BridgePolicyTest from "./Relay/Function/BridgePolicy.js";
-
 import CreateRelayTest from "./Relay/Function/CreateRelay.js";
-
 import DisabledPolicyTest from "./Relay/Function/DisabledPolicy.js";
-
 import LoopbackBridgePolicyTest from "./Relay/Function/LoopbackBridgePolicy.js";
-
-import RelayAddressAndRelayMethodTest from "./Relay/Function/RelayAddressAndRelayMethod.js";
-
-import RelayParametersTest from "./Relay/Function/RelayParameters.js";
-
 import RejectFailuresTest from "./Relay/Function/RejectFailures.js";
-
+import RelayAddressAndRelayMethodTest from "./Relay/Function/RelayAddressAndRelayMethod.js";
+import RelayParametersTest from "./Relay/Function/RelayParameters.js";
 import RemotePolicyTest from "./Relay/Function/RemotePolicy.js";
-
 import ResetEnvironment from "./Relay/Function/ResetEnvironment.js";
-
 import RoutePolicyTest from "./Relay/Function/RoutePolicy.js";
-
 import ShowTextDocumentResolverTest from "./Relay/Function/ShowTextDocumentResolver.js";
-
 import WireCodecTest from "./Relay/Function/WireCodec.js";
 
 afterEach(ResetEnvironment);

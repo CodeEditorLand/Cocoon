@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import gRPCStatus from "../../../Source/Protocol/Server/Value/gRPCStatus.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert configuration.changed never reuses a cached snapshot when payload data is missing. */
@@ -51,8 +48,7 @@ export default async (): Promise<void> => {
 	).rejects.toMatchObject({
 		Status: gRPCStatus.InvalidArgument,
 
-		message:
-			"Cocoon:Reverse:MissingConfiguration:configuration.changed",
+		message: "Cocoon:Reverse:MissingConfiguration:configuration.changed",
 	});
 
 	expect(RPC.Calls).toHaveLength(1);

@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import ForwardRoute from "../Value/ForwardRoute.js";
-
 import ClearEnvironment from "./ClearEnvironment.js";
-
 import SetEnvironment from "./SetEnvironment.js";
-
 import StartServer from "./StartServer.js";
 
 /** Assert R1, R2 and R4 reject `Relay:Policy:Disabled:<route>` and the live server sees zero requests. */

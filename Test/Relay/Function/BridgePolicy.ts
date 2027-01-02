@@ -7,11 +7,8 @@
 import { expect, vi } from "vitest";
 
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert R24 opens `http://127.0.0.1:50051` with `x-vine-auth-token` and resolves the reply. */
@@ -32,8 +29,7 @@ export default async (): Promise<void> => {
 				request: (Headers: Record<string, string>) => {
 					Captured.Headers = Headers;
 
-					const Listeners: Record<string, (Value?: any) => void> =
-						{};
+					const Listeners: Record<string, (Value?: any) => void> = {};
 
 					return {
 						end: () => {
@@ -85,9 +81,8 @@ export default async (): Promise<void> => {
 
 	SetEnvironment("MOUNTAIN_ENABLE_TLS", undefined);
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	expect(
 		await CreateRelay({ Timeout: 1000 })(

@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import gRPCStatus from "../../../Source/Protocol/Server/Value/gRPCStatus.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert configuration.changed without data or cache fails with MissingConfiguration. */
@@ -27,7 +24,6 @@ export default async (): Promise<void> => {
 	).rejects.toMatchObject({
 		Status: gRPCStatus.InvalidArgument,
 
-		message:
-			"Cocoon:Reverse:MissingConfiguration:configuration.changed",
+		message: "Cocoon:Reverse:MissingConfiguration:configuration.changed",
 	});
 };

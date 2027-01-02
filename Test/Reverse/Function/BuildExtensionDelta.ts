@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert $deltaExtensions normalizes Mountain's delta into vanilla identifiers and activation events. */
@@ -35,9 +33,7 @@ export default async (): Promise<void> => {
 					},
 				],
 
-				toRemove: [
-					{ activationEvents: [], identifier: "acme.old" },
-				],
+				toRemove: [{ activationEvents: [], identifier: "acme.old" }],
 			}),
 		),
 	).toBe("null");

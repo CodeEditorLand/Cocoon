@@ -49,43 +49,24 @@
 import { afterEach, beforeEach, describe, it } from "vitest";
 
 import ClassifyDiagnosticsAndDecorationsTest from "./MainThreadOwnership/Function/ClassifyDiagnosticsAndDecorations.js";
-
 import ClassifyUnclassifiedAndMountainSurfacesTest from "./MainThreadOwnership/Function/ClassifyUnclassifiedAndMountainSurfaces.js";
-
 import ClearSuppressedHandlesTest from "./MainThreadOwnership/Function/ClearSuppressedHandles.js";
-
 import CountOwnershipContractTest from "./MainThreadOwnership/Function/CountOwnershipContract.js";
-
 import CreateRelayRendererReplyPathTest from "./MainThreadOwnership/Function/CreateRelayRendererReplyPath.js";
-
 import CreateRelaySharedReplyRouteTest from "./MainThreadOwnership/Function/CreateRelaySharedReplyRoute.js";
-
 import EncodeExtensionHostMessagePayloadTest from "./MainThreadOwnership/Function/EncodeExtensionHostMessagePayload.js";
-
 import IgnoreStockDecorationCaptureTest from "./MainThreadOwnership/Function/IgnoreStockDecorationCapture.js";
-
 import KeepRelayAndMountainForwardExclusiveTest from "./MainThreadOwnership/Function/KeepRelayAndMountainForwardExclusive.js";
-
 import QuarantineMalformedFramesTest from "./MainThreadOwnership/Function/QuarantineMalformedFrames.js";
-
 import RefuseEveryAwaitRendererRowTest from "./MainThreadOwnership/Function/RefuseEveryAwaitRendererRow.js";
-
 import RelayRawExtHostFramesTest from "./MainThreadOwnership/Function/RelayRawExtHostFrames.js";
-
 import RelayStockContractFramesTest from "./MainThreadOwnership/Function/RelayStockContractFrames.js";
-
 import ReportOwnershipCountersTest from "./MainThreadOwnership/Function/ReportOwnershipCounters.js";
-
 import ResetEnvironment from "./MainThreadOwnership/Function/ResetEnvironment.js";
-
 import ResetOnAttachAndDetachTest from "./MainThreadOwnership/Function/ResetOnAttachAndDetach.js";
-
 import ResetTestState from "./MainThreadOwnership/Function/ResetTestState.js";
-
 import ResolveReplyRoutesFromGeneratedContractTest from "./MainThreadOwnership/Function/ResolveReplyRoutesFromGeneratedContract.js";
-
 import ResolveRequestResultWiresTest from "./MainThreadOwnership/Function/ResolveRequestResultWires.js";
-
 import ShortCircuitStockRendererMethodsTest from "./MainThreadOwnership/Function/ShortCircuitStockRendererMethods.js";
 
 beforeEach(ResetTestState);
@@ -161,7 +142,10 @@ describe("raw ext-host frame ownership filter", () => {
 		QuarantineMalformedFramesTest,
 	);
 
-	it("clears suppressed Mountain handles on reset", ClearSuppressedHandlesTest);
+	it(
+		"clears suppressed Mountain handles on reset",
+		ClearSuppressedHandlesTest,
+	);
 
 	it(
 		"resets ownership state when the ext-host sink attaches and detaches",

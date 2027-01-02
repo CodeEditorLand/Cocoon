@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import ReverseNotifications from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseNotifications.js";
-
 import ReverseRequests from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseRequests.js";
-
 import RouteProxyOf from "../../RouteProxyOf.js";
-
 import ShapeOf from "../../ShapeOf.js";
 
 /** Assert webview message, dispose, view-state and resolve routes select their shape and proxy. */

@@ -7,7 +7,6 @@
 import { vi } from "vitest";
 
 import OriginalFileRoot from "../Value/OriginalFileRoot.js";
-
 import SavedEnvironment from "../Value/SavedEnvironment.js";
 
 /** Restore saved environment values and the original file root, then drop mocked modules. */

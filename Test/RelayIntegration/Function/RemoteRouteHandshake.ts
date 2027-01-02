@@ -5,29 +5,19 @@
  */
 
 import { execFileSync } from "node:child_process";
-
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
 
 import { expect } from "vitest";
 
 import AllowsPeer from "../../../Source/Configuration/Route/Function/AllowsPeer.js";
-
 import LoopbackPolicy from "../../../Source/Configuration/Route/Value/LoopbackPolicy.js";
-
 import RemotePolicy from "../../../Source/Configuration/Route/Value/RemotePolicy.js";
-
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import ForwardRoute from "../Value/ForwardRoute.js";
-
 import ClearEnvironment from "./ClearEnvironment.js";
-
 import SetEnvironment from "./SetEnvironment.js";
-
 import StartServer from "./StartServer.js";
 
 /** Assert R12 TLS/CA/token refusals before connect, the TLS handshake with the CA and the policy non-loopback allowance. */
@@ -95,7 +85,9 @@ export default async (): Promise<void> => {
 
 		const Hook = (
 			Surface: string,
+
 			Method: string,
+
 			Arguments: any[],
 		): Promise<unknown> =>
 			RawHook(Surface, Method, Arguments, ForwardRoute);

@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import gRPCStatus from "../../../Source/Protocol/Server/Value/gRPCStatus.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert $activate normalizes the extension id and reason and rejects a missing id. */

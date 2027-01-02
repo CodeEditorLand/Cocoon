@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import gRPCStatus from "../../../Source/Protocol/Server/Value/gRPCStatus.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert storage, telemetry, tunnel and browser callbacks reach their proxies. */
@@ -115,33 +111,31 @@ export default async (): Promise<void> => {
 		JSON.stringify({ sessionId: "s1" }),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostStorage.$acceptValue",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostStorage.$acceptValue",
 
-			"ExtHostTelemetry.$initializeTelemetryLevel",
+		"ExtHostTelemetry.$initializeTelemetryLevel",
 
-			"ExtHostTelemetry.$onDidChangeTelemetryLevel",
+		"ExtHostTelemetry.$onDidChangeTelemetryLevel",
 
-			"ExtHostTunnelService.$closeTunnel",
+		"ExtHostTunnelService.$closeTunnel",
 
-			"ExtHostTunnelService.$onDidTunnelsChange",
+		"ExtHostTunnelService.$onDidTunnelsChange",
 
-			"ExtHostTunnelService.$registerCandidateFinder",
+		"ExtHostTunnelService.$registerCandidateFinder",
 
-			"ExtHostTunnelService.$providePortAttributes",
+		"ExtHostTunnelService.$providePortAttributes",
 
-			"ExtHostTunnelService.$applyCandidateFilter",
+		"ExtHostTunnelService.$applyCandidateFilter",
 
-			"ExtHostBrowsers.$onDidOpenBrowserTab",
+		"ExtHostBrowsers.$onDidOpenBrowserTab",
 
-			"ExtHostBrowsers.$onDidCloseBrowserTab",
+		"ExtHostBrowsers.$onDidCloseBrowserTab",
 
-			"ExtHostBrowsers.$onCDPSessionMessage",
+		"ExtHostBrowsers.$onCDPSessionMessage",
 
-			"ExtHostBrowsers.$onCDPSessionClosed",
-		],
-	);
+		"ExtHostBrowsers.$onCDPSessionClosed",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([true, "memento", '{"a":1}']);
 
@@ -190,11 +184,7 @@ export default async (): Promise<void> => {
 
 	expect(RPC.Calls[9]!.Args).toEqual(["b1"]);
 
-	expect(RPC.Calls[10]!.Args).toEqual([
-		"s1",
-
-		{ method: "Runtime.evaluate" },
-	]);
+	expect(RPC.Calls[10]!.Args).toEqual(["s1", { method: "Runtime.evaluate" }]);
 
 	expect(RPC.Calls[11]!.Args).toEqual(["s1"]);
 

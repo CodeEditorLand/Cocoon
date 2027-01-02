@@ -9,15 +9,10 @@ import * as http2 from "node:http2";
 import { expect } from "vitest";
 
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import ForwardRoute from "../Value/ForwardRoute.js";
-
 import ResetEnvironment from "./ResetEnvironment.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Serve one loopback gRPC exchange and assert the path, token and resolved JSON result. */

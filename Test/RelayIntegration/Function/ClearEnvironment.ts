@@ -5,7 +5,6 @@
  */
 
 import EnvironmentKeys from "../Value/EnvironmentKeys.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Clear every route, token and Mountain transport variable through `SetEnvironment`. */

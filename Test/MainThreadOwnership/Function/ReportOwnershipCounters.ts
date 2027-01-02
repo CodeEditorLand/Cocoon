@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import MountainRoute from "../Value/MountainRoute.js";
-
 import MockSharedSubmit from "./MockSharedSubmit.js";
 
 /** Assert the ownership snapshot counters count each disposition path exactly once per call. */
@@ -16,17 +15,14 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
-	const { default: ReplyRoutingSnapshot } = await import(
-		"../../../Source/Protocol/Reply/Function/ReplyRoutingSnapshot.js"
-	);
+	const { default: ReplyRoutingSnapshot } =
+		await import("../../../Source/Protocol/Reply/Function/ReplyRoutingSnapshot.js");
 
-	const { default: SetRendererRelayAvailable } = await import(
-		"../../../Source/Protocol/Reply/Function/SetRendererRelayAvailable.js"
-	);
+	const { default: SetRendererRelayAvailable } =
+		await import("../../../Source/Protocol/Reply/Function/SetRendererRelayAvailable.js");
 
 	const Before = (ReplyRoutingSnapshot() as any).Ownership;
 
@@ -87,13 +83,10 @@ export default async (): Promise<void> => {
 		const After = (ReplyRoutingSnapshot() as any).Ownership;
 
 		expect(
-			After.StockShortCircuitedCalls -
-				Before.StockShortCircuitedCalls,
+			After.StockShortCircuitedCalls - Before.StockShortCircuitedCalls,
 		).toBe(2);
 
-		expect(
-			After.NoRendererRefusals - Before.NoRendererRefusals,
-		).toBe(1);
+		expect(After.NoRendererRefusals - Before.NoRendererRefusals).toBe(1);
 
 		expect(
 			After.MountainForwardedCalls - Before.MountainForwardedCalls,

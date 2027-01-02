@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import ReverseNotifications from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseNotifications.js";
-
 import ReverseRequests from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseRequests.js";
-
 import RouteProxyOf from "../../RouteProxyOf.js";
-
 import ShapeOf from "../../ShapeOf.js";
 
 /** Assert the custom-editor shim routes select ExtHostCustomEditors handlers. */
@@ -34,9 +31,7 @@ export default (): void => {
 
 	expect(
 		ShapeOf(
-			ReverseNotifications[
-				"ExtHostCustomEditors$resolveCustomEditor"
-			],
+			ReverseNotifications["ExtHostCustomEditors$resolveCustomEditor"],
 
 			{},
 		),
@@ -44,9 +39,7 @@ export default (): void => {
 
 	expect(
 		RouteProxyOf(
-			ReverseNotifications[
-				"ExtHostCustomEditors$resolveCustomEditor"
-			],
+			ReverseNotifications["ExtHostCustomEditors$resolveCustomEditor"],
 
 			{},
 		),

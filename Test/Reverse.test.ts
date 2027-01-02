@@ -240,127 +240,66 @@
 import { describe, it } from "vitest";
 
 import AcknowledgeConfigurationChangeTest from "./Reverse/Function/AcknowledgeConfigurationChange.js";
-
 import ActivateByEventTest from "./Reverse/Function/ActivateByEvent.js";
-
 import ActivateWithReasonTest from "./Reverse/Function/ActivateWithReason.js";
-
 import AdaptTreeChildrenRepliesTest from "./Reverse/Function/AdaptTreeChildrenReplies.js";
-
 import ApplyConfigurationChangedTest from "./Reverse/Function/ApplyConfigurationChanged.js";
-
 import ApplyWorkspaceDeltaToCacheTest from "./Reverse/Function/ApplyWorkspaceDeltaToCache.js";
-
 import AuthenticationAndMCPRoutesTest from "./Reverse/Function/AuthenticationAndMCPRoutes.js";
-
 import BatchFileDecorationRequestsTest from "./Reverse/Function/BatchFileDecorationRequests.js";
-
 import BuildExtensionDeltaTest from "./Reverse/Function/BuildExtensionDelta.js";
-
 import CoerceProgressCancelHandleTest from "./Reverse/Function/CoerceProgressCancelHandle.js";
-
 import CoerceSemanticTokenResultIDsTest from "./Reverse/Function/CoerceSemanticTokenResultIDs.js";
-
 import CoverEveryLifecycleSenderTest from "./Reverse/Function/CoverEveryLifecycleSender.js";
-
 import CustomEditorShimsTest from "./Reverse/Function/CustomEditorShims.js";
-
 import DebugFocusStackFrameTest from "./Reverse/Function/DebugFocusStackFrame.js";
-
 import DecodeSemanticTokenRepliesTest from "./Reverse/Function/DecodeSemanticTokenReplies.js";
-
 import DeriveAuthenticationSessionAndAccountsTest from "./Reverse/Function/DeriveAuthenticationSessionAndAccounts.js";
-
 import DisposeWebviewAfterResolveTest from "./Reverse/Function/DisposeWebviewAfterResolve.js";
-
 import FileSystemRequestsTest from "./Reverse/Function/FileSystemRequests.js";
-
 import ForwardCompletionTriggerContextTest from "./Reverse/Function/ForwardCompletionTriggerContext.js";
-
 import ForwardHoverContextAndSemanticResultIDTest from "./Reverse/Function/ForwardHoverContextAndSemanticResultID.js";
-
 import IgnoreExtensionHostMessageTest from "./Reverse/Function/IgnoreExtensionHostMessage.js";
-
 import LanguageFeatureAndSCMHistoryRoutesTest from "./Reverse/Function/LanguageFeatureAndSCMHistoryRoutes.js";
-
 import LanguageFileOperationAndSecretRoutesTest from "./Reverse/Function/LanguageFileOperationAndSecretRoutes.js";
-
 import LanguageModelNotificationsTest from "./Reverse/Function/LanguageModelNotifications.js";
-
 import LowFrequencyCallbacksTest from "./Reverse/Function/LowFrequencyCallbacks.js";
-
 import MapDropFileDataMethodTest from "./Reverse/Function/MapDropFileDataMethod.js";
-
 import MapTabInputDescriptorsTest from "./Reverse/Function/MapTabInputDescriptors.js";
-
 import ModelDocumentAndThemeNotificationsTest from "./Reverse/Function/ModelDocumentAndThemeNotifications.js";
-
 import NotebookSerializerStatusBarAndLanguageModelBuffersTest from "./Reverse/Function/NotebookSerializerStatusBarAndLanguageModelBuffers.js";
-
 import PreserveTreeIconPairTest from "./Reverse/Function/PreserveTreeIconPair.js";
-
 import RebuildLanguageFeatureArgumentsTest from "./Reverse/Function/RebuildLanguageFeatureArguments.js";
-
 import RebuildPasteDropAndHierarchyArgumentsTest from "./Reverse/Function/RebuildPasteDropAndHierarchyArguments.js";
-
 import RejectCachedConfigurationSnapshotTest from "./Reverse/Function/RejectCachedConfigurationSnapshot.js";
-
 import RejectInvalidJSONAndHandleTest from "./Reverse/Function/RejectInvalidJSONAndHandle.js";
-
 import RejectInvalidLanguageFeaturePayloadsTest from "./Reverse/Function/RejectInvalidLanguageFeaturePayloads.js";
-
 import RejectInvalidRouteFieldsTest from "./Reverse/Function/RejectInvalidRouteFields.js";
-
 import RejectMissingConfigurationTest from "./Reverse/Function/RejectMissingConfiguration.js";
-
 import RejectMissingRPCTest from "./Reverse/Function/RejectMissingRPC.js";
-
 import RejectUnmappedMethodsTest from "./Reverse/Function/RejectUnmappedMethods.js";
-
 import ResolveReleaseAndInlineRoutesTest from "./Reverse/Function/ResolveReleaseAndInlineRoutes.js";
-
 import ReviveNotebookModelChangeOutputsTest from "./Reverse/Function/ReviveNotebookModelChangeOutputs.js";
-
 import ReviveNotebookOutputBuffersTest from "./Reverse/Function/ReviveNotebookOutputBuffers.js";
-
 import RouteNotebookWillSaveTest from "./Reverse/Function/RouteNotebookWillSave.js";
-
 import RouteSCMMethodsTest from "./Reverse/Function/RouteSCMMethods.js";
-
 import RouteSkyMethodsTest from "./Reverse/Function/RouteSkyMethods.js";
-
 import RouteWorkspaceFolderDeltaTest from "./Reverse/Function/RouteWorkspaceFolderDelta.js";
-
 import SCMValidateInputTest from "./Reverse/Function/SCMValidateInput.js";
-
 import SendNullWorkspaceTest from "./Reverse/Function/SendNullWorkspace.js";
-
 import StatusBarCommandAndDebugRequestsTest from "./Reverse/Function/StatusBarCommandAndDebugRequests.js";
-
 import StorageTelemetryTunnelAndBrowserCallbacksTest from "./Reverse/Function/StorageTelemetryTunnelAndBrowserCallbacks.js";
-
 import SuppressDuplicateConfigurationChangeTest from "./Reverse/Function/SuppressDuplicateConfigurationChange.js";
-
 import TerminalProviderCallbacksTest from "./Reverse/Function/TerminalProviderCallbacks.js";
-
 import TerminalTaskAndDebugNotificationsTest from "./Reverse/Function/TerminalTaskAndDebugNotifications.js";
-
 import TreeDragAndDropTest from "./Reverse/Function/TreeDragAndDrop.js";
-
 import WaitForWebviewViewStateResolutionTest from "./Reverse/Function/WaitForWebviewViewStateResolution.js";
-
 import WebviewDeserializeTest from "./Reverse/Function/WebviewDeserialize.js";
-
 import WebviewDisposePanelsAndViewsTest from "./Reverse/Function/WebviewDisposePanelsAndViews.js";
-
 import WebviewMessageTest from "./Reverse/Function/WebviewMessage.js";
-
 import WebviewResolveViewTest from "./Reverse/Function/WebviewResolveView.js";
-
 import WebviewViewStatePanelsTest from "./Reverse/Function/WebviewViewStatePanels.js";
-
 import WorkspaceTrustMCPAndEditSessionRoutesTest from "./Reverse/Function/WorkspaceTrustMCPAndEditSessionRoutes.js";
-
 import WrapMethodFailuresTest from "./Reverse/Function/WrapMethodFailures.js";
 
 describe("Cocoon reverse bridge", () => {

@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import ForwardRoute from "../Value/ForwardRoute.js";
-
 import ClearEnvironment from "./ClearEnvironment.js";
-
 import SetEnvironment from "./SetEnvironment.js";
-
 import StartServer from "./StartServer.js";
 
 /** Assert R3, R5 and R33 forward mapped methods, reject wrong and missing tokens before socket, and carry gRPC headers. */
@@ -43,6 +39,7 @@ export default async (): Promise<void> => {
 
 				Route: "R3",
 			},
+
 			{
 				Dims: {
 					LandCompile: "IPC",
@@ -58,6 +55,7 @@ export default async (): Promise<void> => {
 
 				Route: "R5",
 			},
+
 			{
 				Dims: {
 					LandCompile: "ExtensionHost",
@@ -92,7 +90,9 @@ export default async (): Promise<void> => {
 
 			const Hook = (
 				Surface: string,
+
 				Method: string,
+
 				Arguments: any[],
 			): Promise<unknown> =>
 				RawHook(Surface, Method, Arguments, ForwardRoute);

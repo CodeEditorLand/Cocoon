@@ -10,7 +10,6 @@ import {
 	MainThreadMethodRows,
 	MainThreadRawMethodContracts,
 } from "../../../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import {
 	LookupMainThreadOwnership,
 	MainThreadOwnershipCounts,

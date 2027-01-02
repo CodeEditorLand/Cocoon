@@ -9,23 +9,14 @@ import * as http2 from "node:http2";
 import { expect } from "vitest";
 
 import Measure from "../../../Source/Protocol/Latency/Function/Measure.js";
-
 import LatencyBudgets from "../../../Source/Protocol/Latency/Value/LatencyBudgets.js";
-
 import DecodeRequest from "../../../Source/Protocol/Relay/Function/Codec/DecodeRequest.js";
-
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import Unframe from "../../../Source/Protocol/Relay/Function/Codec/Unframe.js";
-
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import type LiveServer from "../Interface/LiveServer.js";
-
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Serve one loopback HTTP/2 gRPC exchange per call and assert the Relay budgets. */
@@ -144,22 +135,31 @@ export default async (): Promise<void> => {
 		const Cases: Array<[string, string, any[], number]> = [
 			[
 				"ExtHostRPC/MainThreadCommandsShape",
+
 				"$executeCommand",
+
 				["latency.command"],
+
 				LatencyBudgets.RelayExecuteCommandMs,
 			],
 
 			[
 				"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
 				"$provideHover",
+
 				[1, { character: 1, line: 1 }],
+
 				LatencyBudgets.RelayProvideHoverMs,
 			],
 
 			[
 				"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
 				"$provideCompletionItems",
+
 				[1, { character: 1, line: 1 }, 0],
+
 				LatencyBudgets.RelayProvideCompletionItemsMs,
 			],
 		];

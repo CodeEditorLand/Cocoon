@@ -7,15 +7,10 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import gRPCStatus from "../../../Source/Protocol/Server/Value/gRPCStatus.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
-
 import FileURI from "./FileURI.js";
 
 /** Assert language, will-file-operation and secret routes reach their proxies and reject missing ids. */
@@ -80,23 +75,21 @@ export default async (): Promise<void> => {
 		}),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostLanguages.$acceptLanguageIds",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostLanguages.$acceptLanguageIds",
 
-			"ExtHostLanguages.$acceptLanguageIds",
+		"ExtHostLanguages.$acceptLanguageIds",
 
-			"ExtHostLanguages.$acceptSyntaxHighlightingThemeChanged",
+		"ExtHostLanguages.$acceptSyntaxHighlightingThemeChanged",
 
-			"ExtHostSecretState.$onDidChangePassword",
+		"ExtHostSecretState.$onDidChangePassword",
 
-			"ExtHostSecretState.$onDidChangePassword",
+		"ExtHostSecretState.$onDidChangePassword",
 
-			"ExtHostFileSystemEventService.$onWillRunFileOperation",
+		"ExtHostFileSystemEventService.$onWillRunFileOperation",
 
-			"ExtHostFileSystemEventService.$onWillRunFileOperation",
-		],
-	);
+		"ExtHostFileSystemEventService.$onWillRunFileOperation",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([["typescript", "javascript"]]);
 
@@ -153,8 +146,7 @@ export default async (): Promise<void> => {
 	).rejects.toMatchObject({
 		Status: gRPCStatus.InvalidArgument,
 
-		message:
-			"Cocoon:Reverse:MissingSecretIdentity:$onDidChangePassword",
+		message: "Cocoon:Reverse:MissingSecretIdentity:$onDidChangePassword",
 	});
 
 	await expect(

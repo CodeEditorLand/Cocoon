@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert stringified semantic-token result ids coerce to adapter integers with a zero fallback. */
@@ -24,13 +21,7 @@ export default async (): Promise<void> => {
 		await Reverse.Request(
 			"$provideDocumentSemanticTokens",
 
-			JSON.stringify([
-				5,
-
-				{ $mid: 1, external: "file:///s.ts" },
-
-				Value,
-			]),
+			JSON.stringify([5, { $mid: 1, external: "file:///s.ts" }, Value]),
 		);
 	}
 

@@ -23,18 +23,13 @@ export default (): void => {
 
 		["ExtHostRPC/MainThreadOutputServiceShape", "$update"],
 
-		[
-			"ExtHostRPC/MainThreadLanguageFeaturesShape",
-			"$resolvePasteFileData",
-		],
+		["ExtHostRPC/MainThreadLanguageFeaturesShape", "$resolvePasteFileData"],
 	];
 
 	for (const [Surface, Method] of Cases) {
 		const Decision = LookupMainThreadOwnership(Surface, Method);
 
-		expect(Decision.Owner, `${Surface} ${Method}`).toBe(
-			"StockRenderer",
-		);
+		expect(Decision.Owner, `${Surface} ${Method}`).toBe("StockRenderer");
 
 		expect(Decision.Classification).toBe("Row");
 
@@ -91,7 +86,10 @@ export default (): void => {
 
 	// Ambiguous raw method names are explicit Unclassified stock-only raw relay,
 	// never an implicit Split.
-	const AmbiguousRaw = LookupMainThreadOwnership(undefined, "$executeCommand");
+	const AmbiguousRaw = LookupMainThreadOwnership(
+		undefined,
+		"$executeCommand",
+	);
 
 	expect(AmbiguousRaw.Owner).toBe("Unclassified");
 

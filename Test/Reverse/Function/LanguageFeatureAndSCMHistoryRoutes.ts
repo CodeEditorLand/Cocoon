@@ -7,15 +7,10 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import { MarkRelayedDocumentAdded } from "../../../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
-
 import FileURI from "./FileURI.js";
 
 /** Assert paste, color presentation, formatting and SCM history routes reach their proxies. */
@@ -104,27 +99,25 @@ export default async (): Promise<void> => {
 		JSON.stringify({ handle: 7, historyItemRefs: ["r1"] }),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostLanguageFeatures.$prepareDocumentPaste",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostLanguageFeatures.$prepareDocumentPaste",
 
-			"ExtHostLanguageFeatures.$provideColorPresentations",
+		"ExtHostLanguageFeatures.$provideColorPresentations",
 
-			"ExtHostLanguageFeatures.$provideDocumentRangesFormattingEdits",
+		"ExtHostLanguageFeatures.$provideDocumentRangesFormattingEdits",
 
-			"ExtHostSCM.$provideHistoryItemChanges",
+		"ExtHostSCM.$provideHistoryItemChanges",
 
-			"ExtHostSCM.$provideHistoryItemRefs",
+		"ExtHostSCM.$provideHistoryItemRefs",
 
-			"ExtHostSCM.$resolveHistoryItem",
+		"ExtHostSCM.$resolveHistoryItem",
 
-			"ExtHostSCM.$resolveHistoryItemChatContext",
+		"ExtHostSCM.$resolveHistoryItemChatContext",
 
-			"ExtHostSCM.$resolveHistoryItemChangeRangeChatContext",
+		"ExtHostSCM.$resolveHistoryItemChangeRangeChatContext",
 
-			"ExtHostSCM.$resolveHistoryItemRefsCommonAncestor",
-		],
-	);
+		"ExtHostSCM.$resolveHistoryItemRefsCommonAncestor",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([
 		5,

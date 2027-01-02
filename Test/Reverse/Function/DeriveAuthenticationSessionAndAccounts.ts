@@ -7,7 +7,6 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
 
 /** Assert ExtHostAuthentication$getSession and $getAccounts derive from $getSessions. */
@@ -17,20 +16,31 @@ export default async (): Promise<void> => {
 	const Sessions = [
 		{
 			accessToken: "token-1",
+
 			account: { id: "acct-1", label: "Alice" },
+
 			id: "s1",
+
 			scopes: ["read"],
 		},
+
 		{
 			accessToken: "token-2",
+
 			account: { id: "acct-1", label: "Alice" },
+
 			id: "s2",
+
 			scopes: ["read"],
 		},
+
 		{
 			accessToken: "token-3",
+
 			account: { id: "acct-2", label: "Bob" },
+
 			id: "s3",
+
 			scopes: ["read"],
 		},
 	];
@@ -57,13 +67,7 @@ export default async (): Promise<void> => {
 			await Reverse.Request(
 				"ExtHostAuthentication$getSession",
 
-				JSON.stringify([
-					"github",
-
-					["read"],
-
-					{ createIfNone: true },
-				]),
+				JSON.stringify(["github", ["read"], { createIfNone: true }]),
 			),
 		),
 	).toEqual(Sessions[0]);

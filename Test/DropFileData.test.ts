@@ -30,9 +30,7 @@
 import { afterEach, describe, it } from "vitest";
 
 import CreateRelayTest from "./DropFileData/Function/CreateRelay.js";
-
 import DecodeDropFileDataTest from "./DropFileData/Function/DecodeDropFileData.js";
-
 import ResetEnvironment from "./DropFileData/Function/ResetEnvironment.js";
 
 afterEach(ResetEnvironment);

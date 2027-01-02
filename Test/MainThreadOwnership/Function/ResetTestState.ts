@@ -5,11 +5,8 @@
  */
 
 import { ResetSuppressedExtHostHandles } from "../../../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import ResetReplyRouting from "../../../Source/Protocol/Reply/Function/ResetReplyRouting.js";
-
 import SetRendererRelayAvailable from "../../../Source/Protocol/Reply/Function/SetRendererRelayAvailable.js";
-
 import State from "../../../Source/Protocol/Server/Value/State.js";
 
 /** Clear session state shared by the static test bodies before each test. */

@@ -7,13 +7,11 @@
 import { expect } from "vitest";
 
 import ShouldRelayExtHostFrame from "../../../Source/Protocol/Ownership/ExtHostFrameOwnership.js";
-
 import {
 	LookupMainThreadOwnership,
 	ShouldForwardToMountain,
 	ShouldRelayToRenderer,
 } from "../../../Source/Protocol/Ownership/SurfaceDescriptorOwnership.js";
-
 import RequestFrame from "./RequestFrame.js";
 
 /** Assert unknown MainThread methods are Unclassified stock-only and non-MainThread surfaces forward. */
@@ -57,9 +55,9 @@ export default (): void => {
 			"Unclassified",
 		);
 
-		expect(
-			ShouldRelayExtHostFrame(RequestFrame(Name, [1, {}, {}])),
-		).toBe(true);
+		expect(ShouldRelayExtHostFrame(RequestFrame(Name, [1, {}, {}]))).toBe(
+			true,
+		);
 	}
 
 	// Non-MainThread surfaces always forward to Mountain.

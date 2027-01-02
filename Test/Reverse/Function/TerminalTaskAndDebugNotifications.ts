@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert terminal, task, authentication, debug and tree notifications reach their proxies. */
@@ -185,55 +183,53 @@ export default async (): Promise<void> => {
 		JSON.stringify({ viewId: "v", visible: true }),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostTerminalService.$acceptTerminalOpened",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostTerminalService.$acceptTerminalOpened",
 
-			"ExtHostTerminalService.$acceptTerminalProcessId",
+		"ExtHostTerminalService.$acceptTerminalProcessId",
 
-			"ExtHostTerminalService.$acceptTerminalProcessData",
+		"ExtHostTerminalService.$acceptTerminalProcessData",
 
-			"ExtHostTerminalService.$acceptTerminalClosed",
+		"ExtHostTerminalService.$acceptTerminalClosed",
 
-			"ExtHostTerminalService.$acceptTerminalClosed",
+		"ExtHostTerminalService.$acceptTerminalClosed",
 
-			"ExtHostTerminalService.$acceptActiveTerminalChanged",
+		"ExtHostTerminalService.$acceptActiveTerminalChanged",
 
-			"ExtHostTerminalService.$acceptTerminalInteraction",
+		"ExtHostTerminalService.$acceptTerminalInteraction",
 
-			"ExtHostTerminalShellIntegration.$shellIntegrationChange",
+		"ExtHostTerminalShellIntegration.$shellIntegrationChange",
 
-			"ExtHostTerminalShellIntegration.$cwdChange",
+		"ExtHostTerminalShellIntegration.$cwdChange",
 
-			"ExtHostTerminalShellIntegration.$shellExecutionStart",
+		"ExtHostTerminalShellIntegration.$shellExecutionStart",
 
-			"ExtHostTerminalShellIntegration.$shellExecutionEnd",
+		"ExtHostTerminalShellIntegration.$shellExecutionEnd",
 
-			"ExtHostTerminalService.$acceptDidExecuteCommand",
+		"ExtHostTerminalService.$acceptDidExecuteCommand",
 
-			"ExtHostTask.$onDidStartTask",
+		"ExtHostTask.$onDidStartTask",
 
-			"ExtHostTask.$onDidStartTaskProcess",
+		"ExtHostTask.$onDidStartTaskProcess",
 
-			"ExtHostTask.$onDidEndTaskProcess",
+		"ExtHostTask.$onDidEndTaskProcess",
 
-			"ExtHostTask.$OnDidEndTask",
+		"ExtHostTask.$OnDidEndTask",
 
-			"ExtHostAuthentication.$onDidChangeAuthenticationSessions",
+		"ExtHostAuthentication.$onDidChangeAuthenticationSessions",
 
-			"ExtHostDebugService.$acceptDebugSessionStarted",
+		"ExtHostDebugService.$acceptDebugSessionStarted",
 
-			"ExtHostDebugService.$acceptDebugSessionTerminated",
+		"ExtHostDebugService.$acceptDebugSessionTerminated",
 
-			"ExtHostTreeViews.$setSelectionAndFocus",
+		"ExtHostTreeViews.$setSelectionAndFocus",
 
-			"ExtHostTreeViews.$setExpanded",
+		"ExtHostTreeViews.$setExpanded",
 
-			"ExtHostTreeViews.$setExpanded",
+		"ExtHostTreeViews.$setExpanded",
 
-			"ExtHostTreeViews.$setVisible",
-		],
-	);
+		"ExtHostTreeViews.$setVisible",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([
 		1,

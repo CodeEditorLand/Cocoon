@@ -7,15 +7,10 @@
 import { expect } from "vitest";
 
 import { MainThreadMethodRows } from "../../../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import { MainThreadOwnershipCounts } from "../../../Source/Protocol/Ownership/SurfaceDescriptorOwnership.js";
-
 import ReplyRoutingSnapshot from "../../../Source/Protocol/Reply/Function/ReplyRoutingSnapshot.js";
-
 import ResolveReplyDisposition from "../../../Source/Protocol/Reply/Function/ResolveReplyDisposition.js";
-
 import ResolveReplyRoute from "../../../Source/Protocol/Reply/Function/ResolveSurfaceReplyRoute.js";
-
 import SetRendererRelayAvailable from "../../../Source/Protocol/Reply/Function/SetRendererRelayAvailable.js";
 
 /** Assert the reply disposition refuses every AwaitRenderer row without a sink and answers all with one. */
@@ -66,6 +61,7 @@ export default (): void => {
 
 			expect(
 				ResolveReplyDisposition(Route),
+
 				`${Row.Shape}/${Row.Method}`,
 			).toBe("Answer");
 		}

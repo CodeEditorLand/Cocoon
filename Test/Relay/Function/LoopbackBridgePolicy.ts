@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert R3 and R24 refuse non-loopback hosts and missing tokens without calling `connect`. */
@@ -24,9 +23,8 @@ export default async (): Promise<void> => {
 
 	SetEnvironment("MOUNTAIN_ENABLE_TLS", undefined);
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	await expect(
 		CreateRelay({ Address: "10.0.0.5:50051" })(

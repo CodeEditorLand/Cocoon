@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert authentication and MCP notifications and requests reach their proxies. */
@@ -120,37 +118,35 @@ export default async (): Promise<void> => {
 		"null",
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostAuthentication.$onDidUnregisterAuthenticationProvider",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostAuthentication.$onDidUnregisterAuthenticationProvider",
 
-			"ExtHostAuthentication.$onDidUnregisterAuthenticationProvider",
+		"ExtHostAuthentication.$onDidUnregisterAuthenticationProvider",
 
-			"ExtHostAuthentication.$onDidChangeDynamicAuthProviderTokens",
+		"ExtHostAuthentication.$onDidChangeDynamicAuthProviderTokens",
 
-			"ExtHostAuthentication.$onDidChangeDynamicAuthProviderTokens",
+		"ExtHostAuthentication.$onDidChangeDynamicAuthProviderTokens",
 
-			"ExtHostMcp.$startMcp",
+		"ExtHostMcp.$startMcp",
 
-			"ExtHostMcp.$startMcp",
+		"ExtHostMcp.$startMcp",
 
-			"ExtHostMcp.$substituteVariables",
+		"ExtHostMcp.$substituteVariables",
 
-			"ExtHostMcp.$substituteVariables",
+		"ExtHostMcp.$substituteVariables",
 
-			"ExtHostMcp.$expandEnvironmentVariables",
+		"ExtHostMcp.$expandEnvironmentVariables",
 
-			"ExtHostMcp.$expandEnvironmentVariables",
+		"ExtHostMcp.$expandEnvironmentVariables",
 
-			"ExtHostMcp.$resolveMcpPolicyVariables",
+		"ExtHostMcp.$resolveMcpPolicyVariables",
 
-			"ExtHostMcp.$resolveMcpPolicyVariables",
+		"ExtHostMcp.$resolveMcpPolicyVariables",
 
-			"ExtHostMcp.$waitForInitialCollectionProviders",
+		"ExtHostMcp.$waitForInitialCollectionProviders",
 
-			"ExtHostMcp.$waitForInitialCollectionProviders",
-		],
-	);
+		"ExtHostMcp.$waitForInitialCollectionProviders",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual(["github"]);
 

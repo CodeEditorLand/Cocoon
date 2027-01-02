@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
-
 import FileURI from "./FileURI.js";
 
 /** Assert notebook serializer, status-bar and language-model buffer routes reach their proxies. */
@@ -135,27 +131,25 @@ export default async (): Promise<void> => {
 		]),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostNotebook.$releaseNotebookCellStatusBarItems",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostNotebook.$releaseNotebookCellStatusBarItems",
 
-			"ExtHostNotebook.$releaseNotebookCellStatusBarItems",
+		"ExtHostNotebook.$releaseNotebookCellStatusBarItems",
 
-			"ExtHostNotebook.$provideNotebookCellStatusBarItems",
+		"ExtHostNotebook.$provideNotebookCellStatusBarItems",
 
-			"ExtHostNotebook.$provideNotebookCellStatusBarItems",
+		"ExtHostNotebook.$provideNotebookCellStatusBarItems",
 
-			"ExtHostNotebook.$dataToNotebook",
+		"ExtHostNotebook.$dataToNotebook",
 
-			"ExtHostNotebook.$notebookToData",
+		"ExtHostNotebook.$notebookToData",
 
-			"ExtHostNotebook.$acceptDocumentAndEditorsDelta",
+		"ExtHostNotebook.$acceptDocumentAndEditorsDelta",
 
-			"ExtHostChatProvider.$startChatRequest",
+		"ExtHostChatProvider.$startChatRequest",
 
-			"ExtHostChatProvider.$acceptResponsePart",
-		],
-	);
+		"ExtHostChatProvider.$acceptResponsePart",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual(["cache-1"]);
 

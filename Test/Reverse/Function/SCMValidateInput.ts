@@ -7,7 +7,6 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
 
 /** Assert scm.validateInput serializes the ext host validation tuple unchanged. */

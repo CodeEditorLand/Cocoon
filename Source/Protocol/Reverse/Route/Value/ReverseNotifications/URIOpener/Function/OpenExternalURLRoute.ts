@@ -38,8 +38,7 @@ export default (): ReverseRoute => {
 				);
 			}
 
-			const URIRaw =
-				Payload?.uri ?? Payload?.url ?? Payload?.resolvedUri;
+			const URIRaw = Payload?.uri ?? Payload?.url ?? Payload?.resolvedUri;
 
 			if (URIRaw === undefined || URIRaw === null || URIRaw === "") {
 				throw new gRPCError(

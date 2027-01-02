@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import Measure from "../../../Source/Protocol/Latency/Function/Measure.js";
-
 import LatencyBudgets from "../../../Source/Protocol/Latency/Value/LatencyBudgets.js";
-
 import NewLedger from "../../../Source/Protocol/MainContext/Function/NewLedger.js";
-
 import RegisterMainContext from "../../../Source/Protocol/MainContext/Function/RegisterMainContext.js";
 
 /** Register `MainThreadCommandsShape`, warm up and measure 200 `$getCommands` calls. */

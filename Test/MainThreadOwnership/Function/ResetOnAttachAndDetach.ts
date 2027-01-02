@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import AttachExtHost from "../../../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
-
 import DetachExtHost from "../../../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js";
-
 import State from "../../../Source/Protocol/Server/Value/State.js";
 
 /** Assert attaching sets `State.ExtHost` to the sink and detaching clears it. */

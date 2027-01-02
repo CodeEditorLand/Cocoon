@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import DecorationProviderEntries from "../../../Source/Protocol/Relay/Function/Capture/DecorationProviderEntries.js";
-
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import SetRendererRelayAvailable from "../../../Source/Protocol/Reply/Function/SetRendererRelayAvailable.js";
-
 import AttachExtHost from "../../../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js";
 
 /** Assert CreateRelay refuses an AwaitRenderer row without a sink and answers a synchronous row. */
@@ -21,9 +18,7 @@ export default async (): Promise<void> => {
 	SetRendererRelayAvailable(false);
 
 	await expect(
-		Relay("ExtHostRPC/MainThreadCommandsShape", "$executeCommand", [
-			"cmd",
-		]),
+		Relay("ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]),
 	).rejects.toThrow(/NoRendererSink/);
 
 	await expect(

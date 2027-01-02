@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert terminal provider completion, quick-fix and profile callbacks reach ExtHostTerminalService. */
@@ -44,17 +41,15 @@ export default async (): Promise<void> => {
 		JSON.stringify(["provider-1", { shell: "bash" }]),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostTerminalService.$provideTerminalCompletions",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostTerminalService.$provideTerminalCompletions",
 
-			"ExtHostTerminalService.$provideTerminalCompletions",
+		"ExtHostTerminalService.$provideTerminalCompletions",
 
-			"ExtHostTerminalService.$provideTerminalQuickFixes",
+		"ExtHostTerminalService.$provideTerminalQuickFixes",
 
-			"ExtHostTerminalService.$createContributedProfileTerminal",
-		],
-	);
+		"ExtHostTerminalService.$createContributedProfileTerminal",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([
 		"provider-1",

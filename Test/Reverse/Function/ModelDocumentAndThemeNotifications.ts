@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert model, document, save participant, file-operation and theme notifications reach their proxies. */
@@ -125,31 +123,29 @@ export default async (): Promise<void> => {
 		JSON.stringify([{ $mid: 1, external: "file:///a.ts" }]),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta",
 
-			"ExtHostDocuments.$acceptModelChanged",
+		"ExtHostDocuments.$acceptModelChanged",
 
-			"ExtHostDocuments.$acceptModelChanged",
+		"ExtHostDocuments.$acceptModelChanged",
 
-			"ExtHostDocuments.$acceptModelSaved",
+		"ExtHostDocuments.$acceptModelSaved",
 
-			"ExtHostDocumentSaveParticipant.$participateInSave",
+		"ExtHostDocumentSaveParticipant.$participateInSave",
 
-			"ExtHostFileSystemEventService.$onDidRunFileOperation",
+		"ExtHostFileSystemEventService.$onDidRunFileOperation",
 
-			"ExtHostFileSystemEventService.$onDidRunFileOperation",
+		"ExtHostFileSystemEventService.$onDidRunFileOperation",
 
-			"ExtHostFileSystemEventService.$onDidRunFileOperation",
+		"ExtHostFileSystemEventService.$onDidRunFileOperation",
 
-			"ExtHostWebviews.$onMessage",
+		"ExtHostWebviews.$onMessage",
 
-			"ExtHostTheming.$onColorThemeChange",
+		"ExtHostTheming.$onColorThemeChange",
 
-			"ExtHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta",
-		],
-	);
+		"ExtHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta",
+	]);
 
 	const Added = RPC.Calls[0]!.Args[0].addedDocuments[0];
 

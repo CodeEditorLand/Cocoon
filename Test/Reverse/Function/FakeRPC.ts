@@ -5,7 +5,6 @@
  */
 
 import type Call from "../Interface/Call.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
 
 /** Record shape-tagged proxy calls and look up a fake ExtHostContext proxy. */

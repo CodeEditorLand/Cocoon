@@ -7,7 +7,6 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
 
 /** Assert fs.* requests call ExtHostFileSystem and convert base64 buffers. */
@@ -59,9 +58,13 @@ export default async (): Promise<void> => {
 
 	const Resource = {
 		authority: "",
+
 		fragment: "",
+
 		path: "/a",
+
 		query: "",
+
 		scheme: "mem",
 	};
 

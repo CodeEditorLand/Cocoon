@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
-
 import FileURI from "./FileURI.js";
 
 /** Assert paste, drop, hierarchy and lifecycle routes rebuild arguments. */
@@ -86,23 +82,21 @@ export default async (): Promise<void> => {
 		JSON.stringify([5, "edit-1"]),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostLanguageFeatures.$providePasteEdits",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostLanguageFeatures.$providePasteEdits",
 
-			"ExtHostLanguageFeatures.$provideDocumentOnDropEdits",
+		"ExtHostLanguageFeatures.$provideDocumentOnDropEdits",
 
-			"ExtHostLanguageFeatures.$provideCallHierarchyIncomingCalls",
+		"ExtHostLanguageFeatures.$provideCallHierarchyIncomingCalls",
 
-			"ExtHostLanguageFeatures.$provideTypeHierarchySubtypes",
+		"ExtHostLanguageFeatures.$provideTypeHierarchySubtypes",
 
-			"ExtHostLanguageFeatures.$releaseDocumentSemanticTokens",
+		"ExtHostLanguageFeatures.$releaseDocumentSemanticTokens",
 
-			"ExtHostLanguageFeatures.$resolvePasteEdit",
+		"ExtHostLanguageFeatures.$resolvePasteEdit",
 
-			"ExtHostLanguageFeatures.$releasePasteEdits",
-		],
-	);
+		"ExtHostLanguageFeatures.$releasePasteEdits",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([
 		5,
@@ -156,13 +150,7 @@ export default async (): Promise<void> => {
 
 	expect(RPC.Calls[4]!.Args).toEqual([5, "result-1"]);
 
-	expect(RPC.Calls[5]!.Args).toEqual([
-		5,
-
-		"edit-1",
-
-		CancellationTokenStub,
-	]);
+	expect(RPC.Calls[5]!.Args).toEqual([5, "edit-1", CancellationTokenStub]);
 
 	expect(RPC.Calls[6]!.Args).toEqual([5, "edit-1"]);
 };

@@ -7,7 +7,6 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
 
 /** Assert tree child requests adapt $getChildren replies for every alias. */
@@ -31,8 +30,7 @@ export default async (): Promise<void> => {
 											handle: "child-1",
 
 											icon: {
-												external:
-													"file:///icon.png",
+												external: "file:///icon.png",
 											},
 
 											label: { label: "Child" },

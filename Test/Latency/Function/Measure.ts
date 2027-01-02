@@ -5,7 +5,6 @@
  */
 
 import { CreateManualClock } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { expect } from "vitest";
 
 import Measure from "../../../Source/Protocol/Latency/Function/Measure.js";

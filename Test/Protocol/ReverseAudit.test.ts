@@ -583,7 +583,9 @@ function ResolveDirect(
 	}
 
 	if (
-		Value.includes("Store::Foundation::Vocabulary::IPC::URL::Open_External::Const")
+		Value.includes(
+			"Store::Foundation::Vocabulary::IPC::URL::Open_External::Const",
+		)
 	) {
 		return { Kind: "Method", Value: "url:openExternal" };
 	}

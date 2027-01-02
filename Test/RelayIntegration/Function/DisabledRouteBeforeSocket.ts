@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import ForwardRoute from "../Value/ForwardRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert an explicit-address hook on R1 rejects `Relay:Policy:Disabled:R1`. */

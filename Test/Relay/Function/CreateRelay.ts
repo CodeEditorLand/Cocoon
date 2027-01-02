@@ -7,15 +7,10 @@
 import { expect, vi } from "vitest";
 
 import DecodeRequest from "../../../Source/Protocol/Relay/Function/Codec/DecodeRequest.js";
-
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import Unframe from "../../../Source/Protocol/Relay/Function/Codec/Unframe.js";
-
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Drive the Relay hook over a mocked HTTP/2 session and assert the framed request and headers. */
@@ -106,9 +101,8 @@ export default async (): Promise<void> => {
 
 	SetEnvironment("VINE_AUTH_TOKEN", "session-secret");
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	expect(
 		await CreateRelay({ Timeout: 1000 })(

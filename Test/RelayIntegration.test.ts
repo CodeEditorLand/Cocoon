@@ -58,19 +58,12 @@
 import { afterEach, describe, it } from "vitest";
 
 import BridgeRouteHandshakeTest from "./RelayIntegration/Function/BridgeRouteHandshake.js";
-
 import DisabledRouteBeforeSocketTest from "./RelayIntegration/Function/DisabledRouteBeforeSocket.js";
-
 import DisabledRoutesTest from "./RelayIntegration/Function/DisabledRoutes.js";
-
 import LoopbackForwardTest from "./RelayIntegration/Function/LoopbackForward.js";
-
 import LoopbackRoutesHandshakeTest from "./RelayIntegration/Function/LoopbackRoutesHandshake.js";
-
 import RelayLatencyBudgetTest from "./RelayIntegration/Function/RelayLatencyBudget.js";
-
 import RemoteRouteHandshakeTest from "./RelayIntegration/Function/RemoteRouteHandshake.js";
-
 import ResetEnvironment from "./RelayIntegration/Function/ResetEnvironment.js";
 
 afterEach(ResetEnvironment);

@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert changed CSS lint values forward once and exact repeats are suppressed. */
@@ -49,13 +47,13 @@ export default async (): Promise<void> => {
 
 	expect(RPC.Calls).toHaveLength(2);
 
-	expect(
-		RPC.Calls[1]!.Args[0].defaults.contents.css.lint.emptyRules,
-	).toBe("error");
+	expect(RPC.Calls[1]!.Args[0].defaults.contents.css.lint.emptyRules).toBe(
+		"error",
+	);
 
-	expect(
-		RPC.Calls[1]!.Args[0].userLocal.contents.css.lint.emptyRules,
-	).toBe("error");
+	expect(RPC.Calls[1]!.Args[0].userLocal.contents.css.lint.emptyRules).toBe(
+		"error",
+	);
 
 	expect(RPC.Calls[1]!.Args[1]).toEqual({
 		keys: ["css.lint.emptyRules"],

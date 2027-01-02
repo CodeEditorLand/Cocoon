@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateRelay from "../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js";
-
 import ForwardRoute from "../Value/ForwardRoute.js";
-
 import ClearEnvironment from "./ClearEnvironment.js";
-
 import SetEnvironment from "./SetEnvironment.js";
-
 import StartServer from "./StartServer.js";
 
 /** Assert the three mapped Relay methods resolve within 750 ms each against the live loopback server. */
@@ -35,7 +31,9 @@ export default async (): Promise<void> => {
 
 		const Hook = (
 			Surface: string,
+
 			Method: string,
+
 			Arguments: any[],
 		): Promise<unknown> =>
 			RawHook(Surface, Method, Arguments, ForwardRoute);
@@ -43,19 +41,25 @@ export default async (): Promise<void> => {
 		const Methods: Array<[string, string, any[]]> = [
 			[
 				"ExtHostRPC/MainThreadCommandsShape",
+
 				"$executeCommand",
+
 				["latency.command"],
 			],
 
 			[
 				"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
 				"$provideHover",
+
 				[1, { character: 1, line: 1 }],
 			],
 
 			[
 				"ExtHostRPC/ExtHostLanguageFeaturesShape",
+
 				"$provideCompletionItems",
+
 				[1, { character: 1, line: 1 }, 0],
 			],
 		];

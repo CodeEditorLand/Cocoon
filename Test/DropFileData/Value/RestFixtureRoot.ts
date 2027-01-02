@@ -5,7 +5,6 @@
  */
 
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 /** Absolute path to `Test/Fixtures/Rest`, the Rest fixture tree for drop-file replies. */

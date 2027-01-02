@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert document.willSave routes notebook payloads to the notebook save participant. */
@@ -42,9 +39,9 @@ export default async (): Promise<void> => {
 		}),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		["ExtHostNotebookDocumentSaveParticipant.$participateInSave"],
-	);
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostNotebookDocumentSaveParticipant.$participateInSave",
+	]);
 
 	expect(RPC.Calls[0]!.Args[0].path).toBe("/work/a.ipynb");
 
@@ -74,9 +71,9 @@ export default async (): Promise<void> => {
 		}),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		["ExtHostDocumentSaveParticipant.$participateInSave"],
-	);
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostDocumentSaveParticipant.$participateInSave",
+	]);
 
 	expect(RPC.Calls[0]!.Args[0].path).toBe("/work/a.ts");
 

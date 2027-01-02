@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import ReverseNotifications from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseNotifications.js";
-
 import RouteProxyOf from "../../RouteProxyOf.js";
-
 import ShapeOf from "../../ShapeOf.js";
 
 /** Assert progress.cancel selects ExtHostProgress.$acceptProgressCanceled. */

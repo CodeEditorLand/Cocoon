@@ -7,11 +7,8 @@
 import { expect, vi } from "vitest";
 
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Register a resolver for a URI reply and assert a `{success:false}` reply resolves undefined. */
@@ -27,10 +24,8 @@ export default async (): Promise<void> => {
 					on: () => {},
 
 					request: () => {
-						const Listeners: Record<
-							string,
-							(Value?: any) => void
-						> = {};
+						const Listeners: Record<string, (Value?: any) => void> =
+							{};
 
 						return {
 							end: () => {
@@ -89,13 +84,11 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: RegisterShowTextDocumentResolver } = await import(
-		"../../../Source/Protocol/Relay/Function/Capture/RegisterShowTextDocumentResolver.js"
-	);
+	const { default: RegisterShowTextDocumentResolver } =
+		await import("../../../Source/Protocol/Relay/Function/Capture/RegisterShowTextDocumentResolver.js");
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	RegisterShowTextDocumentResolver(async (URI: string) =>
 		URI === "file:///a" ? "land-editor-7" : undefined,
@@ -119,9 +112,8 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: CreateRelayWithoutResolver } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelayWithoutResolver } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	expect(
 		await CreateRelayWithoutResolver({ Timeout: 1000 })(

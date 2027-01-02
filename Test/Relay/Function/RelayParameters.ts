@@ -16,9 +16,7 @@ export default (): void => {
 		uri: "file:///a",
 	});
 
-	expect(
-		RelayParameters("$writeFile", ["file:///a", [1, 2]]),
-	).toEqual({
+	expect(RelayParameters("$writeFile", ["file:///a", [1, 2]])).toEqual({
 		content: [1, 2],
 
 		path: "file:///a",
@@ -50,13 +48,12 @@ export default (): void => {
 		uri: "file:///a",
 	});
 
-	expect(
-		RelayParameters("$rename", ["file:///a", "file:///b"]),
-	).toEqual({ from: "file:///a", to: "file:///b" });
+	expect(RelayParameters("$rename", ["file:///a", "file:///b"])).toEqual({
+		from: "file:///a",
+		to: "file:///b",
+	});
 
-	expect(
-		RelayParameters("$copy", ["file:///a", "file:///b"]),
-	).toEqual({
+	expect(RelayParameters("$copy", ["file:///a", "file:///b"])).toEqual({
 		from: "file:///a",
 		to: "file:///b",
 	});
@@ -65,13 +62,11 @@ export default (): void => {
 		id: "land.x",
 	});
 
-	expect(RelayParameters("$unregisterCommand", ["land.x"])).toEqual(
-		{
-			commandId: "land.x",
+	expect(RelayParameters("$unregisterCommand", ["land.x"])).toEqual({
+		commandId: "land.x",
 
-			id: "land.x",
-		},
-	);
+		id: "land.x",
+	});
 
 	expect(RelayParameters("$getCommands", [])).toEqual({});
 
@@ -146,11 +141,7 @@ export default (): void => {
 	});
 
 	expect(
-		RelayParameters("$showTextDocument", [
-			"file:///b",
-
-			{ position: 1 },
-		]),
+		RelayParameters("$showTextDocument", ["file:///b", { position: 1 }]),
 	).toEqual({
 		options: { position: 1 },
 
@@ -164,11 +155,7 @@ export default (): void => {
 	});
 
 	expect(
-		RelayParameters("$showTextDocument", [
-			"file:///c",
-
-			{ position: -2 },
-		]),
+		RelayParameters("$showTextDocument", ["file:///c", { position: -2 }]),
 	).toEqual({
 		options: { position: -2 },
 
@@ -182,11 +169,7 @@ export default (): void => {
 	});
 
 	expect(
-		RelayParameters("$showTextDocument", [
-			"file:///d",
-
-			{ position: -1 },
-		]),
+		RelayParameters("$showTextDocument", ["file:///d", { position: -1 }]),
 	).toEqual({
 		options: { position: -1 },
 
@@ -259,15 +242,17 @@ export default (): void => {
 		includeUntitled: true,
 	});
 
-	expect(
-		RelayParameters("$showOpenDialog", [{ title: "open" }]),
-	).toEqual([{ title: "open" }]);
+	expect(RelayParameters("$showOpenDialog", [{ title: "open" }])).toEqual([
+		{ title: "open" },
+	]);
 
-	expect(
-		RelayParameters("$executeCommand", ["id", ["arg"]]),
-	).toEqual(["id", ["arg"]]);
+	expect(RelayParameters("$executeCommand", ["id", ["arg"]])).toEqual([
+		"id",
+		["arg"],
+	]);
 
-	expect(
-		RelayParameters("$registerSourceControl", ["id", "label"]),
-	).toEqual(["id", "label"]);
+	expect(RelayParameters("$registerSourceControl", ["id", "label"])).toEqual([
+		"id",
+		"label",
+	]);
 };

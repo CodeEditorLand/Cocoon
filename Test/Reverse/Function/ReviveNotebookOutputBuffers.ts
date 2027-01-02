@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert notebook document changes revive kind 8/9 output buffers and forward metadata. */
@@ -59,9 +57,9 @@ export default async (): Promise<void> => {
 		]),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		["ExtHostNotebookDocuments.$acceptModelChanged"],
-	);
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostNotebookDocuments.$acceptModelChanged",
+	]);
 
 	const Call = RPC.Calls[0]!;
 

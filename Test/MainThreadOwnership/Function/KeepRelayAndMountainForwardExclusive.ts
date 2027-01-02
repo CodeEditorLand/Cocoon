@@ -10,7 +10,6 @@ import {
 	MainThreadMethodRows,
 	MainThreadRawMethodContracts,
 } from "../../../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import {
 	LookupMainThreadOwnership,
 	MainThreadOwnershipCounts,
@@ -48,11 +47,9 @@ export default (): void => {
 		expect(Contract.RawRelay && Contract.MountainForward).toBe(false);
 	}
 
-	expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(
+	expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRows).toBe(0);
+
+	expect(MainThreadOwnershipCounts.RawRelayAndMountainForwardRawMethods).toBe(
 		0,
 	);
-
-	expect(
-		MainThreadOwnershipCounts.RawRelayAndMountainForwardRawMethods,
-	).toBe(0);
 };

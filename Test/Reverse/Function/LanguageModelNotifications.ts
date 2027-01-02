@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert language-model model, access-list and tool notifications reach their proxies. */
@@ -46,15 +44,13 @@ export default async (): Promise<void> => {
 		}),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostChatProvider.$onChatModelsChange",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostChatProvider.$onChatModelsChange",
 
-			"ExtHostChatProvider.$updateModelAccesslist",
+		"ExtHostChatProvider.$updateModelAccesslist",
 
-			"ExtHostLanguageModelTools.$onDidChangeTools",
-		],
-	);
+		"ExtHostLanguageModelTools.$onDidChangeTools",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([]);
 

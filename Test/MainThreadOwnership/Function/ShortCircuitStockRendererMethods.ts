@@ -14,9 +14,8 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	const Hook = CreateRelay({ Timeout: 1000 });
 
@@ -55,13 +54,7 @@ export default async (): Promise<void> => {
 			[1, "css", {}],
 		],
 
-		[
-			"ExtHostRPC/MainThreadDiagnosticsShape",
-
-			"$changeMany",
-
-			["css", []],
-		],
+		["ExtHostRPC/MainThreadDiagnosticsShape", "$changeMany", ["css", []]],
 
 		["ExtHostRPC/MainThreadDiagnosticsShape", "$clear", ["css"]],
 
@@ -73,13 +66,7 @@ export default async (): Promise<void> => {
 			[3, "acme.decorations"],
 		],
 
-		[
-			"ExtHostRPC/MainThreadDecorationsShape",
-
-			"$onDidChange",
-
-			[3, null],
-		],
+		["ExtHostRPC/MainThreadDecorationsShape", "$onDidChange", [3, null]],
 
 		[
 			"ExtHostRPC/MainThreadDecorationsShape",

@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import MockSharedSubmit from "./MockSharedSubmit.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert no-sink refusals, Mountain forwarding, renderer-reply resolution and that stock rows never Submit. */
@@ -30,17 +29,14 @@ export default async (): Promise<void> => {
 
 	SetEnvironment("LandRoute", undefined);
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
-	const { default: AttachExtHost } = await import(
-		"../../../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js"
-	);
+	const { default: AttachExtHost } =
+		await import("../../../Source/Protocol/Server/Function/ExtHost/AttachExtHost.js");
 
-	const { default: DetachExtHost } = await import(
-		"../../../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js"
-	);
+	const { default: DetachExtHost } =
+		await import("../../../Source/Protocol/Server/Function/ExtHost/DetachExtHost.js");
 
 	const Hook = CreateRelay({ Timeout: 1000 });
 
@@ -50,13 +46,7 @@ export default async (): Promise<void> => {
 	for (const [Surface, Method, Arguments] of [
 		["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
 
-		[
-			"ExtHostRPC/MainThreadOutputServiceShape",
-
-			"$register",
-
-			["Output"],
-		],
+		["ExtHostRPC/MainThreadOutputServiceShape", "$register", ["Output"]],
 	] as Array<[string, string, any[]]>) {
 		await expect(
 			Hook(Surface, Method, Arguments),
@@ -104,13 +94,7 @@ export default async (): Promise<void> => {
 	for (const [Surface, Method, Arguments] of [
 		["ExtHostRPC/MainThreadCommandsShape", "$executeCommand", ["cmd"]],
 
-		[
-			"ExtHostRPC/MainThreadOutputServiceShape",
-
-			"$register",
-
-			["Output"],
-		],
+		["ExtHostRPC/MainThreadOutputServiceShape", "$register", ["Output"]],
 	] as Array<[string, string, any[]]>) {
 		await expect(
 			Hook(Surface, Method, Arguments),

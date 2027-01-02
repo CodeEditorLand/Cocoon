@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert R1 rejects disabled-route calls without calling `connect`. */
@@ -22,9 +21,8 @@ export default async (): Promise<void> => {
 
 	SetEnvironment("VINE_AUTH_TOKEN", "session-secret");
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	await expect(
 		CreateRelay({

@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import { MarkRelayedDocumentAdded } from "../../../Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
-
 import type Call from "../Interface/Call.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
 
 /** Assert file decoration requests batch into one call and unwrap the reply tuple. */

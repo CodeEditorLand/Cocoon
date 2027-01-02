@@ -7,13 +7,9 @@
 import { expect } from "vitest";
 
 import { MainThreadMethodRows } from "../../../Source/Protocol/Generated/MainThreadProtocol.js";
-
 import { LookupMainThreadOwnership } from "../../../Source/Protocol/Ownership/SurfaceDescriptorOwnership.js";
-
 import ResolveReplyDisposition from "../../../Source/Protocol/Reply/Function/ResolveReplyDisposition.js";
-
 import ResolveReplyRoute from "../../../Source/Protocol/Reply/Function/ResolveSurfaceReplyRoute.js";
-
 import SetRendererRelayAvailable from "../../../Source/Protocol/Reply/Function/SetRendererRelayAvailable.js";
 
 /** Assert reply routes mirror generated ownership and dispositions honor the renderer sink. */
@@ -75,9 +71,7 @@ export default (): void => {
 
 		expect(Resolution.Body.RawRelay).toBe(Decision.RawRelay);
 
-		expect(Resolution.Body.MountainForward).toBe(
-			Decision.MountainForward,
-		);
+		expect(Resolution.Body.MountainForward).toBe(Decision.MountainForward);
 
 		expect(Resolution.Body.StockReply).toBe(Decision.StockReply);
 	}

@@ -5,19 +5,14 @@
  */
 
 import path from "node:path";
-
 import { pathToFileURL } from "node:url";
 
 import { expect, vi } from "vitest";
 
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import MountainRoute from "../Value/MountainRoute.js";
-
 import RestFixtureRoot from "../Value/RestFixtureRoot.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Drive the Relay hook over a mocked HTTP/2 session and assert the revived VSBuffer bytes. */
@@ -90,9 +85,8 @@ export default async (): Promise<void> => {
 
 	(globalThis as any)._VSCODE_FILE_ROOT = RestFixtureRoot;
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	const Result = await CreateRelay({ Timeout: 1000 })(
 		"ExtHostRPC/MainThreadTreeViewsShape",

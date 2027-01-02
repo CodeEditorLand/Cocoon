@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import ReverseNotifications from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseNotifications.js";
-
 import RouteProxyOf from "../../RouteProxyOf.js";
-
 import ShapeOf from "../../ShapeOf.js";
 
 /** Assert configuration.changed and configuration.change select ExtHostConfiguration.$acceptConfigurationChanged. */
@@ -26,7 +24,7 @@ export default (): void => {
 		"ExtHostConfiguration",
 	);
 
-	expect(
-		RouteProxyOf(ReverseNotifications["configuration.change"], {}),
-	).toBe("$acceptConfigurationChanged");
+	expect(RouteProxyOf(ReverseNotifications["configuration.change"], {})).toBe(
+		"$acceptConfigurationChanged",
+	);
 };

@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert panel and view dispose payloads reach their distinct ExtHost dispose methods. */
@@ -36,13 +34,11 @@ export default async (): Promise<void> => {
 		JSON.stringify({ handle: "view-1", viewId: "land.view" }),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostWebviewPanels.$onDidDisposeWebviewPanel",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostWebviewPanels.$onDidDisposeWebviewPanel",
 
-			"ExtHostWebviewViews.$resolveWebviewView",
+		"ExtHostWebviewViews.$resolveWebviewView",
 
-			"ExtHostWebviewViews.$disposeWebviewView",
-		],
-	);
+		"ExtHostWebviewViews.$disposeWebviewView",
+	]);
 };

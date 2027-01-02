@@ -7,18 +7,15 @@
 import { expect } from "vitest";
 
 import ReverseNotifications from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseNotifications.js";
-
 import ReverseRequests from "../../../../../Source/Protocol/Reverse/Route/Value/ReverseRequests.js";
-
 import RouteProxyOf from "../../RouteProxyOf.js";
-
 import ShapeOf from "../../ShapeOf.js";
 
 /** Assert tree release, drag and drop routes select ExtHostTreeViews handlers. */
 export default (): void => {
-	expect(
-		ShapeOf(ReverseNotifications["tree.releaseDragOperation"], {}),
-	).toBe("ExtHostTreeViews");
+	expect(ShapeOf(ReverseNotifications["tree.releaseDragOperation"], {})).toBe(
+		"ExtHostTreeViews",
+	);
 
 	expect(
 		RouteProxyOf(ReverseNotifications["tree.releaseDragOperation"], {}),

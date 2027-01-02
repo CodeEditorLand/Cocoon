@@ -14,17 +14,14 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: DecorationProviderEntries } = await import(
-		"../../../Source/Protocol/Relay/Function/Capture/DecorationProviderEntries.js"
-	);
+	const { default: DecorationProviderEntries } =
+		await import("../../../Source/Protocol/Relay/Function/Capture/DecorationProviderEntries.js");
 
-	const { default: ResetRelayState } = await import(
-		"../../../Source/Protocol/Relay/Function/Queue/ResetRelayState.js"
-	);
+	const { default: ResetRelayState } =
+		await import("../../../Source/Protocol/Relay/Function/Queue/ResetRelayState.js");
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	ResetRelayState();
 

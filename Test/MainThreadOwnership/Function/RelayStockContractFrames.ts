@@ -7,11 +7,8 @@
 import { expect, vi } from "vitest";
 
 import FlushReplyQueue from "./FlushReplyQueue.js";
-
 import MockRelayNotification from "./MockRelayNotification.js";
-
 import RelayedMethod from "./RelayedMethod.js";
-
 import RequestFrame from "./RequestFrame.js";
 
 /** Queue stock-contract raw frames and assert each relays unchanged in source order. */
@@ -20,13 +17,11 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: QueueExtHostReply } = await import(
-		"../../../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js"
-	);
+	const { default: QueueExtHostReply } =
+		await import("../../../Source/Protocol/Server/Function/Notification/QueueExtHostReply.js");
 
-	const { default: State } = await import(
-		"../../../Source/Protocol/Server/Value/State.js"
-	);
+	const { default: State } =
+		await import("../../../Source/Protocol/Server/Value/State.js");
 
 	const CSSSymbols = RequestFrame(
 		"$registerDocumentSymbolProvider",
@@ -118,16 +113,27 @@ export default async (): Promise<void> => {
 
 	const Frames = [
 		CSSSymbols,
+
 		JsSymbols,
+
 		Hover,
+
 		Unregister,
+
 		ChangeMany,
+
 		Clear,
+
 		DecorationRegister,
+
 		DecorationChange,
+
 		DecorationUnregister,
+
 		UnknownProvide,
+
 		SplitCommand,
+
 		SplitEmit,
 	];
 

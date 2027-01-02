@@ -7,9 +7,7 @@
 import { expect } from "vitest";
 
 import RelayAddress from "../../../Source/Protocol/Relay/Function/Address/RelayAddress.js";
-
 import RelayMethod from "../../../Source/Protocol/Relay/Function/Method/RelayMethod.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert address resolution, shape-aware method mapping and ambiguous-name fallback. */
@@ -222,7 +220,7 @@ export default (): void => {
 		),
 	).toBe("MainThreadDiagnosticsShape.clear");
 
-	expect(
-		RelayMethod("ExtHostRPC/MainThreadWindowShape", "plain"),
-	).toBe("plain");
+	expect(RelayMethod("ExtHostRPC/MainThreadWindowShape", "plain")).toBe(
+		"plain",
+	);
 };

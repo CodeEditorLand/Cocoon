@@ -7,11 +7,8 @@
 import { expect, vi } from "vitest";
 
 import EncodeResponse from "../../../Source/Protocol/Relay/Function/Codec/EncodeResponse.js";
-
 import Frame from "../../../Source/Protocol/Relay/Function/Codec/Frame.js";
-
 import MountainRoute from "../Value/MountainRoute.js";
-
 import SetEnvironment from "./SetEnvironment.js";
 
 /** Assert R12 policy refusals and the TLS connect with CA verification plus token. */
@@ -32,9 +29,8 @@ export default async (): Promise<void> => {
 
 	SetEnvironment("MOUNTAIN_TLS_CA", undefined);
 
-	const { default: CreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: CreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	await expect(
 		CreateRelay()(
@@ -88,9 +84,7 @@ export default async (): Promise<void> => {
 
 	const Path = await import("node:path");
 
-	const Dir = await Temp.mkdtemp(
-		Path.join(OS.tmpdir(), "cocoon-relay-ca-"),
-	);
+	const Dir = await Temp.mkdtemp(Path.join(OS.tmpdir(), "cocoon-relay-ca-"));
 
 	const CaFile = Path.join(Dir, "ca.pem");
 
@@ -132,8 +126,7 @@ export default async (): Promise<void> => {
 				on: () => {},
 
 				request: () => {
-					const Listeners: Record<string, (Value?: any) => void> =
-						{};
+					const Listeners: Record<string, (Value?: any) => void> = {};
 
 					return {
 						end: () => {
@@ -175,9 +168,8 @@ export default async (): Promise<void> => {
 
 	vi.resetModules();
 
-	const { default: RemoteCreateRelay } = await import(
-		"../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js"
-	);
+	const { default: RemoteCreateRelay } =
+		await import("../../../Source/Protocol/Relay/Function/Transport/CreateRelay.js");
 
 	expect(
 		await RemoteCreateRelay({ Timeout: 1000 })(

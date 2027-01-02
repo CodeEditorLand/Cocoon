@@ -7,11 +7,8 @@
 import { expect } from "vitest";
 
 import CreateReverse from "../../../Source/Protocol/Reverse/Core/Dispatch/Function/CreateReverse.js";
-
 import CancellationTokenStub from "../../../Source/Protocol/Reverse/Core/Value/CancellationTokenStub.js";
-
 import ExtHostContext from "../Value/ExtHostContext.js";
-
 import FakeRPC from "./FakeRPC.js";
 
 /** Assert resolve, release and inline-completion routes reach ExtHostLanguageFeatures. */
@@ -56,31 +53,23 @@ export default async (): Promise<void> => {
 		JSON.stringify([5, [1, 2]]),
 	);
 
-	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual(
-		[
-			"ExtHostLanguageFeatures.$resolveCompletionItem",
+	expect(RPC.Calls.map((Call) => `${Call.Shape}.${Call.Method}`)).toEqual([
+		"ExtHostLanguageFeatures.$resolveCompletionItem",
 
-			"ExtHostLanguageFeatures.$resolveCodeAction",
+		"ExtHostLanguageFeatures.$resolveCodeAction",
 
-			"ExtHostLanguageFeatures.$releaseCompletionItems",
+		"ExtHostLanguageFeatures.$releaseCompletionItems",
 
-			"ExtHostLanguageFeatures.$releaseHover",
+		"ExtHostLanguageFeatures.$releaseHover",
 
-			"ExtHostLanguageFeatures.$handleInlineCompletionDidShow",
+		"ExtHostLanguageFeatures.$handleInlineCompletionDidShow",
 
-			"ExtHostLanguageFeatures.$freeInlineCompletionsList",
-		],
-	);
+		"ExtHostLanguageFeatures.$freeInlineCompletionsList",
+	]);
 
 	expect(RPC.Calls[0]!.Args).toEqual([5, 11, CancellationTokenStub]);
 
-	expect(RPC.Calls[1]!.Args).toEqual([
-		5,
-
-		"action-1",
-
-		CancellationTokenStub,
-	]);
+	expect(RPC.Calls[1]!.Args).toEqual([5, "action-1", CancellationTokenStub]);
 
 	expect(RPC.Calls[2]!.Args).toEqual([5, [1, 2]]);
 
