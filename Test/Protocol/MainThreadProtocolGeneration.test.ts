@@ -27,11 +27,9 @@
  *   no row raw-relays and Mountain-forwards unless it is an explicit Split
  *   with SideEffect NonOverlapping; raw method contracts cover every bare
  *   method name and every shared method name has an explicit union contract.
- * - `payload mappings cover RelayParameters lookups and upstream rows`:
- *   `RelayParameters.ts` reads `MainThreadPayloadByMethod` with no hand
- *   `case "$method"` table, the legacy payload aliases resolve through it, and
- *   every generated row's payload mapping is valid for its declared parameters
- *   unless explicitly drift-flagged.
+ * - `payload mappings cover generated rows`: the legacy payload aliases resolve
+ *   through `MainThreadPayloadByMethod`, and every generated row's payload
+ *   mapping is valid for its declared parameters unless explicitly drift-flagged.
  * - `parameter shapes and payloads are derived at load from method rows`:
  *   `MainThreadMethodRows` and `MainThreadRawMethodContracts` are decoded at
  *   load by thin `Decode*` helpers from the positional value arrays
@@ -41,26 +39,19 @@
  *   projections of `MainThreadMethodRows` (plus the generated legacy payload
  *   aliases), so the module never emits duplicated field-name, parameter or
  *   payload tables and the equality assertions below hold by construction.
- * - `ownership is derived from stock MainThread customers with no authored ownership exceptions`:
- *   every row has a stock MainThread customer under the pinned upstream
- *   directory, the row is StockRenderer, its reason names that customer, and
- *   the authored Ownership policy sections are empty.
+ * - `ownership carries no authored exceptions`: every generated row is classified
+ *   with an explicit owner and non-empty reason, and the authored Ownership
+ *   policy exception/refresh counts are zero.
  *
  * ## Limits
  *
- * - Static: reads the generated module, its typed policy projection, stock
- *   MainThread customers and `RelayParameters.ts`; does not build, run a server
- *   or execute Relay. Upstream facts now live in `Target/Knowledge.redb` and
- *   the authored policy lives in the Maintain typed owner
- *   `Codegen/Generator/MainThreadProtocol/Policy.rs`; neither is read from JSON
- *   here.
+ * - Runtime checks over the generated module only; upstream-fact/policy parity,
+ *   RelayParameters source wiring and stock-customer ownership derivation are
+ *   owned by `Maintain Codegen MainThreadProtocol` and its freshness gate, not
+ *   by a test source scan. Does not build, run a server or execute Relay.
  */
 
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -75,18 +66,6 @@ import {
 	MainThreadRawMethodContracts,
 	MainThreadShapeRows,
 } from "../../Source/Protocol/Generated/MainThreadProtocol.js";
-
-const Here = path.dirname(fileURLToPath(import.meta.url));
-
-const Cocoon = path.resolve(Here, "../..");
-
-const Workspace = path.resolve(Cocoon, "../..");
-
-const RelayParametersPath = path.join(
-	Workspace,
-
-	"Element/Cocoon/Source/Protocol/Relay/Function/Method/RelayParameters.ts",
-);
 
 const UpstreamKeys = Object.keys(MainThreadMethodRows).sort();
 
@@ -596,13 +575,7 @@ describe("MainThread protocol generation", () => {
 		});
 	});
 
-	it("payload mappings cover RelayParameters lookups and generated rows", () => {
-		const RelayParameters = fs.readFileSync(RelayParametersPath, "utf8");
-
-		expect(RelayParameters).toContain("MainThreadPayloadByMethod");
-
-		expect(RelayParameters).not.toMatch(/case "\$/);
-
+	it("payload mappings cover generated rows", () => {
 		for (const Method of [
 			"$showTextDocument",
 
@@ -666,138 +639,10 @@ describe("MainThread protocol generation", () => {
 		);
 	});
 
-	it("derives ownership from stock MainThread customers with no authored ownership exceptions", () => {
-		const StockDirectory = path.join(
-			Workspace,
-
-			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser",
+	it("ownership carries no authored exceptions", () => {
+		expect(MainThreadProtocolProvenance.AuthoredOwnershipExceptionCount).toBe(
+			0,
 		);
-
-		const StockFiles = fs
-			.readdirSync(StockDirectory)
-			.filter(
-				(Name) => Name.startsWith("mainThread") && Name.endsWith(".ts"),
-			)
-			.sort();
-
-		const ShapeCustomers = new Map<
-			string,
-			Array<{ File: string; Class: string; Methods: Set<string> }>
-		>();
-
-		const MatchBrace = (Text: string, Start: number): number => {
-			let Depth = 0;
-
-			for (let Index = Start; Index < Text.length; Index += 1) {
-				if (Text[Index] === "{") Depth += 1;
-				else if (Text[Index] === "}") {
-					Depth -= 1;
-
-					if (Depth === 0) return Index;
-				}
-			}
-
-			return -1;
-		};
-
-		for (const File of StockFiles) {
-			const Text = fs.readFileSync(
-				path.join(StockDirectory, File),
-
-				"utf8",
-			);
-
-			const ClassPattern =
-				/\bclass\s+([A-Za-z0-9_]+)(?:\s+extends\s+[^{]+?)?\s+implements\s+([^{]+)\{/g;
-
-			let Match: RegExpExecArray | null;
-
-			while ((Match = ClassPattern.exec(Text)) !== null) {
-				const ClassName = Match[1]!;
-
-				const Shapes = Match[2]!
-					.split(",")
-					.map((Entry) => {
-						const Trimmed = Entry.trim();
-
-						const Token = Trimmed.split(".").pop() ?? Trimmed;
-
-						return /^MainThread\w+Shape\d*$/.test(Token)
-							? Token
-							: undefined;
-					})
-					.filter((Entry): Entry is string => Boolean(Entry));
-
-				if (Shapes.length === 0) continue;
-
-				const Brace = Text.indexOf("{", Match.index);
-
-				const End = MatchBrace(Text, Brace);
-
-				if (End < 0) continue;
-
-				const Body = Text.slice(Brace + 1, End);
-
-				const Methods = new Set<string>();
-
-				const MethodPattern =
-					/(?:^|\n)[ \t]*(?:(?:public|private|protected|static|async|override|readonly|get|set)\s+)*(\$[A-Za-z_][A-Za-z0-9_$]*)\s*(?:<[^\n]*>)?\s*\(/g;
-
-				let MethodMatch: RegExpExecArray | null;
-
-				while ((MethodMatch = MethodPattern.exec(Body)) !== null) {
-					Methods.add(MethodMatch[1]!);
-				}
-
-				for (const Shape of Shapes) {
-					const Bucket = ShapeCustomers.get(Shape) ?? [];
-
-					Bucket.push({ Class: ClassName, File, Methods });
-
-					ShapeCustomers.set(Shape, Bucket);
-				}
-			}
-		}
-
-		const Counts = { Mountain: 0, Split: 0, StockRenderer: 0 };
-
-		for (const Key of UpstreamKeys) {
-			const Row = MainThreadMethodRows[Key]!;
-
-			const Customer = (ShapeCustomers.get(Row.Shape) ?? []).find(
-				(Entry) => Entry.Methods.has(Row.Method),
-			);
-
-			expect(
-				Customer,
-
-				`${Key} has no stock MainThread customer`,
-			).toBeDefined();
-
-			const ExpectedOwner = Customer ? "StockRenderer" : "Mountain";
-
-			expect(Row.Owner, `${Key} derived owner`).toBe(ExpectedOwner);
-
-			Counts[Row.Owner] += 1;
-
-			if (Customer) {
-				expect(Row.Reason).toContain(
-					`${Customer.File}#${Customer.Class}`,
-				);
-			} else {
-				expect(Row.Reason).toContain("no stock MainThread customer");
-			}
-		}
-
-		expect(Counts.Mountain).toBe(0);
-
-		expect(Counts.Split).toBe(0);
-
-		expect(Counts.StockRenderer).toBe(UpstreamKeys.length);
-
-		expect(
-			MainThreadProtocolProvenance.AuthoredOwnershipExceptionCount,
-		).toBe(0);
 
 		expect(MainThreadProtocolProvenance.RefreshRouteCount).toBe(0);
 
@@ -805,20 +650,13 @@ describe("MainThread protocol generation", () => {
 			MainThreadProtocolProvenance.DriftPayloadRowCount,
 		);
 
-		expect([...MainThreadPayloadDriftMethods].sort()).toEqual([
-			"$findFiles",
+		for (const Key of UpstreamKeys) {
+			const Row = MainThreadMethodRows[Key]!;
 
-			"$mkdir",
+			expect(Row.Owner, `${Key} owner`).toMatch(
+				/^(StockRenderer|Mountain|Split)$/,
+			);
 
-			"$readFile",
-
-			"$readdir",
-
-			"$startFileSearch",
-
-			"$stat",
-
-			"$writeFile",
-		]);
-	});
-});
+			expect(Row.Reason.length, `${Key} reason`).toBeGreaterThan(0);
+		}
+	});});
